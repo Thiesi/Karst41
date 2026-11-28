@@ -8,6 +8,7 @@ No player placement, discovery call or composed terminal frame is used.
 import argparse
 import asyncio
 import json
+import re
 from pathlib import Path
 import subprocess
 from typing import Any
@@ -67,6 +68,12 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
     await asyncio.sleep(.1)
     asset = probe.game.content.text[zone.meta.lore[0]]
     expected = ' '.join(asset.body.strip().split('\n\n', 1)[0].splitlines())
+    label = f'arrival-{scenario}-{caller.caller.screen.width}x{caller.caller.screen.height}-{tier}'
+    # #295: settle, then save, then read the record (screen and log ring)
+    # with nothing awaited in between, so all three files describe one
+    # received state (the sleep above, or the settle, could let a frame or
+    # a log line arrive; review 7242638431).
+    await probe.capture(caller, label)
     logs = [line for line in caller.session.log_ring if line['id'] not in before_ids]
     arrival = next(line for line in logs if line['channel'] == 'zone' and line['text'] == expected)
     screen = caller.caller.screen
@@ -75,7 +82,6 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
                 for y in range(layout.log.y, layout.log.y+layout.log.height)]
     def compact(text: str) -> str:
         return ''.join(text.split())
-    label = f'arrival-{scenario}-{screen.width}x{screen.height}-{tier}'
     observed = {'scenario': scenario, 'zone': zone.id, 'size': [screen.width, screen.height],
         'tier': tier, 'negotiated_tier': caller.session.caps['tier'],
         'arrival_text': expected, 'arrival_role': arrival['role'],
@@ -88,7 +94,6 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
     assert observed['negotiated_tier'] == tier, observed
     # All three files describe one received live state. Nothing is injected
     # into the terminal; the ANSI transcript includes the real node picker.
-    probe.save(caller, label)
     write(probe.root/(label+'.json'), {'capture': observed, 'snapshot': snapshot(screen)})
     if not observed['whole_paragraph_visible']:
         # Keep the initially clipped screen as evidence. Then use the real
@@ -102,10 +107,22 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
             visible = compact(expected) in compact(''.join(rows))
             if visible:
                 break
+            # #295: the scrollback names its page ("Page N/M", door/views
+            # __init__.py) whenever it has more than one, and PgDn stops at
+            # the last (door/model.py). On the last or only page there is
+            # nothing more to show; on any other, PgDn must show the next.
+            shown = re.search(r'Page (\d+)/(\d+)', caller.caller.screen.screen_text())
+            if not shown or shown[1] == shown[2]:
+                break
+            following = f'Page {int(shown[1])+1}/{shown[2]}'
             await caller.caller.write(b'\x1b[6~')
-            await asyncio.sleep(.1)
+            await wait(lambda: following in caller.caller.screen.screen_text())
         scroll_label = label+'-scrollback'
-        probe.save(caller, scroll_label)
+        # #295: settle the scrolled screen, save it, then record from it.
+        await probe.capture(caller, scroll_label)
+        rows = [''.join(screen.grid[y][layout.viewport.x:layout.viewport.x+layout.viewport.width])
+                for y in range(layout.viewport.y, layout.viewport.y+layout.viewport.height)]
+        visible = compact(expected) in compact(''.join(rows))
         observed['scrollback'] = {'ansi': scroll_label+'.ans', 'text': scroll_label+'.txt',
             'context': scroll_label+'.json', 'whole_paragraph_visible': visible}
         write(probe.root/(scroll_label+'.json'), {'scenario': scenario, 'scene': 'live Ctrl-P scrollback',
