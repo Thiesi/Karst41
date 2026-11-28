@@ -590,8 +590,9 @@ Only an attack does, as above.
   - people whose template is **steady** don't move.
   - A step back, or cutting an errand short to go home, is a move and
     counts against the zone's moving budget (below). With the budget
-    full, the person holds. A shy step never
-    ends on a door or its approach tile.
+    full, the person holds. That is intended: a weapon out stops the
+    street's errands and swaps, and the budget keeps the cost bounded. A
+    shy step never ends on a door or its approach tile.
   - Wanderers and posted people run the same rule, covered or not.
 - **Steady.** It's a template flag for the people who don't flinch: the
   keeper's own card players and vendor, the Halo's bouncer, Vesper, and
@@ -605,7 +606,10 @@ Only an attack does, as above.
   board or put it away. Either way, I'm working."
 - **The Tin Halo.** Its bouncer refuses a drawn player at the door: "Put
   it away first. Then the door's open." A hunted player gets the hunted
-  refusal instead. Drawing inside, where nobody can fire, brings the
+  refusal instead. The Halo is a pocket, not a truce zone: nobody can
+  fire inside it, a fire press there is refused and never draws, and
+  the hint row shows no `F draws`. The draw key still draws there. That
+  is a statement, not a threat, so it brings no viewer warning, only the
   bouncer's watch, and the regulars shy.
 - **After a shot.** Interacting with an NPC that is fleeing or hunting
   opens no page. It logs "<on-screen name> won't stop.", once while that
