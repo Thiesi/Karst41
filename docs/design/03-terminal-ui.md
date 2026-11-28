@@ -752,6 +752,12 @@ for bid is a market-screen key, so there's no clash. Draw / holster is
 ignored while a menu or overlay is open (section 4), and a screen's own
 `D` takes the key there.
 
+A draw refused by the 5 s redraw cooldown (game design 5.3) shows a
+toast, `Draw again in <n> s.`, rounded up so it never says 0. Pressing
+again refreshes the toast in place, and it never goes into the log. It
+answers the draw key, and a fire press while holstered in a truce zone,
+since that press would draw.
+
 In abilities, 1-5 binds the selected action; Enter uses it. A selected
 target shows name, faction, HP percent, range, cover and relation. A hit
 changes the border for one rendered frame at every tier. Down/decant
