@@ -423,7 +423,8 @@ weapon has been out for 2 s, and nobody is warned twice for the same
 draw. The warning and its 2 s belong to one draw: holstering ends them,
 and every new draw warns again and starts a new 2 s. So that repeated
 draws can't flood other players' logs, a player who holsters in a truce
-zone can't draw there again for 5 s. A player who did not see the draw
+zone can't draw there again for 5 s, unless the draw is self-defence
+(section 5.5): an aggressor or a Marked player is their current target. A player who did not see the draw
 gets the ordinary per-target warning and its 2 s when first targeted:
 they were out of sight, arrived later, or met someone who entered the
 zone already drawn. Every target is told by name and gets at least 2 s
