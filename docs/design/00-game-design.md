@@ -421,7 +421,9 @@ you." is shown. For each of those players the 2 s runs from the draw.
 The drawer's next fire press at one of them commits once the weapon has
 been out for 2 s, and nobody is warned twice for the same draw. The
 warning and its 2 s belong to one draw: holstering ends them, and a new
-draw warns again and starts a new 2 s. A player who did not see
+draw warns again and starts a new 2 s. Repeated draws by the same player
+show each viewer one warning line per 30 s: later draws in that window
+add no new line, though each still starts its own 2 s. A player who did not see
 the draw gets the ordinary per-target warning and its 2 s when first
 targeted: they were out of sight, arrived later, or met someone who
 entered the zone already drawn. Every target is told by name and gets
@@ -551,8 +553,13 @@ Only an attack does, as above.
   sight, a muted line says "Drawn on the Row. Sable's people will see
   it." (each truce zone names its own place and keeper).
 - **Watch.** A guard who sees a drawn player walks to 3 tiles of them
-  (Chebyshev) and holds at 2 to 4. A watching guard never attacks. If the
-  player breaks the peace, hunt takes over on the same tick. Each drawn
+  (Chebyshev) and holds at 2 to 4. A watching guard never attacks the
+  player it watches unless they break the peace. A watch never stops a
+  guard answering a breach: anyone who breaks the peace in its sight is
+  hunted as above, watched or not, and hunt takes over on the same tick.
+  A guard already watching someone who redraws keeps watching, and the
+  5 s hold after a holster means a quick redraw doesn't send it home and
+  back. Each drawn
   player gets one watcher, while a guard who isn't watching anyone can
   see them, nearest guard first. With more drawn players than guards,
   the rest get the spoken warning only. A watch lasts while the player
@@ -573,8 +580,9 @@ Only an attack does, as above.
   - a person on an errand goes home;
   - seated people stay seated;
   - people whose template is **steady** don't move.
-  - A step back is a move and counts against the zone's moving budget
-    (below). With the budget full, the person holds. A shy step never
+  - A step back, or cutting an errand short to go home, is a move and
+    counts against the zone's moving budget (below). With the budget
+    full, the person holds. A shy step never
     ends on a door or its approach tile.
   - Wanderers and posted people run the same rule, covered or not.
 - **Steady.** It's a template flag for the people who don't flinch: the
@@ -630,6 +638,9 @@ hold at posts instead of wandering, and few people move at once.
     each person to their new home.
   - The seated drinker starts first. The doorway person starts once the
     drinker is out on the street.
+  - Swaps need a bar alcove that opens onto the same zone's street. The
+    Tin Halo is its own zone behind a door, so it has no swaps. Its
+    people run errands only.
 - **Reach.** No move starts while a player beside the person can talk to
   them (the wander rule above). A walk already under way pauses there,
   except on a door or its approach tile, where it finishes the step or
