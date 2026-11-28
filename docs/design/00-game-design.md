@@ -424,7 +424,11 @@ draw. The warning and its 2 s belong to one draw: holstering ends them,
 and every new draw warns again and starts a new 2 s. So that repeated
 draws can't flood other players' logs, a player who holsters in a truce
 zone can't draw there again for 5 s, unless the draw is self-defence
-(section 5.5): an aggressor or a Marked player is their current target. A player who did not see the draw
+(section 5.5): an aggressor or a Marked player is their current target.
+"Can see them" uses the same visibility rule as NEARBY, so a player
+hidden by stealth or out of sight sends no draw warning and shows no
+`drawn` tag, and their targets get the ordinary per-target warning
+instead. A player who did not see the draw
 gets the ordinary per-target warning and its 2 s when first targeted:
 they were out of sight, arrived later, or met someone who entered the
 zone already drawn. Every target is told by name and gets at least 2 s
@@ -610,7 +614,8 @@ Only an attack does, as above.
   fire inside it, a fire press there is refused and never draws, and
   the hint row shows no `F draws`. The draw key still draws there. That
   is a statement, not a threat, so it brings no viewer warning, only the
-  bouncer's watch, and the regulars shy.
+  bouncer's watch, and the regulars shy. With no warnings to flood, the
+  Halo has no redraw cooldown.
 - **After a shot.** Interacting with an NPC that is fleeing or hunting
   opens no page. It logs "<on-screen name> won't stop.", once while that
   line is the newest. While an NPC's crowd is provoked (five minutes),
