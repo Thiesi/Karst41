@@ -416,8 +416,8 @@ never show the state.
 **In a truce zone the draw is the warning.** This amends the
 first-threat rule above for truce zones only. When a player draws there,
 every player who can see them gets the same threat warning a target
-gets, "<name> draws a weapon.", shown the way "<name> raises a weapon at
-you." is shown. For each of those players the 2 s runs from the draw.
+gets, "<name> draws a weapon. Move to cover or safety.", shown the way
+"<name> raises a weapon at you." is shown. For each of those players the 2 s runs from the draw.
 The drawer's next fire press at one of them commits once the weapon has
 been out for 2 s, and nobody is warned twice for the same draw. The
 warning and its 2 s belong to one draw: holstering ends them, and a new

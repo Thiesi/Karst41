@@ -623,8 +623,9 @@ counter; Liar's suspect labels never replace authoritative controls.
 
 A door whose latch a core controls says so when tried: `Locked. The
 latch runs off the <core> core.` It says `a private core` when the core
-is private, and just `Locked.` when no control targets the door. One
-template serves every door. At 80x24 it fits on one line for every core
+is private, and just `Locked.` when no control targets the door. A core
+name that is already possessive drops the article (`runs off Sable's Back
+Room core`). One template serves every door. At 80x24 it fits on one line for every core
 name now shipped.
 
 ## 4. Menus and overlays
