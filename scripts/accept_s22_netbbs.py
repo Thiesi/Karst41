@@ -47,15 +47,13 @@ async def close_menu(probe: NativeProbe, caller: Connection) -> None:
 
 
 def beacon_shown(probe: NativeProbe, caller: Connection) -> bool:
-    """#295: the caller's street, with the side panel's crew row for the
-    beacon member, named as the caller's latest view names it."""
-    view = probe.game.sim.views[caller.session.id].previous or {}
-    beacon = next((m for m in view.get('body', {}).get('crew', []) if m.get('beacon')), None)
+    """#295: the caller's street (its header names the zone, where the crew
+    menu's names the caller), with the beacon's receipt line. A beacon in
+    another zone has no map glyph and its roster row no beacon mark."""
     lines = caller.caller.screen.screen_text().splitlines()
     zone = probe.service.world.zones[caller.avatar.zone].template.meta.name
-    rows = [line.split('│')[-2].strip() for line in lines if line.count('│') >= 3]
-    return (beacon is not None and bool(lines) and zone in lines[0]
-            and any(row.startswith('>'+beacon['name']) for row in rows))
+    return (bool(lines) and zone in lines[0]
+            and any('Your crew beacon marks' in line for line in lines))
 
 
 async def run_size(probe: NativeProbe, width: int, height: int) -> dict:
@@ -98,7 +96,7 @@ async def run_size(probe: NativeProbe, width: int, height: int) -> dict:
     await crew_menu(probe, a, pb.id)
     await commit_key(probe, a, b'o', lambda: crews.registry.crew_of(pa.id).beacon == (pa.id, pb.id))
     await close_menu(probe, a)
-    # #295: the street with the beacon row (main captured the CREW menu).
+    # #295: the street with the beacon receipt (main captured the CREW menu).
     await wait(lambda: beacon_shown(probe, a))
     await probe.capture(a, f's22-cross-zone-beacon-{width}')
     lattice = probe.service.core.lattice

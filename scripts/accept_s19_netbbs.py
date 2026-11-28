@@ -107,9 +107,11 @@ async def encounter_row(probe: ContractProbe, caller: Connection, row: str) -> N
 
 
 def hint_row(caller: Connection) -> str:
-    """#295: the frame's hint row, the last bordered row above the bottom edge."""
-    rows = [line for line in caller.caller.screen.screen_text().splitlines() if line.startswith('│')]
-    return rows[-1].strip('│ ') if rows else ''
+    """#295: the frame's hint row, the last bordered row above the bottom
+    edge. Either border glyph (review 7241500280: safe and pocket zones can
+    draw ║)."""
+    rows = [line for line in caller.caller.screen.screen_text().splitlines() if line[:1] in ('│', '║')]
+    return rows[-1].strip('│║ ') if rows else ''
 
 
 async def first_job(probe: ContractProbe, width: int, height: int, network: bool) -> dict[str,Any]:
