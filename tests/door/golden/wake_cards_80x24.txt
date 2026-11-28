@@ -18,7 +18,7 @@
 │    └────────────────────────────────────────────────────────────────────┘    │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │[zone] You wake on a gurney under a number.                                   │
-│[zone] Vantongeren: Open your eyes slowly. The light's cheap and it stays on. │
-│                                                                              │
+│[zone] Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it  │
+│  stays on.                                                                   │
 │Enter take a card  Esc/B put the cards down                                   │
 └──────────────────────────────────────────────────────────────────────────────
