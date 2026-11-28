@@ -431,7 +431,9 @@ hidden by stealth or out of sight sends no draw warning and shows no
 instead. A player who did not see the draw
 gets the ordinary per-target warning and its 2 s when first targeted:
 they were out of sight, arrived later, or met someone who entered the
-zone already drawn. Every target is told by name and gets at least 2 s
+zone already drawn. A draw warning lasts only while its viewer keeps the
+drawer in sight. A viewer who loses sight and comes back counts as
+arriving later. Every target is told by name and gets at least 2 s
 with a safe response.
 
 The Wake equips the issued sidearm, baton and first patch. X cycles
