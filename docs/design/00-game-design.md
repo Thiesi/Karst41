@@ -423,17 +423,18 @@ weapon has been out for 2 s, and nobody is warned twice for the same
 draw. The warning and its 2 s belong to one draw: holstering ends them,
 and every new draw warns again and starts a new 2 s. So that repeated
 draws can't flood other players' logs, a player who holsters in a truce
-zone can't draw there again for 5 s, unless the draw is self-defence
-(section 5.5): an aggressor or a Marked player is their current target.
+zone can't draw there again for 5 s, unless an aggressor (section 5.5)
+is in sight or an aggressor or Marked player is their current target.
 "Can see them" uses the same visibility rule as NEARBY, so a player
 hidden by stealth or out of sight sends no draw warning and shows no
 `drawn` tag, and their targets get the ordinary per-target warning
 instead. A player who did not see the draw
 gets the ordinary per-target warning and its 2 s when first targeted:
 they were out of sight, arrived later, or met someone who entered the
-zone already drawn. A draw warning lasts only while its viewer keeps the
-drawer in sight. A viewer who loses sight and comes back counts as
-arriving later. Every target is told by name and gets at least 2 s
+zone already drawn. A draw warning lasts 10 s, and only while its
+viewer keeps the drawer in sight. After that, or for a viewer who lost
+sight and came back, the first fire press at them raises the weapon
+with the ordinary per-target warning and its 2 s. Every target is told by name and gets at least 2 s
 with a safe response.
 
 The Wake equips the issued sidearm, baton and first patch. X cycles
@@ -605,7 +606,10 @@ Only an attack does, as above.
   the Choir's listeners. A covered template must carry the same steady
   value as the group it poses as, and the validator refuses a mismatch.
   Not flinching is authored and never derived from true faction, so it
-  can never mark a Warden.
+  can never mark a Warden. Steady only stops shying. It doesn't touch
+  guard behaviours, so a steady guard such as the Halo's bouncer still
+  watches. The Halo's door refusal is a rule of the door and holds
+  wherever the bouncer stands.
 - **Talking while drawn.** A talker answers with its own line for the
   drawn case, and its offers stay shut until the player holsters. Bar
   vendors say "Not with that out." Vesper stays open: "Point it at the
