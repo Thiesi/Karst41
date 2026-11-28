@@ -1,0 +1,51 @@
+name: S16 progression acceptance
+
+# Manual acceptance only: the real ten-minute detox makes each run take
+# over ten minutes, so this never runs on pull_request. Dispatch it, or
+# request it from the remote runner as `s16-acceptance:s16-netbbs`
+# (docs/ops/remote-runner.md). The shared helpers in accept_s16_netbbs.py
+# stay covered by the jobs whose drivers import them.
+on:
+  workflow_dispatch:
+
+jobs:
+  s16-netbbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        size: ['80x24', '132x50']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          repository: Thiesi/NetBBS
+          ref: v7.45.0
+          path: .test-tmp/netbbs
+      - name: Install NetBBS and an isolated Karst 41 wheel
+        shell: bash
+        run: |
+          python -m pip install './.test-tmp/netbbs[ssh,web]'
+          python -m pip wheel --no-deps . -w "$RUNNER_TEMP/s16-wheels"
+          python -m venv "$RUNNER_TEMP/s16-venv"
+          "$RUNNER_TEMP/s16-venv/bin/python" -m pip install "$RUNNER_TEMP"/s16-wheels/*.whl
+      - name: Accept progression, surgery and the real ten-minute detox
+        shell: bash
+        run: |
+          size='${{ matrix.size }}'
+          python scripts/accept_s16_netbbs.py --root "$RUNNER_TEMP/s16-proof" --door-python "$RUNNER_TEMP/s16-venv/bin/python" --size "${size%%x*}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s16-progression-proof-${{ matrix.size }}
+          path: |
+            ${{ runner.temp }}/s16-proof/**/*.ans
+            ${{ runner.temp }}/s16-proof/**/*.txt
+            ${{ runner.temp }}/s16-proof/**/*.json
+            ${{ runner.temp }}/s16-proof/**/progress.log
