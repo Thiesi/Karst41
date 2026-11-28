@@ -747,8 +747,8 @@ client feature.
 S10 adds X to cycle equipped weapons, V for abilities, and Z for Ghost
 stealth in both keymaps. Draw / holster (help label "Draw / holster"):
 in the arrows keymap both `D` and `d` draw and holster, as the table's
-capitals mean both cases elsewhere. In the vi keymap `d` does. S23's D for bid is a
-market-screen key, so there's no clash.
+capitals mean both cases elsewhere. In the vi keymap `d` does. S23's D
+for bid is a market-screen key, so there's no clash.
 
 In abilities, 1-5 binds the selected action; Enter uses it. A selected
 target shows name, faction, HP percent, range, cover and relation. A hit
