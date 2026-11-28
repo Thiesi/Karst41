@@ -317,7 +317,7 @@ async def sodium_response(probe: NativeProbe, caller: Connection, width: int, he
             await caller.caller.write(b"f")
             await asyncio.sleep(.25)
     assert not any(a.faction=="wardens" and a.target==actor.id for a in sodium.actors.values())
-    probe.save(caller,f"s11-sodium-{width}x{height}")
+    await probe.capture(caller,f"s11-sodium-{width}x{height}")
     probe.report(f"PASS local response {width}x{height}: another Sable enforcer answers an attack on a Sable peer, no Wardens")
 
 
@@ -365,7 +365,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                 await caller.caller.write(b"f");await asyncio.sleep(.2)
             assert (actor.health,target.health)==(hp,target_hp)
             await wait(lambda:"HEAT" in caller.caller.screen.screen_text().splitlines()[0])
-            probe.save(caller,f"s11-plaza-{width}x{height}")
+            await probe.capture(caller,f"s11-plaza-{width}x{height}")
             probe.report(f"PASS NPC plaza {width}x{height}: patrol, wander, courier, relation glyph, warning {response:.2f}s, two responders, safe HP")
             await probe.travel(caller,"vatside-clinics")
             await probe.walk(caller,(44,3))
