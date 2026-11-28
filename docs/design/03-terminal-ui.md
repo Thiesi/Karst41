@@ -181,7 +181,10 @@ Rules:
   Sections shrink from the bottom up if the height is short; vitals
   always show.
   With a live crew, the small layout keeps one other member's health and
-  location visible; `G` opens the full leader-first roster. Hazard,
+  location visible: the beaconed member when a beacon is set, otherwise
+  the first other member. While the beaconed member is in another zone,
+  the crew rows grow by one for the route row (item 6 of 2.4), taken from
+  NEARBY; `G` opens the full leader-first roster. Hazard,
   objective and service warnings take priority over optional crew rows.
   Jacked members show integrity against their actual maximum. Private
   interiors and remote Silt rooms are redacted. A crew beacon is drawn
@@ -393,7 +396,12 @@ TARGET and the pinned vitals.
    use. Empty: `none   Tab picks`.
 5. **NEARBY**: shape in colour (reverse when hostile), then name and
    relation tag; it shrinks first.
-6. **CREW** (with a crew): beacon `♦`, leader `+`, health, zone.
+6. **CREW** (with a crew): beacon `♦`, leader `+`, health, zone. The
+   beaconed member in another zone also gets a route row, `→` and the
+   next zone toward them (`→ Meridian Plaza`), the zone name cut at whole
+   words (section 6). There is no route row when they share your zone
+   (the `♦` on the map marks them), when their location is private, or
+   when no route is known.
 7. **Pinned to the bottom**: name (and handle at 132x50 if it differs
    and fits whole, section 6),
    grade, HP, STA and SHK bars, chits and the lease row. Until a Wake
