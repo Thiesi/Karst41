@@ -11,7 +11,7 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.chrome import word_prefix, zone_cut, zone_minimum
-from karst41.door.fit import LOG_PROTECT_EXTRA, log_cut, log_window, select_lazy
+from karst41.door.fit import LOG_PROTECT_EXTRA, blank_above, log_cut, log_window, select_lazy
 from karst41.door.log import wrap as word_wrap
 from karst41.layout import Layout, Rect
 from karst41.door.present.paint import Paint
@@ -213,7 +213,7 @@ def _text(entry: LogEntry) -> str:
 
 def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
                  now: float, release: float | None = None,
-                 whole: set[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
+                 whole: set[int] | None = None, pad: list[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
     """P12 rule 5 (#202): whole entries; the newest always shows.
 
     Bounded work (technical review 6808753030): at most the newest
@@ -261,6 +261,8 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         if index == len(entries) - 1:
             rows = log_cut(rows, shown[index], width - 2)
         out.extend((entries[index], line, i == 0) for i, line in enumerate(rows[:shown[index]]))
+    if pad is not None:  # #256: older entries exist that didn't fit (outside the window or skipped).
+        pad.append(blank_above(len(out), height, start > 0 or len(shown) < len(entries)))
     return out
 
 
@@ -274,8 +276,12 @@ def released(at: float | None, release: float | None) -> bool:
 def log(buffer: CellBuffer, layout: Layout, paint: Paint, lines: list[dict[str, Any]], now: float,
         release: float | None = None) -> None:
     area = layout.log
-    for index, (entry, text, first) in enumerate(visible_rows(lines, area.width, area.height, now, release)):
-        y, role = area.y + index, 'log_' + entry.kind
+    pad: list[int] = []
+    rows = visible_rows(lines, area.width, area.height, now, release, pad=pad)
+    for index, (entry, text, first) in enumerate(rows):
+        # #256: rows the stop rule leaves blank go above, so the newest line
+        # sits on the bottom row next to the hint row.
+        y, role = area.y + pad[0] + index, 'log_' + entry.kind
         if first:
             buffer.put(area.x, y, GUTTERS[entry.kind], paint(role, bold=entry.kind == 'danger'))
         if first and entry.kind == 'speech' and entry.speaker:

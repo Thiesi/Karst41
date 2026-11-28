@@ -266,8 +266,10 @@ def render_frame(buffer: CellBuffer, layout: Layout, palette: Palette, header: s
     buffer.put(layout.separator.x, layout.separator.y, "├" + "─" * (layout.separator.width - 2) + "┤", style)
     for y in range(layout.divider.y, layout.divider.bottom):
         buffer.put(layout.divider.x, y, "│", style)
-    for index, line in enumerate(default_log_rows(lines, layout.log.width, layout.log.height)):
-        buffer.put(layout.log.x, layout.log.y + index, line["text"], palette.style(line["role"]))
+    pad: list[int] = []
+    rows = default_log_rows(lines, layout.log.width, layout.log.height, pad=pad)
+    for index, line in enumerate(rows):  # #256: blank rows above, the newest on the bottom row.
+        buffer.put(layout.log.x, layout.log.y + pad[0] + index, line["text"], palette.style(line["role"]))
     buffer.put(layout.hint.x, layout.hint.y, truncate(hint, layout.hint.width), palette.style("hint"))
 
 
