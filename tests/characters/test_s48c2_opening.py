@@ -3,6 +3,7 @@
 import pytest
 
 from karst41.server.protocol import Frame
+from karst41.server.script import pace_ticks
 from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
 
@@ -17,17 +18,19 @@ def texts(lines: list[dict]) -> list[str]:
     return [line["text"] for line in lines]
 
 
-def test_the_first_line_comes_at_once_and_the_next_four_seconds_later(game: HeadlessServer) -> None:
+def test_the_first_line_comes_at_once_and_the_next_after_its_pace(game: HeadlessServer) -> None:
+    """#317: the gap after a line is its own pace (57 characters: 4.8 s)."""
     client = game.connect()
     game.step(1)
     first = said(game, client)
     speech = [line for line in first if line["kind"] == "speech"]
-    assert speech and speech[0]["text"] == "Vantongeren: Open your eyes slowly. The light's cheap and it stays on."
-    assert speech[0]["speaker"] == "Vantongeren"
-    game.step(39)
+    assert speech and speech[0]["text"] == "Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays on."
+    assert speech[0]["speaker"] == "Dr. Ilse Vantongeren"
+    gap = pace_ticks("Open your eyes slowly. The light's cheap and it stays on.")
+    game.step(gap - 2)
     assert not [line for line in said(game, client) if line["kind"] == "speech"]
-    game.step(2)
-    assert any(t.startswith("Vantongeren: I'm Vantongeren.") for t in texts(said(game, client)))
+    game.step(3)
+    assert any(t.startswith("Dr. Ilse Vantongeren: I'm Vantongeren.") for t in texts(said(game, client)))
 
 
 def test_a_second_wake_hears_nothing_of_the_firsts_opening(game: HeadlessServer) -> None:
@@ -87,10 +90,10 @@ def test_the_record_beat_speaks_inside_its_menu_and_9_7_comes_before_the_name(ga
     place(game, client, HALL, (37, 16))
     act(game, client, Frame("key", {"k": "e", "t": 0}))       # The street door: the record, no terminal.
     heard = speech_after(game, client, 5)
-    assert "Okafor: No record in hand? I keep a copy. Read me the template line." in heard
+    assert "Nurse Bea Okafor: No record in hand? I keep a copy. Read me the template line." in heard
     act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))   # Hardline, no hit taken.
     heard = speech_after(game, client, 10)
-    assert heard.index("Okafor: Hardline. Thought so.") < heard.index("Okafor: And a name. The roll wants one.")
+    assert heard.index("Nurse Bea Okafor: Hardline. Thought so.") < heard.index("Nurse Bea Okafor: And a name. The roll wants one.")
     assert not any("furniture" in t for t in heard)            # 9.3's long form needs the drone's hit.
     wake = manager.wakes[client.session.id]
     act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
@@ -240,9 +243,9 @@ def test_speech_waits_while_the_card_table_is_open(game: HeadlessServer) -> None
     place(game, client, HALL, (8, 9))
     act(game, client, Frame("key", {"k": "e", "t": 0}))
     assert game.core.characters.screens[client.session.id][0] == "cards"
-    assert not [t for t in speech_after(game, client, 9) if t.startswith(("Vantongeren:", "Okafor:"))]
+    assert not [t for t in speech_after(game, client, 9) if t.startswith(("Dr. Ilse Vantongeren:", "Nurse Bea Okafor:"))]
     act(game, client, Frame("key", {"k": "escape", "t": 0}))
-    assert [t for t in speech_after(game, client, 5) if t.startswith("Vantongeren:")]
+    assert [t for t in speech_after(game, client, 5) if t.startswith("Dr. Ilse Vantongeren:")]
 
 
 def test_nothing_from_the_hall_plays_outside_it(game: HeadlessServer) -> None:
@@ -253,7 +256,7 @@ def test_nothing_from_the_hall_plays_outside_it(game: HeadlessServer) -> None:
     said(game, client)                                         # 1.1 was said in the hall.
     place(game, client, "vatside-clinics", (30, 18))
     heard = speech_after(game, client, 10)
-    assert not [t for t in heard if t.startswith(("Vantongeren:", "Okafor:"))] and not state["queue"]
+    assert not [t for t in heard if t.startswith(("Dr. Ilse Vantongeren:", "Nurse Bea Okafor:"))] and not state["queue"]
 
 
 def test_6_2_is_always_said_even_when_the_drone_is_skipped(game: HeadlessServer) -> None:
@@ -265,9 +268,9 @@ def test_6_2_is_always_said_even_when_the_drone_is_skipped(game: HeadlessServer)
     heard = speech_after(game, client, 12)
     assert "You walk past it. It keeps trying." in heard
     assert "The cable reels the pistol back to the wall." in heard
-    assert any(t.startswith("Vantongeren: If you die, you'll wake up here") for t in heard)
+    assert any(t.startswith("Dr. Ilse Vantongeren: If you die, you'll wake up here") for t in heard)
     assert heard.index("The cable reels the pistol back to the wall.") < next(
-        i for i, t in enumerate(heard) if t.startswith("Vantongeren: If you die"))
+        i for i, t in enumerate(heard) if t.startswith("Dr. Ilse Vantongeren: If you die"))
 
 
 def test_beat_one_moves_on_after_twelve_seconds_even_from_tick_zero(game: HeadlessServer) -> None:

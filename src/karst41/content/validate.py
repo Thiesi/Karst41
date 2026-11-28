@@ -2031,8 +2031,6 @@ class _Validator:
                 self.report(*owner, "line ids are not unique")
             if len({b.id for b in script.beats}) != len(script.beats):
                 self.report(*owner, "beat ids are not unique")
-            for speaker, name in script.speakers.items():
-                self.ref("dialogue", speaker, owner, "speaker")
 
             def trigger(tr: s.ScriptTrigger, where: str) -> None:
                 if tr.name not in s.SCRIPT_TRIGGERS:
@@ -2085,8 +2083,10 @@ class _Validator:
                             continue
                         if ln.speaker:
                             self.ref("dialogue", ln.speaker, owner, f"{where}: speaker")
-                        name = ln.name or script.speakers.get(ln.speaker) or (
-                            self.t.dialogue[ln.speaker].name if ln.speaker in self.t.dialogue else ln.speaker)
+                            if not ln.name and s.script_speaker(self.t.npcs, ln.speaker) is None:
+                                # #317: one speaker name per NPC, from the NPC's display name.
+                                self.report(*owner, f"{where}: speaker {ln.speaker!r} resolves to no single NPC display name")
+                        name = ln.name or s.script_speaker(self.t.npcs, ln.speaker) or ln.speaker
                         rows = word_wrap(f"{name}: {shown}", log_width, continuation=0)
                         if len(rows) > 2:
                             self.report(*owner, f"{where}: {len(rows)} log rows at 80x24 with its speaker; two at most")

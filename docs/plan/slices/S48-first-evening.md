@@ -452,8 +452,11 @@ The opening's script and lines (#220 section 4), on the technical lead's
 runner contract with the creative lead's fixes.
 
 - **Runner** (`server/script.Opening`, content `scripts/wake-opening.json`):
-  one per caller, for the opening only. Speech is paced (4 s from any
-  source) and quiet while a target is set, an ICE is warned, a menu is
+  one per caller, for the opening only. Speech is paced: after one of the
+  script's own lines, the next waits max(4 s, characters/15 + 1 s) of that
+  line's spoken text, with no advance key; after any other source's line,
+  4 s (#317, owner's finding of 2026-11-28 in #316, replacing the flat 4 s).
+  It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.
   System, danger, combat and reward lines come at once. Anchors (1.1, 2.1,
@@ -495,9 +498,11 @@ runner contract with the creative lead's fixes.
   the training core enters with 8.1, 8.2 and "B takes you back up to it." (creative lead); the characters.py toast
   stays removed. The equality test with 05-story-arcs passes once #240 is
   on main.
-- **Speaker names** in the log are the mocks' short forms ("Vantongeren",
-  "Okafor") through the script's `speakers` map; the creative lead can
-  change them there.
+- **Speaker names** in the log are the speaking NPC's display name
+  ("Dr. Ilse Vantongeren", "Nurse Bea Okafor"): a speaker resolves to the
+  NPC templates whose `dialogue` it is, and the validator rejects a speaker
+  with no single display name. The script's own `speakers` map is gone
+  (#317, #316 item 7, replacing the mocks' short forms).
 - **Ctrl-P read-back:** c2 ships the stated fallback (once on Clinic Row
   after the shift hint). The in-hall trigger ("the first time a spoken
   line is cut or pushed out of view") is a door-side signal; the

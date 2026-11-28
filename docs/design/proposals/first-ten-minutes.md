@@ -179,8 +179,10 @@ Conventions:
   change to existing text. The creative lead has adopted every line
   below; where a line is the creative lead's own wording it says
   **(creative lead)**.
-- **Pacing** [new]: at least four seconds between two spoken lines. A
-  beat's lines wait for that gap. The beats are only a few steps apart,
+- **Pacing** [new; changed by #317]: at least four seconds between two
+  spoken lines, and after one of the opening's own lines, max(4 s,
+  characters/15 + 1 s) of its text, with no advance key (owner's finding
+  of 2026-11-28, #316). A beat's lines wait for that gap. The beats are only a few steps apart,
   so a player who keeps walking will trigger the next beat while lines
   are still waiting. Then:
   - a line marked **†** is an anchor. It is never dropped while the

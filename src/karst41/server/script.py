@@ -5,9 +5,11 @@ is put in the Wake Hall with an unread body, and ends when Vesper's talk
 page first opens, or when the caller detaches after the record has been
 read and the hall left (only the errand, a per-character flag, goes on).
 
-- Speech (Vantongeren, Okafor) is queued and paced: at least four seconds
-  between two lines to this caller, from any source (`session.voice_tick`
-  is shared with P8). Every other kind is said at once; one chained with a
+- Speech (Vantongeren, Okafor) is queued and paced. After one of this
+  script's lines, the next waits `pace_ticks(line)`: max(4 s, characters/15
+  + 1 s) of the spoken text, with no advance key (#317; owner, #316). After
+  a line from any other source the gap stays four seconds
+  (`session.voice_tick` is shared with P8). Every other kind is said at once; one chained with a
   `delay` waits until due and is then said at once, never gated like
   speech and without setting `voice_tick` (fix 1 as amended 2026-11-14,
   owner-approved). A line with both `when` and `after` is armed by its
@@ -56,8 +58,16 @@ from karst41.server.loop import TickContext
 from karst41.server.sessions import Session
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
-GAP_SECONDS = 4
+GAP_SECONDS = 4  # The floor, and the gap after any other source's line.
+PACE_CHARS_PER_SECOND = 15  # #317 (owner, #316 7245343043): reading time per line.
+PACE_EXTRA_SECONDS = 1
 SCRIPT_ID = "wake-opening"
+
+
+def pace_ticks(text: str) -> int:
+    """The gap after a scripted line: max(4 s, characters/15 + 1 s) of its
+    spoken text, without the speaker's name (#317)."""
+    return round(max(GAP_SECONDS, len(text) / PACE_CHARS_PER_SECOND + PACE_EXTRA_SECONDS) * TICK_HZ)
 
 
 def fresh() -> dict[str, Any]:
@@ -78,6 +88,7 @@ class Opening:
         self.showing: dict[str, tuple[str, int]] = {}
         self.walked: dict[str, list[Any]] = {}
         self.missed_heard: set[str] = set()  # Connections that sent `log_missed` (S48c3b).
+        self.paced: dict[str, tuple[int, int]] = {}  # #317: the last scripted line's (voice tick, gap).
         self.lines: dict[str, tuple[int, s.ScriptLine]] = {}
         self.after: dict[str, list[str]] = {}
         self.record_beat = len(self.script.beats) if self.script else 0
@@ -129,6 +140,7 @@ class Opening:
         self.showing.pop(session.id, None)
         self.walked.pop(session.id, None)
         self.missed_heard.discard(session.id)
+        self.paced.pop(session.id, None)
         return self.states.pop(session.id, None)
 
     def log_missed(self, session: Session) -> None:
@@ -341,10 +353,13 @@ class Opening:
     def say(self, session: Session, state: dict[str, Any], ln: s.ScriptLine) -> None:
         at = self.core.clock.now_utc().isoformat()
         if ln.kind == "speech":
-            name = ln.name or self.script.speakers.get(ln.speaker) or self.game.content.dialogue[ln.speaker].name
-            session.emit(f"{name}: {self.text(ln)}", kind="speech", channel="zone", role="chan_zone", at=at,
+            # #317: the speaker's label is its NPC's display name (validated).
+            name = ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
+            text = self.text(ln)
+            session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
             session.voice_tick = self.core.clock.now_tick()  # P8 stays quiet behind it.
+            self.paced[session.id] = session.voice_tick, pace_ticks(text)
         else:
             role = {"danger": "warning", "reward": "chan_sys", "combat": "chan_sys"}.get(ln.kind, "chan_sys")
             channel = "combat" if ln.kind in ("danger", "combat") else "system"
@@ -374,8 +389,12 @@ class Opening:
 
     def quiet(self, session: Session, ln: s.ScriptLine, tick: int) -> bool:
         """Speech only (creative lead, fix 1)."""
-        if session.voice_tick is not None and tick - session.voice_tick < GAP_SECONDS * TICK_HZ:
-            return True
+        if session.voice_tick is not None:
+            spoken, gap = self.paced.get(session.id, (None, 0))
+            # #317: behind this script's own line, its paced gap; behind any
+            # other source's line (a bark), the four-second floor.
+            if tick - session.voice_tick < (gap if spoken == session.voice_tick else GAP_SECONDS * TICK_HZ):
+                return True
         avatar = self.game.sim.avatars.get(session.user_id)
         actor = avatar.actor if avatar else None
         fight = ln.fight and any(a.owner == session.player_id and a.behaviour.get("training")
@@ -410,6 +429,7 @@ class Opening:
             session = self.core.sessions.active.get(sid)
             if session is None or session.closed or state.get("done"):
                 self.states.pop(sid, None)
+                self.paced.pop(sid, None)
                 continue
             avatar = self.game.sim.avatars.get(session.user_id)
             if avatar is None:

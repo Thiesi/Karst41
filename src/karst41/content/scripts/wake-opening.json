@@ -694,9 +694,5 @@
       "zone": "vatside-clinics"
     }
   ],
-  "late_card": "The cards are still on the table. Nobody threw yours out.",
-  "speakers": {
-    "vantongeren": "Vantongeren",
-    "okafor": "Okafor"
-  }
+  "late_card": "The cards are still on the table. Nobody threw yours out."
 }

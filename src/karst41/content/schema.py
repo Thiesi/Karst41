@@ -1483,9 +1483,15 @@ class Script:
     hints: tuple[OnceHint, ...] = ()
     late_card: str = ""
     """Caller-only narration when a card is taken after the record."""
-    speakers: dict[str, str] = field(default_factory=dict)
-    """A talker id to the name the log shows (#220's mocks use the short form)."""
     schema: int = CONTENT_SCHEMA
+
+
+def script_speaker(npcs: dict[str, NpcTemplate], speaker: str) -> str | None:
+    """#317: a scripted speaker's label is its NPC's display name, the one
+    name every NPC template with that dialogue shares; None when no NPC has
+    it or two disagree (the validator rejects both)."""
+    names = {npc.name for npc in npcs.values() if npc.dialogue == speaker}
+    return next(iter(names)) if len(names) == 1 else None
 
 
 # --- walls: a voice in the walls (S48d, S48 part 5) --------------------------
