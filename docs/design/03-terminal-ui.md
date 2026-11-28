@@ -184,7 +184,8 @@ Rules:
   location visible: the beaconed member when a beacon is set on someone
   else, otherwise the first other member. While the beaconed member is in another zone,
   the crew rows grow by one for the route row (item 6 of 2.4), taken from
-  NEARBY; `G` opens the full leader-first roster. Hazard,
+  NEARBY. The route row is an optional crew row, so it drops first when
+  NEARBY has no row to give; `G` opens the full leader-first roster. Hazard,
   objective and service warnings take priority over optional crew rows.
   Jacked members show integrity against their actual maximum. Private
   interiors and remote Silt rooms are redacted. A crew beacon is drawn
