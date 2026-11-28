@@ -598,8 +598,9 @@ Pulse marks the casting district cell or core entrance for the crew for
 position. Pulse cannot be cast in the Silt.
 
 Lance, Bunker, Signet and Anchor have fixed counter listings at the Tin
-Halo, without a faction-membership gate. So do Pick and Compass, so a
-caller's first chits can buy a first program at the Halo. Their base prices remain the
+Halo, without a faction-membership gate. So does Compass, so a caller's
+first chits can buy their first new program at the Halo. Every archetype
+already knows Pick and Umbrella (catalog). Their base prices remain the
 catalog values; normal trade modifiers apply. A Blackout image can be
 found in the Reach. Its receipt belongs to the finder's identity and
 season, so a crew cannot consume another caller's copy. Blackout is an

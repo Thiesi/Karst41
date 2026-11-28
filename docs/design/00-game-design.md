@@ -419,7 +419,9 @@ every player who can see them gets the same threat warning a target
 gets, "<name> draws a weapon.", shown the way "<name> raises a weapon at
 you." is shown. For each of those players the 2 s runs from the draw.
 The drawer's next fire press at one of them commits once the weapon has
-been out for 2 s, and nobody is warned twice. A player who did not see
+been out for 2 s, and nobody is warned twice for the same draw. The
+warning and its 2 s belong to one draw: holstering ends them, and a new
+draw warns again and starts a new 2 s. A player who did not see
 the draw gets the ordinary per-target warning and its 2 s when first
 targeted: they were out of sight, arrived later, or met someone who
 entered the zone already drawn. Every target is told by name and gets
@@ -2941,7 +2943,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | Chapel Foundry | Chapel Ward | `wpn_chapel_tuning_fork`, all tier-2 resonance implants; `wpn_chapel_choir_bell`, `wpn_chapel_hand_bell`, tier-3 resonance implants (standing +60) | member |
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
-| The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_pick`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
+| The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
 
 #### 13. Apartments
 
@@ -3017,8 +3019,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | `prg_residual_fragment` | Residual Fragment | utility | 3 | 1 | 1 s | single use | +25 effective Programs until jack-out, capped 100; bound faction loan | 0 |
 
 S19 supplies fixed Tin Halo counter listings for Lance, Bunker, Signet
-and Anchor, and the starter programs Pick and Compass, at their catalog
-base prices, with the ordinary trade
+and Anchor, and Compass, at their catalog base prices, with the ordinary trade
 modifiers and no membership requirement. A Blackout program image is
 an identity-scoped source in the Silt's Reach. Finding and lifting it
 uses the existing encounter rules; another caller cannot consume that
