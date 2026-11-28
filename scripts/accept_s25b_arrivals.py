@@ -69,13 +69,17 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
     expected = ' '.join(asset.body.strip().split('\n\n', 1)[0].splitlines())
     logs = [line for line in caller.session.log_ring if line['id'] not in before_ids]
     arrival = next(line for line in logs if line['channel'] == 'zone' and line['text'] == expected)
+    label = f'arrival-{scenario}-{caller.caller.screen.width}x{caller.caller.screen.height}-{tier}'
+    # #295: settle, then save, then read the record from that same screen.
+    # Nothing awaits between the save and the record, so all three files
+    # describe one received state (the sleep above could let a frame start).
+    await probe.capture(caller, label)
     screen = caller.caller.screen
     layout = compute(screen.width, screen.height)
     log_rows = [''.join(screen.grid[y][layout.log.x:layout.log.x+layout.log.width])
                 for y in range(layout.log.y, layout.log.y+layout.log.height)]
     def compact(text: str) -> str:
         return ''.join(text.split())
-    label = f'arrival-{scenario}-{screen.width}x{screen.height}-{tier}'
     observed = {'scenario': scenario, 'zone': zone.id, 'size': [screen.width, screen.height],
         'tier': tier, 'negotiated_tier': caller.session.caps['tier'],
         'arrival_text': expected, 'arrival_role': arrival['role'],
@@ -88,7 +92,6 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
     assert observed['negotiated_tier'] == tier, observed
     # All three files describe one received live state. Nothing is injected
     # into the terminal; the ANSI transcript includes the real node picker.
-    probe.save(caller, label)
     write(probe.root/(label+'.json'), {'capture': observed, 'snapshot': snapshot(screen)})
     if not observed['whole_paragraph_visible']:
         # Keep the initially clipped screen as evidence. Then use the real
@@ -105,7 +108,11 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
             await caller.caller.write(b'\x1b[6~')
             await asyncio.sleep(.1)
         scroll_label = label+'-scrollback'
-        probe.save(caller, scroll_label)
+        # #295: settle the scrolled screen, save it, then record from it.
+        await probe.capture(caller, scroll_label)
+        rows = [''.join(screen.grid[y][layout.viewport.x:layout.viewport.x+layout.viewport.width])
+                for y in range(layout.viewport.y, layout.viewport.y+layout.viewport.height)]
+        visible = compact(expected) in compact(''.join(rows))
         observed['scrollback'] = {'ansi': scroll_label+'.ans', 'text': scroll_label+'.txt',
             'context': scroll_label+'.json', 'whole_paragraph_visible': visible}
         write(probe.root/(scroll_label+'.json'), {'scenario': scenario, 'scene': 'live Ctrl-P scrollback',
