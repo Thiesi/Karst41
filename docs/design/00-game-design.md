@@ -423,7 +423,9 @@ been out for 2 s, and nobody is warned twice for the same draw. The
 warning and its 2 s belong to one draw: holstering ends them, and a new
 draw warns again and starts a new 2 s. Repeated draws by the same player
 show each viewer one warning line per 30 s: later draws in that window
-add no new line, though each still starts its own 2 s. A player who did not see
+add no new line for a viewer who already has one, though each still
+starts its own 2 s. A viewer who has had no line from that player in
+the last 30 s gets one. A player who did not see
 the draw gets the ordinary per-target warning and its 2 s when first
 targeted: they were out of sight, arrived later, or met someone who
 entered the zone already drawn. Every target is told by name and gets
@@ -565,11 +567,18 @@ Only an attack does, as above.
   the rest get the spoken warning only. A watch lasts while the player
   stays drawn and in sight. It follows into the bar alcoves as a hunt
   does, never crosses a zone exit, and returns to its post 20 s after
-  losing sight.
-- **Self-defence.** A player who draws with an aggressor in sight
-  (anyone already after them) or a Marked player in sight gets no
-  warning and no watch. The exemption ends when they target anyone else:
-  the warning and the watch start then.
+  losing sight. While its drawer is out of sight, a watcher that can see
+  an unwatched drawer switches to them at once, so a hidden drawer can't
+  hold a guard.
+- **Self-defence.** A player who draws on an aggressor or a Marked
+  player gets no warning and no watch, so answering a threat costs
+  nothing. It counts only while that player is the drawer's current
+  target:
+  - an aggressor is an actor already attacking or hunting the drawer;
+  - crew mates are never each other's aggressors.
+  - When the drawer targets anyone else, the exemption ends: the
+    warning and the watch start then, and the first shot at the new
+    target waits a fresh 2 s from that moment.
 - **Standing down.** On holster the watcher says "Better.", holds 5 s
   and walks back to its post. Nothing is recorded, standing doesn't
   change and the Tin Halo stays open.
