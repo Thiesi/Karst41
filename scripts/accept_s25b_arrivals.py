@@ -8,12 +8,13 @@ No player placement, discovery call or composed terminal frame is used.
 import argparse
 import asyncio
 import json
+import re
 from pathlib import Path
 import subprocess
 from typing import Any
 
 from accept_s10_netbbs import Connection, NativeProbe, wait
-from acceptance_settle import settled, settled_now
+from acceptance_settle import settled_now
 from acceptance_hall import crossed_quietly
 from build_city_content import build, read, write
 from karst41.content.loader import load_content
@@ -106,14 +107,16 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
             visible = compact(expected) in compact(''.join(rows))
             if visible:
                 break
-            mark = await probe.mark(caller)  # #295: the page after this PgDn, not before it.
+            # #295: the scrollback names its page ("Page N/M", door/views
+            # __init__.py) whenever it has more than one, and PgDn stops at
+            # the last (door/model.py). On the last or only page there is
+            # nothing more to show; on any other, PgDn must show the next.
+            shown = re.search(r'Page (\d+)/(\d+)', caller.caller.screen.screen_text())
+            if not shown or shown[1] == shown[2]:
+                break
+            following = f'Page {int(shown[1])+1}/{shown[2]}'
             await caller.caller.write(b'\x1b[6~')
-            try:
-                # A PgDn on the last page may redraw nothing; then the screen
-                # stands as it is (acceptance_settle: since= needs a redraw).
-                await settled(caller.session, caller.caller, 2, since=mark)
-            except TimeoutError:
-                pass
+            await wait(lambda: following in caller.caller.screen.screen_text())
         scroll_label = label+'-scrollback'
         # #295: settle the scrolled screen, save it, then record from it.
         await probe.capture(caller, scroll_label)
