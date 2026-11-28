@@ -171,11 +171,12 @@ async def prepare(probe: NativeProbe, width: int, height: int) -> tuple[Connecti
     return connection,{'size':[width,height],'detox_start':start,'position':position,'chits':chits}
 
 
-async def accept(root: Path, python: Path, show: bool) -> None:
+async def accept(root: Path, python: Path, show: bool,
+                 sizes: tuple[tuple[int,int], ...] = ((80,24),(132,50))) -> None:
     probe = NativeProbe(root,python,show)
     await probe.start()
     try:
-        runs = [await prepare(probe,*size) for size in ((80,24),(132,50))]
+        runs = [await prepare(probe,*size) for size in sizes]
         for connection,result in runs:
             player = probe.game.players[connection.session.player_id]
             await wait(lambda:not player.dependencies and not detox_until(player),620)
@@ -202,5 +203,8 @@ if __name__ == '__main__':
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--door-python',type=Path,required=True)
     parser.add_argument('--show',action='store_true')
+    # One size per CI matrix entry (s16-acceptance.yml); both by default.
+    parser.add_argument('--size',choices=('both','80','132'),default='both')
     args = parser.parse_args()
-    asyncio.run(accept(args.root,args.door_python,args.show))
+    sizes = ((80,24),(132,50)) if args.size == 'both' else ((80,24),) if args.size == '80' else ((132,50),)
+    asyncio.run(accept(args.root,args.door_python,args.show,sizes))
