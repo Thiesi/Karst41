@@ -154,6 +154,12 @@ def take_kit(game: HeadlessServer, client, archetype: int, ticks: int = 200, lea
     return out
 
 
+def paced(game: HeadlessServer, lid: str) -> int:
+    """#317: the gap after scripted speech line `lid`, from its own text."""
+    opening = game.core.opening
+    return pace_ticks(opening.text(opening.lines[lid][1]))
+
+
 def script_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
     return [(tick, line["script"]) for tick, line in heard
             if line.get("script", "").startswith(("9.8", "9.9", "9.1", "10."))]
@@ -164,14 +170,16 @@ def kit_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
 
 
 def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: HeadlessServer) -> None:
-    """Creative lead's beat 9: 9.8 at 0 s, 9.9 at 4 s, 9.10 at 6.5 s, the
-    template line at 9 s, 9.11 at 11.5 s; then the door lines (fix 1,
-    second amendment: 10.1 2.5 s after 9.11, 10.2 by speech pacing)."""
+    """Creative lead's beat 9: 9.8 at 0 s, 9.9 after 9.8's pace (#317; it was
+    4 s), 9.10 2.5 s later, the template line 2.5 s after that, 9.11 2.5 s
+    after that; then the door lines (fix 1, second amendment: 10.1 2.5 s
+    after 9.11, 10.2 after 10.1's pace)."""
     client = game.connect()
-    heard = script_lines(take_kit(game, client, 0))
+    heard = script_lines(take_kit(game, client, 0, ticks=300))
     assert [lid for _, lid in heard] == ["9.8", "9.9", "9.10", "9.10h", "9.11", "10.1", "10.2"]
-    start = heard[0][0]
-    assert [tick - start for tick, _ in heard] == [0, 40, 65, 90, 115, 140, 180]
+    start, nine = heard[0][0], paced(game, "9.8")
+    assert [tick - start for tick, _ in heard] == [0, nine, nine+25, nine+50, nine+75, nine+100,
+                                                   nine+100+paced(game, "10.1")]
 
 
 @pytest.mark.parametrize(("index", "own"), [(0, "9.10h"), (2, "9.10c"), (3, "9.10o")])
@@ -196,17 +204,18 @@ def test_read_at_okafor_the_door_lines_wait_for_the_door(game: HeadlessServer) -
     assert early == ["9.8", "9.9", "9.10", "9.10h", "9.11"]          # No door line away from the door.
     late = [(tick, lid) for tick, lid in heard if tick >= 220]
     assert [lid for _, lid in late] == ["10.1", "10.2"]
-    assert late[0][0] - 220 <= 2 and late[1][0] - late[0][0] == 40
+    assert late[0][0] - 220 <= 2 and late[1][0] - late[0][0] == paced(game, "10.1")
 
 
-def test_leaving_the_hall_at_seven_seconds_keeps_what_was_said_and_drops_the_rest(game: HeadlessServer) -> None:
+def test_leaving_the_hall_after_the_kit_line_keeps_what_was_said_and_drops_the_rest(game: HeadlessServer) -> None:
     """Technical lead: no exemption from the hall drop (a playtest watch item).
-    At 7 s, 9.8, 9.9 and 9.10 were said; the template line, 9.11 and the
-    door lines are dropped. The kit itself was issued either way."""
+    Leaving 1 s after 9.10 (it was at 7 s; #317 paces 9.9 after 9.8's own
+    gap): 9.8, 9.9 and 9.10 were said; the template line, 9.11 and the door
+    lines are dropped. The kit itself was issued either way."""
     client = game.connect()
-    heard = take_kit(game, client, 0, leave_at=72)
+    heard = take_kit(game, client, 0, leave_at=2 + paced(game, "9.8") + 25 + 10)
     lines = script_lines(heard)
-    assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands; leave 7 s later.
+    assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands.
     assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10"]
     assert not game.core.opening.states[client.session.id]["queue"]
     assert game.core.characters.players[client.session.player_id].progress.get("errand")
@@ -214,9 +223,9 @@ def test_leaving_the_hall_at_seven_seconds_keeps_what_was_said_and_drops_the_res
 
 def test_the_paced_kit_lines_leave_speech_pacing_alone(game: HeadlessServer) -> None:
     """Fix 1 as amended: a delayed event line is never gated like speech and
-    never sets voice_tick; speech keeps its own four seconds."""
+    never sets voice_tick; speech keeps its own pace (#317)."""
     client = game.connect()
-    heard = kit_lines(take_kit(game, client, 0, ticks=80))
+    heard = kit_lines(take_kit(game, client, 0, ticks=2 + paced(game, "9.8") + 25 + 15))
     assert [lid for _, lid in heard] == ["9.10"]
     session, opening = client.session, game.core.opening
     state = opening.states[session.id]

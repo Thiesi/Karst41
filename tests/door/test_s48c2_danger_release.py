@@ -43,9 +43,15 @@ def test_after_drone_down_the_newest_lines_take_the_rows_at_80x24(info: DoorInfo
     stamp = game.core.characters.sim.views[client.session.id].previous["body"]["me"].get("danger_release")
     drone_line = next(line for line in reversed(client.session.log_ring) if line.get("script") == "6.6")
     assert stamp == drone_line["at"]  # The drone's newest line's `at`, never "now" (#253).
+    # #317: 6.2 now comes before the last hit, so only two lines (6.6, 6.8)
+    # follow it. One more ordinary line, still inside the hit's ten seconds,
+    # shows the release: a protected hit would hold its row against it.
+    client.session.emit("The hall is quiet.", kind="system", channel="system", role="chan_sys",
+                        at=game.core.clock.now_utc().isoformat())
+    game.step()
     rows = screen(game, client, model)
     shown = "\n".join(rows)
-    assert "The cable reels the pistol back" in shown
+    assert "The cable reels the pistol back" in shown and "The hall is quiet." in shown
     assert not any(word in shown for word in ("Hit: Training drone", "Miss: Training drone", "hits you for")), shown
 
 
