@@ -413,23 +413,21 @@ player holsters it. A fire press that is refused (a safe hub, a pocket)
 never draws. Other players can see who is drawn (terminal UI 2.4). NPCs
 never show the state.
 
-**In a truce zone the draw is the warning.** This amends the
-first-threat rule above for truce zones only. When a player draws there,
-every player who can see them gets the same threat warning a target
-gets, "<name> draws a weapon. Move to cover or safety.", shown the way
-"<name> raises a weapon at you." is shown. For each of those players the 2 s runs from the draw.
-The drawer's next fire press at one of them commits once the weapon has
-been out for 2 s, and nobody is warned twice for the same draw. The
-warning and its 2 s belong to one draw: holstering ends them, and a new
-draw warns again and starts a new 2 s. Repeated draws by the same player
-show each viewer one warning line per 30 s: later draws in that window
-add no new line for a viewer who already has one, though each still
-starts its own 2 s. A viewer who has had no line from that player in
-the last 30 s gets one. A player who did not see
-the draw gets the ordinary per-target warning and its 2 s when first
-targeted: they were out of sight, arrived later, or met someone who
-entered the zone already drawn. Every target is told by name and gets
-at least 2 s with a safe response.
+**In a truce zone the draw is the warning.** This amends the first-threat
+rule above for truce zones only. When a player draws there, every player
+who can see them gets the same threat warning a target gets, "<name>
+draws a weapon. Move to cover or safety.", shown the way "<name> raises a
+weapon at you." is shown. For each of those players the 2 s runs from
+the draw. The drawer's next fire press at one of them commits once the
+weapon has been out for 2 s, and nobody is warned twice for the same
+draw. The warning and its 2 s belong to one draw: holstering ends them,
+and every new draw warns again and starts a new 2 s. So that repeated
+draws can't flood other players' logs, a player who holsters in a truce
+zone can't draw there again for 5 s. A player who did not see the draw
+gets the ordinary per-target warning and its 2 s when first targeted:
+they were out of sight, arrived later, or met someone who entered the
+zone already drawn. Every target is told by name and gets at least 2 s
+with a safe response.
 
 The Wake equips the issued sidearm, baton and first patch. X cycles
 equipped weapons; V opens abilities and 1-5 binds an ability there.
