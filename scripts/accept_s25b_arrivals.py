@@ -13,7 +13,7 @@ import subprocess
 from typing import Any
 
 from accept_s10_netbbs import Connection, NativeProbe, wait
-from acceptance_settle import settled_now
+from acceptance_settle import settled, settled_now
 from acceptance_hall import crossed_quietly
 from build_city_content import build, read, write
 from karst41.content.loader import load_content
@@ -67,13 +67,14 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
     await asyncio.sleep(.1)
     asset = probe.game.content.text[zone.meta.lore[0]]
     expected = ' '.join(asset.body.strip().split('\n\n', 1)[0].splitlines())
+    label = f'arrival-{scenario}-{caller.caller.screen.width}x{caller.caller.screen.height}-{tier}'
+    # #295: settle, then save, then read the record (screen and log ring)
+    # with nothing awaited in between, so all three files describe one
+    # received state (the sleep above, or the settle, could let a frame or
+    # a log line arrive; review 7242638431).
+    await probe.capture(caller, label)
     logs = [line for line in caller.session.log_ring if line['id'] not in before_ids]
     arrival = next(line for line in logs if line['channel'] == 'zone' and line['text'] == expected)
-    label = f'arrival-{scenario}-{caller.caller.screen.width}x{caller.caller.screen.height}-{tier}'
-    # #295: settle, then save, then read the record from that same screen.
-    # Nothing awaits between the save and the record, so all three files
-    # describe one received state (the sleep above could let a frame start).
-    await probe.capture(caller, label)
     screen = caller.caller.screen
     layout = compute(screen.width, screen.height)
     log_rows = [''.join(screen.grid[y][layout.log.x:layout.log.x+layout.log.width])
@@ -105,8 +106,14 @@ async def capture(probe: NativeProbe, caller: Connection, tier: str,
             visible = compact(expected) in compact(''.join(rows))
             if visible:
                 break
+            mark = await probe.mark(caller)  # #295: the page after this PgDn, not before it.
             await caller.caller.write(b'\x1b[6~')
-            await asyncio.sleep(.1)
+            try:
+                # A PgDn on the last page may redraw nothing; then the screen
+                # stands as it is (acceptance_settle: since= needs a redraw).
+                await settled(caller.session, caller.caller, 2, since=mark)
+            except TimeoutError:
+                pass
         scroll_label = label+'-scrollback'
         # #295: settle the scrolled screen, save it, then record from it.
         await probe.capture(caller, scroll_label)
