@@ -50,17 +50,17 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     body = await acknowledged(probe, caller, previous)
     assert body['focus']['id'] == exit_.id and body['focus']['verb'] == 'go to', body['focus']
     rows = []
-    def save(scenario: str, body: dict[str, Any]) -> None:
+    async def save(scenario: str, body: dict[str, Any]) -> None:
         label = f's39-{scenario}-{width}x{height}-{tier}'
+        await probe.capture(caller, label)  # #295: settle first, then read the hint row.
         hint = caller.caller.screen.screen_text().splitlines()[compute(width, height).hint.y]
         assert body['focus']['verb'] in hint, hint
-        probe.save(caller, label)
         (probe.root/(label+'.json')).write_text(json.dumps(snapshot(caller.caller.screen),
             ensure_ascii=False, indent=2)+'\n', encoding='utf-8', newline='\n')
         rows.append({'capture': label, 'scenario': scenario, 'size': [width, height], 'tier': tier,
                      'focus': body['focus'], 'sha256': {suffix: sha256((probe.root/(label+suffix)).read_bytes()).hexdigest()
                                                        for suffix in ('.ans', '.txt', '.json')}})
-    save('exit-beside-regular', body)
+    await save('exit-beside-regular', body)
     await probe.travel(caller, 'sodium-tin-halo')
 
     # No shipped giver is beside an exit (see audit_s39_layout.py).
@@ -87,7 +87,7 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     probe.game.sim.reset_view(caller.session, caller.avatar)
     body = await acknowledged(probe, caller, previous)
     assert body['focus']['id'] == 's39-contact' and body['focus']['verb'] == 'survey', body['focus']
-    save('mission-beside-giver', body)
+    await save('mission-beside-giver', body)
     await caller.caller.write(b'e')
     await wait(lambda: owner.state.engine.instances[instance.id].state == 'complete')
     assert caller.avatar.zone == zone.id and caller.avatar.travel is None

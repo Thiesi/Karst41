@@ -66,8 +66,14 @@ async def run_size(probe: ContractProbe, width: int, height: int) -> dict[str,An
         for j in owner.state.engine.instances.values()))
     iid=next(j.id for j in owner.state.engine.instances.values()
              if j.offer==offer.id and j.roster[0].player==players[0].id)
-    assert len(owner.state.engine.instances[iid].stages[0].targets)==6
-    probe.save(a,f's19-six-target-terms-{width}')
+    job=owner.state.engine.instances[iid]
+    assert len(job.stages[0].targets)==6
+    # #295: the started job's own row, built as the panel builds it
+    # (contracts/panels.py, job.state then the contract's name). Main
+    # captured the "Proposal" row from before the start.
+    started=f'{job.state}  '+(owner.content.contracts[job.template].name or job.template)
+    await wait(lambda:started in a.caller.screen.screen_text())
+    await probe.capture(a,f's19-six-target-terms-{width}')
     await close_jobs(probe,a)
     await probe.route(a,'terraces-blocks')
     await wait(lambda:len([n for n in owner.world.actors.values() if n.behaviour.get('mission')==iid])==6)
@@ -104,7 +110,8 @@ async def run_size(probe: ContractProbe, width: int, height: int) -> dict[str,An
     await commit_key(probe,a,b'y',lambda:owner.state.engine.instances[iid].state=='turned_in')
     payouts=[dict(chits=p.chits_hand-before[i][0],xp=p.xp-before[i][1]) for i,p in enumerate((*players,late_player))]
     assert payouts==[dict(chits=250,xp=250),dict(chits=275,xp=250),dict(chits=0,xp=0)],payouts
-    probe.save(a,f's19-frozen-roster-paid-{width}')
+    await wait(lambda:'Contract settled: 250 chits' in a.caller.screen.screen_text())
+    await probe.capture(a,f's19-frozen-roster-paid-{width}')
     await close_jobs(probe,a)
     probe.report(f'S19 PASS {width}x{height}: four scaled to six, consent, useful actions, 250/275 chits; late join zero')
     for index,caller in enumerate((late,b,a)):

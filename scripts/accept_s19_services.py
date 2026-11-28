@@ -52,12 +52,26 @@ async def reconnect(probe: ContractProbe, previous: Connection, width: int, heig
     return result
 
 
-async def leave_network(probe: ContractProbe, caller: Connection) -> None:
+async def leave_network(probe: ContractProbe, caller: Connection) -> int | None:
+    """Jack out if jacked in. #295: returns a settled mark taken before the
+    J, so a capture after it can wait for the street, not the RETURNING
+    screen; None when the caller was not in the network."""
     lat=probe.service.core.lattice
     if caller.session.player_id in lat.presences:
+        mark=await probe.mark(caller)
         await key(caller,b'j')
         await wait(lambda:caller.session.player_id not in lat.presences)
         await wait(lambda:caller.session.id not in lat.transitions)
+        return mark
+    return None
+
+
+def street(probe: ContractProbe, caller: Connection) -> bool:
+    """#295: the header names the caller's zone (the RETURNING and menu
+    frames name neither)."""
+    lines=caller.caller.screen.screen_text().splitlines()
+    zone=probe.service.world.zones.get(caller.avatar.zone) if caller.avatar else None
+    return bool(lines) and zone is not None and zone.template.meta.name in lines[0]
 
 
 async def enter_core(probe: ContractProbe, caller: Connection, core: str, descriptor: dict[str,Any]) -> Any:
@@ -167,8 +181,10 @@ async def escort_stage(probe: ContractProbe, caller: Connection, iid: str, progr
     await probe.walk(caller,tile)
 
 
-async def drive_job(probe: ContractProbe, caller: Connection, iid: str, descriptor: dict[str,Any]) -> None:
+async def drive_job(probe: ContractProbe, caller: Connection, iid: str, descriptor: dict[str,Any]) -> int | None:
+    """Returns the mark of the job's last jack-out, if any (#295)."""
     owner=probe.service.core.contracts
+    mark=None
     while owner.state.engine.instances[iid].state=='active':
         instance=owner.state.engine.instances[iid]
         index=instance.index
@@ -182,7 +198,8 @@ async def drive_job(probe: ContractProbe, caller: Connection, iid: str, descript
             await probe.near(caller,target.object)
             await objective_key(probe,caller,lambda:owner.state.engine.instances[iid].index!=index)
         await wait(lambda:owner.state.engine.instances[iid].index!=index)
-        await leave_network(probe,caller)
+        mark=await leave_network(probe,caller) or mark
+    return mark
 
 
 async def reserve(probe: ContractProbe, caller: Connection, sid: str, allocation: str) -> str:
@@ -246,7 +263,7 @@ async def run_case(root: Path, python: Path, show: bool, width: int, height: int
                 assert owner.state.services.nodes[sid].reserved_until==deadline
                 await probe.route(caller,destination)
             before=player.chits_hand,player.xp
-            await drive_job(probe,caller,iid,descriptor)
+            mark=await drive_job(probe,caller,iid,descriptor)
             assert owner.state.services.nodes[sid].state=='allocated'
             assert player.chits_hand-before[0]==200 and player.xp-before[1]>=100
             if sid=='sump':
@@ -268,8 +285,12 @@ async def run_case(root: Path, python: Path, show: bool, width: int, height: int
                 else:
                     await encounter_row(probe,caller,'control:fx-relay-zero-release')
                     await wait(lambda:owner.world.zones[descriptor['zone']].objects['fx-relay-zero-hardware'].open is True)
-                await leave_network(probe,caller)
-            probe.save(caller,f's19-{sid}-{allocation}-{width}')
+                mark=await leave_network(probe,caller) or mark
+            # #295: the street after the jack-out (main captured the
+            # RETURNING screen). The header was on screen before the jack-in
+            # too, so after a jack-out it also needs a frame past the mark.
+            await wait(lambda:street(probe,caller))
+            await probe.capture(caller,f's19-{sid}-{allocation}-{width}',since=mark)
             service_results.append(dict(service=sid,allocation=allocation,chits=200,worker_xp=100,
                                         actual_xp=player.xp-before[1],reservation_deadline=deadline))
             probe.report(f'S19 PASS {width}x{height}: {sid} {allocation}, saved allocation and worker reward')
@@ -282,10 +303,14 @@ async def run_case(root: Path, python: Path, show: bool, width: int, height: int
         branch='clinic' if allocation=='common' else 'shield'
         assert owner.state.engine.branches[owner.state.engine.branch_key(pid,'walked-templates-s1')]==branch
         before=player.chits_hand
+        mark=await probe.mark(caller)  # #295: frames after this settlement's menu.
         iid=await settle_story(probe,caller,'kes-s1-2-diversion','fx-kestrel-board',descriptor,1 if allocation=='common' else 2)
         assert player.chits_hand-before==(400 if allocation=='common' else 200)
         balances=player.chits_hand,player.xp,dict(player.standing)
-        probe.save(caller,f's19-forks-{allocation}-{width}')
+        # #295: the street with the settlement line, after the jobs menu
+        # closes (main captured the menu still open).
+        await wait(lambda:street(probe,caller) and 'Contract settled' in caller.caller.screen.screen_text())
+        await probe.capture(caller,f's19-forks-{allocation}-{width}',since=mark)
         await probe.leave(caller,f's19-paid-left-{allocation}-{width}')
         await probe.service.stop()
         probe.service=Server(root/'world',tcp=True)
@@ -296,7 +321,8 @@ async def run_case(root: Path, python: Path, show: bool, width: int, height: int
         player=probe.game.players[pid]
         assert (player.chits_hand,player.xp,player.standing)==balances
         assert owner.state.engine.instances[iid].state=='turned_in'
-        probe.save(caller,f's19-paid-restart-{allocation}-{width}')
+        await wait(lambda:street(probe,caller))  # #295: a fresh connection's street.
+        await probe.capture(caller,f's19-paid-restart-{allocation}-{width}')
         await probe.leave(caller,f's19-service-left-{allocation}-{width}')
         result=dict(passed=True,size=[width,height],allocation=allocation,stage=stage,services=service_results,
                     forks=True,repair_reconnect=bool(service_results),paid_server_restart=True,**descriptor)

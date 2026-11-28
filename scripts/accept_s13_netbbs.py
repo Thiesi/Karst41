@@ -78,7 +78,7 @@ async def accept(root: Path, door_python: Path, show: bool,
             await wait(lambda: probe.game.players[a.session.player_id].name in b.caller.screen.screen_text())
             rows = await request(probe.service.install_dir, "lattice.who")
             assert len(rows) == 2 and len({row["cell"] for row in rows}) == 1
-            probe.save(a, f"s13-together-{width}x{height}")
+            await probe.capture(a, f"s13-together-{width}x{height}")
             probe.report(f"PASS two callers {width}x{height}: separate real terminals, same cell, loan/native rig, jacked glyph, safe refusal")
 
             # Reach a real boundary and demonstrate a named refusal.
@@ -92,7 +92,7 @@ async def accept(root: Path, door_python: Path, show: bool,
             await a.caller.write(b"\x1b[C" if dx > 0 else b"\x1b[D" if dx < 0 else b"\x1b[B" if dy > 0 else b"\x1b[A")
             await wait(lambda: "key program tier 2" in a.caller.screen.screen_text())
             assert presence.cell == before and presence.destination is None
-            probe.save(a, f"s13-gate-{width}x{height}")
+            await probe.capture(a, f"s13-gate-{width}x{height}")
 
             # Every authored sector is reached through its public baseline link.
             visited = {"lat-core"}
@@ -104,7 +104,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                 await wait(lambda: lattice.sectors.records[sid].district.upper()+" / LATTICE" in a.caller.screen.screen_text())
                 assert a.avatar.actor.position == original
                 visited.add(sid)
-                probe.save(a, f"s13-{sid}-{width}x{height}")
+                await probe.capture(a, f"s13-{sid}-{width}x{height}")
                 await a.caller.write(b"e")
                 await wait(lambda: presence.sector == "lat-core")
             probe.report(f"PASS all eleven sectors {width}x{height}: real public uplinks, committed layouts, no physical travel")
@@ -142,7 +142,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                     await asyncio.sleep(.3)
             await wait(lambda: "HP "+str(b.avatar.actor.health)+"/" in b.caller.screen.screen_text())
             assert b.avatar.actor.stance == "jacked" and b.avatar.actor.position == (27, 25)
-            probe.save(b, f"s13-unsafe-body-{width}x{height}")
+            await probe.capture(b, f"s13-unsafe-body-{width}x{height}")
             await b.caller.write(b"j")
             await wait(lambda: b.session.player_id not in lattice.presences)
             probe.report(f"PASS unsafe body {width}x{height}: grade-five/cleared-prior-heat fixture, native jack, zero evasion, real weapon hit, HP visible, public escape")

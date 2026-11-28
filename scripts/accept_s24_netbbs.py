@@ -73,7 +73,7 @@ async def forecast(probe: Any, caller: Any, pid: str, *, held: bool = False, lab
     player = probe.game.players[caller.session.player_id]
     saved = dict(player.progress['event_forecasts'][pid])
     await wait(lambda: 'FORECASTS' in caller.caller.screen.screen_text())
-    probe.save(caller, 's24-'+label+'-'+str(caller.session.caps['width']))
+    await probe.capture(caller, 's24-'+label+'-'+str(caller.session.caps['width']))
     for _ in range(2):
         before = panel.selected, caller.session.id in owner.views.menus
         await commit_key(probe, caller, b'\x1b', lambda: (panel.selected, caller.session.id in owner.views.menus) != before)
@@ -128,7 +128,7 @@ async def run(probe: Any, descriptor: dict[str, Any], size: tuple[int, int]) -> 
     nodes = probe.service.core.salvage.state['zones'][plan.where[0]]['nodes']
     assert sum(node.get('event') == pid for node in nodes.values()) == 10
     assert owner.scheduler.plans[pid].where == signature[1]
-    probe.save(cantor, 's24-ring-source-'+str(width))
+    await probe.capture(cantor, 's24-ring-source-'+str(width))
     probe.report(f'S24 PASS {width}x{height}: committed forecast survives restart; exact fixture ring adds ten nodes once')
     assert (await request(probe.service.install_dir, 'event.cancel', {'plan': pid}))['ok']
     held = await forecast(probe, cantor, pid, held=True, label='held-cancellation')
@@ -150,7 +150,7 @@ async def run(probe: Any, descriptor: dict[str, Any], size: tuple[int, int]) -> 
     await key(worker, b'e')
     await wait(lambda: 'inbound Core' in worker.caller.screen.screen_text())
     assert worker.avatar.zone == zone.id
-    probe.save(worker, 's24-curfew-inbound-'+str(width))
+    await probe.capture(worker, 's24-curfew-inbound-'+str(width))
     await probe.travel(cantor, next(exit.target_zone for exit in probe.service.world.zones[cantor.avatar.zone].template.meta.exits
         if not exit.target_zone.startswith('core-') and exit.target_zone in probe.service.world.zones))
     assert not cantor.avatar.zone.startswith('core-')
@@ -168,12 +168,12 @@ async def run(probe: Any, descriptor: dict[str, Any], size: tuple[int, int]) -> 
     surge = result['plan']['id']
     assert ice.template.id == 'ice_ticker'
     await wait(lambda: 'Surge in 5s' in cantor.caller.screen.screen_text())
-    probe.save(cantor, 's24-surge-warning-'+str(width))
+    await probe.capture(cantor, 's24-surge-warning-'+str(width))
     await wait(lambda: ice.template.id == 'ice_ticker_surge', 12)
     assert probe.service.clock.now_tick()-start >= 5*TICK_HZ
     assert ice.maximum-ice.integrity == damage and ice.phase_origin == casting
     assert not ice.template.black
-    probe.save(cantor, 's24-surge-active-'+str(width))
+    await probe.capture(cantor, 's24-surge-active-'+str(width))
     probe.report(f'S24 PASS {width}x{height}: native local warning remains visible for the compatible five-second swap')
     await leave_network(probe, cantor)
     await wait(lambda: probe.commerce.ready(cantor.session)
@@ -239,7 +239,7 @@ async def run(probe: Any, descriptor: dict[str, Any], size: tuple[int, int]) -> 
     bay = probe.service.world.zones[descriptor['zone']]
     assert bay.passable(tuple(descriptor['shortcut'])) and bay.passable((25,12))
     assert not any(name.startswith('event:') for name in bay.layers)
-    probe.save(worker, 's24-composed-cancel-'+str(width))
+    await probe.capture(worker, 's24-composed-cancel-'+str(width))
     probe.report(f'S24 PASS {width}x{height}: real service allocation and relay ownership survive event restart/cancel; one key receipt')
     for index, caller in enumerate((cantor,worker)):
         await probe.leave(caller, 's24-left-'+str(index))
