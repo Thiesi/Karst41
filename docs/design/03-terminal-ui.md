@@ -400,8 +400,8 @@ TARGET and the pinned vitals.
    beaconed member in another zone also gets a route row, `→` and the
    next zone toward them (`→ Meridian Plaza`), the zone name cut at whole
    words (section 6). There is no route row when they share your zone
-   (the `♦` on the map marks them), when their location is private, or
-   when no route is known.
+   (the `♦` on the map marks them), when their location is redacted
+   (private interiors, remote Silt rooms), or when no route is known.
 7. **Pinned to the bottom**: name (and handle at 132x50 if it differs
    and fits whole, section 6),
    grade, HP, STA and SHK bars, chits and the lease row. Until a Wake
