@@ -118,6 +118,31 @@ class ZoneInstance:
         door = self.doors.get(tile)
         return door.open is True if door is not None else self.tiles[key].passable
 
+    def remembers_truly(self, cells: dict[Tile, str]) -> bool:
+        """#326: remembered terrain still describes this map.
+
+        Memory records `tile_id`, which is the template's tile or, under a
+        geometry layer, the layer's tile. Layers come from the zone's
+        declared layouts, except an event hazard, which paints its sites with
+        a hazard tile on the spot (`event_world.py`, review 7260650636), so a
+        remembered hazard tile is transient and still true. Door, shutter and
+        lockdown controls change a door's state, not its tile. Any other
+        cell means the map changed since it was seen, so the caller drops
+        the zone's whole memory: half an old corridor is worse than none
+        (technical lead, #326).
+        """
+        layouts: dict[Tile, set[str]] = {}
+        for layout in self.template.meta.layouts:
+            for change in layout.changes:
+                layouts.setdefault(change.tile, set()).add(change.tile_id)
+
+        def true(tile: Tile, key: str) -> bool:
+            if self.template.tile_at(tile) == key or key in layouts.get(tile, ()):
+                return True
+            kind = self.tiles.get(key)
+            return kind is not None and kind.hazard is not None
+        return all(true(tile, key) for tile, key in cells.items())
+
     def reachable(self, landings: frozenset[Tile] = frozenset()) -> frozenset[Tile]:
         """#318: the floor a walk can reach from the spawn, an exit or a landing.
 
