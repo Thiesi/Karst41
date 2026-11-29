@@ -437,10 +437,17 @@ class Characters:
         player.bbs_handle = actor.handle
         avatar = retained or Avatar(actor, player.zone)
         if retained is None:
-            for zone_id, blob in player.progress.get("memory", {}).items():
+            memory = player.progress.get("memory", {})
+            for zone_id, blob in list(memory.items()):
                 if zone_id in self.world.zones:
                     zone = self.world.zones[zone_id].template
-                    avatar.perception.remembered[zone_id] = unpack_memory(blob, zone.width, zone.height)
+                    cells = unpack_memory(blob, zone.width, zone.height)
+                    if not self.world.zones[zone_id].remembers_truly(cells):
+                        # #326: the map changed while this character was away;
+                        # the next save stores what they chart afresh.
+                        cells = {}
+                        del memory[zone_id]
+                    avatar.perception.remembered[zone_id] = cells
             avatar.seen_zones = set(player.progress.get("seen_zones", []))
             self.world.enter(actor, player.zone, self.world.free_tile(player.zone, player.tile, actor, resume=True))
         session.player_id, session.subscribed, session.player_name = player.id, player.zone, player.name
