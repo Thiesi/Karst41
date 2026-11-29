@@ -25,18 +25,25 @@ read and the hall left (only the errand, a per-character flag, goes on).
   instead and may speak under the record, so it is heard before the hall
   door opens (fourth amendment, 2026-11-15, owner-approved for 6.2; extended
   to every owed anchor by the owner 2026-11-29, #321, which replaces the
-  fifth amendment's "other owed anchors follow 9.9"). A non-anchor follower
-  of a line from before the record is stale and never queued (technical
-  lead). The kit still waits for any owed anchor: 9.10 comes its delay
-  after the last of them (fifth amendment, 2026-11-15, owner-approved).
+  fifth amendment's "other owed anchors follow 9.9"). Under the record the
+  template answer (9.3-9.6) and then 9.7 go ahead of them, and they follow
+  in beat order (owner, 2026-11-29, #322; `order`). A non-anchor line of a
+  beat before the record is stale once the record opens and never said
+  (technical lead; 7.1 too, #322). 6.5 is said only straight after 6.2
+  (`adjacent`). The kit still waits for any owed anchor: 9.10 comes its
+  delay after the last of them (fifth amendment, 2026-11-15, owner-approved).
 - Quiet for speech: a target set, an ICE warned, a menu or text page open,
   jacked in, or within P8's ten-second danger hold. The drone lesson's
   lines hold only while the drone can still act: down, skipped or inert
   ends the hold (third amendment, 2026-11-15, owner-approved;
   `karst41.server.danger`). `fight` lines may speak during the drone
   fight; `record` lines while the record or the name prompt is open.
-- Leaving the hall drops every waiting line: nothing from the hall plays
-  outside it.
+- Leaving the hall drops every waiting line except the survivors: the
+  record's lines already due, its tail 10.1, and the owed anchors (the
+  opening follow-up; #322 option (b), technical lead and creative lead
+  2026-11-29). They finish outside in queue order, after each new zone's
+  arrival paragraph (`arrived`), labelled "<name> (hall)"; while they wait
+  `holds_speech` keeps the street quiet. Nothing new triggers outside.
 - P8's `admit()` is bypassed; each script line sets `session.voice_tick`,
   so barks and ambience stay quiet behind it, and while a speech line is
   due `admit()` refuses them outright (#258, `holds_speech`). S48d's wall
@@ -64,6 +71,7 @@ from karst41.server.sessions import Session
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
 SCRIPT_ID = "wake-opening"
+SURVIVOR_SECONDS = 120  # #322: hall lines still owed outside are dropped this long after the exit.
 
 
 def pace_ticks(text: str) -> int:
@@ -100,6 +108,8 @@ class Opening:
         self.missed_heard: set[str] = set()  # Connections that sent `log_missed` (S48c3b).
         self.paced: dict[str, tuple[int, int, str]] = {}  # #317: the last scripted line's (voice tick, gap, id).
         self.where: dict[str, str] = {}  # The zone each session was last ticked in (arrival pacing).
+        self.exited: dict[str, int] = {}  # The tick each session was first seen outside the hall (#322 bound).
+        self.attached: set[str] = set()   # Attached since their last tick: resume drops survivors outside.
         self.chain_fits: dict[str, bool] = {}  # #317 ruling: a chained line keeps its delay when both fit.
         self.lines: dict[str, tuple[int, s.ScriptLine]] = {}
         self.after: dict[str, list[str]] = {}
@@ -140,6 +150,7 @@ class Opening:
             state["beat_tick"] = self.core.clock.now_tick()
         state["pos"] = None
         self.states[session.id] = state
+        self.attached.add(session.id)
         pending = state.pop("kit_pending", None)
         if pending is not None:  # A commit that found no session (review 6889245226).
             self.push(session, "kit_issued", pending)
@@ -151,6 +162,9 @@ class Opening:
         self.walked.pop(session.id, None)
         self.missed_heard.discard(session.id)
         self.paced.pop(session.id, None)
+        self.where.pop(session.id, None)
+        self.exited.pop(session.id, None)
+        self.attached.discard(session.id)
         return self.states.pop(session.id, None)
 
     def log_missed(self, session: Session) -> None:
@@ -190,8 +204,17 @@ class Opening:
         state = self.states.get(session.id)
         if state is None or state.get("done") or not self.script:
             return False
-        if (state["queue"] or state.get("deferred")) and not self.in_hall(session):
-            return True  # The follow-up's ruling 3: the street waits for the last survivor.
+        if not self.in_hall(session):
+            # The follow-up's ruling 3: the street waits for the last survivor,
+            # but only while it could speak (#322 review bound, technical lead
+            # 2026-11-29): a survivor held by a gate (a menu, a target, jacked
+            # in, a danger hold) leaves the street free and waits its turn.
+            # One waiting only on its own pace or the arrival paragraph still
+            # holds, so no bark comes between two hall lines.
+            if state["queue"]:
+                ln = self.lines[state["queue"][0][0]][1]
+                return ln.kind != "speech" or not self.quiet(session, ln, tick, pace=False)
+            return bool(state.get("deferred"))
         return any(lid in self.lines and self.lines[lid][1].kind == "speech" and due <= tick
                    for lid, _, due in state["queue"])
 
@@ -523,9 +546,10 @@ class Opening:
                                 due=self.core.clock.now_tick() + round(nxt.delay * TICK_HZ))
         self.release(session, state)
 
-    def quiet(self, session: Session, ln: s.ScriptLine, tick: int) -> bool:
-        """Speech only (creative lead, fix 1)."""
-        if session.voice_tick is not None:
+    def quiet(self, session: Session, ln: s.ScriptLine, tick: int, pace: bool = True) -> bool:
+        """Speech only (creative lead, fix 1). `pace=False` asks only about the
+        gates (a menu, a target, jacked in, a danger hold), not the gap."""
+        if pace and session.voice_tick is not None:
             spoken, gap, lead = self.paced.get(session.id, (None, 0, ""))
             # #317: behind this script's own line, its paced gap, except that a
             # line chained to it keeps its authored delay when the two fit the
@@ -573,12 +597,26 @@ class Opening:
                 self.states.pop(sid, None)
                 self.paced.pop(sid, None)
                 self.where.pop(sid, None)
+                self.exited.pop(sid, None)
+                self.attached.discard(sid)
                 continue
             avatar = self.game.sim.avatars.get(session.user_id)
             if avatar is None:
                 continue
             actor = avatar.actor
             in_hall = actor.zone == self.script.zone
+            resumed = sid in self.attached
+            self.attached.discard(sid)
+            if in_hall:
+                self.exited.pop(sid, None)
+            elif state["queue"] or state.get("deferred"):
+                exited = self.exited.setdefault(sid, tick)
+                # #322 review bound (technical lead, 2026-11-29): survivors are
+                # dropped on a resume outside the hall (the moment has passed)
+                # and 120 s after the hall exit. A line lost so is player-gated,
+                # not a loss of a line main speaks: main dropped all at the exit.
+                if resumed or tick - exited >= SURVIVOR_SECONDS * TICK_HZ:
+                    state["queue"], state["deferred"] = [], []
             if not in_hall:
                 # Nothing from the hall plays outside it (creative lead, fix 3),
                 # except the record's lines already due and the owed anchors

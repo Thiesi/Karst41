@@ -494,6 +494,11 @@ runner contract with the creative lead's fixes.
     jacked_in`, is stale once the record is open (`stale`), and is
     dropped at the exit; 10.2 is stale outside; 6.5 is `adjacent`, said
     only straight after 6.2 (`apart`);
+  - **the bound** (technical lead, 2026-11-29, on the #322 head reviews):
+    outside the hall `holds_speech` holds only while the head survivor
+    is not gated (`quiet(pace=False)`); survivors are dropped
+    `SURVIVOR_SECONDS` (120) after the exit and on a resume outside the
+    hall; such losses are player-gated;
   - **owner decision, 2026-11-29:** under the record the template answer
     (9.3-9.6) and then 9.7 go ahead of owed anchors, which follow in
     beat order (`Opening.order`), then 9.8.

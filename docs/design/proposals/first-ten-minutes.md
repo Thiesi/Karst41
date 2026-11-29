@@ -218,7 +218,13 @@ Conventions:
   and every owed anchor (2.1, 3.1, 3.3, 6.2, 6.5) finish on the first
   screen outside, in queue order and pace, and the street's own first
   voice waits for the last of them (51 s at most on the eight newcomer
-  paths measured for #322). Nothing new is triggered outside. A line
+  paths measured for #322). Nothing new is triggered outside. The wait is
+  bounded (technical lead, 2026-11-29): the street is held only while the
+  next survivor could speak, so a menu, a target, a jack-in or a danger
+  hold leaves the street free and the survivor plays after it; survivors
+  still owed 120 s after the hall exit are dropped, and so are any found
+  outside the hall on a resume. A line lost that way is player-gated, not
+  a loss of a line main speaks, since main dropped them all at the exit. A line
   heard outside is the hall's channel reaching the clinic step, and its
   speaker reads "Dr. Ilse Vantongeren (hall)" or "Nurse Bea Okafor
   (hall)". Other waiting lines are still dropped at the exit: 7.1 is a

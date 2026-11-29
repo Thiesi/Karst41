@@ -255,3 +255,94 @@ def test_followup_6_5_is_skipped_when_another_line_comes_between(game: HeadlessS
     assert not opening.apart(state, six_five)
     state["spoken"] += ["9.3s"]
     assert opening.apart(state, six_five)
+
+
+# --- #322 review bound (technical lead, 2026-11-29) --------------------------
+
+def leave_with_survivors(game: HeadlessServer, client) -> dict:
+    """The fast path: the record at once, named, out through the hall door
+    the moment it lets you, so owed anchors and the record are still due."""
+    state = game.core.opening.states[client.session.id]
+    walk_to_record(game, client, 2)
+    choose_and_name(game, client)
+    door = next(e for e in game.core.world.zones[HALL].template.meta.exits if e.target_zone == "vatside-clinics")
+    place(game, client, HALL, tuple(door.tile))
+    game.step(2)
+    act(game, client, Frame("key", {"k": "e", "t": 0}))
+    game.step(1)
+    assert game.core.world.actors[client.session.player_id].zone == "vatside-clinics"
+    assert state["queue"], "nothing was left to finish outside"
+    return state
+
+
+def shop(game: HeadlessServer, client) -> None:
+    """Open a commerce menu with its key (I, the inventory: the same
+    `commerce.menus` gate as a vendor's). Clinic Row is contested, so a menu
+    there times out after 60 s; a player who keeps at it opens it again."""
+    if client.session.id in game.core.commerce.menus:
+        close_menu(game, client)
+    act(game, client, Frame("key", {"k": "i", "t": 0}))
+    assert client.session.id in game.core.commerce.menus
+
+
+def close_menu(game: HeadlessServer, client) -> None:
+    act(game, client, Frame("intent", {"name": "menu_close", "args": {}}))  # What the door sends for Esc.
+    assert client.session.id not in game.core.commerce.menus
+
+
+def test_followup_a_menu_on_the_street_does_not_mute_it_and_the_survivor_waits(game: HeadlessServer) -> None:
+    """(1) A survivor held by a gate (an open commerce menu) leaves the street
+    free; it plays once the menu closes, at pace."""
+    client = game.connect()
+    opening, commerce = game.core.opening, game.core.commerce
+    state = leave_with_survivors(game, client)
+    shop(game, client)
+    spoken = len(state["spoken"])
+    for _ in range(300):
+        game.step()
+        assert client.session.id in commerce.menus
+        assert not opening.holds_speech(client.session, game.core.clock.now_tick())  # The street may speak.
+    speech = [lid for lid in state["spoken"][spoken:] if opening.lines[lid][1].kind == "speech"]
+    assert not speech and state["queue"]                              # Held, not lost.
+    close_menu(game, client)
+    game.step(150)
+    assert [lid for lid in state["spoken"][spoken:] if opening.lines[lid][1].kind == "speech"]
+
+
+def test_followup_survivors_still_owed_120_s_after_the_exit_are_dropped(game: HeadlessServer) -> None:
+    """(2) Player-gated, not a loss of a line main speaks: main dropped them
+    all at the exit."""
+    from karst41.server.script import SURVIVOR_SECONDS
+    from karst41.server.clock import TICK_HZ
+    client = game.connect()
+    opening, commerce = game.core.opening, game.core.commerce
+    state = leave_with_survivors(game, client)
+    for _ in range(SURVIVOR_SECONDS * TICK_HZ // 500):
+        shop(game, client)                                            # Keeps shopping.
+        game.step(500)
+    shop(game, client)
+    game.step(SURVIVOR_SECONDS * TICK_HZ % 500 - 25)
+    assert state["queue"]                                             # Still owed just before.
+    game.step(30)
+    assert not state["queue"] and not state.get("deferred")
+    close_menu(game, client)
+    spoken = len(state["spoken"])
+    game.step(100)
+    assert state["spoken"][spoken:] == []
+    assert not opening.holds_speech(client.session, game.core.clock.now_tick())
+
+
+def test_followup_a_resume_outside_the_hall_drops_the_survivors(game: HeadlessServer) -> None:
+    """(3) The runner's resume path (stop, then start with the stored state,
+    as a reconnect attaches it): the moment has passed."""
+    client = game.connect()
+    opening = game.core.opening
+    state = leave_with_survivors(game, client)
+    kept = opening.stop(client.session)
+    assert kept is state and state["queue"]
+    opening.start(client.session, state)
+    spoken = len(state["spoken"])
+    game.step(2)
+    assert not state["queue"] and not state.get("deferred")
+    game.step(200)
+    assert state["spoken"][spoken:] == []
