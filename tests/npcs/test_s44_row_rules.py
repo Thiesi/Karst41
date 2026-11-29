@@ -257,7 +257,7 @@ def test_s44_door_refuses_at_travel_and_shows_out_from_inside(row):
     assert any("still asking about you. Try me in 5 min." in text for text in lines(a))
     # Inside when the answer starts (a drone or burn sent from the Halo).
     player(game, a).keeper_answer = None
-    place(game, a, HALO, (5, 5))
+    place(game, a, HALO, (12, 12))  # #318: open floor in the demo's Halo.
     game.core.npcs.keep_truce(body(game, a), regular(game, "victim2", (40, 5)), "sable")
     assert "Sable is waiting for you on Sodium Row." in lines(a)
     game.step(10)

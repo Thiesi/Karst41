@@ -175,7 +175,7 @@ def test_the_street_marks(info, repo_root, request, width, height, tier, zone, t
 @pytest.mark.parametrize('width,height,tier', CASES)
 @pytest.mark.parametrize(('zone', 'stand', 'door', 'name'), [
     (HALL, (35, 16), (38, 16), 'way_out_hall'),
-    ('sodium-tin-halo', (4, 3), (2, 2), 'way_out_halo')])
+    ('sodium-tin-halo', (9, 10), (7, 10), 'way_out_halo')])  # #318: the demo map's door.
 def test_a_way_out_is_drawn(info, repo_root, request, width, height, tier, zone, stand, door, name):
     # Terminal UI 2.2 (#265): the street door is `»` once seen; the corridor
     # door and every door into a place stay `+`.

@@ -34,7 +34,7 @@ def at_the_counter_with_the_parcel(width: int, height: int, stop_at_the_shelf: b
     create(game, caller, archetype=0, card='none')
     owner, pid = game.core.contracts, caller.session.player_id
     owner.game.players[pid].progress['wake_combat'] = 'skipped'
-    place(game, caller, 'sodium-tin-halo', (8, 14))
+    place(game, caller, 'sodium-tin-halo', (34, 9))
     proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
     owner.consent(proposal.id, pid)
     owner.start(proposal.id, pid)
@@ -52,7 +52,7 @@ def at_the_counter_with_the_parcel(width: int, height: int, stop_at_the_shelf: b
         return game, caller, raw, job
     owner.actions.perform(caller.session, iid, job().stages[2].targets[0])
     game.commit_commerce()
-    place(game, caller, 'sodium-tin-halo', (8, 14))
+    place(game, caller, 'sodium-tin-halo', (34, 9))
     game.step(2)
     return game, caller, raw, job
 

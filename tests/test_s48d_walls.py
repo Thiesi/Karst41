@@ -41,7 +41,7 @@ def line(lid, name, text, zones=(ROW,), answer='', count=0, rects=()):
                       zones=zones, answer=answer)
 
 
-def caller(game, uid, zone=ROW, tile=(25, 6)):
+def caller(game, uid, zone=ROW, tile=(25, 11)):
     client = game.connect({'user_id': uid, 'handle': f'Wall{uid}', 'node_name': 'S48d'})
     create(game, client, name=f'Wall{uid}', card='none')  # The direct path: no live opening.
     place(game, client, zone, tile)
@@ -89,7 +89,7 @@ def player(game, client):
 
 def test_the_shipped_lines_validate_and_the_layer_is_on(shipped):
     assert shipped.walls is not None and shipped.walls.enabled and shipped.walls.per_evening == 3
-    assert len(shipped.walls.lines) == 25
+    assert len(shipped.walls.lines) == 28  # #318: W20, W21 and W28 back with the bar names.
     assert not [p for p in validate(shipped) if 'walls' in p.path or 'line w' in p.message]
     order = [ln.id for ln in shipped.walls.lines]
     assert order.index('w10') < order.index('w11') and order.index('w19') < order.index('w06')
@@ -149,13 +149,13 @@ def test_bump_three_into_the_hall_west_wall_says_w02_to_that_caller_alone(shippe
 
 def test_a_bump_into_an_actor_counts_nothing_and_any_other_input_resets(shipped):
     game = HeadlessServer(quiet(shipped, 'w15'), character_state={})
-    me, other = caller(game, 1, ROW, (10, 20)), caller(game, 2, ROW, (11, 20))
+    me, other = caller(game, 1, ROW, (10, 11)), caller(game, 2, ROW, (11, 11))
     game.step(TICK_HZ)
     for _ in range(4):
         move(game, me, 'right')  # Into the other caller.
         game.step(5)
     assert walls(game).ears[me.session.id].bumps == 0 and heard(game, me) == []
-    place(game, me, ROW, (1, 20))
+    place(game, me, ROW, (1, 10))
     for _ in range(2):
         move(game, me, 'left')  # Into the west wall.
     act(game, me, Frame('intent', {'name': 'resync', 'args': {}}))  # Any other input.
@@ -175,7 +175,7 @@ def test_idle_thirty_on_the_row(shipped):
 
 def test_region_outside_the_tin_halo_says_w18_and_its_answer_whole_and_adjacent(shipped):
     game = HeadlessServer(quiet(shipped, 'w18'), character_state={})
-    me = caller(game, 1, ROW, (90, 26))
+    me = caller(game, 1, ROW, (86, 12))
     got = seconds(game, me, 2)
     assert [ln['text'] for ln in got] == ["That sign never goes out. People think it's luck.",
                                           "Row grid: circuit 14 draws no current. Ticket closed, no fault."]
@@ -207,14 +207,14 @@ def test_zone_entered_never_fires_past_its_window(shipped):
     me = caller(game, 1, PLAZA, (40, 20))
     game.step(TICK_HZ)
     me.session.voice_tick = game.clock.now_tick() + (w.ARRIVAL_SECONDS + 5) * TICK_HZ - 20 * TICK_HZ
-    place(game, me, ROW, (40, 20))
+    place(game, me, ROW, (40, 12))
     assert seconds(game, me, w.ARRIVAL_SECONDS + 10) == []
     assert 'w14' not in player(game, me).progress.get('walls', ())
 
 
 def test_jack_in_and_jack_out_at_a_row_terminal_both_reach_the_caller(shipped):
     game = HeadlessServer(quiet(shipped, 'w12', 'w13'), character_state={})
-    me = caller(game, 1, ROW, (19, 16))
+    me = caller(game, 1, ROW, (3, 16))
     game.step(TICK_HZ)
     act(game, me, Frame('key', {'k': 'j', 't': 0}))
     game.step(3)
@@ -323,7 +323,7 @@ def test_three_per_evening_carried_across_a_reconnect_and_reset_by_a_new_login(s
 
 def test_the_off_switch_silences_the_layer_and_counts_nothing(shipped):
     game = HeadlessServer(quiet(shipped, enabled=False), character_state={})
-    me = caller(game, 1, ROW, (90, 26))
+    me = caller(game, 1, ROW, (86, 12))
     for _ in range(4):
         move(game, me, 'down')
     assert seconds(game, me, 100) == []
@@ -335,10 +335,10 @@ def test_the_off_switch_silences_the_layer_and_counts_nothing(shipped):
 def test_refused_in_the_danger_hold_and_said_once_it_ends(shipped):
     """A danger line inside the 10 s hold is never pushed out of view."""
     game = HeadlessServer(quiet(shipped, 'w18'), character_state={})
-    me = caller(game, 1, ROW, (80, 20))
+    me = caller(game, 1, ROW, (78, 12))
     game.step(TICK_HZ)
     me.session.emit('Danger.', kind='danger', channel='zone', role='log_danger', at=game.clock.now_utc().isoformat())
-    place(game, me, ROW, (90, 26))
+    place(game, me, ROW, (86, 12))
     got = seconds(game, me, 8)
     assert got == [] and 'w18' not in player(game, me).progress.get('walls', ())
     assert [ln['text'] for ln in seconds(game, me, 4)][:1] == ["That sign never goes out. People think it's luck."]
@@ -346,10 +346,10 @@ def test_refused_in_the_danger_hold_and_said_once_it_ends(shipped):
 
 def test_refused_while_threatened_or_travelling(shipped):
     game = HeadlessServer(quiet(shipped, 'w16'), character_state={})
-    me = caller(game, 1, ROW, (26, 6))
-    hostile = make_actor(game.core.loop.content.npcs['npc-wake-drone'], 'drone', {'home': (24, 6)})
+    me = caller(game, 1, ROW, (26, 11))
+    hostile = make_actor(game.core.loop.content.npcs['npc-wake-drone'], 'drone', {'home': (24, 11)})
     hostile.marked = True
-    game.core.world.enter(hostile, ROW, (24, 6))
+    game.core.world.enter(hostile, ROW, (24, 11))
     body(game, me).target = hostile.id
     assert seconds(game, me, 40) == []
     game.core.world.leave(hostile)
@@ -365,7 +365,7 @@ def test_silent_for_an_unread_body_and_while_the_opening_runs(shipped):
     game = HeadlessServer(quiet(shipped, 'w16', 'w01'), character_state={})
     unread = game.connect({'user_id': 1, 'handle': 'Unread', 'node_name': 'S48d'})
     game.step(2)
-    place(game, unread, ROW, (60, 20))
+    place(game, unread, ROW, (60, 12))
     game.frames_for(unread)
     assert seconds(game, unread, 40) == []
     me = caller(game, 2)
@@ -402,7 +402,7 @@ def test_p8_ambience_and_a_wall_line_share_one_budget(shipped):
     comes first, the other waits the budget out, and both reach the caller."""
     content = quiet(shipped, 'w18')
     game = HeadlessServer(content, character_state={})
-    me = caller(game, 1, ROW, (80, 20))
+    me = caller(game, 1, ROW, (78, 12))
     ambience = game.core.dialogue.ambience
     texts = set(content.looks[ROW].ambient)
 
@@ -418,7 +418,7 @@ def test_p8_ambience_and_a_wall_line_share_one_budget(shipped):
     ambience.zones[ROW].ambient_due = game.clock.now_tick() + 1  # The Row's ambience first.
     first = log(2)
     assert len(first) == 1 and first[0][1] in texts
-    place(game, me, ROW, (90, 26))  # Then into W18's region: the budget holds it.
+    place(game, me, ROW, (86, 12))  # Then into W18's region: the budget holds it.
     early = log(15)
     assert not [t for _, t in early if t not in texts]
     later = log(10)
@@ -436,8 +436,8 @@ def test_p8_ambience_and_a_wall_line_share_one_budget(shipped):
 def test_stepping_out_of_the_tin_halo_is_a_row_arrival(shipped):
     """Creative lead: the first arrival after Vesper's page is usually out of the Halo."""
     game = HeadlessServer(quiet(shipped, 'w14'), character_state={})
-    me = caller(game, 1, 'sodium-tin-halo', (2, 3))
-    move(game, me, 'up')  # Onto the door back to the Row (2, 2), then E, as a caller does.
+    me = caller(game, 1, 'sodium-tin-halo', (8, 10))
+    move(game, me, 'left')  # Onto the door back to the Row (7, 10), then E, as a caller does.
     game.step(5)
     act(game, me, Frame('key', {'k': 'e', 't': 0}))
     got = []
@@ -454,7 +454,7 @@ def test_stepping_out_of_the_halo_is_not_inside_w18(shipped):
     """Creative lead: the voice's first appearance at the door is W14 alone."""
     w18 = next(ln for ln in shipped.walls.lines if ln.id == 'w18')
     inside = {(x, y) for rx, ry, wd, ht in w18.trigger.rects for x in range(rx, rx + wd) for y in range(ry, ry + ht)}
-    assert (94, 27) not in inside and (94, 26) not in inside and (90, 26) in inside
+    assert (89, 12) not in inside and (90, 12) not in inside and (86, 12) in inside  # Landing, door (#318).
 
 
 def test_the_openings_view_wiring_does_not_depend_on_the_wall_voice(shipped, monkeypatch):
@@ -481,7 +481,7 @@ def jack_in_at_a_row_terminal(game, me):
 def test_moving_on_the_lattice_says_no_idle_line(shipped):
     """Lattice moves go to the lattice route, not the street, and still count as input."""
     game = HeadlessServer(quiet(shipped, 'w16'), character_state={})
-    me = caller(game, 1, ROW, (19, 16))
+    me = caller(game, 1, ROW, (3, 16))
     game.step(TICK_HZ)
     jack_in_at_a_row_terminal(game, me)
     heard(game, me)
@@ -495,7 +495,7 @@ def test_moving_on_the_lattice_says_no_idle_line(shipped):
 def test_standing_still_on_the_lattice_says_no_idle_line(shipped):
     """Polled triggers hold only in the zone view; a jacked-in caller isn't in the place."""
     game = HeadlessServer(quiet(shipped, 'w16'), character_state={})
-    me = caller(game, 1, ROW, (19, 16))
+    me = caller(game, 1, ROW, (3, 16))
     game.step(TICK_HZ)
     jack_in_at_a_row_terminal(game, me)
     assert seconds(game, me, 40) == []

@@ -91,11 +91,14 @@ def test_design_5_5_shipped_halo_post_fills_beside_arriving_caller(city, repo_ro
     shipped = load_content(repo_root / "src/karst41/content").zones[zone.id]
     spec = next(sp for sp in shipped.meta.spawners if sp.id == "halo-bouncer")
     zone.template = replace(zone.template, meta=replace(zone.template.meta, spawners=(spec,)))
-    place(game, caller, zone.id, zone.template.meta.spawn)
+    # #318: the demo map's door landing (8, 10), with the bouncer's post (9, 9) beside it.
+    landing = next(ex.target_tile for ex in game.core.world.zones["sodium-row"].template.meta.exits
+                   if ex.target_zone == zone.id)
+    place(game, caller, zone.id, landing)
     bouncers = [a for a in zone.actors.values() if a.behaviour.get("spawner") == spec.id]
     assert len(bouncers) == 1
-    assert bouncers[0].position == (4, 3)
-    assert body(game, caller).position == (3, 3)
+    assert bouncers[0].position == (9, 9)
+    assert body(game, caller).position == (8, 10)
 
 
 @pytest.mark.parametrize("key", ["npc-patient", "npc-sodium-regular", "npc-plainclothes-warden"])
@@ -155,8 +158,8 @@ def test_design_5_5_tick_keeps_wander_and_patrol_off_exit(city, monkeypatch, kin
 
 
 @pytest.mark.parametrize("key, exit_id, start", [
-    ("npc-sodium-regular", "to-core-plaza", (3, 2)),
-    ("npc-plainclothes-warden", "to-sodium-tin-halo", (94, 25)),
+    ("npc-sodium-regular", "to-core-plaza", (2, 12)),        # #318: the demo map's exits.
+    ("npc-plainclothes-warden", "to-sodium-tin-halo", (89, 12)),
 ])
 def test_design_5_5_shipped_row_wanderers_keep_plaza_and_halo_exits_clear(city, repo_root, monkeypatch, key, exit_id, start):
     game, caller = city

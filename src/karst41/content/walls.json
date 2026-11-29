@@ -304,10 +304,10 @@
         "name": "region",
         "rects": [
           [
-            84,
-            25,
-            9,
-            4
+            82,
+            11,
+            7,
+            3
           ]
         ]
       },
@@ -323,32 +323,32 @@
         "name": "region",
         "rects": [
           [
-            8,
-            8,
+            13,
+            9,
+            2,
+            1
+          ],
+          [
+            35,
+            9,
             1,
             1
           ],
           [
-            18,
-            8,
+            38,
+            9,
             1,
             1
           ],
           [
-            50,
-            8,
+            57,
+            9,
             1,
             1
           ],
           [
-            63,
-            8,
-            1,
-            1
-          ],
-          [
-            75,
-            8,
+            70,
+            9,
             1,
             1
           ]
@@ -365,8 +365,8 @@
         "name": "region",
         "rects": [
           [
-            28,
-            6,
+            24,
+            18,
             5,
             3
           ]
@@ -383,8 +383,8 @@
         "name": "region",
         "rects": [
           [
-            37,
-            19,
+            51,
+            18,
             3,
             3
           ]
@@ -401,22 +401,22 @@
         "name": "region",
         "rects": [
           [
-            18,
+            2,
             14,
             3,
             3
           ],
           [
-            49,
-            14,
+            39,
+            15,
             3,
-            3
+            2
           ],
           [
-            79,
-            14,
-            3,
-            3
+            84,
+            2,
+            1,
+            4
           ]
         ]
       },
@@ -451,31 +451,79 @@
         "rects": [
           [
             1,
-            1,
-            3,
-            1
-          ],
-          [
-            1,
-            3,
-            3,
-            1
-          ],
-          [
-            1,
+            11,
             2,
-            1,
             1
           ],
           [
-            3,
+            1,
+            13,
             2,
+            1
+          ],
+          [
+            2,
+            12,
             1,
             1
           ]
         ]
       },
       "text": "Up there they don't listen. Down here, sometimes.",
+      "zones": [
+        "sodium-row"
+      ]
+    },
+    {
+      "id": "w20",
+      "trigger": {
+        "name": "region",
+        "rects": [
+          [
+            57,
+            9,
+            1,
+            1
+          ]
+        ]
+      },
+      "text": "They chalk the days on the sign. I keep count too.",
+      "zones": [
+        "sodium-row"
+      ]
+    },
+    {
+      "id": "w21",
+      "trigger": {
+        "name": "region",
+        "rects": [
+          [
+            38,
+            9,
+            1,
+            1
+          ]
+        ]
+      },
+      "text": "They keep the music low in there. So they can hear.",
+      "zones": [
+        "sodium-row"
+      ]
+    },
+    {
+      "id": "w28",
+      "trigger": {
+        "name": "region",
+        "rects": [
+          [
+            84,
+            2,
+            1,
+            4
+          ]
+        ]
+      },
+      "text": "Somebody talks back to that terminal. It isn't rude.",
       "zones": [
         "sodium-row"
       ]

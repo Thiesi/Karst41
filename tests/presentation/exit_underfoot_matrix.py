@@ -46,6 +46,18 @@ def mission(core: Any, session: Any, zone: str, object_id: str) -> str:
     return instance.id
 
 
+def inward(zone: Any, tile: tuple[int, int]) -> tuple[tuple[int, int], tuple[int, int]]:
+    """The floor beside an exit, inside the zone, and a tile touching both.
+
+    East of the exit and below it, as on main's open maps; since #318 the
+    demo's Halo door is in a west wall and the Row's Halo door in an east
+    wall, so the side and the row below follow the open floor.
+    """
+    x, y = tile
+    dx = 1 if zone.passable((x+1, y)) else -1
+    return (x+dx, y), ((x, y+1) if zone.passable((x, y+1)) else (x+dx, y+1))
+
+
 def setup(content: ContentTree, case: str) -> tuple[HeadlessServer, FakeClient]:
     content = deepcopy(content)
     if case in ('contract-giver', 'mission-action'):
@@ -70,12 +82,11 @@ def setup(content: ContentTree, case: str) -> tuple[HeadlessServer, FakeClient]:
     zone = core.world.zones['sodium-tin-halo']
     exit_ = zone.template.meta.exits[0]
     tile = exit_.tile
-    adjacent = tile[0]+1, tile[1]
     if case in ('shipped-street', 'talker-off-exit', 'legacy-talker'):
         zone = core.world.zones['sodium-row']
         exit_ = next(ex for ex in zone.template.meta.exits if ex.target_zone == 'sodium-tin-halo')
         tile = exit_.tile
-        adjacent = tile[0]+1, tile[1]
+    adjacent, below = inward(zone, tile)
     place(game, caller, zone.id, tile)
     game.commit_commerce()
     if case in ('hidden-exit', 'lift', 'tram'):
@@ -107,7 +118,7 @@ def setup(content: ContentTree, case: str) -> tuple[HeadlessServer, FakeClient]:
             {'name': 'Threshold board', 'contract_handler': 'vesper'}))
     elif case.startswith('salvage-'):
         # #211: a node placed through Salvage.sync, as ring-fall leaves one.
-        target = (tile[0], tile[1]+1) if case == 'salvage-underfoot' else adjacent
+        target = below if case == 'salvage-underfoot' else adjacent
         salvage = core.salvage
         salvage.state['zones'][zone.id] = {'ring': 1, 'respawn_at': salvage.uptime+600, 'rng': Random(42).getstate(),
             'nodes': {'s211-node': {'tile': list(target), 'grade': 'hull',
@@ -119,7 +130,7 @@ def setup(content: ContentTree, case: str) -> tuple[HeadlessServer, FakeClient]:
         game.commit_commerce()
     if case in ('talker-off-exit', 'vendor-off-exit', 'salvage-off-exit', 'salvage-underfoot'):
         # Both exit and contact are adjacent to this tile (the node is underfoot in salvage-underfoot).
-        core.world.enter(sim.avatars[session.user_id].actor, zone.id, (tile[0], tile[1]+1))
+        core.world.enter(sim.avatars[session.user_id].actor, zone.id, below)
     if case == 'mission-action':
         mission(core, session, zone.id, 's39-contact')
     if case == 'open-dialogue':

@@ -221,8 +221,11 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                 return tile in public and tile not in hidden
             def ground_only_at(tile: Tile) -> bool:
                 return tile in perception.ground_only and tile not in visible and tile not in remembered
+            # A far sign is bounded by the viewport, which chart_key carries.
             perception.looks = looks.masked(content, zone.template, known, visible,
-                                            known_at=known_at, ground_only_at=ground_only_at)
+                                            known_at=known_at, ground_only_at=ground_only_at,
+                                            viewport=(viewport['x'], viewport['y'], viewport['w'], viewport['h'])
+                                            if public else None)
             perception.look_key = look_key
         result['looks'] = perception.looks
         # Add class metadata only for the new place layer. The old no-look

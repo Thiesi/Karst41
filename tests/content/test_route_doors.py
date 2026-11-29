@@ -45,9 +45,9 @@ def test_wall_axis_requires_open_sides() -> None:
 def test_s08_warning_is_named_and_future_zones_are_errors(repo_root: Path) -> None:
     content_tree = load_content(repo_root/'src/karst41/content')
     warnings = route_door_warnings(content_tree)
-    assert len(warnings) == 7
+    assert len(warnings) == 6
     assert all('C1 #92' in p.message for p in warnings)
-    assert any('halo-back-room' in p.message for p in warnings)
+    assert not any('halo-back-room' in p.message for p in warnings)  # Repaired by the demo map (#318).
     assert not any('marshal-office' in p.message for p in warnings)
     assert not validate(content_tree)
     old = content_tree.zones.pop('core-precinct')
@@ -71,19 +71,22 @@ def test_new_bad_route_door_in_s08_hub_is_an_error(repo_root: Path) -> None:
     added = replace(old, id='new-route-door', tile=tile, params={'control': True})
     tree.zones[zone.id] = replace(zone, meta=replace(zone.meta, objects=(*zone.meta.objects, added)))
     assert any('route-bearing door new-route-door' in p.message for p in validate(tree))
-    assert len(route_door_warnings(tree)) == 7
+    assert len(route_door_warnings(tree)) == 6
     assert not any('new-route-door' in p.message for p in route_door_warnings(tree))
 
 
 def test_repairing_a_known_door_removes_its_warning(repo_root: Path) -> None:
+    """#318: the demo map put the Halo back-room door in a wall with open
+    sides, which repaired its C1 #92 warning; breaking the axis brings it back."""
     tree = load_content(repo_root/'src/karst41/content')
     zone = tree.zones['sodium-tin-halo']
     door = next(obj for obj in zone.meta.objects if obj.id == 'halo-back-room')
     x, y = door.tile
+    assert not any('halo-back-room' in p.message for p in route_door_warnings(tree))
     grid = [list(row) for row in zone.grid]
     grid[y-1][x] = grid[y+1][x] = 'wall'
-    grid[y][x-1] = grid[y][x+1] = 'floor'
+    grid[y][x-1] = grid[y][x+1] = 'wall'
     tree.zones[zone.id] = replace(zone, grid=tuple(tuple(row) for row in grid))
     warnings = route_door_warnings(tree)
-    assert len(warnings) == 6
-    assert not any('halo-back-room' in p.message for p in warnings)
+    assert len(warnings) == 7
+    assert any('halo-back-room' in p.message for p in warnings)

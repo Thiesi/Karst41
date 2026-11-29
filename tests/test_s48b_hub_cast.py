@@ -18,7 +18,7 @@ SPOTS = {
     'vane': ('vatside-clinics', (44, 7)), 'quaye': ('core-plaza', (17, 29)), 'ranke': ('core-plaza', (34, 7)),
     'amsel': ('core-precinct', (27, 2)), 'brann': ('core-precinct', (41, 16)),
     'achterberg': ('core-tram-hub', (38, 3)), 'ivey': ('terraces-blocks', (103, 9)),
-    'marsh': ('terraces-blocks', (108, 29)), 'solenne': ('sodium-row', (48, 19)), 'dolf': ('sodium-tin-halo', (16, 14)),
+    'marsh': ('terraces-blocks', (108, 29)), 'solenne': ('sodium-row', (60, 20)), 'dolf': ('sodium-tin-halo', (24, 6)),  # #318: the demo map.
 }
 COUNTERS = {'vesper': 'npc-vendor-sodium-tin-halo-vesper', 'lindgren': 'npc-vendor-core-precinct-warden-quartermaster'}
 MOVED = sorted([*SPOTS, *COUNTERS])

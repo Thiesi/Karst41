@@ -315,7 +315,7 @@ def test_game_5_5_shipped_enforcer_never_selects_or_hurts_covered_warden(repo_ro
     game = HeadlessServer(content, character_state={})
     caller = game.connect()
     create(game, caller, archetype=3, card="none")
-    place(game, caller, "sodium-row", (2, 3))
+    place(game, caller, "sodium-row", (2, 12))  # #318: the Stair landing.
     zone = game.core.world.zones["sodium-row"]
     keeper = next(a for a in zone.actors.values() if a.behaviour.get("template") == "npc-sable-enforcer")
     warden = next(a for a in zone.actors.values() if a.behaviour.get("template") == "npc-plainclothes-warden")

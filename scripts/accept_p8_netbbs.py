@@ -37,7 +37,7 @@ from karst41.server.clock import TICK_HZ
 from tests.presentation.snapshots import snapshot
 
 ROW = 'sodium-row'
-SPOT, BESIDE = (25, 6), (27, 6)
+SPOT, BESIDE = (25, 11), (27, 11)  # #318: on the street, south of the Long Shift.
 
 
 async def accept(root: Path, door_python: Path, width: int, height: int, modern: bool, show: bool) -> None:
