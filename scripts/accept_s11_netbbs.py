@@ -383,10 +383,10 @@ async def accept(root: Path, door_python: Path, show: bool,
             held:dict[str,float]={}
             async def hold_patrol_fire() -> None:
                 while True:
-                    for guard in clinics.actors.values():
-                        if guard.behaviour.get("template")=="npc-warden-patrol":
-                            held.setdefault(guard.id,guard.cooldowns.get("weapon",0))
-                            guard.cooldowns["weapon"]=10**12
+                    for patrol_npc in clinics.actors.values():
+                        if patrol_npc.behaviour.get("template")=="npc-warden-patrol":
+                            held.setdefault(patrol_npc.id,patrol_npc.cooldowns.get("weapon",0))
+                            patrol_npc.cooldowns["weapon"]=10**12
                     await asyncio.sleep(.05)
             holding=asyncio.create_task(hold_patrol_fire())
             try:
@@ -394,9 +394,9 @@ async def accept(root: Path, door_python: Path, show: bool,
                 await probe.walk(caller,(44,3))
             finally:
                 holding.cancel()
-                for guard in clinics.actors.values():
-                    if guard.id in held:
-                        guard.cooldowns["weapon"]=held[guard.id]
+                for patrol_npc in clinics.actors.values():
+                    if patrol_npc.id in held:
+                        patrol_npc.cooldowns["weapon"]=held[patrol_npc.id]
             assert actor.zone=="vatside-clinics",actor.zone
             patrol=next(a for a in probe.service.world.zones[actor.zone].actors.values() if a.behaviour.get("template")=="npc-warden-patrol")
             await approach(probe,caller,patrol)
