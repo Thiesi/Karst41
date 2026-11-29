@@ -741,6 +741,8 @@ class _Validator:
                     elif ((npc_channels(crowd)['name'], npc_channels(crowd)['class'])
                           != (npc.cover_name, npc.presents)):
                         self.report(*owner, f'{label}: poses_as must match the cover name and class', sp.id)
+                    elif sp.posts != counterpart.posts:
+                        self.report(*owner, f'{label}: poses_as must match the posts', sp.id)
             if sp.condition == "per_player" and npc and not npc.training:
                 self.report(*owner, f"{label}: per_player requires private training", sp.id)
             if npc:
@@ -751,8 +753,8 @@ class _Validator:
                             self.report(*owner, f"{label}: patrol needs passable waypoints", sp.id)
             if sp.count < 1:
                 self.report(*owner, f"{label}: count must be at least 1", sp.id)
-            if (sp.tile is None) == (sp.region is None):
-                self.report(*owner, f"{label}: give exactly one of tile and region", sp.id)
+            if sum((sp.tile is not None, sp.region is not None, bool(sp.posts))) != 1:
+                self.report(*owner, f"{label}: give exactly one of tile, region and posts", sp.id)
             elif sp.tile is not None and not self.passable(zone, sp.tile):
                 self.report(*owner, f"{label}: tile {list(sp.tile)} is not passable", sp.id)
             elif sp.region is not None and not (
@@ -760,6 +762,24 @@ class _Validator:
                 and any(self.passable(zone, t) for t in sp.region.tiles())
             ):
                 self.report(*owner, f"{label}: region is empty (no passable tile inside the map)", sp.id)
+            if sp.posts:
+                self._check_posts(zone, sp, label)
+
+    def _check_posts(self, zone: s.Zone, sp: s.Spawner, label: str) -> None:
+        """#319: one post per person, each on clear, safe, standable ground."""
+        owner = ("zones", zone.id)
+        reserved = {ex.tile for ex in zone.meta.exits} | {obj.tile for obj in zone.meta.objects}
+        if zone.meta.spawn is not None:
+            reserved.add(zone.meta.spawn)
+        if len(sp.posts) < sp.count:
+            self.report(*owner, f"{label}: posts need one post per person", sp.id)
+        if len({post.tile for post in sp.posts}) != len(sp.posts):
+            self.report(*owner, f"{label}: duplicate post tile", sp.id)
+        for post in sp.posts:
+            if not self.passable(zone, post.tile) or post.tile in reserved:
+                self.report(*owner, f"{label}: post {list(post.tile)} must be passable and clear of objects, exits and spawn", sp.id)
+            elif self.t.tiles[zone.tile_at(post.tile)].hazard:
+                self.report(*owner, f"{label}: post {list(post.tile)} must be free of hazards", sp.id)
 
     def object_at(self, zone_id: str, object_id: str) -> s.ObjectSpec | None:
         zone = self.t.zones.get(zone_id)

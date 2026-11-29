@@ -690,6 +690,14 @@ class Npcs:
             return
         if self.event_motion(actor, zone, tick, avoid):
             return
+        if actor.behaviour.get("posted"):
+            # #319 (Row 1b): a resident holds its post. Its template's ordinary
+            # behaviours don't run, so holding costs no movement work or RNG;
+            # one moved off (a flight, a shove) walks back. Errands are step 5.
+            home = tuple(actor.behaviour["home"])
+            if actor.position != home:
+                route_toward(actor, zone, home, tick, self.routes.setdefault(actor.id, Route()), avoid)
+            return
         for behaviour in template.behaviours:
             params = behaviour.params
             if behaviour.kind == "wander":

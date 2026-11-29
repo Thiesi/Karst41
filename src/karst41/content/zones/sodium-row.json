@@ -215,7 +215,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Upstairs"
+        "name": "Upstairs",
+        "vendor": "row-upstairs"
       }
     },
     {
@@ -227,7 +228,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "The Long Shift"
+        "name": "The Long Shift",
+        "vendor": "row-long-shift"
       }
     },
     {
@@ -239,7 +241,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "The Quarter Tone"
+        "name": "The Quarter Tone",
+        "vendor": "row-quarter-tone"
       }
     },
     {
@@ -251,7 +254,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "The Clause"
+        "name": "The Clause",
+        "vendor": "row-clause"
       }
     },
     {
@@ -263,7 +267,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Spare Parts"
+        "name": "Spare Parts",
+        "vendor": "row-spare-parts"
       }
     },
     {
@@ -397,6 +402,179 @@
         "w": 1,
         "h": 1
       }
+    },
+    {
+      "id": "upstairs-halvard",
+      "npc": "npc-row-halvard-offduty",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            12,
+            6
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "upstairs-sablier",
+      "npc": "npc-row-sablier-offduty",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            9,
+            6
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "long-shift-crew",
+      "npc": "npc-row-kestrel-crew",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            27,
+            4
+          ],
+          "seated": true
+        },
+        {
+          "tile": [
+            34,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quarter-tone-listeners",
+      "npc": "npc-row-choir-listener",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            40,
+            6
+          ],
+          "seated": true
+        },
+        {
+          "tile": [
+            39,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clause-regulars",
+      "npc": "npc-row-clause-regular",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            55,
+            5
+          ],
+          "seated": true
+        },
+        {
+          "tile": [
+            56,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spare-parts-runners",
+      "npc": "npc-row-unmoored-runner",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            73,
+            5
+          ],
+          "seated": true
+        },
+        {
+          "tile": [
+            71,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "id": "card-court-players",
+      "npc": "npc-row-card-player",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            49,
+            18
+          ],
+          "seated": true
+        },
+        {
+          "tile": [
+            55,
+            18
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "halo-doorstep-1",
+      "npc": "npc-row-halo-doorstep",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            85,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "halo-doorstep-2",
+      "npc": "npc-row-halo-doorstep",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            87,
+            13
+          ]
+        }
+      ]
     }
   ],
   "sector": "lat-sodium-row"
