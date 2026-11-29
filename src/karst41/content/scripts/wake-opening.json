@@ -30,7 +30,7 @@
         },
         {
           "name": "seconds",
-          "count": 12
+          "count": 20
         }
       ],
       "hints": [
@@ -125,7 +125,7 @@
         },
         {
           "id": "4.4",
-          "text": "Work registers your signature sooner: a flat in your own name, and a side, if one will have you. It isn't personhood. It's a pen.",
+          "text": "Work registers your signature sooner: a flat in your name, a side if one will have you. It isn't personhood. It's a pen.",
           "speaker": "vantongeren"
         }
       ],

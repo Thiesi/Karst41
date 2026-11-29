@@ -454,8 +454,12 @@ runner contract with the creative lead's fixes.
 - **Runner** (`server/script.Opening`, content `scripts/wake-opening.json`):
   one per caller, for the opening only. Speech is paced: after one of the
   script's own lines, the next waits max(4 s, characters/15 + 1 s) of that
-  line's spoken text, with no advance key; after any other source's line,
-  4 s (#317, owner's finding of 2026-11-28 in #316, replacing the flat 4 s).
+  line's spoken text, with no advance key; a line chained to it keeps its
+  authored delay when the two fit the 80x24 log together in both renderers
+  (#321 ruling); after any other source's line, 4 s (#317, owner's finding
+  of 2026-11-28 in #316, replacing the flat 4 s). The validator holds every
+  scripted line to two log rows at 80x24 in both renderers, and a beat's
+  `seconds` timer to at least its lines' paces (#321; beat 1 is now 20 s).
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.

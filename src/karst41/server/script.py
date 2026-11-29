@@ -7,7 +7,9 @@ read and the hall left (only the errand, a per-character flag, goes on).
 
 - Speech (Vantongeren, Okafor) is queued and paced. After one of this
   script's lines, the next waits `pace_ticks(line)`: max(4 s, characters/15
-  + 1 s) of the spoken text, with no advance key (#317; owner, #316). After
+  + 1 s) of the spoken text, with no advance key (#317; owner, #316). A
+  line chained to it keeps its authored delay when the two fit the 80x24 log
+  together (#321 ruling; `karst41.pace`). After
   a line from any other source the gap stays four seconds
   (`session.voice_tick` is shared with P8). Every other kind is said at once; one chained with a
   `delay` waits until due and is then said at once, never gated like
@@ -52,22 +54,20 @@ from typing import Any
 
 from karst41.content import schema as s
 from karst41.hints import resolve_keys
+from karst41.pace import GAP_SECONDS, PACE_CHARS_PER_SECOND, PACE_EXTRA_SECONDS, chain_keeps_delay, pace_seconds  # noqa: F401
 from karst41.server.clock import TICK_HZ
 from karst41.server.danger import TRAINING, holds, released
 from karst41.server.loop import TickContext
 from karst41.server.sessions import Session
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
-GAP_SECONDS = 4  # The floor, and the gap after any other source's line.
-PACE_CHARS_PER_SECOND = 15  # #317 (owner, #316 7245343043): reading time per line.
-PACE_EXTRA_SECONDS = 1
 SCRIPT_ID = "wake-opening"
 
 
 def pace_ticks(text: str) -> int:
     """The gap after a scripted line: max(4 s, characters/15 + 1 s) of its
-    spoken text, without the speaker's name (#317)."""
-    return round(max(GAP_SECONDS, len(text) / PACE_CHARS_PER_SECOND + PACE_EXTRA_SECONDS) * TICK_HZ)
+    spoken text, without the speaker's name (#317; `karst41.pace`)."""
+    return round(pace_seconds(text) * TICK_HZ)
 
 
 def fresh() -> dict[str, Any]:
@@ -88,7 +88,8 @@ class Opening:
         self.showing: dict[str, tuple[str, int]] = {}
         self.walked: dict[str, list[Any]] = {}
         self.missed_heard: set[str] = set()  # Connections that sent `log_missed` (S48c3b).
-        self.paced: dict[str, tuple[int, int]] = {}  # #317: the last scripted line's (voice tick, gap).
+        self.paced: dict[str, tuple[int, int, str]] = {}  # #317: the last scripted line's (voice tick, gap, id).
+        self.chain_fits: dict[str, bool] = {}  # #317 ruling: a chained line keeps its delay when both fit.
         self.lines: dict[str, tuple[int, s.ScriptLine]] = {}
         self.after: dict[str, list[str]] = {}
         self.record_beat = len(self.script.beats) if self.script else 0
@@ -341,6 +342,20 @@ class Opening:
 
     # --- speaking -------------------------------------------------------
 
+    def label(self, ln: s.ScriptLine) -> str:
+        """The speaker's label: an explicit name, else its NPC's display name (#317)."""
+        return ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
+
+    def chained_fit(self, ln: s.ScriptLine) -> bool:
+        """#317 ruling: a speech line chained to a speech line keeps its
+        authored delay when both fit the 80x24 log together (`karst41.pace`)."""
+        if ln.id not in self.chain_fits:
+            lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
+            self.chain_fits[ln.id] = bool(
+                lead is not None and lead.kind == ln.kind == "speech"
+                and chain_keeps_delay(f"{self.label(lead)}: {self.text(lead)}", f"{self.label(ln)}: {self.text(ln)}"))
+        return self.chain_fits[ln.id]
+
     def text(self, ln: s.ScriptLine) -> str:
         """`{item:<id>}` and `{hymn:<id>}` take the content's own name (creative lead)."""
         content = self.game.content
@@ -354,12 +369,12 @@ class Opening:
         at = self.core.clock.now_utc().isoformat()
         if ln.kind == "speech":
             # #317: the speaker's label is its NPC's display name (validated).
-            name = ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
+            name = self.label(ln)
             text = self.text(ln)
             session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
             session.voice_tick = self.core.clock.now_tick()  # P8 stays quiet behind it.
-            self.paced[session.id] = session.voice_tick, pace_ticks(text)
+            self.paced[session.id] = session.voice_tick, pace_ticks(text), ln.id
         else:
             role = {"danger": "warning", "reward": "chan_sys", "combat": "chan_sys"}.get(ln.kind, "chan_sys")
             channel = "combat" if ln.kind in ("danger", "combat") else "system"
@@ -390,10 +405,14 @@ class Opening:
     def quiet(self, session: Session, ln: s.ScriptLine, tick: int) -> bool:
         """Speech only (creative lead, fix 1)."""
         if session.voice_tick is not None:
-            spoken, gap = self.paced.get(session.id, (None, 0))
-            # #317: behind this script's own line, its paced gap; behind any
-            # other source's line (a bark), the four-second floor.
-            if tick - session.voice_tick < (gap if spoken == session.voice_tick else GAP_SECONDS * TICK_HZ):
+            spoken, gap, lead = self.paced.get(session.id, (None, 0, ""))
+            # #317: behind this script's own line, its paced gap, except that a
+            # line chained to it keeps its authored delay when the two fit the
+            # 80x24 log together; behind any other source's line (a bark), the
+            # four-second floor.
+            if spoken != session.voice_tick or (ln.after == lead and self.chained_fit(ln)):
+                gap = GAP_SECONDS * TICK_HZ
+            if tick - session.voice_tick < gap:
                 return True
         avatar = self.game.sim.avatars.get(session.user_id)
         actor = avatar.actor if avatar else None

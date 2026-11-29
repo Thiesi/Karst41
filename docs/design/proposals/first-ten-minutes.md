@@ -182,7 +182,10 @@ Conventions:
 - **Pacing** [new; changed by #317]: at least four seconds between two
   spoken lines, and after one of the opening's own lines, max(4 s,
   characters/15 + 1 s) of its text, with no advance key (owner's finding
-  of 2026-11-28, #316). A beat's lines wait for that gap. The beats are only a few steps apart,
+  of 2026-11-28, #316). A line chained to the one before it keeps its
+  authored delay when the two fit the 80x24 log together, in both
+  renderers (technical lead's ruling on #321). A beat's lines wait for
+  that gap. The beats are only a few steps apart,
   so a player who keeps walking will trigger the next beat while lines
   are still waiting. Then:
   - a line marked **†** is an anchor. It is never dropped while the
@@ -244,7 +247,7 @@ Conventions:
   [decided, item 24], `day 1/90` [decided, item 13], and full bars.
 - **Can do.** Walk. Nothing else is needed.
 - **Hint.** `Arrow keys walk. Follow the line on the floor.  ? help`
-- **Next.** Beat 2 on your third step, or after 12 seconds.
+- **Next.** Beat 2 on your third step, or after 20 seconds (#321: at least the beat's own lines' paces, so a caller who stands and reads hears 1.3; it was 12).
 
 | # | Speaker | Line |
 |---|---|---|
@@ -388,7 +391,7 @@ count without you" is repeated in her talk line (4.12) on purpose.
 | 4.1 | Vantongeren | The city's run by eight groups who'd each like you to think they're the only one that matters. **(kept)** |
 | 4.2 | Vantongeren | Every one of them has left a card on my desk. I hand them out without preference. **(kept)** |
 | 4.3 | Vantongeren | They all resent that and none of them can prove it. Take one, or don't. It's an introduction, not a contract. **(kept)** |
-| 4.4 | Vantongeren | Work registers your signature sooner: a flat in your own name, and a side, if one will have you. It isn't personhood. It's a pen. **(new, creative lead)** |
+| 4.4 | Vantongeren | Work registers your signature sooner: a flat in your name, a side if one will have you. It isn't personhood. It's a pen. **(new, creative lead; trimmed for #317's legacy fit)** |
 
 She never says "Signatory". The panel shows the grade's name when it
 arrives.
