@@ -70,4 +70,6 @@ def test_321_a_newcomer_hears_3_3_and_6_2_before_the_door_opens(game: HeadlessSe
     assert not anchors & {q[0] for q in state["queue"]}
     place(game, client, "vatside-clinics", (30, 18))                  # Walks straight out.
     game.step(2)
-    assert {lid for lid in anchors if lid in state["fired"]} <= set(spoken)  # Every queued anchor was heard.
+    # Every queued anchor was heard, except an `adjacent` one another line came
+    # before (6.5 after Okafor's own 9.3; #322, technical lead 2026-11-29).
+    assert {lid for lid in anchors if lid in state["fired"] and not opening.lines[lid][1].adjacent} <= set(spoken)

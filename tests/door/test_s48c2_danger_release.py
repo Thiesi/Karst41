@@ -43,15 +43,15 @@ def test_after_drone_down_the_newest_lines_take_the_rows_at_80x24(info: DoorInfo
     stamp = game.core.characters.sim.views[client.session.id].previous["body"]["me"].get("danger_release")
     drone_line = next(line for line in reversed(client.session.log_ring) if line.get("script") == "6.6")
     assert stamp == drone_line["at"]  # The drone's newest line's `at`, never "now" (#253).
-    # #317: 6.2 now comes before the last hit, so only two lines (6.6, 6.8)
-    # follow it. One more ordinary line, still inside the hit's ten seconds,
-    # shows the release: a protected hit would hold its row against it.
+    # One more ordinary line, still inside the hit's ten seconds, shows the
+    # release: a protected hit would hold its row against it. (Since the
+    # opening follow-up 6.2 also comes after drone_down, among the newest.)
     client.session.emit("The hall is quiet.", kind="system", channel="system", role="chan_sys",
                         at=game.core.clock.now_utc().isoformat())
     game.step()
     rows = screen(game, client, model)
     shown = "\n".join(rows)
-    assert "The cable reels the pistol back" in shown and "The hall is quiet." in shown
+    assert "The hall is quiet." in shown                 # The newest line takes the bottom row.
     assert not any(word in shown for word in ("Hit: Training drone", "Miss: Training drone", "hits you for")), shown
 
 
@@ -115,7 +115,7 @@ def test_under_the_record_the_released_drone_lines_stay_unprotected_at_80x24(inf
     place(game, client, "vatside-wake-hall", (37, 16))
     act(game, client, Frame("key", {"k": "e", "t": 0}))  # The record, within the old ten seconds.
     state = game.core.opening.states[client.session.id]
-    for _ in range(80):
+    for _ in range(300):  # Behind 6.2 and 6.5, owed under the record (opening follow-up).
         game.step()
         if "9.2" in state["spoken"]:
             break

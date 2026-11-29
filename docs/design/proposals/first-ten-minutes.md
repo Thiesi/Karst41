@@ -189,10 +189,14 @@ Conventions:
   so a player who keeps walking will trigger the next beat while lines
   are still waiting. Then:
   - a line marked **†** is an anchor. It is never dropped while the
-    player is in the hall. There are six: 1.1, 2.1, 3.1, 3.3, 6.2 and
-    10.1. Together they say what you are, how long the lease is, what
-    death costs and where to go;
-  - every other waiting line from an earlier beat is dropped.
+    player is in the hall. There are seven: 1.1, 2.1, 3.1, 3.3, 6.2,
+    6.5 and 10.1 (6.5 since the opening follow-up, technical lead
+    2026-11-29). Together they say what you are, how long the lease is,
+    what death costs and where to go;
+  - every other waiting line from an earlier beat is dropped, except a
+    chain already under way: its next lines finish first, and a line of
+    the ending beat still waiting behind it is kept until it is heard
+    (the doctor's 6.3 and 6.4 before Okafor's 7.1; opening follow-up).
 
   **Order.** The current beat's lines always go first, in their own
   order. An older anchor is spoken only when no current line is
@@ -201,14 +205,50 @@ Conventions:
 
   **Quiet times.** No briefing line is spoken while a target is set,
   while an ICE is warned, in a menu or text page, or while jacked in.
-  The lines that belong to a fight are the exception: 6.2 and 6.5 are
-  spoken during the drone fight, at the first hit, because that is
-  the moment they are about. At 80x24 line 6.2 takes two of the three
-  log rows and the newest danger line keeps the third, so no danger
-  line leaves the log inside ten seconds (terminal UI 2.5).
+  Since the opening follow-up (technical lead, 2026-11-29) 6.2 waits
+  for the training fight to end by any route (`drone_down`,
+  `drone_skipped` or `disarmed`), so a newcomer reads it whole instead
+  of for under a second mid-fight; 6.5, 6.3 and 6.4 follow it in that
+  order. A `fight` line counts as one only while the drone can still
+  act on the player.
 
-  **What a runner misses.** An anchor still unspoken when the player
-  leaves the hall is dropped. A player who skips both lessons and
+  **What a runner misses.** Since #322 (option (b), technical lead and
+  creative lead 2026-11-29), very little. The record's own lines already
+  due (9.1 to 9.11, the template line, the kit narration), its tail 10.1,
+  and every owed anchor (2.1, 3.1, 3.3, 6.2, 6.5) finish on the first
+  screen outside, in queue order and pace, and the street's own first
+  voice waits for the last of them (51 s at most on the eight newcomer
+  paths measured for #322). Nothing new is triggered outside. The wait is
+  bounded (technical lead, 2026-11-29): the street is held only while the
+  next survivor could speak, so a menu, a target, a jack-in or a danger
+  hold leaves the street free and the survivor plays after it; survivors
+  still owed 120 s after the hall exit are dropped, and so are any found
+  outside the hall on a resume. A line lost that way is player-gated, not
+  a loss of a line main speaks, since main dropped them all at the exit. A line
+  heard outside is the hall's channel reaching the clinic step, and its
+  speaker reads "Dr. Ilse Vantongeren (hall)" or "Nurse Bea Okafor
+  (hall)". Other waiting lines are still dropped at the exit: 7.1 is a
+  stale prompt once the record is open, at a jack-in or at the exit,
+  whichever comes first (its walk is moot), and 10.2 is stale once the
+  player is on Clinic Row. They wait first for the new
+  zone's arrival paragraph to be read, its own pace (#317), so it never
+  leaves an 80x24 log unread (S25b). A prompt whose action is done
+  is skipped, inside or outside the hall (9.1 and 9.2 once the template
+  is read, 9.7 once the name is entered, 7.1 and 7.2 once jacked in).
+  All of this is the opening follow-up (creative lead's pick (a),
+  technical lead 2026-11-29).
+
+  **Order under the record (owner, 2026-11-29, #322).** Okafor's answer
+  to the template (9.3 to 9.6) speaks first on `template_read`, ahead of
+  the owed anchors; then 9.7 if it isn't stale, then the owed anchors in
+  beat order (3.1 before 6.2 when both are owed), then 9.8. This changes
+  the order inside the owner's amendment 4, and the owner approved it.
+  6.5 is said only straight after 6.2, with no other speech between
+  them; when the template answer comes between, 6.5 is skipped, since it
+  would read as Okafor talking about herself (technical lead,
+  2026-11-29). The answer can't cut into a line already playing,
+  so it is heard inside the record whenever the name takes longer than
+  the line in progress (at most one line's pace, 9 s). A player who skips both lessons and
   never pauses can reach the street in about a minute having heard
   four or five lines. That is their choice. The lease is still on the
   side panel, and every line stays readable at Vantongeren's desk
@@ -370,7 +410,7 @@ first other person a new player sees, and it needs no explaining.
 |---|---|---|
 | 3.1 † | Vantongeren | Here's the part they make me say and the part I'd say anyway. For ninety days you're Sablier property under lease. **(kept)** |
 | 3.2 | Vantongeren | You'll find that means less than it sounds like: you can go where you want, work for who you want, and nobody can sell you. **(kept)** |
-| 3.3 † | Vantongeren | After ninety days you're a person, with a name on the civic roll. Nothing gets you there sooner. The days count without you. **(changed, creative lead)** |
+| 3.3 † | Vantongeren | After ninety days you're a person, on the civic roll. Nothing gets you there sooner. The days count without you. **(changed, creative lead; trimmed 2026-11-29 to fit the hall label, #322)** |
 
 "Nothing gets you there sooner" is canon PR #219's sentence. "They
 count without you" is repeated in her talk line (4.12) on purpose.
@@ -466,10 +506,10 @@ arrives.
 |---|---|---|---|
 | 6.0 | the drone wakes | system | A pistol on a cable by the door. Your hand takes it before you decide. **(creative lead)** |
 | 6.1 | the drone wakes | danger | A drone turns in the corridor. It has seen you. Its shots can't kill. **(changed)** |
-| 6.2 † | its first hit on you, or see below | Vantongeren | If you die, you'll wake up here, or somewhere like here, with a bill. Sablier keeps a copy. **(kept)** |
+| 6.2 † | the training fight ends (down, skipped or out of reach); it was the first hit | Vantongeren | If you die, you'll wake up here, or somewhere like here, with a bill. Sablier keeps a copy. **(kept)** |
 | 6.3 | four seconds later | Vantongeren | It's not free and it's not perfect and you'll lose a little of yourself each time. But it's a copy. **(kept)** |
 | 6.4 | four seconds later | Vantongeren | It's more than the city outside the wall gets. **(kept)** |
-| 6.5 | after 6.2, once | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
+| 6.5 † | straight after 6.2, once; skipped if another line comes between (#322) | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
 | 6.6 | the drone is down | combat | The drone stops. It had been trying since Tuesday. **(changed)** |
 | 6.7 | the drone is skipped | system | You walk past it. It keeps trying. **(new)** |
 | 6.8 | the lesson ends, or you leave the hall | system | The cable reels the pistol back to the wall. **(creative lead)** |
@@ -591,8 +631,8 @@ hall channel (conventions), and 6.5 is the one line that names it.
 
 | # | When | Speaker | Line |
 |---|---|---|---|
-| 7.1 | you pass (27,14) | Okafor | Up you get. Vantongeren does the speech; I do the walking. **(kept)** |
-| 7.2 | within two tiles of the terminal | Okafor | Stand close and jack in. Your body stays up here with me. **(new, creative lead)** |
+| 7.1 | you pass (27,14); stale once jacked in, once the record is open, or at the hall exit (#322) | Okafor | Up you get. Vantongeren does the speech; I do the walking. **(kept)** |
+| 7.2 | within two tiles of the terminal, unless already jacked in | Okafor | Stand close and jack in. Your body stays up here with me. **(new, creative lead)** |
 
 No key name is spoken by a person. The hint row says `J`.
 
@@ -864,8 +904,8 @@ capture all four at both sizes.
 
 | # | When | Speaker | Line |
 |---|---|---|---|
-| 10.1 † | within two tiles of the street door, kit issued | Vantongeren | Vesper, at the Tin Halo on Sodium Row, pays on time. Her card's the one I put on top. **(kept)** |
-| 10.2 | at the door | Okafor | Past the step it's Clinic Row. Our name's on it, not our protection. Walk like you know that. **(new, creative lead)** |
+| 10.1 † | within two tiles of the street door, kit issued; finishes outside as the record's tail (#322) | Vantongeren | Vesper, at the Tin Halo on Sodium Row, pays on time. Her card's the one I put on top. **(kept)** |
+| 10.2 | at the door; stale once on Clinic Row (#322) | Okafor | Past the step it's Clinic Row. Our name's on it, not our protection. Walk like you know that. **(new, creative lead)** |
 
 ```text
 ╔═VATSIDE═Wake Hall═POCKET══════════════════════════════╤════════════00:00═════╗

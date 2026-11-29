@@ -108,6 +108,14 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                     amb.LINE_BUDGET_SECONDS + 5)
 
             await enter_row(probe, caller)
+            # The opening follow-up (#322): the record's last lines finish on
+            # the street, each new zone's arrival paragraph read first, and the
+            # street's barks wait for them. The probe crosses three zones in
+            # seconds, so they are still due on arrival here; wait them out.
+            # Since #322's option (b) the owed anchors finish here too: 51 s at
+            # most on the eight newcomer paths, so the bound leaves room.
+            opening = probe.service.core.opening
+            await wait(lambda: not opening.holds_speech(caller.session, clock.now_tick()), 120)
             await probe.walk(caller, SPOT)
             me = caller.avatar.actor
             regular = min((a for a in zone.actors.values() if a.behaviour.get('template') == 'npc-sodium-regular'),

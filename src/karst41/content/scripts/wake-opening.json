@@ -88,7 +88,7 @@
         },
         {
           "id": "3.3",
-          "text": "After ninety days you're a person, with a name on the civic roll. Nothing gets you there sooner. The days count without you.",
+          "text": "After ninety days you're a person, on the civic roll. Nothing gets you there sooner. The days count without you.",
           "speaker": "vantongeren",
           "anchor": true
         }
@@ -206,13 +206,13 @@
           "fight": true,
           "when": [
             {
-              "name": "first_hit"
-            },
-            {
               "name": "drone_down"
             },
             {
               "name": "drone_skipped"
+            },
+            {
+              "name": "disarmed"
             }
           ]
         },
@@ -234,6 +234,8 @@
           "id": "6.5",
           "text": "That's her on the hall channel. She watches every first one.",
           "speaker": "okafor",
+          "anchor": true,
+          "adjacent": true,
           "fight": true,
           "after": "6.2"
         },
@@ -294,6 +296,9 @@
           "id": "7.1",
           "text": "Up you get. Vantongeren does the speech; I do the walking.",
           "speaker": "okafor",
+          "unless": [
+            "jacked_in"
+          ],
           "when": [
             {
               "name": "region",
@@ -309,6 +314,9 @@
         {
           "id": "7.2",
           "text": "Stand close and jack in. Your body stays up here with me.",
+          "unless": [
+            "jacked_in"
+          ],
           "speaker": "okafor",
           "when": [
             {
