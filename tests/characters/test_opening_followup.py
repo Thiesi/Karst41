@@ -226,3 +226,32 @@ def test_followup_the_arrival_paragraph_is_read_before_a_survivor_speaks(game: H
     assert after[-1]["script"] == "10.1"                              # Its tail last (#322).
     gap = (datetime.fromisoformat(after[0]["at"]) - datetime.fromisoformat(paragraph["at"])).total_seconds()
     assert gap >= pace_ticks(paragraph["text"]) / TICK_HZ - 0.1
+
+
+def test_followup_a_kept_7_1_leaves_the_queue_once_the_record_opens(game: HeadlessServer) -> None:
+    """#322 (technical lead, 2026-11-29): on P5 there is no jack-in, so 7.1,
+    kept behind the doctor, used to wait silently under the record and hold
+    the hall's speech; it is stale once the record is open."""
+    client = game.connect()
+    game.step(2)
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    terminal = opening.script.beats.index(next(b for b in opening.script.beats if b.id == "the-terminal"))
+    state["beat"], state["queue"], state["kept"] = terminal, [["7.1", terminal, 0]], ["7.1"]
+    assert not opening.stale(state, "7.1")                            # Before the record: still due.
+    state["beat"] = opening.record_beat
+    opening.speak_next(client.session, state, game.core.clock.now_tick())
+    assert not state["queue"] and "7.1" not in state["spoken"]
+
+
+def test_followup_6_5_is_skipped_when_another_line_comes_between(game: HeadlessServer) -> None:
+    """#322 (technical lead): 6.5 is said only straight after 6.2."""
+    client = game.connect()
+    game.step(2)
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    six_five = opening.lines["6.5"][1]
+    state["spoken"] += ["6.2"]
+    assert not opening.apart(state, six_five)
+    state["spoken"] += ["9.3s"]
+    assert opening.apart(state, six_five)

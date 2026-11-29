@@ -172,3 +172,24 @@ def run_text(lid: str) -> str:
     except NameError:
         CONTENT = load_content(E.ROOT/"src/karst41/content")
     return next(ln.text for b in CONTENT.scripts["wake-opening"].beats for ln in b.lines if ln.id == lid)
+
+
+@pytest.mark.parametrize("path, who", RUNS)
+def test_322_7_1_is_never_said_once_the_record_is_open(runs, path, who) -> None:
+    """Technical lead (2026-11-29): 7.1 is a prompt, stale once the record is
+    open, at a jack-in or at the hall exit, whichever comes first (P5 has no
+    jack-in)."""
+    run = runs[path, who]
+    opened = run["pushed"]["record_opened"]
+    assert not [tick for lid, tick, *_ in run["said"] if lid == "7.1" and tick >= opened], path
+    assert not [tick for lid, tick, *_ in run["said"]
+                if lid == "7.1" and "jacked_in" in run["pushed"] and tick >= run["pushed"]["jacked_in"]], path
+
+
+@pytest.mark.parametrize("path, who", RUNS)
+def test_322_6_5_comes_only_straight_after_6_2(runs, path, who) -> None:
+    """Technical lead (2026-11-29): 6.5 points back at the voice just heard,
+    so no other speech comes between 6.2 and 6.5; otherwise it is skipped."""
+    speech = [lid for lid, _, kind, _ in runs[path, who]["said"] if kind == "speech"]
+    if "6.5" in speech:
+        assert speech[speech.index("6.5") - 1] == "6.2", (path, speech)

@@ -235,6 +235,7 @@
           "text": "That's her on the hall channel. She watches every first one.",
           "speaker": "okafor",
           "anchor": true,
+          "adjacent": true,
           "fight": true,
           "after": "6.2"
         },

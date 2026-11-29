@@ -331,11 +331,21 @@ class Opening:
         return self.lines[lid][0] < self.record_beat <= state["beat"]
 
     def stale(self, state: dict[str, Any], lid: str) -> bool:
-        """A non-anchor follower of an earlier beat's line, once the record has
-        opened: it only makes sense straight after its lead in the lesson
-        (technical lead, 2026-11-15; 6.3, 6.5, 6.4). A kept line is not stale:
-        7.1, kept behind the doctor, is said under the record (#322 blocker 1)."""
-        return self.past_record(state, lid) and not self.lines[lid][1].anchor and lid not in state.get("kept", ())
+        """A non-anchor line of an earlier beat, once the record has opened:
+        a follower only makes sense straight after its lead in the lesson
+        (technical lead, 2026-11-15; 6.3, 6.4), and 7.1, kept behind the
+        doctor, is a prompt whose walk is moot once the record is open, as
+        it is at a jack-in or the hall exit (#322, technical lead and
+        creative lead 2026-11-29; a skip counts as not lost)."""
+        return self.past_record(state, lid) and not self.lines[lid][1].anchor
+
+    def apart(self, state: dict[str, Any], ln: s.ScriptLine) -> bool:
+        """An `adjacent` line whose lead is no longer the last speech said:
+        6.5 after anyone but 6.2 would point at the wrong voice (#322)."""
+        if not ln.adjacent:
+            return False
+        last = next((lid for lid in reversed(state["spoken"]) if self.lines[lid][1].kind == "speech"), None)
+        return last != ln.after
 
     def owed(self, state: dict[str, Any], lid: str) -> bool:
         """An anchor from before the record still owed once the record has
@@ -653,7 +663,8 @@ class Opening:
         # line of a beat before the record once it has opened (a chain in
         # progress included: 6.3, 6.5, 6.4 never play after the record).
         state["queue"] = [q for q in state["queue"]
-                          if not self.done_prompt(state, self.lines[q[0]][1]) and not self.stale(state, q[0])]
+                          if not self.done_prompt(state, self.lines[q[0]][1]) and not self.stale(state, q[0])
+                          and not self.apart(state, self.lines[q[0]][1])]
         # A delayed event line plays once due, never gated like speech (fix 1 as amended).
         for entry in [q for q in state["queue"] if self.lines[q[0]][1].kind != "speech" and tick >= q[2]]:
             if entry in state["queue"]:

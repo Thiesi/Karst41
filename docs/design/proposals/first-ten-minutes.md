@@ -221,9 +221,10 @@ Conventions:
   paths measured for #322). Nothing new is triggered outside. A line
   heard outside is the hall's channel reaching the clinic step, and its
   speaker reads "Dr. Ilse Vantongeren (hall)" or "Nurse Bea Okafor
-  (hall)". Other waiting lines are still dropped at the exit: 7.1 counts
-  as a stale prompt there (its walking is done), and 10.2 is stale once
-  the player is on Clinic Row. They wait first for the new
+  (hall)". Other waiting lines are still dropped at the exit: 7.1 is a
+  stale prompt once the record is open, at a jack-in or at the exit,
+  whichever comes first (its walk is moot), and 10.2 is stale once the
+  player is on Clinic Row. They wait first for the new
   zone's arrival paragraph to be read, its own pace (#317), so it never
   leaves an 80x24 log unread (S25b). A prompt whose action is done
   is skipped, inside or outside the hall (9.1 and 9.2 once the template
@@ -236,8 +237,10 @@ Conventions:
   the owed anchors; then 9.7 if it isn't stale, then the owed anchors in
   beat order (3.1 before 6.2 when both are owed), then 9.8. This changes
   the order inside the owner's amendment 4, and the owner approved it.
-  An owed chain already under way (6.5 after 6.2) comes straight after
-  the template answer. The answer can't cut into a line already playing,
+  6.5 is said only straight after 6.2, with no other speech between
+  them; when the template answer comes between, 6.5 is skipped, since it
+  would read as Okafor talking about herself (technical lead,
+  2026-11-29). The answer can't cut into a line already playing,
   so it is heard inside the record whenever the name takes longer than
   the line in progress (at most one line's pace, 9 s). A player who skips both lessons and
   never pauses can reach the street in about a minute having heard
@@ -500,7 +503,7 @@ arrives.
 | 6.2 † | the training fight ends (down, skipped or out of reach); it was the first hit | Vantongeren | If you die, you'll wake up here, or somewhere like here, with a bill. Sablier keeps a copy. **(kept)** |
 | 6.3 | four seconds later | Vantongeren | It's not free and it's not perfect and you'll lose a little of yourself each time. But it's a copy. **(kept)** |
 | 6.4 | four seconds later | Vantongeren | It's more than the city outside the wall gets. **(kept)** |
-| 6.5 † | after 6.2, once | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
+| 6.5 † | straight after 6.2, once; skipped if another line comes between (#322) | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
 | 6.6 | the drone is down | combat | The drone stops. It had been trying since Tuesday. **(changed)** |
 | 6.7 | the drone is skipped | system | You walk past it. It keeps trying. **(new)** |
 | 6.8 | the lesson ends, or you leave the hall | system | The cable reels the pistol back to the wall. **(creative lead)** |
@@ -622,7 +625,7 @@ hall channel (conventions), and 6.5 is the one line that names it.
 
 | # | When | Speaker | Line |
 |---|---|---|---|
-| 7.1 | you pass (27,14), unless already jacked in | Okafor | Up you get. Vantongeren does the speech; I do the walking. **(kept)** |
+| 7.1 | you pass (27,14); stale once jacked in, once the record is open, or at the hall exit (#322) | Okafor | Up you get. Vantongeren does the speech; I do the walking. **(kept)** |
 | 7.2 | within two tiles of the terminal, unless already jacked in | Okafor | Stand close and jack in. Your body stays up here with me. **(new, creative lead)** |
 
 No key name is spoken by a person. The hint row says `J`.

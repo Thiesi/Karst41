@@ -1413,6 +1413,10 @@ class ScriptLine:
     """May be spoken during the drone fight (6.2, 6.5)."""
     record: bool = False
     """May be spoken while the record or the name prompt is open (9.1-9.7)."""
+    adjacent: bool = False
+    """Said only straight after its `after` line, with no other speech
+    between them; otherwise skipped (6.5 points back at 6.2's voice; #322,
+    technical lead 2026-11-29)."""
     requires: tuple[str, ...] = ()
     unless: tuple[str, ...] = ()
 

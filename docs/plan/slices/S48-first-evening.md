@@ -491,10 +491,12 @@ runner contract with the creative lead's fixes.
     survive the hall exit too (`survives`), labelled "<display name>
     (hall)" outside (`say`); the validator holds that form to two rows
     at 80x24 (3.3 trimmed by the creative lead). 7.1 gains `unless:
-    jacked_in` and is dropped at the exit; 10.2 is stale outside;
+    jacked_in`, is stale once the record is open (`stale`), and is
+    dropped at the exit; 10.2 is stale outside; 6.5 is `adjacent`, said
+    only straight after 6.2 (`apart`);
   - **owner decision, 2026-11-29:** under the record the template answer
     (9.3-9.6) and then 9.7 go ahead of owed anchors, which follow in
-    beat order (`Opening.order`), then 9.8; a kept line is never stale.
+    beat order (`Opening.order`), then 9.8.
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.

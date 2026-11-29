@@ -2077,6 +2077,8 @@ class _Validator:
                             shown = shown.replace("{" + kind + ":" + ref + "}", table[ref].name)
                     if ln.after and ln.after not in ids:
                         self.report(*owner, f"{where}: after {ln.after!r} names no line")
+                    if ln.adjacent and (not ln.after or ln.kind != "speech"):
+                        self.report(*owner, f"{where}: adjacent needs a speech line with `after`")
                     for fact in (*ln.requires, *ln.unless):
                         if fact not in s.LESSON_FACTS:
                             self.report(*owner, f"{where}: {fact!r} is not a lesson fact")
