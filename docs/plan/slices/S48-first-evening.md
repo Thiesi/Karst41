@@ -485,13 +485,22 @@ runner contract with the creative lead's fixes.
     `training_drone_can_act`;
   - arriving in a new zone with survivors waiting, they move back
     together so the first is due the arrival paragraph's pace after the
-    arrival (`Opening.arrived`; S25b's whole-paragraph check).
+    arrival (`Opening.arrived`; S25b's whole-paragraph check);
+  - **#322 option (b)** (technical lead and creative lead, 2026-11-29):
+    owed anchors (2.1, 3.1, 3.3, 6.2, 6.5) and 10.1, the record's tail,
+    survive the hall exit too (`survives`), labelled "<display name>
+    (hall)" outside (`say`); the validator holds that form to two rows
+    at 80x24 (3.3 trimmed by the creative lead). 7.1 gains `unless:
+    jacked_in` and is dropped at the exit; 10.2 is stale outside;
+  - **owner decision, 2026-11-29:** under the record the template answer
+    (9.3-9.6) and then 9.7 go ahead of owed anchors, which follow in
+    beat order (`Opening.order`), then 9.8; a kept line is never stale.
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.
   System, danger, combat and reward lines come at once. Anchors (1.1, 2.1,
-  3.1, 3.3, 6.2, 10.1) are never dropped in the hall; leaving the hall
-  drops every waiting line. Everything is caller-only and replays like
+  3.1, 3.3, 6.2, 6.5, 10.1) are never dropped in the hall; leaving the
+  hall drops every waiting line except the survivors above (#322). Everything is caller-only and replays like
   any log line. On resume, waiting non-anchors are dropped.
 - **P8:** the runner bypasses `admit()`; each script line sets
   `session.voice_tick`, so barks and ambience stay quiet behind it and a

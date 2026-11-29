@@ -88,7 +88,7 @@
         },
         {
           "id": "3.3",
-          "text": "After ninety days you're a person, with a name on the civic roll. Nothing gets you there sooner. The days count without you.",
+          "text": "After ninety days you're a person, on the civic roll. Nothing gets you there sooner. The days count without you.",
           "speaker": "vantongeren",
           "anchor": true
         }
@@ -295,6 +295,9 @@
           "id": "7.1",
           "text": "Up you get. Vantongeren does the speech; I do the walking.",
           "speaker": "okafor",
+          "unless": [
+            "jacked_in"
+          ],
           "when": [
             {
               "name": "region",

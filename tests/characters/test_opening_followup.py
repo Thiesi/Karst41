@@ -176,8 +176,9 @@ def test_followup_record_right_after_walking_away_keeps_6_2_and_6_5(game: Headle
 
 @pytest.mark.parametrize("jacks_in", [False, True], ids=["walks-on", "jacks-in"])
 def test_followup_walking_on_the_doctor_finishes_before_okafor(game: HeadlessServer, jacks_in: bool) -> None:
-    """7.1 and 7.2 queue after the doctor and never interleave; 7.1 is always
-    heard; 7.2 is a stale prompt once the player has jacked in."""
+    """7.1 and 7.2 queue after the doctor and never interleave; both are
+    stale prompts once the player has jacked in (7.1: creative lead,
+    #322 option (b), superseding "7.1 always heard")."""
     client = game.connect()
     opening = game.core.opening
     state = opening.states[client.session.id]
@@ -190,7 +191,7 @@ def test_followup_walking_on_the_doctor_finishes_before_okafor(game: HeadlessSer
         opening.push(client.session, "jacked_in")
     game.step(500)
     order = [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5", "7.1", "7.2")]
-    assert order == ["6.2", "6.5", "6.3", "6.4", "7.1"] + ([] if jacks_in else ["7.2"])
+    assert order == ["6.2", "6.5", "6.3", "6.4"] + ([] if jacks_in else ["7.1", "7.2"])
 
 
 @pytest.mark.parametrize("reading", [2, 10, 150], ids=["fast-chooser", "newcomer", "reads-15s"])
@@ -220,6 +221,8 @@ def test_followup_the_arrival_paragraph_is_read_before_a_survivor_speaks(game: H
     paragraph = next(line for line in lines if line.get("kind") == "place")
     after = [line for line in lines if line.get("script")]
     assert after, "nothing was left to finish outside"
-    assert [line["script"] for line in after] == DUE[-len(after):]   # The rest of the record, in order.
+    record = [line["script"] for line in after if line["script"] in DUE]
+    assert record == DUE[-len(record):]                               # The rest of the record, in order.
+    assert after[-1]["script"] == "10.1"                              # Its tail last (#322).
     gap = (datetime.fromisoformat(after[0]["at"]) - datetime.fromisoformat(paragraph["at"])).total_seconds()
     assert gap >= pace_ticks(paragraph["text"]) / TICK_HZ - 0.1

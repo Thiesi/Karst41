@@ -2054,6 +2054,7 @@ class _Validator:
                 if tr.name == "zone_entered" and tr.value:
                     self.ref("zones", tr.value, owner, f"{where}: zone")
 
+            record_ids = {ln.id for beat in script.beats if beat.id == "the-record" for ln in beat.lines}
             for beat in script.beats:
                 for tr in beat.next:
                     trigger(tr, f"beat {beat.id}")
@@ -2093,6 +2094,12 @@ class _Validator:
                         rows = rows_80x24(f"{name}: {shown}", "zone")
                         if rows > 2:
                             self.report(*owner, f"{where}: {rows} log rows at 80x24 with its speaker; two at most")
+                        if ln.anchor or ln.record or beat.id == "the-record" or ln.after in record_ids:
+                            # #322 option (b): an owed anchor or a record line may
+                            # finish outside the hall, labelled "<name> (hall)".
+                            hall = rows_80x24(f"{name} (hall): {shown}", "zone")
+                            if hall > 2:
+                                self.report(*owner, f"{where}: {hall} log rows at 80x24 with its hall label; two at most")
                         if not ln.when and not ln.after:
                             paces += pace_seconds(shown)
                     elif ln.speaker or ln.name:

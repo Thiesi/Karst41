@@ -292,13 +292,22 @@ class Opening:
         avatar = self.game.sim.avatars.get(session.user_id)
         return avatar is not None and avatar.actor.zone == self.script.zone
 
-    def survives(self, lid: str) -> bool:
+    def survives(self, state: dict[str, Any], lid: str) -> bool:
         """The opening follow-up (#316): a line of the record's beat (9.1 to
         9.11, the template lines, the kit narration) that is already queued
         or chained survives the later beats' drop and the hall drop, and
-        finishes in order and pace, outside the hall if need be. Anchors and
-        fight lines from before the record keep today's drops."""
-        return self.lines[lid][0] == self.record_beat
+        finishes in order and pace, outside the hall if need be. So does an
+        owed anchor (2.1, 3.1, 3.3, 6.2, 6.5): #322's option (b), technical
+        lead and creative lead 2026-11-29, so nothing main speaks is lost to
+        a quick exit. Other lines from before the record (7.1) keep today's
+        hall drop. A line chained
+        to one of the record's (10.1 after 9.11, Vantongeren's send-off) is
+        the record's tail and survives too (technical lead, 2026-11-29); the
+        next link (10.2, "Past the step it's Clinic Row") does not, so it is
+        stale once the player is out on Clinic Row."""
+        index, ln = self.lines[lid]
+        return (index == self.record_beat or bool(ln.after) and self.lines[ln.after][0] == self.record_beat
+                or self.owed(state, lid))
 
     def running(self, state: dict[str, Any], lid: str) -> bool:
         """A speech line chained to one already spoken: a chain in progress,
@@ -324,8 +333,9 @@ class Opening:
     def stale(self, state: dict[str, Any], lid: str) -> bool:
         """A non-anchor follower of an earlier beat's line, once the record has
         opened: it only makes sense straight after its lead in the lesson
-        (technical lead, 2026-11-15; 6.3, 6.5, 6.4)."""
-        return self.past_record(state, lid) and not self.lines[lid][1].anchor
+        (technical lead, 2026-11-15; 6.3, 6.5, 6.4). A kept line is not stale:
+        7.1, kept behind the doctor, is said under the record (#322 blocker 1)."""
+        return self.past_record(state, lid) and not self.lines[lid][1].anchor and lid not in state.get("kept", ())
 
     def owed(self, state: dict[str, Any], lid: str) -> bool:
         """An anchor from before the record still owed once the record has
@@ -335,6 +345,28 @@ class Opening:
         owed anchor by the owner 2026-11-29, #321: 3.3 was otherwise lost at
         the hall exit on a newcomer's path)."""
         return self.lines[lid][1].anchor and self.past_record(state, lid)
+
+    def first(self, lid: str) -> bool:
+        """Okafor's answer to the template (9.3-9.6) and then the name prompt
+        (9.7) go ahead of owed anchors, so question and answer stay together
+        under the record (owner 2026-11-29, #322; then the anchors, then 9.8)."""
+        return self.lines[lid][0] == self.record_beat and any(
+            t.name in ("template_read", "name_prompt") for t in self.lines[lid][1].when)
+
+    def order(self, state: dict[str, Any], entry: list[Any]) -> tuple[int, int]:
+        """The queue's head order after the record: the template answer and
+        name prompt (owner 2026-11-29: ahead of every owed line), then an owed
+        chain in progress (6.5 straight after 6.2, technical lead), then owed
+        lines in beat order (3.1 before 6.2 when both are owed; #322 blocker
+        2), then the rest as they were."""
+        owed = self.owed(state, entry[0])
+        if self.first(entry[0]):
+            return 0, 0
+        if owed and self.running(state, entry[0]):
+            return 1, 0
+        if owed:
+            return 2, self.lines[entry[0]][0]
+        return 3, 0
 
     def owed_anchors(self, state: dict[str, Any], lid: str) -> bool:
         """Amendment 5 (owner-approved 2026-11-15): after the record, a timed
@@ -372,11 +404,12 @@ class Opening:
         # delayed event line is not waiting speech: it plays when due, and
         # only the hall drop removes it (fix 1 as amended; 9.11 after kit_issued).
         state["queue"] = [q for q in state["queue"] if q[1] >= index or self.lines[q[0]][1].anchor
-                          or self.lines[q[0]][1].kind != "speech" or self.survives(q[0])
+                          or self.lines[q[0]][1].kind != "speech" or self.survives(state, q[0])
                           or self.running(state, q[0]) or q[0] in kept]
         state["kept"] = [q[0] for q in state["queue"] if q[0] in kept]
-        # Amendment 4: an owed anchor from before the record goes first.
-        state["queue"].sort(key=lambda q: not self.owed(state, q[0]))
+        # Amendment 4: an owed anchor from before the record goes first, in
+        # beat order (#322), behind the template answer (owner 2026-11-29).
+        state["queue"].sort(key=lambda q: self.order(state, q))
         for ln in self.script.beats[index].lines:
             if not ln.when and not ln.after and ln.id not in state["fired"]:
                 state["fired"].append(ln.id)
@@ -392,8 +425,15 @@ class Opening:
         entry = [lid, index, due]
         if front:  # Ahead of older anchors, behind the current beat's waiting lines.
             queue = state["queue"]
+            rank = self.order(state, entry)
+            if rank[0] < 3:
+                # The template answer, the name prompt, or an owed line: in its
+                # place at the head (owner 2026-11-29; beat order, #322).
+                at = next((i for i, q in enumerate(queue) if self.order(state, q) > rank), len(queue))
+                queue.insert(at, entry)
+                return
             lead = 0  # Behind an owed anchor from before the record (amendment 4).
-            while lead < len(queue) and self.owed(state, queue[lead][0]):
+            while lead < len(queue) and self.order(state, queue[lead])[0] < 3:
                 lead += 1
             if self.running(state, lid):
                 # The opening follow-up (technical lead): a chain in progress
@@ -437,7 +477,10 @@ class Opening:
         at = self.core.clock.now_utc().isoformat()
         if ln.kind == "speech":
             # #317: the speaker's label is its NPC's display name (validated).
-            name = self.label(ln)
+            # Heard outside the hall (#322 option (b)), it is the hall's channel
+            # reaching the clinic step: "Dr. Ilse Vantongeren (hall)" (technical
+            # lead, presentation lead 2026-11-29). Inside the hall, unchanged.
+            name = self.label(ln) if self.in_hall(session) else f"{self.label(ln)} (hall)"
             text = self.text(ln)
             session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
@@ -528,9 +571,10 @@ class Opening:
             in_hall = actor.zone == self.script.zone
             if not in_hall:
                 # Nothing from the hall plays outside it (creative lead, fix 3),
-                # except the record's lines already due (the opening follow-up).
-                queue = [q for q in state["queue"] if self.survives(q[0])]
-                deferred = [lid for lid in state.get("deferred", []) if self.survives(lid)]
+                # except the record's lines already due and the owed anchors
+                # (the opening follow-up; #322 option (b)).
+                queue = [q for q in state["queue"] if self.survives(state, q[0])]
+                deferred = [lid for lid in state.get("deferred", []) if self.survives(state, lid)]
                 if len(queue) != len(state["queue"]) or len(deferred) != len(state.get("deferred", [])):
                     state["queue"], state["deferred"] = queue, deferred
                     self.release(session, state)  # The anchors it waited for are gone.
@@ -554,11 +598,13 @@ class Opening:
         if not place:
             return
         ready = tick + pace_ticks(" ".join(reversed(place)))
-        first = min(q[2] or tick for q in state["queue"])
+        # A due tick already past (6.5, queued when 6.2 was said) counts from
+        # now, like an undated entry, so the queue keeps its order.
+        first = min(max(q[2], tick) for q in state["queue"])
         shift = ready - first
         if shift > 0:
             for q in state["queue"]:
-                q[2] = (q[2] or tick) + shift
+                q[2] = max(q[2], tick) + shift
 
     def polled(self, state: dict[str, Any]) -> set[str]:
         beat = self.script.beats[state["beat"]]

@@ -217,14 +217,14 @@ def test_read_at_okafor_the_door_lines_wait_for_the_door(game: HeadlessServer) -
 def test_leaving_the_hall_after_the_kit_line_finishes_the_record_and_drops_the_door(game: HeadlessServer) -> None:
     """The opening follow-up (#316, creative lead's pick (a)): leaving 1 s
     after 9.10, the record's lines already due (the template line, 9.11)
-    survive the hall drop and finish outside, in order and pace; the door
-    lines (10.1, 10.2), not yet due, are dropped as before. The kit itself
-    was issued either way."""
+    survive the hall drop and finish outside, in order and pace. So does
+    10.1, the record's tail (technical lead, 2026-11-29, #322); 10.2 is
+    stale on Clinic Row. The kit itself was issued either way."""
     client = game.connect()
     heard = take_kit(game, client, 0, leave_at=2 + gap_before(game, "9.9") + 25 + 10)
     lines = script_lines(heard)
     assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands.
-    assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10", "9.10h", "9.11"]
+    assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10", "9.10h", "9.11", "10.1"]
     assert not game.core.opening.states[client.session.id]["queue"]
     assert game.core.characters.players[client.session.player_id].progress.get("errand")
 
