@@ -2,6 +2,16 @@
 
 The heat interval is actually waited at both sizes. No player teleports,
 extra money, faction membership or progression fixtures are needed.
+
+Declared fixture (technical lead, #323): Clinic Row's warden patrol holds
+fire while a heated caller travels in and walks to (44,3), and is released
+for the approach, so "targets caller after visible warning" runs unchanged.
+Without it the step was a race on where the patrol wanders: in the
+80x24 run of job 141393936587 the patrol shot the caller down mid-walk
+(down at 15:41:51, Sablier decant), and the step then looked for the patrol
+in the Wake Hall. Same hold-fire precedent as S44's keeper guards. The walk
+is outside both S11 timing windows (the plaza profile before it, the final
+profile after the Row), so no measured number changes.
 """
 
 import argparse
@@ -367,8 +377,27 @@ async def accept(root: Path, door_python: Path, show: bool,
             await wait(lambda:"HEAT" in caller.caller.screen.screen_text().splitlines()[0])
             await probe.capture(caller,f"s11-plaza-{width}x{height}")
             probe.report(f"PASS NPC plaza {width}x{height}: patrol, wander, courier, relation glyph, warning {response:.2f}s, two responders, safe HP")
-            await probe.travel(caller,"vatside-clinics")
-            await probe.walk(caller,(44,3))
+            # Declared (#323): the clinic patrol holds fire for the trip in and
+            # the walk to (44,3), then is released for the approach below.
+            clinics=probe.service.world.zones["vatside-clinics"]
+            held:dict[str,float]={}
+            async def hold_patrol_fire() -> None:
+                while True:
+                    for guard in clinics.actors.values():
+                        if guard.behaviour.get("template")=="npc-warden-patrol":
+                            held.setdefault(guard.id,guard.cooldowns.get("weapon",0))
+                            guard.cooldowns["weapon"]=10**12
+                    await asyncio.sleep(.05)
+            holding=asyncio.create_task(hold_patrol_fire())
+            try:
+                await probe.travel(caller,"vatside-clinics")
+                await probe.walk(caller,(44,3))
+            finally:
+                holding.cancel()
+                for guard in clinics.actors.values():
+                    if guard.id in held:
+                        guard.cooldowns["weapon"]=held[guard.id]
+            assert actor.zone=="vatside-clinics",actor.zone
             patrol=next(a for a in probe.service.world.zones[actor.zone].actors.values() if a.behaviour.get("template")=="npc-warden-patrol")
             await approach(probe,caller,patrol)
             await wait(lambda:patrol.target==actor.id,3)
@@ -407,7 +436,9 @@ async def accept(root: Path, door_python: Path, show: bool,
                 await write_diagnostic(probe,width,height)
             await probe.leave(caller,f"s11-complete-{width}x{height}")
             results.append({"size":[width,height],"warning_seconds":response,"heat_wait":"actual 600-second deadline",
-                "safe_damage":False,"local_guards":True,"all_hub_p99_ms":p99})
+                "safe_damage":False,"local_guards":True,"all_hub_p99_ms":p99,
+                "fixtures":["Clinic Row warden patrol holds fire for the heated trip in and the walk to (44,3); "
+                            "released for the approach (S44 hold-fire precedent; #323)"]})
         assert not probe.errors,probe.errors
         (probe.root/"result.json").write_text(json.dumps({"passed":True,"transport":"NetBBS Telnet native stdio",
             "teleports":False,"human_playtest":False,"loop_thread_guard":"armed for the whole run (S47)",
