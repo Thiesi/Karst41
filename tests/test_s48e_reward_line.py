@@ -51,7 +51,7 @@ def test_factions_that_differ_are_named_and_items_and_programs_too(content):
 
 
 def board(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     game.core.contracts.game.players[client.session.player_id].progress['wake_combat'] = 'skipped'
     talk(game, client)
     game.frames_for(client)

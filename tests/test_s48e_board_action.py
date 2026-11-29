@@ -43,8 +43,8 @@ def actions(game, client) -> list[dict]:
 
 
 def carrying_the_parcel(content):
-    """Vesper's first job taken from (8,13), worked up to its delivery stage."""
-    game, client, vesper = at(content, HALO, VESPER, (9, 14), (8, 13))
+    """Vesper's first job taken from (33,12) ((8,13) before #318), worked up to its delivery stage."""
+    game, client, vesper = at(content, HALO, VESPER, (33, 11), (33, 12))
     owner, pid = game.core.contracts, client.session.player_id
     owner.game.players[pid].progress['wake_combat'] = 'skipped'
     talk(game, client)
@@ -63,13 +63,13 @@ def carrying_the_parcel(content):
     game.commit_commerce()
     stage = job().stages[job().index]
     assert (stage.stage.verb, stage.stage.completion, stage.targets[0].object) == ('fetch', 'delivered', 'vesper')
-    place(game, client, HALO, (8, 13))
-    hold(game, vesper, (9, 14))
+    place(game, client, HALO, (33, 12))
+    hold(game, vesper, (33, 11))
     game.step(2)
     return game, client, iid, job
 
 
-def test_from_8_13_the_board_hands_the_parcel_over_and_takes_the_turn_in(content):
+def test_from_33_12_the_board_hands_the_parcel_over_and_takes_the_turn_in(content):
     game, client, iid, job = carrying_the_parcel(content)
     owner, sid = game.core.contracts, client.session.id
     player = owner.game.players[client.session.player_id]
@@ -96,7 +96,7 @@ def test_from_8_13_the_board_hands_the_parcel_over_and_takes_the_turn_in(content
 def test_a_board_used_directly_offers_no_board_action(content):
     game, client, iid, job = carrying_the_parcel(content)
     owner, sid = game.core.contracts, client.session.id
-    place(game, client, HALO, (8, 14))  # Beside the counter; no talk page, so no grant.
+    place(game, client, HALO, (34, 9))  # Beside the counter; no talk page, so no grant.
     # The board opened at the counter itself, as test_first_job opens it.
     owner.panels.menus[sid] = Panel(game.clock.now_tick(), target='vesper',
                                     handler=owner.panels.station(client.session, 'vesper'))
@@ -109,7 +109,7 @@ def test_a_board_used_directly_offers_no_board_action(content):
 
 
 def test_a_stage_at_another_object_offers_no_board_action(content):
-    game, client, vesper = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, vesper = at(content, HALO, VESPER, (33, 11), (33, 12))
     owner, pid, sid = game.core.contracts, client.session.player_id, client.session.id
     owner.game.players[pid].progress['wake_combat'] = 'skipped'
     talk(game, client)
@@ -136,8 +136,8 @@ def test_stepping_off_the_grant_tile_ends_the_board_action(content):
     talk(game, client)
     act(game, client, Frame('key', {'k': 'c', 't': 0}))
     assert actions(game, client)[0]['key'] == 'e'
-    place(game, client, HALO, (7, 12))
-    place(game, client, HALO, (8, 13))
+    place(game, client, HALO, (32, 13))
+    place(game, client, HALO, (33, 12))
     assert sid not in game.core.commerce.reach
     index = job().index
     if sid in owner.panels.menus:  # A board left open is out of reach.
@@ -198,7 +198,7 @@ def test_a_timed_stage_from_the_board_still_ends_when_the_caller_moves(content, 
     act(game, client, Frame('key', {'k': 'c', 't': 0}))
     select(game, client, 'e')
     assert sid in owner.actions.channels
-    place(game, client, HALO, (7, 12))
+    place(game, client, HALO, (32, 13))
     game.step(40)
     game.commit_commerce()
     assert sid not in owner.actions.channels and job().state == 'active'
