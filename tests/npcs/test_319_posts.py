@@ -180,9 +180,11 @@ def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
         wake = [line for line in node.lines if 'is_wake' in line.when]
         if talker in ('row-halvard-offduty', 'row-sablier-offduty', 'row-clause-regular', 'row-halo-doorstep'):
             assert wake and all('not_signatory' in line.when for line in wake), talker  # §5.1, #226.
-    barks = {b.text for b in content.dialogue['row-halo-doorstep'].barks}
-    assert barks == {"One more and I'll go in. I said that an hour ago.",
-                     "Door's open. Door's always open. That's not the same as welcome."}  # Round 3's only.
+    barks = [b.text for b in content.dialogue['row-halo-doorstep'].barks]
+    assert barks == ["One more and I'll go in. I said that an hour ago.",
+                     "Door's open. Door's always open. That's not the same as welcome.",
+                     "She knows I'm out here. She always knows.",
+                     "I came to ask her one thing. I'm working up to it."]  # As played in round 4 (#185, #316 7245032125).
     assert ("Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early."
             in {b.text for b in content.dialogue['row-clause-regular'].barks})  # Owner-approved, #316 7245343043.
     every = [line.text for t in talkers for line in content.dialogue[t].lines] + [
