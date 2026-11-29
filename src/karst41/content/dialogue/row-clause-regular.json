@@ -16,6 +16,16 @@
       "required": true
     },
     {
+      "id": "lease",
+      "text": "Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early.",
+      "when": [
+        "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
       "id": "wake",
       "text": "Day what? Chalk it. We all chalk it. Next round's on whoever's closest to ninety.",
       "when": [
@@ -68,11 +78,6 @@
     },
     {
       "text": "A Ferryman drank here last night. Paid up front and left before the round.",
-      "weight": 1,
-      "min_interval_seconds": 90
-    },
-    {
-      "text": "Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early.",
       "weight": 1,
       "min_interval_seconds": 90
     }

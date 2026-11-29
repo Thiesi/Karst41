@@ -185,8 +185,13 @@ def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
                      "Door's open. Door's always open. That's not the same as welcome.",
                      "She knows I'm out here. She always knows.",
                      "I came to ask her one thing. I'm working up to it."]  # As played in round 4 (#185, #316 7245032125).
-    assert ("Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early."
-            in {b.text for b in content.dialogue['row-clause-regular'].barks})  # Owner-approved, #316 7245343043.
+    clause = content.dialogue['row-clause-regular']
+    lease = "Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early."
+    # Owner-approved (#316 7245343043); a talk line for a Wake on the lease,
+    # first time asked, ahead of the round-3 wake line (creative lead 7264241905).
+    assert [line.id for line in clause.lines] == ['legal', 'lease', 'wake', 'veteran', 'greeting']
+    assert clause.lines[1].text == lease and clause.lines[1].when == ('is_wake', 'not_signatory', 'visits_below 1')
+    assert lease not in {b.text for b in clause.barks}
     every = [line.text for t in talkers for line in content.dialogue[t].lines] + [
         b.text for t in talkers for b in content.dialogue[t].barks]
     assert not any('where Sable can count' in text for text in every)  # §5.3.
@@ -241,3 +246,25 @@ def test_319_a_house_drink_gives_stamina_and_takes_ten_shock(content):
     act(game, client, Frame('intent', {'name': 'inv.use', 'args': {'item': drink}}))
     game.commit_commerce()  # Read before a tick decays shock or refills stamina.
     assert (player.shock, player.stamina) == (20, 60)
+
+
+def test_319_a_wake_on_the_lease_hears_the_lease_line_first_then_the_round_3_line(content):
+    """Creative lead 7264241905: the lease line is read when asked, by a Wake
+    still on the lease; the round-3 wake line stays reachable after it."""
+    game, client = row(content)
+    actor = game.core.characters.sim.avatars[client.session.user_id].actor
+    game.core.world.enter(actor, ROW, (56, 10))  # Below the Clause regular's doorway post (56,9).
+    game.step(2)
+    heard = []
+    for _ in range(2):
+        press(game, client, 'e')
+        game.commit_commerce()
+        game.step(2)
+        kind, body = game.core.characters.sim.external_views[client.session.id]
+        assert kind == 'menu' and body['kind'] == 'talker', body
+        heard.append(body['detail'])
+        press(game, client, 'escape')
+        game.commit_commerce()
+        game.step(2)
+    lines = {line.id: line.text for line in content.dialogue['row-clause-regular'].lines}
+    assert heard == [lines['lease'], lines['wake']]
