@@ -118,7 +118,7 @@ async def prepare(probe: NativeProbe, width: int, height: int) -> tuple[Connecti
     # Grade 5 is Signatory, not personhood (#219, #221): the lease still runs.
     assert connection.avatar.actor.health_max > before[2] and player.legal_at is None
     await wait(lambda:'Signatory' in connection.caller.screen.screen_text())
-    probe.save(connection,f's16-grade-toast-{width}')
+    await probe.capture(connection,f's16-grade-toast-{width}')
     await key(connection,b'p')
     await wait(lambda:connection.session.id in probe.game.screens)
     await key(connection,b's')
@@ -126,11 +126,13 @@ async def prepare(probe: NativeProbe, width: int, height: int) -> tuple[Connecti
     starting = player.skills['kinetic'],player.attributes['frame']
     for index in range(10):
         value = player.skills['kinetic']
+        # #295: the third point's capture needs a frame after its own key.
+        mark = await probe.mark(connection) if index == 2 else None
         await commit_key(probe,connection,b'+',lambda:player.skills['kinetic'] > value)
         assert player.skills['kinetic'] == value+1
         if index == 2:
             assert player.skills['kinetic'] == starting[0]+3
-            probe.save(connection,f's16-three-points-{width}')
+            await probe.capture(connection,f's16-three-points-{width}',since=mark)
     assert player.attributes['frame'] == starting[1]+1
     await key(connection,b'\x1b'); await wait(lambda:connection.session.id not in progression.menus)
     await key(connection,b'\x1b'); await wait(lambda:connection.session.id not in probe.game.screens)
@@ -144,9 +146,9 @@ async def prepare(probe: NativeProbe, width: int, height: int) -> tuple[Connecti
     arm = loan(probe,connection,'imp_halvard_reflex_arm')
     probe.report(f'FIXTURE S16 {width}x{height}: owned Reflex Arm loan; Spire purchase deferred to S25')
     await clinic(probe,connection,'install:'+arm+':arms1')
+    await probe.capture(connection,f's16-surgery-bill-{width}')  # #295: settle, then assert on it.
     text = connection.caller.screen.screen_text()
     assert 'Failure 2%' in text and '2/4' in text
-    probe.save(connection,f's16-surgery-bill-{width}')
     await commit_key(probe,connection,b'y',lambda:not progression.clinics.menus[connection.session.id].confirm)
     assert player.implants.get('arms1') == arm, 'Natural 2% surgery failure; repeat with a fresh disclosed loan.'
     assert progression.modifiers(player).multiplier('weapon_cooldown_multiplier') == .9
@@ -158,26 +160,30 @@ async def prepare(probe: NativeProbe, width: int, height: int) -> tuple[Connecti
     assert 'TOTAL 400' in connection.caller.screen.screen_text()
     await commit_key(probe,connection,b'y',lambda:detox_until(player) > probe.service.clock.now_utc().timestamp())
     start,position,chits = time.monotonic(),connection.avatar.actor.position,player.chits_hand
+    mark = await probe.mark(connection)  # #295: frames after the clinic menu closes.
     await key(connection,b'\x1b'); await key(connection,b'\x1b[A')
     await asyncio.sleep(.3)
     assert connection.avatar.actor.position == position
-    probe.save(connection,f's16-detox-locked-{width}')
+    street = probe.service.world.zones[connection.avatar.zone].template.meta.name
+    await wait(lambda:street in connection.caller.screen.screen_text().splitlines()[0])
+    await probe.capture(connection,f's16-detox-locked-{width}',since=mark)
     probe.report(f'PASS S16 {width}x{height}: grade5,10 points/Frame+1,owned surgery .9 cooldown,three-dose dependency; real600s detox started')
     return connection,{'size':[width,height],'detox_start':start,'position':position,'chits':chits}
 
 
-async def accept(root: Path, python: Path, show: bool) -> None:
+async def accept(root: Path, python: Path, show: bool,
+                 sizes: tuple[tuple[int,int], ...] = ((80,24),(132,50))) -> None:
     probe = NativeProbe(root,python,show)
     await probe.start()
     try:
-        runs = [await prepare(probe,*size) for size in ((80,24),(132,50))]
+        runs = [await prepare(probe,*size) for size in sizes]
         for connection,result in runs:
             player = probe.game.players[connection.session.player_id]
             await wait(lambda:not player.dependencies and not detox_until(player),620)
             elapsed = time.monotonic()-result.pop('detox_start')
             assert elapsed >= 599 and player.chits_hand == result['chits']
             assert connection.avatar.actor.position == tuple(result['position'])
-            probe.save(connection,f's16-detox-complete-{result["size"][0]}')
+            await probe.capture(connection,f's16-detox-complete-{result["size"][0]}')
             result['detox_real_seconds'] = elapsed
             probe.report(f'PASS S16 {result["size"]}: detox completed after {elapsed:.1f}s with one400-chit bill')
             await probe.leave(connection,f's16-return-{result["size"][0]}')
@@ -197,5 +203,8 @@ if __name__ == '__main__':
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--door-python',type=Path,required=True)
     parser.add_argument('--show',action='store_true')
+    # One size per CI matrix entry (s16-acceptance.yml); both by default.
+    parser.add_argument('--size',choices=('both','80','132'),default='both')
     args = parser.parse_args()
-    asyncio.run(accept(args.root,args.door_python,args.show))
+    sizes = ((80,24),(132,50)) if args.size == 'both' else ((80,24),) if args.size == '80' else ((132,50),)
+    asyncio.run(accept(args.root,args.door_python,args.show,sizes))
