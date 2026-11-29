@@ -32,13 +32,13 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         caller = await probe.open(width, height, 'S42'+tier, sixteen=tier == '16', truecolor=tier == 'truecolor')
         assert caller.session.caps['tier'] == tier
         await enter_row(probe, caller)
-        await probe.walk(caller, (5, 5))
+        await probe.walk(caller, (10, 10))
         core = probe.service.core
         zone = probe.service.world.zones['sodium-row']
         regular = next(actor for actor in zone.actors.values()
                        if actor.behaviour.get('template') == 'npc-sodium-regular')
-        probe.service.world.enter(regular, zone.id, (6, 5))
-        regular.behaviour.update(home=(6, 5), pause=probe.service.clock.now_tick()+60000)
+        probe.service.world.enter(regular, zone.id, (11, 10))
+        regular.behaviour.update(home=(11, 10), pause=probe.service.clock.now_tick()+60000)
         rows: list[dict[str, Any]] = []
 
         async def delivered() -> None:
@@ -67,7 +67,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         assert 'Choose an action; move or Esc/B leaves' in hint, hint
         await save('talk-hint')
         await caller.caller.write(b'\x1b[D')
-        await wait(lambda: caller.avatar.actor.position == (4, 5))
+        await wait(lambda: caller.avatar.actor.position == (9, 10))
         assert caller.session.id not in core.dialogue.menus
         # #255: the settle can hold before the post-move view is sent (the old
         # talk page is acknowledged and whole), so wait for the street frame
@@ -76,7 +76,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         await wait(lambda: zone.template.meta.name in caller.caller.screen.screen_text().splitlines()[0])
         await delivered()
         await save('one-press-walk-away')
-        await probe.walk(caller, (5, 5))
+        await probe.walk(caller, (10, 10))
         await probe.target(caller, regular.id)
         source = caller.avatar.actor
         before = source.position
@@ -101,7 +101,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         # not leave the true template name in Hit/Miss feedback.
         covered = next(actor for actor in zone.actors.values()
                        if actor.behaviour.get('template') == 'npc-plainclothes-warden')
-        probe.service.world.enter(covered, zone.id, (6, 5))
+        probe.service.world.enter(covered, zone.id, (11, 10))
         covered.cooldowns['move'] = probe.service.clock.now_tick()+100
         await probe.target(caller, covered.id)
         await caller.caller.write(b'f')

@@ -50,7 +50,7 @@ def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(conten
     lines = card(game, caller, iid)
     assert lines[0] == 'Next: Carry the parcel back to Vesper; The Tin Halo'
     assert 'Missing supply? E reissues at Vesper parcel shelf, Block Street. Bound copies cannot be sold.' in lines
-    place(game, caller, 'sodium-tin-halo', (8, 14))
+    place(game, caller, 'sodium-tin-halo', (34, 9))
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))
     game.commit_commerce()
     assert job().state == 'complete'
@@ -95,7 +95,7 @@ def test_no_shipped_objective_shows_an_id(content):
 
 def test_a_name_equal_to_its_zone_shows_once_and_a_tile_is_dropped(content):
     panels = HeadlessServer(content, character_state={}).core.contracts.panels
-    counter = SimpleNamespace(zone='sodium-tin-halo', object='vesper', tile=(8, 15))
+    counter = SimpleNamespace(zone='sodium-tin-halo', object='vesper', tile=(34, 10))
     assert panels.place(counter) == 'The Tin Halo'
     assert panels.place(SimpleNamespace(zone='terraces-blocks', tile=(71, 25))) == 'Block Street'
     assert panels.place(SimpleNamespace(zone='no-such-zone', object='no-such-object')) == ''

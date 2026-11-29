@@ -456,7 +456,7 @@ class Walk:
             assert stage().index == 3, stage().index
         self.route(caller, 'core-plaza', ROW, HALO)
         with self.step(caller, 'hand the parcel over'):
-            self.walk(caller, (8, 15), adjacent=True)
+            self.walk(caller, (34, 10), adjacent=True)  # Vesper's counter (#318).
             self.tick(2)
             self.seen['delivery_focus'][caller.name] = caller.body().get('focus')
             caller.press('e')

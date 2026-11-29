@@ -19,7 +19,7 @@ LINE = 'Contract accepted. Nobody can join it now.'
 def test_accepting_a_job_toasts_the_line_and_keeps_it_whole_in_the_log():
     assert display_width(LINE) == 42
     content = load_content(Path(__file__).parents[1]/'src/karst41/content')
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     game.core.contracts.game.players[client.session.player_id].progress['wake_combat'] = 'skipped'
     talk(game, client)
     game.frames_for(client)

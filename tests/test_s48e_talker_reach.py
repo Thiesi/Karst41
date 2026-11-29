@@ -24,11 +24,11 @@ from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
 from tests.test_dialogue_runtime import press
 
-HALO, COUNTER = 'sodium-tin-halo', (8, 15)
+HALO, COUNTER = 'sodium-tin-halo', (34, 10)  # Re-placed onto the demo map (#318).
 VESPER = 'npc-vendor-sodium-tin-halo-vesper'
 PRECINCT, QUARTERMASTER = 'core-precinct', (5, 3)
 LINDGREN = 'npc-vendor-core-precinct-warden-quartermaster'
-REGION = [(x, y) for x in range(7, 10) for y in range(14, 17) if (x, y) != COUNTER]  # Vesper's spawn region.
+REGION = [(x, y) for x in range(33, 34) for y in range(9, 12) if (x, y) != COUNTER]  # Vesper's spawn region.
 
 
 @pytest.fixture(scope='module')
@@ -144,10 +144,10 @@ def test_from_every_tile_beside_vesper_but_not_her_counter_the_board_a_job_and_a
         buy_one(game, client)
 
 
-def test_the_first_walk_tile_8_13_reaches_vesper_at_9_14(content):
-    # The tile S48e's headless walk stood on (finding 1).
-    assert (8, 13) in off_counter((9, 14))
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+def test_the_first_walk_tile_33_12_reaches_vesper_at_33_11(content):
+    # The tile S48e's headless walk stood on (finding 1); (8,13) beside (9,14) before #318.
+    assert (33, 12) in off_counter((33, 11))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     press(game, client, 'v')
     assert game.core.commerce.menus[client.session.id].kind == 'vendor'
@@ -169,9 +169,9 @@ def test_lindgren_at_4_2_trades_with_a_caller_at_3_1(content):
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_two_tiles_from_both_the_talker_and_the_counter_is_refused(content, key):
-    game, client, vesper = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, vesper = at(content, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
-    hold(game, vesper, (9, 16))  # Wandered off: 3 from the caller; the counter is 2.
+    hold(game, vesper, (33, 15))  # Wandered off: 3 from the caller; the counter is 2.
     game.frames_for(client)
     press(game, client, key)
     sid = client.session.id
@@ -184,7 +184,7 @@ def test_two_tiles_from_both_the_talker_and_the_counter_is_refused(content, key)
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_a_counter_in_another_zone_is_never_reached(content, key):
     # Every object bound to Vesper leaves the Halo: her counter and the Halo
-    # contract board (38,3), whose contract_handler is also Vesper.
+    # contract board (9,6), whose contract_handler is also Vesper.
     moved = deepcopy(content)
     halo, row = moved.zones[HALO], moved.zones['sodium-row']
     bound = tuple(o for o in halo.meta.objects
@@ -193,7 +193,7 @@ def test_a_counter_in_another_zone_is_never_reached(content, key):
     moved.zones[HALO] = replace(halo, meta=replace(halo.meta, objects=tuple(
         o for o in halo.meta.objects if o not in bound)))
     moved.zones['sodium-row'] = replace(row, meta=replace(row.meta, objects=(*row.meta.objects, *bound)))
-    game, client, _ = at(moved, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(moved, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     press(game, client, key)
     sid = client.session.id
@@ -204,16 +204,16 @@ def test_a_counter_in_another_zone_is_never_reached(content, key):
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_a_bound_counter_more_than_two_from_the_talker_is_not_hers(content, key):
     # Technical lead's cap: with Vesper's counter gone, the Halo contract
-    # board at (38,3) still names her as handler, but it is not her counter.
+    # board at (9,6) still names her as handler, but it is not her counter.
     moved = deepcopy(content)
     halo, row = moved.zones[HALO], moved.zones['sodium-row']
     counter = next(o for o in halo.meta.objects if o.id == 'vesper')
     board = next(o for o in halo.meta.objects if o.id == 'halo-contract-board')
-    assert board.params.get('contract_handler') == 'vesper' and board.tile == (38, 3)
+    assert board.params.get('contract_handler') == 'vesper' and board.tile == (9, 6)
     moved.zones[HALO] = replace(halo, meta=replace(halo.meta, objects=tuple(
         o for o in halo.meta.objects if o.id != 'vesper')))
     moved.zones['sodium-row'] = replace(row, meta=replace(row.meta, objects=(*row.meta.objects, counter)))
-    game, client, _ = at(moved, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(moved, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     game.frames_for(client)
     press(game, client, key)
@@ -230,7 +230,7 @@ def test_the_validator_keeps_counter_bound_talkers_within_two_of_their_counter(c
     halo = content.zones[HALO]
     spawner = next(sp for sp in halo.meta.spawners if sp.npc == 'npc-vendor-sodium-tin-halo-vesper')
     assert spawner.region is not None
-    far = replace(spawner.region, x=spawner.region.x+3)  # Every tile 3+ from (8,15) at x=11.
+    far = replace(spawner.region, x=spawner.region.x-3)  # Every tile 3+ from (34,10) at x=30.
     moved = deepcopy(content)
     moved.zones[HALO] = replace(halo, meta=replace(halo.meta, spawners=tuple(
         replace(sp, region=far) if sp.id == spawner.id else sp for sp in halo.meta.spawners)))
@@ -240,7 +240,7 @@ def test_the_validator_keeps_counter_bound_talkers_within_two_of_their_counter(c
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_marked_stays_closed_through_the_talker(content, key):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     player = game.core.characters.players[client.session.player_id]
     player.marked_until = truce_rules.iso(game.core.combat.now() + MARKED_SECONDS)
@@ -254,7 +254,7 @@ def test_marked_stays_closed_through_the_talker(content, key):
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_resident_only_access_is_still_refused_through_the_talker(content, key):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     game.core.characters.world.object_access = lambda actor, spec: False
     game.frames_for(client)
@@ -266,7 +266,7 @@ def test_resident_only_access_is_still_refused_through_the_talker(content, key):
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_a_lattice_contact_is_still_refused(content, key):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     talk(game, client)
     menu = game.core.dialogue.menus[client.session.id]
     menu.contact = replace(menu.contact, lattice=True)
@@ -278,7 +278,7 @@ def test_a_lattice_contact_is_still_refused(content, key):
 
 
 def test_direct_use_of_a_counter_is_unchanged(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     with pytest.raises(ValueError, match='Move next to the counter or cache.'):
         game.core.commerce.nearby(client.session, 'vesper')  # No talk page: no reach.
 
@@ -294,7 +294,7 @@ def granted(game: HeadlessServer, client, key: str) -> str:
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_closing_the_menu_ends_the_grant(content, key):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, key)
     # Escape on a menu reaches the server as this intent (door/model.py).
     act(game, client, Frame('intent', {'name': 'menu_close', 'args': {}}))
@@ -306,7 +306,7 @@ def test_closing_the_menu_ends_the_grant(content, key):
 def test_a_trade_menu_dropped_without_closing_ends_the_grant(content):
     # Commerce drops a menu whose caller is no longer ready without close();
     # the grant goes with it (review 7032523173, note 2).
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, 'v')
     game.core.commerce.ready = lambda session: False
     game.step()
@@ -314,7 +314,7 @@ def test_a_trade_menu_dropped_without_closing_ends_the_grant(content):
 
 
 def test_closing_a_clinic_menu_ends_the_grant(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, 'v')
     game.core.progression.clinics.close(client.session)
     assert sid not in game.core.commerce.reach
@@ -322,7 +322,7 @@ def test_closing_a_clinic_menu_ends_the_grant(content):
 
 @pytest.mark.parametrize('key', ['c', 'v'])
 def test_disconnect_ends_the_grant(content, key):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, key)
     game.core.sessions.disconnect(client.session)
     game.step()
@@ -330,7 +330,7 @@ def test_disconnect_ends_the_grant(content, key):
 
 
 def test_the_boards_trade_carries_the_grant_and_its_tile(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, 'c')
     grant = game.core.commerce.reach[sid]
     press(game, client, 'v')
@@ -339,20 +339,20 @@ def test_the_boards_trade_carries_the_grant_and_its_tile(content):
 
 
 def test_stepping_off_the_tile_ends_the_grant_even_on_coming_back(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, 'v')
-    place(game, client, HALO, (7, 12))
-    place(game, client, HALO, (8, 13))
+    place(game, client, HALO, (32, 13))
+    place(game, client, HALO, (33, 12))
     assert sid not in game.core.commerce.reach
     with pytest.raises(ValueError, match='Move next to the counter or cache.'):
         game.core.commerce.nearby(client.session, 'vesper')
 
 
 def test_a_stale_grant_after_a_zone_change_refuses(content):
-    game, client, _ = at(content, HALO, VESPER, (9, 14), (8, 13))
+    game, client, _ = at(content, HALO, VESPER, (33, 11), (33, 12))
     sid = granted(game, client, 'v')
-    place(game, client, 'sodium-row', (90, 27))
-    place(game, client, HALO, (8, 13))
+    place(game, client, 'sodium-row', (89, 12))
+    place(game, client, HALO, (33, 12))
     assert sid not in game.core.commerce.reach
     rows_before = game.core.commerce.menus.get(sid)
     if rows_before is not None:  # A menu left open across the trip is out of reach.

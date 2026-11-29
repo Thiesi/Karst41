@@ -40,6 +40,8 @@ class Perception:
     charted: list[list[int]] = field(default_factory=list)
     look_key: tuple[object, ...] | None = None
     looks: dict[str, Any] | None = None
+    far_for: tuple[object, object] | None = None  # The (template, look) `far` was decided for (#318).
+    far: frozenset[int] = frozenset()
 
 
 def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
@@ -221,8 +223,17 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                 return tile in public and tile not in hidden
             def ground_only_at(tile: Tile) -> bool:
                 return tile in perception.ground_only and tile not in visible and tile not in remembered
+            # A far sign is bounded by the viewport, which chart_key carries.
+            # Which signs qualify is static per template and look (#318).
+            look = content.looks[zone.id]
+            if (perception.far_for is None or perception.far_for[0] is not zone.template
+                    or perception.far_for[1] is not look):
+                perception.far = looks.far_signs(content, zone.template, look)
+                perception.far_for = zone.template, look
             perception.looks = looks.masked(content, zone.template, known, visible,
-                                            known_at=known_at, ground_only_at=ground_only_at)
+                                            known_at=known_at, ground_only_at=ground_only_at,
+                                            viewport=(viewport['x'], viewport['y'], viewport['w'], viewport['h'])
+                                            if public else None, far=perception.far)
             perception.look_key = look_key
         result['looks'] = perception.looks
         # Add class metadata only for the new place layer. The old no-look

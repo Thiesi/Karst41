@@ -32,7 +32,7 @@ def arrive(repo_root, width=80, height=24):
     caller = game.connect({"user_id": 1, "handle": "Price", "node_name": "S44"}, width=width, height=height)
     create(game, caller, card="none")
     game.frames_for(caller)
-    place(game, caller, "sodium-row", (25, 3))
+    place(game, caller, "sodium-row", (25, 11))
     game.core.characters.sim.discover(caller.session, game.core.characters.sim.avatars[caller.session.user_id])
     return game, caller
 
@@ -46,7 +46,7 @@ def test_s44_arrival_price_notice_once_per_character_from_constants(repo_root):
     assert "15m" in text and str(PROVOCATION_SECONDS // 60) not in text.replace("15m", "")
     avatar = game.core.characters.sim.avatars[caller.session.user_id]
     place(game, caller, "core-plaza", (30, 30))
-    place(game, caller, "sodium-row", (25, 3))
+    place(game, caller, "sodium-row", (25, 11))
     game.core.characters.sim.discover(caller.session, avatar)
     assert not toasts(game.frames_for(caller))
 
@@ -131,7 +131,7 @@ def hunted_screen(repo_root, info, width, height, tier, presentation):
     game = HeadlessServer(content, character_state={})
     caller = game.connect({"user_id": 1, "handle": "Hunted界", "node_name": "S44"}, width=width, height=height)
     create(game, caller, card="none")
-    place(game, caller, "sodium-row", (25, 3))
+    place(game, caller, "sodium-row", (25, 11))
     player = game.core.characters.players[caller.session.player_id]
     from karst41.server import truce as truce_rules
     now = game.core.combat.now()
@@ -191,7 +191,7 @@ def test_s44_real_server_warning_drives_the_first_target_notice(repo_root, info,
     zone = game.core.world.zones["sodium-row"]
     source = game.core.world.actors[caller.session.player_id]
     target = next(a for a in zone.actors.values() if a.behaviour.get("template") == "npc-sodium-regular")
-    game.core.world.enter(target, zone.id, game.core.world.free_tile(zone.id, (27, 3), target))
+    game.core.world.enter(target, zone.id, game.core.world.free_tile(zone.id, (27, 11), target))
     source.target = target.id
     game.step()
     assert game.core.combat.target_view(source)["warning"] == "Truce: Sable answers"

@@ -29,7 +29,7 @@ def first_job(repo_root: Path, archetype: int = 0) -> tuple[Any, ...]:
     owner, pid = game.core.contracts, caller.session.player_id
     player = owner.game.players[pid]
     player.progress['wake_combat'] = 'skipped'
-    place(game, caller, 'sodium-tin-halo', (8,14))
+    place(game, caller, 'sodium-tin-halo', (34,9))
     offer = owner.offer('vesper-first-thing', pid, 'vesper')
     proposal = owner.propose(pid, offer, (pid,))
     owner.consent(proposal.id, pid)
@@ -121,7 +121,7 @@ def test_game_9_4_fresh_wake_shared_latch_delivery_and_once_only_reward(repo_roo
     parcel = next(item for item in owner.commerce.items.values() if item.mission == iid)
     assert parcel.bound and parcel.owner == pid
     assert not owner.control_permit(pid, 'lat-stairwell-c', 'parcel-release')
-    place(game, caller, 'sodium-tin-halo', (8,14))
+    place(game, caller, 'sodium-tin-halo', (34,9))
     act(game, caller, Frame('key', {'k':'e', 't':0}))
     game.commit_commerce()
     assert owner.state.engine.instances[iid].state == 'complete'
@@ -156,11 +156,12 @@ def test_game_9_4_failed_manual_write_preserves_latch_and_retry(repo_root: Path)
 
 def test_game_9_4_first_job_taken_beside_vesper_but_not_her_counter(repo_root: Path) -> None:
     # S48e finding 1 (technical lead's ruling, item 4): the caller stands at
-    # (8,13), beside Vesper at (9,14) and two tiles from her counter (8,15).
+    # (33,12), beside Vesper at (33,11) and two tiles from her counter (34,10)
+    # (re-placed onto the demo map, #318).
     from tests.test_s48e_talker_reach import HALO, VESPER, apart, at, talk
     content = load_content(repo_root/'src/karst41/content')
-    game, caller, _ = at(content, HALO, VESPER, (9,14), (8,13))
-    assert apart((8,13), (8,15)) == 2
+    game, caller, _ = at(content, HALO, VESPER, (33,11), (33,12))
+    assert apart((33,12), (34,10)) == 2
     owner, pid, sid = game.core.contracts, caller.session.player_id, caller.session.id
     player = owner.game.players[pid]
     player.progress['wake_combat'] = 'skipped'
@@ -185,7 +186,7 @@ def test_game_9_4_first_job_taken_beside_vesper_but_not_her_counter(repo_root: P
     place(game, caller, 'terraces-blocks', (72,24))
     owner.actions.perform(caller.session, iid, job().stages[2].targets[0])
     game.commit_commerce()
-    place(game, caller, HALO, (8,14))
+    place(game, caller, HALO, (34,9))
     act(game, caller, Frame('key', {'k':'e', 't':0}))
     game.commit_commerce()
     assert job().state == 'complete'
@@ -197,7 +198,7 @@ def test_game_9_4_first_job_taken_beside_vesper_but_not_her_counter(repo_root: P
 
 def test_game_9_4_vesper_job_counter_keeps_trade_available(repo_root: Path) -> None:
     game, caller, owner, iid = first_job(repo_root)
-    place(game, caller, 'sodium-tin-halo', (8,14))
+    place(game, caller, 'sodium-tin-halo', (34,9))
     panel = Panel(game.clock.now_tick(), target='vesper', handler='vesper')
     owner.panels.menus[caller.session.id] = panel
     assert any(a['key'] == 'v' for a in owner.panels.body(caller.session, panel)['actions'])

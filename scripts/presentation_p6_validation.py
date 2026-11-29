@@ -39,6 +39,8 @@ BASE = 'c2f990312d1c6cf88200f56dc4722fe83f9f7321'
 INPUT = '3e585c71eebf8c8cd19a591016dfe78a788c5b9b'
 PREFIX = 'src/karst41/content/'
 VALIDATION_CPU_SECONDS = 3.0  # Existing S25b TR-8 / test_hub_maps gate.
+PINNED_ROW_COMPANIONS = ('zones/sodium-tin-halo.json', 'zones/sodium-tin-halo.map', 'cores/lat-house-lights.json',
+                         'cores/lat-tin-halo.json')
 
 
 def git(*args: str) -> bytes:
@@ -112,6 +114,12 @@ def snapshot(destination: Path, input_ref: str) -> dict[str, str]:
              if name.endswith(('.json', '.map'))}
     names.update(str(Path(name).with_suffix('.map')).replace('\\','/')
                  for name in tuple(names) if name.startswith(prefix+'zones/') and name.endswith('.json'))
+    if prefix+'zones/sodium-row.json' in names:
+        # #318: shipped content now has the demo's Row and Halo (S25c). The
+        # pinned Row keeps the pinned files that point into its geometry, so
+        # the snapshot stays one consistent input: the Halo it exits into and
+        # the cores' hardware on their old tiles. No pinned file changes.
+        names.update(prefix+name for name in PINNED_ROW_COMPANIONS)
     hashes = {}
     for name in sorted(names):
         data = git('show', f'{input_ref}:{name}')

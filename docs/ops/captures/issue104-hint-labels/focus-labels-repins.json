@@ -53,6 +53,54 @@
       ],
       "reason": "#211 salvage nodes carry a live harvest focus (P3 walks generated nodes in fx-open)",
       "pr": 283
+    },
+    {
+      "removed": [
+        [
+          "inspect",
+          "Row bar 1"
+        ],
+        [
+          "inspect",
+          "Row bar 2"
+        ],
+        [
+          "inspect",
+          "Row bar 3"
+        ],
+        [
+          "inspect",
+          "Row bar 4"
+        ],
+        [
+          "inspect",
+          "Row bar 5"
+        ]
+      ],
+      "added": [
+        [
+          "inspect",
+          "Spare Parts"
+        ],
+        [
+          "inspect",
+          "The Clause"
+        ],
+        [
+          "inspect",
+          "The Long Shift"
+        ],
+        [
+          "inspect",
+          "The Quarter Tone"
+        ],
+        [
+          "inspect",
+          "Upstairs"
+        ]
+      ],
+      "reason": "#318 Row 1a: the five Row bars carry their #269 names",
+      "pr": 323
     }
   ]
 }

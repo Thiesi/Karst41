@@ -1,10 +1,10 @@
 """S44 part 2 (#187): the keeper's guards pursue to the last seen position.
 
-Main's shipped Row is open ground: it has no bar alcoves yet. These tests
-replace only the in-memory Row grid with the round 3 demo map that showed
-the defect (fixtures/issue187-row-demo.map, SHA-256 68897e1e...ca14f,
-byte-for-byte the #187 diagnosis fixture at 087aa96). No alcove geometry
-ships in this slice.
+These tests replace the in-memory Row grid with the round 3 demo map that
+showed the defect (fixtures/issue187-row-demo.map, SHA-256 68897e1e...ca14f,
+byte-for-byte the #187 diagnosis fixture at 087aa96). Since #318 (Row 1a)
+the shipped Row is that same map, so the replacement changes nothing; it
+stays so these tests keep pinning the #187 geometry if the Row moves on.
 """
 
 from collections import deque
@@ -195,11 +195,11 @@ def test_s44_route_never_steps_on_a_zone_exit(repo_root):
     game = HeadlessServer(content, character_state={})
     zone = game.core.world.zones["sodium-row"]
     exits = {ex.tile for ex in zone.template.meta.exits}
-    assert (2, 2) in exits  # The Neon Stair.
+    assert (1, 12) in exits  # The Neon Stair, on the demo map's west edge (#318).
     hunter = make_actor(content.npcs["npc-sable-enforcer"], "edge",
-                        {"spawner": "edge", "home": (2, 3), "phase": 0})
-    game.core.world.enter(hunter, "sodium-row", (2, 3))
-    path = search(hunter, zone, (2, 1), set(), frozenset())
+                        {"spawner": "edge", "home": (1, 11), "phase": 0})
+    game.core.world.enter(hunter, "sodium-row", (1, 11))
+    path = search(hunter, zone, (1, 13), set(), frozenset())
     assert path and not exits & set(path)
     assert len(path) - 1 == 4  # Around the exit, not through it.
 
@@ -300,13 +300,13 @@ def test_s44_route_passes_through_an_open_door_object(repo_root):
     assert search(hunter, zone, START, avoid, frozenset()) == []  # The bar is shut.
 
 
-# #263: the S44 acceptance's bar scene (scripts/accept_s44_netbbs.py) on
-# main's live Row with only Upstairs' walls copied in, as its inject_bar does.
+# #263: the S44 acceptance's bar scene (scripts/accept_s44_netbbs.py). Until
+# #318 it copied Upstairs' walls onto main's open Row; the Row now ships them.
 ACCEPTANCE = Path(__file__).parents[2]/"scripts"/"accept_s44_netbbs.py"
 BAR = (6, 4, 20, 8)
 SEEN = (13, 6)
 STAGE, PURSUER_AT = (10, 11), (16, 12)
-ENFORCER_POST = (43, 20)  # The Row's enforcer spawner.
+ENFORCER_POST = (45, 9)  # The Row's enforcer spawner (#318: the demo's strip post).
 MOVES = {(1, 0): "right", (-1, 0): "left", (0, 1): "down", (0, -1): "up"}
 
 
@@ -377,28 +377,17 @@ def test_263_tiles_match_the_acceptance_script():
     assert f"BAR = {BAR}" in text
 
 
-def test_263_a_guard_north_of_the_bar_gives_up_and_never_sees_the_doorway(repo_root):
-    """The flake's shape, as specified (#187, S44): pursue to the last seen
-    tile, give up after 20 s. Breach north-west of the bar, guard north of
-    it: the walk in rounds the west corner out of its sight."""
-    game, client = acceptance_row(repo_root)
-    player = game.core.characters.players[client.session.player_id]
-    place(game, client, "sodium-row", (6, 3))
-    body = game.core.world.actors[player.id]
-    hunter = pursuer(game, (16, 3), body)
-    start, sighted, gave_up = game.clock.now_tick(), None, None
-    while game.clock.now_tick() < start + ticks(40):
-        step_to(game, client, body, SEEN)
-        hunter.cooldowns["weapon"] = 10**12
-        assert not sees_at_seen(game, hunter, body)
-        if gave_up is None and hunter.target is None:
-            gave_up = game.clock.now_tick()
-        elif gave_up is None:
-            sighted = int(hunter.behaviour['last_seen'])  # Its own last sighting.
-    assert body.position == SEEN
-    # Evaluation runs every 5 ticks, so the give-up lands within one phase.
-    assert gave_up is not None and 0 <= gave_up - (sighted + ticks(LOST_SIGHT_SECONDS)) <= 5
-    assert hunter.position == ENFORCER_POST  # Home along the north side, past no line into the bar.
+def test_263_the_north_breach_cannot_happen_on_the_shipped_row(repo_root):
+    """#263's flake needed open ground north of Upstairs: a breach north-west
+    of the bar, the guard north of it, the walk in rounding the west corner
+    out of its sight. Since #318 the Row is the demo map, and everything
+    north of Upstairs is solid wall, so that shape is gone and the
+    acceptance's fixed start south of the doorway is the only one left. The
+    20 s give-up itself stays covered by test_s44_lost_sight_give_up_is_unchanged."""
+    game, _ = acceptance_row(repo_root)
+    zone = game.core.world.zones["sodium-row"]
+    assert not any(zone.passable((x, y)) for y in range(0, 5) for x in range(0, 22))
+    assert not zone.passable((6, 3)) and not zone.passable((16, 3))  # The old breach and guard tiles.
 
 
 def test_263_the_scene_start_south_of_the_doorway_sees_the_caller_at_once(repo_root):

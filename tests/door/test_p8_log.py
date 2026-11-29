@@ -26,9 +26,9 @@ def flowing(repo_root, info, width, height, tier, presentation):
     game = HeadlessServer(content, character_state={})
     client = game.connect({"user_id": 1, "handle": "Ear界", "node_name": "P8"}, width=width, height=height)
     create(game, client, card="none")
-    place(game, client, "sodium-row", (25, 6))
-    actor = make_actor(content.npcs["npc-sodium-regular"], "r1", {"spawner": "r1", "home": (27, 6), "pause": 1 << 40})
-    game.core.world.enter(actor, "sodium-row", (27, 6))
+    place(game, client, "sodium-row", (25, 11))
+    actor = make_actor(content.npcs["npc-sodium-regular"], "r1", {"spawner": "r1", "home": (27, 11), "pause": 1 << 40})
+    game.core.world.enter(actor, "sodium-row", (27, 11))
     display = Display(replace(info, width=width, height=height, color_depth=tier), presentation=presentation)
     kinds, second = [], 0
 

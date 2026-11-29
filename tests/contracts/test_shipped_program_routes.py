@@ -16,7 +16,7 @@ def test_game_17_2_freelance_caller_can_buy_four_catalog_programs_at_tin_halo(ci
     owner, commerce = game.core.contracts, game.core.commerce
     player = owner.game.players[caller.session.player_id]
     owner.lat.season = 1
-    place(game, caller, 'sodium-tin-halo', (8,14))
+    place(game, caller, 'sodium-tin-halo', (34,9))
     assert player.faction is None
     # Fixture funds verify real acquisition and debits, not earned income.
     # S19's separate earning report measures natural affordability.

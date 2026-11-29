@@ -58,7 +58,8 @@ class Caller:
                  start: tuple[int, int] | None = None) -> None:
         self.game, self.client = character_game(content, width, height, isolate_npcs=False)
         self.avatar = self.game.core.characters.sim.avatars[self.client.session.user_id]
-        start = start if start is not None else ((12, 11) if zone == 'sodium-row' else (4, 10))
+        # #318: the Halo start is (10, 12) on the demo map, open floor eight tiles each way.
+        start = start if start is not None else ((12, 11) if zone == 'sodium-row' else (10, 12))
         if not self.game.core.world.zones[zone].passable(start):
             raise AssertionError(f'V1 baseline start is not passable: {zone} {start}')
         place(self.game, self.client, zone, start)

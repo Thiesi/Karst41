@@ -37,7 +37,7 @@ Declared fixtures:
   (after W02), and inside W18's region at the Tin Halo. Then no idle line
   (W01, 20 s; W16, 30 s) takes the turn. A caller standing still hears
   those too.
-- The Row walk goes by two waypoints, (40, 22) and (88, 22), so it crosses
+- The Row walk goes by two waypoints, (40, 12) and (80, 12), so it crosses
   no other line's region on the way and the evening's three lines are W14,
   W18 and nothing else. A caller walking another way hears other lines; the
   rules are the same.
@@ -62,7 +62,7 @@ from tests.presentation.snapshots import snapshot
 
 ROW, HALL, CLINICS, PLAZA = 'sodium-row', 'vatside-wake-hall', 'vatside-clinics', 'core-plaza'
 WEST_WALL, ORDERLY_AT = (1, 8), (2, 9)
-ROW_ROUTE, HALO = ((40, 22), (88, 22)), (90, 26)
+ROW_ROUTE, HALO = ((40, 12), (80, 12)), (86, 12)  # #318: along the street, into W18 under the Halo sign.
 LEFT, RIGHT = b'\x1b[D', b'\x1b[C'
 PACE_SECONDS = 5  # Under idle's shortest Row count (W16, 30 s).
 FAR = 1 << 40  # A tick the run never reaches.
@@ -303,7 +303,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          'ambience (P8 precedent, #272)',
                          'while a step waits on the budget the caller paces a tile and back every 5 s with real keys '
                          "(off the hall's west wall after W02; inside W18's region), so no idle line takes the turn",
-                         'the Row walk goes by (40, 22) and (88, 22), crossing no other line\'s region'],
+                         'the Row walk goes by (40, 12) and (80, 12), crossing no other line\'s region'],
             'presentation_acceptance': False, 'h1_layout_approval': False,
             's25_layout_approval': False}, indent=2)+'\n', encoding='utf-8', newline='\n')
         probe.report(f'S48d PASS {width}x{height}/{renderer}: wall line in the hall, pair on the Row')

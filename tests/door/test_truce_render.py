@@ -21,14 +21,14 @@ def test_ui_2_1_truce_header_and_warning(repo_root, info, request, caller_proven
     game = HeadlessServer(load_content(repo_root/"src/karst41/content"), character_state={})
     caller = game.connect({"user_id": 1, "handle": "Truce界", "node_name": "S38"}, width=width, height=height)
     create(game, caller, card="none")
-    place(game, caller, "sodium-row", (25, 3))
+    place(game, caller, "sodium-row", (25, 11))
     zone = game.core.world.zones["sodium-row"]
     zone.template = replace(zone.template, meta=replace(zone.template.meta, truce=keeper))
     game.core.characters.sim.discover(caller.session, game.core.characters.sim.avatars[caller.session.user_id])
     actor = caller.session.player_id
     source = game.core.world.actors[actor]
     target = next(a for a in zone.actors.values() if a.behaviour.get("template") == "npc-sodium-regular")
-    game.core.world.enter(target, zone.id, game.core.world.free_tile(zone.id, (27, 3), target))
+    game.core.world.enter(target, zone.id, game.core.world.free_tile(zone.id, (27, 11), target))
     source.target = target.id
     game.step()
     display = Display(replace(info, width=width, height=height, color_depth=tier), presentation=presentation)

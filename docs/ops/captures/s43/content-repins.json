@@ -34,26 +34,31 @@
     "pr": 252
   },
   "sodium-row-idle": {
-    "body_sha256": "a57faf354acf76ab9f3be735bc9068fad475ca1f75ef9204085d6ea86bd95925",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged",
-    "pr": 241
+    "body_sha256": "ade9bbf465eb10403bd1b66c7788478e77121993e299609d8deab35cccbb78f1",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view",
+    "pr": 323
   },
   "sodium-row-walk": {
-    "frame_sha256": "cde88752421c105255152b4a34deda371c785357bb00e7f053d8f0042426541c",
-    "body_sha256": "fe53c4feccdfb6dbff58637b696cdda9f5bc5ade1170a88bdaab08f715012584",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged",
-    "pr": 241
+    "frame_sha256": "3ce2732f718f4417b03219dff73821291de616663878a2b6730576af2e523d94",
+    "body_sha256": "b3a5fbd3fb8d498b1dcc87e55f08ce0b58b0fdd763936b41970e680992e15f1e",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view",
+    "pr": 323
   },
   "sodium-tin-halo-idle": {
-    "body_sha256": "9cca8193b669c4a9fe0892764e701c0fcb2c9181d83a920bab76c45844e185f0",
-    "reason": "#241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #266 S48c3c-1: the view body lists the place\u2019s way out in `outs` (#265), drawn \u00bb; traces, inputs and moves unchanged",
-    "pr": 266
+    "body_sha256": "d181ba9202e4ec3178421df08d1c64e6a43a72c44e01e2594b48eabe02083137",
+    "reason": "#241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #266 S48c3c-1: the view body lists the place\u2019s way out in `outs` (#265), drawn \u00bb; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view Geometry re-pin (technical lead, #318): the caller starts at the Halo spawn, (3,3) on main and wall now, (9,11) on the demo map, so the trace's positions follow the new map. Inputs unchanged; the branch code reproduces all twenty original cases on main 7962ff78's content.",
+    "pr": 323,
+    "actor_trace_sha256": "cf960d0c45d996682ca0fd2efa2f8ccea2661f299bd13002a5385350177879f6",
+    "geometry": "S25c"
   },
   "sodium-tin-halo-walk": {
-    "frame_sha256": "c65a68dc91345f4f5a38d67ecbcea241dcb9efc012dbac10c5fab2b4e03c023d",
-    "body_sha256": "09ee595a349a4d8e9f683ce12e924042eaddb522d8adabe77df30999293e97a9",
-    "reason": "#241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #266 S48c3c-1: the view body lists the place\u2019s way out in `outs` (#265), drawn \u00bb; traces, inputs and moves unchanged",
-    "pr": 266
+    "frame_sha256": "2500e9e362f3f82c0c091c82a2e574034e29d639b057671534d15880b421992a",
+    "body_sha256": "26592629b5f5bfbd5b79b0ecda7099c1ecd03811d5accffe04c1ccffa026da48",
+    "reason": "#241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #266 S48c3c-1: the view body lists the place\u2019s way out in `outs` (#265), drawn \u00bb; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view Geometry re-pin (technical lead, #318): the caller starts at the Halo spawn, (3,3) on main and wall now, (9,11) on the demo map, so the trace's positions follow the new map; the walk makes 25 successful moves, not 24, because main's bouncer post (4,3) stood beside the old spawn and blocked one step, and his post is now (9,9), off the walk line. Inputs unchanged; the branch code reproduces all twenty original cases on main 7962ff78's content.",
+    "pr": 323,
+    "actor_trace_sha256": "b4e45a9cef1ce9cd307580edce0c3098f667589d3a9fe392619e32a26a0a4d73",
+    "successful_moves": 25,
+    "geometry": "S25c"
   },
   "terraces-blocks-idle": {
     "frame_sha256": "dc1e850004810f8aa4aa20fecf1813b4c4529f1e88aeb0c3d47ab4e700e4c286",

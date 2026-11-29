@@ -306,7 +306,7 @@ async def write_diagnostic(probe: NativeProbe, width: int, height: int) -> None:
 
 async def sodium_response(probe: NativeProbe, caller: Connection, width: int, height: int) -> None:
     actor=caller.avatar.actor
-    await probe.walk(caller,(16,5))
+    await probe.walk(caller,(16,11))  # #318: the street south of Upstairs.
     sodium=probe.service.world.zones[actor.zone]
     guards=[a for a in sodium.actors.values() if a.behaviour.get("template")=="npc-sable-enforcer"]
     assert len(guards)>=2 and all(a.faction=="sable" for a in guards)
