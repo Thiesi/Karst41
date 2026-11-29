@@ -1,0 +1,193 @@
+"""The opening follow-up (#316; creative lead's pick (a), technical lead's
+rulings): the record's lines already due survive begin()'s drop and the hall
+drop and finish in order and pace; the street's first voice waits for the
+last of them; a prompt whose action is done is skipped; 6.2 waits for the
+fight to end."""
+
+import pytest
+
+from karst41.server.protocol import Frame
+from tests.character_helpers import act, place
+from tests.characters.test_s48c1b_lessons import armed_and_warned, fight
+from tests.harness import HeadlessServer
+
+HALL, BY_OKAFOR, STREET = "vatside-wake-hall", (34, 18), ("vatside-clinics", (30, 18))
+FLOOR_LINE = ((5, 10), (8, 10), (20, 14))
+PROMPTS = {"9.1", "9.2", "9.7"}              # Stale once the template is read / the name entered.
+DUE = ["9.3", "9.8", "9.9", "9.10", "9.10h", "9.11"]  # Template 0 (Hardline) on these paths.
+
+
+def walk_to_record(game: HeadlessServer, client, reading: int) -> None:
+    """25 s on the first screen, the floor line, the drone, the record at Okafor."""
+    game.step(250)
+    for tile in FLOOR_LINE:
+        place(game, client, HALL, game.core.world.free_tile(HALL, tile))
+        game.step(5)
+    armed_and_warned(game, client)
+    fight(game, client)
+    place(game, client, HALL, BY_OKAFOR)
+    act(game, client, Frame("key", {"k": "e", "t": 0}))
+    game.step(reading)
+
+
+def choose_and_name(game: HeadlessServer, client) -> None:
+    act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
+    wake = game.core.characters.wakes[client.session.id]
+    for _ in range(600):
+        if wake.stage == "name" and wake.prompt_id:
+            break
+        game.step()
+    act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
+    game.step(1)
+    game.commit_characters()
+
+
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+@pytest.mark.parametrize("reading", [2, 10, 150], ids=["fast-chooser", "newcomer", "reads-15s"])
+def test_followup_the_record_finishes_outside_and_the_street_waits_for_it(game: HeadlessServer, size, reading) -> None:
+    client = game.connect(width=size[0], height=size[1])
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    walk_to_record(game, client, reading)
+    choose_and_name(game, client)
+    for _ in range(400):                                              # Out as soon as the door opens.
+        game.step()
+        if "9.9" in state["spoken"]:
+            break
+    inside = list(state["spoken"])
+    assert "9.9" in inside                                            # 9.9 is always heard.
+    place(game, client, *STREET)
+    tick = game.core.clock.now_tick
+    holds = []
+    for _ in range(600):
+        game.step()
+        holds.append(opening.holds_speech(client.session, tick()))
+    spoken = state["spoken"]
+    assert [lid for lid in spoken if lid in DUE] == DUE               # Nothing due is lost; order kept.
+    assert [lid for lid in spoken if lid not in inside]               # Some finished outside.
+    assert not PROMPTS & set(spoken)                                  # Stale prompts skipped.
+    assert {"2.1", "3.1", "3.3", "6.2"} <= set(spoken)                # #321's owed anchors still heard.
+    assert not state["queue"] and not state.get("deferred")
+    assert holds[0] and not holds[-1]                                 # Barks wait, then the street speaks.
+
+
+def test_followup_nothing_new_is_triggered_outside_the_hall(game: HeadlessServer) -> None:
+    client = game.connect()
+    game.step(2)
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    place(game, client, *STREET)
+    game.step(2)
+    opening.fire(client.session, state, "record_opened", None)         # A record trigger, outside.
+    assert not [q for q in state["queue"] if q[0] in ("9.1", "9.2")]
+    assert "record_opened" in state["seen"]
+
+
+def test_followup_a_prompt_is_stale_once_its_action_is_done(game: HeadlessServer) -> None:
+    client = game.connect()
+    game.step(2)
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    nine_two, nine_seven = opening.lines["9.2"][1], opening.lines["9.7"][1]
+    assert not opening.done_prompt(state, nine_two) and not opening.done_prompt(state, nine_seven)
+    state.setdefault("seen", []).append("template_read")
+    assert opening.done_prompt(state, nine_two) and not opening.done_prompt(state, nine_seven)
+    state["seen"].append("name_entered")
+    assert opening.done_prompt(state, nine_seven)
+    assert not opening.done_prompt(state, opening.lines["9.3"][1])     # A reaction is never a stale prompt.
+
+
+def test_followup_6_2_waits_for_the_fight_to_end(game: HeadlessServer) -> None:
+    client = game.connect()
+    state = game.core.opening.states[client.session.id]
+    armed_and_warned(game, client)                                    # The first hit has landed.
+    game.step(50)
+    assert "6.2" not in state["spoken"]
+    fight(game, client)
+    game.step(5)
+    assert "6.2" in state["spoken"]
+
+
+def test_followup_record_lines_survive_the_door_beat(game: HeadlessServer) -> None:
+    """begin()'s drop when the-door begins keeps the record beat's lines."""
+    client = game.connect()
+    game.step(2)
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    record, door = opening.record_beat, opening.record_beat + 1
+    state["queue"] = [["9.3", record, 0], ["5.1", 4, 0]]
+    opening.begin(client.session, state, door)
+    ids = [q[0] for q in state["queue"]]
+    assert "9.3" in ids and "5.1" not in ids
+
+
+# --- Technical lead's beat 6 and 7 rulings ---------------------------------
+
+def test_followup_on_a_skip_the_doctor_starts_once_the_drone_cannot_act(game: HeadlessServer) -> None:
+    from tests.characters.test_s48c1b_lessons import approach
+    client = game.connect()
+    state = game.core.opening.states[client.session.id]
+    game.step(2)
+    approach(game, client)
+    act(game, client, Frame("key", {"k": "b", "t": 0}))              # Walks past it: drone_skipped.
+    assert not game.core.characters.training_drone_can_act(client.session.player_id)
+    game.step(250)
+    assert [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5")] == ["6.2", "6.5", "6.3", "6.4"]
+
+
+@pytest.mark.parametrize("record_after", [None, 300], ids=["walks-away", "record-30s-later"])
+def test_followup_walking_away_mid_fight_the_doctor_follows_the_disarm(game: HeadlessServer, record_after) -> None:
+    """Technical lead (6.2 on drone_down, drone_skipped or disarmed): walking
+    away mid-fight ends the training fight without drone_down or
+    drone_skipped; the pistol reels back (disarmed), and the doctor's chain
+    follows it in order."""
+    client = game.connect()
+    state = game.core.opening.states[client.session.id]
+    armed_and_warned(game, client)
+    place(game, client, HALL, BY_OKAFOR)                              # Out of the drone's reach.
+    game.step(2)
+    assert "6.8" in state["spoken"] and "6.2" not in state["spoken"][:state["spoken"].index("6.8")]
+    if record_after is not None:
+        game.step(record_after)
+        act(game, client, Frame("key", {"k": "e", "t": 0}))
+    game.step(400)
+    chain = [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5")]
+    assert chain == ["6.2", "6.5", "6.3", "6.4"]
+    assert state["spoken"].index("6.8") < state["spoken"].index("6.2")
+
+
+def test_followup_record_right_after_walking_away_keeps_6_2_and_6_5(game: HeadlessServer) -> None:
+    """Technical lead's ruling (a), 6.5 an anchor: the record opens 0.3 s after
+    the disarm. 6.2 and 6.5, owed, play first under the record, 6.5 right
+    after 6.2 (main speaks both at the first hit); 6.3 and 6.4, non-anchor
+    followers, are stale once the record opens (2026-11-15 ruling)."""
+    client = game.connect()
+    state = game.core.opening.states[client.session.id]
+    armed_and_warned(game, client)
+    place(game, client, HALL, BY_OKAFOR)
+    game.step(5)
+    act(game, client, Frame("key", {"k": "e", "t": 0}))              # The record, right away.
+    game.step(400)
+    spoken = state["spoken"]
+    assert {"6.8", "6.2", "6.5"} <= set(spoken)
+    assert spoken.index("6.5") == spoken.index("6.2") + 1
+    assert not {"6.3", "6.4"} & set(spoken)
+
+
+@pytest.mark.parametrize("jacks_in", [False, True], ids=["walks-on", "jacks-in"])
+def test_followup_walking_on_the_doctor_finishes_before_okafor(game: HeadlessServer, jacks_in: bool) -> None:
+    """7.1 and 7.2 queue after the doctor and never interleave; 7.1 is always
+    heard; 7.2 is a stale prompt once the player has jacked in."""
+    client = game.connect()
+    opening = game.core.opening
+    state = opening.states[client.session.id]
+    armed_and_warned(game, client)
+    fight(game, client)
+    for tile in ((27, 14), (35, 15)):                                 # Straight on into 7.1's and 7.2's tiles.
+        place(game, client, HALL, game.core.world.free_tile(HALL, tile))
+        game.step(3)
+    if jacks_in:
+        opening.push(client.session, "jacked_in")
+    game.step(500)
+    order = [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5", "7.1", "7.2")]
+    assert order == ["6.2", "6.5", "6.3", "6.4", "7.1"] + ([] if jacks_in else ["7.2"])

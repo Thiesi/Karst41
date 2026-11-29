@@ -189,10 +189,14 @@ Conventions:
   so a player who keeps walking will trigger the next beat while lines
   are still waiting. Then:
   - a line marked **†** is an anchor. It is never dropped while the
-    player is in the hall. There are six: 1.1, 2.1, 3.1, 3.3, 6.2 and
-    10.1. Together they say what you are, how long the lease is, what
-    death costs and where to go;
-  - every other waiting line from an earlier beat is dropped.
+    player is in the hall. There are seven: 1.1, 2.1, 3.1, 3.3, 6.2,
+    6.5 and 10.1 (6.5 since the opening follow-up, technical lead
+    2026-11-29). Together they say what you are, how long the lease is,
+    what death costs and where to go;
+  - every other waiting line from an earlier beat is dropped, except a
+    chain already under way: its next lines finish first, and a line of
+    the ending beat still waiting behind it is kept until it is heard
+    (the doctor's 6.3 and 6.4 before Okafor's 7.1; opening follow-up).
 
   **Order.** The current beat's lines always go first, in their own
   order. An older anchor is spoken only when no current line is
@@ -201,14 +205,22 @@ Conventions:
 
   **Quiet times.** No briefing line is spoken while a target is set,
   while an ICE is warned, in a menu or text page, or while jacked in.
-  The lines that belong to a fight are the exception: 6.2 and 6.5 are
-  spoken during the drone fight, at the first hit, because that is
-  the moment they are about. At 80x24 line 6.2 takes two of the three
-  log rows and the newest danger line keeps the third, so no danger
-  line leaves the log inside ten seconds (terminal UI 2.5).
+  Since the opening follow-up (technical lead, 2026-11-29) 6.2 waits
+  for the training fight to end by any route (`drone_down`,
+  `drone_skipped` or `disarmed`), so a newcomer reads it whole instead
+  of for under a second mid-fight; 6.5, 6.3 and 6.4 follow it in that
+  order. A `fight` line counts as one only while the drone can still
+  act on the player.
 
   **What a runner misses.** An anchor still unspoken when the player
-  leaves the hall is dropped. A player who skips both lessons and
+  leaves the hall is dropped. The record's own lines already due (9.1
+  to 9.11, the template line, the kit narration) are not: they finish
+  on the first screen outside, in order and pace, and the street's own
+  first voice waits for the last of them. A prompt whose action is done
+  is skipped, inside or outside the hall (9.1 and 9.2 once the template
+  is read, 9.7 once the name is entered, 7.2 once jacked in). All of
+  this is the opening follow-up (creative lead's pick (a), technical
+  lead 2026-11-29). A player who skips both lessons and
   never pauses can reach the street in about a minute having heard
   four or five lines. That is their choice. The lease is still on the
   side panel, and every line stays readable at Vantongeren's desk
@@ -466,10 +478,10 @@ arrives.
 |---|---|---|---|
 | 6.0 | the drone wakes | system | A pistol on a cable by the door. Your hand takes it before you decide. **(creative lead)** |
 | 6.1 | the drone wakes | danger | A drone turns in the corridor. It has seen you. Its shots can't kill. **(changed)** |
-| 6.2 † | its first hit on you, or see below | Vantongeren | If you die, you'll wake up here, or somewhere like here, with a bill. Sablier keeps a copy. **(kept)** |
+| 6.2 † | the training fight ends (down, skipped or out of reach); it was the first hit | Vantongeren | If you die, you'll wake up here, or somewhere like here, with a bill. Sablier keeps a copy. **(kept)** |
 | 6.3 | four seconds later | Vantongeren | It's not free and it's not perfect and you'll lose a little of yourself each time. But it's a copy. **(kept)** |
 | 6.4 | four seconds later | Vantongeren | It's more than the city outside the wall gets. **(kept)** |
-| 6.5 | after 6.2, once | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
+| 6.5 † | after 6.2, once | Okafor | That's her on the hall channel. She watches every first one. **(new, creative lead)** |
 | 6.6 | the drone is down | combat | The drone stops. It had been trying since Tuesday. **(changed)** |
 | 6.7 | the drone is skipped | system | You walk past it. It keeps trying. **(new)** |
 | 6.8 | the lesson ends, or you leave the hall | system | The cable reels the pistol back to the wall. **(creative lead)** |
@@ -592,7 +604,7 @@ hall channel (conventions), and 6.5 is the one line that names it.
 | # | When | Speaker | Line |
 |---|---|---|---|
 | 7.1 | you pass (27,14) | Okafor | Up you get. Vantongeren does the speech; I do the walking. **(kept)** |
-| 7.2 | within two tiles of the terminal | Okafor | Stand close and jack in. Your body stays up here with me. **(new, creative lead)** |
+| 7.2 | within two tiles of the terminal, unless already jacked in | Okafor | Stand close and jack in. Your body stays up here with me. **(new, creative lead)** |
 
 No key name is spoken by a person. The hint row says `J`.
 

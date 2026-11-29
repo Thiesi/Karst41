@@ -467,6 +467,22 @@ runner contract with the creative lead's fixes.
   owed anchors follow 9.9", under which a newcomer who walked out as the
   door opened lost 3.3. The kit still waits for any owed anchor (fifth
   amendment); none is left by then, so 9.10 keeps its 2.5 s after 9.9.
+- **Opening follow-up** (#316; creative lead's pick (a), technical lead
+  2026-11-29):
+  - the record beat's lines already queued or chained survive begin()'s
+    drop when the-door begins and the hall drop, and finish in order
+    and pace, outside the hall if need be; nothing new triggers outside;
+  - outside the hall, `holds_speech` holds P8 barks until the last
+    survivor has spoken (walls are already silent while the runner is
+    live);
+  - a prompt whose action is done is skipped: 9.1/9.2 after
+    `template_read`, 9.7 after `name_entered` (`DONE_AFTER`), and any
+    line whose `unless` fact has become known (7.2, `jacked_in`);
+  - 6.2 waits for `drone_down`, `drone_skipped` or `disarmed`; 6.5 is an
+    anchor; a chain in progress finishes before a later beat's lines,
+    and a line of the ending beat waiting behind it is kept (`kept`);
+  - a `fight` line counts as one only while
+    `training_drone_can_act`.
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.

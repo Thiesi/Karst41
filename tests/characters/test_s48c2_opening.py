@@ -214,16 +214,17 @@ def test_read_at_okafor_the_door_lines_wait_for_the_door(game: HeadlessServer) -
     assert late[0][0] - 220 <= 2 and late[1][0] - late[0][0] == gap_before(game, "10.2")
 
 
-def test_leaving_the_hall_after_the_kit_line_keeps_what_was_said_and_drops_the_rest(game: HeadlessServer) -> None:
-    """Technical lead: no exemption from the hall drop (a playtest watch item).
-    Leaving 1 s after 9.10 (at 7.5 s, as before #317: 9.9 keeps its 4 s by
-    the #321 ruling): 9.8, 9.9 and 9.10 were said; the template line, 9.11
-    and the door lines are dropped. The kit itself was issued either way."""
+def test_leaving_the_hall_after_the_kit_line_finishes_the_record_and_drops_the_door(game: HeadlessServer) -> None:
+    """The opening follow-up (#316, creative lead's pick (a)): leaving 1 s
+    after 9.10, the record's lines already due (the template line, 9.11)
+    survive the hall drop and finish outside, in order and pace; the door
+    lines (10.1, 10.2), not yet due, are dropped as before. The kit itself
+    was issued either way."""
     client = game.connect()
     heard = take_kit(game, client, 0, leave_at=2 + gap_before(game, "9.9") + 25 + 10)
     lines = script_lines(heard)
     assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands.
-    assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10"]
+    assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10", "9.10h", "9.11"]
     assert not game.core.opening.states[client.session.id]["queue"]
     assert game.core.characters.players[client.session.player_id].progress.get("errand")
 
@@ -419,7 +420,7 @@ def test_amendment_3_p5s_pace_now_hears_the_record_lines(game: HeadlessServer) -
     assert game.core.characters.wakes[session.id].stage == "record"
     assert (clock.now_utc() - hit).total_seconds() < 10  # Inside the old hold.
     heard = []
-    for _ in range(60):  # At most a speech gap.
+    for _ in range(200):  # Behind 6.2, owed since the fight ended (#316 follow-up), at its pace.
         game.step()
         heard += [line.get("script") for line in said(game, client)]
         if "9.2" in heard:
@@ -431,9 +432,10 @@ def test_amendment_3_p5s_pace_now_hears_the_record_lines(game: HeadlessServer) -
 
 def test_amendment_4_an_owed_anchor_plays_before_the_record_lines_and_its_followers_drop(game: HeadlessServer) -> None:
     """p5's order: a line was just spoken, so 6.2 is still owed when the
-    record opens. 6.2 plays first, then 9.2; 6.3, 6.5 and 6.4 never play
-    after the record (technical lead's ruling), and 6.2 is never between
-    9.8 and 9.9 (creative lead)."""
+    record opens. 6.2 plays first, then 6.5 (an anchor since the opening
+    follow-up: owed with 6.2), then 9.2; 6.3 and 6.4 never play after the
+    record (technical lead's ruling), and 6.2 is never between 9.8 and 9.9
+    (creative lead)."""
     from tests.characters.test_s48c1b_lessons import approach, drone_of
     client = game.connect()
     session, clock = client.session, game.core.clock
@@ -459,12 +461,12 @@ def test_amendment_4_an_owed_anchor_plays_before_the_record_lines_and_its_follow
     act(game, client, Frame("key", {"k": "e", "t": 0}))  # The record, within the speech gap.
     assert game.core.characters.wakes[session.id].stage == "record"
     assert state["queue"][0][0] == "6.2"
-    for _ in range(120):
+    for _ in range(300):  # 6.2 and 6.5 each at their own pace (#317) before 9.2.
         game.step()
         heard += [line.get("script") for line in said(game, client)]
         if "9.2" in heard:
             break
-    assert "6.2" in heard and heard.index("6.2") < heard.index("9.2")
+    assert "6.2" in heard and heard.index("6.2") < heard.index("6.5") < heard.index("9.2")
     act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
     wake = game.core.characters.wakes[session.id]
     act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
@@ -474,38 +476,33 @@ def test_amendment_4_an_owed_anchor_plays_before_the_record_lines_and_its_follow
         game.step()
         heard += [line.get("script") for line in said(game, client)]
     after = heard[heard.index("9.2"):]
-    assert not {"6.3", "6.4", "6.5"} & set(after)  # Stale after the record.
+    assert not {"6.3", "6.4"} & set(after)  # Stale after the record.
     assert after.index("9.8") < after.index("9.9") and "6.2" not in after[after.index("9.8"):]
 
 
-def test_beat_six_6_2_and_6_5_speak_in_the_fight_and_6_3_6_4_drop_when_the_next_beat_begins(game: HeadlessServer) -> None:
-    """Approved design (first-ten-minutes, Pacing and beat 6): 6.2 and 6.5
-    are spoken during the fight, from the first hit; 6.3 and 6.4 are
-    ordinary lines, dropped once the fight has ended and the next beat has
-    begun. 6.5 passes the held 6.3; nothing else jumps the queue."""
+def test_beat_six_the_doctor_speaks_after_the_fight_in_order(game: HeadlessServer) -> None:
+    """The opening follow-up (#316; technical lead, beat 6 settled as (a)):
+    6.2 waits for drone_down or drone_skipped (no longer the first hit), so
+    nothing of its chain is said in the fight; after it, 6.2, 6.5, 6.3 and
+    6.4 play in that order. Until the follow-up 6.2 and 6.5 spoke at the
+    first hit and 6.3 and 6.4 were dropped when the next beat began."""
     from tests.characters.test_s48c1b_lessons import armed_and_warned, drone_of
     client = game.connect()
-    session = client.session
-    state = game.core.opening.states[session.id]
-    pid, drone, actor = armed_and_warned(game, client)  # The first hit: 6.2 is queued.
-    for _ in range(200):  # The fight goes on; nobody fires back yet.
-        if "6.5" in state["spoken"]:
-            break
-        game.step()
-    assert drone_of(game, pid) is not None  # Still fighting.
-    assert state["spoken"].index("6.2") < state["spoken"].index("6.5")
-    assert not {"6.3", "6.4"} & set(state["spoken"])  # Held by the fight.
+    state = game.core.opening.states[client.session.id]
+    pid, drone, actor = armed_and_warned(game, client)  # The first hit.
+    game.step(100)                                       # The fight goes on.
+    assert drone_of(game, pid) is not None
+    assert not {"6.2", "6.3", "6.4", "6.5"} & set(state["spoken"])
     for _ in range(1200):
         if drone_of(game, pid) is None:
             break
         actor.target = drone.id
         game.core.combat.fire(pid)
         game.step()
-    for _ in range(300):
-        game.step()
+    game.step(300)
     beats = [b.id for b in game.core.opening.script.beats]
     assert state["beat"] == beats.index("the-terminal")
-    assert not {"6.3", "6.4"} & set(state["spoken"])  # Dropped at drone_down.
+    assert [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5")] == ["6.2", "6.5", "6.3", "6.4"]
 
 
 # --- Each polled trigger fires only its own line or beat (bug fix, 2026-11-15)

@@ -75,7 +75,15 @@ def pace_ticks(text: str) -> int:
 def fresh() -> dict[str, Any]:
     """A runner state, as stored in the wake record and later in `progress`."""
     return {"beat": 0, "spoken": [], "fired": [], "armed": [], "deferred": [], "queue": [], "facts": [], "hints": [],
-            "beat_tick": None, "steps": 0, "pos": None, "read": False, "done": False}
+            "beat_tick": None, "steps": 0, "pos": None, "read": False, "done": False, "seen": []}
+
+
+# The opening follow-up (#316, technical lead's ruling 4): a prompt is stale,
+# and skipped rather than spoken, once its action is done. A line armed by the
+# key's trigger is stale once the value's trigger has fired: "Read me the
+# template line" (9.1, 9.2) once the template is read, "And a name" (9.7)
+# once the name is entered.
+DONE_AFTER = {"record_opened": "template_read", "name_prompt": "name_entered"}
 
 
 READ_BACK = "read-back"  # The one-time Ctrl-P row (S48c3b).
@@ -181,6 +189,8 @@ class Opening:
         state = self.states.get(session.id)
         if state is None or state.get("done") or not self.script:
             return False
+        if (state["queue"] or state.get("deferred")) and not self.in_hall(session):
+            return True  # The follow-up's ruling 3: the street waits for the last survivor.
         return any(lid in self.lines and self.lines[lid][1].kind == "speech" and due <= tick
                    for lid, _, due in state["queue"])
 
@@ -230,6 +240,9 @@ class Opening:
 
         def hit(trigger: s.ScriptTrigger) -> bool:
             return trigger is only if only is not None else self.matches(trigger, name, value)
+        seen = state.setdefault("seen", [])
+        if only is None and name not in seen:
+            seen.append(name)  # For stale prompts (DONE_AFTER).
         matched = [lid for lid, (_, ln) in self.lines.items()
                    if lid not in state["fired"] and any(hit(t) for t in ln.when)]
         # Arm chained lines first, so a line said in this same call finds
@@ -245,11 +258,14 @@ class Opening:
                 if self.eligible(state, ln) and not self.stale(state, lid):
                     self.queue_line(session, state, lid, front=True)
         # A triggered line, in any beat (the record can open from beat 3).
+        # Outside the hall nothing new is triggered: only lines already due
+        # finish there (the opening follow-up, creative lead's condition 1).
+        outside = not self.in_hall(session)
         for lid in matched:
             index, ln = self.lines[lid]
             if ln.after:
                 continue
-            if not self.eligible(state, ln):
+            if not self.eligible(state, ln) or outside:
                 state["fired"].append(lid)
                 continue
             state["fired"].append(lid)
@@ -270,6 +286,35 @@ class Opening:
     def eligible(self, state: dict[str, Any], ln: s.ScriptLine) -> bool:
         facts = set(state["facts"])
         return all(f in facts for f in ln.requires) and not any(f in facts for f in ln.unless)
+
+    def in_hall(self, session: Session) -> bool:
+        avatar = self.game.sim.avatars.get(session.user_id)
+        return avatar is not None and avatar.actor.zone == self.script.zone
+
+    def survives(self, lid: str) -> bool:
+        """The opening follow-up (#316): a line of the record's beat (9.1 to
+        9.11, the template lines, the kit narration) that is already queued
+        or chained survives the later beats' drop and the hall drop, and
+        finishes in order and pace, outside the hall if need be. Anchors and
+        fight lines from before the record keep today's drops."""
+        return self.lines[lid][0] == self.record_beat
+
+    def running(self, state: dict[str, Any], lid: str) -> bool:
+        """A speech line chained to one already spoken: a chain in progress,
+        which finishes before a later beat's lines and survives its begin()
+        (the opening follow-up, technical lead's ruling on beat 6 and 7)."""
+        ln = self.lines[lid][1]
+        return ln.kind == "speech" and bool(ln.after) and ln.after in state["spoken"]
+
+    def done_prompt(self, state: dict[str, Any], ln: s.ScriptLine) -> bool:
+        """A prompt whose action is done is skipped, inside or outside the hall
+        (technical lead's ruling 4); a skipped stale prompt counts as not lost."""
+        seen = state.get("seen", ())
+        # A lesson fact the line is `unless`, known since it was queued (7.2 once
+        # jacked in), or its trigger's action done (DONE_AFTER: 9.1, 9.2, 9.7).
+        facts = set(state["facts"])
+        return (any(f in facts for f in ln.unless)
+                or any(t.name in DONE_AFTER and DONE_AFTER[t.name] in seen for t in ln.when))
 
     def past_record(self, state: dict[str, Any], lid: str) -> bool:
         """`lid` is from a beat before the record, and the record has opened."""
@@ -310,12 +355,25 @@ class Opening:
             self.queue_line(session, state, lid, front=True, due=now + round(self.lines[lid][1].delay * TICK_HZ))
 
     def begin(self, session: Session, state: dict[str, Any], index: int) -> None:
+        ending = state["beat"]
         state["beat"], state["beat_tick"], state["steps"] = index, self.core.clock.now_tick(), 0
+        # The opening follow-up (technical lead): a line of the ending beat still
+        # waiting behind a chain in progress is kept until it is heard (7.1
+        # behind the doctor when the player jacks in); a stale one is skipped
+        # when its turn comes (7.2 once jacked in).
+        kept, behind = set(state.get("kept", ())), False
+        for q in state["queue"]:
+            if self.running(state, q[0]):
+                behind = True
+            elif behind and q[1] == ending and self.lines[q[0]][1].kind == "speech":
+                kept.add(q[0])
         # Waiting speech of earlier beats is dropped unless it is an anchor. A
         # delayed event line is not waiting speech: it plays when due, and
         # only the hall drop removes it (fix 1 as amended; 9.11 after kit_issued).
         state["queue"] = [q for q in state["queue"] if q[1] >= index or self.lines[q[0]][1].anchor
-                          or self.lines[q[0]][1].kind != "speech"]
+                          or self.lines[q[0]][1].kind != "speech" or self.survives(q[0])
+                          or self.running(state, q[0]) or q[0] in kept]
+        state["kept"] = [q[0] for q in state["queue"] if q[0] in kept]
         # Amendment 4: an owed anchor from before the record goes first.
         state["queue"].sort(key=lambda q: not self.owed(state, q[0]))
         for ln in self.script.beats[index].lines:
@@ -336,6 +394,14 @@ class Opening:
             lead = 0  # Behind an owed anchor from before the record (amendment 4).
             while lead < len(queue) and self.owed(state, queue[lead][0]):
                 lead += 1
+            if self.running(state, lid):
+                # The opening follow-up (technical lead): a chain in progress
+                # finishes first, so its next line goes to the front (siblings
+                # queued together keep today's order, 6.5 before 6.3).
+                queue.insert(lead, entry)
+                return
+            while lead < len(queue) and self.running(state, queue[lead][0]):
+                lead += 1  # A new line waits behind the chain in progress (7.1/7.2 behind the doctor).
             at = next((i for i in range(lead, len(queue)) if queue[i][1] < state["beat"]), len(queue))
             queue.insert(at, entry)
         else:
@@ -417,8 +483,10 @@ class Opening:
                 return True
         avatar = self.game.sim.avatars.get(session.user_id)
         actor = avatar.actor if avatar else None
-        fight = ln.fight and any(a.owner == session.player_id and a.behaviour.get("training")
-                                 for a in self.core.world.actors.values())
+        # A fight line speaks in the fight only while the drone can still act on
+        # the player (the owner's danger-hold amendment; follow-up ruling 1):
+        # skipped, down, inert or holding fire under the record, it is ordinary.
+        fight = ln.fight and self.game.training_drone_can_act(session.player_id)
         if not fight and holds(session, self.core.clock.now_utc(), self.game.training_drone_can_act):
             return True
         if actor is not None and actor.target and not fight:
@@ -456,11 +524,16 @@ class Opening:
                 continue
             actor = avatar.actor
             in_hall = actor.zone == self.script.zone
-            if not in_hall and (state["queue"] or state.get("deferred")):
-                state["queue"] = []  # Nothing from the hall plays outside it (creative lead, fix 3).
-                state["deferred"] = []
+            if not in_hall:
+                # Nothing from the hall plays outside it (creative lead, fix 3),
+                # except the record's lines already due (the opening follow-up).
+                queue = [q for q in state["queue"] if self.survives(q[0])]
+                deferred = [lid for lid in state.get("deferred", []) if self.survives(lid)]
+                if len(queue) != len(state["queue"]) or len(deferred) != len(state.get("deferred", [])):
+                    state["queue"], state["deferred"] = queue, deferred
+                    self.release(session, state)  # The anchors it waited for are gone.
             self.poll(session, state, actor, in_hall, tick)
-            if state["queue"] and in_hall:
+            if state["queue"]:
                 self.speak_next(session, state, tick)
 
     def polled(self, state: dict[str, Any]) -> set[str]:
@@ -506,6 +579,11 @@ class Opening:
         return False
 
     def speak_next(self, session: Session, state: dict[str, Any], tick: int) -> None:
+        # Skipped, never spoken: a prompt whose action is done, and a non-anchor
+        # line of a beat before the record once it has opened (a chain in
+        # progress included: 6.3, 6.5, 6.4 never play after the record).
+        state["queue"] = [q for q in state["queue"]
+                          if not self.done_prompt(state, self.lines[q[0]][1]) and not self.stale(state, q[0])]
         # A delayed event line plays once due, never gated like speech (fix 1 as amended).
         for entry in [q for q in state["queue"] if self.lines[q[0]][1].kind != "speech" and tick >= q[2]]:
             if entry in state["queue"]:
