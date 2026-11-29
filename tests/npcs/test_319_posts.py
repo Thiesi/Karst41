@@ -143,10 +143,27 @@ def test_319_a_fallen_resident_returns_to_the_post_it_owns(content):
     (lambda s: replace(s, posts=(Post((23, 4)), s.posts[1])), 'must be passable and clear of objects, exits and spawn'),  # The Long Shift's bar.
     (lambda s: replace(s, posts=(Post((90, 12)), s.posts[1])), 'must be passable and clear of objects, exits and spawn'),  # The Halo exit.
     (lambda s: replace(s, posts=(Post((3, 12)), s.posts[1])), 'must be passable and clear of objects, exits and spawn'),  # Spawn.
+    # Canon (#185): never a door, its approach tile or an open entrance.
+    (lambda s: replace(s, posts=(Post((35, 8)), s.posts[1])), 'must not be on a door or its approach'),  # The Long Shift's door tile.
+    (lambda s: replace(s, posts=(Post((35, 9)), s.posts[1])), 'must not be on a door or its approach'),  # Its street approach.
+    (lambda s: replace(s, posts=(Post((35, 7)), s.posts[1])), 'must not be on a door or its approach'),  # Its inside approach.
+    (lambda s: replace(s, posts=(Post((97, 2)), s.posts[1])), 'must not be on a door or its approach'),  # Beside the boundary door object.
+    (lambda s: replace(s, posts=(Post((13, 8)), s.posts[1])), 'must not be in an open entrance'),  # Upstairs' open mouth.
+    (lambda s: replace(s, posts=(Post((14, 8)), s.posts[1])), 'must not be in an open entrance'),
+    (lambda s: replace(s, posts=(Post((84, 3)), s.posts[1])), 'must not be in an open entrance'),  # The one-wide passage to the terminal.
 ])
 def test_319_the_validator_rejects_bad_posts(content, change, message):
     spawners = [change(s) if s.id == 'long-shift-crew' else s for s in content.zones[ROW].meta.spawners]
     assert any(message in p for p in problems(with_spawners(content, ROW, spawners)))
+
+
+def test_319_the_staged_posts_clear_every_door_approach_and_entrance(content):
+    """The 14 demo home posts pass the canon rule; diagonal to a door is not its approach."""
+    assert problems(content) == []
+    doorway = {(34, 9): (35, 8), (39, 9): (38, 8), (56, 9): (57, 8), (71, 9): (70, 8)}
+    tiles = {tile for _, posts in STAGED.values() for tile, _ in posts}
+    assert set(doorway) <= tiles
+    assert all(abs(p[0] - d[0]) == abs(p[1] - d[1]) == 1 for p, d in doorway.items())
 
 
 def test_319_a_post_on_a_hazard_is_rejected(content):
