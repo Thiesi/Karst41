@@ -15,7 +15,10 @@ Declared fixtures:
   and the 60-90 s cadence. The budget, the suppression and the line
   choice are untouched.
 - The keeper's guards hold fire (as in S44), so the shot doesn't end the
-  run in a death. During the quiet window the regular's bark and the Row's
+  run in a death. Other barks also wait while the combat step waits for the
+  budget (#318): on the demo map's narrow street the regulars stand close,
+  and a due bark took the budget in the tick it reopened, so the wait never
+  saw it open. During the quiet window the regular's bark and the Row's
   ambience are forced due every half second, to show suppression, not
   silence, is what keeps the log clear.
 """
@@ -161,6 +164,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                             guard.cooldowns['weapon'] = 10**12
                     await asyncio.sleep(.05)
             holding = asyncio.create_task(hold_fire())
+            barks_due = dict(voice.barks.next_due)
+            voice.barks.next_due.update({a.id: 1 << 40 for a in zone.actors.values()})
             try:
                 await budget_open()
                 await probe.target(caller, regular.id)
@@ -186,6 +191,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                                       'forced_due_every_seconds': .5, 'delivered_in_window': late})
             finally:
                 holding.cancel()
+                voice.barks.next_due = barks_due
             await probe.leave(caller, f'p8-left-{width}x{height}-{tier}-{renderer}')
         assert not probe.errors and probe.service.failure is None
         (root/'p8-results.json').write_text(json.dumps({
@@ -197,6 +203,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             'fixtures': ['one Sodium regular relocated beside the caller and holding still',
                          'its bark made due, and the Row ambience made due once the budget reopened '
                          '(other barks held during the ambience step)',
+                         'other barks held while the combat step waits for the budget (#318)',
                          'keeper guards hold fire (S44 precedent); during the quiet window bark and ambience '
                          'are forced due every 0.5 s'],
             'presentation_acceptance': False, 'h1_layout_approval': False,

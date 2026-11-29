@@ -18,7 +18,7 @@ from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).resolve().parents[1]
-SPOTS = ((25, 6), (30, 6), (40, 8))
+SPOTS = ((25, 11), (30, 11), (40, 12))  # #318: on the demo map's street; (40,8) is wall now.
 
 
 def measure(callers: int, seconds: int) -> dict:
