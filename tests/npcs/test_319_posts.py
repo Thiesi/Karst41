@@ -268,3 +268,32 @@ def test_319_a_wake_on_the_lease_hears_the_lease_line_first_then_the_round_3_lin
         game.step(2)
     lines = {line.id: line.text for line in content.dialogue['row-clause-regular'].lines}
     assert heard == [lines['lease'], lines['wake']]
+
+
+def test_319_the_lease_count_is_shared_by_both_clause_regulars(content):
+    """`talk_visits` is keyed by the talker (the dialogue id), which both
+    Clause regulars share: after the doorway regular explains the lease, the
+    seated one answers with the round-3 wake line."""
+    game, client = row(content)
+    actor = game.core.characters.sim.avatars[client.session.user_id].actor
+    zone = game.core.world.zones[ROW]
+    lines = {line.id: line.text for line in content.dialogue['row-clause-regular'].lines}
+    heard = []
+    for post in ((56, 9), (55, 5)):
+        taken = {a.position for a in zone.actors.values() if a is not actor}
+        beside = next((post[0] + dx, post[1] + dy) for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1))
+                      if zone.passable((post[0] + dx, post[1] + dy)) and (post[0] + dx, post[1] + dy) not in taken
+                      and all(max(abs(post[0] + dx - p[0]), abs(post[1] + dy - p[1])) > 1
+                              for p in taken if p != post))
+        game.core.world.enter(actor, ROW, beside)
+        game.step(2)
+        press(game, client, 'e')
+        game.commit_commerce()
+        game.step(2)
+        heard.append(game.core.characters.sim.external_views[client.session.id][1]['detail'])
+        press(game, client, 'escape')
+        game.commit_commerce()
+        game.step(2)
+    assert heard == [lines['lease'], lines['wake']]
+    player = game.core.characters.players[client.session.player_id]
+    assert player.progress['talk_visits'] == {'row-clause-regular': 1}
