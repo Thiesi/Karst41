@@ -5,9 +5,13 @@ is put in the Wake Hall with an unread body, and ends when Vesper's talk
 page first opens, or when the caller detaches after the record has been
 read and the hall left (only the errand, a per-character flag, goes on).
 
-- Speech (Vantongeren, Okafor) is queued and paced: at least four seconds
-  between two lines to this caller, from any source (`session.voice_tick`
-  is shared with P8). Every other kind is said at once; one chained with a
+- Speech (Vantongeren, Okafor) is queued and paced. After one of this
+  script's lines, the next waits `pace_ticks(line)`: max(4 s, characters/15
+  + 1 s) of the spoken text, with no advance key (#317; owner, #316). A
+  line chained to it keeps its authored delay when the two fit the 80x24 log
+  together (#321 ruling; `karst41.pace`). After
+  a line from any other source the gap stays four seconds
+  (`session.voice_tick` is shared with P8). Every other kind is said at once; one chained with a
   `delay` waits until due and is then said at once, never gated like
   speech and without setting `voice_tick` (fix 1 as amended 2026-11-14,
   owner-approved). A line with both `when` and `after` is armed by its
@@ -16,13 +20,15 @@ read and the hall left (only the errand, a per-character flag, goes on).
 - When a beat begins, its own lines go first; waiting non-anchor lines of
   earlier beats are dropped. An older anchor is spoken only when no line
   of the current beat is waiting, oldest first; a chained line goes ahead
-  of older anchors, as its lead did. Once the record opens, the drone
-  beat's anchor (6.2), if still owed, plays first instead and may speak
-  under the record (fourth amendment, 2026-11-15, owner-approved), and a
-  non-anchor follower of a line from before the record is stale and never
-  queued (technical lead). Other owed anchors (3.1, 3.3) follow 9.9, and
-  the kit waits for them: 9.10 comes its delay after the last of them
-  (fifth amendment, 2026-11-15, owner-approved).
+  of older anchors, as its lead did. Once the record opens, every anchor
+  from before the record that is still owed (6.2, 3.1, 3.3) plays first
+  instead and may speak under the record, so it is heard before the hall
+  door opens (fourth amendment, 2026-11-15, owner-approved for 6.2; extended
+  to every owed anchor by the owner 2026-11-29, #321, which replaces the
+  fifth amendment's "other owed anchors follow 9.9"). A non-anchor follower
+  of a line from before the record is stale and never queued (technical
+  lead). The kit still waits for any owed anchor: 9.10 comes its delay
+  after the last of them (fifth amendment, 2026-11-15, owner-approved).
 - Quiet for speech: a target set, an ICE warned, a menu or text page open,
   jacked in, or within P8's ten-second danger hold. The drone lesson's
   lines hold only while the drone can still act: down, skipped or inert
@@ -50,14 +56,20 @@ from typing import Any
 
 from karst41.content import schema as s
 from karst41.hints import resolve_keys
+from karst41.pace import GAP_SECONDS, PACE_CHARS_PER_SECOND, PACE_EXTRA_SECONDS, chain_keeps_delay, pace_seconds  # noqa: F401
 from karst41.server.clock import TICK_HZ
 from karst41.server.danger import TRAINING, holds, released
 from karst41.server.loop import TickContext
 from karst41.server.sessions import Session
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
-GAP_SECONDS = 4
 SCRIPT_ID = "wake-opening"
+
+
+def pace_ticks(text: str) -> int:
+    """The gap after a scripted line: max(4 s, characters/15 + 1 s) of its
+    spoken text, without the speaker's name (#317; `karst41.pace`)."""
+    return round(pace_seconds(text) * TICK_HZ)
 
 
 def fresh() -> dict[str, Any]:
@@ -78,10 +90,11 @@ class Opening:
         self.showing: dict[str, tuple[str, int]] = {}
         self.walked: dict[str, list[Any]] = {}
         self.missed_heard: set[str] = set()  # Connections that sent `log_missed` (S48c3b).
+        self.paced: dict[str, tuple[int, int, str]] = {}  # #317: the last scripted line's (voice tick, gap, id).
+        self.chain_fits: dict[str, bool] = {}  # #317 ruling: a chained line keeps its delay when both fit.
         self.lines: dict[str, tuple[int, s.ScriptLine]] = {}
         self.after: dict[str, list[str]] = {}
         self.record_beat = len(self.script.beats) if self.script else 0
-        self.drone_beat = -1
         if self.script:
             for index, beat in enumerate(self.script.beats):
                 for ln in beat.lines:
@@ -90,7 +103,6 @@ class Opening:
                         self.after.setdefault(ln.after, []).append(ln.id)
             self.record_beat = next((i for i, beat in enumerate(self.script.beats) if beat.id == "the-record"),
                                     self.record_beat)
-            self.drone_beat = next((i for i, beat in enumerate(self.script.beats) if beat.id == "the-drone"), -1)
         hook = self.game.lesson_hook
         self.game.lesson_hook = lambda player, key, value: (hook(player, key, value), self.push_player(player, key, value))
 
@@ -129,6 +141,7 @@ class Opening:
         self.showing.pop(session.id, None)
         self.walked.pop(session.id, None)
         self.missed_heard.discard(session.id)
+        self.paced.pop(session.id, None)
         return self.states.pop(session.id, None)
 
     def log_missed(self, session: Session) -> None:
@@ -269,12 +282,13 @@ class Opening:
         return self.past_record(state, lid) and not self.lines[lid][1].anchor
 
     def owed(self, state: dict[str, Any], lid: str) -> bool:
-        """The drone beat's anchor (6.2) still owed once the record has opened:
-        it plays first, ahead of the record lines, and may speak under the
-        record (amendment 4, owner-approved 2026-11-15). Any other owed anchor
-        (3.1, 3.3) waits and follows 9.8 and 9.9 (first-ten-minutes, Pacing)."""
-        index, ln = self.lines[lid]
-        return index == self.drone_beat and ln.anchor and self.past_record(state, lid)
+        """An anchor from before the record still owed once the record has
+        opened: it plays first, ahead of the record lines, and may speak under
+        the record, so it is heard before the hall door opens (amendment 4,
+        owner-approved 2026-11-15 for the drone beat's 6.2; extended to every
+        owed anchor by the owner 2026-11-29, #321: 3.3 was otherwise lost at
+        the hall exit on a newcomer's path)."""
+        return self.lines[lid][1].anchor and self.past_record(state, lid)
 
     def owed_anchors(self, state: dict[str, Any], lid: str) -> bool:
         """Amendment 5 (owner-approved 2026-11-15): after the record, a timed
@@ -329,6 +343,20 @@ class Opening:
 
     # --- speaking -------------------------------------------------------
 
+    def label(self, ln: s.ScriptLine) -> str:
+        """The speaker's label: an explicit name, else its NPC's display name (#317)."""
+        return ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
+
+    def chained_fit(self, ln: s.ScriptLine) -> bool:
+        """#317 ruling: a speech line chained to a speech line keeps its
+        authored delay when both fit the 80x24 log together (`karst41.pace`)."""
+        if ln.id not in self.chain_fits:
+            lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
+            self.chain_fits[ln.id] = bool(
+                lead is not None and lead.kind == ln.kind == "speech"
+                and chain_keeps_delay(f"{self.label(lead)}: {self.text(lead)}", f"{self.label(ln)}: {self.text(ln)}"))
+        return self.chain_fits[ln.id]
+
     def text(self, ln: s.ScriptLine) -> str:
         """`{item:<id>}` and `{hymn:<id>}` take the content's own name (creative lead)."""
         content = self.game.content
@@ -341,10 +369,13 @@ class Opening:
     def say(self, session: Session, state: dict[str, Any], ln: s.ScriptLine) -> None:
         at = self.core.clock.now_utc().isoformat()
         if ln.kind == "speech":
-            name = ln.name or self.script.speakers.get(ln.speaker) or self.game.content.dialogue[ln.speaker].name
-            session.emit(f"{name}: {self.text(ln)}", kind="speech", channel="zone", role="chan_zone", at=at,
+            # #317: the speaker's label is its NPC's display name (validated).
+            name = self.label(ln)
+            text = self.text(ln)
+            session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
             session.voice_tick = self.core.clock.now_tick()  # P8 stays quiet behind it.
+            self.paced[session.id] = session.voice_tick, pace_ticks(text), ln.id
         else:
             role = {"danger": "warning", "reward": "chan_sys", "combat": "chan_sys"}.get(ln.kind, "chan_sys")
             channel = "combat" if ln.kind in ("danger", "combat") else "system"
@@ -374,8 +405,16 @@ class Opening:
 
     def quiet(self, session: Session, ln: s.ScriptLine, tick: int) -> bool:
         """Speech only (creative lead, fix 1)."""
-        if session.voice_tick is not None and tick - session.voice_tick < GAP_SECONDS * TICK_HZ:
-            return True
+        if session.voice_tick is not None:
+            spoken, gap, lead = self.paced.get(session.id, (None, 0, ""))
+            # #317: behind this script's own line, its paced gap, except that a
+            # line chained to it keeps its authored delay when the two fit the
+            # 80x24 log together; behind any other source's line (a bark), the
+            # four-second floor.
+            if spoken != session.voice_tick or (ln.after == lead and self.chained_fit(ln)):
+                gap = GAP_SECONDS * TICK_HZ
+            if tick - session.voice_tick < gap:
+                return True
         avatar = self.game.sim.avatars.get(session.user_id)
         actor = avatar.actor if avatar else None
         fight = ln.fight and any(a.owner == session.player_id and a.behaviour.get("training")
@@ -410,6 +449,7 @@ class Opening:
             session = self.core.sessions.active.get(sid)
             if session is None or session.closed or state.get("done"):
                 self.states.pop(sid, None)
+                self.paced.pop(sid, None)
                 continue
             avatar = self.game.sim.avatars.get(session.user_id)
             if avatar is None:

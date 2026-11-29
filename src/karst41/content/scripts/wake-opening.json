@@ -30,7 +30,7 @@
         },
         {
           "name": "seconds",
-          "count": 12
+          "count": 20
         }
       ],
       "hints": [
@@ -125,7 +125,7 @@
         },
         {
           "id": "4.4",
-          "text": "Work registers your signature sooner: a flat in your own name, and a side, if one will have you. It isn't personhood. It's a pen.",
+          "text": "Work registers your signature sooner: a flat in your name, a side if one will have you. It isn't personhood. It's a pen.",
           "speaker": "vantongeren"
         }
       ],
@@ -694,9 +694,5 @@
       "zone": "vatside-clinics"
     }
   ],
-  "late_card": "The cards are still on the table. Nobody threw yours out.",
-  "speakers": {
-    "vantongeren": "Vantongeren",
-    "okafor": "Okafor"
-  }
+  "late_card": "The cards are still on the table. Nobody threw yours out."
 }

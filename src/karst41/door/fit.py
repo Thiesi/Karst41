@@ -174,13 +174,21 @@ def log_cut(rows: list[str], shown: int, width: int) -> list[str]:
     return fit(rows, width, shown, LOG_CUT)
 
 
+def blank_above(shown_rows: int, height: int, older_hidden: bool) -> int:
+    """#256: blank rows the log leaves above its entries. Only when older
+    entries exist that didn't fit, so the newest line sits on the bottom
+    row; a log still filling (every entry shown) fills from the top."""
+    return max(0, height - shown_rows) if older_hidden else 0
+
+
 def default_log_rows(lines: Sequence[dict[str, Any]], width: int, height: int,
-                     whole: set[int] | None = None) -> list[dict[str, str]]:
+                     whole: set[int] | None = None, pad: list[int] | None = None) -> list[dict[str, str]]:
     """The default renderer's log under rule 5: whole entries, newest always shown.
 
     Its lines carry no arrival time, so nothing is protected here (P12
     ruling Q2, #202 6805937648); the presentation log protects. Only the
-    entries select_lazy reaches are wrapped.
+    entries select_lazy reaches are wrapped. `pad`, if given, receives the
+    blank rows to leave above the entries (`blank_above`).
     """
     lines = list(lines)
     wrapped: dict[int, list[dict[str, str]]] = {}
@@ -201,4 +209,6 @@ def default_log_rows(lines: Sequence[dict[str, Any]], width: int, height: int,
             texts = log_cut([row['text'] for row in rows], count, width)
             rows = [{**row, 'text': text} for row, text in zip(rows, texts)]
         out.extend(rows[:count])
+    if pad is not None:
+        pad.append(blank_above(len(out), height, len(shown) < len(lines)))
     return out

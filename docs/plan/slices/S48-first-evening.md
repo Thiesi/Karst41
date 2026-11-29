@@ -452,8 +452,22 @@ The opening's script and lines (#220 section 4), on the technical lead's
 runner contract with the creative lead's fixes.
 
 - **Runner** (`server/script.Opening`, content `scripts/wake-opening.json`):
-  one per caller, for the opening only. Speech is paced (4 s from any
-  source) and quiet while a target is set, an ICE is warned, a menu is
+  one per caller, for the opening only. Speech is paced: after one of the
+  script's own lines, the next waits max(4 s, characters/15 + 1 s) of that
+  line's spoken text, with no advance key; a line chained to it keeps its
+  authored delay when the two fit the 80x24 log together in both renderers
+  (#321 ruling); after any other source's line, 4 s (#317, owner's finding
+  of 2026-11-28 in #316, replacing the flat 4 s). The validator holds every
+  scripted line to two log rows at 80x24 in both renderers, and a beat's
+  `seconds` timer to at least its lines' paces (#321; beat 1 is now 20 s).
+- **Owed anchors** (amendment 4, extended by the owner 2026-11-29, #321):
+  once the record opens, every anchor from a beat before it that is still
+  owed (6.2, 3.1, 3.3) speaks first, under the record, so it is heard
+  before the hall door opens. This replaces the fifth amendment's "other
+  owed anchors follow 9.9", under which a newcomer who walked out as the
+  door opened lost 3.3. The kit still waits for any owed anchor (fifth
+  amendment); none is left by then, so 9.10 keeps its 2.5 s after 9.9.
+  It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.
   System, danger, combat and reward lines come at once. Anchors (1.1, 2.1,
@@ -495,9 +509,11 @@ runner contract with the creative lead's fixes.
   the training core enters with 8.1, 8.2 and "B takes you back up to it." (creative lead); the characters.py toast
   stays removed. The equality test with 05-story-arcs passes once #240 is
   on main.
-- **Speaker names** in the log are the mocks' short forms ("Vantongeren",
-  "Okafor") through the script's `speakers` map; the creative lead can
-  change them there.
+- **Speaker names** in the log are the speaking NPC's display name
+  ("Dr. Ilse Vantongeren", "Nurse Bea Okafor"): a speaker resolves to the
+  NPC templates whose `dialogue` it is, and the validator rejects a speaker
+  with no single display name. The script's own `speakers` map is gone
+  (#317, #316 item 7, replacing the mocks' short forms).
 - **Ctrl-P read-back:** c2 ships the stated fallback (once on Clinic Row
   after the shift hint). The in-hall trigger ("the first time a spoken
   line is cut or pushed out of view") is a door-side signal; the

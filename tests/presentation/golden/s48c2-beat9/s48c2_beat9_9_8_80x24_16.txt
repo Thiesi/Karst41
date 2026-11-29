@@ -17,8 +17,8 @@
 ║       █···················█       ·······☻···█        │ SHK ░░░░░░░░░░ 0     ║
 ║        ███████████████████           ████████         │ 200 ch   day 1/90    ║
 ╟───────────────────────────────────────────────────────┴──────────────────────╢
-║" Okafor: And a name. The roll wants one.                                     ║
-║" Vantongeren: Many names vanish from the lease rolls. Some leave the work;   ║
-║  some disappear. The roll does not tell me which.                            ║
+║" Nurse Bea Okafor: And a name. The roll wants one.                           ║
+║" Dr. Ilse Vantongeren: Many names vanish from the lease rolls. Some leave the║
+║  work; some disappear. The roll does not tell me which.                      ║
 ║Name (Enter keeps default):                                                   ║
 ╚══════════════════════════════════════════════════════════════════════════════

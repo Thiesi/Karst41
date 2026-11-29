@@ -18,7 +18,7 @@
 ║ Page 1/10  PgUp/PgDn  Esc back                                               ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
 ║» You wake on a gurney under a number.                                        ║
-║" Vantongeren: Open your eyes slowly. The light's cheap and it stays on.      ║
-║                                                                              ║
+║" Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays ║
+║  on.                                                                         ║
 ║? help  E go to Clinic Row  Tab target  F fire  X weapon  1-5 quick           ║
 ╚══════════════════════════════════════════════════════════════════════════════

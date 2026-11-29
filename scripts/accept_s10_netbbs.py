@@ -246,8 +246,11 @@ class NativeProbe:
             # Technical lead (S48c2, amendment 3): P5 pauses at the record as
             # a reader would, so its record lines (9.1/9.2) are said before
             # the capture: no record line waiting and the speech gap over. No
-            # keys are sent. Only record lines can speak under the record, so
-            # an older anchor still waiting does not count.
+            # keys are sent. Owed anchors from before the record (2.1, 3.1,
+            # 3.3 on P5's walk) speak first under it (amendment 4 as extended
+            # by the owner, 2026-11-29, #321), each with its own pace, so the
+            # record lines queue behind them and can take over half a minute
+            # (31.9 s headless on P5's path; it was about 6 s).
             from karst41.server.clock import TICK_HZ
             from karst41.server.script import GAP_SECONDS
             opening,clock=self.service.core.opening,self.service.core.clock
@@ -256,7 +259,7 @@ class NativeProbe:
                 voice=session.voice_tick
                 return state is None or (not any(opening.lines[q[0]][1].record for q in state["queue"])
                     and (voice is None or clock.now_tick()-voice>=GAP_SECONDS*TICK_HZ))
-            await wait(record_heard,30)
+            await wait(record_heard,90)
             state=opening.states.get(session.id)
             if state and state["spoken"]:  # Log lines are not views: wait for the last one on screen.
                 needle=opening.text(opening.lines[state["spoken"][-1]][1])[:30]

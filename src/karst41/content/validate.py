@@ -2015,6 +2015,7 @@ class _Validator:
         """S48c2: the opening's script (#220 section 4; terminal UI 11, P12)."""
         from karst41.door.log import wrap as word_wrap
         from karst41.layout import compute as screen_layout
+        from karst41.pace import pace_seconds, rows_80x24
         small = screen_layout(80, 24)
         log_width = small.log.width - 2          # P12: the guttered log, two rows at 80x24.
         keymaps = list(self.t.keymaps.keymaps) if self.t.keymaps else []
@@ -2031,8 +2032,6 @@ class _Validator:
                 self.report(*owner, "line ids are not unique")
             if len({b.id for b in script.beats}) != len(script.beats):
                 self.report(*owner, "beat ids are not unique")
-            for speaker, name in script.speakers.items():
-                self.ref("dialogue", speaker, owner, "speaker")
 
             def trigger(tr: s.ScriptTrigger, where: str) -> None:
                 if tr.name not in s.SCRIPT_TRIGGERS:
@@ -2063,6 +2062,7 @@ class _Validator:
                     for fact in (hint.after, hint.until):
                         if fact and fact not in s.LESSON_FACTS:
                             self.report(*owner, f"beat {beat.id}: hint fact {fact!r} is not a lesson fact")
+                paces = 0.0  # #321: the speech queued when the beat begins.
                 for ln in beat.lines:
                     where = f"line {ln.id}"
                     for tr in ln.when:
@@ -2085,15 +2085,25 @@ class _Validator:
                             continue
                         if ln.speaker:
                             self.ref("dialogue", ln.speaker, owner, f"{where}: speaker")
-                        name = ln.name or script.speakers.get(ln.speaker) or (
-                            self.t.dialogue[ln.speaker].name if ln.speaker in self.t.dialogue else ln.speaker)
-                        rows = word_wrap(f"{name}: {shown}", log_width, continuation=0)
-                        if len(rows) > 2:
-                            self.report(*owner, f"{where}: {len(rows)} log rows at 80x24 with its speaker; two at most")
+                            if not ln.name and s.script_speaker(self.t.npcs, ln.speaker) is None:
+                                # #317: one speaker name per NPC, from the NPC's display name.
+                                self.report(*owner, f"{where}: speaker {ln.speaker!r} resolves to no single NPC display name")
+                        name = ln.name or s.script_speaker(self.t.npcs, ln.speaker) or ln.speaker
+                        # #321: rows in both renderers (legacy adds its "[zone] " tag and indent).
+                        rows = rows_80x24(f"{name}: {shown}", "zone")
+                        if rows > 2:
+                            self.report(*owner, f"{where}: {rows} log rows at 80x24 with its speaker; two at most")
+                        if not ln.when and not ln.after:
+                            paces += pace_seconds(shown)
                     elif ln.speaker or ln.name:
                         self.report(*owner, f"{where}: a {ln.kind} line has no speaker")
-                    elif len(word_wrap(shown, log_width, continuation=0)) > 2:
+                    elif rows_80x24(shown, "combat" if ln.kind in ("danger", "combat") else "system") > 2:
                         self.report(*owner, f"{where}: more than two log rows at 80x24")
+                for tr in beat.next:
+                    if tr.name == "seconds" and tr.count < paces:
+                        # #321: a beat's timer must not end it before its own lines are said and read.
+                        self.report(*owner, f"beat {beat.id}: its {tr.count} s timer is shorter than its "
+                                            f"lines' paces ({paces:.1f} s)")
             # The record's detail: the template paragraph and its last line, 4 rows at 66.
             for detail in script.details:
                 if detail.archetype not in archetypes:

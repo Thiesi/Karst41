@@ -3,6 +3,8 @@
 import pytest
 
 from karst41.server.protocol import Frame
+from karst41.server.clock import TICK_HZ
+from karst41.server.script import GAP_SECONDS, pace_ticks
 from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
 
@@ -17,17 +19,19 @@ def texts(lines: list[dict]) -> list[str]:
     return [line["text"] for line in lines]
 
 
-def test_the_first_line_comes_at_once_and_the_next_four_seconds_later(game: HeadlessServer) -> None:
+def test_the_first_line_comes_at_once_and_the_next_after_its_pace(game: HeadlessServer) -> None:
+    """#317: the gap after a line is its own pace (57 characters: 4.8 s)."""
     client = game.connect()
     game.step(1)
     first = said(game, client)
     speech = [line for line in first if line["kind"] == "speech"]
-    assert speech and speech[0]["text"] == "Vantongeren: Open your eyes slowly. The light's cheap and it stays on."
-    assert speech[0]["speaker"] == "Vantongeren"
-    game.step(39)
+    assert speech and speech[0]["text"] == "Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays on."
+    assert speech[0]["speaker"] == "Dr. Ilse Vantongeren"
+    gap = pace_ticks("Open your eyes slowly. The light's cheap and it stays on.")
+    game.step(gap - 2)
     assert not [line for line in said(game, client) if line["kind"] == "speech"]
-    game.step(2)
-    assert any(t.startswith("Vantongeren: I'm Vantongeren.") for t in texts(said(game, client)))
+    game.step(3)
+    assert any(t.startswith("Dr. Ilse Vantongeren: I'm Vantongeren.") for t in texts(said(game, client)))
 
 
 def test_a_second_wake_hears_nothing_of_the_firsts_opening(game: HeadlessServer) -> None:
@@ -87,10 +91,10 @@ def test_the_record_beat_speaks_inside_its_menu_and_9_7_comes_before_the_name(ga
     place(game, client, HALL, (37, 16))
     act(game, client, Frame("key", {"k": "e", "t": 0}))       # The street door: the record, no terminal.
     heard = speech_after(game, client, 5)
-    assert "Okafor: No record in hand? I keep a copy. Read me the template line." in heard
+    assert "Nurse Bea Okafor: No record in hand? I keep a copy. Read me the template line." in heard
     act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))   # Hardline, no hit taken.
     heard = speech_after(game, client, 10)
-    assert heard.index("Okafor: Hardline. Thought so.") < heard.index("Okafor: And a name. The roll wants one.")
+    assert heard.index("Nurse Bea Okafor: Hardline. Thought so.") < heard.index("Nurse Bea Okafor: And a name. The roll wants one.")
     assert not any("furniture" in t for t in heard)            # 9.3's long form needs the drone's hit.
     wake = manager.wakes[client.session.id]
     act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
@@ -151,6 +155,16 @@ def take_kit(game: HeadlessServer, client, archetype: int, ticks: int = 200, lea
     return out
 
 
+def gap_before(game: HeadlessServer, lid: str) -> int:
+    """#317: the gap speech line `lid` waits after the line it's chained to:
+    the floor when the two fit the 80x24 log together (#321 ruling), else
+    the earlier line's own pace."""
+    opening = game.core.opening
+    ln = opening.lines[lid][1]
+    lead = opening.lines[ln.after][1]
+    return GAP_SECONDS * TICK_HZ if opening.chained_fit(ln) else pace_ticks(opening.text(lead))
+
+
 def script_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
     return [(tick, line["script"]) for tick, line in heard
             if line.get("script", "").startswith(("9.8", "9.9", "9.1", "10."))]
@@ -161,14 +175,18 @@ def kit_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
 
 
 def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: HeadlessServer) -> None:
-    """Creative lead's beat 9: 9.8 at 0 s, 9.9 at 4 s, 9.10 at 6.5 s, the
-    template line at 9 s, 9.11 at 11.5 s; then the door lines (fix 1,
-    second amendment: 10.1 2.5 s after 9.11, 10.2 by speech pacing)."""
+    """Creative lead's beat 9: 9.8 at 0 s, 9.9 its authored 4 s later (#321
+    ruling: the two fit the 80x24 log together), 9.10 2.5 s later, the
+    template line 2.5 s after that, 9.11 2.5 s after that; then the door
+    lines (fix 1, second amendment: 10.1 2.5 s after 9.11, 10.2 after 10.1's
+    pace, since the two don't fit together)."""
     client = game.connect()
-    heard = script_lines(take_kit(game, client, 0))
+    heard = script_lines(take_kit(game, client, 0, ticks=300))
     assert [lid for _, lid in heard] == ["9.8", "9.9", "9.10", "9.10h", "9.11", "10.1", "10.2"]
-    start = heard[0][0]
-    assert [tick - start for tick, _ in heard] == [0, 40, 65, 90, 115, 140, 180]
+    start, nine = heard[0][0], gap_before(game, "9.9")
+    assert nine == 40 and gap_before(game, "10.2") > 40
+    assert [tick - start for tick, _ in heard] == [0, nine, nine+25, nine+50, nine+75, nine+100,
+                                                   nine+100+gap_before(game, "10.2")]
 
 
 @pytest.mark.parametrize(("index", "own"), [(0, "9.10h"), (2, "9.10c"), (3, "9.10o")])
@@ -193,17 +211,18 @@ def test_read_at_okafor_the_door_lines_wait_for_the_door(game: HeadlessServer) -
     assert early == ["9.8", "9.9", "9.10", "9.10h", "9.11"]          # No door line away from the door.
     late = [(tick, lid) for tick, lid in heard if tick >= 220]
     assert [lid for _, lid in late] == ["10.1", "10.2"]
-    assert late[0][0] - 220 <= 2 and late[1][0] - late[0][0] == 40
+    assert late[0][0] - 220 <= 2 and late[1][0] - late[0][0] == gap_before(game, "10.2")
 
 
-def test_leaving_the_hall_at_seven_seconds_keeps_what_was_said_and_drops_the_rest(game: HeadlessServer) -> None:
+def test_leaving_the_hall_after_the_kit_line_keeps_what_was_said_and_drops_the_rest(game: HeadlessServer) -> None:
     """Technical lead: no exemption from the hall drop (a playtest watch item).
-    At 7 s, 9.8, 9.9 and 9.10 were said; the template line, 9.11 and the
-    door lines are dropped. The kit itself was issued either way."""
+    Leaving 1 s after 9.10 (at 7.5 s, as before #317: 9.9 keeps its 4 s by
+    the #321 ruling): 9.8, 9.9 and 9.10 were said; the template line, 9.11
+    and the door lines are dropped. The kit itself was issued either way."""
     client = game.connect()
-    heard = take_kit(game, client, 0, leave_at=72)
+    heard = take_kit(game, client, 0, leave_at=2 + gap_before(game, "9.9") + 25 + 10)
     lines = script_lines(heard)
-    assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands; leave 7 s later.
+    assert lines[0] == (2, "9.8")                                    # 9.8 as the kit lands.
     assert [lid for _, lid in lines] == ["9.8", "9.9", "9.10"]
     assert not game.core.opening.states[client.session.id]["queue"]
     assert game.core.characters.players[client.session.player_id].progress.get("errand")
@@ -211,9 +230,9 @@ def test_leaving_the_hall_at_seven_seconds_keeps_what_was_said_and_drops_the_res
 
 def test_the_paced_kit_lines_leave_speech_pacing_alone(game: HeadlessServer) -> None:
     """Fix 1 as amended: a delayed event line is never gated like speech and
-    never sets voice_tick; speech keeps its own four seconds."""
+    never sets voice_tick; speech keeps its own pace (#317)."""
     client = game.connect()
-    heard = kit_lines(take_kit(game, client, 0, ticks=80))
+    heard = kit_lines(take_kit(game, client, 0, ticks=2 + gap_before(game, "9.9") + 25 + 15))
     assert [lid for _, lid in heard] == ["9.10"]
     session, opening = client.session, game.core.opening
     state = opening.states[session.id]
@@ -240,9 +259,9 @@ def test_speech_waits_while_the_card_table_is_open(game: HeadlessServer) -> None
     place(game, client, HALL, (8, 9))
     act(game, client, Frame("key", {"k": "e", "t": 0}))
     assert game.core.characters.screens[client.session.id][0] == "cards"
-    assert not [t for t in speech_after(game, client, 9) if t.startswith(("Vantongeren:", "Okafor:"))]
+    assert not [t for t in speech_after(game, client, 9) if t.startswith(("Dr. Ilse Vantongeren:", "Nurse Bea Okafor:"))]
     act(game, client, Frame("key", {"k": "escape", "t": 0}))
-    assert [t for t in speech_after(game, client, 5) if t.startswith("Vantongeren:")]
+    assert [t for t in speech_after(game, client, 5) if t.startswith("Dr. Ilse Vantongeren:")]
 
 
 def test_nothing_from_the_hall_plays_outside_it(game: HeadlessServer) -> None:
@@ -253,7 +272,7 @@ def test_nothing_from_the_hall_plays_outside_it(game: HeadlessServer) -> None:
     said(game, client)                                         # 1.1 was said in the hall.
     place(game, client, "vatside-clinics", (30, 18))
     heard = speech_after(game, client, 10)
-    assert not [t for t in heard if t.startswith(("Vantongeren:", "Okafor:"))] and not state["queue"]
+    assert not [t for t in heard if t.startswith(("Dr. Ilse Vantongeren:", "Nurse Bea Okafor:"))] and not state["queue"]
 
 
 def test_6_2_is_always_said_even_when_the_drone_is_skipped(game: HeadlessServer) -> None:
@@ -265,17 +284,24 @@ def test_6_2_is_always_said_even_when_the_drone_is_skipped(game: HeadlessServer)
     heard = speech_after(game, client, 12)
     assert "You walk past it. It keeps trying." in heard
     assert "The cable reels the pistol back to the wall." in heard
-    assert any(t.startswith("Vantongeren: If you die, you'll wake up here") for t in heard)
+    assert any(t.startswith("Dr. Ilse Vantongeren: If you die, you'll wake up here") for t in heard)
     assert heard.index("The cable reels the pistol back to the wall.") < next(
-        i for i, t in enumerate(heard) if t.startswith("Vantongeren: If you die"))
+        i for i, t in enumerate(heard) if t.startswith("Dr. Ilse Vantongeren: If you die"))
 
 
-def test_beat_one_moves_on_after_twelve_seconds_even_from_tick_zero(game: HeadlessServer) -> None:
+def beat_one_seconds(game: HeadlessServer) -> int:
+    """Beat 1's timer, from the content (20 s since #321; it was 12)."""
+    return next(tr.count for tr in game.core.opening.script.beats[0].next if tr.name == "seconds")
+
+
+def test_beat_one_moves_on_after_its_timer_even_from_tick_zero(game: HeadlessServer) -> None:
     client = game.connect()           # Woken at tick 0: a beat's timer starts at 0.
     state = game.core.opening.states[client.session.id]
     assert state["beat_tick"] == 0 and state["beat"] == 0
-    game.step(121)
-    assert state["beat"] == 1          # The shape: 12 s with no three steps.
+    game.step(beat_one_seconds(game) * 10 - 1)
+    assert state["beat"] == 0
+    game.step(2)
+    assert state["beat"] == 1          # The shape: the timer with no three steps.
 
 
 def test_beat_eights_hints_show_in_the_lattice_view(game: HeadlessServer) -> None:
@@ -553,10 +579,13 @@ def test_a_valueless_polled_trigger_fires_only_its_own_line(repo_root, name: str
     assert "iso.later" not in state["fired"] and state["beat"] == 0
 
 
-def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessServer) -> None:
-    """First-ten-minutes, Pacing (worked example): 3.1 and 3.3, still owed
-    at the record, do not speak under it; they follow 9.8 and 9.9. Only 6.2
-    goes first (amendment 4). The kit waits for them (amendment 5)."""
+def test_owed_lease_anchors_speak_first_under_the_record(game: HeadlessServer) -> None:
+    """Amendment 4 as extended by the owner (2026-11-29, #321): 3.1 and 3.3,
+    still owed at the record, speak first, under it, ahead of the record's
+    own lines, so they are heard before the hall door opens. (Until #321
+    they followed 9.8 and 9.9 by the fifth amendment and could be lost at the
+    hall exit.) The kit still waits for any owed anchor (amendment 5); none
+    is left, so 9.10 keeps its 2.5 s after 9.9."""
     client = game.connect()
     session, clock = client.session, game.core.clock
     state = game.core.opening.states[session.id]
@@ -572,12 +601,12 @@ def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessS
     assert game.core.characters.wakes[session.id].stage == "record"
     assert {"3.1", "3.3"} <= {q[0] for q in state["queue"]}
     heard = []
-    for _ in range(120):
+    for _ in range(400):  # 3.1 and 3.3 each keep their own pace (#317) before 9.2.
         game.step()
         heard += [line.get("script") for line in said(game, client)]
         if "9.2" in heard:
             break
-    assert "9.2" in heard and not {"3.1", "3.3"} & set(heard)  # Not under the record.
+    assert "9.2" in heard and heard.index("3.1") < heard.index("3.3") < heard.index("9.2")  # Under the record, first.
     act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
     wake = game.core.characters.wakes[session.id]
     act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
@@ -590,9 +619,9 @@ def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessS
         for line in said(game, client):
             heard.append(line.get("script"))
             at.setdefault(line.get("script"), clock.now_tick())
-    order = ["9.2", "9.8", "9.9", "3.1", "3.3", "9.10", "9.10h", "9.11", "10.1"]
-    assert [lid for lid in heard if lid in order] == order  # Amendment 5: one Vantongeren block, then the kit.
-    assert at["9.10"] - at["3.3"] == 25  # 2.5 s after the last of her lines.
+    order = ["3.1", "3.3", "9.2", "9.8", "9.9", "9.10", "9.10h", "9.11", "10.1"]
+    assert [lid for lid in heard if lid in order] == order  # The lease first; one block, then the kit.
+    assert at["9.10"] - at["9.9"] == 25  # 2.5 s after the last of her lines, as authored.
     assert (at["9.10h"] - at["9.10"], at["9.11"] - at["9.10"]) == (25, 50)  # The kit keeps its spacing.
 
 
@@ -600,7 +629,7 @@ def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessS
 
 def test_a_resumed_state_counts_seconds_from_this_attach(game: HeadlessServer) -> None:
     """Saved ticks belong to the process that wrote them: after a server
-    restart, beat 0's `seconds: 12` must still fire 12 s after the attach."""
+    restart, beat 0's `seconds` timer must still fire that long after the attach."""
     client = game.connect()
     game.step(1)
     opening = game.core.opening
@@ -609,7 +638,7 @@ def test_a_resumed_state_counts_seconds_from_this_attach(game: HeadlessServer) -
     state["queue"] = [["2.1", 1, game.core.clock.now_tick() + 10**7]]  # An anchor with an old due tick.
     opening.start(client.session, state)
     assert state["beat_tick"] == game.core.clock.now_tick() and state["queue"][0][2] == 0
-    game.step(12 * 10 + 2)
+    game.step(beat_one_seconds(game) * 10 + 2)
     assert state["beat"] >= 1
 
 

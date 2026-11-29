@@ -17,7 +17,7 @@
 ║    │                                                                    │    ║
 ║    └────────────────────────────────────────────────────────────────────┘    ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
-║" Sablier orderly: She'll talk whether you stand there or not. Walk.          ║
+║                                                                              ║
 ║" Sablier orderly: Gurney's yours till the next one. That's about an hour.    ║
 ║" Sablier orderly: Four today. Vat three's slow again.                        ║
 ║? help  Move or Esc/B leaves                                                  ║
