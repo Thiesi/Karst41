@@ -136,3 +136,33 @@ def test_326_the_row_charted_before_323_is_dropped_on_the_demo_map(game: Headles
     restarted, memory = resume(content, saved)
     assert not memory.get('sodium-row')
     assert 'sodium-row' not in restarted.core.characters.players[pid].progress['memory']
+
+
+def test_326_an_event_hazard_seen_before_logout_keeps_the_memory(game: HeadlessServer) -> None:
+    """Review 7260650636: an event hazard paints its sites with the hazard
+    tile through a layout built on the spot (event_world.py), not a declared
+    one. A character who saw it strike remembers `hazard` there; at the next
+    login that is still true, and the zone's memory stays."""
+    from karst41.server.world.zone import GeometryLayer
+    zone_id = 'vatside-clinics'   # Contested: hazards may land on its ground.
+    client = game.connect()
+    create(game, client, card='none')
+    pid = client.session.player_id
+    zone = game.core.world.zones[zone_id]
+    place(game, client, zone_id, zone.template.meta.spawn or (77, 3))
+    actor = game.core.world.actors[pid]
+    site = next((actor.x + dx, actor.y) for dx in (2, 3, -2, -3)
+                if zone.template.tile_at((actor.x + dx, actor.y)) == 'floor')
+    tick = game.clock.now_tick()
+    layout = ZoneLayout('event:test:0', (TileChange(site, 'hazard'),), (site,))
+    zone.layers['event:test:0'] = GeometryLayer('event:test:0', layout, tick, tick + 10_000)
+    zone.compose(tick)
+    assert zone.tile_id(site) == 'hazard'
+    avatar = game.core.characters.sim.avatars[client.session.user_id]
+    avatar.perception.grid_key = None   # Rebuild the view: the strike is seen.
+    game.step(2)
+    assert avatar.perception.remembered[zone_id].get(site) == 'hazard'
+    game.core.sessions.disconnect(client.session)
+    saved = state(game)
+    _, memory = resume(game.core.loop.content, saved)
+    assert memory.get(zone_id) and memory[zone_id].get(site) == 'hazard'
