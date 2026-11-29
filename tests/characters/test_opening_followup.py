@@ -191,3 +191,35 @@ def test_followup_walking_on_the_doctor_finishes_before_okafor(game: HeadlessSer
     game.step(500)
     order = [lid for lid in state["spoken"] if lid in ("6.2", "6.3", "6.4", "6.5", "7.1", "7.2")]
     assert order == ["6.2", "6.5", "6.3", "6.4", "7.1"] + ([] if jacks_in else ["7.2"])
+
+
+@pytest.mark.parametrize("reading", [2, 10, 150], ids=["fast-chooser", "newcomer", "reads-15s"])
+def test_followup_the_arrival_paragraph_is_read_before_a_survivor_speaks(game: HeadlessServer, reading) -> None:
+    """#322's S25b failure: out of the hall the moment 9.9 opens the door, the
+    record's lines still due wait the arrival paragraph's own pace (#317), so
+    Clinic Row's paragraph is never pushed off the 80x24 log unread; they then
+    keep their spacing and order."""
+    from karst41.server.script import pace_ticks
+    from karst41.server.clock import TICK_HZ
+    from datetime import datetime
+    client = game.connect(width=80, height=24)
+    state = game.core.opening.states[client.session.id]
+    walk_to_record(game, client, reading)
+    choose_and_name(game, client)
+    for _ in range(400):
+        game.step()
+        if "9.9" in state["spoken"]:
+            break
+    door = next(e for e in game.core.world.zones[HALL].template.meta.exits if e.target_zone == "vatside-clinics")
+    place(game, client, HALL, tuple(door.tile))
+    game.step(2)
+    seen = len(client.session.log_ring)
+    act(game, client, Frame("key", {"k": "e", "t": 0}))
+    game.step(300)
+    lines = list(client.session.log_ring)[seen:]
+    paragraph = next(line for line in lines if line.get("kind") == "place")
+    after = [line for line in lines if line.get("script")]
+    assert after, "nothing was left to finish outside"
+    assert [line["script"] for line in after] == DUE[-len(after):]   # The rest of the record, in order.
+    gap = (datetime.fromisoformat(after[0]["at"]) - datetime.fromisoformat(paragraph["at"])).total_seconds()
+    assert gap >= pace_ticks(paragraph["text"]) / TICK_HZ - 0.1

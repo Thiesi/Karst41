@@ -99,6 +99,7 @@ class Opening:
         self.walked: dict[str, list[Any]] = {}
         self.missed_heard: set[str] = set()  # Connections that sent `log_missed` (S48c3b).
         self.paced: dict[str, tuple[int, int, str]] = {}  # #317: the last scripted line's (voice tick, gap, id).
+        self.where: dict[str, str] = {}  # The zone each session was last ticked in (arrival pacing).
         self.chain_fits: dict[str, bool] = {}  # #317 ruling: a chained line keeps its delay when both fit.
         self.lines: dict[str, tuple[int, s.ScriptLine]] = {}
         self.after: dict[str, list[str]] = {}
@@ -518,6 +519,7 @@ class Opening:
             if session is None or session.closed or state.get("done"):
                 self.states.pop(sid, None)
                 self.paced.pop(sid, None)
+                self.where.pop(sid, None)
                 continue
             avatar = self.game.sim.avatars.get(session.user_id)
             if avatar is None:
@@ -532,9 +534,31 @@ class Opening:
                 if len(queue) != len(state["queue"]) or len(deferred) != len(state.get("deferred", [])):
                     state["queue"], state["deferred"] = queue, deferred
                     self.release(session, state)  # The anchors it waited for are gone.
+            if self.where.get(sid, actor.zone) != actor.zone and state["queue"]:
+                self.arrived(session, state, tick)
+            self.where[sid] = actor.zone
             self.poll(session, state, actor, in_hall, tick)
             if state["queue"]:
                 self.speak_next(session, state, tick)
+
+    def arrived(self, session: Session, state: dict[str, Any], tick: int) -> None:
+        """A new zone's arrival paragraph is read before a survivor speaks over
+        it (#322, S25b): the waiting lines move back together, so the first is
+        due at least the paragraph's own pace (#317) after the arrival and the
+        rest keep their spacing. A zone seen before has no paragraph and no wait."""
+        place = []
+        for line in reversed(session.log_ring):
+            if line.get("kind") != "place":
+                break
+            place.append(line["text"])
+        if not place:
+            return
+        ready = tick + pace_ticks(" ".join(reversed(place)))
+        first = min(q[2] or tick for q in state["queue"])
+        shift = ready - first
+        if shift > 0:
+            for q in state["queue"]:
+                q[2] = (q[2] or tick) + shift
 
     def polled(self, state: dict[str, Any]) -> set[str]:
         beat = self.script.beats[state["beat"]]

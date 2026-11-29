@@ -482,7 +482,10 @@ runner contract with the creative lead's fixes.
     anchor; a chain in progress finishes before a later beat's lines,
     and a line of the ending beat waiting behind it is kept (`kept`);
   - a `fight` line counts as one only while
-    `training_drone_can_act`.
+    `training_drone_can_act`;
+  - arriving in a new zone with survivors waiting, they move back
+    together so the first is due the arrival paragraph's pace after the
+    arrival (`Opening.arrived`; S25b's whole-paragraph check).
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.

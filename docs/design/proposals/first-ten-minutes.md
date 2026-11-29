@@ -216,7 +216,9 @@ Conventions:
   leaves the hall is dropped. The record's own lines already due (9.1
   to 9.11, the template line, the kit narration) are not: they finish
   on the first screen outside, in order and pace, and the street's own
-  first voice waits for the last of them. A prompt whose action is done
+  first voice waits for the last of them. They wait first for the new
+  zone's arrival paragraph to be read, its own pace (#317), so it never
+  leaves an 80x24 log unread (S25b). A prompt whose action is done
   is skipped, inside or outside the hall (9.1 and 9.2 once the template
   is read, 9.7 once the name is entered, 7.2 once jacked in). All of
   this is the opening follow-up (creative lead's pick (a), technical
