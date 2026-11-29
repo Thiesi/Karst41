@@ -116,6 +116,23 @@ class ZoneInstance:
         door = self.doors.get(tile)
         return door.open is True if door is not None else self.tiles[key].passable
 
+    def remembers_truly(self, cells: dict[Tile, str]) -> bool:
+        """#326: remembered terrain still describes this map.
+
+        Memory records `tile_id`, which is the template's tile or, under a
+        geometry layer, a declared layout's tile; nothing else writes it
+        (door, shutter and lockdown controls change a door's state, not its
+        tile). A cell that is neither means the map changed since it was
+        seen, so the caller drops the zone's whole memory: half an old
+        corridor is worse than none (technical lead, #326).
+        """
+        layouts: dict[Tile, set[str]] = {}
+        for layout in self.template.meta.layouts:
+            for change in layout.changes:
+                layouts.setdefault(change.tile, set()).add(change.tile_id)
+        return all(self.template.tile_at(tile) == key or key in layouts.get(tile, ())
+                   for tile, key in cells.items())
+
     def opaque(self, tile: Tile) -> bool:
         if not (0 <= tile[0] < self.template.width and 0 <= tile[1] < self.template.height):
             return True
