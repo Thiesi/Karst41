@@ -97,7 +97,7 @@ def compare(npcs: Any) -> int:
 @pytest.fixture
 def game() -> HeadlessServer:
     game = HeadlessServer(load_content(Path(__file__).parents[2] / "src/karst41/content"), character_state={})
-    for n, (zone, tile) in enumerate([("sodium-row", (16, 5)), ("core-plaza", (20, 6)), ("sodium-tin-halo", (5, 5))]):
+    for n, (zone, tile) in enumerate([("sodium-row", (16, 11)), ("core-plaza", (20, 6)), ("sodium-tin-halo", (12, 12))]):  # #318.
         client = game.connect({"user_id": n + 1, "handle": f"Fact{n}", "node_name": "t"})
         create(game, client, archetype=n % 2, name=f"Fact{n}", card="none")
         game.commit_characters()

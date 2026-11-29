@@ -5,11 +5,11 @@ presentation), each colour tier in turn. Real keys throughout: travel,
 targeting, firing, walking, the Halo's door, talk pages and the Ask.
 
 Declared fixtures (technical lead's ruling on #214):
-- **The bar is a test fixture.** Main's shipped Row is open ground with no
-  bar alcoves. The walls of Upstairs are copied from
-  tests/npcs/fixtures/issue187-row-demo.map (the #187 diagnosis map, round
-  3 demo geometry) onto the live Row as a geometry layer in this
-  acceptance server only. They never enter shipped content or the wheel.
+- **The bar is shipped.** Since #318 (Row 1a) the Row is the demo's map,
+  byte-identical to tests/npcs/fixtures/issue187-row-demo.map (the #187
+  diagnosis map), so Upstairs' walls are the live Row's own. Until #318
+  they were copied onto main's open Row as a geometry layer; the script
+  now only checks they are there.
 - Grade 5 for the player-vs-player rules, as in S38.
 - Until the death scene, the keeper's guards hold fire (their weapon
   cooldown is pushed out, including a guard that spawns meanwhile), so the
@@ -48,10 +48,8 @@ from acceptance_hall import crossed_quietly
 from accept_p4_netbbs import navigate
 from karst41 import truce_text
 from karst41.content.formats import parse_map
-from karst41.content.schema import TileChange, ZoneLayout
 from karst41.layout import compute
 from karst41.server.world.actors import Actor
-from karst41.server.world.zone import GeometryLayer
 from tests.presentation.snapshots import snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,25 +62,22 @@ SEEN, INSIDE, DOORWAY = (13, 6), (8, 6), {(13, 8), (14, 8)}
 STAGE, PURSUER_AT = (10, 11), (16, 12)
 ROW, HALO = 'sodium-row', 'sodium-tin-halo'
 SETTLED = 'Sable considers it settled.'
-LAYER = 's44-acceptance-bar-fixture'
 
 
 def inject_bar(probe: NativeProbe) -> list[list[int]]:
-    """Copy only Upstairs' walls from the #187 fixture onto the live Row."""
+    """#318: Upstairs' walls are shipped; check them against the #187 fixture.
+
+    Returns the fixture walls copied, now always none."""
     content = probe.service.world.content
     chars = {tile.char: tile.id for tile in content.tiles.values()}
     grid, problems = parse_map(FIXTURE.read_text(encoding='utf-8'), 'S44 bar fixture', chars)
     assert not problems, problems
     zone = probe.service.world.zones[ROW]
     x0, y0, x1, y1 = BAR
-    changes = tuple(TileChange((x, y), grid[y][x]) for y in range(y0, y1+1) for x in range(x0, x1+1)
-                    if not content.tiles[grid[y][x]].passable and zone.passable((x, y)))
-    assert changes and all(zone.template.tile_at(change.tile) for change in changes)
-    zone.layers[LAYER] = GeometryLayer(LAYER, ZoneLayout(LAYER, changes), 0, 10**12)
-    zone.compose(probe.service.core.clock.now_tick())
-    assert all(not zone.passable(change.tile) for change in changes), 'fixture walls rejected'
+    assert all(zone.template.tile_at((x, y)) == grid[y][x] for y in range(y0, y1+1)
+               for x in range(x0, x1+1)), "the shipped Row's Upstairs differs from the #187 fixture"
     assert all(zone.passable(tile) for tile in DOORWAY | {INSIDE, SEEN, STAGE, PURSUER_AT})
-    return [list(change.tile) for change in changes]
+    return []
 
 
 def in_bar(actor: Actor) -> bool:
@@ -386,8 +381,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
         (root/'s44-results.json').write_text(json.dumps({
             'passed': True, 'head': head, 'transport': 'NetBBS Telnet -> registered native stdio',
             'renderer': renderer, 'size': [width, height], 'captures': rows,
-            'fixtures': ["bar: Upstairs' walls copied from tests/npcs/fixtures/issue187-row-demo.map onto the live "
-                         'Row as a geometry layer in this acceptance server only; main\'s Row has no alcoves',
+            'fixtures': ["bar: Upstairs is shipped since #318 (the Row is the demo map, identical to "
+                         'tests/npcs/fixtures/issue187-row-demo.map); no walls copied',
                          'grade 5 for the player-vs-player rules (S38 precedent)',
                          'keeper guards (and any that spawn) hold fire until the death scene; released for the death',
                          'one pursuer in the bar scene: the other guard leaves the world and respawns from its spawner',

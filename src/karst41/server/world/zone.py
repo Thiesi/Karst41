@@ -56,6 +56,8 @@ class ZoneInstance:
     # on the instance so a rebuilt instance always starts cold.
     # Spawners._ground: per spawner, up to GROUND_STATES (map state, ground) entries (#277, C4).
     spawn_ground: dict[str, list[tuple[Any, ...]]] = field(default_factory=dict, repr=False, compare=False)
+    # #318: reachable()'s (template, landings, tiles), held on the instance (no module state).
+    reach: tuple[Zone, frozenset[Tile], frozenset[Tile]] | None = field(default=None, repr=False, compare=False)
     rng: random.Random = field(init=False, repr=False)
     doors: dict[Tile, ObjectState] = field(init=False, repr=False)
     base_opaque: set[Tile] = field(init=False, repr=False)
@@ -115,6 +117,46 @@ class ZoneInstance:
             return self.tiles[key].passable
         door = self.doors.get(tile)
         return door.open is True if door is not None else self.tiles[key].passable
+
+    def reachable(self, landings: frozenset[Tile] = frozenset()) -> frozenset[Tile]:
+        """#318: the floor a walk can reach from the spawn, an exit or a landing.
+
+        Walking terrain of the template only: geometry layers are temporary
+        and live door state is not the map. A door counts as walkable unless
+        it is `locked` and not open: an apartment or Lattice-controlled door
+        can still be opened by someone, a locked one without a latch cannot.
+        A saved tile outside this set is stranded, so login recovers it
+        through the spawn. Cached on the instance per template and landings.
+        """
+        cached = self.reach
+        if cached is not None and cached[0] is self.template and cached[1] == landings:
+            return cached[2]
+        template = self.template
+        doors = {spec.tile: spec for spec in template.meta.objects if spec.kind in DOOR_KINDS}
+
+        def walkable(tile: Tile) -> bool:
+            key = template.tile_at(tile)
+            if key is None or key not in self.tiles:
+                return False
+            spec = doors.get(tile)
+            if spec is not None:
+                return not (spec.params.get('locked') and not spec.params.get('open'))
+            return self.tiles[key].passable
+
+        seeds = {ex.tile for ex in template.meta.exits} | set(landings)
+        if template.meta.spawn is not None:
+            seeds.add(template.meta.spawn)
+        seen = {tile for tile in seeds if walkable(tile)}
+        pending = deque(seen)
+        while pending:
+            x, y = pending.popleft()
+            for tile in ((x + 1, y), (x, y + 1), (x - 1, y), (x, y - 1)):
+                if tile not in seen and walkable(tile):
+                    seen.add(tile)
+                    pending.append(tile)
+        result = frozenset(seen)
+        self.reach = template, landings, result
+        return result
 
     def opaque(self, tile: Tile) -> bool:
         if not (0 <= tile[0] < self.template.width and 0 <= tile[1] < self.template.height):

@@ -17,7 +17,12 @@ class World:
         self.actors: dict[str, Actor] = {}
         self.object_access: Callable[[Actor, ObjectSpec], bool] = lambda actor, obj: True
 
-    def free_tile(self, zone_id: str, start: Tile, actor: Actor | None = None) -> Tile:
+    def landings(self, zone_id: str) -> frozenset[Tile]:
+        """Where travel into a zone puts you: every exit's target tile there."""
+        return frozenset(tuple(ex.target_tile) for zone in self.zones.values()
+                         for ex in zone.template.meta.exits if ex.target_zone == zone_id)
+
+    def free_tile(self, zone_id: str, start: Tile, actor: Actor | None = None, *, resume: bool = False) -> Tile:
         zone = self.zones[zone_id]
         def safe(tile: Tile) -> bool:
             key = zone.tile_id(tile)
@@ -26,7 +31,9 @@ class World:
         # A saved position can lie in an optional opening that has closed
         # while the caller was away. Recover through the public component,
         # rather than failing login or choosing an isolated/private floor.
-        recover = not safe(start)
+        # #318: a resumed saved tile no walk reaches (a map changed while the
+        # caller was away, or a locked door shut them in) recovers the same way.
+        recover = not safe(start) or resume and start not in zone.reachable(self.landings(zone_id))
         seed = zone.template.meta.spawn if recover and zone.template.meta.spawn is not None else start
         pending = deque([seed])
         seen = {seed}

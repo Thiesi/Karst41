@@ -9,9 +9,40 @@ from karst41.content import schema as s
 from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, theme_over
 
 
+def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int]:
+    """#318, the far-sign rule (technical lead, #316 7245032125): the signs
+    whose text may be sent before their wall is seen.
+
+    Only in a charted zone, and only when every letter sits on a wall face
+    that borders public ground: an opaque, impassable tile with a public,
+    passable, non-hidden tile beside it. The rule is static per template
+    and look, so the zone view decides it once per zone on the caller's
+    perception, not per view (no module-level cache: AGENTS 4).
+    """
+    result: set[int] = set()
+    if zone.meta.charted and zone.meta.public:
+        hidden = {ex.tile for ex in zone.meta.exits if ex.hidden}
+        def kind(at: s.Tile) -> s.TileType | None:
+            tile = zone.tile_at(at)
+            return content.tiles.get(tile) if tile is not None else None
+        def ground(at: s.Tile) -> bool:
+            k = kind(at)
+            return (k is not None and k.passable and at not in hidden
+                    and any(region.contains(at) for region in zone.meta.public))
+        def face(at: s.Tile) -> bool:
+            k = kind(at)
+            return (k is not None and k.opaque and not k.passable
+                    and any(ground((at[0] + dx, at[1] + dy)) for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))))
+        result = {i for i, sign in enumerate(look.signs)
+                  if all(face((sign.at[0] + j, sign.at[1])) for j in range(len(sign.text)))}
+    return frozenset(result)
+
+
 def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
            visible: set[s.Tile], *, known_at: Callable[[s.Tile], bool] | None = None,
-           ground_only_at: Callable[[s.Tile], bool] | None = None) -> dict[str, Any] | None:
+           ground_only_at: Callable[[s.Tile], bool] | None = None,
+           viewport: tuple[int, int, int, int] | None = None,
+           far: frozenset[int] | None = None) -> dict[str, Any] | None:
     look = content.looks.get(zone.id)
     themes = content.themes.themes if content.themes else {}
     if look is None or look.theme not in themes:
@@ -43,9 +74,17 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
                     continue
                 result['regions'].append({'theme': asdict(theme), 'rect': [start, y, end - start + 1, 1]})
                 start = end = x
-    for sign in look.signs:
-        cells = {(sign.at[0] + i, sign.at[1]) for i in range(len(sign.text))}
+    if viewport is None:
+        far = frozenset()
+    elif far is None:
+        far = far_signs(content, zone, look)
+    for i, sign in enumerate(look.signs):
+        cells = {(sign.at[0] + j, sign.at[1]) for j in range(len(sign.text))}
         if cells & known and all(dressed(at) for at in cells):
+            result['signs'].append(asdict(sign))
+        elif i in far and any(viewport[0] <= x < viewport[0] + viewport[2]
+                              and viewport[1] <= y < viewport[1] + viewport[3] for x, y in cells):
+            # Text only: the wall behind it stays unknown (#318).
             result['signs'].append(asdict(sign))
     for mark in look.marks:
         cells = mark_cells(mark)

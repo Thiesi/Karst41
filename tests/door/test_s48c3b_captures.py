@@ -94,7 +94,7 @@ def hunted(game: HeadlessServer, client) -> None:
 def test_row_3_header_zone_with_a_truce_notice(info, repo_root, request, width, height, tier):
     game = server(repo_root)
     client = caller(game, width, height)
-    near(game, client, 'sodium-row', (25, 3))
+    near(game, client, 'sodium-row', (25, 11))
     hunted(game, client)
     def threatened(model: Display, now: float) -> None:
         # A live danger line declares the threat, so the notice takes the header (UI 2.5).

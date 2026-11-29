@@ -104,8 +104,8 @@ async def accept(root: Path, door_python: Path, size: tuple[int, int], tier: str
         assert next(ex for ex in plaza.template.meta.exits if ex.target_zone == 'sodium-row').id == 'to-sodium-row'
         await probe.travel(caller, 'sodium-row')
         await save('sodium-row-entry')
-        await probe.walk(caller, (93, 26))
-        assert caller.avatar.zone == 'sodium-row' and caller.avatar.actor.position != (94, 26)
+        await probe.walk(caller, (88, 12))  # #318: the frontage, two tiles short of the Halo door.
+        assert caller.avatar.zone == 'sodium-row' and caller.avatar.actor.position != (90, 12)
         await save('tin-halo-frontage')
         assert caller.session.door_info['handle'] == handle
         case = {'size': list(size), 'tier': tier, 'captures': captures, 'checkpoints': checkpoints,

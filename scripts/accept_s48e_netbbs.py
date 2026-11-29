@@ -313,7 +313,7 @@ class Evening:
         await self.capture(conn, 'parcel-shelf', name)
         await self.press(conn, b'e', lambda: stage().index == 3)
         await self.route(conn, 'core-plaza', ROW, HALO)
-        await self.beside(conn, (8, 15))
+        await self.beside(conn, self.core.world.zones[HALO].objects['vesper'].spec.tile)  # #318: wherever her counter is.
         await self.capture(conn, 'hand-over', name, focus=self.body(conn).get('focus'))
         await self.press(conn, b'e', lambda: stage().state == 'complete')
         self.facts.setdefault('paid', {})[name] = await self.turn_in(conn, 'vesper-first-thing')

@@ -157,7 +157,13 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
                 places.terrain_states[x,y] = state
             if index < 0 and index != CHARTED_GROUND:
                 if places:
-                    target.put(ox+x,oy+y,' ')
+                    # #318 far sign: the server sent only the lettering, so
+                    # it is drawn as remembered text on black, never a wall.
+                    sign = places.signs.get((vp['x'] + x, vp['y'] + y))
+                    if sign is not None:
+                        target.put(ox+x, oy+y, sign[0], paint.known(paint(sign[1], 'ground_black')))
+                    else:
+                        target.put(ox+x,oy+y,' ')
                 continue
             # Ground-only carries no tile class or rule shape. It also makes
             # no claim about passability for the neighbouring roof test.

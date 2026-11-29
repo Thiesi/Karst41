@@ -96,8 +96,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int,
                 player.grade = 5  # Explicit PvP fixture, not an earned-grade claim.
                 probe.game.queue("save", player.bbs_user_id, player, immediate=True)
                 await enter_row(probe, caller)
-            await probe.walk(first, (12, 5))
-            await probe.walk(second, (14, 5))
+            await probe.walk(first, (12, 11))  # #318: the street south of Upstairs.
+            await probe.walk(second, (14, 11))
             source, victim = first.avatar.actor, second.avatar.actor
             await drone_warning(probe, first, second, width, height, tier)
             await probe.target(first, victim.id)

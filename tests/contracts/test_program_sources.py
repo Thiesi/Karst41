@@ -24,7 +24,7 @@ def test_game_17_2_vendor_checks_program_guard_without_spending_and_rolls_back_a
         acquisition_requires=('standing:wardens:10', 'once_per_season'))
     vendor = owner.content.vendors['vesper']
     owner.content.vendors[vendor.id] = replace(vendor, stock=(*vendor.stock, VendorStock(pid)))
-    place(game, caller, 'sodium-tin-halo', (8,14))
+    place(game, caller, 'sodium-tin-halo', (34,9))
     player.chits_hand = 10000
     args = {'target':'vesper', 'item':pid}
     with pytest.raises(ValueError, match='acquisition requirements'):
