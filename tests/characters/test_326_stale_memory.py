@@ -114,26 +114,33 @@ def test_326_a_door_shut_by_a_control_keeps_the_memory(game: HeadlessServer) -> 
     assert zone.remembers_truly({door.spec.tile: zone.tile_id(door.spec.tile)})
 
 
-def test_326_the_row_charted_before_323_is_dropped_on_the_demo_map(game: HeadlessServer) -> None:
-    """The case #323 found: a character charted main's open Row, then the Row
-    became the demo map (the #187 fixture is byte-identical to #323's Row)."""
+def test_326_the_row_charted_before_323_is_dropped_on_the_shipped_row(game: HeadlessServer) -> None:
+    """The case #323 found: a character charted the open Row that main shipped
+    before #318, then the server restarted on the shipped Row (#323, the
+    round-4 demo map, same size). The old map is kept as a fixture, byte for
+    byte the pre-#318 `sodium-row.map`; the new one is the shipped content."""
     from karst41.content.formats import parse_map
-    client = game.connect()
-    create(game, client, card='none')
-    pid = client.session.player_id
-    place(game, client, 'sodium-row', (20, 12))
-    game.step(2)
-    assert game.core.characters.sim.avatars[client.session.user_id].perception.remembered.get('sodium-row')
-    game.core.sessions.disconnect(client.session)
-    saved = state(game)
-    content = deepcopy(game.core.loop.content)
-    grid, problems = parse_map((ROOT/'tests/npcs/fixtures/issue187-row-demo.map').read_text(encoding='utf-8'),
-                               'demo Row', {t.char: t.id for t in content.tiles.values()})
+    shipped = game.core.loop.content
+    grid, problems = parse_map((ROOT/'tests/characters/fixtures/sodium-row-pre-318.map').read_text(encoding='utf-8'),
+                               'pre-#318 Row', {t.char: t.id for t in shipped.tiles.values()})
     assert not problems
-    row = content.zones['sodium-row']
+    row = shipped.zones['sodium-row']
     assert (len(grid[0]), len(grid)) == (row.width, row.height)  # Same size, so the blob still loads.
-    content.zones['sodium-row'] = replace(row, grid=tuple(tuple(r) for r in grid))
-    restarted, memory = resume(content, saved)
+    assert tuple(tuple(r) for r in grid) != row.grid
+    old = deepcopy(shipped)
+    old.zones['sodium-row'] = replace(row, grid=tuple(tuple(r) for r in grid))
+    before = HeadlessServer(old, character_state={})
+    client = before.connect()
+    create(before, client, card='none')
+    pid = client.session.player_id
+    place(before, client, 'sodium-row', (20, 12))  # The old Row's open street.
+    before.step(2)
+    remembered = before.core.characters.sim.avatars[client.session.user_id].perception.remembered.get('sodium-row')
+    assert remembered
+    before.core.sessions.disconnect(client.session)
+    saved = state(before)
+    assert not game.core.world.zones['sodium-row'].remembers_truly(remembered)
+    restarted, memory = resume(shipped, saved)
     assert not memory.get('sodium-row')
     assert 'sodium-row' not in restarted.core.characters.players[pid].progress['memory']
 
