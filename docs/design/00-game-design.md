@@ -2708,6 +2708,11 @@ valid; zone/core instance IDs retain their own documented convention.
 | `con_halvard_breach_charge` | Halvard Breach Charge | Halvard Ordnance | tool | destroys a locked (not hackable-only) door; 5 s fuse; noise alerts zone | 350 |
 | `con_sablier_pickup` | Sablier Pickup Kit | Sablier | revive | pick up a downed crew member in 2 s instead of 5 | 120 |
 | `con_kestrel_beacon` | Kestrel Convoy Beacon | Kestrel Issue | tool | during a Convoy event, marks your position to the convoy; the convoy detours | 80 |
+| `con_row_amber` | Upstairs Amber | Upstairs (Sodium Row) | food | stamina +15; shock −10 | 30 |
+| `con_row_shift` | Long Shift Lager | The Long Shift (Sodium Row) | food | stamina +10; shock −10 | 8 |
+| `con_row_low_note` | Low Note | The Quarter Tone (Sodium Row) | food | stamina +10; shock −10 | 15 |
+| `con_row_tally` | The Tally | The Clause (Sodium Row) | food | stamina +5; shock −10 | 5 |
+| `con_row_coolant` | Coolant | Spare Parts (Sodium Row) | food | stamina +10; shock −10 | 12 |
 
 #### 8. Drones (Operator)
 
@@ -2820,6 +2825,11 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
 | The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, one rotating tier-2 item per day from any maker at +40 % | list |
+| Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
+| The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
+| The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
+| The Clause | Sodium Row | `con_row_tally`, `con_kestrel_ration` | list |
+| Spare Parts | Sodium Row | `con_row_coolant`, `con_kestrel_ration` | list |
 
 #### 13. Apartments
 
