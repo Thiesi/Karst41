@@ -117,6 +117,42 @@
         "ground_fg": "grain_sodium_stage",
         "texture": "·∙ ",
         "luma": "dark"
+      },
+      "sodium-alley": {
+        "ground_bg": "ground_sodium_alley",
+        "ground_fg": "grain_sodium_alley",
+        "texture": "·    ,  ",
+        "luma": "dark"
+      },
+      "sodium-door-blue": {
+        "ground_bg": "ground_sodium_door_blue",
+        "ground_fg": "grain_sodium_door_blue",
+        "texture": "· ∙",
+        "luma": "dark"
+      },
+      "sodium-door-orange": {
+        "ground_bg": "ground_sodium_door_orange",
+        "ground_fg": "grain_sodium_door_orange",
+        "texture": "· ∙",
+        "luma": "dark"
+      },
+      "sodium-door-violet": {
+        "ground_bg": "ground_sodium_door_violet",
+        "ground_fg": "grain_sodium_door_violet",
+        "texture": "· ∙",
+        "luma": "dark"
+      },
+      "sodium-door-chalk": {
+        "ground_bg": "ground_sodium_door_chalk",
+        "ground_fg": "grain_sodium_door_chalk",
+        "texture": "· ∙",
+        "luma": "dark"
+      },
+      "sodium-door-green": {
+        "ground_bg": "ground_sodium_door_green",
+        "ground_fg": "grain_sodium_door_green",
+        "texture": "· ∙",
+        "luma": "dark"
       }
     }
   },
@@ -201,112 +237,135 @@
       "theme": "sodium-street",
       "regions": [
         {
+          "theme": "sodium-alley",
+          "rect": [
+            6,
+            24,
+            84,
+            2
+          ]
+        },
+        {
+          "theme": "sodium-alley",
+          "rect": [
+            17,
+            17,
+            2,
+            7
+          ]
+        },
+        {
+          "theme": "sodium-alley",
+          "rect": [
+            62,
+            17,
+            2,
+            7
+          ]
+        },
+        {
           "theme": "sodium-lamp",
+          "circle": [
+            10,
+            12,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-lamp",
+          "circle": [
+            32,
+            10,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-lamp",
+          "circle": [
+            54,
+            14,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-lamp",
+          "circle": [
+            76,
+            10,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-lamp",
+          "circle": [
+            84,
+            12,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-door-blue",
           "circle": [
             13,
-            11,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            37,
-            11,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            61,
-            11,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            85,
-            11,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            25,
-            24,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            49,
-            24,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-lamp",
-          "circle": [
-            73,
-            24,
-            3
-          ]
-        },
-        {
-          "theme": "sodium-door-pink",
-          "circle": [
-            8,
-            7,
+            9,
             2
           ]
         },
         {
-          "theme": "sodium-door-teal",
+          "theme": "sodium-door-orange",
           "circle": [
-            18,
-            7,
+            35,
+            9,
             2
           ]
         },
         {
-          "theme": "sodium-door-pink",
+          "theme": "sodium-door-violet",
           "circle": [
-            50,
-            7,
+            38,
+            9,
             2
           ]
         },
         {
-          "theme": "sodium-door-teal",
+          "theme": "sodium-door-chalk",
           "circle": [
-            63,
-            7,
+            57,
+            9,
             2
           ]
         },
         {
-          "theme": "sodium-door-pink",
+          "theme": "sodium-door-green",
           "circle": [
-            75,
-            7,
+            70,
+            9,
             2
           ]
         },
         {
           "theme": "sodium-stage",
           "circle": [
-            30,
-            7,
+            26,
+            19,
+            3
+          ]
+        },
+        {
+          "theme": "sodium-door-pink",
+          "circle": [
+            89,
+            12,
             2
           ]
         }
       ],
       "look_sha256": "8b13f8a090dabb8e3e4ce1b764ec62a6d2f2824155294c55534cce58166a7d4f",
-      "map_sha256": "b939a6567fcf320f623db154868acad5b32289b581eab80bca53cdfce1eeaac8"
+      "map_sha256": "68897e1e3d96c060e048242fcf53b2c02eb52eb5524da1e7fa464848088ca14f"
     }
+  },
+  "sodium_row_repin": {
+    "pull_request": 323,
+    "reason": "#318 Row 1a: the Row is the demo map (S25c); its map hash, look regions and the six new themes follow the shipped content. Core Plaza and the #126 source are unchanged."
   }
 }

@@ -62,6 +62,12 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
                                                        for suffix in ('.ans', '.txt', '.json')}})
     await save('exit-beside-regular', body)
     await probe.travel(caller, 'sodium-tin-halo')
+    # #318: on the demo map the Halo door (90,12) has one approach, (89,12).
+    # Send the paused regular home, or a later tier's walk to the door finds
+    # its approach held by the regulars this fixture parked beside it.
+    regular.behaviour['pause'] = 0
+    probe.service.world.enter(regular, zone.id, probe.service.world.free_tile(
+        zone.id, regular.behaviour.get('home', zone.template.meta.spawn), regular))
 
     # No shipped giver is beside an exit (see audit_s39_layout.py).
     # Declare a physical giver and a survey mission using normal contracts.

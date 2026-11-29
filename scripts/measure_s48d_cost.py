@@ -23,7 +23,7 @@ from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).resolve().parents[1]
-SPOTS = ((40, 10), (44, 12), (60, 22))   # Open Row floor, in no line's region.
+SPOTS = ((40, 10), (44, 12), (60, 13))   # Open Row floor, in no line's region (#318: the demo map).
 
 
 def measure(callers: int, seconds: int, enabled: bool) -> dict:
