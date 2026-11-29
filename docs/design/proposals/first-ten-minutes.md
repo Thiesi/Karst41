@@ -224,7 +224,12 @@ Conventions:
   6.6 comes at once; then, on the walk to the terminal, 7.1 and 7.2
   when their tiles are reached, and 3.1 and 3.3 in the gaps between
   them. If the player jacks in before those two are spoken, they wait,
-  and follow 9.8 and 9.9 after the record. Lines 1.2, 1.3, 2.2, 2.3,
+  and speak first when the record opens, under it, before the record's
+  own lines (amendment 4 as extended by the owner, 2026-11-29, #321; until
+  then they followed 9.8 and 9.9 by the fifth amendment and a player who
+  walked out as the door opened lost them). Any anchor from before the
+  record that is still owed when it opens does the same, so none is left
+  for the hall drop. Lines 1.2, 1.3, 2.2, 2.3,
   3.2 and all of beats 4 and 5 were dropped. A player who stands
   still for the first half minute hears beats 1 to 3 in full, in
   order.

@@ -460,6 +460,13 @@ runner contract with the creative lead's fixes.
   of 2026-11-28 in #316, replacing the flat 4 s). The validator holds every
   scripted line to two log rows at 80x24 in both renderers, and a beat's
   `seconds` timer to at least its lines' paces (#321; beat 1 is now 20 s).
+- **Owed anchors** (amendment 4, extended by the owner 2026-11-29, #321):
+  once the record opens, every anchor from a beat before it that is still
+  owed (6.2, 3.1, 3.3) speaks first, under the record, so it is heard
+  before the hall door opens. This replaces the fifth amendment's "other
+  owed anchors follow 9.9", under which a newcomer who walked out as the
+  door opened lost 3.3. The kit still waits for any owed anchor (fifth
+  amendment); none is left by then, so 9.10 keeps its 2.5 s after 9.9.
   It is quiet while a target is set, an ICE is warned, a menu is
   open, jacked in, or in P8's 10 s danger hold. `fight` lines (6.2, 6.5)
   and `record` lines (9.1-9.7, the outfitter) are the two exceptions.

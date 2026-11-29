@@ -579,10 +579,13 @@ def test_a_valueless_polled_trigger_fires_only_its_own_line(repo_root, name: str
     assert "iso.later" not in state["fired"] and state["beat"] == 0
 
 
-def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessServer) -> None:
-    """First-ten-minutes, Pacing (worked example): 3.1 and 3.3, still owed
-    at the record, do not speak under it; they follow 9.8 and 9.9. Only 6.2
-    goes first (amendment 4). The kit waits for them (amendment 5)."""
+def test_owed_lease_anchors_speak_first_under_the_record(game: HeadlessServer) -> None:
+    """Amendment 4 as extended by the owner (2026-11-29, #321): 3.1 and 3.3,
+    still owed at the record, speak first, under it, ahead of the record's
+    own lines, so they are heard before the hall door opens. (Until #321
+    they followed 9.8 and 9.9 by the fifth amendment and could be lost at the
+    hall exit.) The kit still waits for any owed anchor (amendment 5); none
+    is left, so 9.10 keeps its 2.5 s after 9.9."""
     client = game.connect()
     session, clock = client.session, game.core.clock
     state = game.core.opening.states[session.id]
@@ -598,12 +601,12 @@ def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessS
     assert game.core.characters.wakes[session.id].stage == "record"
     assert {"3.1", "3.3"} <= {q[0] for q in state["queue"]}
     heard = []
-    for _ in range(120):
+    for _ in range(400):  # 3.1 and 3.3 each keep their own pace (#317) before 9.2.
         game.step()
         heard += [line.get("script") for line in said(game, client)]
         if "9.2" in heard:
             break
-    assert "9.2" in heard and not {"3.1", "3.3"} & set(heard)  # Not under the record.
+    assert "9.2" in heard and heard.index("3.1") < heard.index("3.3") < heard.index("9.2")  # Under the record, first.
     act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
     wake = game.core.characters.wakes[session.id]
     act(game, client, Frame("line", {"id": wake.prompt_id, "text": "Noor"}))
@@ -616,9 +619,9 @@ def test_owed_lease_anchors_wait_under_the_record_and_follow_9_9(game: HeadlessS
         for line in said(game, client):
             heard.append(line.get("script"))
             at.setdefault(line.get("script"), clock.now_tick())
-    order = ["9.2", "9.8", "9.9", "3.1", "3.3", "9.10", "9.10h", "9.11", "10.1"]
-    assert [lid for lid in heard if lid in order] == order  # Amendment 5: one Vantongeren block, then the kit.
-    assert at["9.10"] - at["3.3"] == 25  # 2.5 s after the last of her lines.
+    order = ["3.1", "3.3", "9.2", "9.8", "9.9", "9.10", "9.10h", "9.11", "10.1"]
+    assert [lid for lid in heard if lid in order] == order  # The lease first; one block, then the kit.
+    assert at["9.10"] - at["9.9"] == 25  # 2.5 s after the last of her lines, as authored.
     assert (at["9.10h"] - at["9.10"], at["9.11"] - at["9.10"]) == (25, 50)  # The kit keeps its spacing.
 
 
