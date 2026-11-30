@@ -1074,6 +1074,10 @@ ContractVerb = Literal["fetch", "hack", "escort", "clear", "plant", "survey"]
 InputAction = Literal["inspect", "carry", "interact", "wait", "channel", "lift", "flip", "enter"]
 TargetKind = Literal["zone_object", "zone_tile", "core_room", "core_control", "npc", "item", "cell", "silt_data"]
 StandingMode = Literal["propagate", "explicit"]
+PHYSICAL_TARGETS = frozenset({"zone_object", "zone_tile", "npc", "item"})
+"""#334: target kinds done in the world, by hand (E)."""
+WAY_LABEL_MAX = 14
+"""#334: cells for a way's label, so `J <label> 3s` fits the 80x24 row."""
 PermitKind = Literal["patrol_window", "maintenance_credential", "route", "recipient"]
 
 
@@ -1115,6 +1119,10 @@ class Stage:
     linked_control: StageTarget | None = None
     window_seconds: int = 0
     retry_from: str | None = None
+    ways: dict[str, str] = field(default_factory=dict)
+    """#334: labels for the ways shown beside the target, by key (E, J).
+    The keys and seconds come from the engine; a missing label falls back
+    to "by hand" (E) or "jack in" (J)."""
 
 
 @dataclass(frozen=True)
@@ -1462,6 +1470,9 @@ class Errand:
     zone: str
     text: str
     short: str
+    target: str | None = None
+    """#334: the zone the errand leads to. Marks its way with the same
+    route search as job guidance; the text stays presentation-only."""
 
 
 @dataclass(frozen=True)

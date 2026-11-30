@@ -768,6 +768,13 @@ class Opening:
             errand = next((e for e in self.script.errands if e.zone == zone), None)
             if errand is not None:
                 body["lesson"] = {"text": resolve_keys(errand.text, keymap), "short": errand.short}
+                if errand.target and avatar:
+                    # #334: the errand's way, by the job guidance's route
+                    # search and rule 5; the text stays as written.
+                    from karst41.server.guidance import guide
+                    where = guide(self.core.world, avatar.actor, errand.target, None)
+                    if where.marks:
+                        body["lesson"]["marks"] = [list(tile) for tile in where.marks]
 
     def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> str:
         """One-time rows, kept as per-character flags (creative lead): never runner state."""

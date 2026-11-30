@@ -39,7 +39,8 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
       next zone is the target's zone (it isn't repeated);
     - `route`: `→ <next zone>`, or nothing;
     - `ways`: the stage's ways beside the target, `E by hand 5s`, seconds
-      only when non-zero;
+      and a real cost (`E by hand 4s 2 shock`) only when non-zero: the
+      objective's cost shows only here (terminal UI 11, #334 7272457539);
     - `window`: a field window's `180s left`, or nothing.
     """
     label = clean_text(str(objective.get('next_action', ''))).strip()
@@ -47,7 +48,8 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
         label += ' ' + clean_text(str(objective['progress']))
     place, route = clean_text(str(objective.get('place') or '')), clean_text(str(objective.get('route') or ''))
     ways = [' '.join(part for part in (clean_text(str(way.get('key', ''))), clean_text(str(way.get('label', ''))),
-                                       f"{way['seconds']:g}s" if way.get('seconds') else '') if part)
+                                       f"{way['seconds']:g}s" if way.get('seconds') else '',
+                                       clean_text(str(way.get('cost') or ''))) if part)
             for way in objective.get('approach') or ()]
     where = '' if ways or place and place == route else place or (MARKED if objective.get('marks') else '')
     return {'label': label, 'where': where, 'route': '→ ' + route if route else '', 'ways': ways,

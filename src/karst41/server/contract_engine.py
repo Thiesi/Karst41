@@ -200,15 +200,25 @@ class Contracts:
         return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
 
     def approach(self, player: str, stage: Stage) -> list[dict[str, Any]]:
-        """#334: a stage's ways, shown beside its target, when it has a choice:
-        by hand (E) or jacked in at its linked control (J). The seconds come
-        from the engine, so the row says what the action really takes."""
-        if not stage.linked_control:
-            return []
+        """#334: a stage's ways, shown beside its target (technical lead's
+        ruling on #334; terminal UI 11). Keys and seconds come from the
+        engine: E on a physical target, by hand, its seconds unjacked; J only
+        with a linked control, the flip's seconds. Labels come from
+        `Stage.ways`, else "by hand" and "jack in". A way's cost is a real
+        one only (shock); E with no seconds, no cost and no J to choose
+        against isn't shown, so the row's own E key stays."""
+        from karst41.content.schema import PHYSICAL_TARGETS
         from karst41.server.interlock import FLIP_SECONDS
-        hand = stage.seconds if stage.verb != 'plant' else self.duration(player, replace(stage, linked_control=None))
-        return [{'key': 'E', 'label': 'by hand', 'seconds': hand},
-                {'key': 'J', 'label': 'jack in', 'seconds': FLIP_SECONDS}]
+        from karst41.server.npcs.templates import SUBDUE_SHOCK
+        ways: list[dict[str, Any]] = []
+        if stage.target.kind in PHYSICAL_TARGETS:
+            hand = self.duration(player, replace(stage, linked_control=None))
+            shock = f'{SUBDUE_SHOCK} shock' if stage.verb == 'clear' and stage.resolution == 'subdue' else ''
+            if hand or shock or stage.linked_control:
+                ways.append({'key': 'E', 'label': stage.ways.get('E', 'by hand'), 'seconds': hand, 'cost': shock})
+        if stage.linked_control:
+            ways.append({'key': 'J', 'label': stage.ways.get('J', 'jack in'), 'seconds': FLIP_SECONDS, 'cost': ''})
+        return ways
 
     def duration(self, player: str, stage: Stage) -> float:
         presence = self.lat.presences.get(player)

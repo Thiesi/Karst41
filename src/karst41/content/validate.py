@@ -1602,6 +1602,15 @@ class _Validator:
                     if control and (control.scope != 'mission' or control.permission != 'contract'
                             or control.action != 'open' or control.safety_policy != 'none'):
                         self.report(*owner, f'{label}: a linked manual release is a benign mission-scoped open', stage.id)
+                # #334: a way's label names a key the stage really offers:
+                # E on a physical target, J only with a linked control.
+                for key, text in stage.ways.items():
+                    offered = (key == 'E' and stage.target.kind in s.PHYSICAL_TARGETS
+                               or key == 'J' and stage.linked_control is not None)
+                    if not offered:
+                        self.report(*owner, f"{label}: way {key!r} is not offered by this stage", stage.id)
+                    elif not text.strip() or text_width(text) > s.WAY_LABEL_MAX:
+                        self.report(*owner, f"{label}: way {key} label is empty or over {s.WAY_LABEL_MAX} cells", stage.id)
                 if stage.completion == 'lifted' and stage.target.kind == 'core_room' and stage.target.data is None:
                     self.report(*owner, f"{label}: a lift names its exact room data", stage.id)
                 if stage.requires_item:
@@ -2130,6 +2139,8 @@ class _Validator:
             for errand in script.errands:
                 if not self.ref("zones", errand.zone, owner, "errand zone"):
                     continue
+                if errand.target is not None:
+                    self.ref("zones", errand.target, owner, f"errand {errand.zone} target")
                 self.check_script_hint(owner, errand.text, keymaps, f"errand {errand.zone}", limit=s.HINT_ROW_MAX)
                 labels = [f"E go to {self.t.zones[ex.target_zone].meta.name}" for ex in self.t.zones[errand.zone].meta.exits
                           if ex.target_zone in self.t.zones]
