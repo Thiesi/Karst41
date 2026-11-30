@@ -332,34 +332,52 @@ def test_ui_3_focus_hint_shortens_only_labels_and_keeps_help(key: str) -> None:
 @pytest.mark.parametrize('width', [78, 130])
 @pytest.mark.parametrize('key', ['J', 'Ctrl-O'])
 def test_ui_11_objective_and_cost_precede_shortened_context(width: int, key: str) -> None:
-    objective = {'next_action': 'Survey here', 'progress': '0/1', 'cost': '2s'}
+    # #334 (terminal UI 11, 7272457539): beside the target the cost rides
+    # with its way, and the way stands in for the E it names. Away from the
+    # target the objective carries no cost. Either way it leads the row.
+    objective = {'next_action': 'Survey here', 'progress': '0/1', 'cost': '2s',
+                 'approach': [{'key': 'E', 'label': 'by hand', 'seconds': 2, 'cost': '2 shock'}]}
     context = [('E open', 'Sablier '+('counter '*20)), (key+' jack in at', 'Tutorial '+('terminal '*20))]
     raw = '  '.join((prefix+' '+label).rstrip() for prefix, label in context)
     hint = chrome.focus_hint(raw+'  Next: Survey here 0/1 | 2s | E act Q jobs  F8 relays',
                              width, context, objective)
     groups = hint.split('  ')
-    assert groups[0] == 'Next: Survey here 0/1 | 2s'
-    assert groups[1] == 'E open counter'
+    assert groups[0] == 'Next: Survey here 0/1'
+    assert groups[1] == 'E by hand 2s 2 shock'
     assert groups[2] == key+' jack in at terminal'
     assert display_width(hint) <= width
+    del objective['approach']
+    groups = chrome.focus_hint(raw+'  Next: Survey here 0/1 | 2s | E act Q jobs  F8 relays',
+                               width, context, objective).split('  ')
+    assert groups[:3] == ['Next: Survey here 0/1', 'E open counter', key+' jack in at terminal']
 
 
 def test_ui_11_drop_j_then_e_before_shortening_objective() -> None:
     context = [('E open', 'Sablier counter'), ('J jack in at', 'Tutorial terminal')]
     raw = '  '.join(prefix+' '+label for prefix, label in context)
-    objective = {'next_action': 'Survey the marked parcel at the gate', 'progress': '0/1', 'cost': '2s'}
+    # #334: no cost away from the target, so the labels are longer by about
+    # what ` | 2s` took, keeping the same fit pressure.
+    objective = {'next_action': 'Survey the marked parcel at the old gate', 'progress': '0/1', 'cost': '2s'}
     hint = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
-    assert hint.startswith('Next: Survey the marked parcel at the gate 0/1 | 2s  E open Sablier')
+    assert hint.startswith('Next: Survey the marked parcel at the old gate 0/1  E open Sablier')
     assert 'J jack in at' not in hint
-    objective['next_action'] = 'Survey the marked parcel at the far end of the gate'
+    objective['next_action'] = 'Survey the marked parcel at the far end of the old gate'
     hint = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
     assert 'E open' not in hint and 'J jack in at' not in hint
     assert objective['next_action'] in hint  # Still no objective shortening.
     objective['next_action'] += ' beyond the long passage '*8
     objective['cost'] = '5s E: manual 5 s, network 0 trace'
     hint = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
-    assert hint.startswith('Next: Survey ') and '...' in hint
-    assert hint.endswith('0/1 | '+objective['cost'])
+    # #334 (7272457539): the objective is cut at whole words, never with
+    # `...`; `Next:` and its verb stay; no cost away from the target.
+    assert hint.startswith('Next: Survey ') and '...' not in hint and 'manual' not in hint
+    assert display_width(hint) <= 78
+    objective['approach'] = [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': '2 shock'},
+                             {'key': 'J', 'label': 'loan terminal', 'seconds': 3, 'cost': ''}]
+    hint = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
+    # Beside it, each way's key, seconds and cost stay together.
+    assert hint.startswith('Next: Survey ') and '...' not in hint
+    assert '  E by hand 5s 2 shock  J loan terminal 3s' in hint
     assert display_width(hint) <= 78
 
 
@@ -386,8 +404,12 @@ def test_ui_11_zone_renderer_retains_objective_without_focus(
         focus_game: tuple[HeadlessServer, Any], info: Any, size: tuple[int, int]) -> None:
     # Unnamed or occluded targets may have no focus. Their active objective
     # still owns the compact hint, rather than falling back to tail clipping.
+    # #334: beside the target the ways carry the seconds; the full cost text
+    # stays on the Q card, not the row (terminal UI 11, 7272457539).
     objective = {'next_action': 'Release the parcel hatch at the end of the corridor',
-                 'progress': '0/1', 'cost': '5s E: manual 5 s, network 0 trace'}
+                 'progress': '0/1', 'cost': '5s E: manual 5 s, network 0 trace',
+                 'approach': [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''},
+                              {'key': 'J', 'label': 'loan terminal', 'seconds': 3, 'cost': ''}]}
     game, caller = focus_game
     caller.session.caps.update(width=size[0], height=size[1])
     game.step()
@@ -400,7 +422,8 @@ def test_ui_11_zone_renderer_retains_objective_without_focus(
     terminal = FakeTerminal(*size)
     terminal.write(model.render(1)[0])
     row = terminal.screen_text().splitlines()[compute(*size).hint.y]
-    assert 'Next: Release' in row and objective['cost'] in row
+    assert 'Next: Release' in row and 'E by hand 5s  J loan terminal 3s' in row
+    assert objective['cost'] not in row
 
 
 def test_ui_3_channel_progress_owns_hint_row(focus_game: tuple[HeadlessServer, Any]) -> None:

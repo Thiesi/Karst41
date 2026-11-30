@@ -669,21 +669,25 @@
   "errands": [
     {
       "zone": "vatside-clinics",
+      "target": "sodium-row",
       "text": "Card: Sodium Row. Follow MERIDIAN PLAZA, east.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "core-plaza",
+      "target": "sodium-row",
       "text": "Card: Sodium Row. Take the NEON STAIR.  {map} map",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "sodium-row",
+      "target": "sodium-tin-halo",
       "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
       "short": "Card: Tin Halo"
     },
     {
       "zone": "sodium-tin-halo",
+      "target": "sodium-tin-halo",
       "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
       "short": "Card: Tin Halo"
     }
