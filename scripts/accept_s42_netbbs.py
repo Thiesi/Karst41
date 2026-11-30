@@ -4,6 +4,7 @@ One relocated regular and a 2.5-second initial movement cooldown make
 the flee scenario repeatable. A relocated covered actor has a 10-second
 movement cooldown for its shot capture. No shot, flee step, player move,
 page close, or log message is injected. Shipped layout stays untouched.
+Anyone already standing on the staging tile is moved aside first (#331).
 """
 
 import argparse
@@ -16,6 +17,7 @@ import traceback
 from typing import Any
 
 from accept_s10_netbbs import NativeProbe, wait
+from acceptance_place import place
 from acceptance_settle import settled as settle
 from accept_s38_netbbs import enter_row
 from karst41.layout import compute
@@ -37,7 +39,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         zone = probe.service.world.zones['sodium-row']
         regular = next(actor for actor in zone.actors.values()
                        if actor.behaviour.get('template') == 'npc-sodium-regular')
-        probe.service.world.enter(regular, zone.id, (11, 10))
+        moved = {'regular': place(probe.service.world, zone.id, regular, (11, 10))}  # #331
         regular.behaviour.update(home=(11, 10), pause=probe.service.clock.now_tick()+60000)
         rows: list[dict[str, Any]] = []
 
@@ -101,7 +103,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         # not leave the true template name in Hit/Miss feedback.
         covered = next(actor for actor in zone.actors.values()
                        if actor.behaviour.get('template') == 'npc-plainclothes-warden')
-        probe.service.world.enter(covered, zone.id, (11, 10))
+        moved['covered'] = place(probe.service.world, zone.id, covered, (11, 10))  # #331
         covered.cooldowns['move'] = probe.service.clock.now_tick()+100
         await probe.target(caller, covered.id)
         await caller.caller.write(b'f')
@@ -138,7 +140,9 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
                      'target': regular.target, 'state': regular.behaviour['state']},
             'covered_shot': {'template': covered.behaviour['template'],
                              'line': covered_line, 'revealed_to_caller': source.id in covered.revealed_to},
+            'moved_aside': moved,
             'fixtures': ['one regular relocated beside the walked-to caller',
+                         'anyone standing on (11,10) moved to the free tile nearest (11,14) before each relocation (#331)',
                          'regular ambient pause; ordinary flee ignores it',
                          'first flee movement cooldown 25 ticks',
                          'covered actor relocated for a real F shot; move cooldown 100 ticks'],

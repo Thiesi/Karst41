@@ -6,6 +6,7 @@ on:
       - 'src/karst41/**'
       - 'scripts/accept_s42_netbbs.py'
       - 'scripts/acceptance_settle.py'
+      - 'scripts/acceptance_place.py'
       - '.github/workflows/s42-acceptance.yml'
   workflow_dispatch:
 
