@@ -205,7 +205,9 @@ class Contracts:
         """#334: a stage's ways, shown beside its target (technical lead's
         ruling on #334; terminal UI 11). Keys and seconds come from the
         engine: E on a physical target, by hand, its seconds unjacked; J only
-        with a linked control, the flip's seconds. Labels come from
+        with a linked control and a jack available where the caller stands
+        (the Lattice's own terminal test: a fixed terminal in reach or a
+        carried one, #336 7276013830), the flip's seconds. Labels come from
         `Stage.ways`, else "by hand" and "jack in". A way's cost is a real
         one only (shock); E with no seconds, no cost and no J to choose
         against isn't shown, so the row's own E key stays."""
@@ -213,12 +215,14 @@ class Contracts:
         from karst41.server.interlock import FLIP_SECONDS
         from karst41.server.npcs.templates import SUBDUE_SHOCK
         ways: list[dict[str, Any]] = []
+        actor = self.world.actors.get(player)
+        jack = bool(stage.linked_control and actor and actor.zone and self.lat.terminal(actor) is not None)
         if stage.target.kind in PHYSICAL_TARGETS:
             hand = self.duration(player, replace(stage, linked_control=None))
             shock = f'{SUBDUE_SHOCK} shock' if stage.verb == 'clear' and stage.resolution == 'subdue' else ''
-            if hand or shock or stage.linked_control:
+            if hand or shock or jack:
                 ways.append({'key': 'E', 'label': stage.ways.get('E', 'by hand'), 'seconds': hand, 'cost': shock})
-        if stage.linked_control:
+        if jack:
             ways.append({'key': 'J', 'label': stage.ways.get('J', 'jack in'), 'seconds': FLIP_SECONDS, 'cost': ''})
         return ways
 

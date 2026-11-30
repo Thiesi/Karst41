@@ -77,7 +77,7 @@ def test_334_in_the_targets_zone_the_target_is_marked_and_beside_it_the_ways_sho
     place(game, caller, 'terraces-blocks', (40, 20))
     seen = objective(game, caller)
     assert (seen['place'], seen['route'], seen['marks'], seen['approach']) == ('', '', [hatch], [])
-    place(game, caller, 'terraces-blocks', (73, 25))
+    place(game, caller, 'terraces-blocks', (71, 25))  # On the loan terminal, beside the hatch.
     owner.actions.perform(caller.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
     game.commit_commerce()
     seen = objective(game, caller)
@@ -85,6 +85,42 @@ def test_334_in_the_targets_zone_the_target_is_marked_and_beside_it_the_ways_sho
     assert seen['approach'] == [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''},
                                 {'key': 'J', 'label': 'loan terminal', 'seconds': 3, 'cost': ''}]  # Frame D.
     assert seen['cost'].startswith('5s ') and seen['marks'] == [hatch]
+
+
+def released_from(game, caller, owner, iid, tile):
+    place(game, caller, 'terraces-blocks', tile)
+    owner.actions.perform(caller.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    game.commit_commerce()
+    game.step(2)
+    return game.core.characters.sim.views[caller.session.id].previous['body']
+
+
+def test_336_j_shows_only_where_a_jack_is_available(job):
+    # The presentation lead's capture review on #336 (7276013830): at (73,25)
+    # the loan terminal (71,25) is two tiles off, so J does nothing there.
+    from karst41.door.chrome import focus_hint
+    game, caller, owner, iid = job
+    body = released_from(game, caller, owner, iid, (73, 25))
+    assert body['jack_focus'] is None
+    assert body['objective']['approach'] == [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''}]
+    context = [(f"E {body['focus']['verb']}", body['focus']['label'])] if body.get('focus') else []
+    row = focus_hint(body['hint'], 78, context, body['objective'])
+    assert row.startswith('Next: Release the parcel hatch  E by hand 5s') and 'J ' not in row, row
+    place(game, caller, 'terraces-blocks', (71, 25))
+    game.step(2)
+    body = game.core.characters.sim.views[caller.session.id].previous['body']
+    assert body['jack_focus'] and [w['key'] for w in body['objective']['approach']] == ['E', 'J']
+
+
+def test_336_a_carried_terminal_offers_j_through_the_same_jack_test(job):
+    from karst41.content.schema import ObjectSpec
+    from karst41.server.world.zone import ObjectState
+    game, caller, owner, iid = job
+    lattice = game.core.lattice
+    carried = lambda actor, target: ObjectState(ObjectSpec('test-drone', actor.position, 'terminal', {}))
+    lattice.mobile_terminal = carried
+    body = released_from(game, caller, owner, iid, (73, 25))
+    assert [w['key'] for w in body['objective']['approach']] == ['E', 'J']
 
 
 def test_334_rule_5_the_holder_sees_the_target_object_and_route_exits_out_of_sight(job):
@@ -173,6 +209,7 @@ def test_334_ways_keys_and_seconds_come_from_the_engine_labels_from_content(job)
     release = owner.content.contracts['vesper-first-thing'].stages[1]
     assert release.ways == {'E': 'by hand', 'J': 'loan terminal'}
     bare = replace(release, ways={})
+    place(game, caller, 'terraces-blocks', (71, 25))  # A jack in reach (#336 7276013830).
     assert [(w['key'], w['label']) for w in owner.approach(pid, bare)] == [('E', 'by hand'), ('J', 'jack in')]
     alone = replace(bare, linked_control=None)
     assert owner.approach(pid, alone) == [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''}]
