@@ -90,6 +90,11 @@ FIT_LIMITS = {
 
 # Files outside Python that are code: CI, packaging, deployment, scripts.
 CODE_PATHS = (".github/", "deploy/", "scripts/", "pyproject.toml", "MANIFEST.in", ".gitattributes")
+# Code without source, anywhere: the head's package runs in `head-prints`,
+# and a sourceless module would run there unseen (head review 7269378557).
+BINARY_CODE = (".pyc", ".pyo", ".pyd", ".so", ".dll", ".dylib", ".pth")
+# Under src/, only Python and content data; anything else is code.
+CONTENT_PREFIX = "src/karst41/content/"
 
 # Owner-approved fingerprint records (condition 2).
 PINNED = frozenset({
@@ -275,6 +280,10 @@ def check(changes: Iterable[tuple[str, str]], source: Callable[[str, str], str |
     for status, path in changes:
         if any(path == p or (p.endswith("/") and path.startswith(p)) for p in CODE_PATHS):
             failures.append(Failure(1, path, "CI, packaging, deployment or scripts: code"))
+        elif path.lower().endswith(BINARY_CODE):
+            failures.append(Failure(1, path, "compiled or importable code without source"))
+        elif path.startswith("src/") and not path.endswith(".py") and not path.startswith(CONTENT_PREFIX):
+            failures.append(Failure(1, path, "a non-Python file in the package, outside content"))
         elif path.endswith(".py"):
             listed = path in STRING_MODULES or path.startswith(TEST_PREFIX)
             if not listed:
@@ -294,8 +303,13 @@ def check(changes: Iterable[tuple[str, str]], source: Callable[[str, str], str |
     if base_prints is None or head_prints is None:
         failures.append(Failure(2, "(fingerprints)", "could not be computed at both base and head"))
     else:
-        for name in sorted(set(base_prints) | set(head_prints)):
-            if base_prints.get(name) != head_prints.get(name):
+        for name in sorted(set(base_prints) | set(head_prints) | {"p3", "mechanics"}):
+            sides = {"base": base_prints.get(name), "head": head_prints.get(name)}
+            broken = [side for side, value in sides.items() if not (isinstance(value, dict) and "sha256" in value)]
+            if broken:  # An equal error on both sides measures nothing (head review 7269378557).
+                failures.append(Failure(2, f"({name})", f"not computed at the {' and '.join(broken)}: "
+                                                       + "; ".join(_short(sides[side]) for side in broken)))
+            elif base_prints.get(name) != head_prints.get(name):
                 failures.append(Failure(2, f"({name})", f"moves: {_short(base_prints.get(name))} -> "
                                                        f"{_short(head_prints.get(name))}"))
     return failures
@@ -395,9 +409,11 @@ def main(argv: list[str] | None = None) -> int:
         lanes = declared_lanes(body)
         print(f"feel={'true' if lanes == {'feel'} else 'false'}")
         if not lanes and _MENTION.search(body or ""):
-            print("::warning title=Feel lane::The description mentions the feel lane but declares no lane in "
-                  "its prose, so it is not judged. To be judged, write \"Lane: feel lane\" outside code, "
-                  "comments and quotes.", file=sys.stderr)
+            # Ambiguous: never pass a PR that talks about the feel lane unjudged (head review 7269378557).
+            print("::error title=Feel lane::The description mentions the feel lane but declares no lane in its "
+                  "prose. Declare one lane, \"Lane: feel lane\" or \"Lane: rule lane\", outside code, comments "
+                  "and quotes (technical review §1.1).", file=sys.stderr)
+            return 1
         if len(lanes) > 1:
             print("::error title=Feel lane::The description declares both the feel lane and the rule lane. "
                   "Declare one lane (technical review §1.1).", file=sys.stderr)

@@ -281,13 +281,32 @@ def test_228_a_stray_backtick_or_comment_opener_hides_nothing(body):
     assert declared_lanes(body) == {"feel"}
 
 
-def test_228_a_mention_without_a_declaration_warns(monkeypatch, capsys):
+def test_228_a_mention_without_a_declaration_fails(monkeypatch, capsys):
     from scripts.feel_lane_check import main
     monkeypatch.setenv("PR_BODY", "This is a feel-lane PR.")
-    assert main(["declared"]) == 0
+    assert main(["declared"]) == 1  # #330 head review 7269378557: never pass it unjudged.
     out, err = capsys.readouterr()
-    assert out.strip() == "feel=false" and "declares no lane" in err
+    assert out.strip() == "feel=false" and "declares no lane" in err and "Declare one lane" in err
     monkeypatch.setenv("PR_BODY", "**Lane: rule lane.** Not the feel lane.")
     assert main(["declared"]) == 0
     out, err = capsys.readouterr()
     assert out.strip() == "feel=false" and err == ""
+
+
+def test_228_fingerprints_broken_the_same_way_on_both_sides_fail():
+    error = {"p3": {"error": "ImportError: x"}, "mechanics": {"error": "KeyError: y"}}
+    failures = check([], source_of({}), error, dict(error))  # #330 head review 7269378557
+    assert conditions(failures) == [(2, "(mechanics)"), (2, "(p3)")]
+    assert "not computed at the base and head" in report(failures)
+    assert conditions(check([], source_of({}), {"p3": PRINTS["p3"]}, {"p3": PRINTS["p3"]})) == [(2, "(mechanics)")]
+
+
+@pytest.mark.parametrize("path", ["src/sitecustomize.pyc", "src/karst41/fast.so", "src/karst41/content/x.pth",
+                                  "tests/fixtures/world/x.pyd", "src/karst41/door/glyphs.txt"])
+def test_228_code_without_source_and_package_files_outside_content_fail(path):
+    assert conditions(check([("A", path)], source_of({}), PRINTS, PRINTS)) == [(1, path)]
+
+
+def test_228_content_data_under_src_still_passes():
+    assert check([("A", "src/karst41/content/maps/new.map"), ("M", "src/karst41/content/npcs.json")],
+                 source_of({}), PRINTS, PRINTS) == []
