@@ -24,10 +24,34 @@
       "required": true
     },
     {
-      "id": "job-in-hand",
+      "id": "job-in-hand-0",
       "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
       "when": [
-        "has_contract vesper-first-thing"
+        "contract_stage vesper-first-thing 0"
+      ],
+      "required": true
+    },
+    {
+      "id": "job-in-hand-1",
+      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "when": [
+        "contract_stage vesper-first-thing 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "job-in-hand-2",
+      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "when": [
+        "contract_stage vesper-first-thing 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "job-in-hand-3",
+      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "when": [
+        "contract_stage vesper-first-thing 3"
       ],
       "required": true
     },
