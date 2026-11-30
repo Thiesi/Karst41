@@ -3823,6 +3823,111 @@
       "base_price": 0,
       "no_vendor_sale": true,
       "description": "You carry an Exhale key. Its cut fits the Drowned bulkhead."
+    },
+    {
+      "id": "con_row_amber",
+      "name": "Upstairs Amber",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 30,
+      "description": "stamina +15; shock −10",
+      "maker": "Upstairs (Sodium Row)",
+      "consumable": {
+        "effects": {
+          "stamina": 15,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "con_row_shift",
+      "name": "Long Shift Lager",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 8,
+      "description": "stamina +10; shock −10",
+      "maker": "The Long Shift (Sodium Row)",
+      "consumable": {
+        "effects": {
+          "stamina": 10,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "con_row_low_note",
+      "name": "Low Note",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 15,
+      "description": "stamina +10; shock −10",
+      "maker": "The Quarter Tone (Sodium Row)",
+      "consumable": {
+        "effects": {
+          "stamina": 10,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "con_row_tally",
+      "name": "The Tally",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 5,
+      "description": "stamina +5; shock −10",
+      "maker": "The Clause (Sodium Row)",
+      "consumable": {
+        "effects": {
+          "stamina": 5,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "con_row_coolant",
+      "name": "Coolant",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 12,
+      "description": "stamina +10; shock −10",
+      "maker": "Spare Parts (Sodium Row)",
+      "consumable": {
+        "effects": {
+          "stamina": 10,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
     }
   ]
 }

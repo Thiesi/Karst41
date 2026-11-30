@@ -41,8 +41,12 @@ class Spawners:
 
     @staticmethod
     def _walk(zone: ZoneInstance, spawner: Spawner) -> list[Tile]:
-        """The region's static ground: passable, hazard-free tiles, in region order."""
-        tiles = spawner.region.tiles() if spawner.region else [spawner.tile]
+        """The region's static ground: passable, hazard-free tiles, in region order.
+
+        A posted spawner's ground is its posts, in authored order (#319).
+        """
+        tiles = ([post.tile for post in spawner.posts] if spawner.posts
+                 else spawner.region.tiles() if spawner.region else [spawner.tile])
         return [t for t in tiles if t is not None and zone.passable(t) and not zone.tiles[zone.tile_id(t)].hazard]
 
     def _ground(self, zone: ZoneInstance, spawner: Spawner) -> list[Tile]:
@@ -90,6 +94,9 @@ class Spawners:
     def location(self, zone: ZoneInstance, spawner: Spawner,
                  memo: dict[str, tuple[Any, ...]] | None = None) -> Tile | None:
         occupied = {a.position for a in zone.actors.values() if not a.behaviour.get("training")}
+        if spawner.posts:
+            # #319: a resident who fled or was knocked aside still owns its post.
+            occupied |= {tuple(a.behaviour["home"]) for a in zone.actors.values() if a.behaviour.get("posted")}
         # #194: one union for the whole region, not one per candidate tile.
         blocked = occupied | self.reserved(zone)
         ground = self._ground(zone, spawner)
@@ -146,6 +153,8 @@ class Spawners:
                 actor = make_actor(template, aid, {"slot": key, "spawner": sp.id,
                     "home": tile, "region": sp.region, "respawn": respawn,
                     "phase": sum(aid.encode()) % EVALUATION_TICKS})
+                if sp.posts:
+                    actor.behaviour["posted"] = True  # #319: holds its post (engine).
                 slot["actor"] = aid
                 self.revision += 1
                 self.world.enter(actor, zone.id, tile)

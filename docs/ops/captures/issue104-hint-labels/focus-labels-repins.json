@@ -101,6 +101,54 @@
       ],
       "reason": "#318 Row 1a: the five Row bars carry their #269 names",
       "pr": 323
+    },
+    {
+      "removed": [
+        [
+          "inspect",
+          "Spare Parts"
+        ],
+        [
+          "inspect",
+          "The Clause"
+        ],
+        [
+          "inspect",
+          "The Long Shift"
+        ],
+        [
+          "inspect",
+          "The Quarter Tone"
+        ],
+        [
+          "inspect",
+          "Upstairs"
+        ]
+      ],
+      "added": [
+        [
+          "open",
+          "Spare Parts"
+        ],
+        [
+          "open",
+          "The Clause"
+        ],
+        [
+          "open",
+          "The Long Shift"
+        ],
+        [
+          "open",
+          "The Quarter Tone"
+        ],
+        [
+          "open",
+          "Upstairs"
+        ]
+      ],
+      "reason": "#319 Row 1b: the five Row bars open their vendor menus",
+      "pr": 329
     }
   ]
 }
