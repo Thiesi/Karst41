@@ -37,7 +37,10 @@ def send(game,client,**args):
 def lines(game,client):
     frames=game.frames_for(client)
     for frame in frames: encode(frame)
-    return [line for f in frames if f.type=='log' for line in f.data['lines']]
+    # #319's Row residents bark near these tests' tiles. An NPC's speech
+    # (a bark, P8) is never chat, so it is left out like the wall voice.
+    return [line for f in frames if f.type=='log' for line in f.data['lines']
+            if not (line.get('kind')=='speech' and line.get('speaker_role') not in (None,'caller'))]
 
 
 def test_say_radius_20(social):

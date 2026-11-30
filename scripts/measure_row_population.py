@@ -67,6 +67,7 @@ def stationary_tiles(group: Group) -> list[tuple[int, int]]:
     reserved = group.game.core.npcs.spawners.reserved(zone)
     fixed = [sp.region for sp in zone.template.meta.spawners
              if sp.id != 'sodium-regular' and sp.region]
+    posts = {post.tile for sp in zone.template.meta.spawners for post in sp.posts}  # #319's residents.
     # All routes share the shipped radius 13. No knowledge/sight rule is changed.
     assert zone.template.meta.sight_radius == 13
     candidates = []
@@ -74,7 +75,7 @@ def stationary_tiles(group: Group) -> list[tuple[int, int]]:
         for x in range(zone.template.width):
             tile = (x, y)
             if (tile in routes or tile in reserved or MOVING_REGION.contains(tile)
-                    or any(region.contains(tile) for region in fixed)
+                    or any(region.contains(tile) for region in fixed) or tile in posts
                     or not zone.can_enter(None, tile)
                     or zone.tiles[zone.tile_id(tile)].hazard):
                 continue

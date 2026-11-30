@@ -31,10 +31,17 @@ def arrivals(tree, zid):
     return tiles
 
 
+def spawn_tiles(spawner):
+    """A tile, a region, or (#319) a posted spawner's posts."""
+    if spawner.posts:
+        return [post.tile for post in spawner.posts]
+    return spawner.region.tiles() if spawner.region else [spawner.tile]
+
+
 def candidates(tree, zone, spawner):
     """Tiles the spawner may use: passable, and never an exit or object tile."""
     reserved = {ex.tile for ex in zone.meta.exits} | {o.tile for o in zone.meta.objects}
-    return [t for t in (spawner.region.tiles() if spawner.region else [spawner.tile])
+    return [t for t in spawn_tiles(spawner)
             if 0 <= t[0] < zone.width and 0 <= t[1] < zone.height
             and tree.tiles[zone.tile_at(t)].passable and t not in reserved]
 
@@ -75,7 +82,7 @@ def posted_talker(tree, zone, spawner):
     is a vendor case, not a crowd (technical lead, S48b).
     """
     npc = tree.npcs[spawner.npc]
-    tiles = spawner.region.tiles() if spawner.region else [spawner.tile]
+    tiles = spawn_tiles(spawner)
     anchored = any(b.kind == "talker" and b.params.get("anchor") for b in npc.behaviours)
     return (not npc.weapon and anchored and spawner.count == 1 and len(tiles) == 1
             and any(chebyshev(tiles[0], o.tile) == 1 for o in zone.meta.objects))

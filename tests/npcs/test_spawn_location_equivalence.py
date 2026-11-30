@@ -23,8 +23,13 @@ from tests.harness import HeadlessServer
 
 
 def reference_location(spawners: Any, zone: Any, spawner: Any) -> Any:
-    candidates = spawner.region.tiles() if spawner.region else [spawner.tile]
+    # #319 adds posts to the rule both sides follow: a posted spawner's
+    # candidates are its posts, and a resident away still owns its home.
+    candidates = ([post.tile for post in spawner.posts] if spawner.posts
+                  else spawner.region.tiles() if spawner.region else [spawner.tile])
     occupied = {a.position for a in zone.actors.values() if not a.behaviour.get("training")}
+    if spawner.posts:
+        occupied |= {tuple(a.behaviour["home"]) for a in zone.actors.values() if a.behaviour.get("posted")}
     reserved = spawners.reserved(zone)
     candidates = [t for t in candidates if t is not None and zone.can_enter(None, t)
                   and not zone.tiles[zone.tile_id(t)].hazard and t not in occupied | reserved]
