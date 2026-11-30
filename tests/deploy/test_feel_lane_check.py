@@ -269,3 +269,25 @@ def test_228_packaging_deployment_and_scripts_are_code(path):
 def test_228_html_comments_declare_nothing():
     assert declared_lanes("**Lane:** rule lane.\n\n<!-- Lane: feel lane -->") == {"rule"}
     assert declared_lanes("<!--\nLane: feel lane\n-->\nLane: rule lane") == {"rule"}
+
+
+@pytest.mark.parametrize("body", [  # #330 head review 7268802639
+    "Don't use the `x flag here.\n\n**Lane: feel lane**\n\nlater `y` ok",
+    "Comments like `<!--` are ignored.\n\n**Lane: feel lane**",
+    "A stray <!-- opener.\n\n**Lane: feel lane**",
+    "One ` here,\n\nanother ` there.\n\n**Lane: feel lane**",
+])
+def test_228_a_stray_backtick_or_comment_opener_hides_nothing(body):
+    assert declared_lanes(body) == {"feel"}
+
+
+def test_228_a_mention_without_a_declaration_warns(monkeypatch, capsys):
+    from scripts.feel_lane_check import main
+    monkeypatch.setenv("PR_BODY", "This is a feel-lane PR.")
+    assert main(["declared"]) == 0
+    out, err = capsys.readouterr()
+    assert out.strip() == "feel=false" and "declares no lane" in err
+    monkeypatch.setenv("PR_BODY", "**Lane: rule lane.** Not the feel lane.")
+    assert main(["declared"]) == 0
+    out, err = capsys.readouterr()
+    assert out.strip() == "feel=false" and err == ""

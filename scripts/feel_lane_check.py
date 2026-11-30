@@ -44,9 +44,14 @@ DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )(?<![A-Za-z0-9])lane[*_]*[ \t]
                                  re.IGNORECASE)
                 for lane in ("feel", "rule")}
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
-_SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+# A code span never crosses a blank line, and an unmatched backtick is
+# literal (CommonMark), so a stray backtick cannot hide a declaration.
+_SPAN = re.compile(r"(`+)(?!`)(?:(?!\n[ \t]*\n).)*?(?<!`)\1(?!`)", re.DOTALL)
 _QUOTE = re.compile(r"^ {0,3}>.*$", re.MULTILINE)
-_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+# Only a closed comment, looked for after code spans are gone, so a quoted
+# `<!--` hides nothing.
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_MENTION = re.compile(r"feel[ -]lane", re.IGNORECASE)
 
 # Modules whose player-visible text a feel-lane PR may change. Only string
 # literals in text positions may change in them (see `string_change`).
@@ -134,8 +139,8 @@ class Failure:
 def prose(body: str | None) -> str:
     """The description without fenced code, inline code spans or blockquote lines,
     so quoting the declaration syntax never declares a lane."""
-    text = _COMMENT.sub("", (body or "").replace("\r\n", "\n"))
-    return _QUOTE.sub("", _SPAN.sub("", _FENCE.sub("", text)))
+    text = _SPAN.sub("", _FENCE.sub("", (body or "").replace("\r\n", "\n")))
+    return _QUOTE.sub("", _COMMENT.sub("", text))
 
 
 def declared_lanes(body: str | None) -> set[str]:
@@ -386,8 +391,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "declared":
-        lanes = declared_lanes(os.environ.get("PR_BODY"))
+        body = os.environ.get("PR_BODY")
+        lanes = declared_lanes(body)
         print(f"feel={'true' if lanes == {'feel'} else 'false'}")
+        if not lanes and _MENTION.search(body or ""):
+            print("::warning title=Feel lane::The description mentions the feel lane but declares no lane in "
+                  "its prose, so it is not judged. To be judged, write \"Lane: feel lane\" outside code, "
+                  "comments and quotes.", file=sys.stderr)
         if len(lanes) > 1:
             print("::error title=Feel lane::The description declares both the feel lane and the rule lane. "
                   "Declare one lane (technical review §1.1).", file=sys.stderr)
