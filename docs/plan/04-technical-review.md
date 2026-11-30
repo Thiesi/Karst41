@@ -359,8 +359,9 @@ Limits:
 
 ### 8.2 Feel-lane check (built)
 
-`.github/workflows/feel-lane.yml` runs `scripts/feel_lane_check.py` on
-every PR event, including description edits (#228, #330). The verdict
+`.github/workflows/feel-lane.yml` runs `scripts/feel_lane_check.py`
+when a PR is opened, reopened, pushed, marked ready or has its
+description edited (#228, #330); a label change does not re-run it. The verdict
 always comes from `main`'s copy of the script.
 
 - **Declaration.** Only a PR whose description declares the feel lane
