@@ -30,8 +30,8 @@ STAGED = {
     'clause-regulars': ('npc-row-clause-regular', [((55, 5), True), ((56, 9), False)]),
     'spare-parts-runners': ('npc-row-unmoored-runner', [((73, 5), True), ((71, 9), False)]),
     'card-court-players': ('npc-row-card-player', [((49, 18), True), ((55, 18), True)]),
-    'halo-doorstep-1': ('npc-row-halo-doorstep', [((85, 11), False)]),
-    'halo-doorstep-2': ('npc-row-halo-doorstep', [((87, 13), False)]),
+    'halo-doorstep-1': ('npc-row-halo-doorstep', [((86, 11), False)]),  # #340: side by side, north wall.
+    'halo-doorstep-2': ('npc-row-halo-doorstep', [((87, 11), False)]),
 }
 BARS = {'row-bar-1': ('row-upstairs', 'con_row_amber'), 'row-bar-2': ('row-long-shift', 'con_row_shift'),
         'row-bar-3': ('row-quarter-tone', 'con_row_low_note'), 'row-bar-4': ('row-clause', 'con_row_tally'),
