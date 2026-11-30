@@ -1,0 +1,153 @@
+name: feel-lane
+
+# The feel-lane check (docs/plan/04-technical-review.md §1.1 and §8.2, #228).
+# It only judges PRs whose description declares the feel lane
+# ("Lane: feel lane"); every other PR passes at the first job. On failure
+# it names each condition that failed and says the PR belongs in the rule
+# lane.
+#
+# The head's code runs only in `head-prints`, on its own runner. The job
+# that gives the verdict (`check`) never runs it: it reads the head as git
+# data, computes the merge base's fingerprints itself, and takes the head's
+# fingerprints as an artifact (#330 head review 7268618700). A head that
+# forges its own fingerprint has to change code to do it, and condition 1
+# reports that change from the clean job.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feel-lane-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    outputs:
+      feel: ${{ steps.lane.outputs.feel }}
+    steps:
+      # The judge is always the default branch's copy of the script, so a PR
+      # cannot change the rule that judges it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: judge
+      - name: Bootstrap
+        # Only until #228 merges: the default branch has no script yet, so
+        # the PR's copy judges. Never true afterwards.
+        if: hashFiles('judge/scripts/feel_lane_check.py') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: judge
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lane declared?
+        id: lane
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python judge/scripts/feel_lane_check.py declared >> "$GITHUB_OUTPUT"
+      - name: Not the feel lane
+        if: steps.lane.outputs.feel != 'true'
+        run: echo "The description does not declare the feel lane; nothing to check."
+
+  head-prints:
+    # Runs the head's code. Nothing here is trusted except as the head's own
+    # claim about its fingerprints.
+    needs: lane
+    if: needs.lane.outputs.feel == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: judge
+      - name: Bootstrap
+        if: hashFiles('judge/scripts/feel_lane_check.py') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: judge
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          fetch-depth: 0
+      - name: Merge base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git -C head worktree add --detach "$GITHUB_WORKSPACE/base" "$(git -C head merge-base "$BASE_SHA" "$HEAD_SHA")"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fingerprints at the head
+        # The merge base's harness (tests/) measures the head's code and
+        # content, so the head's own harness cannot change what is measured.
+        run: |
+          mkdir -p out
+          PYTHONPATH="$GITHUB_WORKSPACE/base:$GITHUB_WORKSPACE/head/src" \
+            python judge/scripts/feel_lane_check.py fingerprints --root head --out out/head-prints.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: head-prints
+          path: out/head-prints.json
+          retention-days: 7
+
+  check:
+    # Never runs the head's code.
+    needs: [lane, head-prints]
+    if: always() && needs.lane.outputs.feel == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: judge
+      - name: Bootstrap
+        if: hashFiles('judge/scripts/feel_lane_check.py') == ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: judge
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          fetch-depth: 0
+      - name: Merge base
+        id: base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          merge_base=$(git -C head merge-base "$BASE_SHA" "$HEAD_SHA")
+          git -C head worktree add --detach "$GITHUB_WORKSPACE/base" "$merge_base"
+          echo "sha=$merge_base" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fingerprints at the merge base
+        # The merge base is on the default branch's history: trusted code.
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE/base:$GITHUB_WORKSPACE/base/src" \
+            python judge/scripts/feel_lane_check.py fingerprints --root base --out base-prints.json
+      - name: The head's fingerprints
+        # Missing if `head-prints` failed; condition 2 then fails.
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: head-prints
+          path: untrusted
+      - name: Check the three conditions
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          python judge/scripts/feel_lane_check.py check --repo head
+          --base "${{ steps.base.outputs.sha }}" --head "$HEAD_SHA"
+          --base-prints base-prints.json --head-prints untrusted/head-prints.json
