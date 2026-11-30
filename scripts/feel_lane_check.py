@@ -1,0 +1,364 @@
+"""The feel-lane check (technical review §1.1 and §8.2, #228).
+
+A PR whose description declares the feel lane ("Lane: feel lane") must
+meet three conditions. This script checks them and names every one that
+fails:
+
+1. **No Python outside presentation strings.** A changed `.py` file must
+   be on `STRING_MODULES` (or be a test), and its change must touch only
+   string literals in text positions, or a named fit limit
+   (`FIT_LIMITS`). Python under `src/karst41/content/` counts too: it is
+   the loader, schema and validator, not content. CI configuration
+   (`.github/`) counts as code.
+2. **No fingerprint moves.** P3's interaction digest and the mechanics
+   fingerprint are recomputed at the merge base and at the head, with the
+   merge base's harness, and compared. The owner-approved records
+   (`PINNED`) must not change either.
+3. **No persistence or visibility code.** No file under `GUARDED` may
+   change, whatever the change is.
+
+Run by `.github/workflows/feel-lane.yml`, always from the default
+branch's copy, so a PR cannot change the rule that judges it. The pure
+functions (`declares_feel_lane`, `string_change`, `check`) are tested in
+`tests/deploy/test_feel_lane_check.py`.
+"""
+
+import argparse
+import ast
+import json
+import os
+import re
+import string
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from collections.abc import Callable, Iterable
+
+DECLARATION = re.compile(r"^[\W_]*lane[\W_]*feel[ -]lane\b", re.IGNORECASE | re.MULTILINE)
+
+# Modules whose player-visible text a feel-lane PR may change. Only string
+# literals in text positions may change in them (see `string_change`).
+# Modules that also decide what one caller is shown about another are not
+# here; they are in GUARDED.
+STRING_MODULES = frozenset({
+    "src/karst41/door/chrome.py",            # frame, view headers, transient chrome
+    "src/karst41/door/screens.py",           # connection and help screens
+    "src/karst41/door/fit.py",               # talk, menu and log fitting (P12)
+    "src/karst41/door/present/chrome.py",    # presentation chrome (P5)
+    "src/karst41/door/present/screen.py",    # presentation screen frame (P5)
+    "src/karst41/door/views/lattice.py",     # Lattice drawing
+    "src/karst41/formatting.py",             # compact numeric text
+    "src/karst41/hints.py",                  # E/J hint groups (terminal UI 11)
+    "src/karst41/truce_text.py",             # the truce price lines (S44)
+    "src/karst41/server/event_views.py",     # event menus and notices
+    "src/karst41/server/market_views.py",    # market menus
+    "src/karst41/server/progression_views.py",
+    "src/karst41/server/relay_views.py",
+    "src/karst41/server/contracts/panels.py",
+    "src/karst41/server/wake.py",            # Wake screens
+})
+
+# Tests may change their expected text alongside the strings they check.
+TEST_PREFIX = "tests/"
+
+# Numeric module constants a feel-lane PR may change: fit limits only.
+FIT_LIMITS = frozenset({
+    ("src/karst41/door/fit.py", "TALK_LINE_ROWS"),
+    ("src/karst41/door/fit.py", "TALK_LABEL_CELLS"),
+})
+
+# Owner-approved fingerprint records (condition 2).
+PINNED = frozenset({
+    "tests/presentation/interaction-baseline.json",          # P3 digest
+    "docs/ops/captures/issue104-hint-labels/focus-labels-repins.json",  # P3 focus labels
+    "tests/presentation/mechanics.json",                     # mechanics fingerprint
+})
+
+# Persistence and visibility code (condition 3). A trailing slash names a
+# directory.
+GUARDED = {
+    "persistence": (
+        "src/karst41/server/storage/",       # database, writer thread, lease, migrations
+        "src/karst41/server/io.py",          # loop side of persistence (S47)
+        "src/karst41/server/players.py",     # player records, remembered terrain
+        "src/karst41/server/copying.py",     # copies on the save path
+        "src/karst41/version.py",            # storage and protocol versions
+    ),
+    "visibility": (
+        "src/karst41/server/world/sight.py",       # line of sight
+        "src/karst41/server/world/zone.py",        # remembered terrain at login (#326)
+        "src/karst41/server/views/",               # sight, memory, camera, caller masks, deltas
+        "src/karst41/npc_presentation.py",         # template disclosure, covers
+        "src/karst41/server/npcs/engine.py",       # public relation (NEARBY)
+        "src/karst41/server/combat/engine.py",     # presented relation (NEARBY, cover)
+        "src/karst41/server/core.py",              # interaction disclosure
+        "src/karst41/door/present/zone.py",        # caller-masked places and NEARBY drawing
+        "src/karst41/door/present/places.py",      # disclosed place records
+        "src/karst41/door/views/zone.py",          # authorised zone view
+    ),
+}
+
+CONDITIONS = {
+    1: "Python outside content and presentation strings",
+    2: "a fingerprint moves",
+    3: "persistence or visibility code changes",
+}
+
+
+@dataclass(frozen=True)
+class Failure:
+    condition: int
+    path: str
+    reason: str
+
+
+def declares_feel_lane(body: str | None) -> bool:
+    """True when the PR description names the feel lane, e.g. "**Lane:** feel lane"."""
+    return bool(DECLARATION.search(body or ""))
+
+
+def guarded(path: str) -> str | None:
+    for kind, prefixes in GUARDED.items():
+        if any(path == p or (p.endswith("/") and path.startswith(p)) for p in prefixes):
+            return kind
+    return None
+
+
+# --- condition 1: string-only changes -------------------------------------------
+
+_LOOKUPS = {"getattr", "setattr", "hasattr", "delattr", "__import__", "import_module"}
+
+
+def _fields(text: str) -> tuple[list[tuple[str | None, str | None, str | None]], list[str]]:
+    """The str.format fields and %-specifiers a string carries."""
+    try:
+        braces = [(name, spec, conv) for _, name, spec, conv in string.Formatter().parse(text)
+                  if name is not None]
+    except ValueError:
+        braces = [("<unparsable>", None, None)]
+    percents = re.findall(r"%(?:\([^)]*\))?[-#0 +]*(?:\*|\d+)?(?:\.(?:\*|\d+))?[diouxXeEfFgGcrsa%]", text)
+    return braces, percents
+
+
+def _parents(tree: ast.AST) -> dict[ast.AST, ast.AST]:
+    return {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+
+
+def _position(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> str | None:
+    """Why a string at this place is not plain text, or None if it is."""
+    child, parent = node, parents.get(node)
+    while isinstance(parent, (ast.Tuple, ast.List, ast.Set)):
+        child, parent = parent, parents.get(parent)
+    if isinstance(parent, ast.Compare):
+        return "is compared"
+    if isinstance(parent, ast.Subscript) and child is parent.slice:
+        return "is a lookup key"
+    if isinstance(parent, ast.Dict) and child in parent.keys:
+        return "is a dictionary key"
+    if isinstance(parent, (ast.MatchValue, ast.MatchSingleton, ast.MatchMapping)):
+        return "is a match pattern"
+    if isinstance(parent, ast.Call) and isinstance(parent.func, (ast.Name, ast.Attribute)):
+        name = parent.func.id if isinstance(parent.func, ast.Name) else parent.func.attr
+        if name in _LOOKUPS:
+            return f"names an attribute or module ({name})"
+    up = parent
+    while up is not None:
+        if isinstance(up, ast.FormattedValue) and up.format_spec is not None:
+            return "is an f-string format spec"
+        up = parents.get(up)
+    return None
+
+
+def _normalise(tree: ast.AST, path: str) -> list[tuple[ast.AST, Any]]:
+    """Blank every string literal and allowed fit limit, in walk order; return what was blanked."""
+    blanked: list[tuple[ast.AST, Any]] = []
+    limits = {name for module, name in FIT_LIMITS if module == path}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
+                and node.targets[0].id in limits and isinstance(node.value, ast.Constant) \
+                and type(node.value.value) is int:
+            blanked.append((node.value, node.value.value))
+            node.value.value = 0
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            blanked.append((node, node.value))
+            node.value = ""
+    return blanked
+
+
+def string_change(path: str, old: str, new: str) -> str | None:
+    """None if `new` differs from `old` only in text; otherwise why not."""
+    try:
+        old_tree, new_tree = ast.parse(old), ast.parse(new)
+    except SyntaxError as error:
+        return f"does not parse ({error.msg}, line {error.lineno})"
+    parents = _parents(new_tree)
+    old_values, new_values = _normalise(old_tree, path), _normalise(new_tree, path)
+    if ast.dump(old_tree) != ast.dump(new_tree):
+        return "changes code, not only text"
+    for (_, before), (node, after) in zip(old_values, new_values):
+        if before == after or path.startswith(TEST_PREFIX):
+            continue  # A test compares the text it expects; any literal may change there.
+        line = getattr(node, "lineno", "?")
+        if isinstance(after, int):
+            if after <= 0:
+                return f"line {line}: a fit limit must stay positive"
+            continue
+        where = _position(node, parents)
+        if where:
+            return f"line {line}: a changed string {where}"
+        if _fields(before) != _fields(after):
+            return f"line {line}: a changed string changes its format fields"
+    return None
+
+
+# --- the check -----------------------------------------------------------------
+
+def check(changes: Iterable[tuple[str, str]], source: Callable[[str, str], str | None],
+          base_prints: dict[str, Any] | None, head_prints: dict[str, Any] | None) -> list[Failure]:
+    """Every failed condition. `changes` is (status, path) with status A, M or D;
+    `source(side, path)` returns a file's text on side "base" or "head"."""
+    failures: list[Failure] = []
+    for status, path in changes:
+        if path.startswith(".github/"):
+            failures.append(Failure(1, path, "CI configuration is code"))
+        elif path.endswith(".py"):
+            listed = path in STRING_MODULES or path.startswith(TEST_PREFIX)
+            if not listed:
+                failures.append(Failure(1, path, "not a presentation-string module"))
+            elif status != "M":
+                failures.append(Failure(1, path, "added or removed" if status == "A" else "removed"))
+            else:
+                old, new = source("base", path), source("head", path)
+                why = "could not be read" if old is None or new is None else string_change(path, old, new)
+                if why:
+                    failures.append(Failure(1, path, why))
+        if path in PINNED:
+            failures.append(Failure(2, path, "an owner-approved fingerprint record changes"))
+        kind = guarded(path)
+        if kind:
+            failures.append(Failure(3, path, f"{kind} code"))
+    if base_prints is None or head_prints is None:
+        failures.append(Failure(2, "(fingerprints)", "could not be computed at both base and head"))
+    else:
+        for name in sorted(set(base_prints) | set(head_prints)):
+            if base_prints.get(name) != head_prints.get(name):
+                failures.append(Failure(2, f"({name})", f"moves: {_short(base_prints.get(name))} -> "
+                                                       f"{_short(head_prints.get(name))}"))
+    return failures
+
+
+def _short(value: Any) -> str:
+    if isinstance(value, dict) and "sha256" in value:
+        return str(value["sha256"])[:12]
+    if isinstance(value, dict) and "error" in value:
+        return "error: " + str(value["error"])[:120]
+    return str(value)[:40]
+
+
+def report(failures: list[Failure]) -> str:
+    if not failures:
+        return "Feel lane: all three conditions hold (technical review §1.1)."
+    lines = ["Feel lane: this PR fails the feel lane and belongs in the rule lane (technical review §1.1).", ""]
+    for number in sorted({f.condition for f in failures}):
+        lines.append(f"Condition {number} fails: {CONDITIONS[number]}.")
+        lines.extend(f"- {f.path}: {f.reason}" for f in failures if f.condition == number)
+        lines.append("")
+    lines.append('Change the description to "Lane: rule lane" for a full review.')
+    return "\n".join(lines)
+
+
+# --- fingerprints --------------------------------------------------------------
+
+def fingerprints(root: Path) -> dict[str, Any]:
+    """P3's digest and the mechanics fingerprint of the tree at `root`.
+
+    The caller puts the judging harness (`tests`) and `root/src` on the
+    path, so the harness is the merge base's while the code and content
+    are the side being measured.
+    """
+    from karst41.content.loader import load_content
+    from tests.presentation.interaction_matrix import run_matrix
+    from tests.presentation.mechanics import fingerprint
+
+    out: dict[str, Any] = {}
+    try:
+        result, _ = run_matrix(root)
+        out["p3"] = {"sha256": result["sha256"], "cases": result["cases"], "handlers": result["handlers"]}
+    except Exception as error:  # A head that breaks the matrix moves it.
+        out["p3"] = {"error": f"{type(error).__name__}: {error}"}
+    try:
+        out["mechanics"] = {"sha256": fingerprint(load_content(root/"src/karst41/content"))["sha256"]}
+    except Exception as error:
+        out["mechanics"] = {"error": f"{type(error).__name__}: {error}"}
+    return out
+
+
+# --- command line --------------------------------------------------------------
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True).stdout.decode("utf-8")
+
+
+def _changes(repo: Path, base: str, head: str) -> list[tuple[str, str]]:
+    out = _git(repo, "diff", "--name-status", "--no-renames", "-z", base, head)
+    parts = [p for p in out.split("\0") if p]
+    return [(parts[i][0], parts[i + 1]) for i in range(0, len(parts), 2)]
+
+
+def _show(repo: Path, rev: str, path: str) -> str | None:
+    result = subprocess.run(["git", "-C", str(repo), "show", f"{rev}:{path}"], capture_output=True)
+    if result.returncode:
+        return None
+    try:
+        return result.stdout.decode("utf-8")
+    except UnicodeDecodeError:
+        return None  # Unreadable source fails condition 1; it never passes as empty.
+
+
+def _load(path: str | None) -> dict[str, Any] | None:
+    if not path or not Path(path).is_file():
+        return None
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("declared", help="print feel=true|false from $PR_BODY")
+    prints = sub.add_parser("fingerprints", help="compute fingerprints of a tree")
+    prints.add_argument("--root", required=True, type=Path)
+    prints.add_argument("--out", required=True, type=Path)
+    run = sub.add_parser("check", help="check the three conditions")
+    run.add_argument("--repo", required=True, type=Path)
+    run.add_argument("--base", required=True)
+    run.add_argument("--head", required=True)
+    run.add_argument("--base-prints")
+    run.add_argument("--head-prints")
+    args = parser.parse_args(argv)
+
+    if args.command == "declared":
+        print(f"feel={'true' if declares_feel_lane(os.environ.get('PR_BODY')) else 'false'}")
+        return 0
+    if args.command == "fingerprints":
+        args.out.write_text(json.dumps(fingerprints(args.root.resolve()), indent=2, sort_keys=True) + "\n",
+                            encoding="utf-8")
+        return 0
+    revs = {"base": args.base, "head": args.head}
+    failures = check(_changes(args.repo, args.base, args.head),
+                     lambda side, path: _show(args.repo, revs[side], path),
+                     _load(args.base_prints), _load(args.head_prints))
+    text = report(failures)
+    print(text)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+    for f in failures:
+        print(f"::error title=Feel lane, condition {f.condition}::{f.path}: {f.reason}")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

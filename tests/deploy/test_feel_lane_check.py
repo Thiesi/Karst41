@@ -1,0 +1,164 @@
+"""#228: the feel-lane check (technical review §1.1 and §8.2)."""
+
+from pathlib import Path
+
+import pytest
+
+from scripts.feel_lane_check import (GUARDED, PINNED, STRING_MODULES, Failure, check, declares_feel_lane,
+                                     report, string_change)
+
+ROOT = Path(__file__).parents[2]
+TEXT = "src/karst41/door/screens.py"
+PRINTS = {"p3": {"sha256": "a" * 64, "cases": 1, "handlers": {}}, "mechanics": {"sha256": "b" * 64}}
+
+
+@pytest.mark.parametrize("body", [
+    "**Lane:** feel lane",
+    "**Lane: feel lane** (technical review §1.1).",
+    "Part of #1.\n\nLane: Feel lane. A line change.",
+    "> lane — feel-lane",
+])
+def test_228_a_declaration_is_recognised(body):
+    assert declares_feel_lane(body)
+
+
+@pytest.mark.parametrize("body", [
+    None, "",
+    "**Lane: rule lane** (technical review §1.1). It changes runtime Python, so it isn't feel lane.",
+    "**Lane:** rule lane, not feel lane.",
+    "- **Feel lane:** content and presentation strings only.",
+    "The feel lane check is #228.",
+])
+def test_228_anything_else_is_not_a_declaration(body):
+    assert not declares_feel_lane(body)
+
+
+def test_228_the_listed_paths_exist():
+    for path in STRING_MODULES | PINNED:
+        assert (ROOT/path).is_file(), path
+    for prefixes in GUARDED.values():
+        for path in prefixes:
+            assert (ROOT/path).exists(), path
+
+
+def test_228_no_module_is_both_string_only_and_guarded():
+    from scripts.feel_lane_check import guarded
+    assert not [path for path in STRING_MODULES if guarded(path)]
+
+
+OLD = '''"""Screens."""
+
+LIMIT = 4
+
+
+def title(name):
+    if name == "wake":
+        return {"text": "Welcome back, %s." % name, "key": "title"}
+    return {"text": f"Hello {name:>5}, caller.", "hint": "Press {key}".format(key="E")}
+'''
+
+
+@pytest.mark.parametrize("old, new", [
+    ('"Welcome back, %s."', '"Back again, %s."'),
+    ('"Hello {name:>5}, caller."', '"Evening {name:>5}. Mind the shutters."'),
+    ('"Press {key}"', '"Press {key} to enter"'),
+    ('"""Screens."""', '"""Local screens, reworded."""'),
+])
+def test_228_text_only_changes_pass(old, new):
+    assert string_change(TEXT, OLD, OLD.replace(old, new)) is None
+
+
+@pytest.mark.parametrize("old, new, why", [
+    ('name == "wake"', 'name == "woke"', "is compared"),
+    ('"key": "title"', '"keys": "title"', "dictionary key"),
+    ('"Welcome back, %s."', '"Welcome back."', "format fields"),
+    ('"Press {key}"', '"Press {button}"', "format fields"),
+    ('{name:>5}', '{name:>9}', "format spec"),
+    ('LIMIT = 4', 'LIMIT = 5', "changes code"),
+    ('return {"text"', 'return {"text": name, "texts"', "changes code"),
+    ('"Welcome back, %s." % name', '"Welcome back, %s." % name.upper()', "changes code"),
+    ('def title(name):', 'def title(name:', "does not parse"),
+])
+def test_228_anything_but_text_fails(old, new, why):
+    assert why in string_change(TEXT, OLD, OLD.replace(old, new))
+
+
+def test_228_a_fit_limit_may_change_in_its_own_module_only():
+    old = 'TALK_LINE_ROWS = 4\nOTHER = 2\n'
+    assert string_change("src/karst41/door/fit.py", old, old.replace("= 4", "= 5")) is None
+    assert "changes code" in string_change("src/karst41/door/fit.py", old, old.replace("= 2", "= 3"))
+    assert "changes code" in string_change(TEXT, old, old.replace("= 4", "= 5"))
+    assert "positive" in string_change("src/karst41/door/fit.py", old, old.replace("= 4", "= 0"))
+
+
+def source_of(files):
+    return lambda side, path: files.get((side, path))
+
+
+def conditions(failures):
+    return sorted({(f.condition, f.path) for f in failures})
+
+
+def test_228_content_data_text_and_tests_pass():
+    old_test = 'def test_x():\n    assert line() == "Old line."\n'
+    files = {("base", TEXT): OLD, ("head", TEXT): OLD.replace("Welcome back", "Evening"),
+             ("base", "tests/door/test_x.py"): old_test,
+             ("head", "tests/door/test_x.py"): old_test.replace("Old line.", "New line.")}
+    changes = [("M", "src/karst41/content/dialogue/row-card-player.json"), ("M", TEXT),
+               ("M", "tests/door/test_x.py"), ("M", "tests/door/golden/zone.ans"),
+               ("A", "docs/ops/captures/x/before-80x24.txt")]
+    assert check(changes, source_of(files), PRINTS, PRINTS) == []
+
+
+def test_228_each_condition_is_named():
+    changes = [("M", "src/karst41/server/commerce.py"),      # 1: logic
+               ("M", "src/karst41/content/validate.py"),     # 1: content Python is not content
+               ("A", "tests/door/test_new.py"),              # 1: a new Python file
+               ("M", ".github/workflows/feel-lane.yml"),     # 1: CI configuration
+               ("M", "tests/presentation/mechanics.json"),   # 2: a pinned record
+               ("M", "src/karst41/server/storage/db.py"),    # 1 and 3: persistence
+               ("M", "src/karst41/server/views/looks.py")]   # 1 and 3: visibility
+    moved = {**PRINTS, "p3": {**PRINTS["p3"], "sha256": "c" * 64}}
+    failures = check(changes, source_of({}), PRINTS, moved)
+    assert conditions(failures) == [
+        (1, ".github/workflows/feel-lane.yml"), (1, "src/karst41/content/validate.py"),
+        (1, "src/karst41/server/commerce.py"), (1, "src/karst41/server/storage/db.py"),
+        (1, "src/karst41/server/views/looks.py"), (1, "tests/door/test_new.py"),
+        (2, "(p3)"), (2, "tests/presentation/mechanics.json"),
+        (3, "src/karst41/server/storage/db.py"), (3, "src/karst41/server/views/looks.py")]
+    text = report(failures)
+    assert "belongs in the rule lane" in text
+    for number in (1, 2, 3):
+        assert f"Condition {number} fails" in text
+    assert "(p3): moves: aaaaaaaaaaaa -> cccccccccccc" in text
+
+
+def test_228_fingerprints_that_cannot_be_computed_fail_condition_2():
+    assert conditions(check([], source_of({}), PRINTS, None)) == [(2, "(fingerprints)")]
+    broken = {**PRINTS, "mechanics": {"error": "KeyError: 'zones'"}}
+    assert "error: KeyError" in report(check([], source_of({}), PRINTS, broken))
+
+
+def test_228_a_clean_report_says_so():
+    assert report([]).startswith("Feel lane: all three conditions hold")
+    assert "Condition 3 fails" in report([Failure(3, "src/karst41/version.py", "persistence code")])
+
+
+def test_228_a_python_file_that_cannot_be_read_fails():
+    assert conditions(check([("M", TEXT)], source_of({("base", TEXT): OLD}), PRINTS, PRINTS)) == [(1, TEXT)]
+
+
+def test_228_git_output_is_read_as_utf8(tmp_path):
+    import subprocess
+    from scripts.feel_lane_check import _changes, _show
+    def git(*args):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
+                       check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path/"screens.py").write_text('LINE = "Matrix界 ← back"\n', encoding="utf-8")
+    git("add", "."), git("commit", "-qm", "one")
+    (tmp_path/"screens.py").write_text('LINE = "Matrix界 ← back"\nX = 1\n', encoding="utf-8")
+    git("commit", "-qam", "two")
+    assert _changes(tmp_path, "HEAD~1", "HEAD") == [("M", "screens.py")]
+    assert "界" in _show(tmp_path, "HEAD~1", "screens.py")
+    assert _show(tmp_path, "HEAD~1", "missing.py") is None
