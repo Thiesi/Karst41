@@ -265,6 +265,22 @@ def test_w10_then_w11_on_two_decants_in_the_hall(shipped):
     assert player(game, me).progress['walls'] == ['w10', 'w11']
 
 
+@pytest.mark.parametrize('spent, said', [(2, ['w10']), (3, [])])
+def test_a_death_decant_after_the_evening_cap_is_spent_is_silent(shipped, spent, said):
+    # #340 (technical lead): the spent-cap case pinned without the evening's walk. The cap
+    # reads the session's count of lines heard this evening (walls.py: walls_heard against
+    # per_evening); at the cap the decant's line stays silent and unfired, under it w10 speaks.
+    game = HeadlessServer(quiet(shipped, 'w10', 'w11'), character_state={})
+    me = caller(game, 1, HALL, (6, 5))
+    game.step(TICK_HZ)
+    me.session.walls_heard = spent
+    walls(game).event(me.session.player_id, 'death_decant')
+    game.commit_commerce()
+    seconds(game, me, 25)
+    assert player(game, me).progress.get('walls', []) == said
+    assert me.session.walls_heard == min(spent + len(said), shipped.walls.per_evening)
+
+
 # --- rarity ------------------------------------------------------------------------
 
 def test_once_per_character_saved_with_the_character_across_a_reconnect_and_a_new_login(shipped):
