@@ -42,6 +42,7 @@ import subprocess
 import traceback
 from typing import Any
 
+from acceptance_place import clear
 from accept_s10_netbbs import Connection, NativeProbe, wait
 from acceptance_settle import settled as settle
 from acceptance_hall import crossed_quietly
@@ -201,7 +202,23 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             # you. After a breach north of the bar, the walk to SEEN rounds
             # the west corner out of its sight: it goes to that corner, sees
             # nothing, gives up after 20 s and walks home, never seeing SEEN.
-            await probe.walk(caller, STAGE)
+            # #338: the walk waits while anyone holds STAGE, and a wanderer
+            # or resident standing there timed it out (runs 46426887631,
+            # 46429821028). Until the caller arrives, anyone else on STAGE
+            # is moved aside through World.free_tile/World.enter (their own
+            # entry rules), every half second; the walk itself is unchanged.
+            world = probe.service.world
+            moved_aside: list[str] = []
+
+            async def keep_stage_clear() -> None:
+                while me.position != STAGE:
+                    moved_aside.extend(clear(world, ROW, STAGE, keep=(me,)))
+                    await asyncio.sleep(.5)
+            keeper = asyncio.create_task(keep_stage_clear())
+            try:
+                await probe.walk(caller, STAGE)
+            finally:
+                keeper.cancel()
             await wait(lambda: not any(a is not pursuer and a.position == PURSUER_AT
                                        for a in zone.actors.values()), 30)
             probe.service.world.enter(pursuer, ROW, PURSUER_AT)
@@ -388,9 +405,11 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          'one pursuer in the bar scene: the other guard leaves the world and respawns from its spawner',
                          f'bar scene start: the caller walks to {list(STAGE)} and the pursuer is placed at '
                          f'{list(PURSUER_AT)}, south of the doorway, hunting the caller (#263)',
+                         f'until the caller reaches {list(STAGE)}, anyone else standing there is moved to the free '
+                         'tile nearest (10,15) through World.free_tile and World.enter (#338); see moved_aside',
                          'price-target: the targeted regular holds still for that step, then wanders again (#225)',
                          'enforcer-ask: the enforcers hold still while the page is open, then are released (#225); the regulars hold still for the E press only, and a page opened on anyone but an enforcer is closed and retried (#247)'],
-            'fixture_walls': walls,
+            'fixture_walls': walls, 'moved_aside': moved_aside,
             'presentation_acceptance': False, 'h1_layout_approval': False,
             's25_layout_approval': False}, indent=2)+'\n', encoding='utf-8', newline='\n')
         probe.report(f'S44 PASS {width}x{height}/{renderer}: price, hunted, bar pursuit, Halo, settled, ask')
