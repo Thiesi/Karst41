@@ -137,17 +137,52 @@
       }
     },
     {
-      "id": "halo-regular",
-      "npc": "npc-halo-regular",
-      "count": 4,
+      "id": "halo-regular-crew",
+      "npc": "npc-halo-kestrel-crew",
+      "count": 1,
       "respawn_seconds": 60,
       "condition": "always",
-      "region": {
-        "x": 12,
-        "y": 11,
-        "w": 16,
-        "h": 2
-      }
+      "posts": [
+        {
+          "tile": [
+            18,
+            8
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "halo-regular-stray",
+      "npc": "npc-halo-clause-regular",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            28,
+            8
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "halo-regular-runner",
+      "npc": "npc-halo-unmoored-runner",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            29,
+            13
+          ],
+          "seated": true
+        }
+      ]
     },
     {
       "id": "vendor-sodium-tin-halo-vesper",

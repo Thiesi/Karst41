@@ -16,6 +16,26 @@
       "required": true
     },
     {
+      "id": "job-in-hand",
+      "text": "She gave you something, then. I've been out here all week.",
+      "when": [
+        "is_wake",
+        "not_signatory",
+        "has_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "job-done",
+      "text": "You've done one for her already? I still haven't gone in.",
+      "when": [
+        "is_wake",
+        "not_signatory",
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
       "id": "wake",
       "text": "That's the Halo. Go on, she's expecting somebody. Might as well be you.",
       "when": [

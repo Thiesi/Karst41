@@ -2851,6 +2851,8 @@ valid; zone/core instance IDs retain their own documented convention.
 | `drug_ferry_ringdust` | Ring-dust | Ferry-make | stamina regen ×3; health −1/s | 60 s | stamina regen ×0.3 | 15 min | 40 |
 | `drug_sable_lullaby` | Lullaby | Sable Works | health +30 over 10 s; movement 400 ms/tile | 30 s | health −10 | 20 min | 90 |
 | `drug_sable_chrome` | Chrome | Sable Works | tolerance +1 (temporary; implant installed under it fails when it wears off unless Vitals grew) | 20 min | shock +40 | 24 h | 500 |
+| `drug_sable_pink` | Pink | Sable Works | shock decay ×1.5 | 150 s | shock decay ×0.6 | 20 min | 55 |
+| `drug_sable_blue` | Blue | Sable Works | Lattice: trace gain −15 % | 180 s | trace gain +15 % | 20 min | 60 |
 
 #### 7. Consumables
 
@@ -2988,6 +2990,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
 | The Clause | Sodium Row | `con_row_tally`, `con_kestrel_ration` | list |
 | Spare Parts | Sodium Row | `con_row_coolant`, `con_kestrel_ration` | list |
+| Mira Solenne | Sodium Row | `drug_sable_pink`, `drug_sable_blue` | list |
 
 #### 13. Apartments
 

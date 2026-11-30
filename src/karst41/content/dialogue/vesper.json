@@ -24,6 +24,14 @@
       "required": true
     },
     {
+      "id": "job-in-hand",
+      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "when": [
+        "has_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
       "id": "first-card",
       "text": "Sweetheart. You've got the card. Sit. First one's on Vantongeren; she pays me to say that.",
       "when": [
