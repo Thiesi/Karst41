@@ -36,8 +36,13 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable, Iterable
 
-# "Lane: feel lane" anywhere, but not "Feel lane: ..." or "rule lane: ...".
-DECLARATION = re.compile(r"(?<![A-Za-z] )\blane\s*:[\s*_]*feel[ -]lane\b", re.IGNORECASE)
+# "Lane: feel lane" anywhere in the prose, but not "Feel lane: ..." or
+# "rule lane: ...". Code and quotes are not prose (see `prose`).
+DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )\blane\s*:[\s*_]*{lane}[ -]lane\b", re.IGNORECASE)
+                for lane in ("feel", "rule")}
+_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
+_SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
+_QUOTE = re.compile(r"^ {0,3}>.*$", re.MULTILINE)
 
 # Modules whose player-visible text a feel-lane PR may change. Only string
 # literals in text positions may change in them (see `string_change`).
@@ -115,9 +120,21 @@ class Failure:
     reason: str
 
 
+def prose(body: str | None) -> str:
+    """The description without fenced code, inline code spans or blockquote lines,
+    so quoting the declaration syntax never declares a lane."""
+    return _QUOTE.sub("", _SPAN.sub("", _FENCE.sub("", (body or "").replace("\r\n", "\n"))))
+
+
+def declared_lanes(body: str | None) -> set[str]:
+    """The lanes the description declares in its prose: none, one, or (an error) both."""
+    text = prose(body)
+    return {lane for lane, pattern in DECLARATIONS.items() if pattern.search(text)}
+
+
 def declares_feel_lane(body: str | None) -> bool:
-    """True when the PR description names the feel lane, e.g. "**Lane:** feel lane"."""
-    return bool(DECLARATION.search(body or ""))
+    """True when the description declares the feel lane and only the feel lane."""
+    return declared_lanes(body) == {"feel"}
 
 
 def guarded(path: str) -> str | None:
@@ -327,7 +344,7 @@ def _load(path: str | None) -> dict[str, Any] | None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("declared", help="print feel=true|false from $PR_BODY")
+    sub.add_parser("declared", help="print feel=true|false from $PR_BODY; fail if both lanes are declared")
     prints = sub.add_parser("fingerprints", help="compute fingerprints of a tree")
     prints.add_argument("--root", required=True, type=Path)
     prints.add_argument("--out", required=True, type=Path)
@@ -340,7 +357,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "declared":
-        print(f"feel={'true' if declares_feel_lane(os.environ.get('PR_BODY')) else 'false'}")
+        lanes = declared_lanes(os.environ.get("PR_BODY"))
+        print(f"feel={'true' if lanes == {'feel'} else 'false'}")
+        if len(lanes) > 1:
+            print("::error title=Feel lane::The description declares both the feel lane and the rule lane. "
+                  "Declare one lane (technical review §1.1).", file=sys.stderr)
+            return 1
         return 0
     if args.command == "fingerprints":
         args.out.write_text(json.dumps(fingerprints(args.root.resolve()), indent=2, sort_keys=True) + "\n",

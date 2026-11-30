@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from scripts.feel_lane_check import (GUARDED, PINNED, STRING_MODULES, Failure, check, declares_feel_lane,
-                                     report, string_change)
+from scripts.feel_lane_check import (GUARDED, PINNED, STRING_MODULES, Failure, check, declared_lanes,
+                                     declares_feel_lane, report, string_change)
 
 ROOT = Path(__file__).parents[2]
 TEXT = "src/karst41/door/screens.py"
@@ -35,6 +35,39 @@ def test_228_a_declaration_is_recognised(body):
 ])
 def test_228_anything_else_is_not_a_declaration(body):
     assert not declares_feel_lane(body)
+
+
+@pytest.mark.parametrize("body", [
+    "Examples: `**Lane:** feel lane`, `**Lane: feel lane**` and ``Lane: feel-lane``.",
+    "Declare it like this:\n\n```\n**Lane:** feel lane\n```\n",
+    "~~~md\nLane: feel lane\n~~~",
+    "> Lane: feel lane\n\nA quoted earlier description.",
+])
+def test_228_quoted_syntax_declares_nothing(body):
+    assert declared_lanes(body) == set() and not declares_feel_lane(body)
+
+
+def test_228_prose_after_code_still_counts():
+    body = "Syntax: `Lane: rule lane`.\n\n```\nLane: rule lane\n```\n\n**Lane:** feel lane. One line changes."
+    assert declared_lanes(body) == {"feel"} and declares_feel_lane(body)
+
+
+def test_228_this_prs_own_description_is_rule_lane():
+    body = (Path(__file__).parent/"fixtures/pr-330-body.md").read_text(encoding="utf-8")
+    assert "`**Lane:** feel lane`" in body  # It quotes the syntax.
+    assert declared_lanes(body) == {"rule"} and not declares_feel_lane(body)
+
+
+def test_228_both_lanes_fail_and_ask_for_one(monkeypatch, capsys):
+    from scripts.feel_lane_check import main
+    body = "**Lane:** feel lane.\n\nLater: **Lane: rule lane**."
+    assert declared_lanes(body) == {"feel", "rule"} and not declares_feel_lane(body)
+    monkeypatch.setenv("PR_BODY", body)
+    assert main(["declared"]) == 1
+    out, err = capsys.readouterr()
+    assert out.strip() == "feel=false" and "Declare one lane" in err
+    monkeypatch.setenv("PR_BODY", "**Lane:** feel lane")
+    assert main(["declared"]) == 0 and capsys.readouterr().out.strip() == "feel=true"
 
 
 def test_228_the_listed_paths_exist():
