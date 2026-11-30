@@ -414,6 +414,11 @@ the UTC hour (design §8.2).
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
 | The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
+| Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
+| The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
+| The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
+| The Clause | Sodium Row | `con_row_tally`, `con_kestrel_ration` | list |
+| Spare Parts | Sodium Row | `con_row_coolant`, `con_kestrel_ration` | list |
 | Mira Solenne | Sodium Row | `drug_sable_pink`, `drug_sable_blue` | list |
 
 ## 13. Apartments
