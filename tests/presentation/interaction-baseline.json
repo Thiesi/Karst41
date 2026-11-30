@@ -2,12 +2,12 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "1a30f4bf5278d1e8f6421bef69516f74d15413cac7e5fb7a5ab7db2039d6cdee",
+  "sha256": "d450c0803ba37d5e00d22dde585237ac39f941ef7d205ff1b508017c7fdb133a",
   "cases": 11040,
   "handlers": {
-    "characters": 1402,
+    "characters": 1384,
     "combat": 100,
-    "commerce": 256,
+    "commerce": 274,
     "contracts": 144,
     "fabrication": 34,
     "interlock": 412,
@@ -52,6 +52,11 @@
       "sha256_from": "034997e38051185cacc5c52cdc43b616ba402da78624dbabba6673c8a6929b2c",
       "reason": "#319 Row 1b: the five Row bars sell (vendors row-upstairs, row-long-shift, row-quarter-tone, row-clause, row-spare-parts); 11040 cases, unchanged. Only sodium-row moves: 90 rows, the 9 tiles around each bar by key and intent, from characters (logs the bar's name) to commerce (opens its vendor menu); characters 1492 -> 1402, commerce 166 -> 256. The five bar focus labels go from inspect to open (focus-labels-repins.json, PR 329). This branch's code on main 3aedabaf's content still gives 034997e3",
       "approval": "https://github.com/Thiesi/Karst41/issues/319#issuecomment-7265234491"
+    },
+    {
+      "sha256_from": "1a30f4bf5278d1e8f6421bef69516f74d15413cac7e5fb7a5ab7db2039d6cdee",
+      "reason": "#335 step 2b: Mira Solenne's counter sells (vendor row-solenne on row-drug-dealer, 60,21); 11040 cases, unchanged. Only sodium-row moves: 18 rows, the 9 tiles around the counter by key and intent, from characters (logs 'Row drug dealer') to commerce (opens her vendor menu); characters 1402 -> 1384, commerce 256 -> 274. The counter's focus label goes from 'look at' to 'open' (focus-labels-repins.json, PR 337). With the binding removed, this branch gives 1a30f4bf",
+      "approval": "https://github.com/Thiesi/Karst41/issues/335#issuecomment-7276460806"
     }
   ]
 }
