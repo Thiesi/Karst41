@@ -31,7 +31,7 @@ def line_for(content, talker, **facts):
 
 def test_335_the_halo_copies_replace_the_generic_regulars_one_each_at_their_seats(content):
     halo = content.zones['sodium-tin-halo'].meta
-    assert 'npc-halo-regular' not in content.npcs
+    # The template stays for the pinned P6 input's Halo (scripts/presentation_p6_validation.py); nothing spawns it.
     assert not any(s.npc == 'npc-halo-regular' for z in content.zones.values() for s in z.meta.spawners)
     spawners = {s.id: s for s in halo.spawners if s.id.startswith('halo-regular')}
     assert set(spawners) == set(HALO_POSTS)

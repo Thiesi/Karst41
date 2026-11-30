@@ -166,6 +166,7 @@
       "essential": false,
       "params": {
         "name": "Row drug dealer",
+        "inspect_verb": "look at",
         "vendor": "row-solenne"
       }
     },

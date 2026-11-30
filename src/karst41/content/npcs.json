@@ -368,6 +368,28 @@
       ]
     },
     {
+      "id": "npc-halo-regular",
+      "name": "Halo regular",
+      "faction": "sable",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0
+    },
+    {
       "id": "npc-halo-kestrel-crew",
       "name": "Kestrel crew",
       "faction": "kestrel",
