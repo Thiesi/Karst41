@@ -95,7 +95,11 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     staged = commerce_snapshot(probe.commerce)
     STAGING.append({'size': [width, height], 'tier': tier, 'at_staging': staged})
     print(json.dumps({'s39_staging_commerce': STAGING[-1]}), flush=True)
-    await wait(lambda: not probe.commerce.pending and not probe.commerce.waiting)
+    try:
+        await wait(lambda: not probe.commerce.pending and not probe.commerce.waiting, 60)
+    except TimeoutError as busy:
+        STAGING[-1]['after_60s'] = commerce_snapshot(probe.commerce)
+        raise AssertionError(('commerce stayed busy before the fixture write', STAGING[-1])) from busy
     try:
         owner.write(draft)
     except ValueError as refusal:

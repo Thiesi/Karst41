@@ -106,6 +106,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
         core = probe.service.core
         walls = inject_bar(probe)
         zone = probe.service.world.zones[ROW]
+        moved_aside: dict[str, list[str]] = {}  # #338: per tier, everyone moved off STAGE.
         for tier in ('16', '256', 'truecolor'):
             kwargs = {'archetype': 3, 'sixteen': tier == '16', 'truecolor': tier == 'truecolor'}
             caller = await probe.open(width, height, 'Row'+tier, **kwargs)
@@ -208,17 +209,20 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             # is moved aside through World.free_tile/World.enter (their own
             # entry rules), every half second; the walk itself is unchanged.
             world = probe.service.world
-            moved_aside: list[str] = []
+            moved = moved_aside.setdefault(tier, [])
 
             async def keep_stage_clear() -> None:
                 while me.position != STAGE:
-                    moved_aside.extend(clear(world, ROW, STAGE, keep=(me,)))
+                    moved.extend(clear(world, ROW, STAGE, keep=(me,)))
                     await asyncio.sleep(.5)
             keeper = asyncio.create_task(keep_stage_clear())
             try:
                 await probe.walk(caller, STAGE)
             finally:
                 keeper.cancel()
+                # A clearing task that died would leave only a walk timeout; surface its cause.
+                if keeper.done() and not keeper.cancelled() and keeper.exception() is not None:
+                    raise keeper.exception()
             await wait(lambda: not any(a is not pursuer and a.position == PURSUER_AT
                                        for a in zone.actors.values()), 30)
             probe.service.world.enter(pursuer, ROW, PURSUER_AT)
@@ -406,7 +410,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          f'bar scene start: the caller walks to {list(STAGE)} and the pursuer is placed at '
                          f'{list(PURSUER_AT)}, south of the doorway, hunting the caller (#263)',
                          f'until the caller reaches {list(STAGE)}, anyone else standing there is moved to the free '
-                         'tile nearest (10,15) through World.free_tile and World.enter (#338); see moved_aside',
+                         'tile nearest (10,15) through World.free_tile and World.enter (#338); see moved_aside, by tier',
                          'price-target: the targeted regular holds still for that step, then wanders again (#225)',
                          'enforcer-ask: the enforcers hold still while the page is open, then are released (#225); the regulars hold still for the E press only, and a page opened on anyone but an enforcer is closed and retried (#247)'],
             'fixture_walls': walls, 'moved_aside': moved_aside,
