@@ -36,7 +36,8 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable, Iterable
 
-DECLARATION = re.compile(r"^[\W_]*lane[\W_]*feel[ -]lane\b", re.IGNORECASE | re.MULTILINE)
+# "Lane: feel lane" anywhere, but not "Feel lane: ..." or "rule lane: ...".
+DECLARATION = re.compile(r"(?<![A-Za-z] )\blane\s*:[\s*_]*feel[ -]lane\b", re.IGNORECASE)
 
 # Modules whose player-visible text a feel-lane PR may change. Only string
 # literals in text positions may change in them (see `string_change`).

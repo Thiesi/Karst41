@@ -16,7 +16,8 @@ PRINTS = {"p3": {"sha256": "a" * 64, "cases": 1, "handlers": {}}, "mechanics": {
     "**Lane:** feel lane",
     "**Lane: feel lane** (technical review §1.1).",
     "Part of #1.\n\nLane: Feel lane. A line change.",
-    "> lane — feel-lane",
+    "Closes #228. **Lane: feel lane** (technical review §1.1).",
+    "Part of #1. **Lane:** feel-lane, a line change.",
 ])
 def test_228_a_declaration_is_recognised(body):
     assert declares_feel_lane(body)
@@ -28,6 +29,9 @@ def test_228_a_declaration_is_recognised(body):
     "**Lane:** rule lane, not feel lane.",
     "- **Feel lane:** content and presentation strings only.",
     "The feel lane check is #228.",
+    "Closes #228. **Lane: rule lane.** CI and scripts only.",
+    "Slice: S48 §2. Rule lane. Base: main.",
+    "**Feel lane:** feel lane PRs need a capture pair.",
 ])
 def test_228_anything_else_is_not_a_declaration(body):
     assert not declares_feel_lane(body)
