@@ -4,6 +4,8 @@ from dataclasses import replace
 from typing import Any
 
 from karst41.door.cells import CellBuffer, truncate
+from karst41.door.chrome import objective_rows
+from karst41.door import marks
 from karst41.layout import Layout
 from karst41.door.palette import Palette
 
@@ -40,6 +42,10 @@ def render_zone(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
             # P4 carries semantic object roles; the current renderer retains
             # its existing style until the approved renderer slice.
             buffer.put(area.x + x, area.y + y, entry["glyph"], palette.style(entry.get("legacy_role", entry.get("role", "text"))))
+    # #334: the objective's marks over the drawn map.
+    marks.draw(buffer, body, (area.x, area.y),
+               (area.x, area.y, area.x + min(area.width, viewport["w"]) - 1, area.y + min(area.height, viewport["h"]) - 1),
+               palette.style("objective_mark_fg", bg="objective_mark"), palette.style("objective_mark"))
     me = body["me"]
     side_x, side_w = layout.side.x, layout.side.width
     rows: list[str] = []
@@ -47,7 +53,7 @@ def render_zone(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     rows += event_rows
     objective = body.get("objective")
     if objective and not (not layout.wide and objective.get('compact_hint')):
-        rows += [str(objective.get("next_action", "")), str(objective.get("cost", ""))]
+        rows += [text for text, _ in objective_rows(objective, side_w)]  # #334
     for hazard in body.get("hazards", [])[:1]:
         rows += [f"WARNING {hazard.get('warning', 0):g}s", "Escape: " + ", ".join(hazard.get("escape", []))]
     target = body.get("target")

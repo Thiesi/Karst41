@@ -20,5 +20,5 @@
 │» You wake on a gurney under a number.                                        │
 │                                                                              │
 │                                                                              │
-│Next: Survey the marked loan cabinet 0/1 | 5s no fee  E harvest salvage       │
+│Next: Survey the marked loan cabinet 0/1  E harvest salvage  J jack in  ? help│
 └──────────────────────────────────────────────────────────────────────────────

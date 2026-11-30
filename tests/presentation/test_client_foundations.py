@@ -344,7 +344,8 @@ def test_ui_2_4_objective_and_notice_never_overwrite_separator(content, size, ki
         assert 'NOW' in side and 'Complete training' in side
         assert 'Next:' not in hint
     else:
-        assert 'Next: Complete training 0/1 | 3 chits' in hint
+        # #334: away from its target the row has no cost; the Q card keeps it.
+        assert 'Next: Complete training 0/1' in hint and '3 chits' not in hint
         assert 'NOW' not in side
     assert '\n'.join(rows).count('Complete training') == 1
 

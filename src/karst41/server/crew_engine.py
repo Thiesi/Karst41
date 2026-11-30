@@ -1,7 +1,6 @@
 """Game 10: live social crew adapter, consent and authorized views."""
 
 from karst41.server.interaction import Interaction
-from collections import deque
 from dataclasses import asdict, dataclass
 from dataclasses import replace
 from typing import Any
@@ -16,6 +15,7 @@ from karst41.server.skills import Use, eligible
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
+from karst41.server.guidance import first_hop
 from karst41.server.wake import menu
 from karst41.server.world.actors import Actor
 from karst41.server.world.sight import private_visible
@@ -352,22 +352,10 @@ class Crews:
         return any(e[0] == descent and tick < e[2] for entries in self.silt_entries.values() for e in entries)
 
     def direction(self, source: str, destination: str) -> str:
-        queue = deque([(source, '')])
-        seen = {source}
-        while queue:
-            zone, first = queue.popleft()
-            template = self.content.zones.get(zone)
-            if not template:
-                continue
-            for ex in template.meta.exits:
-                if ex.hidden or ex.target_zone in seen:
-                    continue
-                label = first or self.content.zones[ex.target_zone].meta.name
-                if ex.target_zone == destination:
-                    return label
-                seen.add(ex.target_zone)
-                queue.append((ex.target_zone, label))
-        return 'elsewhere'
+        """Canon terminal UI 2.4 item 6: the first zone toward a beacon. Job
+        guidance (#334) shares the search, so the two never disagree."""
+        hop = first_hop(self.content, source, destination)
+        return self.content.zones[hop].meta.name if hop else 'elsewhere'
 
     def roster(self, pid: str) -> list[dict[str, Any]]:
         crew = self.registry.crew_of(pid)

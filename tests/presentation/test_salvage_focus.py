@@ -105,9 +105,10 @@ def test_211_hint_row_full_and_short_form(content: ContentTree) -> None:
     assert chrome.short_name(NODE['label']) == 'salvage'
     assert chrome.focus_hint(raw, 78, context, None, fit_all=True).startswith('E harvest Hull salvage (3 left)')
     # With the objective on the row at 80x24, UI 11 shortens E's name; nothing clips.
-    objective = {'next_action': 'Survey the marked loan cabinet', 'progress': '0/1', 'cost': '5s no fee'}
+    # #334: no cost away from the target, so a longer label keeps the pressure.
+    objective = {'next_action': 'Survey the marked loan cabinet by the stair', 'progress': '0/1', 'cost': '5s no fee'}
     row = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
-    assert row == 'Next: Survey the marked loan cabinet 0/1 | 5s no fee  E harvest salvage'
+    assert row == 'Next: Survey the marked loan cabinet by the stair 0/1  E harvest salvage'
 
 
 def test_211_here_names_the_node_with_its_glyph(content: ContentTree) -> None:

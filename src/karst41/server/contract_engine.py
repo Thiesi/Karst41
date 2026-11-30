@@ -140,18 +140,28 @@ class Contracts:
             restraint = stage.verb == 'clear' and stage.resolution == 'subdue'
             seconds = self.duration(session.player_id, stage)
             cost = f'{SUBDUE_SHOCK} shock' if restraint else self.action_cost(stage)
+            # #334: progress only for more than one target, seconds only when
+            # non-zero (job guidance spec, #316 7245182632).
+            count = len(progress.targets)
             body['objective'] = {'next_action': stage.label or stage.verb,
-                'cost': f'{seconds:g}s {cost}', 'progress': f'{sum(progress.counts.values())}/{len(progress.targets)}',
+                'cost': (f'{seconds:g}s ' if seconds else '')+cost,
+                'progress': f'{sum(progress.counts.values())}/{count}' if count > 1 else '',
                 'target': stage.target.object or stage.target.npc or stage.target.data or stage.target.core or stage.target.zone,
                 'retry': stage.retry}
             window = ''
             if stage.window_seconds and progress.started_at is not None:
-                window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left | '
-                body['objective']['cost'] = window+body['objective']['cost']
+                window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left'
+                body['objective']['cost'] = window+' | '+body['objective']['cost']
+                body['objective']['window'] = window
             if 'viewport' in body:
+                where = self.guide(instance, progress, actor, body)
+                body['objective'].update(where.payload())
+                body['objective']['approach'] = self.approach(session.player_id, stage) if where.beside else []
                 body['objective']['compact_hint'] = True
                 if not body.get('me', {}).get('channel'):
-                    body['hint'] = f"{window}Next: {stage.label or stage.verb} {body['objective']['progress']} | {seconds:g}s {cost} | Q jobs"
+                    # The door builds the row from the objective; this is the
+                    # plain fallback, and its Next group becomes Q jobs there.
+                    body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
         if actor:
             for sid, node in self.state.services.nodes.items():
                 template = self.content.services[sid]
@@ -164,6 +174,57 @@ class Contracts:
                         'summary': f'{template.name} {status}'+(f' {left}s' if node.state != 'normal' else ''),
                         'escape': template.safe_return}
                     break
+
+    def guide(self, instance: Instance, progress: Progress, actor: Any, body: dict[str, Any]) -> Any:
+        """#334: where the current target is and which way to go, for the
+        first target this stage still needs (the Q card's choice)."""
+        from collections import Counter
+        from karst41.server.contracts.engine import target_key
+        from karst41.server.guidance import Guide, guide
+        quota = Counter(target_key(t) for t in progress.targets)
+        index = next((i for i, t in enumerate(progress.targets)
+                      if progress.counts.get(target_key(t), 0) < quota[target_key(t)]), 0)
+        target = progress.targets[index] if progress.targets else None
+        if target is None or actor is None:
+            return Guide()
+        if target.kind == 'npc':
+            person = self.world.actors.get(self.scenes.unit(instance, progress, index))
+            if person is None or not person.zone:
+                return guide(self.world, actor, target.zone, None)
+            seen = any(entry.get('id') == person.id for entry in body.get('actors', ()))
+            if not seen:  # Rule 5: never the live zone of a person out of sight, only the stage's own.
+                return guide(self.world, actor, target.zone, None)
+            return guide(self.world, actor, person.zone, person.position, person=True, seen=seen)
+        tile = target.tile
+        if target.object and target.zone in self.world.zones:
+            obj = self.world.zones[target.zone].objects.get(target.object)
+            tile = obj.spec.tile if obj else None
+        return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
+
+    def approach(self, player: str, stage: Stage) -> list[dict[str, Any]]:
+        """#334: a stage's ways, shown beside its target (technical lead's
+        ruling on #334; terminal UI 11). Keys and seconds come from the
+        engine: E on a physical target, by hand, its seconds unjacked; J only
+        with a linked control and a jack available where the caller stands
+        (the Lattice's own terminal test: a fixed terminal in reach or a
+        carried one, #336 7276013830), the flip's seconds. Labels come from
+        `Stage.ways`, else "by hand" and "jack in". A way's cost is a real
+        one only (shock); E with no seconds, no cost and no J to choose
+        against isn't shown, so the row's own E key stays."""
+        from karst41.content.schema import PHYSICAL_TARGETS
+        from karst41.server.interlock import FLIP_SECONDS
+        from karst41.server.npcs.templates import SUBDUE_SHOCK
+        ways: list[dict[str, Any]] = []
+        actor = self.world.actors.get(player)
+        jack = bool(stage.linked_control and actor and actor.zone and self.lat.terminal(actor) is not None)
+        if stage.target.kind in PHYSICAL_TARGETS:
+            hand = self.duration(player, replace(stage, linked_control=None))
+            shock = f'{SUBDUE_SHOCK} shock' if stage.verb == 'clear' and stage.resolution == 'subdue' else ''
+            if hand or shock or jack:
+                ways.append({'key': 'E', 'label': stage.ways.get('E', 'by hand'), 'seconds': hand, 'cost': shock})
+        if jack:
+            ways.append({'key': 'J', 'label': stage.ways.get('J', 'jack in'), 'seconds': FLIP_SECONDS, 'cost': ''})
+        return ways
 
     def duration(self, player: str, stage: Stage) -> float:
         presence = self.lat.presences.get(player)

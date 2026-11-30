@@ -15,6 +15,7 @@ import subprocess
 import traceback
 from typing import Any
 
+from acceptance_staging import commerce_snapshot
 from accept_s10_netbbs import Connection, wait
 from accept_s19_netbbs import ContractProbe, first_job
 from accept_s38_netbbs import enter_row
@@ -31,6 +32,11 @@ async def acknowledged(probe: ContractProbe, caller: Connection, previous: int) 
                and probe.game.sim.views[caller.session.id].previous is not None)
     return probe.game.sim.views[caller.session.id].previous['body']
 
+
+# #338: what commerce had in flight when the fixture staged its contract
+# write, per size and tier. A refusal ("The city is busy") means a commit was
+# pending; this names its writer. Printed to the log and kept in the results.
+STAGING: list[dict[str, Any]] = []
 
 async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> list[dict[str, Any]]:
     caller = await probe.open(width, height, 'S39'+tier, sixteen=tier == '16', truecolor=tier == 'truecolor')
@@ -83,10 +89,24 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     stage = Stage('survey', 'survey', target, 'interact', 'surveyed', 's39:survey')
     job = ContractTemplate('s39-survey', 'vesper', stages=(stage,), reward=Reward((0, 0)), min_grade=1, story=True)
     owner.content.contracts[job.id] = owner.state.engine.templates[job.id] = job
+    staged = commerce_snapshot(probe.commerce)
+    STAGING.append({'size': [width, height], 'tier': tier, 'at_staging': staged})
+    print(json.dumps({'s39_staging_commerce': STAGING[-1]}), flush=True)
+    try:
+        await wait(lambda: not probe.commerce.pending and not probe.commerce.waiting, 60)
+    except TimeoutError as busy:
+        STAGING[-1]['after_60s'] = commerce_snapshot(probe.commerce)
+        raise AssertionError(('commerce stayed busy before the fixture write', STAGING[-1])) from busy
+    # Fork only after commerce is idle, with no await before the write, so the
+    # draft includes whatever the pending commit installed (head review, #339).
     draft = owner.state.fork()
     instance = draft.engine.accept(draft.engine.story_offer(job.id, caller.session.player_id),
                                   (owner.participant(caller.session.player_id),), owner.now())
-    owner.write(draft)
+    try:
+        owner.write(draft)
+    except ValueError as refusal:
+        STAGING[-1]['at_refusal'] = commerce_snapshot(probe.commerce)
+        raise AssertionError(('fixture write refused', str(refusal), STAGING[-1])) from refusal
     await wait(lambda: not probe.commerce.pending and not probe.commerce.waiting)
     await probe.walk(caller, exit_.tile)
     previous = caller.session.view_revision
@@ -121,7 +141,7 @@ async def accept(root: Path, python: Path, show: bool, sizes: tuple[tuple[int, i
         assert not probe.errors and probe.service.failure is None
         (root/'s39-results.json').write_text(json.dumps({'passed': True, 'head': head,
             'transport': 'NetBBS Telnet -> registered native stdio', 'wait_for_focus': False,
-            'network_routes': routes, 'captures': screens,
+            'network_routes': routes, 'captures': screens, 'staging_commerce': STAGING,
             'fixtures': ['relocated paused Sodium regular', 'physical dialogue copy of Vesper',
                          'survey mission at declared giver beside Tin Halo exit']}, indent=2)+'\n', encoding='utf-8')
     except BaseException:

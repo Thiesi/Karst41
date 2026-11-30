@@ -1820,6 +1820,40 @@
         "protan": 0
       }
     },
+    "objective_mark": {
+      "truecolor": {
+        "default": "#40C4BA",
+        "deutan": "#40C4BA",
+        "protan": "#40C4BA"
+      },
+      "256": {
+        "default": 43,
+        "deutan": 43,
+        "protan": 43
+      },
+      "16": {
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
+      }
+    },
+    "objective_mark_fg": {
+      "truecolor": {
+        "default": "#000000",
+        "deutan": "#000000",
+        "protan": "#000000"
+      },
+      "256": {
+        "default": 16,
+        "deutan": 16,
+        "protan": 16
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
     "grain_core_lamp": {
       "truecolor": {
         "default": "#6A4156",
