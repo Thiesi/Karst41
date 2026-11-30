@@ -192,6 +192,8 @@ class Contracts:
             if person is None or not person.zone:
                 return guide(self.world, actor, target.zone, None)
             seen = any(entry.get('id') == person.id for entry in body.get('actors', ()))
+            if not seen:  # Rule 5: never the live zone of a person out of sight, only the stage's own.
+                return guide(self.world, actor, target.zone, None)
             return guide(self.world, actor, person.zone, person.position, person=True, seen=seen)
         tile = target.tile
         if target.object and target.zone in self.world.zones:

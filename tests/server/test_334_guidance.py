@@ -111,6 +111,33 @@ def test_334_rule_5_a_person_is_marked_only_while_in_sight(job):
     assert guide(world, actor, 'sodium-tin-halo', (40, 10)).marks == ((40, 10),)  # An object needn't be seen.
 
 
+def test_334_rule_5_a_person_out_of_sight_elsewhere_is_routed_to_the_stage_zone_not_their_live_one(job):
+    # Head review on #336 (7272982635): an unseen person in another zone
+    # must not give away the zone they are in now.
+    from types import SimpleNamespace
+    from unittest import mock
+    game, caller, owner, iid = job
+    world = game.core.world
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    actor = world.actors[caller.session.player_id]
+    instance = owner.state.engine.instances[iid]
+    courier = SimpleNamespace(id='courier', zone='core-plaza', position=(40, 10))
+    target = SimpleNamespace(kind='npc', zone='terraces-blocks', object=None, tile=None)
+    world.actors['courier'] = courier
+    try:
+        owner.scenes.unit = lambda *_: 'courier'
+        fake = SimpleNamespace(targets=[target], counts={})
+        with mock.patch('karst41.server.contracts.engine.target_key', lambda t: 'courier'):
+            unseen = owner.guide(instance, fake, actor, {'actors': []})
+            seen_body = {'actors': [{'id': 'courier'}]}
+            assert (unseen.place, unseen.route) == ('Block Street', 'Sodium Row')  # The stage's zone.
+            assert unseen.place != world.content.zones['core-plaza'].meta.name
+            assert owner.guide(instance, fake, actor, seen_body).place == world.content.zones['core-plaza'].meta.name
+    finally:
+        del world.actors['courier']
+        del owner.scenes.unit
+
+
 def test_334_rule_5_a_private_interior_is_routed_only_to_its_door(housing):  # noqa: F811
     game, resident, outsider = housing
     apartments, _, unit = rent(game, resident)
