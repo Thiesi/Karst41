@@ -781,6 +781,9 @@
           "item": "con_sable_stim"
         },
         {
+          "item": "prg_compass"
+        },
+        {
           "item": "prg_lance"
         },
         {
@@ -1169,6 +1172,22 @@
       "faction": "unmoored",
       "zone": "sodium-row",
       "object_id": "row-bar-5"
+    },
+    {
+      "id": "row-solenne",
+      "name": "Mira Solenne",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "drug_sable_pink"
+        },
+        {
+          "item": "drug_sable_blue"
+        }
+      ],
+      "faction": "sable",
+      "zone": "sodium-row",
+      "object_id": "row-drug-dealer"
     }
   ]
 }
