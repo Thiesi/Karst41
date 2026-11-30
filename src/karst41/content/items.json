@@ -2510,6 +2510,54 @@
       }
     },
     {
+      "id": "drug_sable_pink",
+      "name": "Pink",
+      "class": "drug",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 55,
+      "description": "shock decay ×1.5. Crash: shock decay ×0.6.",
+      "maker": "Sable Works",
+      "drug": {
+        "effects": {
+          "shock_decay_multiplier": 1.5
+        },
+        "duration": 150.0,
+        "crash": {
+          "shock_decay_multiplier": 0.6
+        },
+        "addiction_window": 1200.0
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "drug_sable_blue",
+      "name": "Blue",
+      "class": "drug",
+      "tier": 1,
+      "weight": 0.0,
+      "base_price": 60,
+      "description": "Lattice: trace gain −15 %. Crash: trace gain +15 %.",
+      "maker": "Sable Works",
+      "drug": {
+        "effects": {
+          "trace_multiplier": 0.85
+        },
+        "duration": 180.0,
+        "crash": {
+          "trace_multiplier": 1.15
+        },
+        "addiction_window": 1200.0
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
       "id": "con_sablier_patch",
       "name": "Sablier Med Patch",
       "class": "consumable",

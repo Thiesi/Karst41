@@ -149,6 +149,22 @@
       ],
       "reason": "#319 Row 1b: the five Row bars open their vendor menus",
       "pr": 329
+    },
+    {
+      "removed": [
+        [
+          "look at",
+          "Row drug dealer"
+        ]
+      ],
+      "added": [
+        [
+          "open",
+          "Row drug dealer"
+        ]
+      ],
+      "reason": "#335 step 2b: Mira Solenne's counter opens her vendor menu",
+      "pr": 337
     }
   ]
 }

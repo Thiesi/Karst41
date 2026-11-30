@@ -47,6 +47,14 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "vendor",
+      "ref": "row-solenne",
+      "label": "Trade",
+      "hotkey": "v",
+      "when": []
+    }
+  ],
   "barks": []
 }
