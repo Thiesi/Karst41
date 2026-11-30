@@ -125,7 +125,7 @@ def test_228_a_fit_limit_may_change_in_its_own_module_only():
     assert string_change("src/karst41/door/fit.py", old, old.replace("= 4", "= 5")) is None
     assert "changes code" in string_change("src/karst41/door/fit.py", old, old.replace("= 2", "= 3"))
     assert "changes code" in string_change(TEXT, old, old.replace("= 4", "= 5"))
-    assert "positive" in string_change("src/karst41/door/fit.py", old, old.replace("= 4", "= 0"))
+    assert "within 1..11" in string_change("src/karst41/door/fit.py", old, old.replace("= 4", "= 0"))
 
 
 def source_of(files):
@@ -199,3 +199,66 @@ def test_228_git_output_is_read_as_utf8(tmp_path):
     assert _changes(tmp_path, "HEAD~1", "HEAD") == [("M", "screens.py")]
     assert "界" in _show(tmp_path, "HEAD~1", "screens.py")
     assert _show(tmp_path, "HEAD~1", "missing.py") is None
+
+
+def test_228_fit_limits_stay_within_the_80x24_talk_page():
+    from karst41.content.validate import TALK_WIDTH
+    from karst41.layout import compute
+    from scripts.feel_lane_check import FIT_LIMITS
+    talk = compute(80, 24).menu.talk
+    assert FIT_LIMITS[("src/karst41/door/fit.py", "TALK_LINE_ROWS")] == (1, talk.height - 2 - 1)
+    assert FIT_LIMITS[("src/karst41/door/fit.py", "TALK_LABEL_CELLS")] == (1, TALK_WIDTH)
+    old = 'TALK_LINE_ROWS = 4\nTALK_LABEL_CELLS = 40\n'
+    fit = "src/karst41/door/fit.py"
+    rows = "TALK_LINE_ROWS = 4"
+    assert string_change(fit, old, old.replace(rows, "TALK_LINE_ROWS = 11")) is None
+    assert "within 1..11" in string_change(fit, old, old.replace(rows, "TALK_LINE_ROWS = 12"))
+    assert "within 1..11" in string_change(fit, old, old.replace(rows, "TALK_LINE_ROWS = 5000"))
+    assert string_change(fit, old, old.replace("= 40", "= 66")) is None
+    assert "within 1..66" in string_change(fit, old, old.replace("= 40", "= 1000"))
+
+
+KEYED = '''import re
+
+__all__ = ["title"]
+
+
+def title(d, s):
+    label = d.get("title", "Untitled")
+    if s.startswith("A") or s.split("|") or re.match("^Z", s):
+        return s.replace("old", "new") + ", ".join(d) + "Seen {n}".format(n=1) + toast("Saved.")
+'''
+
+
+@pytest.mark.parametrize("old, new, why", [
+    ('d.get("title"', 'd.get("name"', "lookup or match argument (.get)"),
+    ('s.startswith("A")', 's.startswith("B")', "(.startswith)"),
+    ('s.split("|")', 's.split(",")', "(.split)"),
+    ('replace("old"', 'replace("older"', "(.replace)"),
+    ('re.match("^Z"', 're.match("^Y"', "regular expression (re.match)"),
+    ('["title"]', '["name"]', "exported name"),
+])
+def test_228_strings_that_look_things_up_fail(old, new, why):
+    assert why in string_change(TEXT, KEYED, KEYED.replace(old, new))
+
+
+@pytest.mark.parametrize("old, new", [
+    ('"Untitled"', '"No title"'),          # a default value, not the key
+    ('"new")', '"newer")'),                 # replace's replacement text
+    ('", ".join', '" / ".join'),            # a join separator
+    ('"Seen {n}"', '"Seen {n} times"'),
+    ('"Saved."', '"Kept."'),
+])
+def test_228_text_beside_lookups_still_passes(old, new):
+    assert string_change(TEXT, KEYED, KEYED.replace(old, new)) is None
+
+
+@pytest.mark.parametrize("path", ["pyproject.toml", "deploy/systemd/karst41.service", "scripts/README.md",
+                                  "MANIFEST.in", ".gitattributes", ".github/pull_request_template.md"])
+def test_228_packaging_deployment_and_scripts_are_code(path):
+    assert conditions(check([("M", path)], source_of({}), PRINTS, PRINTS)) == [(1, path)]
+
+
+def test_228_html_comments_declare_nothing():
+    assert declared_lanes("**Lane:** rule lane.\n\n<!-- Lane: feel lane -->") == {"rule"}
+    assert declared_lanes("<!--\nLane: feel lane\n-->\nLane: rule lane") == {"rule"}

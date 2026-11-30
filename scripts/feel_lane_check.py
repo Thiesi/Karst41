@@ -8,8 +8,8 @@ fails:
    be on `STRING_MODULES` (or be a test), and its change must touch only
    string literals in text positions, or a named fit limit
    (`FIT_LIMITS`). Python under `src/karst41/content/` counts too: it is
-   the loader, schema and validator, not content. CI configuration
-   (`.github/`) counts as code.
+   the loader, schema and validator, not content. CI, packaging,
+   deployment and scripts (`CODE_PATHS`) count as code.
 2. **No fingerprint moves.** P3's interaction digest and the mechanics
    fingerprint are recomputed at the merge base and at the head, with the
    merge base's harness, and compared. The owner-approved records
@@ -43,6 +43,7 @@ DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )\blane\s*:[\s*_]*{lane}[ -]lan
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
 _SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
 _QUOTE = re.compile(r"^ {0,3}>.*$", re.MULTILINE)
+_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 
 # Modules whose player-visible text a feel-lane PR may change. Only string
 # literals in text positions may change in them (see `string_change`).
@@ -69,11 +70,18 @@ STRING_MODULES = frozenset({
 # Tests may change their expected text alongside the strings they check.
 TEST_PREFIX = "tests/"
 
-# Numeric module constants a feel-lane PR may change: fit limits only.
-FIT_LIMITS = frozenset({
-    ("src/karst41/door/fit.py", "TALK_LINE_ROWS"),
-    ("src/karst41/door/fit.py", "TALK_LABEL_CELLS"),
-})
+# Numeric module constants a feel-lane PR may change: fit limits only, each
+# within the 80x24 talk page (layout.compute(80, 24).menu.talk is 66 x 14).
+FIT_LIMITS = {
+    # A line may take at most the page's rows less the leave row, its gap
+    # and one offer (content/validate.py, TALK_OFFERS_MAX).
+    ("src/karst41/door/fit.py", "TALK_LINE_ROWS"): (1, 14 - 2 - 1),
+    # A label is at most the page's width.
+    ("src/karst41/door/fit.py", "TALK_LABEL_CELLS"): (1, 66),
+}
+
+# Files outside Python that are code: CI, packaging, deployment, scripts.
+CODE_PATHS = (".github/", "deploy/", "scripts/", "pyproject.toml", "MANIFEST.in", ".gitattributes")
 
 # Owner-approved fingerprint records (condition 2).
 PINNED = frozenset({
@@ -123,7 +131,8 @@ class Failure:
 def prose(body: str | None) -> str:
     """The description without fenced code, inline code spans or blockquote lines,
     so quoting the declaration syntax never declares a lane."""
-    return _QUOTE.sub("", _SPAN.sub("", _FENCE.sub("", (body or "").replace("\r\n", "\n"))))
+    text = _COMMENT.sub("", (body or "").replace("\r\n", "\n"))
+    return _QUOTE.sub("", _SPAN.sub("", _FENCE.sub("", text)))
 
 
 def declared_lanes(body: str | None) -> set[str]:
@@ -147,6 +156,11 @@ def guarded(path: str) -> str | None:
 # --- condition 1: string-only changes -------------------------------------------
 
 _LOOKUPS = {"getattr", "setattr", "hasattr", "delattr", "__import__", "import_module"}
+# Methods whose first argument is a key, prefix, separator or needle, not
+# text (#330 head reviews 7267628314 and 7267765572).
+_KEYED = {"get", "pop", "setdefault", "startswith", "endswith", "removeprefix", "removesuffix",
+          "find", "rfind", "index", "rindex", "count", "split", "rsplit", "partition", "rpartition",
+          "strip", "lstrip", "rstrip"}
 
 
 def _fields(text: str) -> tuple[list[tuple[str | None, str | None, str | None]], list[str]]:
@@ -181,6 +195,16 @@ def _position(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> str | None:
         name = parent.func.id if isinstance(parent.func, ast.Name) else parent.func.attr
         if name in _LOOKUPS:
             return f"names an attribute or module ({name})"
+        if child in parent.args and isinstance(parent.func, ast.Attribute):
+            first = parent.args.index(child) == 0
+            if first and (name in _KEYED or name == "replace"):
+                return f"is a lookup or match argument (.{name})"
+            if isinstance(parent.func.value, ast.Name) and parent.func.value.id == "re" and first:
+                return f"is a regular expression (re.{name})"
+    if isinstance(parent, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+        targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
+        if any(isinstance(t, ast.Name) and t.id == "__all__" for t in targets):
+            return "is an exported name (__all__)"
     up = parent
     while up is not None:
         if isinstance(up, ast.FormattedValue) and up.format_spec is not None:
@@ -189,18 +213,19 @@ def _position(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> str | None:
     return None
 
 
-def _normalise(tree: ast.AST, path: str) -> list[tuple[ast.AST, Any]]:
-    """Blank every string literal and allowed fit limit, in walk order; return what was blanked."""
-    blanked: list[tuple[ast.AST, Any]] = []
+def _normalise(tree: ast.AST, path: str) -> list[tuple[ast.AST, Any, str | None]]:
+    """Blank every string literal and allowed fit limit, in walk order; return
+    (node, value, fit limit name or None) for each."""
+    blanked: list[tuple[ast.AST, Any, str | None]] = []
     limits = {name for module, name in FIT_LIMITS if module == path}
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) \
                 and node.targets[0].id in limits and isinstance(node.value, ast.Constant) \
                 and type(node.value.value) is int:
-            blanked.append((node.value, node.value.value))
+            blanked.append((node.value, node.value.value, node.targets[0].id))
             node.value.value = 0
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            blanked.append((node, node.value))
+            blanked.append((node, node.value, None))
             node.value = ""
     return blanked
 
@@ -215,13 +240,14 @@ def string_change(path: str, old: str, new: str) -> str | None:
     old_values, new_values = _normalise(old_tree, path), _normalise(new_tree, path)
     if ast.dump(old_tree) != ast.dump(new_tree):
         return "changes code, not only text"
-    for (_, before), (node, after) in zip(old_values, new_values):
+    for (_, before, _), (node, after, limit) in zip(old_values, new_values):
         if before == after or path.startswith(TEST_PREFIX):
             continue  # A test compares the text it expects; any literal may change there.
         line = getattr(node, "lineno", "?")
-        if isinstance(after, int):
-            if after <= 0:
-                return f"line {line}: a fit limit must stay positive"
+        if limit is not None:
+            low, high = FIT_LIMITS[(path, limit)]
+            if not low <= after <= high:
+                return f"line {line}: {limit} must stay within {low}..{high} (the 80x24 talk page)"
             continue
         where = _position(node, parents)
         if where:
@@ -239,8 +265,8 @@ def check(changes: Iterable[tuple[str, str]], source: Callable[[str, str], str |
     `source(side, path)` returns a file's text on side "base" or "head"."""
     failures: list[Failure] = []
     for status, path in changes:
-        if path.startswith(".github/"):
-            failures.append(Failure(1, path, "CI configuration is code"))
+        if any(path == p or (p.endswith("/") and path.startswith(p)) for p in CODE_PATHS):
+            failures.append(Failure(1, path, "CI, packaging, deployment or scripts: code"))
         elif path.endswith(".py"):
             listed = path in STRING_MODULES or path.startswith(TEST_PREFIX)
             if not listed:
