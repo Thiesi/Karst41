@@ -925,16 +925,22 @@ the operational card below it. Up/down selects another record;
 each other. A confirmation remains bound to its chosen card even if new
 proposals arrive. A private/public turn-in shows its actual reward,
 publication audience, scoped effect and duration before the final `Y`.
-At 80 columns the objective and its current action cost use the bottom
-hint line; service state uses the header. Vitals, current danger and
+At 80 columns the objective uses the bottom hint line: what to do,
+where, and which way. Its cost is the cost of the action the player is
+about to take, so it shows only beside the target: each way's key
+carries its seconds and any real cost (shock, a trace note, a fee),
+and only when non-zero (`E by hand 5s  J loan terminal 3s`). Away from
+the target the row carries no cost; the Q card keeps the full cost
+text. Service state uses the header. Vitals, current danger and
 escape keep their normal positions. The Q panel separates active jobs,
 completed jobs and acquired records. A published patrol adds a visible
 journal entry only while its local telemetry permission is active.
 
 The hint row keeps this priority: an active prompt or notice, then a
-channel line by itself, then the active objective and its current cost,
-then E/J context, then remaining whole key-help groups. Help comes first
-among those remaining groups when it fits. This applies at both widths.
+channel line by itself, then the active objective (beside its target,
+with its ways and costs), then E/J context, then remaining whole
+key-help groups. Help comes first among those remaining groups when it
+fits. This applies at both widths.
 When E and J select the same target with the same verb, show one `E/J`
 group (`E/Ctrl-O` in vi). Drop the J alias first if only E fits. Distinct
 targets or verbs keep separate groups.
@@ -950,8 +956,9 @@ If no such word is left, the label stays whole. If two shortened labels
 on the row would read the same, both stay whole. If the shortened labels
 still cannot fit, drop J, then E. The general fitter and the lesson-hint
 row both follow this rule (architecture 5.5).
-Only then shorten the objective's target text; keep `Next:`, its verb
-and the current cost. This uses the existing hint row, not a new panel.
+Only then shorten the objective's text at whole words; keep `Next:`,
+its verb and the route arrow, and keep each shown way's key, seconds
+and cost together. This uses the existing hint row, not a new panel.
 
 A lesson hint or an errand line takes the objective slot. A lesson hint
 shows until its key has been used once, then never again for that
