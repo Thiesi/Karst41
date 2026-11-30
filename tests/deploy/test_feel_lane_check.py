@@ -310,3 +310,21 @@ def test_228_code_without_source_and_package_files_outside_content_fail(path):
 def test_228_content_data_under_src_still_passes():
     assert check([("A", "src/karst41/content/maps/new.map"), ("M", "src/karst41/content/npcs.json")],
                  source_of({}), PRINTS, PRINTS) == []
+
+
+@pytest.mark.parametrize("body", [  # #330 head review 7269437235
+    "Lane: feel", "**Lane:** Feel (strings only)", "Lane: *feel* lane", "Lane: **feel** lane",
+    "Lane: feel  lane", "Lane: feel_lane", "Lane: feel lane", "**Lane:** Feel — strings only",
+])
+def test_228_a_feel_lane_label_in_other_words_is_still_feel(body):
+    assert declared_lanes(body) == {"feel"}
+
+
+@pytest.mark.parametrize("body", ["**Lane:** strings only", "Lane: TBD", "## Lane\n\nTo be decided."])
+def test_228_a_lane_label_naming_neither_lane_fails(body, monkeypatch, capsys):
+    from scripts.feel_lane_check import lane_labels, main
+    assert None in lane_labels(body)
+    monkeypatch.setenv("PR_BODY", body)
+    assert main(["declared"]) == 1
+    out, err = capsys.readouterr()
+    assert out.strip() == "feel=false" and "names neither lane" in err

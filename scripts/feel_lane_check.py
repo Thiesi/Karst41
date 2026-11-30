@@ -36,13 +36,13 @@ from pathlib import Path
 from typing import Any
 from collections.abc import Callable, Iterable
 
-# "Lane: feel lane" anywhere in the prose, but not "Feel lane: ..." or
-# "rule lane: ...". Code and quotes are not prose (see `prose`).
-# Emphasis may sit on either side of the colon ("**Lane**: feel lane"), and a
-# heading may stand in for it ("## Lane" with "feel lane" on the next line).
-DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )(?<![A-Za-z0-9])lane[*_]*[ \t]*(?::|\n)[\s*_]*{lane}[ -]lane\b",
-                                 re.IGNORECASE)
-                for lane in ("feel", "rule")}
+# A lane label: "Lane:" anywhere in the prose, with emphasis on either side
+# of the colon ("**Lane**:"), or a "## Lane" heading. Not "Feel lane: ..." or
+# "rule lane: ...". Code, comments and quotes are not prose (see `prose`).
+LABEL = re.compile(r"(?<![A-Za-z] )(?<![A-Za-z0-9])lane[*_]*[ \t]*(?::|\n)", re.IGNORECASE)
+# What a label names: "feel" or "rule", leniently ("*feel* lane", "Feel (strings
+# only)", "feel_lane", a no-break space). Anything else is no lane.
+NAMED = re.compile(r"[\s*_ ]*(feel|rule)(?![A-Za-z])", re.IGNORECASE)
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
 # A code span never crosses a blank line, and an unmatched backtick is
 # literal (CommonMark), so a stray backtick cannot hide a declaration.
@@ -148,10 +148,17 @@ def prose(body: str | None) -> str:
     return _QUOTE.sub("", _COMMENT.sub("", text))
 
 
+def lane_labels(body: str | None) -> list[str | None]:
+    """What each lane label in the prose names: "feel", "rule", or None when it
+    names neither (#330 head review 7269437235)."""
+    text = prose(body)
+    named = (NAMED.match(text, label.end()) for label in LABEL.finditer(text))
+    return [match.group(1).lower() if match else None for match in named]
+
+
 def declared_lanes(body: str | None) -> set[str]:
     """The lanes the description declares in its prose: none, one, or (an error) both."""
-    text = prose(body)
-    return {lane for lane, pattern in DECLARATIONS.items() if pattern.search(text)}
+    return {lane for lane in lane_labels(body) if lane}
 
 
 def declares_feel_lane(body: str | None) -> bool:
@@ -406,8 +413,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "declared":
         body = os.environ.get("PR_BODY")
-        lanes = declared_lanes(body)
+        labels = lane_labels(body)
+        lanes = {lane for lane in labels if lane}
         print(f"feel={'true' if lanes == {'feel'} else 'false'}")
+        if None in labels:
+            print("::error title=Feel lane::A lane label in the description names neither lane. Declare one "
+                  "lane, \"Lane: feel lane\" or \"Lane: rule lane\" (technical review §1.1).", file=sys.stderr)
+            return 1
         if not lanes and _MENTION.search(body or ""):
             # Ambiguous: never pass a PR that talks about the feel lane unjudged (head review 7269378557).
             print("::error title=Feel lane::The description mentions the feel lane but declares no lane in its "
