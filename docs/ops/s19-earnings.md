@@ -65,7 +65,7 @@ original 200 chits and observes discrete 15-minute job payouts.
 | Jury Rig plus white-clinic installation | 1440 | 105 | 75 | 60 |
 | Clinical Rig plus white-clinic installation | 4320 | 315 | 255 | 195 |
 | Detox | 400 | 15 | 15 | 15 |
-| Each fixed Tin Halo program | 1600 | 105 | 90 | 75 |
+| Each 1,600-chit fixed Tin Halo program | 1600 | 105 | 90 | 75 |
 
 Quotes do not create missing shop placements. The HV-7's actual depot
 purchase, the Spire Arm purchase/installation and the Sink black clinic
@@ -75,7 +75,8 @@ are single-attempt quotes, not guaranteed successful-installation costs.
 Cold Chain changes only eligible installation service fees; item price,
 removal, detox and risk remain unchanged.
 
-The four 1,600-chit programs are fixed at Vesper. Blackout is an optional
+The four 1,600-chit programs are fixed at Vesper, and so is Compass at
+150 (#320), which the first job's 200-chit reward covers. Blackout is an optional
 identity-scoped Reach image, not a cash purchase or a required rare drop.
 Actual acquisition and shared guards are covered by the source tests.
 

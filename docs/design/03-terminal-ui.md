@@ -394,9 +394,23 @@ TARGET and the pinned vitals.
    the focus contract of architecture 5.5.2 discloses it.
 4. **TARGET**: name in its role colour, HP bar, range, cover in words,
    relation, warnings (Protected, Firing marks you), the weapon you would
-   use. Empty: `none   Tab picks`.
+   use. Empty: `none   Tab picks`. A drawn player shows `drawn`
+   right-aligned on their name row in the warning role, and the name is
+   cut first. NPC rows never show it, so a Warden, a Sable enforcer or a
+   cover can't be told apart by it.
+   - **WEAPON** (only while you are drawn) follows TARGET: the weapon's
+     name with `DRAWN` right-aligned in the warning role, bold. The name
+     is cut first and `DRAWN` never is. Its rows are reserved before
+     NEARBY, so it survives any mix of target, crew, event and hazard. At
+     132x50 a `d holsters` hint row follows. While drawn, TARGET drops
+     its "the weapon you would use" line, because WEAPON shows it.
+     Holstered is the normal state: no section and no word. There is no
+     countdown on screen; the 2 s shows in the log line. Your map glyph
+     doesn't change.
 5. **NEARBY**: shape in colour (reverse when hostile), then name and
-   relation tag; it shrinks first.
+   relation tag; it shrinks first. A drawn player shows `drawn`
+   right-aligned on their name row in the warning role, and the name is
+   cut first. NPC rows never show it.
 6. **CREW** (with a crew): beacon `♦`, leader `+`, health, zone. The
    beaconed member in another zone also gets a route row, `→` and the
    next zone toward them (`→ Meridian Plaza`), the zone name cut at whole
@@ -607,6 +621,13 @@ body safety, cast/escape progress and the next trace consequence take
 priority over optional descriptions. Every ICE shows its phase and a
 counter; Liar's suspect labels never replace authoritative controls.
 
+A door whose latch a core controls says so when tried: `Locked. The
+latch runs off the <core> core.` It says `a private core` when the core
+is private, and just `Locked.` when no control targets the door. A core
+name that is already possessive drops the article (`runs off Sable's Back
+Room core`). One template serves every door. At 80x24 it fits on one line for every core
+name now shipped.
+
 ## 4. Menus and overlays
 
 All menus are `MenuView`s drawn as a centred overlay (up to 70×20 at
@@ -686,6 +707,7 @@ Two shipped keymaps, switchable in settings and remembered per player:
 | sprint (hold) | Shift + move | HJKL YUBN |
 | target next/prev | Tab / Shift-Tab | Tab / Shift-Tab |
 | fire / attack | F | f |
+| draw / holster | D | d |
 | interact | E | e |
 | jack in/out | J | Ctrl-O |
 | inventory | I | i |
@@ -723,10 +745,23 @@ by the session's keymap. Rebinding is therefore a settings change, not a
 client feature.
 
 S10 adds X to cycle equipped weapons, V for abilities, and Z for Ghost
-stealth in both keymaps. In abilities, 1-5 binds the selected action;
-Enter uses it. A selected target shows name, faction, HP percent, range,
-cover and relation. A hit changes the border for one rendered frame at
-every tier. Down/decant views retain the log and cannot dismiss the timer.
+stealth in both keymaps. Draw / holster (help label "Draw / holster"):
+in the arrows keymap both `D` and `d` draw and holster, as the table's
+capitals mean both cases elsewhere. In the vi keymap `d` does. S23's D
+for bid is a market-screen key, so there's no clash. Draw / holster is
+ignored while a menu or overlay is open (section 4), and a screen's own
+`D` takes the key there.
+
+A draw refused by the 5 s redraw cooldown (game design 5.3) shows a
+toast, `Draw again in <n> s.`, rounded up so it never says 0. Pressing
+again refreshes the toast in place, and it never goes into the log. It
+answers the draw key, and a fire press while holstered in a truce zone,
+since that press would draw.
+
+In abilities, 1-5 binds the selected action; Enter uses it. A selected
+target shows name, faction, HP percent, range, cover and relation. A hit
+changes the border for one rendered frame at every tier. Down/decant
+views retain the log and cannot dismiss the timer.
 
 ### 5.2 Line prompts
 
@@ -904,6 +939,8 @@ When E and J select the same target with the same verb, show one `E/J`
 group (`E/Ctrl-O` in vi). Drop the J alias first if only E fits. Distinct
 targets or verbs keep separate groups.
 Do not append a generic `E act` group; Q keeps its job-panel help.
+While holstered in a truce zone, the fire group reads `F draws` (`f
+draws` in vi), because the first press draws (game design 5.3).
 Shorten E/J labels first, keeping at least one whole word of each name
 and never cutting a key or verb. The word kept is the name's last whole
 word before any trailing parenthetical, skipping words that are only

@@ -1263,11 +1263,15 @@ number is the whole point.
 - **Terminals:** three public terminals.
 - **Vendors / anchors:** five bars (drinks: cheap consumables with a
   small shock reduction; see "The bars" below), a drug dealer (street
-  drugs, unlicensed), a ticket tout (convoy passage, Scour rides), emote
-  anchors (a stage, a card table).
-- **Spawners:** Sable enforcers (guard, aggro on any attacker), crowds,
-  Warden plainclothes (talkers, pickpocket detection), every faction's
-  off-duty members (talkers, gossip), each crowd in its own bar.
+  drugs, unlicensed), a ticket tout (convoy passage, Scour rides) with a
+  haggler beside them, emote anchors (a stage, a card table).
+- **Spawners:** Sable enforcers (guard, aggro on any attacker; they warn
+  and watch a drawn weapon, game design 5.5), crowds, Warden plainclothes
+  (talkers, pickpocket detection), every faction's off-duty members
+  (talkers, gossip), each crowd in its own bar. The crowds hold at posts,
+  seated in the bars and standing at their doorways, with errands and
+  swaps (game design 5.5). Sable's card players sit at the court, and a
+  doorstep pair waits outside the Halo.
 
 The one street where everyone pretends. Orange lamps, wet pavement,
 music from six doorways at once, and the unwritten rule that nobody

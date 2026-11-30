@@ -404,6 +404,39 @@ cones use their listed depth in a 90-degree forward arc. Every secondary
 target receives the same safety and first-threat checks. Reapplying one
 attacker's chemical agent refreshes its duration instead of stacking it.
 
+**Drawn and holstered.** A player's weapon is holstered or drawn. A new
+character, a login, a respawn and a jack-out start holstered. A toggle
+key draws and holsters anywhere (terminal UI 5.1). In a truce zone, fire
+while holstered only draws, and fire never holsters. Outside truce zones
+firing works as above and also draws, and the weapon stays out until the
+player holsters it. A fire press that is refused (a safe hub, a pocket)
+never draws. Other players can see who is drawn (terminal UI 2.4). NPCs
+never show the state.
+
+**In a truce zone the draw is the warning.** This amends the first-threat
+rule above for truce zones only. When a player draws there, every player
+who can see them gets the same threat warning a target gets, "<name>
+draws a weapon. Move to cover or safety.", shown the way "<name> raises a
+weapon at you." is shown. For each of those players the 2 s runs from
+the draw. The drawer's next fire press at one of them commits once the
+weapon has been out for 2 s, and nobody is warned twice for the same
+draw. The warning and its 2 s belong to one draw: holstering ends them,
+and every new draw warns again and starts a new 2 s. So that repeated
+draws can't flood other players' logs, a player who holsters in a truce
+zone can't draw there again for 5 s, unless an aggressor (section 5.5)
+is in sight or an aggressor or Marked player is their current target.
+"Can see them" uses the same visibility rule as NEARBY, so a player
+hidden by stealth or out of sight sends no draw warning and shows no
+`drawn` tag, and their targets get the ordinary per-target warning
+instead. A player who did not see the draw
+gets the ordinary per-target warning and its 2 s when first targeted:
+they were out of sight, arrived later, or met someone who entered the
+zone already drawn. A draw warning lasts 10 s, and only while its
+viewer keeps the drawer in sight. After that, or for a viewer who lost
+sight and came back, the first fire press at them raises the weapon
+with the ordinary per-target warning and its 2 s. Every target is told by name and gets at least 2 s
+with a safe response.
+
 The Wake equips the issued sidearm, baton and first patch. X cycles
 equipped weapons; V opens abilities and 1-5 binds an ability there.
 W retains sitrep, and the vi movement bindings remain unchanged.
@@ -517,6 +550,131 @@ respawn log says "<Keeper> considers it settled." A combat logout is not
 a death and settles nothing. The answer runs on real time whether or not
 the player is online, so waiting it out is always possible. A Mark is
 not settled by death (section 7.3).
+
+**A drawn weapon in a truce zone.** The keeper's guards treat a drawn
+weapon as a warning sign, not a breach. Nothing here breaks the peace.
+Only an attack does, as above.
+
+- **The warning.** When a player draws, the nearest keeper guard who can
+  see them says, to that player's log: "I see it. Put it away, or pay
+  for it." A second draw within 2 minutes gets "Again?". With no guard in
+  sight, a muted line says "Drawn on the Row. Sable's people will see
+  it." (each truce zone names its own place and keeper).
+- **Watch.** A guard who sees a drawn player walks to 3 tiles of them
+  (Chebyshev) and holds at 2 to 4. A watching guard never attacks the
+  player it watches unless they break the peace. A watch never stops a
+  guard answering a breach: anyone who breaks the peace in its sight is
+  hunted as above, watched or not, and hunt takes over on the same tick.
+  A guard already watching someone who redraws keeps watching, and the
+  5 s hold after a holster means a quick redraw doesn't send it home and
+  back. Each drawn
+  player gets one watcher, while a guard who isn't watching anyone can
+  see them, nearest guard first. With more drawn players than guards,
+  the rest get the spoken warning only. A watch lasts while the player
+  stays drawn and in sight. It follows into the bar alcoves as a hunt
+  does, never crosses a zone exit, and returns to its post 20 s after
+  losing sight. While its drawer is out of sight, a watcher that can see
+  an unwatched drawer switches to them at once, so a hidden drawer can't
+  hold a guard.
+- **Self-defence.** A player who draws on an aggressor or a Marked
+  player gets no warning and no watch, so answering a threat costs
+  nothing. It counts only while that player is the drawer's current
+  target:
+  - an aggressor is an actor already attacking or hunting the drawer;
+  - crew mates are never each other's aggressors.
+  - When the drawer targets anyone else, the exemption ends: the
+    warning and the watch start then, and the first shot at the new
+    target waits a fresh 2 s from that moment.
+- **Standing down.** On holster the watcher says "Better.", holds 5 s
+  and walks back to its post. Nothing is recorded, standing doesn't
+  change and the Tin Halo stays open.
+- **Leaving drawn.** A player may walk out of the zone drawn. The watch
+  ends at the exit, and coming back still drawn brings the warning again.
+- **The crowd shies.** Within 3 tiles of a drawn player:
+  - anyone standing steps back one tile and holds;
+  - a person on an errand goes home;
+  - seated people stay seated;
+  - people whose template is **steady** don't move.
+  - A step back, or cutting an errand short to go home, is a move and
+    counts against the zone's moving budget (below). With the budget
+    full, the person holds. That is intended: a weapon out stops the
+    street's errands and swaps, and the budget keeps the cost bounded. A
+    shy step never ends on a door or its approach tile.
+  - Wanderers and posted people run the same rule, covered or not.
+- **Steady.** It's a template flag for the people who don't flinch: the
+  keeper's own card players and vendor, the Halo's bouncer, Vesper, and
+  the Choir's listeners. A covered template must carry the same steady
+  value as the group it poses as, and the validator refuses a mismatch.
+  Not flinching is authored and never derived from true faction, so it
+  can never mark a Warden. Steady only stops shying. It doesn't touch
+  guard behaviours, so a steady guard such as the Halo's bouncer still
+  watches. The Halo's door refusal is a rule of the door and holds
+  wherever the bouncer stands.
+- **Talking while drawn.** A talker answers with its own line for the
+  drawn case, and its offers stay shut until the player holsters. Bar
+  vendors say "Not with that out." Vesper stays open: "Point it at the
+  board or put it away. Either way, I'm working."
+- **The Tin Halo.** Its bouncer refuses a drawn player at the door: "Put
+  it away first. Then the door's open." A hunted player gets the hunted
+  refusal instead. The Halo is a pocket, not a truce zone: nobody can
+  fire inside it, a fire press there is refused and never draws, and
+  the hint row shows no `F draws`. The draw key still draws there. That
+  is a statement, not a threat, so it brings no viewer warning, only the
+  bouncer's watch, and the regulars shy. With no warnings to flood, the
+  Halo has no redraw cooldown.
+- **After a shot.** Interacting with an NPC that is fleeing or hunting
+  opens no page. It logs "<on-screen name> won't stop.", once while that
+  line is the newest. While an NPC's crowd is provoked (five minutes),
+  its page opens with the crowd's provoked line and its offers stay
+  shut. A talker's lines are checked in this order: provoked, then drawn,
+  then the rest.
+  - A crowd is its **reaction group**: for a covered, unarmed NPC, the
+    group it poses as, and for everyone else, its own spawner group.
+    Provocation is written and read under that one key, so shooting a
+    regular counts for the Warden posing as one, and the reverse.
+
+**Posts and the moving budget.** In a zone that authors posts, its crowds
+hold at posts instead of wandering, and few people move at once.
+
+- **Home and holding.** Each person has a **home post**, a seat or a
+  usual spot. They spawn there, and the walk home brings them back
+  there. At a post a person stands or sits still, with no steps and no
+  random draws.
+- **Errands.** When a hold ends (60 to 180 s on a seat, 120 to 300 s on
+  a street or doorway post), the person picks a free post from their own
+  crowd's list, walks there, holds 5 to 20 s, and goes home next. Indoor
+  errand weights are counter 50, doorway 30 and table 20.
+- **The budget.** A move starts only while the crowd is under its cap of
+  one walker and the zone is under its moving budget. Otherwise the
+  person holds longer. Guards on watch or hunt, and anyone fleeing, sit
+  outside the budget. A covered actor's moves count in its crowd's cap.
+  - Initial values: the Row holds 20 posted people, bars included, with
+    a moving budget of 4. Its guards and its covered Warden are extra.
+    The Tin Halo holds 6, with a budget of 1.
+- **Swaps.** A drinker walks out to their crowd's doorway post, and the
+  person standing there walks in and takes the seat, so nobody spawns in
+  sight.
+  - A swap is two walkers, the one exception to the crowd cap. It
+    reserves 2 of the zone's slots at once and doesn't start unless 2 are
+    free.
+  - Homes exchange when the swap starts, so an interrupted swap sends
+    each person to their new home.
+  - The seated drinker starts first. The doorway person starts once the
+    drinker is out on the street.
+  - Swaps need a bar alcove that opens onto the same zone's street. The
+    Tin Halo is its own zone behind a door, so it has no swaps. Its
+    people run errands only.
+- **Reach.** No move starts while a player beside the person can talk to
+  them (the wander rule above). A walk already under way pauses there,
+  except on a door or its approach tile, where it finishes the step or
+  clears the doorway first. A trip that can't progress gives up and
+  releases its slot.
+- **Posts never sit on a door, its approach tile or an open entrance.**
+  The validator refuses them.
+- **A covered actor matches its crowd exactly:** the same post list,
+  hold ranges, weights and cap.
+- **Arrivals and departures at an exit** in view still wait for a change
+  to the spawn rule above.
 
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols
@@ -2824,7 +2982,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | Chapel Foundry | Chapel Ward | `wpn_chapel_tuning_fork`, all tier-2 resonance implants; `wpn_chapel_choir_bell`, `wpn_chapel_hand_bell`, tier-3 resonance implants (standing +60) | member |
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
-| The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, one rotating tier-2 item per day from any maker at +40 % | list |
+| The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
 | Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
 | The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
 | The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
@@ -2905,7 +3063,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | `prg_residual_fragment` | Residual Fragment | utility | 3 | 1 | 1 s | single use | +25 effective Programs until jack-out, capped 100; bound faction loan | 0 |
 
 S19 supplies fixed Tin Halo counter listings for Lance, Bunker, Signet
-and Anchor at their catalog base prices, with the ordinary trade
+and Anchor, and Compass, at their catalog base prices, with the ordinary trade
 modifiers and no membership requirement. A Blackout program image is
 an identity-scoped source in the Silt's Reach. Finding and lifting it
 uses the existing encounter rules; another caller cannot consume that
