@@ -2,6 +2,9 @@
 
 **Status:** settled. The canon edits merged in #203 and the build shipped in S44
 (#214, #215); this file is kept as the record of the proposal and its decisions.
+The body below is the text as written on 2026-11-07: its `[demo]` and
+`[decided]` labels, its "aren't built" notes and its test flags describe that
+date, not main today.
 **Authors:** creative consultant and presentation lead, 2026-11-07.
 **Scope:** truce zones, meaning Sodium Row today.
 **Timing (technical lead):** after the owner's moving-versus-seated comparison,

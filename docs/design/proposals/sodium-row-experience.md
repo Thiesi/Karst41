@@ -293,14 +293,15 @@ fine:
    a Marked player until the Mark expires [new rule]. `not_marked` exists
    only as a dialogue condition; gating her talker's offer hides it in
    speech, but the Halo contract board and her counter stay open. Closing
-   the work itself is a rule change (§8, owner gate).
+   the work itself is a rule change (§8, owner gate). The owner approved
+   that closure on 2026-11-07 (§10, the decision table).
 3. **Escape takes skill.** That's geometry: the sanctuary is up the
    Neon Stair into the safe Core, and enforcers post at its foot. The
    Halo next door is a pocket, and it refuses a truce-breaker while they're
-   Marked or Sable is answering them (§10, Q7). During Curfew the Stair is shut, so on Curfew nights
-   there is no sanctuary: the Row's most dangerous night, and it should
-   say so. Two
-   alley passages give a choice. Hunters give up 20 seconds after losing
+   Marked or Sable is answering them (§10, Q7). During Curfew the Stair
+   is shut, so on Curfew nights there is no sanctuary: the Row's most
+   dangerous night, and it should say so. Two alley passages give a
+   choice. Hunters give up 20 seconds after losing
    sight [built]. A crewmate can black out the lights for 30 seconds from
    the Lattice [built]. Those are the stories people tell.
 
