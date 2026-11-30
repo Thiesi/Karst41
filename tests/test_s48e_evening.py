@@ -663,18 +663,22 @@ def test_the_first_evenings_death_wakes_in_the_nearest_vat_and_settles(evening):
     assert 'Sable considers it settled.' in lines
 
 
-def test_the_first_evenings_death_gets_no_wall_line_once_the_cap_is_spent(evening):
-    # Pins the cap: once three wall lines are spent (w14, w26, w18 here; a
-    # pair counts as one), the decant's w11 is silent. A finding for the
-    # re-rank, not a fix here. This walk is not the only realistic path: it
-    # crosses both Row regions with P8's budget open, w26 going to the Halo
-    # through the north and w18 coming back along y=27. In all six native
-    # runs at 790a385b a Sodium regular's bark held the 20 s budget during
-    # one of those three-second crossings, so only one region line came and
-    # w11 fired at the decant as the third (presentation lead, 7054104805).
-    # A caller who lingers in the regions is likelier to meet this walk's case.
-    walls = evening['walls']['Noor']
-    assert len(walls) == 3 and not {'w10', 'w11'} & set(walls), walls
+def test_every_death_on_the_evening_follows_the_cap(evening):
+    # The cap, over every caller who dies on the evening (#340, technical
+    # lead): one who dies with fewer than three lines spent hears the decant's
+    # line (w10 or w11); one who dies with three spent does not. A pair counts
+    # as one. A finding for the re-rank, not a fix here: which callers reach
+    # their death with the cap spent depends on the walk, and region lines
+    # can be refused while a bark holds P8's 20 s budget (presentation lead,
+    # 7054104805). At #340 no scripted caller dies with three spent (Noor:
+    # w14, w18, then w11), so the spent side is pinned without the walk in
+    # test_s48d_walls::test_a_death_decant_after_the_evening_cap_is_spent_is_silent.
+    assert evening['deaths']
+    for name in evening['deaths']:
+        walls = evening['walls'][name]
+        decant = [w for w in walls if w in ('w10', 'w11')]
+        before = walls[:walls.index(decant[0])] if decant else walls
+        assert (len(before) < 3) == bool(decant), (name, walls)
 
 
 def test_a_death_under_the_cap_hears_the_decant_line(evening):

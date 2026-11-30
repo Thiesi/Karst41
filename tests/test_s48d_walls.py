@@ -265,6 +265,22 @@ def test_w10_then_w11_on_two_decants_in_the_hall(shipped):
     assert player(game, me).progress['walls'] == ['w10', 'w11']
 
 
+@pytest.mark.parametrize('spent, said', [(2, ['w10']), (3, [])])
+def test_a_death_decant_after_the_evening_cap_is_spent_is_silent(shipped, spent, said):
+    # #340 (technical lead): the spent-cap case pinned without the evening's walk. The cap
+    # reads the session's count of lines heard this evening (walls.py: walls_heard against
+    # per_evening); at the cap the decant's line stays silent and unfired, under it w10 speaks.
+    game = HeadlessServer(quiet(shipped, 'w10', 'w11'), character_state={})
+    me = caller(game, 1, HALL, (6, 5))
+    game.step(TICK_HZ)
+    me.session.walls_heard = spent
+    walls(game).event(me.session.player_id, 'death_decant')
+    game.commit_commerce()
+    seconds(game, me, 25)
+    assert player(game, me).progress.get('walls', []) == said
+    assert me.session.walls_heard == min(spent + len(said), shipped.walls.per_evening)
+
+
 # --- rarity ------------------------------------------------------------------------
 
 def test_once_per_character_saved_with_the_character_across_a_reconnect_and_a_new_login(shipped):
@@ -454,7 +470,8 @@ def test_stepping_out_of_the_halo_is_not_inside_w18(shipped):
     """Creative lead: the voice's first appearance at the door is W14 alone."""
     w18 = next(ln for ln in shipped.walls.lines if ln.id == 'w18')
     inside = {(x, y) for rx, ry, wd, ht in w18.trigger.rects for x in range(rx, rx + wd) for y in range(ry, ry + ht)}
-    assert (89, 12) not in inside and (90, 12) not in inside and (86, 12) in inside  # Landing, door (#318).
+    assert (89, 12) not in inside and (90, 12) not in inside and (86, 12) in inside  # Approach, door (#318).
+    assert (88, 13) not in inside  # #340: leavers land on (88,13); W18 is x82-87 (creative lead, option A).
 
 
 def test_the_openings_view_wiring_does_not_depend_on_the_wall_voice(shipped, monkeypatch):
