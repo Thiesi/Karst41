@@ -454,7 +454,8 @@ def test_stepping_out_of_the_halo_is_not_inside_w18(shipped):
     """Creative lead: the voice's first appearance at the door is W14 alone."""
     w18 = next(ln for ln in shipped.walls.lines if ln.id == 'w18')
     inside = {(x, y) for rx, ry, wd, ht in w18.trigger.rects for x in range(rx, rx + wd) for y in range(ry, ry + ht)}
-    assert (89, 12) not in inside and (90, 12) not in inside and (86, 12) in inside  # Landing, door (#318).
+    assert (89, 12) not in inside and (90, 12) not in inside and (86, 12) in inside  # Approach, door (#318).
+    assert (88, 13) not in inside  # #340: leavers land on (88,13); W18 is x82-87 (creative lead, option A).
 
 
 def test_the_openings_view_wiring_does_not_depend_on_the_wall_voice(shipped, monkeypatch):
