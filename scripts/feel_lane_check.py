@@ -38,7 +38,10 @@ from collections.abc import Callable, Iterable
 
 # "Lane: feel lane" anywhere in the prose, but not "Feel lane: ..." or
 # "rule lane: ...". Code and quotes are not prose (see `prose`).
-DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )\blane\s*:[\s*_]*{lane}[ -]lane\b", re.IGNORECASE)
+# Emphasis may sit on either side of the colon ("**Lane**: feel lane"), and a
+# heading may stand in for it ("## Lane" with "feel lane" on the next line).
+DECLARATIONS = {lane: re.compile(rf"(?<![A-Za-z] )(?<![A-Za-z0-9])lane[*_]*[ \t]*(?::|\n)[\s*_]*{lane}[ -]lane\b",
+                                 re.IGNORECASE)
                 for lane in ("feel", "rule")}
 _FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[`~]*[ \t]*$|\Z)", re.MULTILINE | re.DOTALL)
 _SPAN = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)", re.DOTALL)
