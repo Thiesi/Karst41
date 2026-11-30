@@ -260,6 +260,20 @@ class Pocket(Region):
 
 
 @dataclass(frozen=True)
+class Post:
+    """#319 (Row 1b, from the round-4 demo): a resident's authored place.
+
+    Holding only: each post is one person's home, where they spawn and stay.
+    `seated` marks a seat inside a bar or at the court; the drawn weapon's
+    shy step (Row step 3) and the swaps (step 5) read it. Errand posts and
+    hold times come with step 5.
+    """
+
+    tile: Tile
+    seated: bool = False
+
+
+@dataclass(frozen=True)
 class Spawner:
     id: str
     npc: str
@@ -269,6 +283,7 @@ class Spawner:
     region: Region | None = None
     condition: str | None = None
     poses_as: str | None = None
+    posts: tuple[Post, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -30,9 +30,11 @@ two lanes. The PR names its lane in its description.
 **Feel lane.** For changes to how the game reads and sounds, not to how
 it works. A PR is in the feel lane only if all of these hold:
 
-- it changes no Python outside content (`src/karst41/content/`) and
-  presentation strings: player-visible text constants and their fit
-  limits, never logic;
+- it changes no Python except presentation strings: player-visible
+  text constants and their fit limits, never logic. Content data under
+  `src/karst41/content/` is free; the Python there (loader, schema,
+  validator) is logic. CI, packaging, deployment and scripts count as
+  code;
 - it moves no fingerprint: neither P3's digest nor the mechanics
   fingerprint, nor any fingerprint under an owner approval;
 - it touches no saving, loading, persistence or migration code, and no
@@ -51,9 +53,18 @@ A feel-lane PR needs:
 Its evidence is kept as CI artifacts, not committed, apart from that one
 capture pair. The technical lead still writes the record (§6), checking
 that the PR stays inside the lane and that the lead's yes is there. A CI
-check enforces the three conditions above. Until that check exists
-(§8.2), the technical lead checks them by hand and says so in the
-record. A PR that fails any condition is in the rule lane.
+check enforces the three conditions above (§8.2). The record also checks
+by hand, and says so, what that check cannot see:
+
+- that `.github/workflows/feel-lane.yml` is untouched, because a PR
+  that edits it can stop the check from running;
+- content fields that drive disclosure, such as an NPC template's
+  `poses_as` or cover, which are data and not code;
+- configuration and packaging files at the repository root that the
+  check does not list;
+- lane wording the check does not read as a lane label.
+
+A PR that fails any condition is in the rule lane.
 
 **Rule lane.** Everything else, reviewed as the rest of this document
 says, unchanged.
@@ -346,13 +357,39 @@ Limits:
 - PRs opened before the gate existed get a status on their next push,
   label change or comment.
 
-### 8.2 Not built
+### 8.2 Feel-lane check (built)
 
-0. **The feel-lane check (§1.1).** A CI job that fails a PR declaring
-   the feel lane when it changes Python outside content and presentation
-   strings, moves a fingerprint, or touches persistence or visibility
-   code. Until it is built the technical lead checks the lane by hand.
-   Tracked in #228.
+`.github/workflows/feel-lane.yml` runs `scripts/feel_lane_check.py`
+when a PR is opened, reopened, pushed, marked ready or has its
+description edited (#228, #330); a label change does not re-run it. The verdict
+always comes from `main`'s copy of the script.
+
+- **Declaration.** Only a PR whose description declares the feel lane
+  (`Lane: feel lane`) is judged. Labels are read from the prose only,
+  not from code, comments or quotes. A label that names neither lane,
+  both lanes declared, or a mention of the feel lane with no label
+  fails with "declare one lane".
+- **Condition 1.** A changed `.py` file passes only if it is on the
+  script's `STRING_MODULES` list (or is a test) and only string literals
+  in text positions changed, or the named fit limits within the 80x24
+  talk page. Tests may change their literals only; new test files fail.
+  Python under `content/`, CI, packaging, deployment, scripts and
+  sourceless code always fail.
+- **Condition 2.** P3's digest and the mechanics fingerprint are
+  computed at the merge base and at the head with the merge base's
+  harness; any difference, or a value that cannot be computed, fails.
+  The owner-approved fingerprint records must not change. The head's
+  code runs only in its own job, and the verdict job never runs it.
+- **Condition 3.** Any change to the script's `GUARDED` persistence and
+  visibility paths fails.
+- **On failure** it names each failed condition and its paths and says
+  the PR belongs in the rule lane.
+
+Whether `feel-lane` is a required status is the owner's setting. What
+it cannot see is listed in §1.1 and checked by hand in the record.
+
+### 8.3 Not built
+
 1. **Label-triggered review in CI.** A second `claude-code-action` job,
    started by the `needs-technical-review` label, given this document
    as its prompt. It could read canon and the diff and run headless door
@@ -367,4 +404,4 @@ Limits:
 
 Until one of these exists and has been seen working, review coverage is
 exactly §2: a review happens when it is requested and a technical lead
-session runs. The gate in 8.1 only makes a missing review visible.
+session runs. The gate in §8.1 only makes a missing review visible.

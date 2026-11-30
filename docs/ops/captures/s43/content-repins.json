@@ -34,15 +34,15 @@
     "pr": 252
   },
   "sodium-row-idle": {
-    "body_sha256": "ade9bbf465eb10403bd1b66c7788478e77121993e299609d8deab35cccbb78f1",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view",
-    "pr": 323
+    "body_sha256": "e5f4ad5a206cf278a9bb5670b03f1e17ebd8192a131a854664ce555088de48d2",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged",
+    "pr": 329
   },
   "sodium-row-walk": {
-    "frame_sha256": "3ce2732f718f4417b03219dff73821291de616663878a2b6730576af2e523d94",
-    "body_sha256": "b3a5fbd3fb8d498b1dcc87e55f08ce0b58b0fdd763936b41970e680992e15f1e",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view",
-    "pr": 323
+    "frame_sha256": "10fbab3caf2dd666f20a3c7aa00826fb012142f209b6d05b6c34b29798fd5570",
+    "body_sha256": "090ef41d7992493cb3ca2e3619c08a39227b71da1897b529fcad179c6431fcb4",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged",
+    "pr": 329
   },
   "sodium-tin-halo-idle": {
     "body_sha256": "d181ba9202e4ec3178421df08d1c64e6a43a72c44e01e2594b48eabe02083137",

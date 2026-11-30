@@ -110,7 +110,7 @@ CASES = [
         requirement={"kind": "pass", "ref": "key_nothing"})), "requirement: item 'key_nothing' does not exist"),
     Case("spawner count", _zone("fx-safe", lambda d: d["spawners"][0].update(count=0)), "count must be at least 1"),
     Case("spawner tile and region", _zone("fx-safe", lambda d: d["spawners"][0].update(
-        region={"x": 2, "y": 2, "w": 2, "h": 2})), "give exactly one of tile and region"),
+        region={"x": 2, "y": 2, "w": 2, "h": 2})), "give exactly one of tile, region and posts"),
     Case("spawner tile wall", _zone("fx-safe", lambda d: d["spawners"][0].update(tile=[0, 0])),
          "spawner fx-safe-recruiter: tile [0, 0] is not passable"),
     Case("spawner npc", _zone("fx-safe", lambda d: d["spawners"][0].update(npc="fx-nobody")),

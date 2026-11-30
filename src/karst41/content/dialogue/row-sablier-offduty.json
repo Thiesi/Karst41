@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "row-sablier-offduty",
+  "name": "Sablier staff, off duty",
+  "faction": "sablier",
+  "title": "Upstairs regular",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "member",
+      "text": "Clinic shift ended an hour ago. Don't make me look at anything.",
+      "when": [
+        "member_of sablier"
+      ],
+      "required": true
+    },
+    {
+      "id": "enemy",
+      "text": "Truce. I patch your kind on Tuesdays. Tonight I'm drinking.",
+      "when": [
+        "enemy_of_me"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake",
+      "text": "Vantongeren's? Keep that lease paper dry. The Row is wet.",
+      "when": [
+        "is_wake",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting",
+      "text": "We sit by the window so the Row can see we're fine. We are fine.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [],
+  "barks": [
+    {
+      "text": "Upstairs closes when the last of us remembers the Stair.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "The Halo's the far end, past Spare Parts. Bring chits and a steady hand.",
+      "weight": 2,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Half this street owes the Clinic. The other half hasn't noticed yet.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I've seen what the pink ones do to a liver. I had two anyway.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

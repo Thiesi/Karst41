@@ -2,12 +2,12 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "034997e38051185cacc5c52cdc43b616ba402da78624dbabba6673c8a6929b2c",
+  "sha256": "1a30f4bf5278d1e8f6421bef69516f74d15413cac7e5fb7a5ab7db2039d6cdee",
   "cases": 11040,
   "handlers": {
-    "characters": 1492,
+    "characters": 1402,
     "combat": 100,
-    "commerce": 166,
+    "commerce": 256,
     "contracts": 144,
     "fabrication": 34,
     "interlock": 412,
@@ -47,6 +47,11 @@
       "sha256_from": "ebdad60301516f9b34d69e7dbd1a60f90846d9d0978bf5b7435d9dda76db6498",
       "reason": "#318 Row 1a: Sodium Row and the Tin Halo take the round-4 demo maps (same sizes) and every object, exit and post is re-placed; 11016 -> 11040 cases. sodium-row 1008 rows out, 1056 in, 20 changed; sodium-tin-halo 520 out, 496 in, 16 changed; core-plaza 18 changed (to-sodium-row lands at (2,12), was (2,3)). The five Row bars are named (focus 'Row bar 1-5' -> bar names, focus-labels-repins.json, PR 323). Main's src on main's content still gives ebdad603",
       "approval": "https://github.com/Thiesi/Karst41/issues/318#issuecomment-7256026826"
+    },
+    {
+      "sha256_from": "034997e38051185cacc5c52cdc43b616ba402da78624dbabba6673c8a6929b2c",
+      "reason": "#319 Row 1b: the five Row bars sell (vendors row-upstairs, row-long-shift, row-quarter-tone, row-clause, row-spare-parts); 11040 cases, unchanged. Only sodium-row moves: 90 rows, the 9 tiles around each bar by key and intent, from characters (logs the bar's name) to commerce (opens its vendor menu); characters 1492 -> 1402, commerce 166 -> 256. The five bar focus labels go from inspect to open (focus-labels-repins.json, PR 329). This branch's code on main 3aedabaf's content still gives 034997e3",
+      "approval": "https://github.com/Thiesi/Karst41/issues/319#issuecomment-7265234491"
     }
   ]
 }

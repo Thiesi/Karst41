@@ -13,7 +13,7 @@ from karst41.content.schema import ObjectSpec, Vendor, VendorStock
 from karst41.server import bank, drugs
 from karst41.server.characters import Characters
 from karst41.server.inventory import Inventory
-from karst41.server.items import CACHE_SECONDS, CONSUMABLE_SECONDS, ItemInstance, availability, make_item
+from karst41.server.items import CACHE_SECONDS, CONSUMABLE_SECONDS, ItemInstance, availability, cooldown_line, make_item
 from karst41.server.lattice.programs import can_acquire, learn as learn_program
 from karst41.server.loop import TickContext
 from karst41.server.players import Player
@@ -336,8 +336,9 @@ class Commerce:
             block = template.consumable
             if not block:
                 raise ValueError(availability(template) or "You cannot use that item here.")
-            if draft.progress.get("item_cooldowns", {}).get(block.cooldown_class, 0) > now:
-                raise ValueError("That consumable class is cooling down.")
+            until = draft.progress.get("item_cooldowns", {}).get(block.cooldown_class, 0)
+            if until > now:
+                raise ValueError(cooldown_line(block.cooldown_class, until - now))
             if block.use_seconds and not from_channel:
                 self.using[session.id] = {"item": iid, "zone": av.zone, "tile": av.actor.position,
                     "until": now + block.use_seconds, "last_hit": av.actor.cooldowns.get("last_hit")}

@@ -16,7 +16,7 @@ def test_every_catalog_item_loads_and_canonical_numbers_match(repo_root: Path) -
     ids=set(re.findall(r"^\| `(\w+)`",schedule,re.MULTILINE))
     ids={i for i in ids if not i.startswith(("hymn_","dis_","apt_"))}
     assert ids <= tree.items.keys()
-    assert len([v for v in tree.vendors.values() if not v.relay])==19
+    assert len([v for v in tree.vendors.values() if not v.relay])==24  # #319: the Row's five bars.
     assert {v.relay for v in tree.vendors.values() if v.relay}==set(tree.relays)
     assert tree.items["wpn_halvard_hv7"].base_price==340
     assert tree.items["wpn_halvard_hv7"].weapon.ammo=="ammo_5x"
@@ -62,3 +62,28 @@ def test_catalog_authoring_is_reproducible(repo_root: Path) -> None:
         if "Price" in row: assert item.base_price==int(number(row["Price"]))
         if "Wt" in row: assert item.weight==number(row["Wt"])
         if "Dmg" in row: assert item.weapon.damage==int(number(row["Dmg"]))
+
+
+def test_319_the_rows_house_drinks_and_bar_vendors_match_canon(repo_root: Path) -> None:
+    """Game design 17.1 and the vendor table (owner: demo + shock -10, #319 7264119386)."""
+    tree=load_content(repo_root/"src/karst41/content")
+    drinks={"con_row_amber":("Upstairs Amber","Upstairs (Sodium Row)",15,30),
+            "con_row_shift":("Long Shift Lager","The Long Shift (Sodium Row)",10,8),
+            "con_row_low_note":("Low Note","The Quarter Tone (Sodium Row)",10,15),
+            "con_row_tally":("The Tally","The Clause (Sodium Row)",5,5),
+            "con_row_coolant":("Coolant","Spare Parts (Sodium Row)",10,12)}
+    for iid,(name,maker,stamina,price) in drinks.items():
+        item=tree.items[iid]
+        assert (item.name,item.maker,item.class_,item.tier,item.base_price)==(name,maker,"consumable",1,price), iid
+        assert item.consumable.effects=={"stamina":stamina,"shock":-10}, iid
+        assert item.consumable.cooldown_class=="food", iid
+    bars={"row-upstairs":("Upstairs","con_row_amber"),"row-long-shift":("The Long Shift","con_row_shift"),
+          "row-quarter-tone":("The Quarter Tone","con_row_low_note"),"row-clause":("The Clause","con_row_tally"),
+          "row-spare-parts":("Spare Parts","con_row_coolant")}
+    for vid,(name,drink) in bars.items():
+        vendor=tree.vendors[vid]
+        assert (vendor.name,vendor.zone,vendor.tier)==(name,"sodium-row","list"), vid
+        assert [s.item for s in vendor.stock]==[drink,"con_kestrel_ration"], vid
+    design=(repo_root/"docs/design/00-game-design.md").read_text(encoding="utf-8")
+    for vid,(name,drink) in bars.items():
+        assert f"| {name} | Sodium Row | `{drink}`, `con_kestrel_ration` | list |" in design, vid

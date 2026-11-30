@@ -39,9 +39,14 @@ def cast() -> ContentTree:
     return load_content(Path(__file__).parents[2]/'src/karst41/content')
 
 
+# #319 (Row 1b): the eight round-3 sets the Row's residents speak, live with their spawners.
+ROW_RESIDENTS = {'row-halvard-offduty', 'row-sablier-offduty', 'row-kestrel-crew', 'row-choir-listener',
+                 'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep'}
+
+
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:
     held_cast = (FIXED | MINOR | RECRUITERS | {'machine-mind-encounter'}) - HALL
-    assert set(cast.dialogue) == held_cast | HALL | {'row-street-regular', 'row-enforcer', ORDERLIES}
+    assert set(cast.dialogue) == held_cast | HALL | ROW_RESIDENTS | {'row-street-regular', 'row-enforcer', ORDERLIES}
     assert validate(cast) == []
     assert set(cast.bundles['s27-cast'].members['dialogue']) == held_cast - HUB
     assert set(cast.bundles['s48-hub-cast'].members['dialogue']) == HUB
@@ -49,13 +54,14 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
     assert all(cast.active('dialogue', did) for did in HUB)
     assert cast.active('dialogue', 'row-street-regular')  # #147's explicit street binding.
     assert cast.active('dialogue', 'row-enforcer')  # S44: the Sable enforcers' set.
-    assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES})
+    assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES} | ROW_RESIDENTS)
     assert not any(obj.params.get('dialogue') for zone in cast.zones.values() for obj in zone.meta.objects)
     assert not any(npc.dialogue in held_cast - HUB for npc in cast.npcs.values())
     assert {npc.id for npc in cast.npcs.values() if npc.dialogue} == {
         'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
         'npc-vendor-sodium-tin-halo-vesper', 'npc-vendor-core-precinct-warden-quartermaster',
         'npc-cast-okafor', 'npc-cast-vantongeren', 'npc-sablier-orderly',
+        *(f'npc-{did}' for did in ROW_RESIDENTS),
         *(f'npc-cast-{did}' for did in HUB - {'vesper', 'lindgren'})}
     assert not any(cell.dialogue for sector in cast.sectors.values() for cell in sector.cells)
 

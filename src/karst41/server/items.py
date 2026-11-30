@@ -1,5 +1,6 @@
 """Item instances and quality bounds (entities 2.2, game design 8.4)."""
 
+import math
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -11,6 +12,18 @@ QUALITY_MAX = 1.15
 SECURED_SLOTS = 3  # Game design 5.4.
 CACHE_SECONDS = 300  # Game design 5.4 / S12 dropped caches.
 CONSUMABLE_SECONDS = 10  # Game design 5.3.
+
+
+def cooldown_line(cooldown_class: str, remaining: float) -> str:
+    """#319: why a consumable is refused, in seconds left (presentation lead, #319 7264566674).
+
+    The food class is shared by the bar drinks and the ration, so it says so;
+    every other class gets the general line. The raw class id never shows.
+    N is the time left rounded up, 10 down to 1.
+    """
+    seconds = min(CONSUMABLE_SECONDS, max(1, math.ceil(remaining)))
+    wait = "1 second" if seconds == 1 else f"{seconds} seconds"
+    return f"Eat or drink again in {wait}." if cooldown_class == "food" else f"Too soon. Wait {wait}."
 
 
 @dataclass
