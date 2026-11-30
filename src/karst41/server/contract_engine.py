@@ -144,6 +144,10 @@ class Contracts:
                 'cost': f'{seconds:g}s {cost}', 'progress': f'{sum(progress.counts.values())}/{len(progress.targets)}',
                 'target': stage.target.object or stage.target.npc or stage.target.data or stage.target.core or stage.target.zone,
                 'retry': stage.retry}
+            if 'viewport' in body:
+                where = self.guide(instance, progress, actor, body)
+                body['objective'].update(where.payload())
+                body['objective']['approach'] = self.approach(session.player_id, stage) if where.beside else []
             window = ''
             if stage.window_seconds and progress.started_at is not None:
                 window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left | '
@@ -164,6 +168,41 @@ class Contracts:
                         'summary': f'{template.name} {status}'+(f' {left}s' if node.state != 'normal' else ''),
                         'escape': template.safe_return}
                     break
+
+    def guide(self, instance: Instance, progress: Progress, actor: Any, body: dict[str, Any]) -> Any:
+        """#334: where the current target is and which way to go, for the
+        first target this stage still needs (the Q card's choice)."""
+        from collections import Counter
+        from karst41.server.contracts.engine import target_key
+        from karst41.server.guidance import Guide, guide
+        quota = Counter(target_key(t) for t in progress.targets)
+        index = next((i for i, t in enumerate(progress.targets)
+                      if progress.counts.get(target_key(t), 0) < quota[target_key(t)]), 0)
+        target = progress.targets[index] if progress.targets else None
+        if target is None or actor is None:
+            return Guide()
+        if target.kind == 'npc':
+            person = self.world.actors.get(self.scenes.unit(instance, progress, index))
+            if person is None or not person.zone:
+                return guide(self.world, actor, target.zone, None)
+            seen = any(entry.get('id') == person.id for entry in body.get('actors', ()))
+            return guide(self.world, actor, person.zone, person.position, person=True, seen=seen)
+        tile = target.tile
+        if target.object and target.zone in self.world.zones:
+            obj = self.world.zones[target.zone].objects.get(target.object)
+            tile = obj.spec.tile if obj else None
+        return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
+
+    def approach(self, player: str, stage: Stage) -> list[dict[str, Any]]:
+        """#334: a stage's ways, shown beside its target, when it has a choice:
+        by hand (E) or jacked in at its linked control (J). The seconds come
+        from the engine, so the row says what the action really takes."""
+        if not stage.linked_control:
+            return []
+        from karst41.server.interlock import FLIP_SECONDS
+        hand = stage.seconds if stage.verb != 'plant' else self.duration(player, replace(stage, linked_control=None))
+        return [{'key': 'E', 'label': 'by hand', 'seconds': hand},
+                {'key': 'J', 'label': 'jack in', 'seconds': FLIP_SECONDS}]
 
     def duration(self, player: str, stage: Stage) -> float:
         presence = self.lat.presences.get(player)
