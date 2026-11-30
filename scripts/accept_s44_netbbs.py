@@ -42,7 +42,7 @@ import subprocess
 import traceback
 from typing import Any
 
-from acceptance_place import clear
+from acceptance_place import clear as clear_tile
 from accept_s10_netbbs import Connection, NativeProbe, wait
 from acceptance_settle import settled as settle
 from acceptance_hall import crossed_quietly
@@ -213,7 +213,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
 
             async def keep_stage_clear() -> None:
                 while me.position != STAGE:
-                    moved.extend(clear(world, ROW, STAGE, keep=(me,)))
+                    moved.extend(clear_tile(world, ROW, STAGE, keep=(me,)))
                     await asyncio.sleep(.5)
             keeper = asyncio.create_task(keep_stage_clear())
             try:
