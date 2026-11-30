@@ -254,11 +254,11 @@ class Contracts:
             return f'{PLANT_TRACE} trace where applicable; '+stage.cost
         return stage.cost
 
-    def log(self, pid: str, text: str) -> None:
+    def log(self, pid: str, text: str, *, confirmation: bool = False) -> None:
         session = self.game.combat.session(pid)
         if session:
             self.sim.log(session, text)
-            self.commerce.toast(session, text)
+            self.commerce.toast(session, text, confirmation=confirmation)
 
     def participant(self, pid: str) -> Participant:
         player = self.game.players[pid]
@@ -755,7 +755,7 @@ class Contracts:
             if success:
                 self.proposals.pop(proposal, None)
                 for pid in offered.roster:
-                    self.log(pid, 'Contract accepted. Nobody can join it now.')
+                    self.log(pid, 'Contract accepted. Nobody can join it now.', confirmation=True)
         self.write(draft, callback=committed)
 
     def reward(self, draft: Ledger, iid: str, payouts: tuple[Payout, ...]) -> tuple[dict[str, Any], dict[str, Any], dict[str, ItemInstance], int]:
