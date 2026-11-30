@@ -92,6 +92,12 @@ async def enter_row(probe: NativeProbe, caller: Connection) -> None:
         await probe.travel(caller, destination)
 
 
+# #338: every walk timeout, with who stood near its destination. Written to
+# s44-walk-timeouts.json on a failure and kept in the results.
+WALK_TIMEOUTS: list[dict[str, Any]] = []
+NEAR = 8  # Chebyshev radius around the destination for that record.
+
+
 async def walk_keeping_clear(probe: Any, caller: Connection, me: Actor, destination: tuple[int, int],
                              tiles: dict[tuple[int, int], tuple[int, int]], moved: list[str]) -> None:
     """#338: the probe's walk waits while anyone holds its destination, and
@@ -109,7 +115,16 @@ async def walk_keeping_clear(probe: Any, caller: Connection, me: Actor, destinat
             await asyncio.sleep(.5)
     keeper = asyncio.create_task(keep_clear())
     try:
-        await probe.walk(caller, destination)
+        try:
+            await probe.walk(caller, destination)
+        except AssertionError as timeout:
+            zone = world.zones[ROW]
+            record = {'destination': list(destination), 'caller': list(me.position), 'nearby': [
+                {'id': a.id, 'template': a.behaviour.get('template'), 'position': list(a.position)}
+                for a in sorted(zone.actors.values(), key=lambda a: a.id) if a is not me
+                and max(abs(a.x-destination[0]), abs(a.y-destination[1])) <= NEAR]}
+            WALK_TIMEOUTS.append(record)
+            raise AssertionError((*timeout.args, record)) from timeout
     finally:
         keeper.cancel()
         # A clearing task that died would leave only a walk timeout; surface its cause.
@@ -277,11 +292,15 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             # 4. The Halo's door refuses, with the minutes.
             door = next(ex for ex in zone.template.meta.exits if ex.target_zone == HALO)
             # #338: the door has one approach, (89,12), at the end of a
-            # three-wide corridor (run 46436919672 timed out at (84,12)).
-            # Both are kept clear; anyone moved goes west, out of the corridor.
-            approach = (door.tile[0]-1, door.tile[1])
+            # three-wide corridor (x 82-89, y 11-13) where the doorstep pair
+            # hold posts at (85,11) and (87,13); one more body at (86,12)
+            # closes every 4-way path (runs 46436919672, d5a8a8af 132x50
+            # modern). The door and the corridor's middle row are kept clear,
+            # leaving the posts alone; anyone moved goes to the free tile
+            # nearest (80,9), north of the corridor mouth.
+            lane = [door.tile] + [(x, door.tile[1]) for x in range(82, door.tile[0])]
             await walk_keeping_clear(probe, caller, me, door.tile,
-                                     {door.tile: (-9, 0), approach: (-8, 0)}, moved['halo_door'])
+                                     {tile: (80-tile[0], 9-tile[1]) for tile in lane}, moved['halo_door'])
             await delivered()
 
             def door_focused() -> bool:
@@ -424,16 +443,20 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          f'{list(PURSUER_AT)}, south of the doorway, hunting the caller (#263)',
                          f'until the caller reaches {list(STAGE)}, anyone else standing there is moved to the free '
                          'tile nearest (10,15) through World.free_tile and World.enter (#338); see moved_aside, by tier',
-                         'until the caller reaches the Halo door (90,12), anyone else on it or on its only approach '
-                         '(89,12) is moved to the free tile nearest (81,12), the same way (#338); see moved_aside',
+                         'until the caller reaches the Halo door (90,12), anyone else on it or on the corridor\'s '
+                         'middle row (82..89,12) is moved to the free tile nearest (80,9), the same way (#338); '
+                         'see moved_aside',
                          'price-target: the targeted regular holds still for that step, then wanders again (#225)',
                          'enforcer-ask: the enforcers hold still while the page is open, then are released (#225); the regulars hold still for the E press only, and a page opened on anyone but an enforcer is closed and retried (#247)'],
-            'fixture_walls': walls, 'moved_aside': moved_aside,
+            'fixture_walls': walls, 'moved_aside': moved_aside, 'walk_timeouts': WALK_TIMEOUTS,
             'presentation_acceptance': False, 'h1_layout_approval': False,
             's25_layout_approval': False}, indent=2)+'\n', encoding='utf-8', newline='\n')
         probe.report(f'S44 PASS {width}x{height}/{renderer}: price, hunted, bar pursuit, Halo, settled, ask')
     except BaseException:
         (root/'failure-trace.txt').write_text(traceback.format_exc(), encoding='utf-8')
+        if WALK_TIMEOUTS:
+            (root/'s44-walk-timeouts.json').write_text(json.dumps(WALK_TIMEOUTS, indent=2)+'\n',
+                                                       encoding='utf-8', newline='\n')
         raise
     finally:
         await probe.close()
