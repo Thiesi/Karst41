@@ -79,8 +79,14 @@ def test_ui_11_objective_retains_jobs_help_without_generic_e() -> None:
     context = [('E survey', 'Parcel')]
     objective = {'next_action': 'Survey Parcel', 'progress': '0/1', 'cost': '2s'}
     row = chrome.focus_hint('E survey Parcel  Next: legacy | E act Q jobs', 130, context, objective)
-    assert row.startswith('Next: Survey Parcel 0/1 | 2s  E survey Parcel')
-    assert 'Q jobs' in row and 'E act' not in row
+    # #334 (terminal UI 11, 7272457539): the cost shows only beside the
+    # target, with its way; away from it the row has none.
+    assert row.startswith('Next: Survey Parcel 0/1  E survey Parcel')
+    assert 'Q jobs' in row and 'E act' not in row and '2s' not in row
+    objective['approach'] = [{'key': 'E', 'label': 'by hand', 'seconds': 2, 'cost': '2 shock'}]
+    row = chrome.focus_hint('E survey Parcel  Next: legacy | E act Q jobs', 130, context, objective)
+    assert row.startswith('Next: Survey Parcel 0/1  E by hand 2s 2 shock')
+    assert 'Q jobs' in row and 'E act' not in row and 'E survey' not in row
 
 
 @pytest.mark.parametrize('jack_key', ['J', 'Ctrl-O'])
@@ -88,15 +94,17 @@ def test_ui_11_combined_group_drops_j_before_a_fitting_e(jack_key: str) -> None:
     focus = {'id': 'terminal', 'label': 'Tutorial terminal', 'verb': 'jack in at'}
     context = focus_context(focus, focus, jack_key)
     raw = context[0][0]+' '+context[0][1]
-    objective = {'next_action': 'Survey the marked loan cabinet', 'progress': '0/1', 'cost': '5s no fee'}
+    # #334: away from the target the row carries no cost, so the labels are
+    # longer by about what ` | 5s no fee` took, keeping the fit pressure.
+    objective = {'next_action': 'Survey the marked loan cabinet by the stair', 'progress': '0/1', 'cost': '5s no fee'}
     row = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
     # S48c3c-2: the short name comes before any drop, so `E/J` still fits;
     # the wider `E/Ctrl-O` drops its alias.
     group = 'E/J' if jack_key == 'J' else 'E'
-    assert row == f'Next: Survey the marked loan cabinet 0/1 | 5s no fee  {group} jack in at terminal'
-    objective['next_action'] += ' B2'
+    assert row == f'Next: Survey the marked loan cabinet by the stair 0/1  {group} jack in at terminal'
+    objective['next_action'] = 'Survey the marked loan cabinet in the cellar'
     row = chrome.focus_hint(raw+'  Next: legacy', 78, context, objective)
-    assert row == 'Next: Survey the marked loan cabinet B2 0/1 | 5s no fee  E jack in at terminal'
+    assert row == 'Next: Survey the marked loan cabinet in the cellar 0/1  E jack in at terminal'
 
 
 def test_ui_11_every_shipped_generic_public_terminal_uses_one_name_form(

@@ -14,6 +14,7 @@ import pytest
 
 from karst41.content.cp437 import round_trips
 from karst41.content.loader import load_content
+from karst41.content.schema import WAY_LABEL_MAX
 from karst41.door import marks
 from karst41.door.cells import CellBuffer, display_width
 from karst41.door.chrome import MARKED, focus_hint, objective_rows
@@ -28,7 +29,10 @@ from tests.harness import HeadlessServer
 ROOT = Path(__file__).parents[2]
 CONTENT = load_content(ROOT/'src/karst41/content')
 LONGEST = max((z.meta.name for z in CONTENT.zones.values()), key=display_width)
-WAYS = [{'key': 'E', 'label': 'by hand', 'seconds': 5}, {'key': 'J', 'label': 'jack in', 'seconds': 3}]
+WAYS = [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''}, {'key': 'J', 'label': 'loan terminal', 'seconds': 3, 'cost': ''}]
+# The widest ways the validator allows: two labels of WAY_LABEL_MAX cells and a real cost.
+WIDEST = [{'key': 'E', 'label': 'h' * WAY_LABEL_MAX, 'seconds': 12, 'cost': '25 shock'},
+          {'key': 'J', 'label': 'j' * WAY_LABEL_MAX, 'seconds': 3, 'cost': ''}]
 
 
 def stages():
@@ -55,6 +59,8 @@ def test_334_every_shipped_stage_fits_80x24_with_the_longest_route_name(template
                       {'next_action': label, 'progress': progress, 'place': '', 'route': '', 'marks': [[1, 1]],
                        'approach': WAYS},
                       {'next_action': label, 'progress': progress, 'place': '', 'route': '', 'marks': [[1, 1]],
+                       'approach': WIDEST},
+                      {'next_action': label, 'progress': progress, 'place': '', 'route': '', 'marks': [[1, 1]],
                        'approach': [], 'window': '180s left'}):
         for context in ((), (('E talk to', 'Dr. Ilse Vantongeren'), ('J jack in at', 'Public terminal (Plaza 1)'))):
             text = row(objective, context)
@@ -63,6 +69,9 @@ def test_334_every_shipped_stage_fits_80x24_with_the_longest_route_name(template
             assert '...' not in text and '…' not in text, text
             if objective['route']:
                 assert '→ ' in text, text
+            for way in objective['approach']:  # Key, seconds and cost together (7272457539).
+                shown = ' '.join(p for p in (way['key'], way['label'], f"{way['seconds']:g}s", way['cost']) if p)
+                assert shown in text, text
 
 
 def test_334_the_spec_rows_at_80x24():
@@ -73,7 +82,7 @@ def test_334_the_spec_rows_at_80x24():
     assert row({**base, 'place': '', 'route': '', 'marks': []}).startswith('Next: Check the parcel hatch  ')
     beside = row({**base, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '', 'approach': WAYS},
                  (('E release', 'Stairwell C parcel hatch'),))
-    assert beside.startswith('Next: Release the parcel hatch  E by hand 5s  J jack in 3s')
+    assert beside.startswith('Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s')  # Frame D.
     assert 'E release' not in beside  # The ways stand in for the keys they name.
     back = row({**base, 'next_action': 'Carry the parcel back to Vesper', 'place': 'The Tin Halo',
                 'route': 'The Tin Halo'})
@@ -101,7 +110,7 @@ def test_334_the_132x50_rows_wrap_whole_words_and_never_cut():
     assert [text for text, part in rows if part != 'label'] == ['at Block Street', '→ Sodium Row']
     here = objective_rows({**objective, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '',
                            'approach': WAYS}, 30)
-    assert here == [('Release the parcel hatch', 'label'), ('E by hand 5s', 'way'), ('J jack in 3s', 'way')]
+    assert here == [('Release the parcel hatch', 'label'), ('E by hand 5s', 'way'), ('J loan terminal 3s', 'way')]
     marked = objective_rows({**objective, 'place': '', 'route': ''}, 30)
     assert (MARKED, 'where') in marked
 

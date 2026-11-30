@@ -82,8 +82,8 @@ def test_334_in_the_targets_zone_the_target_is_marked_and_beside_it_the_ways_sho
     game.commit_commerce()
     seen = objective(game, caller)
     assert seen['next_action'] == 'Release the parcel hatch'
-    assert seen['approach'] == [{'key': 'E', 'label': 'by hand', 'seconds': 5},
-                                {'key': 'J', 'label': 'jack in', 'seconds': 3}]
+    assert seen['approach'] == [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''},
+                                {'key': 'J', 'label': 'loan terminal', 'seconds': 3, 'cost': ''}]  # Frame D.
     assert seen['cost'].startswith('5s ') and seen['marks'] == [hatch]
 
 
@@ -138,3 +138,49 @@ def test_334_rule_5_hidden_exits_are_never_routed_or_marked(job):
     seen = guide(world, world.actors[caller.session.player_id], 'terraces-blocks', (72, 24))
     assert (seen.route, seen.marks) == ('', ())
     assert seen.place == 'Block Street'  # Still says where; no way is known.
+
+
+def test_334_ways_keys_and_seconds_come_from_the_engine_labels_from_content(job):
+    game, caller, owner, iid = job
+    pid = caller.session.player_id
+    release = owner.content.contracts['vesper-first-thing'].stages[1]
+    assert release.ways == {'E': 'by hand', 'J': 'loan terminal'}
+    bare = replace(release, ways={})
+    assert [(w['key'], w['label']) for w in owner.approach(pid, bare)] == [('E', 'by hand'), ('J', 'jack in')]
+    alone = replace(bare, linked_control=None)
+    assert owner.approach(pid, alone) == [{'key': 'E', 'label': 'by hand', 'seconds': 5, 'cost': ''}]
+    assert owner.approach(pid, replace(alone, seconds=0)) == []  # Nothing to say: the row's E key stays.
+    restrain = replace(alone, verb='clear', resolution='subdue', target=replace(alone.target, kind='npc'))
+    [way] = owner.approach(pid, restrain)
+    assert way['cost'].endswith(' shock') and way['seconds'] > 0  # A real cost joins its way.
+    lattice = replace(alone, target=replace(alone.target, kind='core_room'))
+    assert owner.approach(pid, lattice) == []
+
+
+def test_334_the_validator_refuses_a_way_the_stage_does_not_offer():
+    from karst41.content.validate import validate
+    content = load_content(ROOT/'src/karst41/content')
+    template = content.contracts['vesper-first-thing']
+    check = template.stages[0]  # No linked control.
+    stages = (replace(check, ways={'J': 'loan terminal'}), *template.stages[1:])
+    content.contracts['vesper-first-thing'] = replace(template, stages=stages)
+    problems = [p.message for p in validate(content)]
+    assert any("way 'J' is not offered" in m for m in problems), problems
+
+
+@pytest.mark.parametrize('zone, tile, toward', [('vatside-clinics', None, 'core-plaza'),
+                                                ('core-plaza', (40, 10), 'sodium-row'),
+                                                ('sodium-row', (40, 12), 'sodium-tin-halo')])
+def test_334_the_errand_marks_its_way_with_the_same_route_search(zone, tile, toward):
+    content = load_content(ROOT/'src/karst41/content')
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    caller = game.connect()
+    create(game, caller, archetype=0, card='none')
+    player = game.core.contracts.game.players[caller.session.player_id]
+    player.progress['errand'] = True
+    place(game, caller, zone, tile or game.core.world.zones[zone].template.meta.spawn)
+    game.step(2)
+    body = game.core.characters.sim.views[caller.session.id].previous['body']
+    assert body['lesson']['marks'] == exits_to(game, zone, toward)
+    assert body['lesson']['text'].startswith('Card:')  # The text is as written.
