@@ -1,6 +1,8 @@
 # S47 — Off-loop storage writer: database saves never stall a tick
 
-**Status:** planned (filed 2026-11-12; the owner merges the filing)
+**Status:** done (#212, PR #274, merged 2026-11-26; follow-up notes in #275).
+It merged after S48's build PRs, as S48's "Lands before" allows (the last,
+S48e, #271, merged 2026-11-21); S48 itself stays open for the H1 session.
 **Primary model:** Claude Opus 5.5 (the engineer) · **Reviewer:** automated review, technical lead
 **Depends on:** S40 (design), S43, S44, S48 (lands first; owner 2026-11-12) · **Milestone:** headroom
 **Issue:** https://github.com/Thiesi/Karst41/issues/212

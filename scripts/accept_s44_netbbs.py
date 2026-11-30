@@ -292,12 +292,13 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             # 4. The Halo's door refuses, with the minutes.
             door = next(ex for ex in zone.template.meta.exits if ex.target_zone == HALO)
             # #338: the door has one approach, (89,12), at the end of a
-            # three-wide corridor (x 82-89, y 11-13) where the doorstep pair
-            # hold posts at (85,11) and (87,13); one more body at (86,12)
-            # closes every 4-way path (runs 46436919672, d5a8a8af 132x50
-            # modern). The door and the corridor's middle row are kept clear,
-            # leaving the posts alone; anyone moved goes to the free tile
-            # nearest (80,9), north of the corridor mouth.
+            # three-wide corridor (x 82-89, y 11-13). With the doorstep pair
+            # at (85,11) and (87,13), one more body at (86,12) closed every
+            # 4-way path (runs 46436919672, d5a8a8af 132x50 modern); #340
+            # moves them to (86,11) and (87,11). The door and the corridor's
+            # middle row stay kept clear, leaving the posts alone, because
+            # hunting guards still follow the caller in; anyone moved goes to
+            # the free tile nearest (80,9), north of the corridor mouth.
             lane = [door.tile] + [(x, door.tile[1]) for x in range(82, door.tile[0])]
             await walk_keeping_clear(probe, caller, me, door.tile,
                                      {tile: (80-tile[0], 9-tile[1]) for tile in lane}, moved['halo_door'])
