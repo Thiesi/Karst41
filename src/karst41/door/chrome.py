@@ -10,7 +10,7 @@ from typing import Any
 from karst41.layout import Layout, Rect
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.palette import Palette
-from karst41.door.fit import default_log_rows
+from karst41.door.fit import default_log_rows, wrap_text
 
 
 def box(buffer: CellBuffer, rect: Rect, palette: Palette, title: str = "") -> None:
@@ -26,16 +26,99 @@ def box(buffer: CellBuffer, rect: Rect, palette: Palette, title: str = "") -> No
         buffer.put(x + 2, y, truncate(" " + title + " ", w - 4), palette.style("title"))
 
 
+MARKED = 'marked on the map'
+
+
+def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
+    """#334 (job guidance, #316 7245182632): what, where and which way.
+
+    - `label`: the stage's label, with progress only when the stage has
+      more than one target;
+    - `where`: the target's zone; `marked on the map` in its zone when the
+      target is marked; nothing beside it (the ways replace it) or when the
+      next zone is the target's zone (it isn't repeated);
+    - `route`: `→ <next zone>`, or nothing;
+    - `ways`: the stage's ways beside the target, `E by hand 5s`, seconds
+      only when non-zero;
+    - `window`: a field window's `180s left`, or nothing.
+    """
+    label = clean_text(str(objective.get('next_action', ''))).strip()
+    if objective.get('progress'):
+        label += ' ' + clean_text(str(objective['progress']))
+    place, route = clean_text(str(objective.get('place') or '')), clean_text(str(objective.get('route') or ''))
+    ways = [' '.join(part for part in (clean_text(str(way.get('key', ''))), clean_text(str(way.get('label', ''))),
+                                       f"{way['seconds']:g}s" if way.get('seconds') else '') if part)
+            for way in objective.get('approach') or ()]
+    where = '' if ways or place and place == route else place or (MARKED if objective.get('marks') else '')
+    return {'label': label, 'where': where, 'route': '→ ' + route if route else '', 'ways': ways,
+            'window': clean_text(str(objective.get('window') or ''))}
+
+
+def _whole_words(text: str, budget: int) -> str:
+    """The longest whole-word prefix of `text` within `budget`, keeping at
+    least its first word and never adding `...` (#334)."""
+    words = text.split(' ')
+    shown = words[0]
+    for word in words[1:]:
+        if display_width(shown + ' ' + word) > budget:
+            break
+        shown += ' ' + word
+    return shown
+
+
+def objective_groups(objective: dict[str, Any], width: int | None = None) -> list[str]:
+    """#334: the 80x24 hint row's objective groups, two spaces apart:
+    `Next: <label>, <where>`, then `→ <route>`, then the ways. Too wide:
+    the zone goes, then the label is cut at whole words. `Next:`, the first
+    verb and the arrow are never dropped; the route's zone name is cut at
+    whole words too."""
+    parts = objective_parts(objective)
+    head = 'Next: ' + parts['label']
+    lead = [parts['window']] if parts['window'] else []
+    def groups(where: str, label_budget: int | None = None, route_budget: int | None = None) -> list[str]:
+        text = head if label_budget is None else _whole_words(head, label_budget)
+        route = parts['route'] if route_budget is None else _whole_words(parts['route'], route_budget)
+        return [*lead, text + (', ' + where if where else ''), *([route] if route else []), *parts['ways']]
+    full = groups(parts['where'])
+    if width is None or display_width('  '.join(full)) <= width:
+        return full
+    bare = groups('')
+    if display_width('  '.join(bare)) <= width:
+        return bare
+    others = display_width('  '.join(bare[len(lead)+1:])) + 2 if len(bare) > len(lead)+1 else 0
+    budget = width - display_width('  '.join(lead)) - (2 if lead else 0) - others
+    cut = groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])))
+    if display_width('  '.join(cut)) <= width or not parts['route']:
+        return cut
+    route_budget = max(display_width('→ ' + parts['route'][2:].split(' ')[0]),
+                       width - display_width('  '.join(cut[:len(lead)+1])) - 2
+                       - (display_width('  '.join(parts['ways'])) + 2 if parts['ways'] else 0))
+    return groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])), route_budget)
+
+
+def objective_rows(objective: dict[str, Any], width: int) -> list[tuple[str, str]]:
+    """#334: the objective's side-panel rows at 132x50 (the presentation NOW
+    section and the legacy panel), as (text, part): the label wrapped at
+    whole words in at most 2 rows, the window, `at <zone>` or `marked on the
+    map`, the route row, then the ways. No `...` cuts."""
+    parts = objective_parts(objective)
+    label = wrap_text(parts['label'], width) or ['']
+    if len(label) > 2:
+        label = [label[0], _whole_words(' '.join(label[1:]), width)]
+    rows = [(text, 'label') for text in label]
+    if parts['window']:
+        rows.append((parts['window'], 'window'))
+    if parts['where']:
+        rows.append((parts['where'] if parts['where'] == MARKED else 'at ' + parts['where'], 'where'))
+    if parts['route']:
+        rows.append((_whole_words(parts['route'], width), 'route'))
+    rows += [(way, 'way') for way in parts['ways']]
+    return rows
+
+
 def _objective_hint(objective: dict[str, Any], width: int | None = None) -> str:
-    """UI 11: retain Next, its verb, progress and the server's current cost."""
-    action = clean_text(str(objective['next_action'])).strip()
-    verb, _, target = action.partition(' ')
-    prefix = 'Next: ' + verb
-    suffix = f" {objective['progress']} | {objective['cost']}"
-    suffix = clean_text(suffix)
-    if target and width is not None:
-        target = truncate(target, max(0, width-display_width(prefix+' '+suffix)))
-    return prefix + (' '+target if target else '') + suffix
+    """UI 11 with #334's guidance: the objective's groups as one string."""
+    return '  '.join(objective_groups(objective, width))
 
 
 TRAILING_PAREN = re.compile(r'\s*\([^()]*\)\s*$')
@@ -213,6 +296,12 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
         return hint
     if raw and not hint.startswith(raw):
         context, raw = [], ''
+    if objective and not objective_in_panel and objective.get('approach'):
+        # #334: beside the target, the stage's ways stand in for the keys
+        # they name, so the same key never shows twice on the row.
+        keys = {str(way.get('key', '')).upper() for way in objective['approach']}
+        context = [(prefix, label) for prefix, label in context
+                   if not set(clean_text(prefix).split(' ')[0].upper().split('/')) & keys]
     labels = [clean_text(label).strip() for _, label in context]
     prefixes = [clean_text(prefix) for prefix, _ in context]
     objective_group = _objective_hint(objective) if objective and not objective_in_panel else ''
@@ -249,9 +338,13 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
               for prefix, name in zip(prefixes, names)]
     tail = [group for group in hint[len(raw):].strip().split('  ') if group]
     if objective:
-        # The legacy objective string also carries its action/journal help.
-        # The structured objective above owns the text and unabridged cost.
-        tail = ['Q jobs' if 'Next:' in group else group for group in tail]
+        # The server's plain objective string also carries its journal help.
+        # The structured objective above owns the text (#334); its Next and
+        # window groups are not repeated, and an older one-group form becomes
+        # Q jobs.
+        window = objective_parts(objective)['window']
+        tail = ['Q jobs' if 'Next:' in group and 'Q jobs' in group else group
+                for group in tail if group != window and ('Next:' not in group or 'Q jobs' in group)]
     tail = ['? help', *(group for group in tail if group != '? help')]
     for group in tail:
         if display_width('  '.join([*groups, group])) <= width:

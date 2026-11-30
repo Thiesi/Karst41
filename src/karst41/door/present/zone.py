@@ -9,7 +9,8 @@ import json
 from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
-from karst41.door.chrome import here_label, panel_names, word_prefix
+from karst41.door.chrome import here_label, objective_rows, panel_names, word_prefix
+from karst41.door import marks
 from karst41.door.layout import Layout
 from karst41.door.palette import Style
 from karst41.door.present import chrome
@@ -274,6 +275,16 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
             buffer.put(*at, '♦', paint('player_crew', bold=True))
 
 
+def objective_marks(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
+                    draw_origin: tuple[int, int] | None = None) -> None:
+    """#334: the objective's marks over everything drawn on the map."""
+    area, vp = layout.viewport, body['viewport']
+    ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
+    bounds = (max(area.x, ox), max(area.y, oy), min(area.right, ox + vp['w']) - 1, min(area.bottom, oy + vp['h']) - 1)
+    marks.draw(buffer, body, (ox, oy), bounds, paint('objective_mark_fg', 'objective_mark'),
+               paint('objective_mark', bold=True))
+
+
 ACTOR_SHAPES = {'actor-self': '@', 'actor-player': '☺', 'actor-npc': '☻', 'actor-drone': 'τ'}
 
 
@@ -479,9 +490,11 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         for text in plans[:2]:
             line(text, "log_place")
         if objective and layout.wide:
-            line(str(objective.get("next_action", "")), "panel_strong")
-            if objective.get("cost") and layout.height >= 30:
-                line(str(objective["cost"]), "panel_label")
+            # #334: what, where and which way, wrapped at whole words.
+            roles = {"label": "panel_strong", "where": "panel_text", "route": "panel_text",
+                     "window": "panel_label", "way": "panel_label"}
+            for text, part in objective_rows(objective, w - 1):
+                line(text, roles[part])
     # UI 6 (#260): HERE's, TARGET's and the drawn NEARBY rows' names are
     # fitted together once all are known, so a short form never collides.
     names: list[tuple[int, int, str, int, Style, str]] = []  # x, y, name, budget, style, kind
@@ -604,5 +617,6 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     draw_origin = origin(body, layout)
     terrain(buffer, body, layout, paint, draw_origin)
     people(buffer, body, layout, paint, draw_origin)
+    objective_marks(buffer, body, layout, paint, draw_origin)
     panel(buffer, body, layout, paint)
     head(buffer, body, layout, paint, notice=notice)

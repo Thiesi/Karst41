@@ -140,22 +140,28 @@ class Contracts:
             restraint = stage.verb == 'clear' and stage.resolution == 'subdue'
             seconds = self.duration(session.player_id, stage)
             cost = f'{SUBDUE_SHOCK} shock' if restraint else self.action_cost(stage)
+            # #334: progress only for more than one target, seconds only when
+            # non-zero (job guidance spec, #316 7245182632).
+            count = len(progress.targets)
             body['objective'] = {'next_action': stage.label or stage.verb,
-                'cost': f'{seconds:g}s {cost}', 'progress': f'{sum(progress.counts.values())}/{len(progress.targets)}',
+                'cost': (f'{seconds:g}s ' if seconds else '')+cost,
+                'progress': f'{sum(progress.counts.values())}/{count}' if count > 1 else '',
                 'target': stage.target.object or stage.target.npc or stage.target.data or stage.target.core or stage.target.zone,
                 'retry': stage.retry}
+            window = ''
+            if stage.window_seconds and progress.started_at is not None:
+                window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left'
+                body['objective']['cost'] = window+' | '+body['objective']['cost']
+                body['objective']['window'] = window
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
                 body['objective'].update(where.payload())
                 body['objective']['approach'] = self.approach(session.player_id, stage) if where.beside else []
-            window = ''
-            if stage.window_seconds and progress.started_at is not None:
-                window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left | '
-                body['objective']['cost'] = window+body['objective']['cost']
-            if 'viewport' in body:
                 body['objective']['compact_hint'] = True
                 if not body.get('me', {}).get('channel'):
-                    body['hint'] = f"{window}Next: {stage.label or stage.verb} {body['objective']['progress']} | {seconds:g}s {cost} | Q jobs"
+                    # The door builds the row from the objective; this is the
+                    # plain fallback, and its Next group becomes Q jobs there.
+                    body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
         if actor:
             for sid, node in self.state.services.nodes.items():
                 template = self.content.services[sid]
