@@ -89,9 +89,6 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     stage = Stage('survey', 'survey', target, 'interact', 'surveyed', 's39:survey')
     job = ContractTemplate('s39-survey', 'vesper', stages=(stage,), reward=Reward((0, 0)), min_grade=1, story=True)
     owner.content.contracts[job.id] = owner.state.engine.templates[job.id] = job
-    draft = owner.state.fork()
-    instance = draft.engine.accept(draft.engine.story_offer(job.id, caller.session.player_id),
-                                  (owner.participant(caller.session.player_id),), owner.now())
     staged = commerce_snapshot(probe.commerce)
     STAGING.append({'size': [width, height], 'tier': tier, 'at_staging': staged})
     print(json.dumps({'s39_staging_commerce': STAGING[-1]}), flush=True)
@@ -100,6 +97,11 @@ async def captures(probe: ContractProbe, width: int, height: int, tier: str) -> 
     except TimeoutError as busy:
         STAGING[-1]['after_60s'] = commerce_snapshot(probe.commerce)
         raise AssertionError(('commerce stayed busy before the fixture write', STAGING[-1])) from busy
+    # Fork only after commerce is idle, with no await before the write, so the
+    # draft includes whatever the pending commit installed (head review, #339).
+    draft = owner.state.fork()
+    instance = draft.engine.accept(draft.engine.story_offer(job.id, caller.session.player_id),
+                                  (owner.participant(caller.session.player_id),), owner.now())
     try:
         owner.write(draft)
     except ValueError as refusal:
