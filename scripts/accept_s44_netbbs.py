@@ -92,6 +92,31 @@ async def enter_row(probe: NativeProbe, caller: Connection) -> None:
         await probe.travel(caller, destination)
 
 
+async def walk_keeping_clear(probe: Any, caller: Connection, me: Actor, destination: tuple[int, int],
+                             tiles: dict[tuple[int, int], tuple[int, int]], moved: list[str]) -> None:
+    """#338: the probe's walk waits while anyone holds its destination, and
+    on a live Row a wanderer, resident or guard there timed it out. Until the
+    caller stands on `destination`, every half second, anyone else on one of
+    `tiles` (tile -> aside offset) is moved to the free tile nearest
+    tile + aside through World.free_tile and World.enter, their own entry
+    rules. The walk itself is unchanged; everyone moved goes into `moved`."""
+    world = probe.service.world
+
+    async def keep_clear() -> None:
+        while me.position != destination:
+            for tile, aside in tiles.items():
+                moved.extend(clear_tile(world, ROW, tile, keep=(me,), aside=aside))
+            await asyncio.sleep(.5)
+    keeper = asyncio.create_task(keep_clear())
+    try:
+        await probe.walk(caller, destination)
+    finally:
+        keeper.cancel()
+        # A clearing task that died would leave only a walk timeout; surface its cause.
+        if keeper.done() and not keeper.cancelled() and keeper.exception() is not None:
+            raise keeper.exception()
+
+
 async def accept(root: Path, door_python: Path, width: int, height: int, modern: bool, show: bool) -> None:
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     assert not subprocess.check_output(['git', 'status', '--porcelain'], text=True).strip()
@@ -106,7 +131,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
         core = probe.service.core
         walls = inject_bar(probe)
         zone = probe.service.world.zones[ROW]
-        moved_aside: dict[str, list[str]] = {}  # #338: per tier, everyone moved off STAGE.
+        moved_aside: dict[str, dict[str, list[str]]] = {}  # #338: per tier and walk, everyone moved aside.
         for tier in ('16', '256', 'truecolor'):
             kwargs = {'archetype': 3, 'sixteen': tier == '16', 'truecolor': tier == 'truecolor'}
             caller = await probe.open(width, height, 'Row'+tier, **kwargs)
@@ -203,26 +228,9 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             # you. After a breach north of the bar, the walk to SEEN rounds
             # the west corner out of its sight: it goes to that corner, sees
             # nothing, gives up after 20 s and walks home, never seeing SEEN.
-            # #338: the walk waits while anyone holds STAGE, and a wanderer
-            # or resident standing there timed it out (runs 46426887631,
-            # 46429821028). Until the caller arrives, anyone else on STAGE
-            # is moved aside through World.free_tile/World.enter (their own
-            # entry rules), every half second; the walk itself is unchanged.
-            world = probe.service.world
-            moved = moved_aside.setdefault(tier, [])
-
-            async def keep_stage_clear() -> None:
-                while me.position != STAGE:
-                    moved.extend(clear_tile(world, ROW, STAGE, keep=(me,)))
-                    await asyncio.sleep(.5)
-            keeper = asyncio.create_task(keep_stage_clear())
-            try:
-                await probe.walk(caller, STAGE)
-            finally:
-                keeper.cancel()
-                # A clearing task that died would leave only a walk timeout; surface its cause.
-                if keeper.done() and not keeper.cancelled() and keeper.exception() is not None:
-                    raise keeper.exception()
+            # #338: runs 46426887631 and 46429821028 timed out here.
+            moved = moved_aside.setdefault(tier, {'stage': [], 'halo_door': []})
+            await walk_keeping_clear(probe, caller, me, STAGE, {STAGE: (0, 4)}, moved['stage'])
             await wait(lambda: not any(a is not pursuer and a.position == PURSUER_AT
                                        for a in zone.actors.values()), 30)
             probe.service.world.enter(pursuer, ROW, PURSUER_AT)
@@ -268,7 +276,12 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
 
             # 4. The Halo's door refuses, with the minutes.
             door = next(ex for ex in zone.template.meta.exits if ex.target_zone == HALO)
-            await probe.walk(caller, door.tile)
+            # #338: the door has one approach, (89,12), at the end of a
+            # three-wide corridor (run 46436919672 timed out at (84,12)).
+            # Both are kept clear; anyone moved goes west, out of the corridor.
+            approach = (door.tile[0]-1, door.tile[1])
+            await walk_keeping_clear(probe, caller, me, door.tile,
+                                     {door.tile: (-9, 0), approach: (-8, 0)}, moved['halo_door'])
             await delivered()
 
             def door_focused() -> bool:
@@ -411,6 +424,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          f'{list(PURSUER_AT)}, south of the doorway, hunting the caller (#263)',
                          f'until the caller reaches {list(STAGE)}, anyone else standing there is moved to the free '
                          'tile nearest (10,15) through World.free_tile and World.enter (#338); see moved_aside, by tier',
+                         'until the caller reaches the Halo door (90,12), anyone else on it or on its only approach '
+                         '(89,12) is moved to the free tile nearest (81,12), the same way (#338); see moved_aside',
                          'price-target: the targeted regular holds still for that step, then wanders again (#225)',
                          'enforcer-ask: the enforcers hold still while the page is open, then are released (#225); the regulars hold still for the E press only, and a page opened on anyone but an enforcer is closed and retried (#247)'],
             'fixture_walls': walls, 'moved_aside': moved_aside,
