@@ -1,0 +1,174 @@
+"""#334: the guidance on screen. Hint row, side panel and map marks.
+
+The presentation lead's spec (#316 7245182632): every shipped stage's hint
+line fits at 80x24 with the longest route name; the 132x50 rows never cut
+with `...`; the marks draw in both renderers at both sizes, in 16 colours,
+256 and truecolor.
+"""
+
+from copy import deepcopy
+from dataclasses import asdict, replace
+from pathlib import Path
+
+import pytest
+
+from karst41.content.cp437 import round_trips
+from karst41.content.loader import load_content
+from karst41.door import marks
+from karst41.door.cells import CellBuffer, display_width
+from karst41.door.chrome import MARKED, focus_hint, objective_rows
+from karst41.door.palette import Palette
+from karst41.door.present import zone as drawing
+from karst41.door.present.paint import Paint
+from karst41.door.views.zone import render_zone
+from karst41.layout import compute
+from tests.character_helpers import create, place
+from tests.harness import HeadlessServer
+
+ROOT = Path(__file__).parents[2]
+CONTENT = load_content(ROOT/'src/karst41/content')
+LONGEST = max((z.meta.name for z in CONTENT.zones.values()), key=display_width)
+WAYS = [{'key': 'E', 'label': 'by hand', 'seconds': 5}, {'key': 'J', 'label': 'jack in', 'seconds': 3}]
+
+
+def stages():
+    for template in CONTENT.contracts.values():
+        for stage in template.stages:
+            yield template.id, stage
+
+
+def row(objective, context=(), width=None):
+    width = width or compute(80, 24).hint.width
+    raw = '  '.join(prefix + ' ' + label for prefix, label in context)
+    hint = (raw + '  ' if raw else '') + 'Next: ' + objective['next_action'] + '  Q jobs'
+    return focus_hint(hint, width, list(context), objective, fit_all=True)
+
+
+@pytest.mark.parametrize('template, stage', list(stages()), ids=lambda v: getattr(v, 'id', v))
+def test_334_every_shipped_stage_fits_80x24_with_the_longest_route_name(template, stage):
+    label = stage.label or stage.verb
+    verb = label.split(' ')[0]
+    width = compute(80, 24).hint.width
+    progress = '2/3' if stage.quantity > 1 else ''
+    for objective in ({'next_action': label, 'progress': progress, 'place': LONGEST, 'route': LONGEST + ' Annex',
+                       'marks': [[1, 1]], 'approach': []},
+                      {'next_action': label, 'progress': progress, 'place': '', 'route': '', 'marks': [[1, 1]],
+                       'approach': WAYS},
+                      {'next_action': label, 'progress': progress, 'place': '', 'route': '', 'marks': [[1, 1]],
+                       'approach': [], 'window': '180s left'}):
+        for context in ((), (('E talk to', 'Dr. Ilse Vantongeren'), ('J jack in at', 'Public terminal (Plaza 1)'))):
+            text = row(objective, context)
+            assert display_width(text) <= width, text
+            assert text.startswith(('Next: ' + verb, '180s left  Next: ' + verb)), text
+            assert '...' not in text and '…' not in text, text
+            if objective['route']:
+                assert '→ ' in text, text
+
+
+def test_334_the_spec_rows_at_80x24():
+    base = {'next_action': 'Check the parcel hatch', 'progress': '', 'marks': [[7, 10]], 'approach': []}
+    assert row({**base, 'place': 'Block Street', 'route': 'Sodium Row'}).startswith(
+        'Next: Check the parcel hatch, Block Street  → Sodium Row')
+    assert row({**base, 'place': '', 'route': ''}).startswith('Next: Check the parcel hatch, marked on the map')
+    assert row({**base, 'place': '', 'route': '', 'marks': []}).startswith('Next: Check the parcel hatch  ')
+    beside = row({**base, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '', 'approach': WAYS},
+                 (('E release', 'Stairwell C parcel hatch'),))
+    assert beside.startswith('Next: Release the parcel hatch  E by hand 5s  J jack in 3s')
+    assert 'E release' not in beside  # The ways stand in for the keys they name.
+    back = row({**base, 'next_action': 'Carry the parcel back to Vesper', 'place': 'The Tin Halo',
+                'route': 'The Tin Halo'})
+    assert back.startswith('Next: Carry the parcel back to Vesper  → The Tin Halo')  # Not repeated.
+
+
+def test_334_fit_drops_the_zone_then_cuts_the_label_never_the_arrow():
+    long = {'next_action': 'Survey the marked loan cabinet beside the long dark stair', 'progress': '1/3',
+            'place': 'Meridian Plaza', 'route': 'Central Tram Hub', 'marks': [[1, 1]], 'approach': []}
+    text = row(long, width=60)
+    assert 'Meridian Plaza' not in text and text.startswith('Next: Survey the marked')
+    assert text.endswith('→ Central Tram Hub') or '→ Central Tram Hub  ' in text
+    tiny = row(long, width=30)
+    assert tiny.startswith('Next: Survey') and '→ Central' in tiny
+
+
+def test_334_the_132x50_rows_wrap_whole_words_and_never_cut():
+    wide = compute(132, 50)
+    objective = {'next_action': 'Survey the marked loan cabinet beside the long dark stair in the old works',
+                 'progress': '', 'place': 'Block Street', 'route': 'Sodium Row', 'marks': [[1, 1]], 'approach': []}
+    rows = objective_rows(objective, wide.side.width - 1)
+    labels = [text for text, part in rows if part == 'label']
+    assert len(labels) == 2 and all(display_width(text) <= wide.side.width - 1 for text, _ in rows)
+    assert not any('...' in text for text, _ in rows)
+    assert [text for text, part in rows if part != 'label'] == ['at Block Street', '→ Sodium Row']
+    here = objective_rows({**objective, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '',
+                           'approach': WAYS}, 30)
+    assert here == [('Release the parcel hatch', 'label'), ('E by hand 5s', 'way'), ('J jack in 3s', 'way')]
+    marked = objective_rows({**objective, 'place': '', 'route': ''}, 30)
+    assert (MARKED, 'where') in marked
+
+
+@pytest.mark.parametrize('tile, arrow', [((-5, 5), '←'), ((50, 5), '→'), ((5, -9), '↑'), ((5, 40), '↓'),
+                                         ((-30, -2), '←'), ((-2, -30), '↑')])
+def test_334_an_off_map_mark_gets_one_cp437_edge_arrow(tile, arrow):
+    viewport = {'x': 0, 'y': 0, 'w': 20, 'h': 10}
+    [(x, y, glyph)] = marks.placements([tile], viewport, (2, 1), (2, 1, 21, 10))
+    assert glyph == arrow and round_trips(glyph)
+    assert 2 <= x <= 21 and 1 <= y <= 10
+    assert marks.placements([(3, 4)], viewport, (2, 1), (2, 1, 21, 10)) == [(5, 5, None)]
+
+
+def body_at(zone, tile, size):
+    content = deepcopy(CONTENT)
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    caller = game.connect(width=size[0], height=size[1])
+    create(game, caller, archetype=0, card='none')
+    owner, pid = game.core.contracts, caller.session.player_id
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    place(game, caller, zone, tile)
+    game.step(2)
+    return deepcopy(game.core.characters.sim.views[caller.session.id].previous['body'])
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+@pytest.mark.parametrize('tier', ['16', '256', 'truecolor'])
+@pytest.mark.parametrize('renderer', ['present', 'legacy'])
+@pytest.mark.parametrize('where', [('sodium-tin-halo', (34, 9)), ('terraces-blocks', (40, 20))])
+def test_334_marks_draw_in_both_renderers_sizes_and_tiers(size, tier, renderer, where):
+    body = body_at(*where, size)
+    layout = compute(*size)
+    palette = Palette(asdict(CONTENT.palette), tier)
+    bare = deepcopy(body)
+    bare['objective']['marks'] = []
+
+    def draw(view):
+        buffer = CellBuffer(*size)
+        if renderer == 'present':
+            drawing.render(buffer, view, layout, Paint(palette))
+            origin = drawing.origin(view, layout)
+            area, vp = layout.viewport, view['viewport']
+            bounds = (max(area.x, origin[0]), max(area.y, origin[1]),
+                      min(area.right, origin[0] + vp['w']) - 1, min(area.bottom, origin[1] + vp['h']) - 1)
+        else:
+            render_zone(buffer, view, layout, palette)
+            area, vp = layout.viewport, view['viewport']
+            origin = (area.x, area.y)
+            bounds = (area.x, area.y, area.x + min(area.width, vp['w']) - 1, area.y + min(area.height, vp['h']) - 1)
+        return buffer, origin, bounds
+
+    marked, origin, bounds = draw(body)
+    plain, _, _ = draw(bare)
+    wanted = marks.placements(marks.mark_tiles(body), body['viewport'], origin, bounds)
+    assert wanted
+    mark_bg = palette.style('objective_mark_fg', bg='objective_mark').bg
+    arrow_fg = palette.style('objective_mark').fg
+    for x, y, glyph in wanted:
+        cell = marked.cells[y][x]
+        if glyph is None:
+            assert cell.glyph == plain.cells[y][x].glyph and cell.style.bg == mark_bg
+        else:
+            assert cell.glyph == glyph and cell.style.fg == arrow_fg

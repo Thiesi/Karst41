@@ -1,0 +1,140 @@
+"""#334: job guidance on the server. What, where and which way.
+
+The presentation lead's spec (#316 7245182632) with the technical lead's
+rulings (#316 7245343043). Rule 5 (visibility) has one test per clause:
+the holder sees the target object and its route exits; a person is marked
+only while in sight; a target in a private interior is routed only as far
+as its door; hidden exits are never marked or routed.
+"""
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from karst41.content.loader import load_content
+from karst41.server.guidance import first_hop, guide
+from tests.character_helpers import create, place
+from tests.harness import HeadlessServer
+from tests.test_apartments import housing, housing_content, rent  # noqa: F401
+
+ROOT = Path(__file__).parents[2]
+
+
+@pytest.fixture
+def job():
+    content = load_content(ROOT/'src/karst41/content')
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    caller = game.connect()
+    create(game, caller, archetype=0, card='none')
+    owner, pid = game.core.contracts, caller.session.player_id
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    iid = next(iid for iid, j in owner.state.engine.instances.items() if j.template == 'vesper-first-thing')
+    return game, caller, owner, iid
+
+
+def objective(game, caller):
+    game.step(2)
+    return game.core.characters.sim.views[caller.session.id].previous['body']['objective']
+
+
+def exits_to(game, zone, target):
+    return sorted(list(ex.tile) for ex in game.core.world.zones[zone].template.meta.exits if ex.target_zone == target)
+
+
+def test_334_the_crew_beacon_and_job_guidance_share_one_route_search(job):
+    game, *_ = job
+    crews, content = game.core.crews, game.core.world.content
+    for source in content.zones:
+        for destination in content.zones:
+            hop = first_hop(content, source, destination)
+            assert crews.direction(source, destination) == (content.zones[hop].meta.name if hop else 'elsewhere')
+
+
+@pytest.mark.parametrize('zone, tile, place_name, route, toward', [
+    ('sodium-tin-halo', (34, 9), 'Block Street', 'Sodium Row', 'sodium-row'),
+    ('sodium-row', (40, 12), 'Block Street', 'Meridian Plaza', 'core-plaza'),
+    ('core-plaza', (40, 10), 'Block Street', 'Block Street', 'terraces-blocks'),
+])
+def test_334_away_from_the_target_the_step_says_where_and_which_way(job, zone, tile, place_name, route, toward):
+    game, caller, *_ = job
+    place(game, caller, zone, tile)
+    seen = objective(game, caller)
+    assert (seen['next_action'], seen['place'], seen['route']) == ('Check the parcel hatch', place_name, route)
+    assert seen['marks'] == exits_to(game, zone, toward) and seen['approach'] == []
+    assert seen['progress'] == ''  # One target: no 0/1 (spec).
+
+
+def test_334_in_the_targets_zone_the_target_is_marked_and_beside_it_the_ways_show(job):
+    game, caller, owner, iid = job
+    hatch = list(game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].spec.tile)
+    place(game, caller, 'terraces-blocks', (40, 20))
+    seen = objective(game, caller)
+    assert (seen['place'], seen['route'], seen['marks'], seen['approach']) == ('', '', [hatch], [])
+    place(game, caller, 'terraces-blocks', (73, 25))
+    owner.actions.perform(caller.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    game.commit_commerce()
+    seen = objective(game, caller)
+    assert seen['next_action'] == 'Release the parcel hatch'
+    assert seen['approach'] == [{'key': 'E', 'label': 'by hand', 'seconds': 5},
+                                {'key': 'J', 'label': 'jack in', 'seconds': 3}]
+    assert seen['cost'].startswith('5s ') and seen['marks'] == [hatch]
+
+
+def test_334_rule_5_the_holder_sees_the_target_object_and_route_exits_out_of_sight(job):
+    game, caller, *_ = job
+    place(game, caller, 'terraces-blocks', (40, 20))
+    game.step(2)
+    body = game.core.characters.sim.views[caller.session.id].previous['body']
+    hatch = game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].spec.tile
+    assert 'stairwell-c-parcel-hatch' not in {o['id'] for o in body['objects']}  # Not in sight...
+    assert body['objective']['marks'] == [list(hatch)]  # ...but marked for the job's holder.
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    game.step(2)
+    body = game.core.characters.sim.views[caller.session.id].previous['body']
+    assert body['objective']['marks'] == exits_to(game, 'sodium-tin-halo', 'sodium-row')
+
+
+def test_334_rule_5_a_person_is_marked_only_while_in_sight(job):
+    game, caller, *_ = job
+    world = game.core.world
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    actor = world.actors[caller.session.player_id]
+    assert guide(world, actor, 'sodium-tin-halo', (40, 10), person=True, seen=False).marks == ()
+    assert guide(world, actor, 'sodium-tin-halo', (40, 10), person=True, seen=True).marks == ((40, 10),)
+    assert guide(world, actor, 'sodium-tin-halo', (40, 10)).marks == ((40, 10),)  # An object needn't be seen.
+
+
+def test_334_rule_5_a_private_interior_is_routed_only_to_its_door(housing):  # noqa: F811
+    game, resident, outsider = housing
+    apartments, _, unit = rent(game, resident)
+    world = game.core.world
+    actor = world.actors[outsider.session.player_id]
+    place(game, outsider, unit.zone, world.free_tile(unit.zone, (6, 8), actor))
+    inside = unit.tile(unit.room.meta.spawn)
+    door = world.zones[unit.zone].objects[unit.door].spec.tile
+    seen = guide(world, actor, unit.zone, inside)
+    assert seen.marks == (tuple(door),) and not seen.beside
+    home = world.actors[resident.session.player_id]
+    assert guide(world, home, unit.zone, inside).marks == (inside,)  # The resident is marked in.
+
+
+def test_334_rule_5_hidden_exits_are_never_routed_or_marked(job):
+    game, caller, *_ = job
+    world = game.core.world
+    content = world.content
+    halo = content.zones['sodium-tin-halo']
+    hidden = tuple(replace(ex, hidden=True) for ex in halo.meta.exits)
+    content.zones['sodium-tin-halo'] = replace(halo, meta=replace(halo.meta, exits=hidden))
+    world.zones['sodium-tin-halo'].template = content.zones['sodium-tin-halo']
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    assert first_hop(content, 'sodium-tin-halo', 'terraces-blocks') is None
+    seen = guide(world, world.actors[caller.session.player_id], 'terraces-blocks', (72, 24))
+    assert (seen.route, seen.marks) == ('', ())
+    assert seen.place == 'Block Street'  # Still says where; no way is known.
