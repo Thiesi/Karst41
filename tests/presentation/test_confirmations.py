@@ -32,6 +32,7 @@ def zone(content, model, width=80, height=24):
 def test_the_toast_frame_takes_an_optional_confirmation_kind():
     validate('toast', dict(CONFIRMED), 'server')
     validate('toast', dict(NOTICE), 'server')
+    validate('toast', {**NOTICE, 'kind': 'notice', 'price': True}, 'server')  # Session.emit's notices (S44).
     with pytest.raises(ProtocolError):
         validate('toast', {**NOTICE, 'kind': 'price'}, 'server')  # Nothing else is a kind.
 
@@ -127,3 +128,21 @@ def test_objective_recorded_is_marked_on_a_real_stage(job_game):
     game.commit_commerce()
     recorded = [t for t in toasts(game, client) if t['text'] == 'Objective recorded.']
     assert recorded and all(t.get('kind') == 'confirmation' for t in recorded)
+
+
+def test_every_toast_a_live_session_sends_passes_the_doors_protocol(job_game):
+    # #343 CI at c798c165: the first protocol check refused Session.emit's existing
+    # kind "notice" (S44's price path), so the door's read_frame dropped every notice
+    # toast and its screen stopped. Both kinds now pass, and nothing else does.
+    game, client = job_game
+    owner, pid = game.core.contracts, client.session.player_id
+    client.session.emit('Sable considers it settled.', kind='notice', channel='system', role='ui_text',
+                        at=game.clock.now_utc().isoformat(), price=True)
+    client.session.emit('Maintenance soon.', kind='notice', channel='system', role='ui_text',
+                        at=game.clock.now_utc().isoformat())
+    owner.log(pid, 'Objective recorded.', confirmation=True)
+    owner.log(pid, 'The action could not be saved. Your supplies remain.')
+    sent = [f for f in game.frames_for(client) if f.type == 'toast']
+    assert {f.data.get('kind') for f in sent} == {'notice', 'confirmation', None}
+    for frame in sent:
+        validate('toast', dict(frame.data), 'server')
