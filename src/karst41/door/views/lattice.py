@@ -171,7 +171,18 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
     # The caption takes the rows under the field: 2, or 3 where the names need
     # it at 80x24, from the field's spare bottom row; never a cell's row.
     lines = caption(cells, edges, me.get("cell"), area.width-2)
-    for index, text in enumerate(lines[:max(0, area.y+area.height-(area.y+graph_height))]):
+    free = max(1, area.y+area.height-(area.y+graph_height))
+    if len(lines) > free:
+        # More link rows than room: never drop an exit silently. The last row
+        # says how many more there are (#351 review 7314715919).
+        shown = lines[:free]
+        hidden = len(lines)-free
+        if free > 1 and display_width(shown[-1]+f"  +{hidden} more") > area.width-2:
+            hidden += 1
+            shown[-1] = ''
+        shown[-1] = (shown[-1]+"  " if shown[-1] else "")+f"+{hidden} more"
+        lines = shown
+    for index, text in enumerate(lines):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     render_side(buffer, body, layout, palette, cells)
     if room is not None:
@@ -288,15 +299,21 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     rig_rows = me.get("rig", [])
 
     def rig_lines(per_row: int) -> list[Row]:
+        def label(r: dict[str, Any]) -> str:
+            # "Empty" is the server's own empty slot; any other name with no
+            # program of its own (inside a core, "Reserved by 1") is shown.
+            name = str(r.get('name', 'Empty'))
+            return f"{r['slot']} empty" if name == 'Empty' else f"{r['slot']} {name}"
         if per_row == 1:
             lines = []
             for r in rig_rows:
-                left = f"{r['slot']} {r.get('name', 'Empty')}" if r.get('program', True) else f"{r['slot']} empty"
-                right = f"{r['cd']:.1f}s" if r.get("cd") else ("ready" if r.get('program', True) else "")
+                left = label(r)
+                loaded = r.get('program') is not None and str(r.get('name', 'Empty')) != 'Empty'
+                right = f"{r['cd']:.1f}s" if r.get("cd") else ("ready" if loaded else "")
                 pad = side_w-display_width(left)-display_width(right)
                 lines.append((left+' '*max(1, pad)+right if right else left, "text"))
             return lines
-        compact = [f"{r['slot']} {r.get('name', 'Empty')}"+(f" {r['cd']:.1f}s" if r.get("cd") else "") for r in rig_rows]
+        compact = [label(r)+(f" {r['cd']:.1f}s" if r.get("cd") else "") for r in rig_rows]
         width = (side_w-(per_row-1))//per_row
         packed_rows = []
         for index in range(0, len(compact), per_row):

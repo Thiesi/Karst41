@@ -209,3 +209,40 @@ def test_350_no_core_owner_shares_the_cells_colour_at_any_tier(sector_views):
         for variant, cell in roles['light'][tier].items():
             same = sorted(o for o in owners if roles[o][tier][variant] == cell)
             assert not same, (tier, variant, cell, same)
+
+
+def test_351_a_slot_reserved_by_a_multi_slot_program_reads_as_reserved(info, sector_views):
+    # #351 review 7314715919: inside a core the server names a slot held by a
+    # multi-slot program "Reserved by N" with no program of its own
+    # (encounters.py:1373-1374); it never reads as an empty, loadable slot.
+    content, views = sector_views
+    body = deepcopy(views["lat-core"])
+    body["me"]["rig"] = [{"slot": 1, "program": "prg_umbrella", "name": "Umbrella", "cd": 0},
+                         {"slot": 2, "program": None, "name": "Reserved by 1", "cd": 0},
+                         {"slot": 3, "program": None, "name": "Empty", "cd": 0}]
+    for size in ((80, 24), (132, 50)):
+        _, terminal = draw(info, content, body, *size, "256")
+        screen = terminal.screen_text()
+        assert "2 Reserved by 1" in screen and "2 empty" not in screen
+        assert "3 empty" in screen and re.search(r"1 Umbrella +ready", screen)
+
+
+def test_351_links_past_the_caption_rows_are_counted_never_dropped(info, sector_views):
+    # #351 review 7314715919: with names too long for the rows under the field,
+    # the caption says how many more links there are.
+    content, views = sector_views
+    body = deepcopy(views["lat-sodium-row"])
+    degree = {c["id"]: sum(c["id"] in (e["a"], e["b"]) for e in body["edges"]) for c in body["cells"]}
+    here = body["me"]["cell"] = max(degree, key=degree.get)  # A four-link cell.
+    near = {e["b"] if e["a"] == here else e["a"] for e in body["edges"] if here in (e["a"], e["b"])}
+    assert len(near) == 4
+    long = "A long cell name that fills a caption row"  # Each "→ name nnn" fits one row; four don't fit three.
+    for cell in body["cells"]:
+        if cell["id"] in near:
+            cell["label"] = long+" "+cell["id"][-3:]
+    display, terminal = draw(info, content, body, 80, 24, "256")
+    area = display.layout.viewport
+    rows = terminal.screen_text().splitlines()[area.y+area.height-3:area.y+area.height]
+    shown = sum(row.count(long) for row in rows)
+    marker = re.search(r"\+(\d+) more", "\n".join(rows))
+    assert marker and shown+int(marker.group(1)) == len(near), rows

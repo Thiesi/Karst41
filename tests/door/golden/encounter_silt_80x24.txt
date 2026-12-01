@@ -13,7 +13,7 @@
 │ → The Floor / cell   ↓ The Floor / cell               │nobody                │
 │ ROOM / The Floor / cell                               │─ RIG ────────────────│
 │ > Sweeper 250/250 [warning]                           │1 Pick     2 Umbrella │
-│ patrol / always / 40 integrity, 25 body damage        │3 Empty               │
+│ patrol / always / 40 integrity, 25 body damage        │3 empty               │
 │ leave the warned cell; a prepared crew may commit ... │─ ROOM ───────────────│
 │                                                       │The Floor / cell      │
 ├──────────────────────────────────────────────────────────────────────────────┤
