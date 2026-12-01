@@ -8,7 +8,7 @@ import textwrap
 from types import SimpleNamespace
 from typing import Any
 
-from karst41.hints import resolve_keys
+from karst41.hints import keymap_named, resolve_keys
 from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
@@ -243,8 +243,7 @@ class Panels:
             # #345 3b (7297060948, ruling 3): a record's `{action}` keys are the
             # caller's, from the same keymap the lessons use; the row keeps the
             # authored text, so a keymap change shows at the next read.
-            keymaps = owner.content.keymaps.keymaps if owner.content.keymaps else ()
-            keymap = next((k for k in keymaps if k.id == session.keymap_id), None)
+            keymap = keymap_named(owner.content.keymaps, session.keymap_id)
             step = resolve_keys(row['next_action'], keymap) if row['next_action'] else ''
             return [f"Observed: {row['observation']}", f"Source says: {row['source']}: {row['claim']}",
                     f"Open question: {row['question'] or 'No further question recorded.'}",
@@ -331,7 +330,8 @@ class Panels:
                     +('retry allowed' if progress.stage.retry else 'no retry'))
                 restraint = progress.stage.verb == 'clear' and progress.stage.resolution == 'subdue'
                 seconds = owner.duration(pid, progress.stage)
-                cost = f'{SUBDUE_SHOCK} shock required; no fee.' if restraint else owner.action_cost(progress.stage)
+                cost = (f'{SUBDUE_SHOCK} shock required; no fee.' if restraint else
+                        owner.action_cost(progress.stage, keymap_named(owner.content.keymaps, session.keymap_id)))
                 detail.insert(2, f'Action: {seconds:g} s; {cost}')
                 if progress.stage.window_seconds and progress.started_at is not None:
                     left = max(0, ceil(progress.started_at+progress.stage.window_seconds-owner.now()))

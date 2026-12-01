@@ -8,6 +8,7 @@ from math import ceil
 from typing import Any, TYPE_CHECKING
 
 from karst41.content.schema import ContractTemplate, DataSpec, Stage, StageTarget
+from karst41.hints import keymap_named, resolve_keys
 from karst41.server.clock import TICK_HZ
 from karst41.server.contracts.engine import Fact, Instance, Offer, Participant, Payout, Progress, matches, target_record
 from karst41.server.contracts.ledger import Ledger
@@ -139,7 +140,8 @@ class Contracts:
             from karst41.server.npcs.templates import SUBDUE_SECONDS, SUBDUE_SHOCK
             restraint = stage.verb == 'clear' and stage.resolution == 'subdue'
             seconds = self.duration(session.player_id, stage)
-            cost = f'{SUBDUE_SHOCK} shock' if restraint else self.action_cost(stage)
+            keymap = keymap_named(self.content.keymaps, session.keymap_id)
+            cost = f'{SUBDUE_SHOCK} shock' if restraint else self.action_cost(stage, keymap)
             # #334: progress only for more than one target, seconds only when
             # non-zero (job guidance spec, #316 7245182632).
             count = len(progress.targets)
@@ -156,7 +158,7 @@ class Contracts:
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
                 body['objective'].update(where.payload())
-                body['objective']['approach'] = self.approach(session.player_id, stage) if where.beside else []
+                body['objective']['approach'] = self.approach(session.player_id, stage, keymap) if where.beside else []
                 body['objective']['compact_hint'] = True
                 if not body.get('me', {}).get('channel'):
                     # The door builds the row from the objective; this is the
@@ -201,7 +203,7 @@ class Contracts:
             tile = obj.spec.tile if obj else None
         return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
 
-    def approach(self, player: str, stage: Stage) -> list[dict[str, Any]]:
+    def approach(self, player: str, stage: Stage, keymap: Any = None) -> list[dict[str, Any]]:
         """#334: a stage's ways, shown beside its target (technical lead's
         ruling on #334; terminal UI 11). Keys and seconds come from the
         engine: E on a physical target, by hand, its seconds unjacked; J only
@@ -210,20 +212,24 @@ class Contracts:
         carried one, #336 7276013830), the flip's seconds. Labels come from
         `Stage.ways`, else "by hand" and "jack in". A way's cost is a real
         one only (shock); E with no seconds, no cost and no J to choose
-        against isn't shown, so the row's own E key stays."""
+        against isn't shown, so the row's own E key stays. The keys are
+        the caller's (#348): `interact` and `jack` from their keymap, so
+        under vi the J way reads Ctrl-O, as the row's jack group does."""
         from karst41.content.schema import PHYSICAL_TARGETS
         from karst41.server.interlock import FLIP_SECONDS
         from karst41.server.npcs.templates import SUBDUE_SHOCK
         ways: list[dict[str, Any]] = []
+        keymap = keymap or keymap_named(self.content.keymaps, None)
+        interact, jack_key = resolve_keys('{interact}', keymap), resolve_keys('{jack}', keymap)
         actor = self.world.actors.get(player)
         jack = bool(stage.linked_control and actor and actor.zone and self.lat.terminal(actor) is not None)
         if stage.target.kind in PHYSICAL_TARGETS:
             hand = self.duration(player, replace(stage, linked_control=None))
             shock = f'{SUBDUE_SHOCK} shock' if stage.verb == 'clear' and stage.resolution == 'subdue' else ''
             if hand or shock or jack:
-                ways.append({'key': 'E', 'label': stage.ways.get('E', 'by hand'), 'seconds': hand, 'cost': shock})
+                ways.append({'key': interact, 'label': stage.ways.get('E', 'by hand'), 'seconds': hand, 'cost': shock})
         if jack:
-            ways.append({'key': 'J', 'label': stage.ways.get('J', 'jack in'), 'seconds': FLIP_SECONDS, 'cost': ''})
+            ways.append({'key': jack_key, 'label': stage.ways.get('J', 'jack in'), 'seconds': FLIP_SECONDS, 'cost': ''})
         return ways
 
     def duration(self, player: str, stage: Stage) -> float:
@@ -247,12 +253,13 @@ class Contracts:
             return LIFT_SECONDS*multiplier
         return stage.seconds
 
-    @staticmethod
-    def action_cost(stage: Stage) -> str:
+    def action_cost(self, stage: Stage, keymap: Any = None) -> str:
+        """A stage's cost text; its `{action}` keys are the caller's (#348)."""
+        cost = resolve_keys(stage.cost, keymap or keymap_named(self.content.keymaps, None))
         if stage.verb == 'plant' and stage.target.kind == 'core_room':
             from karst41.server.contracts.actions import PLANT_TRACE
-            return f'{PLANT_TRACE} trace where applicable; '+stage.cost
-        return stage.cost
+            return f'{PLANT_TRACE} trace where applicable; '+cost
+        return cost
 
     def log(self, pid: str, text: str, *, confirmation: bool = False) -> None:
         session = self.game.combat.session(pid)

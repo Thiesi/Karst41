@@ -60,7 +60,7 @@
           "receipt_key": "vesper-first-thing:release-latch",
           "label": "Release the parcel hatch",
           "seconds": 5,
-          "cost": "E: manual 5 s, no fee. J: adjacent loan terminal, flip 3 s, trace 0. Both sheltered.",
+          "cost": "{interact}: manual 5 s, no fee. {jack}: adjacent loan terminal, flip 3 s, trace 0. Both sheltered.",
           "ways": {
             "E": "by hand",
             "J": "loan terminal"
