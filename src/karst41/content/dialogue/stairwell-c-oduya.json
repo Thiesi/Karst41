@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "stairwell-c-oduya",
+  "name": "Mrs. Oduya",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "oduya-released-2",
+      "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
+      "when": [
+        "contract_stage vesper-first-thing 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "oduya-released-3",
+      "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
+      "when": [
+        "contract_stage vesper-first-thing 3"
+      ],
+      "required": true
+    },
+    {
+      "id": "oduya-released-4",
+      "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
+      "id": "oduya-released-done",
+      "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "oduya-job",
+      "text": "Sent for something? Mind, it shuts again after two minutes. I'm not quick on the stairs.",
+      "when": [
+        "has_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "oduya-default",
+      "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [],
+  "barks": []
+}
