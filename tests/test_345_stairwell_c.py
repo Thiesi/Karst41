@@ -32,7 +32,7 @@ HASKELL = {'released': "Five, was it? I'd have got there.",
            'default': 'I tried holding the latch. Got to four and my shift started.'}
 RESIDENTS = {'stairwell-c-oduya': ('Mrs. Oduya', (69, 25), True, ODUYA),
              'stairwell-c-pell': ('Pell', (75, 25), False, PELL),
-             'stairwell-c-haskell': ('Haskell', (76, 25), True, HASKELL)}
+             'stairwell-c-haskell': ('Haskell', (75, 26), True, HASKELL)}
 # 7296871451 build notes: clear of the hatch, its approach, the loan terminal and the cabinet;
 # and of the stair door (74,24) and its approach, which the evening's walks use.
 KEEP_CLEAR = {(72, 24), (73, 25), (71, 25), (72, 25), (74, 24), (74, 25)}
@@ -76,6 +76,7 @@ def test_the_residents_hold_posts_clear_of_the_hatch_terminal_cabinet_and_door(c
         assert spawner.count == 1 and [(p.tile, p.seated) for p in spawner.posts] == [(tile, seated)]
         assert content.npcs[spawner.npc].name == name and content.npcs[spawner.npc].dialogue == sid
         assert tile not in KEEP_CLEAR and zone.tile_at(tile) == 'floor'
+        assert any(pocket.contains(tile) for pocket in zone.meta.pockets), tile  # Sheltered: #347 review 7303413912.
         assert all(max(abs(tile[0]-x), abs(tile[1]-y)) > 1 for x, y in {(72, 24), (71, 25), (72, 25), (73, 25)}), tile
 
 
@@ -90,6 +91,7 @@ def test_the_residents_stand_at_their_posts_on_the_live_core(content):
     standing = {a.behaviour.get('template'): a.position for a in zone.actors.values()}
     for sid, (_, tile, _, _) in RESIDENTS.items():
         assert standing.get('npc-'+sid) == tile, (sid, standing.get('npc-'+sid))
+        assert zone.safety_at(tile) == 'pocket', (sid, tile)  # No hostile reaches them at their posts.
 
 
 @pytest.mark.parametrize('keymap, e, j', [('arrows', 'E', 'J'), ('vi', 'E', 'Ctrl-O')])
