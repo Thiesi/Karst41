@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "stairwell-c-haskell",
+  "name": "Haskell",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "haskell-released-2",
+      "text": "Five, was it? I'd have got there.",
+      "when": [
+        "contract_stage vesper-first-thing 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "haskell-released-3",
+      "text": "Five, was it? I'd have got there.",
+      "when": [
+        "contract_stage vesper-first-thing 3"
+      ],
+      "required": true
+    },
+    {
+      "id": "haskell-released-done",
+      "text": "Five, was it? I'd have got there.",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "haskell-default",
+      "text": "I tried holding the latch. Got to four and my shift started.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [],
+  "barks": []
+}

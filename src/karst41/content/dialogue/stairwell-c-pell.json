@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "stairwell-c-pell",
+  "name": "Pell",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "pell-released-2",
+      "text": "Opened without a ticket. Kestrel will write it up as fixed.",
+      "when": [
+        "contract_stage vesper-first-thing 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "pell-released-3",
+      "text": "Opened without a ticket. Kestrel will write it up as fixed.",
+      "when": [
+        "contract_stage vesper-first-thing 3"
+      ],
+      "required": true
+    },
+    {
+      "id": "pell-released-done",
+      "text": "Opened without a ticket. Kestrel will write it up as fixed.",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "pell-job",
+      "text": "The super opens it from that terminal. Three seconds, when he bothers. I don't do his job.",
+      "when": [
+        "has_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "pell-default",
+      "text": "Kestrel block, Kestrel hatch, Kestrel super. Still stuck. Don't ask me to explain it.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [],
+  "barks": []
+}

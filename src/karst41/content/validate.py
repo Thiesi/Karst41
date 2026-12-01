@@ -1558,6 +1558,14 @@ class _Validator:
             for name in ("observation", "source", "claim"):
                 if not getattr(ev, name).strip():
                     self.report(*owner, f"{name} must not be empty")
+            if ev.next_action:
+                # #345 3b: the journal resolves `{action}` keys per keymap; every one must be bound.
+                from karst41.hints import resolve_keys
+                for keymap in (self.t.keymaps.keymaps if self.t.keymaps else ()):
+                    try:
+                        resolve_keys(ev.next_action, keymap)
+                    except KeyError as exc:
+                        self.report(*owner, f"next_action: unknown key {exc.args[0]!r} in the {keymap.id} keymap")
 
     def check_faction_sites(self) -> None:
         seen: set[str] = set()

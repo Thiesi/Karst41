@@ -1098,6 +1098,75 @@
       "dialogue": "solenne"
     },
     {
+      "id": "npc-stairwell-c-oduya",
+      "name": "Mrs. Oduya",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "stairwell-c-oduya"
+    },
+    {
+      "id": "npc-stairwell-c-pell",
+      "name": "Pell",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "stairwell-c-pell"
+    },
+    {
+      "id": "npc-stairwell-c-haskell",
+      "name": "Haskell",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "stairwell-c-haskell"
+    },
+    {
       "id": "npc-cast-dolf",
       "name": "Dolf",
       "faction": null,

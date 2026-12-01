@@ -455,6 +455,53 @@
         "w": 1,
         "h": 1
       }
+    },
+    {
+      "id": "stairwell-c-oduya",
+      "npc": "npc-stairwell-c-oduya",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            69,
+            25
+          ],
+          "seated": true
+        }
+      ]
+    },
+    {
+      "id": "stairwell-c-pell",
+      "npc": "npc-stairwell-c-pell",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            75,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stairwell-c-haskell",
+      "npc": "npc-stairwell-c-haskell",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            76,
+            25
+          ],
+          "seated": true
+        }
+      ]
     }
   ],
   "sector": "lat-terraces"

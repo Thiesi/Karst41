@@ -40,7 +40,7 @@
       "related_objective": "vesper-first-thing",
       "related_stage": "check-latch",
       "question": "Which release do you want to use?",
-      "next_action": "E at the hatch: 5 s, no fee. Or J at the loan terminal, enter the cabinet and flip: 3 s, trace 0."
+      "next_action": "Hold {interact} on the latch for 5 s, or jack in at the loan terminal beside it ({jack}) and flip the release, 3 s. No fee, no trace. It shuts again after two minutes."
     },
     {
       "id": "s19-hal-s1-1-recovery",

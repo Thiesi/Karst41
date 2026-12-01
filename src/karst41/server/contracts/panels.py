@@ -8,6 +8,7 @@ import textwrap
 from types import SimpleNamespace
 from typing import Any
 
+from karst41.hints import resolve_keys
 from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
@@ -239,9 +240,15 @@ class Panels:
             actions += [{'key': 'p', 'label': 'source text'}]
             place = self.place(SimpleNamespace(**{k: row['location'].get(k)
                                                   for k in ('zone', 'object', 'core', 'room', 'data')}))
+            # #345 3b (7297060948, ruling 3): a record's `{action}` keys are the
+            # caller's, from the same keymap the lessons use; the row keeps the
+            # authored text, so a keymap change shows at the next read.
+            keymaps = owner.content.keymaps.keymaps if owner.content.keymaps else ()
+            keymap = next((k for k in keymaps if k.id == session.keymap_id), None)
+            step = resolve_keys(row['next_action'], keymap) if row['next_action'] else ''
             return [f"Observed: {row['observation']}", f"Source says: {row['source']}: {row['claim']}",
                     f"Open question: {row['question'] or 'No further question recorded.'}",
-                    f"Next action: {row['next_action'] or 'Check the current contract objective.'}",
+                    f"Next action: {step or 'Check the current contract objective.'}",
                     *(['Where: '+place] if place else []),
                     'Publication: '+(row['publication'] or 'not published')], actions
         if selected.startswith('service:') and selected[8:] in owner.state.services.nodes:
