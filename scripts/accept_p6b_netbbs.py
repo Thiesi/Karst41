@@ -81,7 +81,7 @@ async def accept(root: Path, door_python: Path, size: tuple[int, int], tier: str
         body_position = caller.avatar.actor.position
         await caller.caller.write(b'j')
         await wait(lambda: caller.avatar.actor.stance == 'jacked')
-        await wait(lambda: 'INTEGRITY' in caller.caller.screen.screen_text())
+        await wait(lambda: 'INTEG ' in caller.caller.screen.screen_text())
         await caller.caller.write(b'j')
         await wait(lambda: caller.avatar.actor.stance == 'normal')
         await wait(lambda: 'Clinic Row' in caller.caller.screen.screen_text().splitlines()[0])

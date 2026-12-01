@@ -361,6 +361,9 @@ class _Validator:
             for gid in s.LATTICE_EDGE_GLYPHS:
                 if gid not in self.t.glyphs.glyphs:
                     self.report("glyphs", "glyphs", f"required Lattice edge glyph {gid!r} is missing", gid)
+            for gid in s.LATTICE_CELL_GLYPHS:
+                if gid not in self.t.glyphs.glyphs:
+                    self.report("glyphs", "glyphs", f"required Lattice cell glyph {gid!r} is missing", gid)
         for gid, char in sorted(self.t.glyphs.glyphs.items()):
             if len(char) != 1:
                 self.report("glyphs", "glyphs", f"glyph {gid!r} must be one character, got {char!r}", gid)

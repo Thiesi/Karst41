@@ -1,19 +1,19 @@
 ┌─CIVIC LEDGER / CORE──────────────────────────────────────────────────────────┐
-│                                                       │INTEGRITY 100/100     │
-│ (01)───(♦2)───(03)───(04)                             │TRACE 1               │
-│   │                                                   │BODY SAFE             │
-│   │                                                   │HP 130/130            │
-│ (09)                                                  │Pick 0.7s             │
-│                                                       │♦ Guest界             │
-│                                                       │RIG                   │
-│                                                       │1 Pick                │
-│                                                       │2 Umbrella            │
-│                                                       │3 Empty               │
-│                                                       │ROOM                  │
-│                                                       │Registry foyer        │
-│ ROOM / Registry foyer                                 │                      │
-│ > Tripwire 20/20 [warning 2.0s]                       │                      │
-│ alarm / entry / 8 integrity, 0 body damage            │                      │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ RUNNER ─────────────│
+│ .■──────■♦─────■──────■ . . . . . . . . . . . . . . . │INTEG ██████████ 100  │
+│ .│. . . . . . . . . . . . . . . . . . . . . . . . . . │TRACE ░░░░░│░░░░ 1    │
+│ .■. . . . . . . . . . . . . . . . . . . . . . . . . . │BODY Plaza SAFE       │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │HP 130/130            │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ NOW ────────────────│
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │Pick 0.7s             │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ NEAR ───────────────│
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │♦ Guest界             │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ RIG ────────────────│
+│ Registry foyer   ← Public index   → Ration records    │1 Pick           ready│
+│                                                       │2 Umbrella       ready│
+│ ROOM / Registry foyer                                 │3 empty               │
+│ > Tripwire 20/20 [warning 2.0s]                       │─ ROOM ───────────────│
+│ alarm / entry / 8 integrity, 0 body damage            │Registry foyer        │
 │ any attack; Sneakers delays it 3 s                    │                      │
 │                                                       │                      │
 ├──────────────────────────────────────────────────────────────────────────────┤

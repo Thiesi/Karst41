@@ -205,6 +205,23 @@
         "protan": 11
       }
     },
+    "lattice_cell": {
+      "truecolor": {
+        "default": "#A16207",
+        "deutan": "#A16207",
+        "protan": "#A16207"
+      },
+      "256": {
+        "default": 136,
+        "deutan": 136,
+        "protan": 136
+      },
+      "16": {
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
+      }
+    },
     "hardware": {
       "truecolor": {
         "default": "#A78BFA",

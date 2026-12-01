@@ -38,8 +38,9 @@ def test_ui_1_lattice_uses_registry_through_server_view(info: DoorInfo, repo_roo
     body['edges'] = [{'a': a['id'], 'b': b['id'], 'kind': 'public' if kind == 'open' else kind}]
     display, terminal = draw(info, content, body, 132, 50, '256')
     area = display.layout.viewport
-    x = area.x+3+round((4*(area.width-6)//7)/2) if axis == 'h' else area.x+3
-    y = area.y+1+round((4*(area.height-3)//5)/2) if axis == 'v' else area.y+1
+    # #350 4a: cells are centred at area.x+2 and the rows leave the caption room.
+    x = area.x+2+(4*(area.width-5)//7)//2 if axis == 'h' else area.x+2
+    y = area.y+1+(4*((area.height-3-3)//5))//2 if axis == 'v' else area.y+1
     assert terminal.cell(x, y) == '!'
 
 

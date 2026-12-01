@@ -11,6 +11,7 @@ from collections.abc import Callable
 from math import ceil
 from typing import Any
 
+from karst41.content.schema import LATTICE_CELL_GLYPHS
 from karst41.server.combat.engine import Combat
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import (
@@ -625,12 +626,15 @@ class Lattice:
                           "role": "faction_"+(peer.faction or "freelance"), "relation": relation,
                           "marker_role": {"hostile": "player_hostile", "allied": "player_crew"}.get(relation, "player_neutral")})
         cell = self.sectors.cells[sector.id][presence.cell]
+        zone = self.game.world.zones[actor.zone]
         return {"title": sector.district.upper()+" / LATTICE", "sector": sector.id,
             "theme": sector.theme or sector.district,
             "layout_size": list(sector.layout_size), "cells": cells, "edges": edges,
             # UI 1: glyphs are registry data; V2 owns modern-tier selection.
             "edge_glyphs": {kind: [self.content.glyphs.glyphs[f"lattice-edge-{kind}-{axis}"]
                                    for axis in ("h", "v")] for kind in ("open", "gated", "hidden")},
+            # Terminal UI 3 (#350 4a): cells by kind, core buildings and the dot field.
+            "cell_glyphs": {gid: self.content.glyphs.glyphs[gid] for gid in LATTICE_CELL_GLYPHS},
             "presences": peers, "me": {"cell": presence.cell, "integrity": presence.integrity, "integrity_max": presence.integrity_max,
                 "trace": presence.trace, "rig": [{"slot": i+1, "program": pid,
                     "name": self.content.programs[pid].name if pid in self.content.programs else "Empty", "cd": 0} for i, pid in enumerate(presence.rig)],
@@ -640,7 +644,7 @@ class Lattice:
                 "body_hp": actor.health, "body_hp_max": actor.health_max,
                 "hit_serial": actor.behaviour.get("hit_serial", 0), **self.sim.place_context(actor)},
             "room": None, "label": cell.label,
-            "body_safety": self.game.world.zones[actor.zone].safety_at(actor.position),
+            "body_safety": zone.safety_at(actor.position), "body_zone": zone.template.meta.name,
             "hint": "Arrows links  E uplink / enter  "+self.jack_key(session)+" jack out  Tab target  1-7 cast  R rig"}
 
     def tick(self, ctx: TickContext) -> None:

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from copy import deepcopy
+import re
 from dataclasses import asdict, replace
 
 import pytest
@@ -54,29 +55,29 @@ def test_ui_3_encounter_warnings_costs_and_escape_remain_visible(info, views, si
     body = bodies[scene]
     display, terminal = draw(info, content, body, *size, tier)
     text = terminal.screen_text()
-    assert 'INTEGRITY' in text and 'TRACE' in text and 'HP 130/130' in text
+    assert 'INTEG ' in text and 'TRACE ' in text and 'HP 130/130' in text
+    assert not re.search(r'\(\d\d\)', text)  # #350 4a: no (nn) anywhere.
     assert 'ROOM /' in text
     assert 'J escape' in text
     if scene == 'core':
         assert 'Tripwire' in text and 'Guest\u754c' in text
-        assert 'warning' in text and 'Pick 0.' in text
+        assert 'warning' in text and re.search(r'Pick +0\.', text)
     else:
-        assert 'BLACK ICE / BODY RISK' in text and 'SWEEP (' in text
+        assert 'BLACK ICE / BODY RISK' in text and 'SWEEP ' in text
         assert 'ESCAPE 1.9s' in text and 'Interruptions 0/3' in text
         assert 'Sweeper' in text
         assert len(body['room']['controls']) == 0
     # Check every marker's geometry independently of the drawing loop.
     area = display.layout.viewport
     columns, rows = body['layout_size']
-    height = max(4, area.height-5)
+    height = max(4, area.height-5-2)  # #350 4a: the 2-row caption sits under the graph.
     occupied = set()
     for cell in body['cells']:
-        x = area.x+1+cell['x']*(area.width-6)//max(1, columns-1)
-        y = area.y+1+cell['y']*(height-3)//max(1, rows-1)
-        marker = {(x+i, y) for i in range(4)}
-        assert not marker & occupied
-        occupied |= marker
-        assert terminal.cell(x, y) == '(' and terminal.cell(x+3, y) == ')'
+        x = area.x+2+cell['x']*(area.width-5)//max(1, columns-1)
+        y = area.y+1+cell['y']*((height-3)//max(1, rows-1))
+        assert (x, y) not in occupied
+        occupied.add((x, y))
+        assert terminal.cell(x, y) in '■╪∙∩∞'
     golden(f'encounter_{scene}_{size[0]}x{size[1]}', terminal, tier)
 
 
@@ -137,7 +138,7 @@ def test_ui_3_two_sweeps_and_peer_survive_full_rig_at_80_columns(info, views):
     body['me']['decoy'] = 10
     _, terminal = draw(info,content,body,80,24,'16')
     text = terminal.screen_text()
-    assert text.count('SWEEP (') == 2
+    assert text.count('SWEEP ') == 2
     assert all(value in text for value in ('Guest\u754c','BODY NPC RISK','BLACK ICE / BODY RISK',
         'SHIELD 14','DECOY 10','ESCAPE 1.9s','7 Signet','ROOM /'))
     assert 'BODY SAFE' not in text
