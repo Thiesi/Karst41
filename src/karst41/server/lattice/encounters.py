@@ -127,6 +127,20 @@ class Encounters:
         if session and not session.closed:
             self.lat.log(session, text, warning, kind=kind)
 
+    def place_line(self, room: Any, spec: Any) -> str:
+        """#350 4c: a room's place line, its first lore text, only in a core whose
+        rooms were authored as a floor plan (#353 review: other cores' lore is
+        walkthrough prose, not a place line)."""
+        if not getattr(spec, "floor_plan", False):
+            return ""
+        asset = self.content.text.get(room.lore[0]) if getattr(room, "lore", ()) else None
+        return next((line.strip() for line in asset.body.splitlines() if line.strip()), "") if asset else ""
+
+    def log_place(self, presence: Presence, room: Any, spec: Any) -> None:
+        """On arrival, "<label>. <place line>" once per visit (technical lead's ruling)."""
+        if line := self.place_line(room, spec):
+            self.log(presence, f"{room.label}. {line}")
+
     def hit_serial(self, presence: Presence) -> int:
         actor = self.actor(presence)
         return presence.hit_serial + int(actor.behaviour.get("hit_serial", 0))
@@ -220,6 +234,7 @@ class Encounters:
             presence.risk_consent.add(iid)
         if not spec.training:  # The training core enters with 8.1 and 8.2 alone (creative lead).
             self.log(presence, "You enter "+spec.name+". B returns along the entry; J starts escape.")
+            self.log_place(presence, instance.graph.room(instance.graph.entry), spec)
         if black:
             self.log(presence, "BLACK ICE / NPC BODY RISK remains active for this run.", True)
         self.trace(presence, 0, entered=True)
@@ -1043,6 +1058,8 @@ class Encounters:
             presence.effects.expire(tick)
             if presence.room_destination and tick >= presence.move_until:
                 presence.room, presence.room_destination = presence.room_destination, None
+                if not presence.descent and (instance := self.core(presence)):
+                    self.log_place(presence, instance.graph.room(presence.room), instance.graph.spec)
                 if hasattr(self.game, 'contracts'):
                     self.game.contracts.entered(presence)
                 if presence.descent:
@@ -1374,11 +1391,12 @@ class Encounters:
                 row["name"] = f"Reserved by {occupied[slot]+1}"
         if instance:
             graph = instance.graph
-            body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4],
+            body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4], floor_plan=getattr(graph.spec, "floor_plan", False),
                 label=graph.room(presence.room).label,
                 hint=self.lat.jack_key(session)+" escape  B retreat  E room  Tab target  1-7 cast  R rig")
             body["cells"] = [{"id": room.id, "x": room.pos[0], "y": room.pos[1], "kind": "room",
-                "label": room.label, "owner": "private" if graph.spec.owner_kind == "private" else graph.spec.owner,
+                "label": room.label, "place": self.place_line(room, graph.spec),
+                "owner": "private" if graph.spec.owner_kind == "private" else graph.spec.owner,
                 "tier": graph.spec.tier} for room in graph.rooms.values()]
             body["edges"] = [{"a": room.id, "b": other, "kind": "public",
                 "label": room.label+" / "+graph.room(other).label}
@@ -1431,7 +1449,7 @@ class Encounters:
                     "requires_contract": data.scope == "mission" and not self.mission_of(player.id, data.id),
                     "cast_seconds": LIFT_SECONDS*(float(self.content.programs["prg_ledger"].effect.params["lift_multiplier"]) if "prg_ledger" in presence.rig else 1),
                     "trace_cost": 0 if self.policy(presence) == "none" else LIFT_TRACE})
-            body["room"] = {"id": room.id, "label": room.label, "ice": body["room"], "data": data_rows,
+            body["room"] = {"id": room.id, "label": room.label, "place": self.place_line(room, graph.spec), "ice": body["room"], "data": data_rows,
                 "controls": [{"id": c.id, "label": c.label, "action": c.action,
                     "target": {"zone": c.target.zone, "object": c.target.object},
                     "reset_seconds": c.reset_seconds, "scope": c.scope,

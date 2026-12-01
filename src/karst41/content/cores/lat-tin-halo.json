@@ -6,6 +6,7 @@
   "owner_kind": "npc",
   "tier": 2,
   "trace_policy": "black",
+  "floor_plan": true,
   "hardware": [
     {
       "zone": "sodium-tin-halo",
@@ -21,10 +22,13 @@
   "rooms": [
     {
       "id": "entry",
-      "label": "Entry",
+      "label": "Front door",
       "pos": [
         0,
-        0
+        1
+      ],
+      "lore": [
+        "lattice-halo-room-front-door"
       ],
       "neighbours": [
         "room-1",
@@ -36,10 +40,13 @@
     },
     {
       "id": "room-1",
-      "label": "Index",
+      "label": "The Board",
       "pos": [
-        1,
+        0,
         0
+      ],
+      "lore": [
+        "lattice-halo-room-the-board"
       ],
       "neighbours": [
         "entry",
@@ -51,10 +58,13 @@
     },
     {
       "id": "room-2",
-      "label": "Service room 2",
+      "label": "Back bar",
       "pos": [
-        0,
+        1,
         1
+      ],
+      "lore": [
+        "lattice-halo-room-back-bar"
       ],
       "neighbours": [
         "entry",
@@ -75,10 +85,13 @@
     },
     {
       "id": "room-3",
-      "label": "Archive",
+      "label": "Back room",
       "pos": [
         1,
-        1
+        0
+      ],
+      "lore": [
+        "lattice-halo-room-back-room"
       ],
       "neighbours": [
         "room-1",
