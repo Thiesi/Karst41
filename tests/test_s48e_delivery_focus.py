@@ -1,9 +1,10 @@
 """S48e wording (c) and walk finding 3: E names the item a stage moves.
 
 Presentation lead, via the technical lead: at Vesper's counter with the
-parcel, the focus reads "E hand over Stuck-door Package"; at the shelf it
-reads "E take Stuck-door Package"; UI 11's short form keeps the last word
-("E hand over Package") where the whole name does not fit. One helper serves
+parcel, the focus reads "E hand over Vesper's parcel"; at the shelf it
+reads "E take Vesper's parcel"; UI 11's short form keeps the last word
+("E hand over parcel") where the whole name does not fit. #345 3a renamed the
+item from "Stuck-door Package"; its id is unchanged. One helper serves
 both verbs. Same target, tile and outcome as before.
 """
 
@@ -72,11 +73,11 @@ def screen(game, caller, raw, width, height, tmp_path) -> str:
 
 
 @pytest.mark.parametrize('width, height, shown', [
-    (80, 24, 'E hand over Package'), (132, 50, 'E hand over Stuck-door Package')])
+    (80, 24, 'E hand over parcel'), (132, 50, "E hand over Vesper's parcel")])
 def test_the_delivery_focus_hands_the_parcel_over_by_name(tmp_path, width, height, shown):
     game, caller, raw, job = at_the_counter_with_the_parcel(width, height)
     view = game.core.characters.sim.views[caller.session.id].previous['body']
-    assert view['focus'] == {'id': 'vesper', 'label': 'Stuck-door Package', 'verb': 'hand over'}
+    assert view['focus'] == {'id': 'vesper', 'label': "Vesper's parcel", 'verb': 'hand over'}
     text = screen(game, caller, raw, width, height, tmp_path)
     assert shown in text, text
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))
@@ -85,15 +86,15 @@ def test_the_delivery_focus_hands_the_parcel_over_by_name(tmp_path, width, heigh
 
 
 @pytest.mark.parametrize('width, height, shown', [
-    (80, 24, 'E take Stuck-door Package'), (132, 50, 'E take Stuck-door Package')])
+    (80, 24, "E take Vesper's parcel"), (132, 50, "E take Vesper's parcel")])
 def test_the_pickup_takes_the_parcel_by_name(tmp_path, width, height, shown):
     # Presentation lead, walk finding 3: a pickup names the item it gives,
     # not the shelf. At the shelf the whole name fits both sizes; where it
-    # does not, UI 11's short form is "E take Package" (pinned below).
-    assert short_name('Stuck-door Package') == 'Package'
+    # does not, UI 11's short form is "E take parcel" (pinned below).
+    assert short_name("Vesper's parcel") == 'parcel'
     game, caller, raw, job = at_the_counter_with_the_parcel(width, height, stop_at_the_shelf=True)
     view = game.core.characters.sim.views[caller.session.id].previous['body']
-    assert view['focus'] == {'id': 'stairwell-c-parcel', 'label': 'Stuck-door Package', 'verb': 'take'}
+    assert view['focus'] == {'id': 'stairwell-c-parcel', 'label': "Vesper's parcel", 'verb': 'take'}
     text = screen(game, caller, raw, width, height, tmp_path)
     assert shown in text, text
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))

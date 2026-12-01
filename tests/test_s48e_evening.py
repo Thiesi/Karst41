@@ -645,7 +645,7 @@ def test_vespers_job_is_paid_by_hand_by_jack_and_after_skipping(evening):
 
 def test_the_delivery_is_handed_over_by_name(evening):
     for name, focus in evening['delivery_focus'].items():
-        assert focus == {'id': 'vesper', 'label': 'Stuck-door Package', 'verb': 'hand over'}, (name, focus)
+        assert focus == {'id': 'vesper', 'label': "Vesper's parcel", 'verb': 'hand over'}, (name, focus)
 
 
 def test_the_boards_first_generated_offer_is_finished_and_paid(evening):

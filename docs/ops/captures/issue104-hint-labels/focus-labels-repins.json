@@ -165,6 +165,22 @@
       ],
       "reason": "#335 step 2b: Mira Solenne's counter opens her vendor menu",
       "pr": 337
+    },
+    {
+      "removed": [
+        [
+          "inspect",
+          "Vesper parcel shelf"
+        ]
+      ],
+      "added": [
+        [
+          "inspect",
+          "Parcel shelf"
+        ]
+      ],
+      "reason": "#345 part 3a: the Stairwell C shelf sign reads 'Parcel shelf' (owner approval https://github.com/Thiesi/Karst41/issues/345#issuecomment-7297294037)",
+      "pr": 346
     }
   ]
 }
