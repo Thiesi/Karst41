@@ -1,12 +1,14 @@
 """S13 layouts through the real display and independent ANSI terminal."""
 
 from copy import deepcopy
+import re
 from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
 
 from karst41.content.loader import load_content
+from karst41.door.cells import display_width
 from karst41.door.model import Display
 from karst41.server.protocol import Frame, encode
 from tests.character_helpers import act, create, place
@@ -52,24 +54,38 @@ def draw(info, content, body, width, height, tier):
 @pytest.mark.parametrize("size", [(80, 24), (132, 50)])
 @pytest.mark.parametrize("tier", ["16", "256", "truecolor"])
 def test_design_ui_3_all_eleven_layouts_no_overlap_and_wide_peer(info, sector_views, size, tier, golden):
+    # #350 4a (terminal UI 3 l.589-602): glyphs by kind, never (nn); cores as
+    # buildings with their initial; a 2-row caption of where you are and every link.
     content, views = sector_views
     width, height = size
     for body in views.values():
         display, terminal = draw(info, content, body, width, height, tier)
         screen = terminal.screen_text()
-        assert "INTEGRITY 100" in screen and "TRACE 0" in screen and "BODY SAFE" in screen
+        assert "INTEG ██████████ 100" in screen and "TRACE " in screen
+        assert re.search(r"BODY .*SAFE", screen), screen
         assert "Runner界" in screen and "Pick" in screen and "Umbrella" in screen
+        assert not re.search(r"\(\d\d\)", screen) and "[C" not in screen
+        for name in ("RUNNER", "NEAR", "RIG"):
+            assert "─ "+name+" ─" in screen
         positions = set()
         area = display.layout.viewport
         columns, rows = body["layout_size"]
+        spacing = (area.height-3-3)//(rows-1)
         for cell in body["cells"]:
-            x = area.x+1+cell["x"]*(area.width-6)//(columns-1)
-            y = area.y+1+cell["y"]*(area.height-3)//(rows-1)
-            occupied = {(px, y) for px in range(x, x+4)}
+            x = area.x+2+cell["x"]*(area.width-5)//(columns-1)
+            y = area.y+1+cell["y"]*spacing
+            core = cell["kind"] == "core_entrance"
+            occupied = {(px, y) for px in range(x-1, x+2)} if core else {(x, y)}
             assert not positions.intersection(occupied)
             positions.update(occupied)
-            assert terminal.cell(x, y) in ("(", "[")
-            assert terminal.cell(x+3, y) in (")", "]")
+            if core:
+                assert terminal.cell(x, y) == ("?" if cell.get("offline") else
+                                               next(ch.upper() for ch in cell["label"] if ch.isalpha()))
+            else:
+                assert terminal.cell(x, y) in "■╪∙∩∞"
+        caption_rows = screen.splitlines()[area.y+area.height-3:area.y+area.height-1]
+        here = next(cell for cell in body["cells"] if cell["id"] == body["me"]["cell"])
+        assert caption_rows[0][area.x+1:].startswith(here["label"]), caption_rows
         golden(f"lattice_{body['sector']}_{width}x{height}", terminal, tier)
 
 
@@ -103,6 +119,71 @@ def test_issue_67_fractional_ice_numbers_are_compact_without_changing_state(info
     _, terminal = draw(info, content, body, *size, tier)
     screen = terminal.screen_text()
     assert '19.99/40' in screen and '10.01 integrity' in screen
-    assert 'INTEGRITY 19.99/100' in screen
+    assert 'INTEG ' in screen and ' 19.99' in screen
     assert '19.9925' not in screen and '10.0075' not in screen
     assert body == original
+
+
+def captions(content):
+    """Every shipped sector's cells with their caption inputs, all cells known."""
+    for sid, sector in content.sectors.items():
+        cells = [{"id": c.id, "x": c.pos[0], "y": c.pos[1], "label": c.label} for c in sector.cells]
+        ids = {c.id for c in sector.cells}
+        edges = [{"a": c.id, "b": o} for c in sector.cells for o in c.neighbours if o in ids and c.id < o]
+        labels = {c.id: c.label for c in sector.cells}
+        for cell in sector.cells:
+            yield sid, sector, cells, edges, cell, [labels[o] for o in cell.neighbours if o in ids]
+
+
+@pytest.mark.parametrize("size, most", [((80, 24), 3), ((132, 50), 2)])
+def test_350_every_shipped_cell_captions_whole_where_you_are_first(sector_views, size, most):
+    # Technical lead's caption ruling (a) on #350 4a, with the presentation lead's
+    # conditions: row 1 is where you are; links pack below, a whole "→ name" per
+    # row, never cut; at most 3 rows at 80x24 and 2 at 132x50.
+    from karst41.door.views.lattice import caption
+    from karst41.layout import compute
+    content, _ = sector_views
+    width = compute(*size).viewport.width-2
+    for sid, sector, cells, edges, cell, neighbours in captions(content):
+        rows = caption(cells, edges, cell.id, sector.district, width)
+        assert len(rows) <= most, (sid, cell.id, rows)
+        assert rows[0] in (f"{cell.label}, {sector.district}", cell.label), (sid, cell.id, rows)
+        assert all(display_width(row) <= width and "..." not in row for row in rows), (sid, cell.id, rows)
+        for label in neighbours:
+            assert sum(bool(re.search("[←↑→↓] "+re.escape(label)+"(  |$)", row)) for row in rows[1:]) == 1, \
+                (sid, cell.id, label, rows)
+
+
+def test_350_a_third_caption_row_costs_the_field_no_cell_or_link(info, sector_views):
+    # At 80x24 the third row is the field's spare bottom row: every known cell
+    # and link still draws, and the cell you're in is never pushed off.
+    from karst41.door.views.lattice import caption
+    from karst41.layout import compute
+    content, views = sector_views
+    width = compute(80, 24).viewport.width-2
+    tall = {}
+    for sid, sector, cells, edges, cell, _ in captions(content):
+        if len(caption(cells, edges, cell.id, sector.district, width)) == 3:
+            tall.setdefault(sid, cell.id)
+    assert tall  # The 26 four-link cells listed on #350 4a.
+    for sid, here in tall.items():
+        body = deepcopy(views[sid])
+        body["me"]["cell"] = here
+        display, terminal = draw(info, content, body, 80, 24, "256")
+        area = display.layout.viewport
+        columns, rows = body["layout_size"]
+        spacing = (area.height-3-3)//(rows-1)
+        at = {c["id"]: (area.x+2+c["x"]*(area.width-5)//(columns-1), area.y+1+c["y"]*spacing) for c in body["cells"]}
+        lowest = max(y for _, y in at.values())
+        assert lowest < area.y+area.height-3  # The caption starts below every cell row.
+        for cell in body["cells"]:
+            x, y = at[cell["id"]]
+            assert terminal.cell(x, y) != " ", (sid, cell["id"])
+        for edge in body["edges"]:
+            (ax, ay), (bx, by) = at[edge["a"]], at[edge["b"]]
+            if max(abs(bx-ax), abs(by-ay)) > 2:
+                assert terminal.cell((ax+bx)//2, (ay+by)//2) in "─│═║·:┄┆", (sid, edge)
+        screen = terminal.screen_text().splitlines()
+        label = next(c["label"] for c in body["cells"] if c["id"] == here)
+        assert screen[area.y+area.height-3][area.x+1:].startswith(label), (sid, screen[area.y+area.height-3])
+        assert screen[area.y+area.height-1][area.x+1:].strip(), (sid, "the third caption row")

@@ -90,6 +90,14 @@
     "lattice-edge-gated-v": "║",
     "lattice-edge-hidden-h": "·",
     "lattice-edge-hidden-v": ":",
-    "actor-drone": "τ"
+    "actor-drone": "τ",
+    "lattice-cell": "■",
+    "lattice-cell-gated": "╪",
+    "lattice-cell-hidden": "∙",
+    "lattice-cell-uplink": "∩",
+    "lattice-cell-descent": "∞",
+    "lattice-core-left": "▐",
+    "lattice-core-right": "▌",
+    "lattice-field": "·"
   }
 }

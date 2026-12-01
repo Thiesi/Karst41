@@ -44,6 +44,10 @@ def _key(name: str) -> dict[str, str]:
 
 LATTICE_EDGE_GLYPHS = tuple(f"lattice-edge-{kind}-{axis}"
     for kind in ("open", "gated", "hidden") for axis in ("h", "v"))
+# Terminal UI 3 (l.589-598, #350 4a): cells by kind, core buildings and the dot field.
+LATTICE_CELL_GLYPHS = ("lattice-cell", "lattice-cell-gated", "lattice-cell-hidden", "lattice-cell-uplink",
+                       "lattice-cell-descent", "lattice-core-left", "lattice-core-right", "lattice-field",
+                       "box2-h", "box2-v", "box2-tl", "box2-tr", "box2-bl", "box2-br")
 
 
 @dataclass(frozen=True)

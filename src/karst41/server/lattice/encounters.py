@@ -1374,7 +1374,7 @@ class Encounters:
                 row["name"] = f"Reserved by {occupied[slot]+1}"
         if instance:
             graph = instance.graph
-            body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4],
+            body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4], district=graph.spec.name,
                 label=graph.room(presence.room).label,
                 hint=self.lat.jack_key(session)+" escape  B retreat  E room  Tab target  1-7 cast  R rig")
             body["cells"] = [{"id": room.id, "x": room.pos[0], "y": room.pos[1], "kind": "room",
