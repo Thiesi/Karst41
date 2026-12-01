@@ -47,7 +47,10 @@ LATTICE_EDGE_GLYPHS = tuple(f"lattice-edge-{kind}-{axis}"
 # Terminal UI 3 (l.589-598, #350 4a): cells by kind, core buildings and the dot field.
 LATTICE_CELL_GLYPHS = ("lattice-cell", "lattice-cell-gated", "lattice-cell-hidden", "lattice-cell-uplink",
                        "lattice-cell-descent", "lattice-core-left", "lattice-core-right", "lattice-field",
-                       "box2-h", "box2-v", "box2-tl", "box2-tr", "box2-bl", "box2-br")
+                       "box2-h", "box2-v", "box2-tl", "box2-tr", "box2-bl", "box2-br",
+                       # #350 4c: the floor plan's rooms and their contents.
+                       "box-h", "box-v", "box-tl", "box-tr", "box-bl", "box-br",
+                       "lattice-data", "lattice-control", "lattice-ice")
 
 
 @dataclass(frozen=True)
@@ -555,6 +558,9 @@ class Core:
     affiliation: str | None = None
     trace_policy: Literal["civic", "corporate", "black", "street", "none"] | None = None
     entry: str | None = None
+    floor_plan: bool = False
+    """#350 4c: the rooms' authored positions mirror a real place, so the door
+    may draw them as its floor plan. An opt-in, never inferred from size."""
 
 
 IceTrigger = Literal["entry", "data", "trace", "timer", "touch", "passage", "always"]

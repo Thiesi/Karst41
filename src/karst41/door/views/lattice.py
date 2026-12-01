@@ -19,7 +19,11 @@ from karst41.formatting import display_number
 CELL_GLYPHS = {'lattice-cell': '■', 'lattice-cell-gated': '╪', 'lattice-cell-hidden': '∙',
                'lattice-cell-uplink': '∩', 'lattice-cell-descent': '∞', 'lattice-core-left': '▐',
                'lattice-core-right': '▌', 'lattice-field': '.', 'box2-h': '═', 'box2-v': '║',
-               'box2-tl': '╔', 'box2-tr': '╗', 'box2-bl': '╚', 'box2-br': '╝'}
+               'box2-tl': '╔', 'box2-tr': '╗', 'box2-bl': '╚', 'box2-br': '╝',
+               'box-h': '─', 'box-v': '│', 'box-tl': '┌', 'box-tr': '┐', 'box-bl': '└', 'box-br': '┘',
+               'lattice-data': '■', 'lattice-control': '◘', 'lattice-ice': '‼'}
+PLAN_BOX = (12, 3)  # The smallest room box a floor plan draws (#350 4c); smaller falls back to nodes.
+PLAN_GAP = (3, 2)
 # CP437's four arrows; shipped sectors and cores link only along the grid.
 ARROWS = {(0, -1): '↑', (-1, 0): '←', (1, 0): '→', (0, 1): '↓'}
 CAPTION_ROWS = 2
@@ -113,6 +117,89 @@ def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: A
     return best+groups
 
 
+def plan_boxes(cells: list[dict[str, Any]], x0: int, y0: int, width: int, height: int
+               ) -> dict[Any, tuple[int, int, int, int]] | None:
+    """#350 4c: an opted-in core's rooms as boxes on its occupied grid, or None
+    when the boxes would be smaller than PLAN_BOX at this size."""
+    xs, ys = sorted({int(c["x"]) for c in cells}), sorted({int(c["y"]) for c in cells})
+    if not cells:
+        return None
+    w = (width-PLAN_GAP[0]*(len(xs)-1))//len(xs)
+    h = (height-PLAN_GAP[1]*(len(ys)-1))//len(ys)
+    if w < PLAN_BOX[0] or h < PLAN_BOX[1]:
+        return None
+    return {c["id"]: (x0+xs.index(int(c["x"]))*(w+PLAN_GAP[0]), y0+ys.index(int(c["y"]))*(h+PLAN_GAP[1]), w, h)
+            for c in cells}
+
+
+def wrapped(text: str, width: int) -> list[str]:
+    rows: list[str] = []
+    for word in text.split():
+        if rows and display_width(rows[-1]+' '+word) <= width:
+            rows[-1] += ' '+word
+        else:
+            rows.append(word)
+    return rows
+
+
+def contents(room: dict[str, Any], glyphs: dict[str, str]) -> list[tuple[str, str]]:
+    """The current room's contents by glyph and content label (ICE, controls, data)."""
+    return ([(glyphs['lattice-ice']+' '+str(row.get('name', '')), 'warning') for row in room.get('ice', [])]
+            + [(glyphs['lattice-control']+' '+str(row.get('label', '')), 'hardware') for row in room.get('controls', [])]
+            + [(glyphs['lattice-data']+' '+str(row.get('label', '')), 'log_reward') for row in room.get('data', [])])
+
+
+def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple[int, int, int, int]],
+                glyphs: dict[str, str], palette: Palette) -> None:
+    """#350 4c (presentation lead's A frame): the rooms as the place's plan.
+    The current room is a double box with its name in reverse video; a box
+    shows the whole place line where it fits, the current room's contents by
+    glyph and label, or its name only."""
+    me = body.get("me", {})
+    room = body.get("room") if isinstance(body.get("room"), dict) else {}
+    cells = {c["id"]: c for c in body.get("cells", [])}
+    for edge in body.get("edges", []):
+        if edge["a"] not in boxes or edge["b"] not in boxes:
+            continue
+        (ax, ay, aw, ah), (bx, by, bw, bh) = sorted((boxes[edge["a"]], boxes[edge["b"]]))
+        kind = edge["kind"] if edge["kind"] in ("gated", "hidden") else "open"
+        horizontal, vertical = body["edge_glyphs"][kind]
+        style = palette.style("lattice_cell" if kind == "hidden" else "muted")
+        if ay == by:
+            row = ay+ah//2
+            for x in range(ax+aw, bx):
+                buffer.put(x, row, horizontal, style)
+        elif ax == bx:
+            column = ax+aw//2
+            for y in range(ay+ah, by):
+                buffer.put(column, y, vertical, style)
+    peers = body.get("presences", [])
+    for cid, (x, y, w, h) in boxes.items():
+        current = cid == me.get("cell")
+        pre = 'box2-' if current else 'box-'
+        style = palette.style("ui_highlight" if current else "ui_text")
+        name = str(body.get("label") if current else cells[cid].get("label", ""))
+        title = truncate(' '+name.upper()+' ', max(0, w-4))
+        buffer.put(x, y, glyphs[pre+'tl']+glyphs[pre+'h']+' '*display_width(title)
+                   + glyphs[pre+'h']*max(0, w-3-display_width(title))+glyphs[pre+'tr'], style)
+        buffer.put(x+2, y, title, palette.style("ui_highlight" if current else "ui_text", reverse=current))
+        for row in range(1, h-1):
+            buffer.put(x, y+row, glyphs[pre+'v']+' '*(w-2)+glyphs[pre+'v'], style)
+        buffer.put(x, y+h-1, glyphs[pre+'bl']+glyphs[pre+'h']*(w-2)+glyphs[pre+'br'], style)
+        inner, rows = w-4, h-2
+        place = wrapped(str(cells[cid].get("place", "")), inner)
+        lines: list[tuple[str, str]] = []
+        if place and len(place) <= rows and (not current or len(place)+len(contents(room, glyphs)) <= rows):
+            lines = [(text, "text") for text in place]
+        if current:
+            lines += contents(room, glyphs)
+        for index, (text, role) in enumerate(lines[:rows]):
+            buffer.put(x+2, y+1+index, truncate(text, inner), palette.style(role))
+        if any(p.get("cell") == cid for p in peers):
+            peer = next(p for p in peers if p.get("cell") == cid)
+            buffer.put(x+w-2, y, "♦", palette.style(peer.get("marker_role", "player_neutral")))
+
+
 def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
     area = layout.viewport
     columns, rows = body.get("layout_size", [8, 6])
@@ -128,10 +215,14 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
     positions = {c["id"]: (area.x+2+int(c["x"])*(area.width-5)//max(1, columns-1),
                            area.y+1+int(c["y"])*spacing) for c in cells}
     building = room is None and spacing >= 4  # Room for ╔═╗ ║T║ ╚═╝; else ▐T▌ (l.595-598).
-    for y in range(area.y, area.y+graph_height):
+    boxes = (plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height)
+             if room is not None and body.get("floor_plan") else None)
+    for y in range(area.y, area.y+graph_height) if boxes is None else ():
         for x in range(area.x+1, area.x+area.width-1, 2):
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
-    for edge in edges:
+    if boxes is not None:
+        render_plan(buffer, body, boxes, glyphs, palette)
+    for edge in edges if boxes is None else ():
         if edge["a"] not in positions or edge["b"] not in positions:
             continue
         ax, ay = positions[edge["a"]]
@@ -147,7 +238,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 # from the dim dot field by shape and colour (#351 ruling).
                 buffer.put(x, y, glyph, palette.style("lattice_cell" if kind == "hidden" else "muted"))
     peers = body.get("presences", [])
-    for cell in cells:
+    for cell in cells if boxes is None else ():
         x, y = positions[cell["id"]]
         reverse = cell["id"] == me.get("cell")
         if cell["kind"] == "core_entrance":
@@ -199,10 +290,20 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                         (f"{selected['role']} / {selected['trigger']} / {display_number(selected['damage'])} integrity, "
                          f"{selected['meat']} body damage", "text"),
                         (str(selected['counter']), "muted")]
-        else:
+        elif boxes is None:
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
             details += [(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")]
+        if boxes is not None and isinstance(room, dict):
+            # #350 4c: the plan names the room; beneath it, what's in here.
+            items, listed = [text for text, _ in contents(room, glyphs)], "In here"
+            for index, item in enumerate(items):  # Whole items; the rest counted, never cut.
+                rest = f"  +{len(items)-index-1}" if index < len(items)-1 else ""
+                if display_width(listed+"  "+item+rest) > area.width-2:
+                    listed += f"  +{len(items)-index}"
+                    break
+                listed += "  "+item
+            details = details[1:]+([(listed, "text")] if items else [])
         top = area.y+graph_height+max(CAPTION_ROWS, len(lines))
         for index, (text, role) in enumerate(details[:max(0, area.y+area.height-top)]):
             buffer.put(area.x+1, top+index, truncate(text, area.width-2), palette.style(role))
