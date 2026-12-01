@@ -1560,12 +1560,16 @@ class _Validator:
                     self.report(*owner, f"{name} must not be empty")
             if ev.next_action:
                 # #345 3b: the journal resolves `{action}` keys per keymap; every one must be bound.
-                from karst41.hints import resolve_keys
-                for keymap in (self.t.keymaps.keymaps if self.t.keymaps else ()):
-                    try:
-                        resolve_keys(ev.next_action, keymap)
-                    except KeyError as exc:
-                        self.report(*owner, f"next_action: unknown key {exc.args[0]!r} in the {keymap.id} keymap")
+                self.check_keys(owner, ev.next_action, "next_action")
+
+    def check_keys(self, owner: tuple[str, str], text: str, where: str) -> None:
+        """Text that names keys as `{action}` must resolve in every keymap (#345 3b, #348)."""
+        from karst41.hints import resolve_keys
+        for keymap in (self.t.keymaps.keymaps if self.t.keymaps else ()):
+            try:
+                resolve_keys(text, keymap)
+            except KeyError as exc:
+                self.report(*owner, f"{where}: unknown key {exc.args[0]!r} in the {keymap.id} keymap")
 
     def check_faction_sites(self) -> None:
         seen: set[str] = set()
@@ -1630,6 +1634,8 @@ class _Validator:
                     self.report(*owner, "an approach needs a label and stages", approach.id)
             for stage in stages:
                 label = f"stage {stage.id}"
+                if stage.cost:
+                    self.check_keys(owner, stage.cost, f"{label}: cost")
                 if stage.seconds < 0:
                     self.report(*owner, f"{label}: action seconds cannot be negative", stage.id)
                 if stage.window_seconds < 0:

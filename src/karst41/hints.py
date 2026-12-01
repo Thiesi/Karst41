@@ -38,6 +38,14 @@ def resolve_keys(text: str, keymap: Any | None) -> str:
     return _KEY.sub(one, text)
 
 
+def keymap_named(table: Any | None, keymap_id: str | None) -> Any | None:
+    """The caller's keymap from `keymaps.json` (#348): the one `keymap_id` names,
+    else the default `arrows` a session starts with, else None."""
+    keymaps = getattr(table, "keymaps", None) or ()
+    return (next((k for k in keymaps if k.id == keymap_id), None)
+            or next((k for k in keymaps if k.id == "arrows"), None))
+
+
 def focus_context(focus: Mapping[str, str] | None, jack: Mapping[str, str] | None,
                   jack_key: str = 'J') -> list[tuple[str, str]]:
     """Group aliases only when both keys have the same target and verb."""
