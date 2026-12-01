@@ -95,6 +95,15 @@ def test_the_entry_room_line_follows_core_entry_and_each_arrival_logs_its_line(h
     game.step(2)
     arrived = [line.get('text') for f in game.frames_for(caller) if f.type == 'log' for line in f.data.get('lines', [])]
     assert "The Board. The work board from underneath. Tonight's jobs, by price." in arrived
+    # The Back room holds the Liar: its box title may read "SUSPECT: …", but the
+    # arrival line and the caption keep the true name (technical lead, #353).
+    presence.room_destination, presence.move_until = 'room-3', game.clock.now_tick()
+    game.step(2)
+    arrived = [line.get('text') for f in game.frames_for(caller) if f.type == 'log' for line in f.data.get('lines', [])]
+    assert 'Back room. What Vesper keeps closest, and the latch on her back room door.' in arrived
+    body = lat.encounters.view(caller.session, presence, lat.view(caller.session, presence))[1]
+    assert body['label'].startswith('SUSPECT: ')
+    assert next(c for c in body['cells'] if c['id'] == 'room-3')['label'] == 'Back room'
 
 
 @pytest.mark.parametrize('size', [(80, 24), (132, 50)])
@@ -137,3 +146,28 @@ def test_a_core_without_the_opt_in_keeps_the_node_view(info, halo):
     body['floor_plan'] = False
     _, terminal = draw(info, halo[0], body, 132, 50)
     assert 'BACK BAR' not in terminal.screen_text()
+
+
+def test_a_core_without_the_opt_in_never_logs_or_sends_a_place_line(halo):
+    # #353 review 7321970216: lat-stairwell-c's room lore is walkthrough prose,
+    # not a place line; only an authored floor plan has place lines.
+    content, game, caller, lat, presence, _ = halo
+    others = [core for core in content.cores.values() if not core.floor_plan]
+    assert any(room.lore for core in others for room in core.rooms)  # e.g. lat-stairwell-c.
+    for core in others:
+        assert all(lat.encounters.place_line(room, core) == '' for room in core.rooms), core.id
+
+
+def test_at_80x24_other_boxes_show_their_name_only(info, halo):
+    body = view(halo, 'room-2')
+    _, terminal = draw(info, halo[0], body, 80, 24)
+    screen = terminal.screen_text()
+    for rid, (_, _, line) in ROOMS.items():
+        assert line.split()[2] not in screen or rid == 'room-2', (rid, screen)  # No place prose in the boxes.
+
+
+def test_in_here_lists_controls_and_data_not_the_ice_shown_above(info, halo):
+    body = view(halo, 'room-3')  # The Back room: three ICE, the latch and two data.
+    _, terminal = draw(info, halo[0], body, 132, 50)
+    row = next(r for r in terminal.screen_text().splitlines() if 'In here' in r)
+    assert '◘ back door' in row and '■ Committed event forecast' in row and '‼' not in row, row

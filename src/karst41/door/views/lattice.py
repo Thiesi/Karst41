@@ -174,6 +174,12 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
             for y in range(ay+ah, by):
                 buffer.put(column, y, vertical, style)
     peers = body.get("presences", [])
+    # Place lines show only where every box's line fits whole, the current
+    # room's with its contents (132x50); otherwise names and the current
+    # room's contents (80x24). One decision per frame (#353 review).
+    w0, h0 = next(iter(boxes.values()))[2:]
+    show_places = all(len(wrapped(str(cells[cid].get("place", "")), w0-4)) <= h0-2-(len(contents(room, glyphs))
+                      if cid == me.get("cell") else 0) for cid in boxes) and any(c.get("place") for c in cells.values())
     for cid, (x, y, w, h) in boxes.items():
         current = cid == me.get("cell")
         pre = 'box2-' if current else 'box-'
@@ -188,9 +194,7 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
         buffer.put(x, y+h-1, glyphs[pre+'bl']+glyphs[pre+'h']*(w-2)+glyphs[pre+'br'], style)
         inner, rows = w-4, h-2
         place = wrapped(str(cells[cid].get("place", "")), inner)
-        lines: list[tuple[str, str]] = []
-        if place and len(place) <= rows and (not current or len(place)+len(contents(room, glyphs)) <= rows):
-            lines = [(text, "text") for text in place]
+        lines: list[tuple[str, str]] = [(text, "text") for text in place] if show_places else []
         if current:
             lines += contents(room, glyphs)
         for index, (text, role) in enumerate(lines[:rows]):
@@ -296,7 +300,8 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             details += [(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")]
         if boxes is not None and isinstance(room, dict):
             # #350 4c: the plan names the room; beneath it, what's in here.
-            items, listed = [text for text, _ in contents(room, glyphs)], "In here"
+            # The selected ICE is shown above; "In here" lists the room's controls and data.
+            items, listed = [text for text, _ in contents(room, glyphs) if not text.startswith(glyphs['lattice-ice'])], "In here"
             for index, item in enumerate(items):  # Whole items; the rest counted, never cut.
                 rest = f"  +{len(items)-index-1}" if index < len(items)-1 else ""
                 if display_width(listed+"  "+item+rest) > area.width-2:
