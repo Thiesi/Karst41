@@ -44,11 +44,13 @@ ROW_RESIDENTS = {'row-halvard-offduty', 'row-sablier-offduty', 'row-kestrel-crew
                  'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep'}
 # #335 (step 2b): the Halo's copies of three of them, replacing the generic Halo regulars.
 HALO_COPIES = {'halo-clause-regular', 'halo-kestrel-crew', 'halo-unmoored-runner'}
+# #345 (3b): Stairwell C's residents, the owner-approved text (#345 7296871451).
+STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:
     held_cast = (FIXED | MINOR | RECRUITERS | {'machine-mind-encounter'}) - HALL
-    assert set(cast.dialogue) == held_cast | HALL | ROW_RESIDENTS | HALO_COPIES | {'row-street-regular', 'row-enforcer', ORDERLIES}
+    assert set(cast.dialogue) == held_cast | HALL | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C | {'row-street-regular', 'row-enforcer', ORDERLIES}
     assert validate(cast) == []
     assert set(cast.bundles['s27-cast'].members['dialogue']) == held_cast - HUB
     assert set(cast.bundles['s48-hub-cast'].members['dialogue']) == HUB
@@ -56,14 +58,14 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
     assert all(cast.active('dialogue', did) for did in HUB)
     assert cast.active('dialogue', 'row-street-regular')  # #147's explicit street binding.
     assert cast.active('dialogue', 'row-enforcer')  # S44: the Sable enforcers' set.
-    assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES} | ROW_RESIDENTS | HALO_COPIES)
+    assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES} | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C)
     assert not any(obj.params.get('dialogue') for zone in cast.zones.values() for obj in zone.meta.objects)
     assert not any(npc.dialogue in held_cast - HUB for npc in cast.npcs.values())
     assert {npc.id for npc in cast.npcs.values() if npc.dialogue} == {
         'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
         'npc-vendor-sodium-tin-halo-vesper', 'npc-vendor-core-precinct-warden-quartermaster',
         'npc-cast-okafor', 'npc-cast-vantongeren', 'npc-sablier-orderly',
-        *(f'npc-{did}' for did in ROW_RESIDENTS | HALO_COPIES),
+        *(f'npc-{did}' for did in ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C),
         *(f'npc-cast-{did}' for did in HUB - {'vesper', 'lindgren'})}
     assert not any(cell.dialogue for sector in cast.sectors.values() for cell in sector.cells)
 

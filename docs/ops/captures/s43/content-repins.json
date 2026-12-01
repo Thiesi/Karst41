@@ -61,16 +61,16 @@
     "geometry": "S25c"
   },
   "terraces-blocks-idle": {
-    "frame_sha256": "dc1e850004810f8aa4aa20fecf1813b4c4529f1e88aeb0c3d47ab4e700e4c286",
-    "body_sha256": "0b31b4fd447882c171660ebafb74d50b00f32d9fb4246d1fc2e75f6d13ce2f9b",
-    "reason": "#237 S48b hub cast: new talker posts in view; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged",
-    "pr": 252
+    "frame_sha256": "601bfcf3d5da85b907e52172cf6e67affa52f531de6210eb7882415a8ae1df7d",
+    "body_sha256": "e21860dab98e5ec498af0effc8ab341f080caccdd41a8e0419a07718ecf9fd14",
+    "reason": "#237 S48b hub cast: new talker posts in view; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #345 3b: Stairwell C's three residents (Mrs. Oduya, Pell, Haskell) hold posts at (69,25), (75,25) and (76,25), in view; with their spawners removed the branch reproduces the previous frame and body; traces, inputs and moves unchanged.",
+    "pr": 347
   },
   "terraces-blocks-walk": {
-    "frame_sha256": "33aeeaec8522ea002f348f13ab6c39a9e543b84305cf54f448e8666b9a68358f",
-    "body_sha256": "b53efdaac99e3f912697c566e69e58e522deb91e49b506a5cb95ae1e6d422b33",
-    "reason": "#237 S48b hub cast: new talker posts in view; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged",
-    "pr": 252
+    "frame_sha256": "ed899c192366d9c36da42984f6db4cdef88d802e1f99732e5b4d7d856b737d35",
+    "body_sha256": "293f03ab059139e5a55ee7ce8dd70017abbf422b90408be20c9aa216907dbd90",
+    "reason": "#237 S48b hub cast: new talker posts in view; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #252 S48c2: the Wake Hall talkers (Okafor, Vantongeren) spawn during character creation, so every later NPC id moves by two; frames and bodies match main with NPC ids masked and lists sorted (scripts/compare_s43_normalised.py --ids); traces, inputs and moves unchanged; #345 3b: Stairwell C's three residents (Mrs. Oduya, Pell, Haskell) hold posts at (69,25), (75,25) and (76,25), in view; with their spawners removed the branch reproduces the previous frame and body; traces, inputs and moves unchanged.",
+    "pr": 347
   },
   "terraces-lobby-idle": {
     "frame_sha256": "3b3e23ceca700043b73bc03ce92c449e3b3490133f95fa625176e81a7686f183",
