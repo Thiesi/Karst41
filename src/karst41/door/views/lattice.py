@@ -145,7 +145,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             if area.x <= x < area.x+area.width and area.y <= y < area.y+graph_height:
                 # A found hidden passage is drawn in the cells' light, apart
                 # from the dim dot field by shape and colour (#351 ruling).
-                buffer.put(x, y, glyph, palette.style("light" if kind == "hidden" else "muted"))
+                buffer.put(x, y, glyph, palette.style("lattice_cell" if kind == "hidden" else "muted"))
     peers = body.get("presences", [])
     for cell in cells:
         x, y = positions[cell["id"]]
@@ -162,7 +162,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 buffer.put(x-1, y, glyphs['lattice-core-left']+initial+glyphs['lattice-core-right'], style)
             marker_x = x+2
         else:
-            role = "muted" if cell.get("offline") else "light"
+            role = "muted" if cell.get("offline") else "lattice_cell"
             buffer.put(x, y, cell_glyph(cell, glyphs), palette.style(role, reverse=reverse))
             marker_x = x+1
         peer = next((p for p in peers if p["cell"] == cell["id"]), None)

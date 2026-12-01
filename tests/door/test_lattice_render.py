@@ -206,7 +206,7 @@ def test_350_no_core_owner_shares_the_cells_colour_at_any_tier(sector_views):
     owners = {owner_role(owner, SimpleNamespace(roles=roles)) for owner in
               ['private', 'neutral', 'civic', 'vesper', *[f.removeprefix('faction_') for f in roles if f.startswith('faction_')]]}
     for tier in ('truecolor', '256', '16'):
-        for variant, cell in roles['light'][tier].items():
+        for variant, cell in roles['lattice_cell'][tier].items():
             same = sorted(o for o in owners if roles[o][tier][variant] == cell)
             assert not same, (tier, variant, cell, same)
 
@@ -328,3 +328,14 @@ def test_351_a_found_hidden_link_reads_apart_from_the_dot_field(info, sector_vie
     stray = [x for x in range(area.x, area.x+area.width) if terminal.cell(x, y) == "·" and x not in spans]
     assert not stray, stray
     assert "." in terminal.screen_text().splitlines()[area.y]  # The field itself is ASCII ".".
+
+
+def test_351_the_lamp_tile_keeps_its_light_colour(sector_views):
+    # #351 review 7317440165: the zone lamp tile's colour is the `light` role
+    # (tiles.json, zone_view.py:83); the Lattice's cells have their own role.
+    content, _ = sector_views
+    assert content.tiles["light"].colour == "light"
+    roles = content.palette.roles
+    assert roles["light"]["16"]["default"] == 11 and roles["light"]["256"]["default"] == 229
+    assert roles["light"]["truecolor"]["default"] == "#FDE68A"
+    assert roles["lattice_cell"] != roles["light"]
