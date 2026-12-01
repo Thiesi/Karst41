@@ -57,6 +57,9 @@ def test_each_resident_says_the_approved_line_at_every_stage(content, talker):
         assert said(content, talker, contracts={JOB: stage}) == lines['job'], stage
     for stage in (2, 3):  # The latch is released: collect, then deliver.
         assert said(content, talker, contracts={JOB: stage}) == lines['released'], stage
+    # Handed over, not yet turned in: the job is complete at index 4 (len(stages)) and still held;
+    # completed_contract only lands at payout (contracts/engine.py:548). #347, technical lead.
+    assert said(content, talker, contracts={JOB: 4}) == lines['released']
     assert said(content, talker, completed=frozenset({JOB})) == lines['released']
 
 

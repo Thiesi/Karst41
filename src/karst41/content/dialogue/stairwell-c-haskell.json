@@ -23,6 +23,14 @@
       "required": true
     },
     {
+      "id": "haskell-released-4",
+      "text": "Five, was it? I'd have got there.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
       "id": "haskell-released-done",
       "text": "Five, was it? I'd have got there.",
       "when": [

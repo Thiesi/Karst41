@@ -23,6 +23,14 @@
       "required": true
     },
     {
+      "id": "oduya-released-4",
+      "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
       "id": "oduya-released-done",
       "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
       "when": [

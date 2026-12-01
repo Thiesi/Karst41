@@ -23,6 +23,14 @@
       "required": true
     },
     {
+      "id": "pell-released-4",
+      "text": "Opened without a ticket. Kestrel will write it up as fixed.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
       "id": "pell-released-done",
       "text": "Opened without a ticket. Kestrel will write it up as fixed.",
       "when": [
