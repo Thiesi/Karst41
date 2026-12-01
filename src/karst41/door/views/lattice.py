@@ -18,7 +18,7 @@ from karst41.formatting import display_number
 # The registry's characters (glyphs.json), for a body sent before #350 4a.
 CELL_GLYPHS = {'lattice-cell': '■', 'lattice-cell-gated': '╪', 'lattice-cell-hidden': '∙',
                'lattice-cell-uplink': '∩', 'lattice-cell-descent': '∞', 'lattice-core-left': '▐',
-               'lattice-core-right': '▌', 'lattice-field': '·', 'box2-h': '═', 'box2-v': '║',
+               'lattice-core-right': '▌', 'lattice-field': '.', 'box2-h': '═', 'box2-v': '║',
                'box2-tl': '╔', 'box2-tr': '╗', 'box2-bl': '╚', 'box2-br': '╝'}
 # CP437's four arrows; shipped sectors and cores link only along the grid.
 ARROWS = {(0, -1): '↑', (-1, 0): '←', (1, 0): '→', (0, 1): '↓'}
@@ -143,7 +143,9 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         for step in range(1, steps):
             x, y = round(ax+(bx-ax)*step/steps), round(ay+(by-ay)*step/steps)
             if area.x <= x < area.x+area.width and area.y <= y < area.y+graph_height:
-                buffer.put(x, y, glyph, palette.style("muted"))
+                # A found hidden passage is drawn in the cells' light, apart
+                # from the dim dot field by shape and colour (#351 ruling).
+                buffer.put(x, y, glyph, palette.style("light" if kind == "hidden" else "muted"))
     peers = body.get("presences", [])
     for cell in cells:
         x, y = positions[cell["id"]]

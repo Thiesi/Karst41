@@ -301,3 +301,30 @@ def test_351_with_only_danger_rows_left_the_rig_says_what_it_cannot_show(info, s
     assert text.count("SWEEP ") == 8 and "ESCAPE 1.9s" in text and "Pick 0.5s" in text, text
     assert "BLACK ICE / BODY RISK" in text and "─ RIG " in text, text
     assert re.search(r"\+\d+ more slots", text), text
+
+
+def test_351_a_found_hidden_link_reads_apart_from_the_dot_field(info, sector_views):
+    # #351 presentation lead's ruling on review 7316616058: the field is ASCII
+    # "." in the dim role; a found hidden horizontal link keeps "·" in the
+    # cells' light role. On Sodium Row with c19 found, the c18-c19 link is "·"
+    # in light, and no field cell on that row is "·".
+    content, views = sector_views
+    body = views["lat-sodium-row"]
+    assert any(c["id"] == "lat-sodium-row-c19" for c in body["cells"])  # Found.
+    display, terminal = draw(info, content, body, 80, 24, "256")
+    area = display.layout.viewport
+    columns, rows = body["layout_size"]
+    spacing = (area.height-3-3)//(rows-1)
+    at = {c["id"]: (area.x+2+c["x"]*(area.width-5)//(columns-1), area.y+1+c["y"]*spacing) for c in body["cells"]}
+    (ax, y), (bx, _) = at["lat-sodium-row-c18"], at["lat-sodium-row-c19"]
+    # The cells' light, as the terminal shows it: a found cell that isn't yours (c19 itself).
+    light = terminal.styles[at["lat-sodium-row-c19"]]
+    field = terminal.styles[(area.x+1, area.y)]
+    link = list(range(ax+1, bx))
+    assert link and all(terminal.cell(x, y) == "·" and terminal.styles[(x, y)] == light for x in link)
+    assert light != field
+    spans = {x for e in body["edges"] if e["kind"] == "hidden" and at[e["a"]][1] == at[e["b"]][1] == y
+             for x in range(min(at[e["a"]][0], at[e["b"]][0])+1, max(at[e["a"]][0], at[e["b"]][0]))}
+    stray = [x for x in range(area.x, area.x+area.width) if terminal.cell(x, y) == "·" and x not in spans]
+    assert not stray, stray
+    assert "." in terminal.screen_text().splitlines()[area.y]  # The field itself is ASCII ".".
