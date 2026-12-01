@@ -9,8 +9,8 @@
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · │─ NEAR ───────────────│
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · │♦ Guest界             │
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · │─ RIG ────────────────│
-│ Registry foyer, Civic Ledger                          │1 Pick           ready│
-│ ← Public index   → Ration records                     │2 Umbrella       ready│
+│ Registry foyer   ← Public index   → Ration records    │1 Pick           ready│
+│                                                       │2 Umbrella       ready│
 │ ROOM / Registry foyer                                 │3 empty               │
 │ > Tripwire 20/20 [warning 2.0s]                       │─ ROOM ───────────────│
 │ alarm / entry / 8 integrity, 0 body damage            │Registry foyer        │

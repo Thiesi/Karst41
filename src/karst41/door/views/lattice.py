@@ -72,14 +72,14 @@ def place_name(zone: str, width: int) -> str:
     return name if display_width(name) <= width else short_name(name)
 
 
-def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: Any, district: str,
-            width: int) -> list[str]:
+def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: Any, width: int) -> list[str]:
     """Terminal UI 3 l.601-602: where you are, then every link as an arrow and a name, in 2 rows."""
     by_id = {cell['id']: cell for cell in cells}
     here = by_id.get(here_id)
     if here is None:
         return []
-    place = str(here.get('label', ''))+(', '+district if district else '')
+    # The place is the cell's name alone; the frame title already names the sector.
+    place = str(here.get('label', ''))
     links = []
     for edge in edges:
         other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
@@ -89,22 +89,28 @@ def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: A
         step = (1 if dx > 0 else -1, 0) if abs(dx) >= abs(dy) else (0, 1 if dy > 0 else -1)
         links.append((list(ARROWS).index(step), ARROWS[step]+' '+str(by_id[other].get('label', ''))))
     groups = [text for _, text in sorted(links)]
-    if display_width(place) > width:
-        place = str(here.get('label', ''))
-    # #350 4a (technical lead, presentation lead): row 1 is where you are; the
-    # links pack in order into the rows below, a whole "→ name" per row, never
-    # cut. One row of links when it fits, else as many as the names need.
-    rows: list[str] = []
-    for gap in ('   ', '  '):
-        rows = []
-        for group in groups:
-            if rows and display_width(rows[-1]+gap+group) <= width:
-                rows[-1] += gap+group
-            else:
-                rows.append(group)
-        if len(rows) <= 1:
-            break
-    return [place, *rows]
+    # #350 4a (presentation lead's ruling): row 1 starts with where you are and
+    # the links follow, each a whole "→ name" on one row, never cut, beside the
+    # place whenever a whole group fits. Fewest rows wins: the widest groups
+    # are placed first, in the first row with room, then each row reads in
+    # link order; the wider gap unless the narrower saves a row.
+    def pack(head: str, rows: int, gap: str) -> list[str] | None:
+        filled: list[list[str]] = [[head]]+[[] for _ in range(rows-1)]
+        for group in sorted(groups, key=display_width, reverse=True):
+            row = next((r for r in filled if display_width(gap.join([*r, group])) <= width), None)
+            if row is None:
+                return None
+            row.append(group)
+        order = {group: index for index, group in enumerate(groups)}
+        return [gap.join([r[0], *sorted(r[1:], key=order.__getitem__)] if r and r[0] == head
+                         else sorted(r, key=order.__getitem__)) for r in filled if r]
+
+    for rows in (1, 2, 3):
+        for gap in ('   ', '  '):
+            if (packed := pack(place, rows, gap)) is not None:
+                return packed
+    best: list[str] = [place]  # Beyond 3 rows: one link per row, still whole.
+    return best+groups
 
 
 def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
@@ -162,11 +168,9 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             buffer.put(marker_x, y, "♦", palette.style(peer.get("marker_role", "player_neutral"), reverse=reverse))
         elif any(beacon["cell"] == cell["id"] for beacon in body.get("beacons", [])):
             buffer.put(marker_x, y, "♦", palette.style("player_crew", reverse=reverse))
-    title = str(body.get("title", ""))
-    district = str(body.get("district") or title.split(" / ")[0].title())
     # The caption takes the rows under the field: 2, or 3 where the names need
     # it at 80x24, from the field's spare bottom row; never a cell's row.
-    lines = caption(cells, edges, me.get("cell"), district, area.width-2)
+    lines = caption(cells, edges, me.get("cell"), area.width-2)
     for index, text in enumerate(lines[:max(0, area.y+area.height-(area.y+graph_height))]):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     render_side(buffer, body, layout, palette, cells)
@@ -316,7 +320,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         7 one SWEEP row with +n; 8 that shared heading."""
         runner_rows = runner
         if level >= 5:
-            runner_rows = [(f"INTEG {display_number(integrity)} TRACE {trace:g}", "hp_ok"), *runner[2:]]
+            runner_rows = [(f"INTEG {display_number(integrity)}  TRACE {trace:g}", "hp_ok"), *runner[2:]]
         now_rows = now
         if level >= 3:
             now_rows = list(sweeps)

@@ -196,7 +196,7 @@ async def program(probe: NativeProbe, connection: Connection, slot: int,
                   completed: Callable[[], bool]) -> None:
     lattice = probe.service.core.lattice
     player = probe.game.players[connection.session.player_id]
-    await wait(lambda: 'INTEGRITY' in connection.caller.screen.screen_text())
+    await wait(lambda: 'INTEG ' in connection.caller.screen.screen_text())
     async with asyncio.timeout(20):
         while not completed():
             assert player.id in lattice.presences, 'The run ended before the program completed.'
@@ -232,7 +232,7 @@ async def training(probe: NativeProbe, width: int, height: int) -> dict[str, Any
     # S48c1b (first ten minutes 8, item 6): J at the training terminal
     # enters its core directly; there is no district grid to enter it from.
     await wait(lambda: presence.core == 'lat-wake-hall')
-    await wait(lambda: 'INTEGRITY' in connection.caller.screen.screen_text())
+    await wait(lambda: 'INTEG ' in connection.caller.screen.screen_text())
     core_started = time.monotonic()
     await wait(lambda: 'Tripwire' in connection.caller.screen.screen_text())
     defender = encounters.defenders(presence)[0]

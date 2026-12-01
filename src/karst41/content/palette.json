@@ -190,19 +190,19 @@
     },
     "light": {
       "truecolor": {
-        "default": "#FDE68A",
-        "deutan": "#FDE68A",
-        "protan": "#FDE68A"
+        "default": "#A16207",
+        "deutan": "#A16207",
+        "protan": "#A16207"
       },
       "256": {
-        "default": 229,
-        "deutan": 229,
-        "protan": 229
+        "default": 136,
+        "deutan": 136,
+        "protan": 136
       },
       "16": {
-        "default": 11,
-        "deutan": 11,
-        "protan": 11
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
       }
     },
     "hardware": {

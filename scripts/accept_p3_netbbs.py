@@ -80,7 +80,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                 # On this same tile E opens the counter, while J explicitly
                 # selects its adjacent terminal. Both targets were disclosed.
                 await caller.caller.write(b'j')
-                await wait(lambda: caller.session.player_id in lat.presences and 'INTEGRITY' in screen.screen_text())
+                await wait(lambda: caller.session.player_id in lat.presences and 'INTEG ' in screen.screen_text())
                 await caller.caller.write(b'j')
                 await wait(lambda: caller.avatar.actor.stance == 'normal')
                 await predicted('wake-outfitter')
@@ -93,7 +93,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                 assert 'E act' not in terminal_hint and '  J jack in at' not in terminal_hint
                 await save(f'terminal-before-e-{width}x{height}-{tier}')
                 await caller.caller.write(b'e')
-                await wait(lambda: caller.session.player_id in lat.presences and 'INTEGRITY' in screen.screen_text()
+                await wait(lambda: caller.session.player_id in lat.presences and 'INTEG ' in screen.screen_text()
                     and settled_now(caller.session, caller.caller))
                 kind, body = sim.overlays[caller.session.id]
                 assert kind == 'lattice' and 'focus' in body and 'jack_focus' in body

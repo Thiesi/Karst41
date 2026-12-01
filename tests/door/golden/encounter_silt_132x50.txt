@@ -30,8 +30,8 @@
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
-│ The Floor / cell, The Floor                                                                               │                      │
-│ ← The Floor / cell   → The Floor / cell   ↓ The Floor / cell                                              │                      │
+│ The Floor / cell   ← The Floor / cell   → The Floor / cell   ↓ The Floor / cell                           │                      │
+│                                                                                                           │                      │
 │ ROOM / The Floor / cell                                                                                   │                      │
 │ > Sweeper 250/250 [warning]                                                                               │                      │
 │ patrol / always / 40 integrity, 25 body damage                                                            │                      │

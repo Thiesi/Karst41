@@ -40,7 +40,7 @@ async def accept(root: Path, door_python: Path, tier: str, show: bool = False) -
             # S48c1b (first ten minutes 8, item 6): J at the training terminal
             # enters its core directly; there is no district grid to enter it from.
             await wait(lambda: presence.core == 'lat-wake-hall')
-            await wait(lambda: 'INTEGRITY' in caller.caller.screen.screen_text())
+            await wait(lambda: 'INTEG ' in caller.caller.screen.screen_text())
             defender = encounters.defenders(presence)[0]
             await wait(lambda: defender.template.name in caller.caller.screen.screen_text()
                 and '/ CORE' in caller.caller.screen.screen_text().splitlines()[0]

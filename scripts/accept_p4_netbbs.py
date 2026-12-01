@@ -97,7 +97,7 @@ async def accept(root: Path, door_python: Path, show: bool,
                 await probe.walk(caller, (34, 15))
                 await caller.caller.write(b'j')
                 lat = probe.service.core.lattice
-                await wait(lambda: caller.session.player_id in lat.presences and 'INTEGRITY' in screen.screen_text())
+                await wait(lambda: caller.session.player_id in lat.presences and 'INTEG ' in screen.screen_text())
                 await wait(lambda: caller.session.ack_revision == caller.session.view_revision)
                 presence = lat.presences[caller.session.player_id]
                 body = lat.view(caller.session, presence)

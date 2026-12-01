@@ -30,8 +30,8 @@
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
 │ · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · │                      │
-│ Registry foyer, Civic Ledger                                                                              │                      │
-│ ← Public index   → Ration records                                                                         │                      │
+│ Registry foyer   ← Public index   → Ration records                                                        │                      │
+│                                                                                                           │                      │
 │ ROOM / Registry foyer                                                                                     │                      │
 │ > Tripwire 20/20 [warning 2.0s]                                                                           │                      │
 │ alarm / entry / 8 integrity, 0 body damage                                                                │                      │

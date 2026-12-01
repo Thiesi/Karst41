@@ -60,7 +60,7 @@ async def accept(root: Path, door_python: Path, show: bool,
             await probe.walk(b, (31, 6))
             original = a.avatar.actor.position
             await a.caller.write(b"e")
-            await wait(lambda: "INTEGRITY 100" in a.caller.screen.screen_text())
+            await wait(lambda: any(s in a.caller.screen.screen_text() for s in ("INTEG ██████████ 100", "INTEG 100 ")))
             await wait(lambda: "▒" in b.caller.screen.screen_text())
             assert a.avatar.actor.stance == "jacked" and a.avatar.actor.position == original
             assert a.session.subscribed == "lat-core" and a.avatar.actor.zone == "core-plaza"
@@ -73,7 +73,7 @@ async def accept(root: Path, door_python: Path, show: bool,
             assert a.avatar.actor.health == hp
             await probe.walk(b, (56, 5))
             await b.caller.write(b"e")
-            await wait(lambda: "INTEGRITY 100" in b.caller.screen.screen_text())
+            await wait(lambda: any(s in b.caller.screen.screen_text() for s in ("INTEG ██████████ 100", "INTEG 100 ")))
             await wait(lambda: probe.game.players[b.session.player_id].name in a.caller.screen.screen_text())
             await wait(lambda: probe.game.players[a.session.player_id].name in b.caller.screen.screen_text())
             rows = await request(probe.service.install_dir, "lattice.who")

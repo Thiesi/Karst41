@@ -137,21 +137,28 @@ def captions(content):
 
 @pytest.mark.parametrize("size, most", [((80, 24), 3), ((132, 50), 2)])
 def test_350_every_shipped_cell_captions_whole_where_you_are_first(sector_views, size, most):
-    # Technical lead's caption ruling (a) on #350 4a, with the presentation lead's
-    # conditions: row 1 is where you are; links pack below, a whole "→ name" per
-    # row, never cut; at most 3 rows at 80x24 and 2 at 132x50.
+    # Technical lead's caption ruling (a) on #350 4a and the presentation lead's
+    # reading: row 1 starts with where you are; links follow, a whole "→ name"
+    # each, beside the place when a group fits; never cut; at most 3 rows at
+    # 80x24 and 2 at 132x50; every Sodium Row cell in 2.
     from karst41.door.views.lattice import caption
     from karst41.layout import compute
     content, _ = sector_views
     width = compute(*size).viewport.width-2
+    three = []
     for sid, sector, cells, edges, cell, neighbours in captions(content):
-        rows = caption(cells, edges, cell.id, sector.district, width)
+        rows = caption(cells, edges, cell.id, width)
         assert len(rows) <= most, (sid, cell.id, rows)
-        assert rows[0] in (f"{cell.label}, {sector.district}", cell.label), (sid, cell.id, rows)
+        three += [cell.id] if len(rows) == 3 else []
+        # The place is the cell's name alone; the frame title names the sector.
+        assert rows[0] == cell.label or rows[0].startswith(cell.label+"  "), (sid, cell.id, rows)
         assert all(display_width(row) <= width and "..." not in row for row in rows), (sid, cell.id, rows)
-        for label in neighbours:
-            assert sum(bool(re.search("[←↑→↓] "+re.escape(label)+"(  |$)", row)) for row in rows[1:]) == 1, \
+        for label in neighbours:  # Each link whole, on exactly one row.
+            assert sum(bool(re.search("[←↑→↓] "+re.escape(label)+"(  |$)", row)) for row in rows) == 1, \
                 (sid, cell.id, label, rows)
+        if sid == "lat-sodium-row":
+            assert len(rows) <= 2, (cell.id, rows)
+    assert len(three) <= (26 if size == (80, 24) else 0), three  # The cells listed on #350 4a.
 
 
 def test_350_a_third_caption_row_costs_the_field_no_cell_or_link(info, sector_views):
@@ -163,9 +170,9 @@ def test_350_a_third_caption_row_costs_the_field_no_cell_or_link(info, sector_vi
     width = compute(80, 24).viewport.width-2
     tall = {}
     for sid, sector, cells, edges, cell, _ in captions(content):
-        if len(caption(cells, edges, cell.id, sector.district, width)) == 3:
+        if len(caption(cells, edges, cell.id, width)) == 3:
             tall.setdefault(sid, cell.id)
-    assert tall  # The 26 four-link cells listed on #350 4a.
+    assert tall  # The sectors with the 26 three-row cells listed on #350 4a.
     for sid, here in tall.items():
         body = deepcopy(views[sid])
         body["me"]["cell"] = here
@@ -187,3 +194,18 @@ def test_350_a_third_caption_row_costs_the_field_no_cell_or_link(info, sector_vi
         label = next(c["label"] for c in body["cells"] if c["id"] == here)
         assert screen[area.y+area.height-3][area.x+1:].startswith(label), (sid, screen[area.y+area.height-3])
         assert screen[area.y+area.height-1][area.x+1:].strip(), (sid, "the third caption row")
+
+
+def test_350_no_core_owner_shares_the_cells_colour_at_any_tier(sector_views):
+    # Presentation lead (#351): buildings read apart from cells at every tier and
+    # colour-vision variant, so no owner role equals the cell role.
+    from karst41.door.views.lattice import owner_role
+    from types import SimpleNamespace
+    content, _ = sector_views
+    roles = content.palette.roles
+    owners = {owner_role(owner, SimpleNamespace(roles=roles)) for owner in
+              ['private', 'neutral', 'civic', 'vesper', *[f.removeprefix('faction_') for f in roles if f.startswith('faction_')]]}
+    for tier in ('truecolor', '256', '16'):
+        for variant, cell in roles['light'][tier].items():
+            same = sorted(o for o in owners if roles[o][tier][variant] == cell)
+            assert not same, (tier, variant, cell, same)

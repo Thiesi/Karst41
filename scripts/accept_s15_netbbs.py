@@ -219,7 +219,7 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     await b.caller.write(b'j')
     await wait(lambda:player.id in lattice.presences)
     presence = lattice.presences[player.id]
-    await wait(lambda:'INTEGRITY' in b.caller.screen.screen_text())
+    await wait(lambda:'INTEG ' in b.caller.screen.screen_text())
     await b.caller.write(b'r')
     await wait(lambda:b.session.id in encounters.menus)
     await menu(probe,b,'2')

@@ -628,7 +628,6 @@ class Lattice:
         cell = self.sectors.cells[sector.id][presence.cell]
         zone = self.game.world.zones[actor.zone]
         return {"title": sector.district.upper()+" / LATTICE", "sector": sector.id,
-            "district": sector.district,
             "theme": sector.theme or sector.district,
             "layout_size": list(sector.layout_size), "cells": cells, "edges": edges,
             # UI 1: glyphs are registry data; V2 owns modern-tier selection.
