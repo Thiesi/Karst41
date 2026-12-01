@@ -49,7 +49,7 @@ def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(conten
     game.commit_commerce()
     lines = card(game, caller, iid)
     assert lines[0] == 'Next: Carry the parcel back to Vesper; The Tin Halo'
-    assert 'Missing supply? E reissues at Vesper parcel shelf, Block Street. Bound copies cannot be sold.' in lines
+    assert 'Missing supply? E reissues at Parcel shelf, Block Street. Bound copies cannot be sold.' in lines
     place(game, caller, 'sodium-tin-halo', (34, 9))
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))
     game.commit_commerce()
@@ -60,9 +60,9 @@ def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(conten
 def test_a_labelled_stage_leaves_its_item_to_the_label_and_an_unlabelled_one_names_it(content):
     panels = HeadlessServer(content, character_state={}).core.contracts.panels
     collect = next(s for s in content.contracts['vesper-first-thing'].stages if s.id == 'collect-parcel')
-    assert panels.next_line(collect, collect.target) == "Next: Collect Vesper's parcel; Vesper parcel shelf, Block Street"
+    assert panels.next_line(collect, collect.target) == "Next: Collect Vesper's parcel; Parcel shelf, Block Street"
     bare = replace(collect, label='')
-    assert panels.next_line(bare, bare.target) == "Next: fetch; Vesper's parcel, Vesper parcel shelf, Block Street"
+    assert panels.next_line(bare, bare.target) == "Next: fetch; Vesper's parcel, Parcel shelf, Block Street"
 
 
 def test_no_shipped_next_line_leaves_a_stray_separator(content):

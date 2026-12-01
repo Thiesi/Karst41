@@ -3023,7 +3023,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | `story_holt_manual_schedule` | Holt's Hand Schedule | data | Kestrel Season 2 | 0.5 | — | A convoy schedule written by hand. Late, unreliable, human. |
 | `story_choir_beacon_2` | Choir Beacon II | misc | Choir Season 2 | 0.5 | — | A beacon for the shaft head. |
 | `story_ferrymen_repeater` | Ferrymen Repeater | misc | Ferrymen Season 2 | 0.5 | — | A repeater for the Far Relay. |
-| `story_stuck_door_package` | Stuck-door Package | misc | Vesper's first contract | 0.5 | — | A package behind a door that sticks. |
+| `story_stuck_door_package` | Vesper's parcel | misc | Vesper's first contract | 0.5 | — | A package behind a door that sticks. |
 
 ### 17.2 Programs
 
