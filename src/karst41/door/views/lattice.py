@@ -329,29 +329,25 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     def section(name: str, rows: list[Row]) -> list[Row]:
         return [heading(name, side_w), *rows] if rows else []
 
+    bars = (f"INTEG {display_number(integrity)}  TRACE {trace:g}", "hp_ok")
+    escape_row: list[Row] = []
+    if escape:
+        escape_row = [(f"ESCAPE {me['escape_ticks']/10:.1f}s {me.get('interruptions', 0)}/3", 'warning')]
+    elif me.get('move_ticks'):
+        escape_row = [(f"LINK {me['move_ticks']/10:.1f}s", 'muted')]
+    cast_row: list[Row] = [(f"{me['cast']['name']} {me['cast']['ticks']/10:.1f}s", 'ui_highlight')] if me.get('cast') else []
+    guard_row: list[Row] = [(' '.join(guards), 'hp_ok')] if guards else []
+    patrol_row: list[Row] = [('PATROL Q / journal', 'ui_highlight')] if body.get('published_patrol') else []
+
     def build(level: int) -> list[Row]:
-        """Level 0 is everything; each level gives up the lowest-priority detail
-        first (UI 3 l.619-621: danger, body, escape and the next consequence stay):
+        """Level 0 is everything; each level gives up presentation first, then
+        optional detail (terminal UI 3 l.619-621: persistent danger, body safety,
+        cast/escape progress and the next trace consequence come first):
         1 ROOM, and JOB to one row; 2 NEAR compact; 3 NOW compact; 4 JOB;
         5 the two bars to one row; 6 TARGET, NOW and NEAR under one heading;
-        7 one SWEEP row with +n; 8 that shared heading."""
-        runner_rows = runner
-        if level >= 5:
-            runner_rows = [(f"INTEG {display_number(integrity)}  TRACE {trace:g}", "hp_ok"), *runner[2:]]
-        now_rows = now
-        if level >= 3:
-            now_rows = list(sweeps)
-            if level >= 7 and len(sweeps) > 1:
-                now_rows = [(sweeps[0][0]+f" +{len(sweeps)-1}", sweeps[0][1])]
-            if escape:
-                now_rows.append((f"ESCAPE {me['escape_ticks']/10:.1f}s {me.get('interruptions', 0)}/3", 'warning'))
-            elif me.get('move_ticks'):
-                now_rows.append((f"LINK {me['move_ticks']/10:.1f}s", 'muted'))
-            if me.get('cast'):
-                now_rows.append((f"{me['cast']['name']} {me['cast']['ticks']/10:.1f}s", 'ui_highlight'))
-            if guards:
-                now_rows.append((' '.join(guards), 'hp_ok'))
-            now_rows += events
+        7 without that heading. Whole rig names first, then two to a row."""
+        runner_rows = [bars, *runner[2:]] if level >= 5 else runner
+        now_rows = now if level < 3 else [*sweeps, *escape_row, *cast_row, *guard_row, *events, *patrol_row]
         near_rows = near if level < 2 else near_compact
         job_rows = job if level < 1 else job[:1] if level < 4 else []
         head = [heading('RUNNER', side_w), *runner_rows]
@@ -360,22 +356,36 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
                      *section('NEAR', near_rows or ([] if level >= 2 else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
-            head += shared if level >= 8 else section('NOW', shared)
+            head += shared if level >= 7 else section('NOW', shared)
         tail = [*section('JOB', job_rows), *(section('ROOM', room_rows) if level < 1 else [])]
         available = height-len(head)-len(tail)-1
-        # Whole names first, two to a row next; three to a row cuts names, so
-        # it is only the last level's answer.
         rig = next((lines for lines in (rig_lines(1), rig_lines(2)) if len(lines) <= available), None)
         if rig is None:
-            if level < 8:
-                return [heading('', side_w)]*(height+1)  # Doesn't fit at this level.
-            rig = rig_lines(3)
+            return [heading('', side_w)]*(height+1)  # Doesn't fit at this level.
         return head+section('RIG', rig)+tail
 
-    for level in range(9):
-        status = build(level)
-        if len(status) <= height:
-            break
+    def last_resort() -> list[Row]:
+        """#351 (technical lead, terminal UI 3 l.619-621): the rig packs three to
+        a row first; then optional rows give way into "+n more": PATROL, events
+        beyond the first, SHIELD/DECOY, then NEAR, then TARGET. RUNNER, body
+        safety, black-ICE risk, every SWEEP, ESCAPE or LINK and the active cast
+        are never dropped."""
+        optional = [*guard_row, *events[1:], *patrol_row]  # Popped from the end.
+        near_rows, target = list(near_compact), list(target_rows)
+        dropped, rig = 0, rig_lines(2)
+
+        def compose() -> list[Row]:
+            more = [(f"+{dropped} more", 'warning')] if dropped else []
+            return [heading('RUNNER', side_w), bars, *runner[2:], *target, *sweeps, *escape_row, *cast_row,
+                    *events[:1], *optional, *near_rows, *more, *section('RIG', rig)]
+        if len(compose()) > height:
+            rig = rig_lines(3)
+        while len(compose()) > height and (optional or near_rows or target):
+            (optional or near_rows or target).pop()
+            dropped += 1
+        return compose()
+
+    status = next((rows for rows in map(build, range(8)) if len(rows) <= height), None) or last_resort()
     for index, (text, role) in enumerate(status[:height]):
         # S48e (presentation lead): a side-panel row too wide for the panel
         # is cut at a whole word, as terminal UI 6 cuts names (#261).

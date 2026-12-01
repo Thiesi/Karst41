@@ -246,3 +246,35 @@ def test_351_links_past_the_caption_rows_are_counted_never_dropped(info, sector_
     shown = sum(row.count(long) for row in rows)
     marker = re.search(r"\+(\d+) more", "\n".join(rows))
     assert marker and shown+int(marker.group(1)) == len(near), rows
+
+
+def test_351_danger_rows_are_never_dropped_when_the_panel_is_short(info, sector_views):
+    # #351, technical lead's ruling from terminal UI 3 l.619-621: when even the
+    # last level is too tall, the rig packs three to a row, then optional rows
+    # give way into "+n more"; RUNNER, body safety, black-ICE risk, every SWEEP,
+    # ESCAPE and the active cast stay. The presentation lead's extreme state:
+    # a warning ICE, escape, cast, sweep, two events and crew at 80x24.
+    from tests.door.test_encounter_render import encounter_views
+    content, bodies = encounter_views()
+    body = deepcopy(bodies["silt"])  # A warning Sweeper, a sweep, an escape, black-ICE risk.
+    assert body["room"]["ice"][0]["phase"] == "warning" and body["sweep_warnings"] and body["me"]["escape_ticks"]
+    cells = [cell["id"] for cell in body["cells"]]
+    body["sweep_warnings"] = [*body["sweep_warnings"], {"cell": cells[-1], "ticks": 31}]
+    body["event"] = {"plans": [{"summary": "Choir Surge 10m"}, {"summary": "Curfew 20m"}]}
+    body["runner_target"] = {"id": "x", "name": "Target", "integrity_percent": 50, "burn_allowed": True}
+    body["crew"] = [{"name": "Ally", "hp_pct": 64, "zone": "here"}]
+    body["published_patrol"] = True
+    body["me"].update(cast={"name": "Pick", "ticks": 5}, shield={"name": "Bunker", "budget": 14}, decoy=10,
+                      rig=[{"slot": i+1, "program": "p", "name": n, "cd": 0} for i, n in enumerate(
+                          ("Pick", "Umbrella", "Understudy", "Smoke", "Anchor", "Tourniquet", "Signet"))])
+    display, terminal = draw(info, content, body, 80, 24, "16")
+    screen = terminal.screen_text()
+    side = "\n".join(row[display.layout.side.x:display.layout.side.x+display.layout.side.width]
+                     for row in screen.splitlines()[display.layout.viewport.y:
+                                                   display.layout.viewport.y+display.layout.viewport.height])
+    for kept in ("─ RUNNER ", "INTEG 100  TRACE 0", "BODY NPC RISK", "BLACK ICE / BODY RISK",
+                 "ESCAPE 1.9s", "Pick 0.5s", "─ RIG ", "7 "):
+        assert kept in side, (kept, side)
+    assert side.count("SWEEP ") == 2, side
+    assert re.search(r"\+\d+ more", side), side
+    assert "[warning" in screen  # The ICE warning, below the graph.
