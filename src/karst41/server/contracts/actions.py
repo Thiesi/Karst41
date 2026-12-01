@@ -378,7 +378,7 @@ class Actions:
         if handled := self.handled_item(stage, target):
             # S48e (presentation lead, items c and walk 3): a stage that gives
             # or takes an item names the item, not the counter or shelf: "E
-            # hand over Stuck-door Package", "E take Route marker"; UI 11's
+            # hand over Vesper's parcel", "E take Route marker"; UI 11's
             # short form keeps the last word. Same target, tile and outcome.
             verb, name = handled
             if obj:

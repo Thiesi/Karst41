@@ -62,7 +62,7 @@ def test_a_labelled_stage_leaves_its_item_to_the_label_and_an_unlabelled_one_nam
     collect = next(s for s in content.contracts['vesper-first-thing'].stages if s.id == 'collect-parcel')
     assert panels.next_line(collect, collect.target) == "Next: Collect Vesper's parcel; Vesper parcel shelf, Block Street"
     bare = replace(collect, label='')
-    assert panels.next_line(bare, bare.target) == 'Next: fetch; Stuck-door Package, Vesper parcel shelf, Block Street'
+    assert panels.next_line(bare, bare.target) == "Next: fetch; Vesper's parcel, Vesper parcel shelf, Block Street"
 
 
 def test_no_shipped_next_line_leaves_a_stray_separator(content):
