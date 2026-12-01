@@ -372,18 +372,29 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         are never dropped."""
         optional = [*guard_row, *events[1:], *patrol_row]  # Popped from the end.
         near_rows, target = list(near_compact), list(target_rows)
-        dropped, rig = 0, rig_lines(2)
+        dropped, per_row = 0, 2
+        rig = rig_lines(per_row)
 
         def compose() -> list[Row]:
             more = [(f"+{dropped} more", 'warning')] if dropped else []
             return [heading('RUNNER', side_w), bars, *runner[2:], *target, *sweeps, *escape_row, *cast_row,
                     *events[:1], *optional, *near_rows, *more, *section('RIG', rig)]
         if len(compose()) > height:
-            rig = rig_lines(3)
+            per_row = 3
+            rig = rig_lines(per_row)
         while len(compose()) > height and (optional or near_rows or target):
             (optional or near_rows or target).pop()
             dropped += 1
-        return compose()
+        rows = compose()
+        if len(rows) > height:
+            # Only never-dropped rows are left (#351 review 7315889310): the rig
+            # keeps its heading and says how many slots it can't show, never a
+            # silent cut.
+            shown_rows = rig[:max(0, len(rig)-(len(rows)-height)-1)]
+            hidden = len(rig_rows)-min(len(rig_rows), len(shown_rows)*per_row)
+            rig = [*shown_rows, (f"+{hidden} more slots", 'warning')]
+            rows = compose()
+        return rows
 
     status = next((rows for rows in map(build, range(8)) if len(rows) <= height), None) or last_resort()
     for index, (text, role) in enumerate(status[:height]):

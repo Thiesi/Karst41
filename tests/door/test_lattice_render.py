@@ -278,3 +278,26 @@ def test_351_danger_rows_are_never_dropped_when_the_panel_is_short(info, sector_
     assert side.count("SWEEP ") == 2, side
     assert re.search(r"\+\d+ more", side), side
     assert "[warning" in screen  # The ICE warning, below the graph.
+
+
+def test_351_with_only_danger_rows_left_the_rig_says_what_it_cannot_show(info, sector_views):
+    # #351 review 7315889310: many sweeps, an escape, a cast and black-ICE risk
+    # at 80x24 leave only never-dropped rows; the rig keeps its heading and
+    # counts the slots it can't show, never a silent cut.
+    from tests.door.test_encounter_render import encounter_views
+    content, bodies = encounter_views()
+    body = deepcopy(bodies["silt"])
+    cells = [cell["id"] for cell in body["cells"]]
+    body["sweep_warnings"] = [{"cell": cid, "ticks": 20+i} for i, cid in enumerate(cells[:8])]
+    assert len(body["sweep_warnings"]) == 8  # One row more than 80x24 holds with the rig.
+    body["me"].update(cast={"name": "Pick", "ticks": 5},
+                      rig=[{"slot": i+1, "program": "p", "name": n, "cd": 0} for i, n in enumerate(
+                          ("Pick", "Umbrella", "Understudy", "Smoke", "Anchor", "Tourniquet", "Signet"))])
+    display, terminal = draw(info, content, body, 80, 24, "16")
+    side = [row[display.layout.side.x:display.layout.side.x+display.layout.side.width]
+            for row in terminal.screen_text().splitlines()[display.layout.viewport.y:
+                                                           display.layout.viewport.y+display.layout.viewport.height]]
+    text = "\n".join(side)
+    assert text.count("SWEEP ") == 8 and "ESCAPE 1.9s" in text and "Pick 0.5s" in text, text
+    assert "BLACK ICE / BODY RISK" in text and "─ RIG " in text, text
+    assert re.search(r"\+\d+ more slots", text), text
