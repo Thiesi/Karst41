@@ -2,7 +2,7 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "d5def282372b1efe7dfde680a56fda991a4ee5f93548e1306a247c48e3bc857e",
+  "sha256": "379eb5b4de73f291980df8f7487f0a0d9094face4607af309b8ab65a308a6543",
   "cases": 11040,
   "handlers": {
     "characters": 1384,
@@ -67,6 +67,11 @@
       "sha256_from": "3057d9adffcd5bc14b3bb90cebb1f3aafabc66c3ffdeea0bcc09bd48d9b5ca13",
       "reason": "#345 part 3a: the shelf sign stairwell-c-parcel goes from 'Vesper parcel shelf' to 'Parcel shelf'; 11040 cases and every handler count unchanged. Only terraces-blocks moves: 2 rows, key and intent on (72,23) interact, whose log goes from 'Vesper parcel shelf' to 'Parcel shelf'; body, handler, menus and travel unchanged. Measured on main 779d0d6b (#343).",
       "approval": "https://github.com/Thiesi/Karst41/issues/345#issuecomment-7297221796"
+    },
+    {
+      "sha256_from": "d5def282372b1efe7dfde680a56fda991a4ee5f93548e1306a247c48e3bc857e",
+      "reason": "#350 4b+4b' (PR 354): Sodium Row cell c01 is named 'Stair Foot' (was 'House Lights'); 11040 cases and every handler count unchanged. 182 rows change, each only in the jack-in log line 'You enter Sodium Row. House Lights resolves.' -> 'You enter Sodium Row. Stair Foot resolves.': the unjacked E/J cases at the 54 tiles that jack into the Row (128 on sodium-row, 54 in sodium-tin-halo). With main's names restored the branch reproduces d5def282. Confirmed to the technical lead in #354 7326122752.",
+      "approval": "https://github.com/Thiesi/Karst41/pull/354#issuecomment-7326096313"
     }
   ]
 }
