@@ -2,7 +2,7 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "3057d9adffcd5bc14b3bb90cebb1f3aafabc66c3ffdeea0bcc09bd48d9b5ca13",
+  "sha256": "d5def282372b1efe7dfde680a56fda991a4ee5f93548e1306a247c48e3bc857e",
   "cases": 11040,
   "handlers": {
     "characters": 1384,
@@ -62,6 +62,11 @@
       "sha256_from": "d450c0803ba37d5e00d22dde585237ac39f941ef7d205ff1b508017c7fdb133a",
       "reason": "#340 Halo doorway: the Halo exit to-sodium-row lands on (88,13), not (89,12), the door's only approach; 11040 cases and every handler count unchanged. Only sodium-tin-halo moves: 18 rows, key and intent on the 9 tiles around the exit, whose arrival body goes from sodium-row (89,12) to (88,13); handler (characters), log and focus labels unchanged. Measured after main edabfb67 (#337) was merged in.",
       "approval": "https://github.com/Thiesi/Karst41/issues/340#issuecomment-7288774929"
+    },
+    {
+      "sha256_from": "3057d9adffcd5bc14b3bb90cebb1f3aafabc66c3ffdeea0bcc09bd48d9b5ca13",
+      "reason": "#345 part 3a: the shelf sign stairwell-c-parcel goes from 'Vesper parcel shelf' to 'Parcel shelf'; 11040 cases and every handler count unchanged. Only terraces-blocks moves: 2 rows, key and intent on (72,23) interact, whose log goes from 'Vesper parcel shelf' to 'Parcel shelf'; body, handler, menus and travel unchanged. Measured on main 779d0d6b (#343).",
+      "approval": "https://github.com/Thiesi/Karst41/issues/345#issuecomment-7297221796"
     }
   ]
 }
