@@ -110,8 +110,14 @@ class Commerce:
         """S48 write guard 2: an unread Wake body never reaches commerce."""
         return bool(pid) and pid in getattr(self.game, 'unread_ids', ())
 
-    def toast(self, session: Session, text: str) -> None:
-        session.send(Frame("toast", {"text": text, "role": "ui_text", "seconds": 4}))
+    def toast(self, session: Session, text: str, *, confirmation: bool = False) -> None:
+        """A 4 s toast. `confirmation` marks one that confirms the player's own
+        action (#316 7276106667): the presentation renderer shows it for its
+        seconds with no key hold. Unmarked toasts stay notices."""
+        data = {"text": text, "role": "ui_text", "seconds": 4}
+        if confirmation:
+            data["kind"] = "confirmation"
+        session.send(Frame("toast", data))
 
     def close(self, session: Session) -> None:
         self.menus.pop(session.id, None)

@@ -65,6 +65,7 @@ class Display:
         self.outbox: list[Frame] = []
         # S44: a rule's price, stated before it is paid (terminal UI 2.1).
         self.notice_price = False  # The shown notice is a price notice.
+        self.notice_hold = True  # The shown notice waits for a key (a confirmation doesn't).
         self.price_noticed = False  # The first-target notice, once per session.
         self.truce_keeper: str | None = None  # The truce of the zone view last drawn (S48e).
         # Notices waiting their turn (text, role, seconds, price). A price
@@ -172,7 +173,8 @@ class Display:
                 if self.toast is not None and self.notice_price:
                     # Feedback is never held back; the price returns after it.
                     self.notice_queue.appendleft((self.toast[0], self.toast[1], NOTICE_SECONDS, True))
-                self._show(data['text'], data['role'], data['seconds'], price, now)
+                self._show(data['text'], data['role'], data['seconds'], price, now,
+                           confirmation=data.get('kind') == 'confirmation')
         elif frame.type == "bye":
             self.connected = False
         elif frame.type == "pong":
@@ -402,19 +404,26 @@ class Display:
                 break
             self.notice_queue.remove(ordinary)
 
-    def _show(self, text: str, role: str, seconds: float, price: bool, now: float) -> None:
+    def _show(self, text: str, role: str, seconds: float, price: bool, now: float, *,
+              confirmation: bool = False) -> None:
         if self.presentation:
-            self._notice(text, role, seconds, now, price=price)
+            self._notice(text, role, seconds, now, price=price, hold=not confirmation)
         else:
             # The default renderer's toast; a price notice stays its 8 s.
             self.toast = (text, role, now + (max(NOTICE_SECONDS, seconds) if price else seconds))
             self.notice_price = price
 
-    def _notice(self, text: str, role: str, seconds: float, now: float, *, price: bool = False) -> None:
-        """UI 2.5: one local history entry, separate from the world log."""
-        self.toast = (text, role, now + max(NOTICE_SECONDS, seconds))
+    def _notice(self, text: str, role: str, seconds: float, now: float, *, price: bool = False,
+                hold: bool = True) -> None:
+        """UI 2.5: one local history entry, separate from the world log.
+
+        A notice holds 8 s and until a key. A confirmation of the player's own
+        action (`hold` False, #316 7276106667) shows for the server's seconds
+        and needs no key; it keeps its history line."""
+        self.toast = (text, role, now + (max(NOTICE_SECONDS, seconds) if hold else seconds))
         self.notice_started, self.notice_pressed = now, False
         self.notice_price = price
+        self.notice_hold = hold
         if len(self.logs) == self.logs.maxlen:
             self.log_ids.discard(self.logs[0].get('id'))
         self.logs.append({'kind': 'notice', 'channel': 'system', 'text': text,
@@ -430,7 +439,7 @@ class Display:
             self.notice_started, self.notice_pressed = now, False
             return
         if (self.toast is not None and now >= self.toast[2]
-                and (not self.presentation or self.notice_pressed)):
+                and (not self.presentation or self.notice_pressed or not self.notice_hold)):
             self.toast = None
             self.dirty = True
             self.notice_price = False

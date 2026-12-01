@@ -274,6 +274,10 @@ def validate(kind: str, data: dict[str, Any], direction: str | None = None) -> N
             _need(data, key, _text(data.get(key)))
         value = data.get("seconds")
         _need(data, "seconds", type(value) in (int, float) and math.isfinite(value) and 0 < value <= 3600)
+        # Session.emit already marks a notice toast "notice" (S44's price path). #316 7276129543
+        # adds "confirmation", set at the sender only for a confirmation of the player's own action.
+        if "kind" in data:
+            _need(data, "kind", data["kind"] in ("notice", "confirmation"))
 
 
 @dataclass(frozen=True)

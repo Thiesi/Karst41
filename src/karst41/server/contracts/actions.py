@@ -265,8 +265,8 @@ class Actions:
         if not owner.observe(draft, fact):
             raise ValueError('That objective action was already recorded.')
         owner.write(draft, {player.id: {'inventory': recipient.inventory}}, items=items, serial=serial,
-                    callback=lambda success: owner.log(player.id, 'Objective recorded.' if success else
-                                                       'The action could not be saved. Your supplies remain.'),
+                    callback=lambda success: owner.log(player.id, 'Objective recorded.', confirmation=True)
+                    if success else owner.log(player.id, 'The action could not be saved. Your supplies remain.'),
                     linked_control=(player.id, stage.linked_control) if stage.linked_control else None)
 
     def interact_npc(self, session: Session, iid: str, actor: Any = None) -> bool:
