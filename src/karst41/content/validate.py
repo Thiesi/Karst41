@@ -21,7 +21,7 @@ import argparse
 from math import isfinite
 import re
 import sys
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 
@@ -840,6 +840,11 @@ class _Validator:
                 self.report(*owner, "sector layout must fit eight columns by six rows")
             if len(cells) != len(sector.cells):
                 self.report(*owner, "cell ids are not unique")
+            # #350 4b: the caption and the jack-in log name cells; two cells of one
+            # sector never share a name.
+            named = Counter(c.label for c in sector.cells if c.label)
+            for label in sorted(name for name, count in named.items() if count > 1):
+                self.report(*owner, f"cell label {label!r} is used by more than one cell")
             if sector.entry is not None and (sector.entry not in cells or cells[sector.entry].access_kind != "public"):
                 self.report(*owner, "entry must name a public cell")
             if not any(c.access_kind == "public" for c in sector.cells):

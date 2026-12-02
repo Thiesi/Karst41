@@ -19,7 +19,7 @@
         "lat-sodium-row-c02",
         "lat-sodium-row-c09"
       ],
-      "label": "House Lights"
+      "label": "Stair Foot"
     },
     {
       "id": "lat-sodium-row-c02",
@@ -51,7 +51,7 @@
         "lat-sodium-row-c04",
         "lat-sodium-row-c11"
       ],
-      "label": "Tin Halo entrance",
+      "label": "Tin Halo Back Bar",
       "access": "public",
       "core_id": "lat-tin-halo"
     },
@@ -67,7 +67,7 @@
         "lat-sodium-row-c05",
         "lat-sodium-row-c12"
       ],
-      "label": "House Lights entrance",
+      "label": "House Lights",
       "access": "public",
       "core_id": "lat-house-lights"
     },
@@ -83,7 +83,7 @@
         "lat-sodium-row-c06",
         "lat-sodium-row-c13"
       ],
-      "label": "Signal rack 05"
+      "label": "Upstairs Line"
     },
     {
       "id": "lat-sodium-row-c06",
@@ -97,7 +97,7 @@
         "lat-sodium-row-c07",
         "lat-sodium-row-c14"
       ],
-      "label": "Signal rack 06"
+      "label": "Long Shift Tap"
     },
     {
       "id": "lat-sodium-row-c07",
@@ -111,7 +111,7 @@
         "lat-sodium-row-c08",
         "lat-sodium-row-c15"
       ],
-      "label": "Signal rack 07"
+      "label": "Quarter Tone Feed"
     },
     {
       "id": "lat-sodium-row-c08",
@@ -124,7 +124,7 @@
         "lat-sodium-row-c07",
         "lat-sodium-row-c16"
       ],
-      "label": "Signal rack 08"
+      "label": "Clause Slate"
     },
     {
       "id": "lat-sodium-row-c09",
@@ -138,7 +138,7 @@
         "lat-sodium-row-c01",
         "lat-sodium-row-c17"
       ],
-      "label": "Signal rack 09"
+      "label": "Card Court"
     },
     {
       "id": "lat-sodium-row-c10",
@@ -153,7 +153,7 @@
         "lat-sodium-row-c02",
         "lat-sodium-row-c18"
       ],
-      "label": "Signal rack 10"
+      "label": "Stage Feed"
     },
     {
       "id": "lat-sodium-row-c11",
@@ -168,7 +168,7 @@
         "lat-sodium-row-c03",
         "lat-sodium-row-c19"
       ],
-      "label": "Signal rack 11"
+      "label": "Sign Grid"
     },
     {
       "id": "lat-sodium-row-c12",
@@ -183,7 +183,7 @@
         "lat-sodium-row-c04",
         "lat-sodium-row-c20"
       ],
-      "label": "Signal rack 12"
+      "label": "Solenne's Tabs"
     },
     {
       "id": "lat-sodium-row-c13",
@@ -197,7 +197,7 @@
         "lat-sodium-row-c14",
         "lat-sodium-row-c05"
       ],
-      "label": "Signal rack 13"
+      "label": "Spare Parts Jack"
     },
     {
       "id": "lat-sodium-row-c14",
@@ -211,7 +211,7 @@
         "lat-sodium-row-c15",
         "lat-sodium-row-c06"
       ],
-      "label": "Signal rack 14"
+      "label": "Old Works Edge"
     },
     {
       "id": "lat-sodium-row-c15",
@@ -225,7 +225,7 @@
         "lat-sodium-row-c16",
         "lat-sodium-row-c07"
       ],
-      "label": "Tin Halo security link",
+      "label": "Halo Security",
       "requirement": "program:key:2",
       "access": "gated"
     },
@@ -240,7 +240,7 @@
         "lat-sodium-row-c15",
         "lat-sodium-row-c08"
       ],
-      "label": "House Lights security link",
+      "label": "Lighting Board",
       "requirement": "program:key:2",
       "access": "gated"
     },
@@ -255,7 +255,7 @@
         "lat-sodium-row-c18",
         "lat-sodium-row-c09"
       ],
-      "label": "Signal rack 17",
+      "label": "Sable's Count",
       "requirement": "program:key:2"
     },
     {
@@ -270,7 +270,7 @@
         "lat-sodium-row-c19",
         "lat-sodium-row-c10"
       ],
-      "label": "Signal rack 18",
+      "label": "Enforcer Net",
       "requirement": "program:key:2"
     },
     {
@@ -285,7 +285,7 @@
         "lat-sodium-row-c20",
         "lat-sodium-row-c11"
       ],
-      "label": "Signal rack 19"
+      "label": "Puddle Drain"
     },
     {
       "id": "lat-sodium-row-c20",
