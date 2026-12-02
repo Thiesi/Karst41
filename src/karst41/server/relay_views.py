@@ -143,7 +143,8 @@ class Views:
         actor = owner.world.actors.get(session.player_id)
         holding = bool(actor and actor.behaviour.get('channel', {}).get('owner') == 'relay')
         if holding or owner.commerce.ready(session):
-            rid = next((rid for rid in owner.content.relays if owner.active(rid) and owner.near(session.player_id, rid)), None)
+            # #355: near() first; active() only for the relay beside the caller.
+            rid = next((rid for rid in owner.content.relays if owner.near(session.player_id, rid) and owner.active(rid)), None)
             if rid:
                 relay = owner.content.relays[rid]
                 obj = owner.world.zones[relay.zone].objects[relay.terminal]
