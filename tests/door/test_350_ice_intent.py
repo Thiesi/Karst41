@@ -291,3 +291,40 @@ def test_the_intent_strings_add_little_to_a_core_view(monkeypatch):
     monkeypatch.setattr(encounters, 'trace_next', lambda presence: None)
     stubbed = min(per_view_us(game, caller, presence, 200))
     assert built-stubbed < 250, (built, stubbed)
+
+
+def test_at_132x50_every_ice_in_the_back_room_shows_its_counter_line(info, halo):
+    # Presentation lead's #357 ruling (canon :621): where rows are free, every
+    # ICE gets its counter line, right under its own row.
+    content, _, _, _, _ = halo
+    walk_to_back_room(halo)
+    rows = [r.strip() for r in map_rows(screen(info, content, view(halo), 132, 50), 132)]
+    for name, fears in (('Tripwire', 'Any attack breaks it.'), ('Turnstile', 'Break it, or open it with a key.'),
+                        ('Liar', 'Compass shows the real map. Breaking it removes the fake.')):
+        at = next(i for i, r in enumerate(rows) if r.startswith(f'‼ {name}  '))
+        assert rows[at+1] == f'{name}: {fears}', rows[at:at+2]
+
+
+def test_at_80x24_counter_lines_never_push_a_row_off(info, halo):
+    content, game, _, _, _ = halo
+    walk_to_back_room(halo)
+    game.step(60)  # The alarm: 5 of 5 rows, none spare.
+    rows = [r.strip() for r in map_rows(screen(info, content, view(halo), 80, 24), 80)]
+    assert not any(r.startswith(('Tripwire: ', 'Turnstile: ', 'Liar: ')) for r in rows), rows
+    assert any(r.startswith('In here') for r in rows) and not any(r.endswith(' more') for r in rows), rows
+
+
+def test_a_runner_who_walks_in_mid_volley_is_warned_not_told_it_is_firing(halo):
+    # #357 review 7345571266: volleys are per ICE, warnings per runner. A
+    # runner still inside their warning reads the alarm form, not "firing".
+    _, game, _, lat, presence = halo
+    walk_to_back_room(halo)
+    game.step(35)  # The first runner's warning is over and the wire has fired.
+    ice = lat.encounters.find_ice(ice_row(view(halo), 'Tripwire')['id'])
+    assert 0 < ice.shots < 3, ice.shots
+    tick = game.clock.now_tick()
+    late = replace(ice.activations[presence.player_id], warned=tick+15)  # As if just walked in.
+    ice.activations[presence.player_id] = late
+    assert lat.encounters.ice_intent(ice, presence, 'lat-tin-halo', tick)['intent'] == 'alarm in 1.5 s, then 8 to you'
+    ice.activations[presence.player_id] = replace(late, warned=tick)
+    assert lat.encounters.ice_intent(ice, presence, 'lat-tin-halo', tick)['intent'].startswith('firing: hit ')

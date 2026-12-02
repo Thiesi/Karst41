@@ -1376,7 +1376,10 @@ class Encounters:
             shots = int(params.get("shots", 3))
             if ice.shots >= shots:
                 intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
-            elif ice.shots == 0:
+            elif ice.shots == 0 or tick < active.warned:
+                # Volleys are per ICE, warnings per runner: one who walks in
+                # mid-volley is still warned, and can't be hit until then
+                # (#357 review 7345571266).
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
                 intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, ice.next_attack-tick)/TICK_HZ:.1f} s"

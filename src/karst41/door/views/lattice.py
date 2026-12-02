@@ -170,6 +170,25 @@ def contents(room: dict[str, Any], glyphs: dict[str, str]) -> list[tuple[str, st
             + [(glyphs['lattice-data']+' '+str(row.get('label', '')), 'log_reward') for row in room.get('data', [])])
 
 
+def places_fit(body: dict[str, Any], boxes: dict[Any, tuple[int, int, int, int]], glyphs: dict[str, str]) -> bool:
+    """Whether every box shows its whole place line, the current room's with
+    its contents (132x50); otherwise boxes show names (80x24). One decision
+    per frame (#353 review)."""
+    me = body.get("me", {})
+    room = body.get("room") if isinstance(body.get("room"), dict) else {}
+    cells = {c["id"]: c for c in body.get("cells", [])}
+    w0, h0 = next(iter(boxes.values()))[2:]
+    return all(len(wrapped(str(cells[cid].get("place", "")), w0-4)) <= h0-2-(len(contents(room, glyphs))
+               if cid == me.get("cell") else 0) for cid in boxes) and any(c.get("place") for c in cells.values())
+
+
+def counter_rows(row: dict[str, Any], width: int) -> list[tuple[str, str]]:
+    """An ICE's counter line, "Name: …": the approved fears for Tripwire,
+    Turnstile and Liar, else the content counter_label (#350 4d ruling 3)."""
+    text = row.get("fears") or row.get("counter")
+    return [(line, "muted") for line in wrapped(f"{row.get('name', '')}: {text}", width)] if text else []
+
+
 def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple[int, int, int, int]],
                 glyphs: dict[str, str], palette: Palette) -> None:
     """#350 4c (presentation lead's A frame): the rooms as the place's plan.
@@ -198,9 +217,7 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
     # Place lines show only where every box's line fits whole, the current
     # room's with its contents (132x50); otherwise names and the current
     # room's contents (80x24). One decision per frame (#353 review).
-    w0, h0 = next(iter(boxes.values()))[2:]
-    show_places = all(len(wrapped(str(cells[cid].get("place", "")), w0-4)) <= h0-2-(len(contents(room, glyphs))
-                      if cid == me.get("cell") else 0) for cid in boxes) and any(c.get("place") for c in cells.values())
+    show_places = places_fit(body, boxes, glyphs)
     for cid, (x, y, w, h) in boxes.items():
         current = cid == me.get("cell")
         pre = 'box2-' if current else 'box-'
@@ -251,6 +268,20 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
     building = room is None and spacing >= 4  # Room for ╔═╗ ║T║ ╚═╝; else ▐T▌ (l.595-598).
     boxes = (plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height)
              if room is not None and body.get("floor_plan") else None)
+    if boxes is not None and isinstance(room, dict) and places_fit(body, boxes, glyphs):
+        # #350 4d (presentation lead, canon :621): where the plan has rows to
+        # spare, every ICE gets its counter line. The details area grows into
+        # the plan one row at a time, only while every box still shows its
+        # whole place line (so never at 80x24, where boxes show names).
+        caption_rows = max(CAPTION_ROWS, len(caption(cells, edges, me.get("cell"), area.width-2)))
+        wanted = sum(len(group)+len(counter_rows(row, area.width-2))
+                     for group, row in zip(ice_lines(room_ice, me.get("target"), glyphs, area.width-2), room_ice))
+        wanted += 1 if room.get("data") or room.get("controls") else 0
+        while area.height-graph_height-caption_rows < wanted:
+            smaller = plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height-1)
+            if smaller is None or not places_fit(body, smaller, glyphs):
+                break
+            graph_height, boxes = graph_height-1, smaller
     for y in range(area.y, area.y+graph_height) if boxes is None else ():
         for x in range(area.x+1, area.x+area.width-1, 2):
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
@@ -344,17 +375,25 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 details = details[:max(0, free-1)]+[(f"+{len(groups)-index} more", "warning")]
                 break
             details += group
-        selected = next((row for row in room_ice if row.get("id") == me.get("target")), next(iter(room_ice), None))
-        hint = (str(selected.get("name", ""))+": "+str(selected.get("fears") or selected.get("counter") or "")
-                if selected and (selected.get("fears") or selected.get("counter")) else "")
-        hint_rows = [(text, "muted") for text in wrapped(hint, area.width-2)]
-        if hint_rows and len(details)+len(hint_rows) <= free and len(details) == sum(map(len, groups)):
-            # What the target (or the first ICE) fears, where a row is spare:
-            # the approved words for Tripwire, Turnstile and Liar, else its
-            # counter_label (TL ruling 3). Whole or not at all; never counted,
-            # never pushes a row off.
-            at = len(groups[0])*(boxes is None)+sum(map(len, ice_groups))
-            details[at:at] = hint_rows
+        if len(details) == sum(map(len, groups)):
+            # Every ICE's counter line where rows are spare (canon :621; the
+            # presentation lead's #357 ruling): "Name: …", the approved fears for
+            # Tripwire, Turnstile and Liar, else the content counter_label (TL
+            # ruling 3). The target first, then room order; each whole or not at
+            # all, never counted, never pushing a row off.
+            spare = free-len(details)
+            order = sorted(range(len(room_ice)), key=lambda i: room_ice[i].get("id") != me.get("target"))
+            counters: dict[int, list[Row]] = {}
+            for index in order:
+                row = room_ice[index]
+                hint = counter_rows(row, area.width-2)
+                if hint and len(hint) <= spare:
+                    counters[index], spare = hint, spare-len(hint)
+            if counters:
+                head = len(groups[0]) if boxes is None else 0
+                body_rows = [row for index, group in enumerate(ice_groups) for row in group+counters.get(index, [])]
+                after = head+sum(map(len, ice_groups))
+                details = details[:head]+body_rows+details[after:]
         for index, (text, role) in enumerate(details[:free]):
             buffer.put(area.x+1, top+index, truncate(text, area.width-2), palette.style(role))
     transition = body.get("transition")
