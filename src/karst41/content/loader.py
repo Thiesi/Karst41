@@ -55,6 +55,58 @@ _ID_KIND = {
 }
 
 
+class VersionedDict(dict):  # type: ignore[type-arg]
+    """A dict whose `version` changes on every add, replace or remove (#355).
+
+    It lets `ContentTree.active` check its cache with one comparison instead
+    of re-deriving the identities of every bundle on every call.
+    """
+
+    version = 0
+
+    def _changed(self) -> None:
+        self.version += 1
+
+    def __setitem__(self, key: Any, value: Any) -> None:
+        super().__setitem__(key, value)
+        self._changed()
+
+    def __delitem__(self, key: Any) -> None:
+        super().__delitem__(key)
+        self._changed()
+
+    def __ior__(self, other: Any) -> "VersionedDict":
+        super().__ior__(other)
+        self._changed()
+        return self
+
+    def pop(self, *args: Any) -> Any:
+        try:
+            return super().pop(*args)
+        finally:
+            self._changed()
+
+    def popitem(self) -> Any:
+        try:
+            return super().popitem()
+        finally:
+            self._changed()
+
+    def setdefault(self, key: Any, default: Any = None) -> Any:
+        try:
+            return super().setdefault(key, default)
+        finally:
+            self._changed()
+
+    def update(self, *args: Any, **kwargs: Any) -> None:
+        super().update(*args, **kwargs)
+        self._changed()
+
+    def clear(self) -> None:
+        super().clear()
+        self._changed()
+
+
 @dataclass
 class ContentTree:
     """Everything loaded from one shipped tree plus optional overrides.
@@ -111,9 +163,17 @@ class ContentTree:
     sources: dict[tuple[str, str], str] = field(default_factory=dict)
     texts: dict[str, str] = field(default_factory=dict)
     load_problems: list[Problem] = field(default_factory=list)
-    _inactive: tuple[tuple[int, ...], tuple[s.Bundle, ...], frozenset[tuple[str, str]]] | None = field(
+    _inactive: tuple[VersionedDict, int, frozenset[tuple[str, str]]] | None = field(
         default=None, init=False, repr=False, compare=False)
-    """#277 (D4): the (kind, id) pairs of every non-active bundle, keyed by the bundles' identities."""
+    """#277 (D4): the (kind, id) pairs of every non-active bundle, keyed by the
+    bundles mapping and its version (#355)."""
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        # #355: `bundles` is always a VersionedDict, also when a caller assigns
+        # a whole new mapping, so every change to it is seen by `active`.
+        if name == "bundles" and not isinstance(value, VersionedDict):
+            value = VersionedDict(value)
+        super().__setattr__(name, value)
 
     def source(self, kind: str, record_id: str) -> str:
         """The relative path a record came from, or a placeholder."""
@@ -125,15 +185,16 @@ class ContentTree:
         A record is inactive when any bundle that isn't `active` lists it.
         The set of such records is built once and rebuilt whenever a bundle
         object is added, removed or replaced (Bundle is frozen; tests that
-        change a bundle replace it). The cache holds the bundles it was built
-        from, so their ids can't be reused while it's current.
+        change a bundle replace it). #355: the cache is keyed on the mapping
+        itself and its version, which every add, replace or remove changes.
+        It holds the mapping, so a replaced mapping's id can't be reused
+        while the cache is current.
         """
-        key = tuple(map(id, self.bundles.values()))
+        mapping = self.bundles
         cached = self._inactive
-        if cached is None or cached[0] != key:
-            bundles = tuple(self.bundles.values())
-            cached = self._inactive = (key, bundles, frozenset(
-                (member_kind, member) for bundle in bundles if bundle.status != "active"
+        if cached is None or cached[0] is not mapping or cached[1] != mapping.version:
+            cached = self._inactive = (mapping, mapping.version, frozenset(
+                (member_kind, member) for bundle in mapping.values() if bundle.status != "active"
                 for member_kind, members in bundle.members.items() for member in members))
         return (kind, record_id) not in cached[2]
 

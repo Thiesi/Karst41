@@ -126,14 +126,25 @@ class Dialogue:
             events=frozenset(eid for eid in self.content.events if contracts.event_active(eid)),
             visits=dict(player.progress.get('talk_visits', {})))
 
-    def contacts(self, zone: Any) -> list[Contact]:
+    def contacts(self, zone: Any, around: tuple[int, int] | None = None) -> list[Contact]:
+        """The zone's talkers; with `around`, only those within one tile of it.
+
+        #355: the distance is checked before the template and bundle checks,
+        so a crowded zone costs only its nearby entries (same result).
+        """
+        def far(tile: tuple[int, int]) -> bool:
+            return around is not None and max(abs(tile[0]-around[0]), abs(tile[1]-around[1])) > 1
         found = []
         for obj in zone.objects.values():
+            if far(obj.spec.tile):
+                continue
             did = obj.spec.params.get('dialogue')
             if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
                     and self.content.active('dialogue', did)):
                 found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile))
         for actor in zone.actors.values():
+            if far(actor.position):
+                continue
             template = self.content.npcs.get(actor.behaviour.get('template'))
             if template and template.dialogue in self.content.dialogue and actor.health > 0:
                 did = template.dialogue
@@ -162,7 +173,7 @@ class Dialogue:
             return None
         actor = self.sim.avatars[session.user_id].actor
         zone = self.world.zones[actor.zone]
-        found = [contact for contact in self.contacts(zone)
+        found = [contact for contact in self.contacts(zone, (actor.x, actor.y))
                  if (not target or contact.target == target)
                  and max(abs(contact.tile[0]-actor.x), abs(contact.tile[1]-actor.y)) <= 1
                   and zone.entry_policy(actor, contact.tile)
