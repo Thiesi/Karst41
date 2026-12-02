@@ -1045,6 +1045,37 @@ class Encounters:
                 if not self.receive(presence, event, name=ice.template.name, reflection=event.at is not None):
                     self.delayed.append(event)
 
+    def move_due(self, presence: Presence, tick: int) -> bool:
+        return bool(presence.room_destination) and tick >= presence.move_until
+
+    def arrive(self, presence: Presence, tick: int) -> bool:
+        """Expire effects and, when a room move is due, finish it. advance()
+        calls this every tick; input() calls it first in a tick the move falls
+        due, so a key acts in the room the screen already shows (#358). False
+        when the arrival forces the runner out."""
+        presence.effects.expire(tick)
+        if not self.move_due(presence, tick):
+            return True
+        presence.room, presence.room_destination = presence.room_destination, None
+        if not presence.descent and (instance := self.core(presence)):
+            self.log_place(presence, instance.graph.room(presence.room), instance.graph.spec)
+        if hasattr(self.game, 'contracts'):
+            self.game.contracts.entered(presence)
+        if presence.descent:
+            known = presence.found_silt.setdefault(presence.instance, set())
+            known.add(presence.room)
+            if presence.mapping_until > tick:
+                known.update(c.id for c in adjacent_hidden(self.core(presence).graph.band, presence.room, known))
+        presence.target = ""
+        self.lat.sense_hidden(presence)
+        if presence.redline_move:
+            presence.integrity = max(0, presence.integrity-5)
+        self.follow(presence)
+        if presence.integrity <= 0:
+            self.force_out(presence)
+            return False
+        return True
+
     def advance(self, tick: int) -> None:
         utc = self.clock.now_utc().timestamp()
         used_descents = {p.descent for p in self.lat.presences.values() if p.descent}
@@ -1068,26 +1099,8 @@ class Encounters:
             actor = self.actor(presence)
             if not actor or actor.stance != "jacked":
                 continue
-            presence.effects.expire(tick)
-            if presence.room_destination and tick >= presence.move_until:
-                presence.room, presence.room_destination = presence.room_destination, None
-                if not presence.descent and (instance := self.core(presence)):
-                    self.log_place(presence, instance.graph.room(presence.room), instance.graph.spec)
-                if hasattr(self.game, 'contracts'):
-                    self.game.contracts.entered(presence)
-                if presence.descent:
-                    known = presence.found_silt.setdefault(presence.instance, set())
-                    known.add(presence.room)
-                    if presence.mapping_until > tick:
-                        known.update(c.id for c in adjacent_hidden(self.core(presence).graph.band, presence.room, known))
-                presence.target = ""
-                self.lat.sense_hidden(presence)
-                if presence.redline_move:
-                    presence.integrity = max(0, presence.integrity-5)
-                self.follow(presence)
-                if presence.integrity <= 0:
-                    self.force_out(presence)
-                    continue
+            if not self.arrive(presence, tick):
+                continue
             instance = self.core(presence)
             if instance:
                 self.trace(presence, TRACE_PER_SECOND[instance.graph.spec.tier]/TICK_HZ)
@@ -1286,6 +1299,14 @@ class Encounters:
 
     def input(self, session: Session, presence: Presence, name: str, action: str,
               key: str, args: dict[str, Any], revision: int | None, *, interaction: Interaction | None = None) -> bool:
+        # #358: input runs before subsystems, so in the tick a room move falls
+        # due the screen already shows the new room while the server is still
+        # in the old one. Finish the arrival first; the key then means what the
+        # screen says (TL ruling 7354139838). Ticks without input are unchanged.
+        tick = self.clock.now_tick()
+        if self.move_due(presence, tick) and (actor := self.actor(presence)) and actor.stance == "jacked":
+            if not self.arrive(presence, tick):
+                return True
         screen = self.menus.get(session.id)
         if screen:
             rows = self.rows(presence, screen)

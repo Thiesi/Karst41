@@ -35,6 +35,11 @@ APPROVED_STATES = (r"alarm in \d+\.\d s, then 8 to you", r"firing: hit [23] of 3
 
 @pytest.fixture
 def halo():
+    return make_halo()
+
+
+def make_halo():
+    """Runner 1 (Noor) jacked in at the Tin Halo's board and inside lat-tin-halo."""
     content = load_content(ROOT/'src/karst41/content')
     content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
     game = HeadlessServer(content, character_state={})
@@ -334,6 +339,10 @@ def test_a_runner_who_walks_in_mid_volley_is_warned_not_told_it_is_firing(halo):
 
 @pytest.fixture
 def crew(halo):
+    return add_second_runner(halo)[:4]
+
+
+def add_second_runner(halo):
     """Runner 1 (Noor) as in `halo`, and runner 2 (Ines) jacked in at the same
     board, in the same core, waiting in The Board next to the Back room."""
     content, game, one, lat, p1 = halo
@@ -353,7 +362,7 @@ def crew(halo):
     assert lat.encounters.core(p1) is lat.encounters.core(p2)
     p2.room_destination, p2.move_until = 'room-1', game.clock.now_tick()
     game.step(2)
-    return game, lat, p1, p2
+    return game, lat, p1, p2, two
 
 
 def watch(game, lat, p1, p2, ticks: int, leave_at: int | None = None) -> list[tuple[str, bool, bool]]:
