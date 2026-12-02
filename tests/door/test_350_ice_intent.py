@@ -328,3 +328,81 @@ def test_a_runner_who_walks_in_mid_volley_is_warned_not_told_it_is_firing(halo):
     assert lat.encounters.ice_intent(ice, presence, 'lat-tin-halo', tick)['intent'] == 'alarm in 1.5 s, then 8 to you'
     ice.activations[presence.player_id] = replace(late, warned=tick)
     assert lat.encounters.ice_intent(ice, presence, 'lat-tin-halo', tick)['intent'].startswith('firing: hit ')
+
+
+# --- two runners (the presentation lead's #357 check, TL ruling) ----------------
+
+@pytest.fixture
+def crew(halo):
+    """Runner 1 (Noor) as in `halo`, and runner 2 (Ines) jacked in at the same
+    board, in the same core, waiting in The Board next to the Back room."""
+    content, game, one, lat, p1 = halo
+    two = game.connect({'user_id': 2, 'handle': 'Ines', 'node_name': 'S357'})
+    create(game, two, archetype=0, card='none', name='Ines')
+    game.core.contracts.game.players[two.session.player_id].progress['wake_combat'] = 'skipped'
+    place(game, two, 'sodium-tin-halo', (10, 13))  # Beside the market board (9,14).
+    game.step(3)
+    act(game, two, Frame('key', {'k': 'j', 't': 0}))
+    game.step(20)
+    game.commit_commerce()
+    p2 = lat.presences[two.session.player_id]
+    p2.cell = 'lat-sodium-row-c03'
+    game.frames_for(two)
+    lat.encounters.enter(two.session, 'lat-tin-halo', risk=True)
+    game.step(3)
+    assert lat.encounters.core(p1) is lat.encounters.core(p2)
+    p2.room_destination, p2.move_until = 'room-1', game.clock.now_tick()
+    game.step(2)
+    return game, lat, p1, p2
+
+
+def watch(game, lat, p1, p2, ticks: int, leave_at: int | None = None) -> list[tuple[str, bool, bool]]:
+    """Runner 2's Tripwire line each tick, and whether each runner lost integrity that tick."""
+    ice = next(i for i in lat.encounters.defenders(p2) if i.template.class_ == 'tripwire')
+    rows = []
+    for n in range(ticks):
+        if n == leave_at:  # Runner 1 walks back out mid-volley.
+            p1.room_destination, p1.move_until = 'room-1', game.clock.now_tick()
+        line = lat.encounters.ice_intent(ice, p2, lat.encounters.core(p2).id, game.clock.now_tick())['intent'] or ''
+        before = (p1.integrity, p2.integrity)
+        game.step(1)
+        rows.append((line, p1.integrity < before[0], p2.integrity < before[1]))
+    return rows
+
+
+def told_the_truth(rows: list[tuple[str, bool, bool]]) -> None:
+    """A "to you" line is followed by a real hit on runner 2; no hit, no "to you"."""
+    hit_two = [i for i, (_, _, two) in enumerate(rows) if two]
+    for i, (line, _, _) in enumerate(rows):
+        if line.endswith('to you'):
+            assert any(h >= i for h in hit_two), (i, line, rows)
+    if not hit_two:
+        assert not any(line.endswith('to you') for line, _, _ in rows), rows
+
+
+@pytest.mark.parametrize('gap', [20, 0])
+def test_a_second_runner_is_never_promised_a_hit_that_goes_to_the_first(halo, crew, gap):
+    game, lat, p1, p2 = crew
+    walk_to_back_room(halo)  # Runner 1 arrives; the Tripwire warns, then locks on.
+    game.step(gap)
+    p2.room_destination, p2.move_until = 'room-3', game.clock.now_tick()
+    game.step(2)
+    rows = watch(game, lat, p1, p2, 60)
+    assert sum(one for _, one, _ in rows) >= 2 and not any(two for _, _, two in rows), rows  # Every hit is runner 1's.
+    told_the_truth(rows)
+    lines = [line for line, _, _ in rows if line]
+    assert lines and not any(line.endswith('to you') for line in lines), lines
+    assert any(line.startswith('firing: hit ') for line in lines) or gap == 20, lines
+    assert lines[-1] == 'done firing, now +10 trace a second until broken', lines
+
+
+def test_when_the_first_runner_leaves_the_second_is_warned_and_hit(halo, crew):
+    game, lat, p1, p2 = crew
+    walk_to_back_room(halo)
+    p2.room_destination, p2.move_until = 'room-3', game.clock.now_tick()
+    game.step(1)
+    assert p2.room == 'room-3'
+    rows = watch(game, lat, p1, p2, 60, leave_at=0)  # Runner 1 leaves before any shot.
+    assert any(two for _, _, two in rows), rows  # The volley turns to runner 2.
+    told_the_truth(rows)
+    assert any(line.endswith('to you') for line, _, _ in rows), rows

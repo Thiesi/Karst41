@@ -1374,12 +1374,16 @@ class Encounters:
         active = ice.activations.get(presence.player_id)
         if kind == "tripwire" and active is not None:
             shots = int(params.get("shots", 3))
+            # A volley is per ICE, a warning per runner, and a shot keeps to its
+            # target (#357, the presentation lead's two-runner check): only the
+            # runner the rest of the volley will hit is warned "to you". The
+            # forecast is ice.py's own choice run forward (Ice.volley_plan).
+            present = [self.runner(p) for p in self.lat.presences.values()
+                       if self.location(p) == ice.location and not ice.hidden_from(self.runner(p), tick)]
+            mine = any(pid == presence.player_id for _, pid in ice.volley_plan(present, tick))
             if ice.shots >= shots:
                 intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
-            elif ice.shots == 0 or tick < active.warned:
-                # Volleys are per ICE, warnings per runner: one who walks in
-                # mid-volley is still warned, and can't be hit until then
-                # (#357 review 7345571266).
+            elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
                 intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, ice.next_attack-tick)/TICK_HZ:.1f} s"

@@ -278,12 +278,10 @@ class Ice:
         if kind == "tripwire" and self.shots >= int(params.get("shots", 3)):
             self.phase = "alarm"
             return events
-        candidates = [r for r in present if r.id in self.activations and tick >= self.activations[r.id].warned]
-        if self.template.behaviour == "hunter":
-            candidates = [r for r in candidates if r.id == self.target]
+        candidates = self.candidates(present, tick, self.target)
         if not candidates:
             return events
-        runner = next((r for r in candidates if r.id == self.target), sorted(candidates, key=lambda r:r.id)[0])
+        runner = self.choose(candidates, self.target)
         self.target = runner.id
         active = self.activations[runner.id]
         amount = self.attack
@@ -301,6 +299,41 @@ class Ice:
         if kind == "tripwire" and self.shots == int(params.get("shots", 3)):
             for activation in self.activations.values():
                 activation.next_trace = tick + ticks(HEAL_INTERVAL_SECONDS)
-        self.next_attack = tick + ticks(float(self.template.cooldown_seconds))
+        self.next_attack = tick + self.cooldown_ticks()
         self.phase = "attacking"
         return events
+
+    # The volley's own rules, shared by advance() and the display's forecast
+    # (#357), so what a runner is told can't drift from who is hit.
+    def candidates(self, present: Sequence[Runner], tick: int, target: str | None) -> list[Runner]:
+        """The runners a shot at `tick` may hit: activated, and past their warning."""
+        found = [r for r in present if r.id in self.activations and tick >= self.activations[r.id].warned]
+        return [r for r in found if r.id == target] if self.template.behaviour == "hunter" else found
+
+    @staticmethod
+    def choose(candidates: Sequence[Runner], target: str | None) -> Runner:
+        """The one a shot hits: its target while still a candidate, else the lowest id."""
+        return next((r for r in candidates if r.id == target), sorted(candidates, key=lambda r: r.id)[0])
+
+    def cooldown_ticks(self) -> int:
+        return ticks(float(self.template.cooldown_seconds))
+
+    def volley_plan(self, present: Sequence[Runner], tick: int) -> list[tuple[int, str]]:
+        """A Tripwire's remaining shots as (tick, runner id), if nobody moves:
+        advance()'s own candidates, choice and cooldown, run forward. Display
+        only; it changes nothing (#357)."""
+        left = int(self.template.params.get("shots", 3))-self.shots
+        at, target, plan = max(tick, self.next_attack), self.target, []
+        warned = sorted(self.activations[r.id].warned for r in present if r.id in self.activations)
+        while left > 0:
+            found = self.candidates(present, at, target)
+            if not found:  # Nobody past their warning yet: the shot waits for the next one.
+                later = [w for w in warned if w > at]
+                if not later:
+                    break
+                at = later[0]
+                continue
+            target = self.choose(found, target).id
+            plan.append((at, target))
+            at, left = at+self.cooldown_ticks(), left-1
+        return plan
