@@ -35,6 +35,11 @@ APPROVED_STATES = (r"alarm in \d+\.\d s, then 8 to you", r"firing: hit [23] of 3
 
 @pytest.fixture
 def halo():
+    return make_halo()
+
+
+def make_halo():
+    """Runner 1 (Noor) jacked in at the Tin Halo's board and inside lat-tin-halo."""
     content = load_content(ROOT/'src/karst41/content')
     content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
     game = HeadlessServer(content, character_state={})
@@ -334,6 +339,10 @@ def test_a_runner_who_walks_in_mid_volley_is_warned_not_told_it_is_firing(halo):
 
 @pytest.fixture
 def crew(halo):
+    return add_second_runner(halo)[:4]
+
+
+def add_second_runner(halo):
     """Runner 1 (Noor) as in `halo`, and runner 2 (Ines) jacked in at the same
     board, in the same core, waiting in The Board next to the Back room."""
     content, game, one, lat, p1 = halo
@@ -353,7 +362,7 @@ def crew(halo):
     assert lat.encounters.core(p1) is lat.encounters.core(p2)
     p2.room_destination, p2.move_until = 'room-1', game.clock.now_tick()
     game.step(2)
-    return game, lat, p1, p2
+    return game, lat, p1, p2, two
 
 
 def watch(game, lat, p1, p2, ticks: int, leave_at: int | None = None) -> list[tuple[str, bool, bool]]:
@@ -406,3 +415,54 @@ def test_when_the_first_runner_leaves_the_second_is_warned_and_hit(halo, crew):
     assert any(two for _, _, two in rows), rows  # The volley turns to runner 2.
     told_the_truth(rows)
     assert any(line.endswith('to you') for line, _, _ in rows), rows
+
+
+def test_the_wires_line_builds_each_runner_once_and_only_for_its_room(monkeypatch):
+    # #358 (#357 review 7352949702): the line used to build a Runner twice for
+    # every runner in the room, per view. Now once each, and none elsewhere.
+    from scripts.measure_350_4d_view_cost import back_room, crowd
+    game, _, presence = back_room()
+    crowd(game, presence, 2, 5)  # 3 runners in the Back room, 5 in The Board.
+    encounters = game.core.lattice.encounters
+    ice = next(i for i in encounters.defenders(presence) if i.template.class_ == 'tripwire')
+    built, real = [], encounters.runner
+    monkeypatch.setattr(encounters, 'runner', lambda p: built.append(p.room) or real(p))
+    assert encounters.ice_intent(ice, presence, 'lat-tin-halo', game.clock.now_tick())['intent']
+    assert built == ['room-3']*3, built
+
+
+@pytest.mark.parametrize('gap, first', [(0, '2.0'), (8, '1.2')])
+def test_a_bystanders_first_hit_counts_down_with_the_targets_alarm(gap, first):
+    # #358 (presentation lead's re-check 7354634870, mid357.py timelines): while
+    # the volley's target is still warned, the other runner's "firing: hit 1"
+    # counts down to that warning's end, as the target's alarm does, never a
+    # frozen "in 0.0 s". Runner 1 arrives `gap` ticks before runner 2.
+    halo = make_halo()
+    game, lat, p1, p2, _ = add_second_runner(halo)
+    if gap:
+        walk_to_back_room(halo)
+        game.step(gap-2)
+        movers = (p2,)
+    else:
+        p1.room_destination, p1.move_until = 'room-1', game.clock.now_tick()
+        game.step(2)
+        movers = (p1, p2)
+    for p in movers:
+        p.room_destination, p.move_until = 'room-3', game.clock.now_tick()
+    game.step(1)
+    ice = next(i for i in lat.encounters.defenders(p2) if i.template.class_ == 'tripwire')
+    pairs = []
+    while ice.shots == 0:
+        tick = game.clock.now_tick()
+        pairs.append(tuple(lat.encounters.ice_intent(ice, p, 'lat-tin-halo', tick)['intent'] for p in (p1, p2)))
+        game.step(1)
+    assert len(pairs) > 5, pairs
+    seconds = []
+    for lines in pairs:
+        alarm = [line for line in lines if line.startswith('alarm in ')]
+        firing = [line for line in lines if line.startswith('firing: hit 1 of 3 in ')]
+        assert len(alarm) == len(firing) == 1, lines  # One target, one bystander.
+        assert alarm[0].split()[2] == firing[0].split()[6], lines
+        seconds.append(firing[0].split()[6])
+    assert seconds[0] == first and seconds[-1] == '0.1', seconds
+    assert seconds == [f'{(len(seconds)-n)/10:.1f}' for n in range(len(seconds))], seconds

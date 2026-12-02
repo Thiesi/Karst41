@@ -1378,15 +1378,22 @@ class Encounters:
             # target (#357, the presentation lead's two-runner check): only the
             # runner the rest of the volley will hit is warned "to you". The
             # forecast is ice.py's own choice run forward (Ice.volley_plan).
-            present = [self.runner(p) for p in self.lat.presences.values()
-                       if self.location(p) == ice.location and not ice.hidden_from(self.runner(p), tick)]
-            mine = any(pid == presence.player_id for _, pid in ice.volley_plan(present, tick))
+            # The runners advance() would see: jacked, here, not hidden. Each
+            # Runner is built once, and only for presences in this room (#358).
+            here = (self.runner(p) for p in self.lat.presences.values() if self.location(p) == ice.location
+                    and (actor := self.actor(p)) is not None and actor.stance == "jacked")
+            present = [r for r in here if not ice.hidden_from(r, tick)]
+            plan = ice.volley_plan(present, tick)
+            mine = any(pid == presence.player_id for _, pid in plan)
             if ice.shots >= shots:
                 intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
             elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
-                intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, ice.next_attack-tick)/TICK_HZ:.1f} s"
+                # The next shot's own tick: hit 1 waits for its target's
+                # warning to end, not next_attack (#358, re-check 7354634870).
+                at = plan[0][0] if plan else ice.next_attack
+                intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, at-tick)/TICK_HZ:.1f} s"
         elif kind == "turnstile" and ice.blocks(self.clock.now_utc().timestamp()):
             intent = "holding the exit"
         elif kind == "liar" and core not in presence.verified_maps:
