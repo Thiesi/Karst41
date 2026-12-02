@@ -429,3 +429,40 @@ def test_the_wires_line_builds_each_runner_once_and_only_for_its_room(monkeypatc
     monkeypatch.setattr(encounters, 'runner', lambda p: built.append(p.room) or real(p))
     assert encounters.ice_intent(ice, presence, 'lat-tin-halo', game.clock.now_tick())['intent']
     assert built == ['room-3']*3, built
+
+
+@pytest.mark.parametrize('gap, first', [(0, '2.0'), (8, '1.2')])
+def test_a_bystanders_first_hit_counts_down_with_the_targets_alarm(gap, first):
+    # #358 (presentation lead's re-check 7354634870, mid357.py timelines): while
+    # the volley's target is still warned, the other runner's "firing: hit 1"
+    # counts down to that warning's end, as the target's alarm does, never a
+    # frozen "in 0.0 s". Runner 1 arrives `gap` ticks before runner 2.
+    halo = make_halo()
+    game, lat, p1, p2, _ = add_second_runner(halo)
+    if gap:
+        walk_to_back_room(halo)
+        game.step(gap-2)
+        movers = (p2,)
+    else:
+        p1.room_destination, p1.move_until = 'room-1', game.clock.now_tick()
+        game.step(2)
+        movers = (p1, p2)
+    for p in movers:
+        p.room_destination, p.move_until = 'room-3', game.clock.now_tick()
+    game.step(1)
+    ice = next(i for i in lat.encounters.defenders(p2) if i.template.class_ == 'tripwire')
+    pairs = []
+    while ice.shots == 0:
+        tick = game.clock.now_tick()
+        pairs.append(tuple(lat.encounters.ice_intent(ice, p, 'lat-tin-halo', tick)['intent'] for p in (p1, p2)))
+        game.step(1)
+    assert len(pairs) > 5, pairs
+    seconds = []
+    for lines in pairs:
+        alarm = [line for line in lines if line.startswith('alarm in ')]
+        firing = [line for line in lines if line.startswith('firing: hit 1 of 3 in ')]
+        assert len(alarm) == len(firing) == 1, lines  # One target, one bystander.
+        assert alarm[0].split()[2] == firing[0].split()[6], lines
+        seconds.append(firing[0].split()[6])
+    assert seconds[0] == first and seconds[-1] == '0.1', seconds
+    assert seconds == [f'{(len(seconds)-n)/10:.1f}' for n in range(len(seconds))], seconds

@@ -1411,7 +1411,10 @@ class Encounters:
             elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
-                intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, ice.next_attack-tick)/TICK_HZ:.1f} s"
+                # The next shot's own tick: hit 1 waits for its target's
+                # warning to end, not next_attack (#358, re-check 7354634870).
+                at = plan[0][0] if plan else ice.next_attack
+                intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, at-tick)/TICK_HZ:.1f} s"
         elif kind == "turnstile" and ice.blocks(self.clock.now_utc().timestamp()):
             intent = "holding the exit"
         elif kind == "liar" and core not in presence.verified_maps:
