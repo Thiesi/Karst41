@@ -61,7 +61,8 @@ def test_ui_3_encounter_warnings_costs_and_escape_remain_visible(info, views, si
     assert 'J escape' in text
     if scene == 'core':
         assert 'Tripwire' in text and 'Guest\u754c' in text
-        assert 'warning' in text and re.search(r'Pick +0\.', text)
+        # #350 4d: the Tripwire's warning in the approved words, on its own row.
+        assert 'alarm in 2.0 s, then 8 to you' in text and re.search(r'Pick +0\.', text)
     else:
         assert 'BLACK ICE / BODY RISK' in text and 'SWEEP ' in text
         assert 'ESCAPE 1.9s' in text and 'Interruptions 0/3' in text

@@ -1,0 +1,293 @@
+"""#350 4d: ICE intent lines and the next trace consequence.
+
+The server builds each ICE's state in the owner-approved words (#316
+7311610949 §2), what it fears and its 80x24 short form; `me.trace_next`
+carries the next threshold's consequence (owner decision #350 7343032578).
+The door lists every ICE in the room, one row each, the target with its
+integrity; the alarm state wraps whole onto 2 rows at 80x24; what doesn't
+fit is counted. Newcomer check: in the Back room, the newcomer reads that
+the wire fires in 2 s, and which key answers it.
+"""
+
+from __future__ import annotations
+
+import re
+from copy import deepcopy
+from dataclasses import asdict, replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from karst41.content.loader import load_content
+from karst41.door.model import Display
+from karst41.door.cells import display_width
+from karst41.server.lattice.encounters import ICE_TEXT, TRACE_NEXT, TRACE_NEXT_DISTRICT, TRACE_NEXT_OTHER
+from karst41.server.protocol import Frame, encode
+from tests.character_helpers import act, create, place
+from tests.fake_terminal import FakeTerminal
+from tests.harness import HeadlessServer
+
+ROOT = Path(__file__).parents[2]
+APPROVED_STATES = (r"alarm in \d+\.\d s, then 8 to you", r"firing: hit [23] of 3 in \d+\.\d s",
+                   r"done firing, now \+10 trace a second until broken")
+
+
+@pytest.fixture
+def halo():
+    content = load_content(ROOT/'src/karst41/content')
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    caller = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'S350'})
+    create(game, caller, archetype=0, card='none', name='Noor')
+    pid = caller.session.player_id
+    game.core.contracts.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, caller, 'sodium-tin-halo', (10, 14))
+    game.step(3)
+    act(game, caller, Frame('key', {'k': 'j', 't': 0}))
+    game.step(20)
+    game.commit_commerce()
+    lat = game.core.lattice
+    presence = lat.presences[pid]
+    presence.cell = 'lat-sodium-row-c03'
+    game.frames_for(caller)
+    lat.encounters.enter(caller.session, 'lat-tin-halo', risk=True)
+    game.step(3)
+    return content, game, caller, lat, presence
+
+
+def walk_to_back_room(halo) -> None:
+    _, game, _, _, presence = halo
+    for room in ('room-1', 'room-3'):
+        presence.room_destination, presence.move_until = room, game.clock.now_tick()
+        game.step(2)
+    assert presence.room == 'room-3'
+
+
+def view(halo) -> dict[str, Any]:
+    _, _, caller, lat, presence = halo
+    return lat.encounters.view(caller.session, presence, lat.view(caller.session, presence))[1]
+
+
+def ice_row(body: dict[str, Any], name: str) -> dict[str, Any]:
+    return next(row for row in body['room']['ice'] if row['name'] == name)
+
+
+def screen(info, content, body: dict[str, Any], width: int, height: int) -> str:
+    display = Display(replace(info, width=width, height=height, color_depth='256'))
+    display.receive(Frame('welcome', {'keymap': asdict(content.keymaps), 'palette': asdict(content.palette)}), 0)
+    frame = Frame('view', {'rev': 1, 'kind': 'lattice', 'body': body})
+    encode(frame)
+    display.receive(frame, 1)
+    terminal = FakeTerminal(width, height)
+    terminal.write(display.render(1)[0])
+    return terminal.screen_text()
+
+
+def map_rows(text: str, width: int) -> list[str]:
+    """The map area's text, left of the side panel, without the frame."""
+    side = 24
+    return [line[1:width-side-1].rstrip() for line in text.splitlines()[1:]]
+
+
+# --- server -------------------------------------------------------------------
+
+def test_the_tripwire_speaks_each_approved_state_in_turn(halo):
+    _, game, _, lat, presence = halo
+    walk_to_back_room(halo)
+    seen = []
+    for _ in range(80):  # Warning (2 s), three hits a second apart, then the alarm.
+        row = ice_row(view(halo), 'Tripwire')
+        if row['intent'] and (not seen or seen[-1] != row['intent']):
+            seen.append(row['intent'])
+        game.step(1)
+    states = [next(i for i, pattern in enumerate(APPROVED_STATES) if re.fullmatch(pattern, text)) for text in seen]
+    assert states == sorted(states) and set(states) == {0, 1, 2}, seen
+    assert any(text == 'alarm in 2.0 s, then 8 to you' for text in seen) or seen[0].startswith('alarm in '), seen
+    assert 'firing: hit 2 of 3' in ' '.join(seen) and 'firing: hit 3 of 3' in ' '.join(seen), seen
+    row = ice_row(view(halo), 'Tripwire')
+    assert (row['fears'], row['short']) == ICE_TEXT['tripwire'] == ('Any attack breaks it.', 'wire on the door')
+
+
+def test_an_untriggered_tripwire_has_no_state_only_its_short_form(halo):
+    _, _, _, _, presence = halo
+    presence.room = 'room-3'  # Placed, not walked in: no entry, no activation.
+    row = ice_row(view(halo), 'Tripwire')
+    assert row['intent'] is None and row['short'] == 'wire on the door'
+
+
+def test_the_turnstile_holds_the_exit_until_it_opens(halo):
+    _, _, _, lat, presence = halo
+    walk_to_back_room(halo)
+    row = ice_row(view(halo), 'Turnstile')
+    assert row['intent'] == 'holding the exit'
+    assert (row['fears'], row['short']) == ('Break it, or open it with a key.', 'way out barred')
+    lat.encounters.find_ice(row['id']).gate_open = True
+    assert ice_row(view(halo), 'Turnstile')['intent'] is None
+
+
+def test_the_liar_says_one_thing_is_fake_until_the_map_is_verified(halo):
+    _, _, _, lat, presence = halo
+    walk_to_back_room(halo)
+    row = ice_row(view(halo), 'Liar')
+    assert row['intent'] == "one thing in this room isn't real"
+    assert (row['fears'], row['short']) == ('Compass shows the real map. Breaking it removes the fake.', 'one thing is fake')
+    presence.verified_maps.add(lat.encounters.core(presence).id)
+    assert ice_row(view(halo), 'Liar')['intent'] is None
+
+
+def test_other_ice_carry_no_intent_and_keep_their_counter_label(halo):
+    _, game, _, lat, presence = halo
+    walk_to_back_room(halo)
+    ice = lat.encounters.find_ice(ice_row(view(halo), 'Tripwire')['id'])
+    other = deepcopy(ice)
+    other.template = replace(ice.template, class_='ticker')
+    assert lat.encounters.ice_intent(other, presence, 'lat-tin-halo', game.clock.now_tick()) == \
+        {'intent': None, 'fears': None, 'short': None}
+    assert ice_row(view(halo), 'Tripwire')['counter'] == ice.template.counter_label  # Content unchanged.
+
+
+def test_every_trace_line_is_one_row_of_at_most_21_cells():
+    lines = [*TRACE_NEXT.values(), *TRACE_NEXT_DISTRICT.values(), *TRACE_NEXT_OTHER.values()]
+    assert lines and all(display_width(text) <= 21 for text in lines), lines
+
+
+@pytest.mark.parametrize('policy, in_core, expected', [
+    ('black', True, ('at 50: owner alerted', 'at 100: owner IDs you')),
+    ('civic', True, ('at 50: on registry', 'at 100: Wardens come')),
+    ('corporate', True, ('at 50: all ICE wake', 'at 100: Hound hunts')),
+    ('corporate', False, ('at 50: trace alert', 'at 100: Hound hunts')),
+    ('street', True, ('at 50: zone warning', 'at 100: forced out')),
+    ('street', False, ('at 50: zone warning', 'at 100: forced out')),
+    (None, False, ("at 50: it's logged", "at 100: it's logged")),
+])
+def test_trace_next_names_the_next_threshold_only(halo, monkeypatch, policy, in_core, expected):
+    _, _, _, lat, presence = halo
+    encounters = lat.encounters
+    monkeypatch.setattr(encounters, 'policy', lambda p: policy)
+    if not in_core:
+        monkeypatch.setattr(encounters, 'core', lambda p: None)
+        monkeypatch.setattr(lat, 'public', lambda p: False)
+    scope = encounters.core(presence).id if in_core else lat.sectors.records[presence.sector].id
+    presence.trace_seen.pop(scope, None)
+    presence.trace = 0
+    assert encounters.trace_next(presence) == expected[0]
+    presence.trace = 50  # At 50 the first threshold is behind.
+    assert encounters.trace_next(presence) == expected[1]
+    presence.trace = 30
+    presence.trace_seen[scope] = {50}  # Crossed, then decayed: 50 doesn't come again.
+    assert encounters.trace_next(presence) == expected[1]
+    presence.trace, presence.trace_seen[scope] = 100, {50, 100}
+    assert encounters.trace_next(presence) is None  # Nothing past 100.
+
+
+def test_no_trace_line_where_trace_doesnt_count(halo, monkeypatch):
+    _, _, _, lat, presence = halo
+    encounters = lat.encounters
+    presence.trace = 0
+    monkeypatch.setattr(encounters, 'policy', lambda p: 'none')
+    assert encounters.trace_next(presence) is None
+    monkeypatch.setattr(encounters, 'policy', lambda p: 'street')
+    monkeypatch.setattr(encounters, 'core', lambda p: None)
+    monkeypatch.setattr(lat, 'public', lambda p: True)
+    assert encounters.trace_next(presence) is None
+
+
+def test_the_view_carries_the_tin_halos_next_consequence(halo):
+    body = view(halo)  # The Tin Halo is a black core, owner Vesper.
+    assert body['me']['trace_next'] == 'at 50: owner alerted'
+
+
+# --- door ---------------------------------------------------------------------
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_every_ice_has_its_own_row_and_the_wire_says_when_it_fires(info, halo, size):
+    content, game, _, _, _ = halo
+    walk_to_back_room(halo)
+    body = view(halo)
+    rows = map_rows(screen(info, content, body, *size), size[0])
+    text = '\n'.join(rows)
+    tripwire = next(r for r in rows if '‼ Tripwire' in r and '║' not in r)  # Beneath the plan, not in the box.
+    assert re.search(r'‼ Tripwire  alarm in \d\.\d s, then 8 to you', tripwire), text
+    assert any('‼ Turnstile  holding the exit' in r for r in rows), text
+    assert any("‼ Liar  one thing in this room isn't real" in r for r in rows), text
+    assert any(r.startswith(' In here') or r.startswith('In here') for r in rows), text
+    assert 'Tab target  1-7 cast' in screen(info, content, body, *size)  # The keys that answer it.
+
+
+def test_the_target_row_keeps_its_integrity(info, halo):
+    content, _, _, _, presence = halo
+    walk_to_back_room(halo)
+    body = view(halo)
+    target = ice_row(body, 'Tripwire')
+    body['me']['target'] = target['id']
+    rows = map_rows(screen(info, content, body, 80, 24), 80)
+    assert any(re.search(r'> ‼ Tripwire 20/20  alarm in \d\.\d s, then 8 to you', r) for r in rows), rows
+
+
+def test_at_80x24_the_alarm_state_wraps_whole_onto_two_rows(info, halo):
+    content, game, _, _, _ = halo
+    walk_to_back_room(halo)
+    game.step(60)  # Past three hits: the alarm.
+    body = view(halo)
+    assert ice_row(body, 'Tripwire')['intent'] == 'done firing, now +10 trace a second until broken'
+    rows = [r.strip() for r in map_rows(screen(info, content, body, 80, 24), 80)]
+    at = rows.index('‼ Tripwire')
+    assert rows[at+1] == 'done firing, now +10 trace a second until broken', rows
+    assert any(r.startswith('‼ Turnstile') for r in rows) and any(r.startswith('‼ Liar') for r in rows), rows
+    assert any(r.startswith('In here') for r in rows), rows  # 5 of 5 rows.
+    rows = [r.strip() for r in map_rows(screen(info, content, body, 132, 50), 132)]
+    assert '‼ Tripwire  done firing, now +10 trace a second until broken' in rows, rows  # One row at 132x50.
+
+
+def test_ice_that_dont_fit_are_counted_not_cut(info, halo):
+    content, _, _, _, _ = halo
+    walk_to_back_room(halo)
+    body = view(halo)
+    extra = [{**ice_row(body, 'Liar'), 'id': f'extra-{n}', 'name': f'Echo {n}'} for n in range(3)]
+    body['room']['ice'] = [*body['room']['ice'], *extra]
+    rows = [r.strip() for r in map_rows(screen(info, content, body, 80, 24), 80)]
+    shown = [r for r in rows if r.startswith('‼ ')]
+    more = next(r for r in rows if r.endswith(' more') and r.startswith('+'))
+    hidden = int(more.split()[0][1:])
+    assert len(shown)+hidden == 6+1, rows  # Six ICE and "In here": each shown or counted.
+
+
+def test_the_current_box_counts_what_it_cannot_show(info, halo):
+    content, _, _, _, _ = halo
+    walk_to_back_room(halo)
+    text = screen(info, content, view(halo), 80, 24)
+    box = [line for line in text.splitlines() if '║' in line]
+    assert any(re.search(r'\+\d+\s*║', line) for line in box), text
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_the_next_trace_consequence_shows_under_trace(info, halo, size):
+    content, _, _, _, _ = halo
+    lines = screen(info, content, view(halo), *size).splitlines()
+    at = next(i for i, line in enumerate(lines) if '│TRACE ' in line)
+    assert 'at 50: owner alerted' in lines[at+1], lines[at:at+2]
+
+
+def test_the_trace_consequence_is_never_dropped_from_a_full_panel(info, halo):
+    content, _, _, _, _ = halo
+    body = view(halo)
+    body['sweep_warnings'] = [{'cell': 'room-1', 'ticks': 10*n} for n in range(1, 9)]  # Never-dropped rows.
+    text = screen(info, content, body, 80, 24)
+    assert 'at 50: owner alerted' in text, text
+
+
+# --- cost ---------------------------------------------------------------------
+
+def test_the_intent_strings_add_little_to_a_core_view(monkeypatch):
+    """#350 4d's measurement (S11 never jacks in): building the Back room view
+    with the intent strings and trace line costs at most 0.25 ms more per view
+    than with them stubbed out, in the same process (min of 5 batches)."""
+    from scripts.measure_350_4d_view_cost import back_room, per_view_us
+    game, caller, presence = back_room()
+    encounters = game.core.lattice.encounters
+    built = min(per_view_us(game, caller, presence, 200))
+    monkeypatch.setattr(encounters, 'ice_intent', lambda *a: {'intent': None, 'fears': None, 'short': None})
+    monkeypatch.setattr(encounters, 'trace_next', lambda presence: None)
+    stubbed = min(per_view_us(game, caller, presence, 200))
+    assert built-stubbed < 250, (built, stubbed)

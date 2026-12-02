@@ -41,6 +41,19 @@ LIFT_TRACE = 10  # World Lattice 7.
 FORCED_SHOCK = 100  # Game 6.1.
 KEY_WINDOW_SECONDS = 10  # Game 17.2, Locksmith.
 DISTRICT_HUNTER_TIER = 3  # Game 6.7: baseline hunter outside a tiered core.
+# #350 4d (owner-approved step 4 text, #316 7311610949 §2): what each ICE fears
+# and its 80x24 short form. Other ICE keep their content counter_label.
+ICE_TEXT = {"tripwire": ("Any attack breaks it.", "wire on the door"),
+            "turnstile": ("Break it, or open it with a key.", "way out barred"),
+            "liar": ("Compass shows the real map. Breaking it removes the fake.", "one thing is fake")}
+# #350 4d (owner decision #350 7343032578): the next trace threshold's
+# consequence, at most 21 cells, keyed like the crossing log in trace().
+TRACE_NEXT = {("black", 50): "at 50: owner alerted", ("black", 100): "at 100: owner IDs you",
+              ("civic", 50): "at 50: on registry", ("civic", 100): "at 100: Wardens come",
+              ("corporate", 50): "at 50: all ICE wake", ("corporate", 100): "at 100: Hound hunts",
+              ("street", 50): "at 50: zone warning", ("street", 100): "at 100: forced out"}
+TRACE_NEXT_DISTRICT = {("corporate", 50): "at 50: trace alert"}
+TRACE_NEXT_OTHER = {50: "at 50: it's logged", 100: "at 100: it's logged"}
 
 
 @dataclass
@@ -1348,11 +1361,52 @@ class Encounters:
             return False
         return True
 
+    def ice_intent(self, ice: Ice, presence: Presence, core: str, tick: int) -> dict[str, str | None]:
+        """#350 4d: what this ICE is doing to this runner now, in the approved
+        words, what it fears and its 80x24 short form. A state with no approved
+        text is None: the door shows the short form alone (TL ruling 2)."""
+        kind = ice.template.class_
+        if kind not in ICE_TEXT:
+            return {"intent": None, "fears": None, "short": None}
+        fears, short = ICE_TEXT[kind]
+        intent = None
+        params = ice.template.params
+        active = ice.activations.get(presence.player_id)
+        if kind == "tripwire" and active is not None:
+            shots = int(params.get("shots", 3))
+            if ice.shots >= shots:
+                intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
+            elif ice.shots == 0:
+                intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
+            else:
+                intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, ice.next_attack-tick)/TICK_HZ:.1f} s"
+        elif kind == "turnstile" and ice.blocks(self.clock.now_utc().timestamp()):
+            intent = "holding the exit"
+        elif kind == "liar" and core not in presence.verified_maps:
+            intent = "one thing in this room isn't real"
+        return {"intent": intent, "fears": fears, "short": short}
+
+    def trace_next(self, presence: Presence) -> str | None:
+        """#350 4d: the next trace threshold's consequence, or None where trace
+        doesn't count (as in trace()) or every threshold is behind the runner."""
+        instance = self.core(presence)
+        if instance and instance.graph.spec.training or self.policy(presence) == "none" or self.lat.public(presence):
+            return None
+        scope = instance.id if instance else self.lat.sectors.records[presence.sector].id
+        seen = presence.trace_seen.get(scope, set())
+        threshold = next((n for n in (50, 100) if presence.trace < n and n not in seen), None)
+        if threshold is None:
+            return None
+        key = (self.policy(presence), threshold)
+        return ((None if instance else TRACE_NEXT_DISTRICT.get(key)) or TRACE_NEXT.get(key)
+                or TRACE_NEXT_OTHER[threshold])
+
     def view(self, session: Session, presence: Presence, body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         instance = self.core(presence)
         tick = self.clock.now_tick()
         player = self.game.players[presence.player_id]
         body["scope"] = self.location(presence)[0]
+        body["me"]["trace_next"] = self.trace_next(presence)
         body["beacons"] = []
         crew = self.lat.crew_of(player.id)
         if crew and not presence.instance:
@@ -1410,7 +1464,8 @@ class Encounters:
                 "damage": ice.attack, "meat": ice.meat_damage,
                 "black_ice": (instance.id, ice.id) in presence.surveyed_black,
                 "warning_ticks": max(0, ice.activations[player.id].warned-tick) if player.id in ice.activations and ice.template.class_ != "sweeper" else 0,
-                "cooldown_ticks": max(0, ice.next_attack-tick)} for ice in self.defenders(presence)]
+                "cooldown_ticks": max(0, ice.next_attack-tick), **self.ice_intent(ice, presence, instance.id, tick)}
+                for ice in self.defenders(presence)]
             body["black_risk"] = instance.id in presence.risk_consent
             if (any(i.template.class_ == "liar" for i in self.defenders(presence))
                     and instance.id not in presence.verified_maps):

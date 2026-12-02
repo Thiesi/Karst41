@@ -142,6 +142,27 @@ def wrapped(text: str, width: int) -> list[str]:
     return rows
 
 
+def ice_lines(room_ice: list[dict[str, Any]], target: Any, glyphs: dict[str, str], width: int) -> list[list[tuple[str, str]]]:
+    """#350 4d: every ICE in the room, one row each ("‼ name  state"); the
+    target's row leads with ">" and keeps its integrity ("> ‼ Tripwire 20/20
+    alarm in 2.0 s, then 8 to you"). The state is the server's intent, or the
+    approved short form where there's none, or the phase for other ICE. A
+    state that doesn't fit wraps whole at a word onto its own rows (TL ruling 1)."""
+    groups: list[list[tuple[str, str]]] = []
+    for row in room_ice:
+        state = str(row.get("intent") or row.get("short") or row.get("phase", ""))
+        if not row.get("intent") and not row.get("short") and row.get("warning_ticks"):
+            state += f" {row['warning_ticks']/10:.1f}s"
+        head = glyphs['lattice-ice']+' '+str(row.get("name", ""))
+        if row.get("id") == target:
+            head = f"> {head} {display_number(row['integrity'])}/{display_number(row['maximum'])}"
+        if display_width(head+"  "+state) <= width:
+            groups.append([(head+"  "+state, "warning")])
+        else:
+            groups.append([(head, "warning"), *[("  "+text, "warning") for text in wrapped(state, width-2)]])
+    return groups
+
+
 def contents(room: dict[str, Any], glyphs: dict[str, str]) -> list[tuple[str, str]]:
     """The current room's contents by glyph and content label (ICE, controls, data)."""
     return ([(glyphs['lattice-ice']+' '+str(row.get('name', '')), 'warning') for row in room.get('ice', [])]
@@ -197,6 +218,15 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
         lines: list[tuple[str, str]] = [(text, "text") for text in place] if show_places else []
         if current:
             lines += contents(room, glyphs)
+        if len(lines) > rows > 0:
+            # #350 4d (presentation lead's #353 note): the box's last row counts
+            # what it can't show, like the caption's and the rig's "+n more".
+            hidden = len(lines)-rows+1
+            text, role = lines[rows-1]
+            if display_width(text+f"  +{hidden-1}") <= inner:
+                lines[rows-1:] = [(text+f"  +{hidden-1}", role)]
+            else:
+                lines[rows-1:] = [(f"+{hidden}", "warning")]
         for index, (text, role) in enumerate(lines[:rows]):
             buffer.put(x+2, y+1+index, truncate(text, inner), palette.style(role))
         if any(p.get("cell") == cid for p in peers):
@@ -283,24 +313,18 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     render_side(buffer, body, layout, palette, cells)
     if room is not None:
-        selected = next((row for row in room_ice if row["id"] == me.get("target")), next(iter(room_ice), None))
-        details = [("ROOM / "+str(body.get("label", "")), "title")]
-        if selected:
-            phase = selected['phase']
-            if selected.get('warning_ticks'):
-                phase += f" {selected['warning_ticks']/10:.1f}s"
-            details += [(f"{'>' if selected['id'] == me.get('target') else 'Tab'} {selected['name']} "
-                         f"{display_number(selected['integrity'])}/{display_number(selected['maximum'])} [{phase}]", "warning"),
-                        (f"{selected['role']} / {selected['trigger']} / {display_number(selected['damage'])} integrity, "
-                         f"{selected['meat']} body damage", "text"),
-                        (str(selected['counter']), "muted")]
-        elif boxes is None:
+        # Groups of rows, each shown whole or counted: the title (node view),
+        # one group per ICE (a long state wraps onto its own rows), then "In here".
+        groups: list[list[Row]] = [] if boxes is not None else [[("ROOM / "+str(body.get("label", "")), "title")]]
+        ice_groups = ice_lines(room_ice, me.get("target"), glyphs, area.width-2)
+        groups += ice_groups
+        if not ice_groups and boxes is None:
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
-            details += [(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")]
+            groups.append([(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")])
         if boxes is not None and isinstance(room, dict):
             # #350 4c: the plan names the room; beneath it, what's in here.
-            # The selected ICE is shown above; "In here" lists the room's controls and data.
+            # #350 4d: the ICE have their own rows above; "In here" lists the room's controls and data.
             items, listed = [text for text, _ in contents(room, glyphs) if not text.startswith(glyphs['lattice-ice'])], "In here"
             for index, item in enumerate(items):  # Whole items; the rest counted, never cut.
                 rest = f"  +{len(items)-index-1}" if index < len(items)-1 else ""
@@ -308,9 +332,30 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                     listed += f"  +{len(items)-index}"
                     break
                 listed += "  "+item
-            details = details[1:]+([(listed, "text")] if items else [])
+            if items:
+                groups.append([(listed, "text")])
         top = area.y+graph_height+max(CAPTION_ROWS, len(lines))
-        for index, (text, role) in enumerate(details[:max(0, area.y+area.height-top)]):
+        free = max(0, area.y+area.height-top)
+        details: list[Row] = []
+        for index, group in enumerate(groups):
+            rest = len(groups)-index-1
+            if len(details)+len(group)+(1 if rest else 0) > free:
+                # #350 4d: what doesn't fit is counted, never cut silently.
+                details = details[:max(0, free-1)]+[(f"+{len(groups)-index} more", "warning")]
+                break
+            details += group
+        selected = next((row for row in room_ice if row.get("id") == me.get("target")), next(iter(room_ice), None))
+        hint = (str(selected.get("name", ""))+": "+str(selected.get("fears") or selected.get("counter") or "")
+                if selected and (selected.get("fears") or selected.get("counter")) else "")
+        hint_rows = [(text, "muted") for text in wrapped(hint, area.width-2)]
+        if hint_rows and len(details)+len(hint_rows) <= free and len(details) == sum(map(len, groups)):
+            # What the target (or the first ICE) fears, where a row is spare:
+            # the approved words for Tripwire, Turnstile and Liar, else its
+            # counter_label (TL ruling 3). Whole or not at all; never counted,
+            # never pushes a row off.
+            at = len(groups[0])*(boxes is None)+sum(map(len, ice_groups))
+            details[at:at] = hint_rows
+        for index, (text, role) in enumerate(details[:free]):
             buffer.put(area.x+1, top+index, truncate(text, area.width-2), palette.style(role))
     transition = body.get("transition")
     if transition:
@@ -343,6 +388,9 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     runner: list[Row] = [
         (f"INTEG {bar(integrity, integrity_max)} {display_number(integrity)}", "hp_ok"),
         (f"TRACE {bar(trace, 100, mark if mark == 50 else None)} {trace:g}", "ui_highlight"),
+        # #350 4d: the next threshold's consequence (owner-approved, at most 21
+        # cells). runner[2:] keeps it at every level and in last_resort.
+        *([(truncate(str(me["trace_next"]), side_w), "warning")] if me.get("trace_next") else []),
         (body_text, "warning" if risk else "safety_"+str(body.get("body_safety", "safe")))]
     if "body_hp" in me:
         runner.append((f"HP {me['body_hp']}/{me['body_hp_max']}", "text"))
