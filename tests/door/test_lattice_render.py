@@ -118,7 +118,7 @@ def test_issue_67_fractional_ice_numbers_are_compact_without_changing_state(info
     original = deepcopy(body)
     _, terminal = draw(info, content, body, *size, tier)
     screen = terminal.screen_text()
-    assert '19.99/40' in screen and '10.01 integrity' in screen
+    assert '19.99/40' in screen  # #350 4d: the target's row keeps its integrity; the damage line is gone.
     assert 'INTEG ' in screen and ' 19.99' in screen
     assert '19.9925' not in screen and '10.0075' not in screen
     assert body == original
@@ -277,7 +277,7 @@ def test_351_danger_rows_are_never_dropped_when_the_panel_is_short(info, sector_
         assert kept in side, (kept, side)
     assert side.count("SWEEP ") == 2, side
     assert re.search(r"\+\d+ more", side), side
-    assert "[warning" in screen  # The ICE warning, below the graph.
+    assert re.search(r"‼ Sweeper \S+  warning", screen), screen  # The ICE warning, below the graph (#350 4d row).
 
 
 def test_351_with_only_danger_rows_left_the_rig_says_what_it_cannot_show(info, sector_views):

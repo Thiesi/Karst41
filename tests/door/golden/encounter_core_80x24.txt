@@ -2,19 +2,19 @@
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ RUNNER ─────────────│
 │ .■──────■♦─────■──────■ . . . . . . . . . . . . . . . │INTEG ██████████ 100  │
 │ .│. . . . . . . . . . . . . . . . . . . . . . . . . . │TRACE ░░░░░│░░░░ 1    │
-│ .■. . . . . . . . . . . . . . . . . . . . . . . . . . │BODY Plaza SAFE       │
+│ .■. . . . . . . . . . . . . . . . . . . . . . . . . . │at 50: on registry    │
+│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │BODY Plaza SAFE       │
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │HP 130/130            │
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ NOW ────────────────│
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │Pick 0.7s             │
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ NEAR ───────────────│
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │♦ Guest界             │
-│ . . . . . . . . . . . . . . . . . . . . . . . . . . . │─ RIG ────────────────│
-│ Registry foyer   ← Public index   → Ration records    │1 Pick           ready│
-│                                                       │2 Umbrella       ready│
-│ ROOM / Registry foyer                                 │3 empty               │
-│ > Tripwire 20/20 [warning 2.0s]                       │─ ROOM ───────────────│
-│ alarm / entry / 8 integrity, 0 body damage            │Registry foyer        │
-│ any attack; Sneakers delays it 3 s                    │                      │
+│ Registry foyer   ← Public index   → Ration records    │─ RIG ────────────────│
+│                                                       │1 Pick           ready│
+│ ROOM / Registry foyer                                 │2 Umbrella       ready│
+│ > ‼ Tripwire 20/20  alarm in 2.0 s, then 8 to you     │3 empty               │
+│ Tripwire: Any attack breaks it.                       │─ ROOM ───────────────│
+│                                                       │Registry foyer        │
 │                                                       │                      │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │

@@ -33,9 +33,9 @@
 │ The Floor / cell   ← The Floor / cell   → The Floor / cell   ↓ The Floor / cell                           │                      │
 │                                                                                                           │                      │
 │ ROOM / The Floor / cell                                                                                   │                      │
-│ > Sweeper 250/250 [warning]                                                                               │                      │
-│ patrol / always / 40 integrity, 25 body damage                                                            │                      │
-│ leave the warned cell; a prepared crew may commit to killing it, without repeatable generated kill rew... │                      │
+│ > ‼ Sweeper 250/250  warning                                                                              │                      │
+│ Sweeper: leave the warned cell; a prepared crew may commit to killing it, without repeatable generated    │                      │
+│ kill rewards                                                                                              │                      │
 │                                                                                                           │                      │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                                                  │
