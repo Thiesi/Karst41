@@ -16,7 +16,10 @@ from typing import Any
 
 import pytest
 
+from karst41.server.clock import TICK_HZ
+from karst41.server.lattice.encounters import FORCED_SHOCK
 from karst41.server.protocol import Frame
+from karst41.server.rules.character import SHOCK_DECAY_PER_SECOND
 from tests.door.test_350_ice_intent import add_second_runner, make_halo
 
 
@@ -127,3 +130,43 @@ def test_one_runner_arriving_by_input_changes_nothing_but_their_own_key():
     hits = [n for n, (a, b) in enumerate(zip(quiet, quiet[1:])) if any(y[2] < x[2] for x, y in zip(a[1], b[1]))]
     assert len(hits) >= 2, 'the volley ran inside the window'
     assert target  # Runner 1's own Tab took in the Back room.
+
+
+
+def redline_arrival(key: str | None, monkeypatch) -> tuple[Any, ...]:
+    """A redline move into the Back room on the runner's last 5 integrity: the
+    arrival costs 5 and forces them out, with `key` pressed in that tick.
+    Also returns what each arrive() call for this runner returned that tick."""
+    halo = make_halo()
+    _, game, caller, lat, presence = halo
+    presence.room_destination, presence.move_until = 'room-1', game.clock.now_tick()
+    game.step(2)
+    presence.integrity, presence.redline_move = 5, True
+    presence.room_destination, presence.move_until = 'room-3', game.clock.now_tick()
+    calls, real = [], lat.encounters.arrive
+    monkeypatch.setattr(lat.encounters, 'arrive', lambda p, tick: calls.append(real(p, tick)) or calls[-1]
+                        if p is presence else real(p, tick))
+    if key:
+        caller.send(Frame('key', {'k': key, 't': 0}))
+    tick = game.clock.now_tick()
+    game.step(1)
+    actor = lat.encounters.actor(presence)
+    return (tick, presence.player_id in lat.presences, presence.integrity, actor.stance), actor.shock, calls
+
+
+@pytest.mark.parametrize('key', ['tab', 'b', 'left'])
+def test_an_arrival_by_key_that_forces_the_runner_out_ends_that_key(key, monkeypatch):
+    # TL ruling on #359 (7357106881): the key means what the screen shows, so
+    # the runner is out, and B no longer saves them as it did on main (main:
+    # B cancelled the due move and left them jacked on 5 integrity).
+    quiet, quiet_shock, quiet_calls = redline_arrival(None, monkeypatch)
+    keyed, keyed_shock, keyed_calls = redline_arrival(key, monkeypatch)
+    assert keyed == quiet and not keyed[1] and keyed[2] == 0, (keyed, quiet)
+    # One arrive() for the runner that tick, returning False: by input with a
+    # key, by advance() without. After input's, advance() never sees them.
+    assert keyed_calls == quiet_calls == [False], (keyed_calls, quiet_calls)
+    # Out during input, the body's shock decay (characters, which ticks after
+    # input and before the Lattice) runs once more that tick: an ordering
+    # artifact the ruling accepts. Without a key the shock stays at the cap.
+    assert quiet_shock == FORCED_SHOCK
+    assert keyed_shock == FORCED_SHOCK - SHOCK_DECAY_PER_SECOND/TICK_HZ, keyed_shock
