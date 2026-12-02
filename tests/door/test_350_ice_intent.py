@@ -415,3 +415,17 @@ def test_when_the_first_runner_leaves_the_second_is_warned_and_hit(halo, crew):
     assert any(two for _, _, two in rows), rows  # The volley turns to runner 2.
     told_the_truth(rows)
     assert any(line.endswith('to you') for line, _, _ in rows), rows
+
+
+def test_the_wires_line_builds_each_runner_once_and_only_for_its_room(monkeypatch):
+    # #358 (#357 review 7352949702): the line used to build a Runner twice for
+    # every runner in the room, per view. Now once each, and none elsewhere.
+    from scripts.measure_350_4d_view_cost import back_room, crowd
+    game, _, presence = back_room()
+    crowd(game, presence, 2, 5)  # 3 runners in the Back room, 5 in The Board.
+    encounters = game.core.lattice.encounters
+    ice = next(i for i in encounters.defenders(presence) if i.template.class_ == 'tripwire')
+    built, real = [], encounters.runner
+    monkeypatch.setattr(encounters, 'runner', lambda p: built.append(p.room) or real(p))
+    assert encounters.ice_intent(ice, presence, 'lat-tin-halo', game.clock.now_tick())['intent']
+    assert built == ['room-3']*3, built

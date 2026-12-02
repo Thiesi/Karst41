@@ -1399,9 +1399,13 @@ class Encounters:
             # target (#357, the presentation lead's two-runner check): only the
             # runner the rest of the volley will hit is warned "to you". The
             # forecast is ice.py's own choice run forward (Ice.volley_plan).
-            present = [self.runner(p) for p in self.lat.presences.values()
-                       if self.location(p) == ice.location and not ice.hidden_from(self.runner(p), tick)]
-            mine = any(pid == presence.player_id for _, pid in ice.volley_plan(present, tick))
+            # The runners advance() would see: jacked, here, not hidden. Each
+            # Runner is built once, and only for presences in this room (#358).
+            here = (self.runner(p) for p in self.lat.presences.values() if self.location(p) == ice.location
+                    and (actor := self.actor(p)) is not None and actor.stance == "jacked")
+            present = [r for r in here if not ice.hidden_from(r, tick)]
+            plan = ice.volley_plan(present, tick)
+            mine = any(pid == presence.player_id for _, pid in plan)
             if ice.shots >= shots:
                 intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
             elif mine and tick < active.warned:
