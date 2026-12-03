@@ -252,6 +252,34 @@ def test_a_take_that_commits_after_the_run_ended_updates_that_runs_record_and_sa
     assert talk(game, noor) == 'after-run-archive'
 
 
+def test_she_cannot_spend_the_line_while_the_runs_take_is_still_being_written(content):
+    """Review 7366635151 case 2: a talk during the lift's commit window is refused
+    (Commerce.settle takes one proposal at a time), so the take always lands first."""
+    game, (noor,) = world(content)
+    meet(game, noor)
+    lat, presence = enter_halo(game, noor)
+    lat.encounters.trace(presence, 100)
+    enc = lat.encounters
+    presence.room = 'room-2'
+    data = next(d for d in enc.core(presence).graph.room('room-2').data if d.id == 'halo-contract-archive')
+    source = lat.sources.refresh(enc.source(presence, data), data, game.clock.now_tick())
+    enc.start_lift(presence, data.id, source.generation)
+    while presence.procedure:
+        game.step(1)
+    lat.leave(noor.session)  # The lift's write is still pending.
+    dialogue = game.core.dialogue
+    zone = game.core.world.zones['sodium-tin-halo']
+    vesper = next(a for a in zone.actors.values() if a.behaviour.get('template') == VESPER)
+    place(game, noor, zone.id, (vesper.position[0], vesper.position[1]+1))
+    assert game.core.commerce.pending
+    contact = dialogue.contact(noor.session, vesper.id)
+    with pytest.raises(ValueError, match='settle before talking'):
+        dialogue.open(noor.session, contact, game.clock.now_tick())
+    assert player_of(game, noor).progress['core_runs'][HALO]['said'] is False
+    game.commit_commerce()
+    assert talk(game, noor) == 'after-run-archive'
+
+
 def test_the_training_core_keeps_no_record(content):
     game, (noor,) = world(content)
     lat, presence = enter_halo(game, noor)
