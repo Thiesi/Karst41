@@ -228,13 +228,28 @@ def test_a_committed_flip_is_a_take(content):
     assert run_record.took == ['back-door']
 
 
-def test_a_take_that_commits_after_the_run_ended_updates_that_runs_record(content):
+def test_a_take_that_commits_after_the_run_ended_updates_that_runs_record_and_saves(content):
+    """A lift's commit is asynchronous: jack-out doesn't wait for it."""
     game, (noor,) = world(content)
     lat, presence = enter_halo(game, noor)
-    run_record = lat.encounters.runs[noor.session.player_id]
-    leave(game, noor, lat, presence)
-    lat.encounters.record_take(run_record, 'core-credit')
-    assert saved(game, noor)[HALO]['took'] == ['core-credit']
+    lat.encounters.trace(presence, 100)
+    enc = lat.encounters
+    presence.room = 'room-2'
+    data = next(d for d in enc.core(presence).graph.room('room-2').data if d.id == 'halo-contract-archive')
+    source = lat.sources.refresh(enc.source(presence, data), data, game.clock.now_tick())
+    enc.start_lift(presence, data.id, source.generation)
+    while presence.procedure:
+        game.step(1)  # No commit: the transfer stays in the outbox.
+    assert game.core.commerce.pending
+    lat.leave(noor.session)  # Jack out before the write lands; the run ends with nothing.
+    assert player_of(game, noor).progress['core_runs'][HALO]['took'] == []
+    game.commit_characters()
+    game.commit_commerce()
+    assert saved(game, noor)[HALO]['took'] == ['halo-contract-archive']
+    saves = [effect for effect in game.core.characters.outbox if effect['action'] == 'save']
+    assert saves and saves[-1]['player']['progress']['core_runs'][HALO]['took'] == ['halo-contract-archive']
+    game.step(2)
+    assert talk(game, noor) == 'after-run-archive'
 
 
 def test_the_training_core_keeps_no_record(content):
