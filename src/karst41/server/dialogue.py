@@ -7,6 +7,7 @@ line neither changes the player nor grants an offered action.
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from random import Random
+from typing import Any
 
 from karst41.content.schema import Bark, DialogueLine, DialogueNode, Offer
 from karst41.server.clock import TICK_HZ
@@ -44,6 +45,12 @@ class Facts:
     events: frozenset[str] = frozenset()
     visits: Mapping[str, int] = field(default_factory=dict)
     """Talk-page opens per counting talker (S48c3c-2), saturated at its cap."""
+    core_runs: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    """#350 4e: the caller's latest run of each core, as saved: at, traced, took, said."""
+    recent_runs: Mapping[str, float] = field(default_factory=dict)
+    """#350 4e: core -> when anyone's latest run of it ended, only within the recent window."""
+    heard_runs: Mapping[str, float] = field(default_factory=dict)
+    """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
 
 
 def visit_cap(talker: Talker) -> int:
@@ -101,6 +108,18 @@ def condition(text: str, talker: Talker, facts: Facts) -> bool:
         return held if name == 'signatory' else not held
     if name == 'visits_below':
         return facts.visits.get(talker.id, 0) < int(args[0])
+    if name == 'core_traced':  # #350 4e: their trace reached 100 in that run, not yet told.
+        run = facts.core_runs.get(args[0]) or {}
+        return bool(run.get('traced')) and not run.get('said')
+    if name == 'core_took':
+        took = (facts.core_runs.get(args[0]) or {}).get('took')
+        return took is not None and (not took if args[1] == 'nothing' else args[1] in took)
+    if name == 'core_run_recent':
+        at = facts.recent_runs.get(args[0])
+        own = facts.core_runs.get(args[0]) or {}
+        # Once per caller per run, and never after that caller's own known line (TL ruling 2).
+        return (at is not None and facts.heard_runs.get(args[0]) != at
+                and not (own.get('said') and own.get('at') == at))
     raise ValueError(f'Unknown dialogue condition: {name}')
 
 
@@ -122,6 +141,20 @@ def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
                 continue
         return line
     raise ValueError(f'Talker {talker.id} has no eligible fallback line')
+
+
+def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:
+    """#350 4e: what showing `line` uses up, as (kind, core) pairs.
+
+    "said" for a known line (`core_traced`), "heard" for the anyone line
+    (`core_run_recent`); the adapter writes them with the open.
+    """
+    used = []
+    for text in line.when:
+        name, *args = text.split()
+        if name in ('core_traced', 'core_run_recent'):
+            used.append(('said' if name == 'core_traced' else 'heard', args[0]))
+    return tuple(used)
 
 
 def eligible_offers(talker: Talker, facts: Facts) -> tuple[Offer, ...]:

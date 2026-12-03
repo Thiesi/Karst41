@@ -24,6 +24,51 @@
       "required": true
     },
     {
+      "id": "after-run-forecast",
+      "text": "You took my forecast instead of buying it. Bold. It's still true, which is more than most things I sell.",
+      "when": [
+        "core_traced lat-tin-halo",
+        "core_took lat-tin-halo committed-event-rumour"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-latch",
+      "text": "You opened my back room from the wire. Next time ask Dolf. He'd have said no, but nicely.",
+      "when": [
+        "core_traced lat-tin-halo",
+        "core_took lat-tin-halo back-door"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-cache",
+      "text": "Eighty from my own till. Keep it, sweetheart. I'll remember the face, not the number.",
+      "when": [
+        "core_traced lat-tin-halo",
+        "core_took lat-tin-halo core-credit"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-archive",
+      "text": "Reading my old contracts? Half of them went wrong. Learn from the other half.",
+      "when": [
+        "core_traced lat-tin-halo",
+        "core_took lat-tin-halo halo-contract-archive"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-nothing",
+      "text": "You were in my core tonight and came out with nothing. That's either manners or bad luck.",
+      "when": [
+        "core_traced lat-tin-halo",
+        "core_took lat-tin-halo nothing"
+      ],
+      "required": true
+    },
+    {
       "id": "job-in-hand-0",
       "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
       "when": [
@@ -69,6 +114,14 @@
       "text": "Sweetheart. Sit. A thing on the tablet, a price on the card. You can look before you choose.",
       "when": [
         "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-anyone",
+      "text": "Somebody was in my core tonight. Not you, I hope. I'd hate to be wrong about you.",
+      "when": [
+        "core_run_recent lat-tin-halo"
       ],
       "required": true
     },

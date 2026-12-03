@@ -41,6 +41,21 @@ CONDITION_CASES = (
     ('signatory', Facts(grade=5), Facts(grade=4)),
     ('not_signatory', Facts(grade=4), Facts(legal=True)),
     ('visits_below 2', Facts(visits={'vesper': 1}), Facts(visits={'vesper': 2})),  # S48c3c-2
+    # #350 4e: the caller's latest run of a core, and anyone's recent run.
+    ('core_traced halo', Facts(core_runs={'halo': {'at': 5.0, 'traced': True, 'took': [], 'said': False}}),
+     Facts(core_runs={'halo': {'at': 5.0, 'traced': True, 'took': [], 'said': True}})),
+    ('core_traced halo', Facts(core_runs={'halo': {'at': 5.0, 'traced': True, 'took': [], 'said': False}}),
+     Facts(core_runs={'halo': {'at': 5.0, 'traced': False, 'took': [], 'said': False}})),
+    ('core_took halo till', Facts(core_runs={'halo': {'at': 5.0, 'took': ['till']}}),
+     Facts(core_runs={'halo': {'at': 5.0, 'took': ['latch']}})),
+    ('core_took halo nothing', Facts(core_runs={'halo': {'at': 5.0, 'took': []}}),
+     Facts(core_runs={'halo': {'at': 5.0, 'took': ['till']}})),
+    ('core_took halo nothing', Facts(core_runs={'halo': {'at': 5.0, 'took': []}}), Facts()),  # No run.
+    ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}),
+     Facts(recent_runs={'halo': 5.0}, heard_runs={'halo': 5.0})),
+    ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}, heard_runs={'halo': 4.0}), Facts()),
+    ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}, core_runs={'halo': {'at': 4.0, 'said': True}}),
+     Facts(recent_runs={'halo': 5.0}, core_runs={'halo': {'at': 5.0, 'said': True}})),  # TL ruling 2.
 )
 
 

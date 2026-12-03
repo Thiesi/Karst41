@@ -1873,6 +1873,13 @@ class _Validator:
                 self.report(*owner, f"{label}: {arg!r} is not a whole number from 1 to 9", name)
             elif kind == "ARCH" and arg not in s.ARCHETYPES:
                 self.report(*owner, f"{label}: {arg!r} is not an archetype", name)
+            elif kind == "CORE":
+                self.ref("cores", arg, owner, label, name)
+            elif kind == "CORE_ITEM" and arg != "nothing" and (core := self.t.cores.get(args[0])):
+                # #350 4e: checked against the core named in the same condition.
+                held = {item.id for room in core.rooms for item in (*room.data, *room.controls)}
+                if arg not in held:
+                    self.report(*owner, f"{label}: {args[0]} has no data or control {arg!r}", name)
 
     # --- events, routes, services ------------------------------------------
 

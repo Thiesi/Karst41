@@ -181,8 +181,11 @@ class Interlock:
             for ex in self.platforms(zone, obj):
                 until = schedule(ex, self.now()).departure+MAX_HOLD_SECONDS
                 proposal["holds"][zone.id+":"+ex.id] = [until, until+HOLD_IMMUNITY_SECONDS]
+        run = self.lat.encounters.runs.get(player.id)
+        run = run if run and not presence.descent and run.core == presence.core else None
         def applied() -> None:
             before = presence.trace
+            self.lat.encounters.record_take(run, control.id)  # #350 4e: a committed flip.
             self.control_committed(player.id, presence.core, control.id, procedure.relay_claim)
             if hasattr(self.game, 'crews'):
                 self.game.crews.control_committed(player.id, presence.core)
