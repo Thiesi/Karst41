@@ -638,7 +638,7 @@ class Lattice:
             "presences": peers, "me": {"cell": presence.cell, "integrity": presence.integrity, "integrity_max": presence.integrity_max,
                 "trace": presence.trace, "rig": [{"slot": i+1, "program": pid,
                     "name": self.content.programs[pid].name if pid in self.content.programs else "Empty", "cd": 0} for i, pid in enumerate(presence.rig)],
-                "move_ticks": max(0, presence.move_until-self.clock.now_tick()) if presence.destination else 0,
+                **self.move_view(presence),
                 "escape_ticks": max(0, presence.escape.until_tick-self.clock.now_tick()) if presence.escape else None,
                 "interruptions": presence.escape.interruptions if presence.escape else 0,
                 "body_hp": actor.health, "body_hp_max": actor.health_max,
@@ -646,6 +646,22 @@ class Lattice:
             "room": None, "label": cell.label,
             "body_safety": zone.safety_at(actor.position), "body_zone": zone.template.meta.name,
             "hint": "Arrows links  E uplink / enter  "+self.jack_key(session)+" jack out  Tab target  1-7 cast  R rig"}
+
+    def move_view(self, presence: Presence) -> dict[str, Any]:
+        """#360 (owner-approved look 7361766491): a link or room move's
+        countdown, where it goes and its whole length, for the caption, the
+        travelling arrow and LINK. Display only. `move_to` is an id in the
+        view's cells (a room in a core, a cell in this district), or None for
+        a link into another district, which this view doesn't draw."""
+        moving = presence.room_destination or presence.destination
+        if not moving:
+            return {"move_ticks": 0, "move_to": None, "move_total": 0}
+        left = max(0, presence.move_until-self.clock.now_tick())
+        if presence.room_destination:
+            to = presence.room_destination
+        else:
+            to = presence.destination[1] if presence.destination[0] == presence.sector else None
+        return {"move_ticks": left, "move_to": to, "move_total": max(left, presence.move_until-presence.move_started)}
 
     def tick(self, ctx: TickContext) -> None:
         for pid,presence in tuple(self.presences.items()):

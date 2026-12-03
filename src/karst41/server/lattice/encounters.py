@@ -318,7 +318,8 @@ class Encounters:
         presence.redline_move = presence.effects.has("prg_redline", self.clock.now_tick())
         if presence.redline_move:
             duration = min(duration, ticks(float(self.content.programs["prg_redline"].effect.amount)))
-        presence.room_destination, presence.move_until = target, self.clock.now_tick()+duration
+        presence.move_started = self.clock.now_tick()
+        presence.room_destination, presence.move_until = target, presence.move_started+duration
 
     def descend(self, session: Session, risk: bool = False) -> None:
         presence = self.lat.presences[session.player_id]
