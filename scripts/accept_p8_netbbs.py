@@ -21,6 +21,12 @@ Declared fixtures:
   saw it open. During the quiet window the regular's bark and the Row's
   ambience are forced due every half second, to show suppression, not
   silence, is what keeps the log clear.
+- While the ambience step and the combat step wait for the budget, every
+  poll holds every regular's bark again, including a regular who walked
+  in after the step began, and holds the Row's own ambience (#365). The
+  voices run on stride ticks, so the budget reopens on one. A Row ambience
+  due on that very tick took the budget in it, and the wait never saw it
+  open.
 """
 
 import argparse
@@ -105,10 +111,23 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                              'sha256': {suffix: sha256((root/(label+suffix)).read_bytes()).hexdigest()
                                         for suffix in ('.ans', '.txt', '.json')}})
 
-            async def budget_open() -> None:
-                await wait(lambda: caller.session.voice_tick is None or (
-                    clock.now_tick() - caller.session.voice_tick >= amb.LINE_BUDGET_SECONDS * TICK_HZ),
-                    amb.LINE_BUDGET_SECONDS + 5)
+            async def budget_open(hold: bool = False) -> None:
+                """Wait for the caller's budget to reopen.
+
+                With `hold` (#365), nothing else may speak while the step
+                waits. The voices run on stride ticks, so the budget reopens
+                on one. A Row ambience due on that very tick, or a bark from
+                a regular who walked in after the step's hold, took the
+                budget before this poll saw it open. Every poll holds every
+                regular's bark and the Row's ambience again.
+                """
+                def reopened() -> bool:
+                    if hold:
+                        voice.barks.next_due.update({a.id: 1 << 40 for a in zone.actors.values()})
+                        voice.ambient_due = 1 << 40
+                    return caller.session.voice_tick is None or (
+                        clock.now_tick() - caller.session.voice_tick >= amb.LINE_BUDGET_SECONDS * TICK_HZ)
+                await wait(reopened, amb.LINE_BUDGET_SECONDS + 5)
 
             await enter_row(probe, caller)
             # The opening follow-up (#322): the record's last lines finish on
@@ -144,7 +163,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             barks_due = dict(voice.barks.next_due)
             voice.barks.next_due.update({a.id: 1 << 40 for a in zone.actors.values()})
             try:
-                await budget_open()
+                await budget_open(hold=True)
                 mark = len(heard)  # The trip here passed zones with their own ambience.
                 voice.ambient_due = clock.now_tick()
                 await wait(lambda: any(kind == 'ambient' for _, kind, _ in heard[mark:]))
@@ -152,7 +171,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                 assert line in look.ambient
                 await wait(lambda: shows(line))
                 await delivered()
-                await save('ambience', {'line': line, 'fixture': 'other barks held for this step'})
+                await save('ambience', {'line': line,
+                                        'fixture': 'other barks and the Row ambience held while the step waits'})
             finally:
                 voice.barks.next_due = barks_due
 
@@ -167,7 +187,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             barks_due = dict(voice.barks.next_due)
             voice.barks.next_due.update({a.id: 1 << 40 for a in zone.actors.values()})
             try:
-                await budget_open()
+                await budget_open(hold=True)
                 await probe.target(caller, regular.id)
                 mark = len(caller.session.log_ring)
                 async with asyncio.timeout(20):
@@ -204,6 +224,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          'its bark made due, and the Row ambience made due once the budget reopened '
                          '(other barks held during the ambience step)',
                          'other barks held while the combat step waits for the budget (#318)',
+                         'while the ambience and combat steps wait for the budget, every poll holds every '
+                         "regular's bark (late arrivals too) and the Row ambience (#365)",
                          'keeper guards hold fire (S44 precedent); during the quiet window bark and ambience '
                          'are forced due every 0.5 s'],
             'presentation_acceptance': False, 'h1_layout_approval': False,
