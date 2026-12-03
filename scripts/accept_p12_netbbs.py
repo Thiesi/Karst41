@@ -149,6 +149,11 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
 
             player = probe.game.players[caller.session.player_id]
             owner = core.contracts
+            # #365: commerce.settle refuses while a commit is pending (the
+            # walk's own writes), and owner.write turns that into "The city
+            # is busy". Fork only once commerce is idle; fork and write run
+            # with no await between them, so nothing can slip in.
+            await wait(lambda: not probe.commerce.pending and not probe.commerce.waiting)
             draft = owner.state.fork()
             draft.journal.setdefault(player.id, {})[EVIDENCE] = {'id': EVIDENCE, 'fixture': 'P12 capture 1'}
             owner.write(draft)
