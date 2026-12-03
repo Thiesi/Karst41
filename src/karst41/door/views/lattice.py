@@ -332,29 +332,34 @@ def put_row(buffer: CellBuffer, x: int, y: int, text: str, role: str, palette: P
         buffer.put(x+display_width(text[:at]), y, MARKED, palette.style('objective_mark'))
 
 
-def job_marked(objective: dict[str, Any], label: str, width: int) -> str:
+def job_marked(objective: dict[str, Any], label: str, width: int, fallback: str = '') -> str:
     """#350 4f (presentation lead, call 3): the JOB second row in place of the
     cost, `<label>  marked`; a field window stays first (guard a). A label
-    that doesn't fit is dropped whole, never cut: `180s left  marked`."""
+    that doesn't fit is dropped whole, never cut, for `fallback` where it
+    fits (guard b's `In here`, 7380126303), else none: `180s left  marked`."""
     window = str(objective.get('window') or '')
-    text = '  '.join(part for part in (window, label, MARKED) if part)
-    return text if display_width(text) <= width else '  '.join(part for part in (window, MARKED) if part)
+    for name in (label, fallback, ''):
+        text = '  '.join(part for part in (window, name, MARKED) if part)
+        if display_width(text) <= width or not name:
+            return text
+    return MARKED
 
 
-def job_label(body: dict[str, Any], marked: set[Any], hidden_item: dict[str, Any] | None) -> str | None:
-    """#350 4f: what the JOB second row names in place of the cost, or None
-    to keep the row as today (no mark drawn, or you're in the target room
-    and its contents row says marked). The core's name in the district, the
-    target room's label elsewhere in the core, and in the target room the
-    item's label when its row was counted away (guard b)."""
+def job_label(body: dict[str, Any], marked: set[Any], hidden_item: dict[str, Any] | None) -> tuple[str, str] | None:
+    """#350 4f: what the JOB second row names in place of the cost, and its
+    fallback when that doesn't fit; or None to keep the row as today (no mark
+    drawn, or you're in the target room and its contents row says marked).
+    The core's name in the district, the target room's label elsewhere in the
+    core, and in the target room the item's label when its row was counted
+    away (guard b), else `In here` (presentation lead 7380126303)."""
     mark = target_mark(body)
     if not marked:
         return None
     if body.get('room') is None:
-        return str(mark.get('core_label') or '')
+        return str(mark.get('core_label') or ''), ''
     if body.get('me', {}).get('cell') != mark.get('room'):
-        return next((str(c.get('label', '')) for c in body.get('cells', []) if c['id'] == mark.get('room')), '')
-    return str(hidden_item.get('label', '')) if hidden_item is not None else None
+        return next((str(c.get('label', '')) for c in body.get('cells', []) if c['id'] == mark.get('room')), ''), ''
+    return (str(hidden_item.get('label', '')), 'In here') if hidden_item is not None else None
 
 
 def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple[int, int, int, int]],
@@ -427,6 +432,20 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
 
 
 def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
+    """#350 4f (technical lead 7380144223, presentation lead 7380126303): the
+    fill follows the word. A map mark is drawn only while `marked` is on
+    screen, on the JOB row or a contents row; where the panel's fit ladder
+    (#351, danger first) leaves neither, the frame is drawn as with no job."""
+    saved = [row[:] for row in buffer.cells] if target_mark(body) else None
+    if draw_lattice(buffer, body, layout, palette) or saved is None:
+        return
+    buffer.cells[:] = saved
+    draw_lattice(buffer, {**body, 'objective': {k: v for k, v in body['objective'].items() if k != 'target_mark'}},
+                 layout, palette)
+
+
+def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> bool:
+    """The frame; False when a map mark was drawn without `marked` on screen."""
     area = layout.viewport
     columns, rows = body.get("layout_size", [8, 6])
     cells = body.get("cells", [])
@@ -544,6 +563,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     item = marked_item(body) if marked else None
     item_hidden = False  # #350 4f guard (b): the marked item's row was counted away.
+    marked_group = None
     if room is not None:
         # Groups of rows, each shown whole or counted: the title (node view),
         # one group per ICE (a long state wraps onto its own rows), then "In here".
@@ -554,7 +574,6 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
             groups.append([(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")])
-        marked_group = None
         if item is not None and boxes is None:
             # #350 4f (presentation lead, call 2): one row for the marked item,
             # after the ICE groups, inside the whole-or-counted rule.
@@ -611,11 +630,12 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 details = details[:head]+body_rows+details[after:]
         for index, (text, role) in enumerate(details[:free]):
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
-    render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
+    job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
     transition = body.get("transition")
     if transition:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
         buffer.put(area.x+1, area.y, truncate(text, area.width-2), palette.style("title"))
+    return not marked or job_word or (marked_group is not None and not item_hidden)
 
 
 def heading(name: str, width: int) -> Row:
@@ -624,10 +644,11 @@ def heading(name: str, width: int) -> Row:
 
 
 def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
-                cells: list[dict[str, Any]], marked_label: str | None = None) -> None:
+                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None) -> bool:
     """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM.
     `marked_label` (#350 4f, from `job_label`): JOB's second row reads
-    `<label>  marked` in place of the cost; None keeps it as today."""
+    `<label>  marked` in place of the cost; None keeps it as today. True
+    when that row is on screen."""
     area = layout.viewport
     side_x, side_w, height = layout.side.x, layout.side.width, area.height
     me = body.get("me", {})
@@ -734,7 +755,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     objective = body.get('objective') or {}
     job = [(str(objective.get('next_action', '')), 'ui_highlight'),
            (str(objective.get('cost', '')), 'text') if marked_label is None
-           else (job_marked(objective, marked_label, side_w), 'marked:text')] if objective else []
+           else (job_marked(objective, marked_label[0], side_w, marked_label[1]), 'marked:text')] if objective else []
     room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
 
     def section(name: str, rows: list[Row]) -> list[Row]:
@@ -816,3 +837,4 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         text = str(text)
         shown = text if display_width(text) <= side_w else word_prefix(text, side_w)
         put_row(buffer, side_x, area.y+index, shown, role, palette)
+    return any(role.startswith('marked:') for _, role in status[:height])

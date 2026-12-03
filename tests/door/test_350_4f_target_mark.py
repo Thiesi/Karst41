@@ -334,7 +334,7 @@ def test_guard_b_a_counted_away_marked_row_moves_the_word_to_job(info, cold_chai
     screen = marked.screen_text()
     assert 'Work-order verification  marked' not in screen and ' more' in screen
     rows = side_rows(marked, layout)
-    assert 'marked' in rows and 'LINK 0.7s' in rows  # The label doesn't fit whole: the word stays.
+    assert 'In here  marked' in rows and 'LINK 0.7s' in rows  # The label doesn't fit whole (7380126303).
     assert any(r.startswith('BODY ') for r in rows) and any(r.startswith('TRACE') for r in rows)
     short = deepcopy(body)
     next(d for d in short['room']['data'] if d['id'] == RECORD)['label'] = 'Work order'
@@ -387,7 +387,7 @@ def test_guard_b_in_the_plan_a_counted_away_in_here_item_moves_the_word_to_job(h
     marked, layout, _ = draw(body, (80, 24))
     in_here = next(line for line in marked.screen_text().splitlines() if 'In here' in line)
     assert 'Contract archive' not in in_here and '+' in in_here
-    assert 'marked' in side_rows(marked, layout)  # "Contract archive  marked" is 24 cells: the label drops whole.
+    assert 'In here  marked' in side_rows(marked, layout)  # "Contract archive  marked" is 24 cells.
     next(d for d in body['room']['data'] if d['id'] == 'halo-contract-archive')['label'] = 'Archive'
     shown, _, _ = draw(body, (80, 24))
     assert 'Archive  marked' in side_rows(shown, layout)
@@ -401,6 +401,10 @@ def test_guard_a_the_window_stays_first_and_a_label_that_does_not_fit_drops_whol
     assert job_marked(objective, 'Civic Ledger', 22) == '180s left  marked'
     assert job_marked({}, 'Civic Ledger', 22) == 'Civic Ledger  marked'
     assert job_marked({}, "Ninety-Nine's Drop", 22) == 'marked'
+    # Guard (b)'s fallback (presentation lead 7380126303): In here, window first.
+    assert job_marked({}, 'Work-order verification', 22, 'In here') == 'In here  marked'
+    assert job_marked(objective, 'Work-order verification', 30, 'In here') == '180s left  In here  marked'
+    assert job_marked(objective, 'Work-order verification', 22, 'In here') == '180s left  marked'
 
 
 def test_guard_a_on_screen_a_field_window_keeps_its_seconds(ledger):
@@ -427,3 +431,81 @@ def screen_of(info, content, body, size, presentation) -> str:
 @pytest.mark.parametrize('presentation', [False, True], ids=['legacy', 'present'])
 def test_both_renderers_draw_the_district_job_row(info, ledger, size, presentation):
     assert 'Civic Ledger  marked' in screen_of(info, ledger.content, view(ledger), size, presentation)
+
+
+# --- the fill follows the word (technical lead 7380144223) ------------------------
+
+def fight(body: dict[str, Any], runners: int = 2) -> dict[str, Any]:
+    """The presentation lead's crowded panel (7380126303): a target, a cast and
+    a shield, and `runners` other runners in the core."""
+    body = deepcopy(body)
+    body['runner_target'] = {'id': 'p2', 'name': 'Tam', 'integrity_percent': 80, 'burn_allowed': True}
+    body['me'].update(cast={'name': 'Umbrella', 'ticks': 12},
+                      shield={'name': 'Umbrella', 'budget': 20, 'pin_once': False, 'black_meat_once': False})
+    body['presences'] = [{'id': f'r{i}', 'cell': 'room-1', 'name': f'Runner {i}', 'role': 'faction_freelance',
+                          'relation': 'neutral', 'marker_role': 'player_neutral'} for i in range(runners)]
+    return body
+
+
+def filled(buffer: CellBuffer, layout, palette: Palette) -> list[tuple[int, int]]:
+    area = layout.viewport
+    return [(x, y) for y in range(area.y, area.y+area.height) for x in range(area.x, area.x+area.width)
+            if buffer.cells[y][x].style == fill(palette)]
+
+
+@pytest.mark.parametrize('tier', ['16', '256'])
+def test_in_a_crowded_fight_the_mark_gives_way_with_its_word(cold_chain, tier):
+    body = fight(view(cold_chain, 'entry'))
+    marked, layout, palette = draw(body, (80, 24), tier)
+    assert filled(marked, layout, palette) == [] and MARKED not in marked.screen_text()
+    plain, _, _ = draw(unmarked(body), (80, 24), tier)
+    assert marked.screen_text() == plain.screen_text()  # Drawn as with no job.
+    roomy, _, _ = draw(view(cold_chain, 'entry'), (80, 24), tier)  # The same room, uncrowded.
+    assert filled(roomy, layout, palette) and 'Archive  marked' in side_rows(roomy, layout)
+    edge, _, _ = draw(fight(view(cold_chain, 'entry'), runners=0), (80, 24), tier)  # One runner fewer than the edge.
+    assert filled(edge, layout, palette) and 'Archive  marked' in side_rows(edge, layout)
+    for runners in (1, 2):  # The edge, and the presentation lead's two.
+        crowd, _, _ = draw(fight(view(cold_chain, 'entry'), runners=runners), (80, 24), tier)
+        assert filled(crowd, layout, palette) == [] and MARKED not in crowd.screen_text()
+
+
+LOADS = [
+    lambda b: b,
+    lambda b: {**b, 'runner_target': {'id': 'p2', 'name': 'Tam', 'integrity_percent': 80, 'burn_allowed': True}},
+    lambda b: {**b, 'me': {**b['me'], 'cast': {'name': 'Umbrella', 'ticks': 12}}},
+    lambda b: {**b, 'me': {**b['me'], 'shield': {'name': 'Umbrella', 'budget': 20, 'pin_once': False,
+                                                  'black_meat_once': False}}},
+    lambda b: {**b, 'me': {**b['me'], 'move_ticks': 7, 'move_to': 'entry', 'move_total': 9}},
+    lambda b: {**b, 'me': {**b['me'], 'decoy': 3}},
+    lambda b: {**b, 'presences': [{'id': f'r{i}', 'cell': b['me']['cell'], 'name': f'Runner {i}', 'role': 'faction_freelance',
+                                   'relation': 'neutral', 'marker_role': 'player_neutral'} for i in range(4)]},
+    lambda b: {**b, 'event': {'plans': [{'summary': 'Sweep due', 'warning': True}, {'summary': 'Relay hold'}]}},
+    lambda b: {**b, 'black_risk': True},
+]
+
+
+@pytest.mark.parametrize('where', ['district', 'entry', 'room-2', 'halo-entry', 'halo-room-2'])
+@pytest.mark.parametrize('size', SIZES, ids=lambda s: f'{s[0]}x{s[1]}')
+def test_across_the_fit_levels_a_fill_never_shows_without_its_word(ledger, cold_chain, halo, where, size):
+    body = {'district': lambda: view(ledger), 'entry': lambda: view(cold_chain, 'entry'),
+            'room-2': lambda: view(cold_chain, 'room-2'), 'halo-entry': lambda: view(halo, 'entry'),
+            'halo-room-2': lambda: view(halo, 'room-2')}[where]()
+    seen_fill = seen_bare = False
+    for count in range(len(LOADS)+1):
+        loaded = deepcopy(body)
+        for load in LOADS[:count]:
+            loaded = load(loaded)
+        buffer, layout, palette = draw(loaded, size, '16')
+        cells = filled(buffer, layout, palette)
+        if cells:
+            seen_fill = True
+            assert MARKED in buffer.screen_text(), (where, count)
+        else:
+            seen_bare = True
+    # Every place shows its mark while the panel has room, except a node-view
+    # target room you stand in: your own cell is never filled.
+    assert seen_fill == (where != 'room-2')
+    if size == (80, 24) and where in ('district', 'entry', 'halo-entry'):
+        assert seen_bare  # Where only JOB carries the word, the crowd takes the mark away at 80x24.
+    if where == 'halo-room-2':
+        assert not seen_bare  # The plan's In here carries it: the panel's crowd never takes it.
