@@ -41,6 +41,8 @@ SAVES = {
     "faction_engine.py::Factions.clear_loan",
     "lattice/encounters.py::Encounters.complete_cast",
     "lattice/encounters.py::Encounters.complete_survey",
+    "lattice/encounters.py::Encounters.leave_core",  # #350 4e, run end at B or a dark core's Silt rise: guard 1 via Characters.queue.
+    "lattice/encounters.py::Encounters.record_take",  # #350 4e, a take committed after its run ended: guard 1 via Characters.queue.
     "lattice/encounters.py::Encounters.select",
     "lattice/encounters.py::Encounters.trace",
     "lattice/engine.py::Lattice.jack_in",
