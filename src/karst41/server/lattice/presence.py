@@ -79,6 +79,8 @@ class Presence:
     trace: float = 0
     destination: tuple[str,str] | None = None
     move_until: int = 0
+    move_started: int = 0
+    """The tick the current link or room move began; display only (#360's travelling arrow)."""
     escape: EscapeChannel | None = None
     core: str | None = None
     instance: str | None = None
@@ -118,7 +120,7 @@ class Presence:
         if self.destination is not None or (sector,cell) == (self.sector,self.cell):
             return False
         self.destination = sector,cell
-        self.move_until = tick+movement_ticks(cortex,multiplier)
+        self.move_started, self.move_until = tick, tick+movement_ticks(cortex,multiplier)
         self.escape = None
         return True
 

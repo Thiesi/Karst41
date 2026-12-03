@@ -21,11 +21,13 @@ CELL_GLYPHS = {'lattice-cell': '■', 'lattice-cell-gated': '╪', 'lattice-cell
                'lattice-core-right': '▌', 'lattice-field': '.', 'box2-h': '═', 'box2-v': '║',
                'box2-tl': '╔', 'box2-tr': '╗', 'box2-bl': '╚', 'box2-br': '╝',
                'box-h': '─', 'box-v': '│', 'box-tl': '┌', 'box-tr': '┐', 'box-bl': '└', 'box-br': '┘',
-               'lattice-data': '■', 'lattice-control': '◘', 'lattice-ice': '‼'}
+               'lattice-data': '■', 'lattice-control': '◘', 'lattice-ice': '‼',
+               'arrow-up': '↑', 'arrow-left': '←', 'arrow-right': '→', 'arrow-down': '↓'}
 PLAN_BOX = (12, 3)  # The smallest room box a floor plan draws (#350 4c); smaller falls back to nodes.
 PLAN_GAP = (3, 2)
 # CP437's four arrows; shipped sectors and cores link only along the grid.
 ARROWS = {(0, -1): '↑', (-1, 0): '←', (1, 0): '→', (0, 1): '↓'}
+ARROW_IDS = {(0, -1): 'arrow-up', (-1, 0): 'arrow-left', (1, 0): 'arrow-right', (0, 1): 'arrow-down'}
 CAPTION_ROWS = 2
 BAR = 10
 TRACE_THRESHOLDS = (50, 100)
@@ -76,6 +78,94 @@ def place_name(zone: str, width: int) -> str:
     return name if display_width(name) <= width else short_name(name)
 
 
+def link_step(here: dict[str, Any], other: dict[str, Any]) -> tuple[int, int]:
+    """The caption's direction rule: the larger axis of the offset wins."""
+    dx, dy = int(other['x'])-int(here['x']), int(other['y'])-int(here['y'])
+    return (1 if dx > 0 else -1, 0) if abs(dx) >= abs(dy) else (0, 1 if dy > 0 else -1)
+
+
+def move_progress(body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], float] | None:
+    """#360: (here, destination, share done) while a move to a drawn cell
+    or room is under way, else None. Never at 0 ticks, so never "0.0 s"."""
+    me = body.get('me', {})
+    ticks, to = me.get('move_ticks') or 0, me.get('move_to')
+    by_id = {cell['id']: cell for cell in body.get('cells', [])}
+    if ticks <= 0 or to not in by_id or me.get('cell') not in by_id or to == me.get('cell'):
+        return None
+    total = max(ticks, me.get('move_total') or ticks)
+    return by_id[me['cell']], by_id[to], max(0.0, min(1.0, 1-ticks/total))
+
+
+def move_caption(body: dict[str, Any], width: int) -> list[str] | None:
+    """#360 (owner-approved look 7361766491): while moving, caption row 1 is
+    "<here>  <arrow> <destination>  0.8 s   Esc cancels"; "Esc cancels" moves
+    to row 2 when the row doesn't fit. The place stays the current room."""
+    move = move_progress(body)
+    if move is None:
+        return None
+    here, there, _ = move
+    ticks = body['me']['move_ticks']
+    head = f"{here.get('label', '')}  {ARROWS[link_step(here, there)]} {there.get('label', '')}  {ticks/10:.1f} s"
+    if display_width(head+'   Esc cancels') <= width:
+        return [head+'   Esc cancels']
+    return [truncate(head, width), 'Esc cancels']
+
+
+def travel_path(body: dict[str, Any], positions: dict[Any, tuple[int, int]],
+                boxes: dict[Any, tuple[int, int, int, int]] | None) -> list[tuple[int, int]]:
+    """#360: the cells of the drawn link from here to the move's destination,
+    nearest first, as the field or the plan draws them; empty when that link
+    isn't drawn."""
+    move = move_progress(body)
+    if move is None:
+        return []
+    here, there = move[0]['id'], move[1]['id']
+    if not any({edge['a'], edge['b']} == {here, there} for edge in body.get('edges', [])):
+        return []
+    if boxes is not None:
+        if here not in boxes or there not in boxes:
+            return []
+        (ax, ay, aw, ah), (bx, by, bw, bh) = boxes[here], boxes[there]
+        if ay == by:
+            row = ay+ah//2
+            xs = range(ax+aw, bx) if ax < bx else range(ax-1, bx+bw-1, -1)
+            return [(x, row) for x in xs]
+        if ax == bx:
+            column = ax+aw//2
+            ys = range(ay+ah, by) if ay < by else range(ay-1, by+bh-1, -1)
+            return [(column, y) for y in ys]
+        return []
+    if here not in positions or there not in positions:
+        return []
+    (ax, ay), (bx, by) = positions[here], positions[there]
+    steps = max(abs(bx-ax), abs(by-ay))
+    return [(round(ax+(bx-ax)*step/steps), round(ay+(by-ay)*step/steps)) for step in range(1, steps)]
+
+
+def render_travel(buffer: CellBuffer, body: dict[str, Any], path: list[tuple[int, int]],
+                  glyphs: dict[str, str], palette: Palette) -> None:
+    """#360: the caption's arrow travels along the link; the cells behind it
+    redraw the link's own glyph in ui_highlight. Head index
+    min(len-1, int(done*len))."""
+    move = move_progress(body)
+    if move is None or not path:
+        return
+    here, there, done = move
+    edge = next(e for e in body.get('edges', []) if {e['a'], e['b']} == {here['id'], there['id']})
+    kind = edge['kind'] if edge['kind'] in ('gated', 'hidden') else 'open'
+    horizontal, vertical = body['edge_glyphs'][kind]
+    (ax, ay), (bx, by) = path[0], path[-1]
+    glyph = (horizontal if ay == by else vertical if ax == bx
+             else '\\' if (bx-ax)*(by-ay) > 0 else '/')
+    head = min(len(path)-1, int(done*len(path)))
+    style = palette.style('ui_highlight')
+    for x, y in path[:head]:
+        buffer.put(x, y, glyph, style)
+    x, y = path[head]
+    step = link_step(here, there)
+    buffer.put(x, y, glyphs.get(ARROW_IDS[step], ARROWS[step]), style)
+
+
 def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: Any, width: int) -> list[str]:
     """Terminal UI 3 l.601-602: where you are, then every link as an arrow and a name, in 2 rows."""
     by_id = {cell['id']: cell for cell in cells}
@@ -89,8 +179,7 @@ def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: A
         other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
         if other not in by_id:
             continue
-        dx, dy = int(by_id[other]['x'])-int(here['x']), int(by_id[other]['y'])-int(here['y'])
-        step = (1 if dx > 0 else -1, 0) if abs(dx) >= abs(dy) else (0, 1 if dy > 0 else -1)
+        step = link_step(here, by_id[other])
         links.append((list(ARROWS).index(step), ARROWS[step]+' '+str(by_id[other].get('label', ''))))
     groups = [text for _, text in sorted(links)]
     # #350 4a (presentation lead's ruling): row 1 starts with where you are and
@@ -287,6 +376,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
     if boxes is not None:
         render_plan(buffer, body, boxes, glyphs, palette)
+        render_travel(buffer, body, travel_path(body, positions, boxes), glyphs, palette)
     for edge in edges if boxes is None else ():
         if edge["a"] not in positions or edge["b"] not in positions:
             continue
@@ -302,6 +392,19 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 # A found hidden passage is drawn in the cells' light, apart
                 # from the dim dot field by shape and colour (#351 ruling).
                 buffer.put(x, y, glyph, palette.style("lattice_cell" if kind == "hidden" else "muted"))
+    if boxes is None:
+        # The cells, buildings and their marker columns are drawn over the
+        # links; the arrow travels only where the link shows.
+        covered = set()
+        for cell in cells:
+            x, y = positions[cell["id"]]
+            if cell["kind"] == "core_entrance":
+                covered |= {(x+dx, y+dy) for dx in (-1, 0, 1, 2) for dy in ((-1, 0, 1) if building else (0,))}
+            else:
+                covered |= {(x, y), (x+1, y)}
+        render_travel(buffer, body, [(x, y) for x, y in travel_path(body, positions, None) if (x, y) not in covered
+                                     and area.x <= x < area.x+area.width and area.y <= y < area.y+graph_height],
+                      glyphs, palette)
     peers = body.get("presences", [])
     for cell in cells if boxes is None else ():
         x, y = positions[cell["id"]]
@@ -340,6 +443,12 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             shown[-1] = ''
         shown[-1] = (shown[-1]+"  " if shown[-1] else "")+f"+{hidden} more"
         lines = shown
+    if (travelling := move_caption(body, area.width-2)) is not None:
+        # #360: the move replaces the exits on as many rows as they had (at
+        # least one per move row the field leaves free), so nothing below
+        # the caption shifts while moving.
+        rows = max(len(lines), min(len(travelling), free))
+        lines = (travelling+['']*rows)[:rows]
     for index, text in enumerate(lines):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     render_side(buffer, body, layout, palette, cells)
