@@ -1324,6 +1324,10 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "signatory": (),
     "not_signatory": (),
     "visits_below": ("VISITS",),  # S48c3c-2: talk-page opens before this one, N 1-9.
+    # #350 4e: the caller's latest run of a core, and anyone's recent run of it.
+    "core_traced": ("CORE",),
+    "core_took": ("CORE", "CORE_ITEM"),  # A data or control id of that core, or `nothing`.
+    "core_run_recent": ("CORE",),
 }
 """The closed condition set and each condition's argument kinds."""
 

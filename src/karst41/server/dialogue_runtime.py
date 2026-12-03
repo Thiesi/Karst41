@@ -11,7 +11,7 @@ from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
 from karst41.server.contracts.panels import Panel as ContractPanel
-from karst41.server.dialogue import Facts, eligible_offers, evaluate, visit_cap
+from karst41.server.dialogue import Facts, eligible_offers, evaluate, runs_used, visit_cap
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
 from karst41.server.views import presentation
@@ -124,7 +124,21 @@ class Dialogue:
             services={sid: node.state for sid, node in contracts.state.services.nodes.items()},
             season_stage=season.stage, chronicle=dict(season.choices or {}),
             events=frozenset(eid for eid in self.content.events if contracts.event_active(eid)),
-            visits=dict(player.progress.get('talk_visits', {})))
+            visits=dict(player.progress.get('talk_visits', {})),
+            # #350 4e: an old save without the keys reads as no run.
+            core_runs=dict(player.progress.get('core_runs', {})),
+            recent_runs=lattice.encounters.recent_runs() if (lattice := getattr(self.core, 'lattice', None)) else {},
+            heard_runs=dict(player.progress.get('core_heard', {})))
+
+    @staticmethod
+    def use_runs(progress: dict[str, Any], used: tuple[tuple[str, str], ...], facts: Facts) -> None:
+        """#350 4e: mark a known line said for that run, or the anyone line heard."""
+        for kind, core in used:
+            if kind == 'said':
+                progress['core_runs'] = {**progress.get('core_runs', {}),
+                                         core: {**progress['core_runs'][core], 'said': True}}
+            else:
+                progress['core_heard'] = {**progress.get('core_heard', {}), core: facts.recent_runs[core]}
 
     def contacts(self, zone: Any, around: tuple[int, int] | None = None) -> list[Contact]:
         """The zone's talkers; with `around`, only those within one tile of it.
@@ -210,11 +224,13 @@ class Dialogue:
         self.publish(session)
         return True
 
-    def undo_meeting(self, player: Any, talker: str, *, forget: bool = True, visits: int | None = None) -> None:
+    def undo_meeting(self, player: Any, talker: str, *, forget: bool = True, visits: int | None = None,
+                     runs: Mapping[str, Any] | None = None) -> None:
         """Compensate a committed introduction or visit that never reached the caller.
 
         `forget` takes the talker out of `met_talkers` (a first meeting);
-        `visits` restores the visit count read before the open (S48c3c-2).
+        `visits` restores the visit count read before the open (S48c3c-2);
+        `runs` restores the #350 4e run keys read before it.
         """
         def restore() -> None:
             progress = deepcopy(player.progress)
@@ -222,6 +238,11 @@ class Dialogue:
                 progress['met_talkers'] = sorted(set(progress.get('met_talkers', ())) - {talker})
             if visits is not None:
                 progress['talk_visits'] = {**progress.get('talk_visits', {}), talker: visits}
+            for key, value in (runs or {}).items():
+                if value is None:
+                    progress.pop(key, None)
+                else:
+                    progress[key] = deepcopy(value)
             self.commerce.settle(player, {'progress': progress}, self.commerce.items,
                                  self.commerce.caches, self.commerce.serial, lambda success: None)
         try:
@@ -248,14 +269,17 @@ class Dialogue:
         if player is not None:
             self.game.lesson(player, "talk_opened", talker.id)
         facts = self.facts(session, talker)
-        line = evaluate(talker, facts, self.world.zones[contact.zone].rng).text
+        chosen = evaluate(talker, facts, self.world.zones[contact.zone].rng)
+        line = chosen.text
+        # #350 4e: an after-run line is said once per run, so its open writes.
+        used = runs_used(chosen)
         # S48c3c-2: a counting talker (its lines use `visits_below`) advances
         # the caller's count on each open, up to its cap, and only when the
         # line reaches the caller. Past the cap an open writes nothing.
         seen = facts.visits.get(talker.id, 0)
         counting = seen < visit_cap(talker)
         met = talker.id in facts.met
-        if met and not counting:
+        if met and not counting and not used:
             self.show(session, contact, line, tick)
             return
         player = self.game.players[session.player_id]
@@ -265,7 +289,10 @@ class Dialogue:
             if talker.id not in wake.met:
                 wake.met.append(talker.id)
             player.progress['met_talkers'] = sorted(set(wake.met))
-            if self.show(session, contact, line, tick) and counting:
+            shown = self.show(session, contact, line, tick)
+            if shown and used:
+                self.use_runs(player.progress, used, facts)  # Held live, like its meetings.
+            if shown and counting:
                 wake.visits[talker.id] = seen+1
                 player.progress['talk_visits'] = dict(wake.visits)
                 self.game.identities[session.user_id]['wake'] = wake.saved()
@@ -275,6 +302,8 @@ class Dialogue:
         progress['met_talkers'] = sorted((facts.met & self.content.dialogue.keys()) | {talker.id})
         if counting:
             progress['talk_visits'] = {**progress.get('talk_visits', {}), talker.id: seen+1}
+        before = {key: deepcopy(player.progress.get(key)) for key in ('core_runs', 'core_heard')} if used else None
+        self.use_runs(progress, used, facts)
         def committed(success: bool) -> None:
             if success:
                 # A read-only inventory may have opened during the write.
@@ -283,7 +312,8 @@ class Dialogue:
                         and session.id not in self.commerce.menus):
                     if self.show(session, contact, line, tick):
                         return
-                self.undo_meeting(player, talker.id, forget=not met, visits=seen if counting else None)
+                self.undo_meeting(player, talker.id, forget=not met, visits=seen if counting else None,
+                                  runs=before)
             else:
                 self.commerce.toast(session, 'The introduction could not be saved. Try again.')
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,

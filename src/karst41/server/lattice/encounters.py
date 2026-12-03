@@ -8,7 +8,7 @@ from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction
 from collections.abc import Callable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import blake2b
 from math import ceil
 from random import Random
@@ -54,6 +54,9 @@ TRACE_NEXT = {("black", 50): "at 50: owner alerted", ("black", 100): "at 100: ow
               ("street", 50): "at 50: zone warning", ("street", 100): "at 100: forced out"}
 TRACE_NEXT_DISTRICT = {("corporate", 50): "at 50: trace alert"}
 TRACE_NEXT_OTHER = {50: "at 50: it's logged", 100: "at 100: it's logged"}
+# #350 4e (TL ruling 7363862642): how long after anyone's run of a core its
+# owner still says "somebody was in my core tonight".
+CORE_RUN_RECENT_SECONDS = 1200
 
 
 @dataclass
@@ -63,6 +66,19 @@ class Instance:
     ice: dict[str, Ice]
     rng: Random
     empty_since: int | None = None
+
+
+@dataclass
+class CoreRun:
+    """#350 4e: one runner's open run of a non-training core, in memory until it ends.
+
+    A Silt detour from inside the core is the same run (TL ruling 5).
+    """
+    player: str
+    core: str
+    traced: bool = False
+    took: list[str] = field(default_factory=list)
+    at: float | None = None  # Set when the run ends and is saved.
 
 
 @dataclass
@@ -87,6 +103,8 @@ class Encounters:
         self.report: Callable[[Player, str, bool], None] = lambda player, owner, exact: None
         self.reports: dict[tuple[str, str], tuple[float, str, tuple[int, int]]] = {}
         self.descents: dict[str, Descent] = {}
+        self.runs: dict[str, CoreRun] = {}  # #350 4e, by player id.
+        self.last_run: dict[str, float] = {}  # Core -> when its latest run ended; memory only.
         self.empty_descents: dict[str, int] = {}
         self.commerce.after_settle = self.flush_hits
         self.mission_of: Callable[[str, str], str | None] = lambda pid, source: None  # S19.
@@ -246,6 +264,8 @@ class Encounters:
         if risk and black and spec.owner_kind not in ("private", "relay"):
             presence.risk_consent.add(iid)
         if not spec.training:  # The training core enters with 8.1 and 8.2 alone (creative lead).
+            self.end_run(player)
+            self.runs[player.id] = CoreRun(player.id, core_id)
             self.log(presence, "You enter "+spec.name+". B returns along the entry; J starts escape.")
             self.log_place(presence, instance.graph.room(instance.graph.entry), spec)
         if black:
@@ -275,6 +295,9 @@ class Encounters:
                 origin = presence.silt_return or (None, None, None)
                 presence.instance, presence.core, presence.room = (
                     (None, None, None) if origin[1] and self.lat.interlock.offline(origin[1]) else origin)
+                if presence.core is None and self.end_run(self.game.players[presence.player_id]):
+                    # The core went dark during the detour: the run ends at the district.
+                    self.game.queue("save", session.user_id, self.game.players[presence.player_id], immediate=True)
                 presence.descent = None
                 presence.silt_return = None
                 presence.cast = presence.procedure = None
@@ -292,6 +315,42 @@ class Encounters:
         presence.target = ""
         self.follow(presence)
         self.log(presence, "You return to the district entrance.")
+        if self.end_run(self.game.players[presence.player_id]):
+            self.game.queue("save", session.user_id, self.game.players[presence.player_id], immediate=True)
+
+    def end_run(self, player: Player) -> bool:
+        """#350 4e: save the player's open core run, if any, as that core's latest.
+
+        The two run ends are `leave_core` at the entry and `leave` (jack-out,
+        escape, force-out, link failure). Returns whether a run was saved.
+        """
+        run = self.runs.pop(player.id, None)
+        if run is None:
+            return False
+        run.at = self.clock.now_utc().timestamp()
+        self.last_run[run.core] = run.at
+        player.progress.setdefault("core_runs", {})[run.core] = {
+            "at": run.at, "traced": run.traced, "took": list(run.took), "said": False}
+        return True
+
+    def record_take(self, run: CoreRun | None, what: str) -> None:
+        """A committed lift or flip in `run`. A commit that lands after the run
+        ended updates that run's saved record, if it is still the latest."""
+        if run is None or what in run.took:
+            return
+        run.took.append(what)
+        if run.at is None:
+            return
+        player = self.game.players.get(run.player)
+        saved = player.progress.get("core_runs", {}).get(run.core) if player else None
+        if saved is not None and saved.get("at") == run.at and what not in saved["took"]:
+            saved["took"].append(what)
+            self.game.queue("save", player.bbs_user_id, player, immediate=True)
+
+    def recent_runs(self) -> dict[str, float]:
+        """Cores whose latest run ended within CORE_RUN_RECENT_SECONDS."""
+        now = self.clock.now_utc().timestamp()
+        return {core: at for core, at in self.last_run.items() if now-at <= CORE_RUN_RECENT_SECONDS}
 
     def move(self, presence: Presence, target: str) -> None:
         instance = self.core(presence)
@@ -501,6 +560,11 @@ class Encounters:
             multiplier=self.game.progression.modifiers(self.game.players[presence.player_id]).multiplier("trace_multiplier"))))
         seen = presence.trace_seen.setdefault(scope, set())
         player = self.game.players[presence.player_id]
+        run = self.runs.get(player.id)
+        if presence.trace >= 100 and instance and not presence.descent and run and run.core == presence.core:
+            # #350 4e: trace stood at 100 in this run. Read from the level, not the
+            # crossing: after B, a re-entry in the same jack-in fires no threshold.
+            run.traced = True
         for threshold in trace_thresholds(0 if entered else previous, presence.trace, seen):
             policy = self.policy(presence)
             self.log(presence, f"TRACE {threshold}: "+{
@@ -877,9 +941,12 @@ class Encounters:
                 self.game.progression.modifiers(draft))
         # Reserve only after inventory and reward validation succeeds.
         claim = self.lat.sources.propose(key, data, procedure.generation, self.clock.now_tick())
+        run = self.runs.get(player.id)
+        run = run if run and not presence.descent and run.core == presence.core else None
         def finished(success: bool) -> None:
             self.lat.sources.finish(claim, success)
             if success:
+                self.record_take(run, data.id)  # #350 4e: only a committed transfer is a take.
                 if offer:
                     self.game.crews.registry.commit_offer(offer)
                 self.log(presence, "Transfer committed: "+(data.label or data.id)+".")
@@ -1564,6 +1631,7 @@ class Encounters:
 
     def leave(self, presence: Presence) -> None:
         presence.cast = presence.procedure = None
+        self.end_run(self.game.players[presence.player_id])  # Lattice.leave saves.
         session = self.session(presence.player_id)
         if session:
             self.menus.pop(session.id, None)
