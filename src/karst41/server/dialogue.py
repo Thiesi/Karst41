@@ -59,8 +59,12 @@ def visit_cap(talker: Talker) -> int:
                 if text.split()[:1] == ['visits_below']), default=0)
 
 
-def condition(text: str, talker: Talker, facts: Facts) -> bool:
-    """Evaluate the validated closed condition set from entities 1.11."""
+def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
+    """Evaluate the validated closed condition set from entities 1.11.
+
+    `talker` is None for a terminal note (#316 step 5); validation keeps the
+    talker's own conditions (`schema.TALKER_CONDITIONS`) off notes.
+    """
     name, *args = text.split()
     if name == 'first_meeting':
         return talker.id not in facts.met
@@ -123,7 +127,7 @@ def condition(text: str, talker: Talker, facts: Facts) -> bool:
     raise ValueError(f'Unknown dialogue condition: {name}')
 
 
-def matches(conditions: tuple[str, ...], talker: Talker, facts: Facts) -> bool:
+def matches(conditions: tuple[str, ...], talker: Talker | None, facts: Facts) -> bool:
     return all(condition(text, talker, facts) for text in conditions)
 
 

@@ -32,6 +32,14 @@
       "required": true
     },
     {
+      "id": "ninety-nine",
+      "text": "There's a voice on the Old Works wire. Calls itself Ninety-Nine, calls everyone kid. Been dead longer than you've been alive. Better company than most of us.",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Spare Parts. Everything in here used to be something else. Us too.",
       "when": [],

@@ -305,7 +305,11 @@
       "kind": "terminal",
       "essential": true,
       "params": {
-        "name": "Public terminal (Row 3)"
+        "name": "Public terminal (Row 3)",
+        "note": "If you're reading this on the Row, you're one street short, kid. Somebody keeps leaving me on terminals. I don't mind. Gets me out. //99",
+        "note_when": [
+          "completed_contract vesper-first-thing"
+        ]
       }
     },
     {
@@ -318,7 +322,8 @@
       "params": {
         "open": true,
         "unavailable_target": "oldworks-main",
-        "name": "Construction boundary"
+        "name": "Old Works shutter",
+        "unavailable_text": "Shuttered from the Old Works side. A fresh tag on it reads NOT YET."
       }
     },
     {

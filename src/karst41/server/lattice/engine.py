@@ -47,6 +47,8 @@ class Lattice:
         self.events: set[str] = set()  # S24 installs active event credentials.
         self.crew_of: Callable[[str], str | None] = lambda pid: None  # S22.
         self.social_overlay: Callable[[Session], bool] = lambda session: False
+        # #316 step 5: a terminal's note, read as the jack-in starts (the dialogue runtime sets it).
+        self.terminal_note: Callable[[Session, str, Any], None] = lambda session, zone, terminal: None
         self.mobile_terminal: Callable[[Actor, str | None], Any] = lambda actor, target: None
         self.mobile_link_status: Callable[[Presence], str] = lambda presence: "ready"
         self.orphans: dict[str, tuple[Session, Avatar]] = {}
@@ -276,6 +278,8 @@ class Lattice:
         if entry is None or entry.access_kind != "public":
             self.log(session, "This terminal has no public district entry.", True)
             return
+        if terminal is not None:
+            self.terminal_note(session, actor.zone, terminal)  # Never blocks the jack-in below.
         presence = Presence(player.id+":presence", player.id, sector, cell, rig,
                             integrity=self.integrity(player), integrity_max=self.integrity_limit(player), loaned_rig=loaned)
         if terminal and (loaned or target is not None):

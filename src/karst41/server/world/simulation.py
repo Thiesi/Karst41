@@ -208,7 +208,8 @@ class ZoneSimulation:
         if choice.value is not None:
             obj = choice.value
             if obj.spec.params.get("unavailable_target"):
-                self.log(session, "Construction blocks this route.")
+                # #316 step 5: a boundary may answer in its own words.
+                self.log(session, str(obj.spec.params.get("unavailable_text") or "Construction blocks this route."))
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter") and obj.spec.params.get("locked") and not obj.open:
                 self.log(session, "The door is locked. Its core controls the latch.")
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter"):

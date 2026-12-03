@@ -162,6 +162,14 @@
     },
     {
       "at": [
+        89,
+        1
+      ],
+      "text": "NOT YET",
+      "role": "thing_sign_street"
+    },
+    {
+      "at": [
         71,
         8
       ],

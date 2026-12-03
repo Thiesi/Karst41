@@ -628,6 +628,22 @@ class _Validator:
                     cell = next((c for c in sector.cells if c.id == obj.params["cell"]), None) if sector else None
                     if cell is None or cell.access_kind != "public":
                         self.report(*owner, "terminal cell must name an existing public district entry", obj.id)
+            if "unavailable_text" in obj.params and (not obj.params.get("unavailable_target")
+                    or not isinstance(obj.params["unavailable_text"], str) or not obj.params["unavailable_text"].strip()):
+                self.report(*owner, "unavailable_text needs text and an unavailable_target", obj.id)
+            if "note" in obj.params or "note_when" in obj.params:  # #316 step 5: a terminal note.
+                when = obj.params.get("note_when", [])
+                if (obj.kind != "terminal" or not isinstance(obj.params.get("note"), str)
+                        or not obj.params["note"].strip()):
+                    self.report(*owner, "a note needs text on a terminal", obj.id)
+                elif not isinstance(when, list) or not all(isinstance(text, str) for text in when):
+                    self.report(*owner, "note_when must be a list of conditions", obj.id)
+                else:
+                    for text in when:
+                        if text.split()[:1] and text.split()[0] in s.TALKER_CONDITIONS:
+                            self.report(*owner, f"note_when: {text.split()[0]} needs a talker", obj.id)
+                        else:
+                            self.condition(text, owner, f"object {obj.id} note")
             if obj.params.get("training_npc"):
                 self.ref("npcs",str(obj.params["training_npc"]),owner,"training NPC")
                 tile = obj.params.get("training_tile")

@@ -1331,6 +1331,9 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
 }
 """The closed condition set and each condition's argument kinds."""
 
+TALKER_CONDITIONS = frozenset({"first_meeting", "visits_below", "enemy_of_me"})
+"""#316 step 5: conditions about the talker itself, so never on a terminal note."""
+
 SEASON_STAGES = ("open", "level_open", "finale_done")
 BALANCES = ("CUST", "TEN", "EVEN")
 SERVICE_STATES = ("normal", "fault", "repairing", "allocated")
