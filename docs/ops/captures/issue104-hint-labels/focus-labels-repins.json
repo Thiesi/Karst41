@@ -181,6 +181,16 @@
       ],
       "reason": "#345 part 3a: the Stairwell C shelf sign reads 'Parcel shelf' (owner approval https://github.com/Thiesi/Karst41/issues/345#issuecomment-7297294037)",
       "pr": 346
+    },
+    {
+      "removed": [],
+      "added": [
+        [
+          "use",
+          "Old Works shutter"
+        ]
+      ],
+      "reason": "#316 step 5: the Sodium Row boundary is renamed 'Old Works shutter'; 'Construction boundary' stays on the other boundaries (owner approval https://github.com/Thiesi/Karst41/issues/316#issuecomment-7388015451)"
     }
   ]
 }

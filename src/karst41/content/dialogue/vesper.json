@@ -127,7 +127,7 @@
     },
     {
       "id": "first-done",
-      "text": "Good. That's a thing done. You'll find there are more.",
+      "text": "Good. That's a thing done. Old Works has a voice that calls itself Ninety-Nine, and Ilka Strand pays for anyone who'll listen. The street's shut for now, sweetheart. Doors open.",
       "when": [
         "completed_contract vesper-first-thing",
         "not_signatory"

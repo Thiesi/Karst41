@@ -4,7 +4,7 @@
 │                                                                                                           │ HP  ██████████ 100%  │
 │                                                                                                           │ 2 m  open  neutral   │
 │                                                                                                           │ Unmoored answers     │
-│                                                                                                           │ with Kestrel Issue...│
+│                                                                                            NOT YET        │ with Kestrel Issue...│
 │                                                                                          ··,·······,·     │─ NEARBY ─────────────│
 │                                                                                          ···    , ···     │ ☻ Sodium regular ~   │
 │                                                                                          ·   ,··    ·     │ ☻ Sodium regular ~   │

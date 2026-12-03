@@ -4,7 +4,7 @@
 │                                                                                                           │ HP  ██████████ 100%  │
 │                                                                                                           │ 2 m  open  neutral   │
 │                                                                                                           │ Truce: Sable answers │
-│                                                                                          █████████ ██     │ with Kestrel Issue...│
+│                                                                                          ██NOT YET ██     │ with Kestrel Issue...│
 │                                                                                         █············█    │─ NEARBY ─────────────│
 │                                                                                         █·  ·  ·  · ·█    │ ☻ Sodium regular ~   │
 │          ██████ ██████                                                                  █· ·  ·  ·  ·█    │ ☻ Sodium regular ~   │

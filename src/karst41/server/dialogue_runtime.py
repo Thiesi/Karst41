@@ -11,7 +11,7 @@ from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
 from karst41.server.contracts.panels import Panel as ContractPanel
-from karst41.server.dialogue import Facts, eligible_offers, evaluate, runs_used, visit_cap
+from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, runs_used, visit_cap
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
 from karst41.server.views import presentation
@@ -101,7 +101,8 @@ class Dialogue:
             offers = [offer for offer in offers if offer.kind == 'read']
         return offers
 
-    def facts(self, session: Session, talker: DialogueNode) -> Facts:
+    def facts(self, session: Session, talker: DialogueNode | None) -> Facts:
+        """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
         contracts = self.core.contracts
         assigned = {job.template: job.index for job in contracts.state.engine.instances.values()
@@ -115,7 +116,7 @@ class Dialogue:
                       datetime.fromisoformat(player.marked_until) > self.clock.now_utc())
         return Facts(grade=player.grade, archetype=player.archetype, faction=player.faction,
             standing=dict(player.standing), legal=player.legal_at is not None, marked=marked,
-            enemy=relation(self.content.factions, player.faction, talker.faction) == 'H',
+            enemy=talker is not None and relation(self.content.factions, player.faction, talker.faction) == 'H',
             balance=season.balance, met=frozenset(player.progress.get('met_talkers', ())),
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
@@ -129,6 +130,27 @@ class Dialogue:
             core_runs=dict(player.progress.get('core_runs', {})),
             recent_runs=lattice.encounters.recent_runs() if (lattice := getattr(self.core, 'lattice', None)) else {},
             heard_runs=dict(player.progress.get('core_heard', {})))
+
+    def terminal_note(self, session: Session, zone: str, terminal: Any) -> str | None:
+        """#316 step 5: a copy someone left on a terminal, not a talker.
+
+        Marks the note read and returns its text, once per character, when
+        the terminal's `note_when` holds (the dialogue conditions, validated
+        as such). The jack-in logs it as its last line (#367 7392164854), so
+        the whole-entry log at 80x24 still shows it. `terminal_notes` lists
+        the notes read; the jack-in's own save carries it, and a save
+        without it reads as none read.
+        """
+        spec = getattr(terminal, 'spec', None)
+        note = spec.params.get('note') if spec else None
+        player = self.game.players.get(session.player_id)
+        if not note or player is None:
+            return None
+        key, read = f'{zone}:{spec.id}', player.progress.get('terminal_notes', ())
+        if key in read or not matches(tuple(spec.params.get('note_when', ())), None, self.facts(session, None)):
+            return None
+        player.progress['terminal_notes'] = sorted({*read, key})
+        return str(note)
 
     @staticmethod
     def use_runs(progress: dict[str, Any], used: tuple[tuple[str, str], ...], facts: Facts) -> None:

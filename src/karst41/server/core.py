@@ -144,6 +144,7 @@ class Core:
             self.loop.subsystems.append(self.dialogue)
             social = self.lattice.social_overlay
             self.lattice.social_overlay = lambda session, previous=social: previous(session) or session.id in self.dialogue.menus
+            self.lattice.terminal_note = self.dialogue.terminal_note
         from karst41.server.truce import Truce
         self.truce = Truce(self) if self.dialogue else None
         if self.truce:

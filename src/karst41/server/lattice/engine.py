@@ -47,6 +47,9 @@ class Lattice:
         self.events: set[str] = set()  # S24 installs active event credentials.
         self.crew_of: Callable[[str], str | None] = lambda pid: None  # S22.
         self.social_overlay: Callable[[Session], bool] = lambda session: False
+        # #316 step 5: a terminal's note, marked read before the jack-in's save and logged as
+        # its last line (the dialogue runtime sets it).
+        self.terminal_note: Callable[[Session, str, Any], str | None] = lambda session, zone, terminal: None
         self.mobile_terminal: Callable[[Actor, str | None], Any] = lambda actor, target: None
         self.mobile_link_status: Callable[[Presence], str] = lambda presence: "ready"
         self.orphans: dict[str, tuple[Session, Avatar]] = {}
@@ -276,6 +279,7 @@ class Lattice:
         if entry is None or entry.access_kind != "public":
             self.log(session, "This terminal has no public district entry.", True)
             return
+        note = self.terminal_note(session, actor.zone, terminal) if terminal is not None else None
         presence = Presence(player.id+":presence", player.id, sector, cell, rig,
                             integrity=self.integrity(player), integrity_max=self.integrity_limit(player), loaned_rig=loaned)
         if terminal and (loaned or target is not None):
@@ -321,6 +325,10 @@ class Lattice:
                 self.encounters.enter(session, str(terminal.spec.params["training_core"]))
             except ValueError as exc:
                 self.log(session, str(exc), True)
+        if note:
+            # #367 7392164854: the jack-in's last line, so the 3-row whole-entry log at 80x24
+            # still holds it. A street line, so the zone channel (the presentation lead).
+            self.sim.log(session, note)
 
     def notify(self, presence: Presence, text: str, exclude: str | None = None) -> None:
         for other in self.presences.values():
