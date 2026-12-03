@@ -131,24 +131,26 @@ class Dialogue:
             recent_runs=lattice.encounters.recent_runs() if (lattice := getattr(self.core, 'lattice', None)) else {},
             heard_runs=dict(player.progress.get('core_heard', {})))
 
-    def terminal_note(self, session: Session, zone: str, terminal: Any) -> None:
+    def terminal_note(self, session: Session, zone: str, terminal: Any) -> str | None:
         """#316 step 5: a copy someone left on a terminal, not a talker.
 
-        One log line as the jack-in starts, once per character, when the
-        terminal's `note_when` holds (the dialogue conditions, validated as
-        such). `terminal_notes` lists the notes read; it is saved with the
-        next save, and a save without it reads as none read.
+        Marks the note read and returns its text, once per character, when
+        the terminal's `note_when` holds (the dialogue conditions, validated
+        as such). The jack-in logs it as its last line (#367 7392164854), so
+        the whole-entry log at 80x24 still shows it. `terminal_notes` lists
+        the notes read; the jack-in's own save carries it, and a save
+        without it reads as none read.
         """
         spec = getattr(terminal, 'spec', None)
         note = spec.params.get('note') if spec else None
         player = self.game.players.get(session.player_id)
         if not note or player is None:
-            return
+            return None
         key, read = f'{zone}:{spec.id}', player.progress.get('terminal_notes', ())
         if key in read or not matches(tuple(spec.params.get('note_when', ())), None, self.facts(session, None)):
-            return
+            return None
         player.progress['terminal_notes'] = sorted({*read, key})
-        self.sim.log(session, str(note))
+        return str(note)
 
     @staticmethod
     def use_runs(progress: dict[str, Any], used: tuple[tuple[str, str], ...], facts: Facts) -> None:

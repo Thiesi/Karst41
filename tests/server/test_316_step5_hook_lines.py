@@ -4,8 +4,9 @@ The owner approved the four texts word for word (#316 7386191424, texts
 from the creative lead's 7385851790). The technical lead's carriers (same
 comment): the Spare Parts runner gets a line before `greeting`, gated on
 `completed_contract vesper-first-thing`; Vesper's `first-done` changes text
-only; the Row 3 terminal carries a note, one log line once per character as
-the jack-in starts, never blocking it, gated by the dialogue conditions; the
+only; the Row 3 terminal carries a note, one log line once per character,
+never blocking the jack-in, gated by the dialogue conditions (logged as the
+jack-in's last line, #367 7392164854); the
 Old Works boundary is renamed and answers with its own `unavailable_text`.
 The presentation lead's look (7386805210): the shutter keeps `+`, one
 NOT YET tag in `thing_sign_street`, the note log-only. The tag sits at
@@ -157,17 +158,39 @@ def test_every_other_construction_boundary_keeps_the_shared_line():
     assert logged(caller, since) == [SHARED]
 
 
-def test_the_note_comes_once_as_the_jack_in_starts_and_never_blocks_it():
+def test_the_note_comes_once_as_the_jack_ins_last_line_and_never_blocks_it():
     game, caller, pid = street()
     since = jack_in_at_row_3(game, caller)
     assert pid in game.core.lattice.presences  # The jack-in went ahead.
     lines = logged(caller, since)
-    assert lines.count(NOTE) == 1 and lines[0] == NOTE  # One line, before the jack-in's own.
-    assert len(lines) > 1
+    assert lines.count(NOTE) == 1
+    # #367 7392164854: after "You enter … resolves." and every other line the jack-in writes
+    # (the ritual, the wall line); only the next tick's first-visit XP comes after it.
+    entered = next(i for i, text in enumerate(lines) if text.startswith('You enter '))
+    assert lines.index(NOTE) > entered
+    assert all(text.startswith('You gain ') for text in lines[lines.index(NOTE)+1:]), lines
     assert game.core.contracts.game.players[pid].progress['terminal_notes'] == ['sodium-row:row-public-3']
     jack_out(game, caller)
     again = jack_in_at_row_3(game, caller)
     assert pid in game.core.lattice.presences and NOTE not in logged(caller, again)
+
+
+def test_the_jack_ins_own_save_carries_the_read_mark():
+    game, caller, pid = street()
+    characters, saved = game.core.lattice.game, []
+    queue = characters.queue
+
+    def spy(action, user, player=None, **extra):
+        if action == 'save' and player is not None and player.id == pid:
+            saved.append(player.record()['progress'].get('terminal_notes'))
+        return queue(action, user, player, **extra)
+
+    place(game, caller, 'sodium-row', (84, 3))
+    game.commit_commerce()
+    characters.queue = spy
+    act(game, caller, Frame('key', {'k': 'j', 't': 0}))  # The jack-in's own immediate save.
+    assert pid in game.core.lattice.presences
+    assert saved and saved[0] == ['sodium-row:row-public-3']  # Marked before the save, logged after.
 
 
 def test_before_the_first_job_the_terminal_behaves_as_today():
