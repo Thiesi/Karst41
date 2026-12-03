@@ -31,6 +31,8 @@ ARROW_IDS = {(0, -1): 'arrow-up', (-1, 0): 'arrow-left', (1, 0): 'arrow-right', 
 CAPTION_ROWS = 2
 BAR = 10
 TRACE_THRESHOLDS = (50, 100)
+MARKED = 'marked'  # #350 4f: the word that carries a Lattice mark, so colour is never alone.
+Row = tuple[str, str]
 
 
 def owner_role(owner: Any, palette: Palette) -> str:
@@ -278,8 +280,90 @@ def counter_rows(row: dict[str, Any], width: int) -> list[tuple[str, str]]:
     return [(line, "muted") for line in wrapped(f"{row.get('name', '')}: {text}", width)] if text else []
 
 
+def target_mark(body: dict[str, Any]) -> dict[str, Any]:
+    """#350 4f: the objective's Lattice mark ({core, core_label, room, item}), or {}."""
+    mark = (body.get('objective') or {}).get('target_mark')
+    return mark if isinstance(mark, dict) else {}
+
+
+def marked_cells(body: dict[str, Any], cells: list[dict[str, Any]]) -> set[Any]:
+    """#350 4f: the drawn cells the job marks. In the district, the target
+    core's building (only a known cell is ever sent); in a core, the target
+    room. Empty when the target isn't on this map, so nothing else changes."""
+    mark = target_mark(body)
+    if not mark:
+        return set()
+    if body.get('room') is None:
+        return {c['id'] for c in cells if c.get('kind') == 'core_entrance' and c.get('core') == mark.get('core')}
+    return {c['id'] for c in cells if mark.get('room') is not None and c['id'] == mark['room']}
+
+
+def marked_item(body: dict[str, Any]) -> dict[str, Any] | None:
+    """#350 4f: the marked data or control row, while the caller is in its room."""
+    room, item = body.get('room'), target_mark(body).get('item')
+    if not isinstance(room, dict) or item is None:
+        return None
+    return next((row for row in (*room.get('controls', []), *room.get('data', [])) if row.get('id') == item), None)
+
+
+def marked_row(item: dict[str, Any], room: dict[str, Any], glyphs: dict[str, str]) -> Row:
+    """#350 4f (presentation lead, call 2): `<glyph> <label>  marked`, the glyph
+    in its content role, the label as text and `marked` in teal."""
+    control = any(row is item for row in room.get('controls', []))
+    glyph, role = (glyphs['lattice-control'], 'hardware') if control else (glyphs['lattice-data'], 'log_reward')
+    return (glyph+' '+str(item.get('label', ''))+'  '+MARKED, 'marked:'+role)
+
+
+def put_row(buffer: CellBuffer, x: int, y: int, text: str, role: str, palette: Palette) -> None:
+    """A row in one role, or a `marked:<role>` row: its first glyph in that
+    role (unless `text`), the rest as text, and the last `marked` word in the
+    objective colour as a foreground (technical lead 7369041608: panel text
+    rows may use it; the word carries the meaning)."""
+    if not role.startswith('marked:'):
+        buffer.put(x, y, text, palette.style(role))
+        return
+    base = role.removeprefix('marked:')
+    buffer.put(x, y, text, palette.style('text'))
+    if base != 'text':
+        buffer.put(x, y, text[:1], palette.style(base))
+    at = next((i for i in range(len(text)-len(MARKED), -1, -1) if text.startswith(MARKED, i)
+               and (i == 0 or text[i-2:i] == '  ') and text[i+len(MARKED):i+len(MARKED)+2] in ('', '  ')), None)
+    if at is not None:
+        buffer.put(x+display_width(text[:at]), y, MARKED, palette.style('objective_mark'))
+
+
+def job_marked(objective: dict[str, Any], label: str, width: int, fallback: str = '') -> str:
+    """#350 4f (presentation lead, call 3): the JOB second row in place of the
+    cost, `<label>  marked`; a field window stays first (guard a). A label
+    that doesn't fit is dropped whole, never cut, for `fallback` where it
+    fits (guard b's `In here`, 7380126303), else none: `180s left  marked`."""
+    window = str(objective.get('window') or '')
+    for name in (label, fallback, ''):
+        text = '  '.join(part for part in (window, name, MARKED) if part)
+        if display_width(text) <= width or not name:
+            return text
+    return MARKED
+
+
+def job_label(body: dict[str, Any], marked: set[Any], hidden_item: dict[str, Any] | None) -> tuple[str, str] | None:
+    """#350 4f: what the JOB second row names in place of the cost, and its
+    fallback when that doesn't fit; or None to keep the row as today (no mark
+    drawn, or you're in the target room and its contents row says marked).
+    The core's name in the district, the target room's label elsewhere in the
+    core, and in the target room the item's label when its row was counted
+    away (guard b), else `In here` (presentation lead 7380126303)."""
+    mark = target_mark(body)
+    if not marked:
+        return None
+    if body.get('room') is None:
+        return str(mark.get('core_label') or ''), ''
+    if body.get('me', {}).get('cell') != mark.get('room'):
+        return next((str(c.get('label', '')) for c in body.get('cells', []) if c['id'] == mark.get('room')), ''), ''
+    return (str(hidden_item.get('label', '')), 'In here') if hidden_item is not None else None
+
+
 def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple[int, int, int, int]],
-                glyphs: dict[str, str], palette: Palette) -> None:
+                glyphs: dict[str, str], palette: Palette, marked: set[Any] = frozenset()) -> None:
     """#350 4c (presentation lead's A frame): the rooms as the place's plan.
     The current room is a double box with its name in reverse video; a box
     shows the whole place line where it fits, the current room's contents by
@@ -311,14 +395,21 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
         current = cid == me.get("cell")
         pre = 'box2-' if current else 'box-'
         style = palette.style("ui_highlight" if current else "ui_text")
+        # #350 4f (presentation lead, call 1): the target room's every border
+        # glyph, corners included, black on the objective colour; its name and
+        # the space either side keep today's style, so standing in it stacks
+        # the filled border with the reverse-video name.
+        edge = palette.style("objective_mark_fg", bg="objective_mark") if cid in marked else style
         name = str(body.get("label") if current else cells[cid].get("label", ""))
         title = truncate(' '+name.upper()+' ', max(0, w-4))
         buffer.put(x, y, glyphs[pre+'tl']+glyphs[pre+'h']+' '*display_width(title)
-                   + glyphs[pre+'h']*max(0, w-3-display_width(title))+glyphs[pre+'tr'], style)
+                   + glyphs[pre+'h']*max(0, w-3-display_width(title))+glyphs[pre+'tr'], edge)
         buffer.put(x+2, y, title, palette.style("ui_highlight" if current else "ui_text", reverse=current))
         for row in range(1, h-1):
-            buffer.put(x, y+row, glyphs[pre+'v']+' '*(w-2)+glyphs[pre+'v'], style)
-        buffer.put(x, y+h-1, glyphs[pre+'bl']+glyphs[pre+'h']*(w-2)+glyphs[pre+'br'], style)
+            buffer.put(x, y+row, glyphs[pre+'v'], edge)
+            buffer.put(x+1, y+row, ' '*(w-2), style)
+            buffer.put(x+w-1, y+row, glyphs[pre+'v'], edge)
+        buffer.put(x, y+h-1, glyphs[pre+'bl']+glyphs[pre+'h']*(w-2)+glyphs[pre+'br'], edge)
         inner, rows = w-4, h-2
         place = wrapped(str(cells[cid].get("place", "")), inner)
         lines: list[tuple[str, str]] = [(text, "text") for text in place] if show_places else []
@@ -341,6 +432,20 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
 
 
 def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
+    """#350 4f (technical lead 7380144223, presentation lead 7380126303): the
+    fill follows the word. A map mark is drawn only while `marked` is on
+    screen, on the JOB row or a contents row; where the panel's fit ladder
+    (#351, danger first) leaves neither, the frame is drawn as with no job."""
+    saved = [row[:] for row in buffer.cells] if target_mark(body) else None
+    if draw_lattice(buffer, body, layout, palette) or saved is None:
+        return
+    buffer.cells[:] = saved
+    draw_lattice(buffer, {**body, 'objective': {k: v for k, v in body['objective'].items() if k != 'target_mark'}},
+                 layout, palette)
+
+
+def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> bool:
+    """The frame; False when a map mark was drawn without `marked` on screen."""
     area = layout.viewport
     columns, rows = body.get("layout_size", [8, 6])
     cells = body.get("cells", [])
@@ -349,6 +454,8 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
     room_ice = room.get("ice", []) if isinstance(room, dict) else room
     glyphs = {**CELL_GLYPHS, **body.get("cell_glyphs", {})}
     me = body.get("me", {})
+    marked = marked_cells(body, cells)  # #350 4f: the job's target on this map.
+    mark_style = palette.style("objective_mark_fg", bg="objective_mark")
     # The field, then a 2-row caption; inside a core the room's contents follow.
     graph_height = max(4, area.height-5-CAPTION_ROWS) if room is not None else area.height-CAPTION_ROWS-1
     spacing = (graph_height-3)//max(1, rows-1)
@@ -375,7 +482,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         for x in range(area.x+1, area.x+area.width-1, 2):
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
     if boxes is not None:
-        render_plan(buffer, body, boxes, glyphs, palette)
+        render_plan(buffer, body, boxes, glyphs, palette, marked)
         render_travel(buffer, body, travel_path(body, positions, boxes), glyphs, palette)
     for edge in edges if boxes is None else ():
         if edge["a"] not in positions or edge["b"] not in positions:
@@ -411,7 +518,9 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         reverse = cell["id"] == me.get("cell")
         if cell["kind"] == "core_entrance":
             role = "muted" if cell.get("offline") else owner_role(cell.get("owner"), palette)
-            style = palette.style(role, reverse=reverse)
+            # #350 4f: the target core's building keeps its glyphs, black on
+            # the objective colour (#334's rule); your own cell is never restyled.
+            style = mark_style if cell["id"] in marked and not reverse else palette.style(role, reverse=reverse)
             initial = core_initial(cell)
             if building:
                 buffer.put(x-1, y-1, glyphs['box2-tl']+glyphs['box2-h']+glyphs['box2-tr'], style)
@@ -422,7 +531,8 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             marker_x = x+2
         else:
             role = "muted" if cell.get("offline") else "lattice_cell"
-            buffer.put(x, y, cell_glyph(cell, glyphs), palette.style(role, reverse=reverse))
+            buffer.put(x, y, cell_glyph(cell, glyphs), mark_style if cell["id"] in marked and not reverse
+                       else palette.style(role, reverse=reverse))
             marker_x = x+1
         peer = next((p for p in peers if p["cell"] == cell["id"]), None)
         if peer:
@@ -451,7 +561,9 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
         lines = (travelling+['']*rows)[:rows]
     for index, text in enumerate(lines):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
-    render_side(buffer, body, layout, palette, cells)
+    item = marked_item(body) if marked else None
+    item_hidden = False  # #350 4f guard (b): the marked item's row was counted away.
+    marked_group = None
     if room is not None:
         # Groups of rows, each shown whole or counted: the title (node view),
         # one group per ICE (a long state wraps onto its own rows), then "In here".
@@ -462,18 +574,30 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
             groups.append([(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")])
+        if item is not None and boxes is None:
+            # #350 4f (presentation lead, call 2): one row for the marked item,
+            # after the ICE groups, inside the whole-or-counted rule.
+            marked_group = len(groups)
+            groups.append([marked_row(item, room, glyphs)])
         if boxes is not None and isinstance(room, dict):
             # #350 4c: the plan names the room; beneath it, what's in here.
             # #350 4d: the ICE have their own rows above; "In here" lists the room's controls and data.
-            items, listed = [text for text, _ in contents(room, glyphs) if not text.startswith(glyphs['lattice-ice'])], "In here"
-            for index, item in enumerate(items):  # Whole items; the rest counted, never cut.
+            # #350 4f: the marked item reads "<glyph> <label>  marked" here too.
+            rows_in = [*room.get("controls", []), *room.get("data", [])]
+            items = [text+("  "+MARKED if row is item else "") for (text, _), row in zip(
+                [entry for entry in contents(room, glyphs) if not entry[0].startswith(glyphs['lattice-ice'])], rows_in)]
+            listed, shown_items = "In here", 0
+            for index, entry in enumerate(items):  # Whole items; the rest counted, never cut.
                 rest = f"  +{len(items)-index-1}" if index < len(items)-1 else ""
-                if display_width(listed+"  "+item+rest) > area.width-2:
+                if display_width(listed+"  "+entry+rest) > area.width-2:
                     listed += f"  +{len(items)-index}"
                     break
-                listed += "  "+item
+                listed, shown_items = listed+"  "+entry, index+1
             if items:
-                groups.append([(listed, "text")])
+                if item is not None:
+                    marked_group = len(groups)
+                    item_hidden = not any(row is item for row in rows_in[:shown_items])
+                groups.append([(listed, "marked:text" if item is not None and not item_hidden else "text")])
         top = area.y+graph_height+max(CAPTION_ROWS, len(lines))
         free = max(0, area.y+area.height-top)
         details: list[Row] = []
@@ -482,6 +606,7 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
             if len(details)+len(group)+(1 if rest else 0) > free:
                 # #350 4d: what doesn't fit is counted, never cut silently.
                 details = details[:max(0, free-1)]+[(f"+{len(groups)-index} more", "warning")]
+                item_hidden = item_hidden or (marked_group is not None and index <= marked_group)
                 break
             details += group
         if len(details) == sum(map(len, groups)):
@@ -504,14 +629,13 @@ def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, pal
                 after = head+sum(map(len, ice_groups))
                 details = details[:head]+body_rows+details[after:]
         for index, (text, role) in enumerate(details[:free]):
-            buffer.put(area.x+1, top+index, truncate(text, area.width-2), palette.style(role))
+            put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
+    job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
     transition = body.get("transition")
     if transition:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
         buffer.put(area.x+1, area.y, truncate(text, area.width-2), palette.style("title"))
-
-
-Row = tuple[str, str]
+    return not marked or job_word or (marked_group is not None and not item_hidden)
 
 
 def heading(name: str, width: int) -> Row:
@@ -520,8 +644,11 @@ def heading(name: str, width: int) -> Row:
 
 
 def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
-                cells: list[dict[str, Any]]) -> None:
-    """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM."""
+                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None) -> bool:
+    """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM.
+    `marked_label` (#350 4f, from `job_label`): JOB's second row reads
+    `<label>  marked` in place of the cost; None keeps it as today. True
+    when that row is on screen."""
     area = layout.viewport
     side_x, side_w, height = layout.side.x, layout.side.width, area.height
     me = body.get("me", {})
@@ -627,7 +754,8 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
 
     objective = body.get('objective') or {}
     job = [(str(objective.get('next_action', '')), 'ui_highlight'),
-           (str(objective.get('cost', '')), 'text')] if objective else []
+           (str(objective.get('cost', '')), 'text') if marked_label is None
+           else (job_marked(objective, marked_label[0], side_w, marked_label[1]), 'marked:text')] if objective else []
     room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
 
     def section(name: str, rows: list[Row]) -> list[Row]:
@@ -653,7 +781,9 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         runner_rows = [bars, *runner[2:]] if level >= 5 else runner
         now_rows = now if level < 3 else [*sweeps, *escape_row, *cast_row, *guard_row, *events, *patrol_row]
         near_rows = near if level < 2 else near_compact
-        job_rows = job if level < 1 else job[:1] if level < 4 else []
+        # #350 4f: where JOB gives up a row, a drawn mark keeps its word: the
+        # one row left is `… marked`, so colour is never alone on the map.
+        job_rows = job if level < 1 else job[1:] if level < 4 and marked_label is not None else job[:1] if level < 4 else []
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 6:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
@@ -706,4 +836,5 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         # is cut at a whole word, as terminal UI 6 cuts names (#261).
         text = str(text)
         shown = text if display_width(text) <= side_w else word_prefix(text, side_w)
-        buffer.put(side_x, area.y+index, shown, palette.style(role))
+        put_row(buffer, side_x, area.y+index, shown, role, palette)
+    return any(role.startswith('marked:') for _, role in status[:height])

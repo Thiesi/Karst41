@@ -155,6 +155,10 @@ class Contracts:
                 window = f'{max(0, ceil(progress.started_at+stage.window_seconds-self.now()))}s left'
                 body['objective']['cost'] = window+' | '+body['objective']['cost']
                 body['objective']['window'] = window
+            if 'viewport' not in body and 'cells' in body and presence:
+                mark = self.target_mark(progress, presence)
+                if mark:
+                    body['objective']['target_mark'] = mark
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
                 body['objective'].update(where.payload())
@@ -177,15 +181,43 @@ class Contracts:
                         'escape': template.safe_return}
                     break
 
+    @staticmethod
+    def first_needed(progress: Progress) -> int:
+        """The first target this stage still needs: the Q card's choice, the
+        zone mark's (#334) and the Lattice mark's (#350 4f). Each target's key
+        is built once: `target_key` serializes the target."""
+        from collections import Counter
+        from karst41.server.contracts.engine import target_key
+        keys = [target_key(t) for t in progress.targets]
+        quota = Counter(keys)
+        return next((i for i, key in enumerate(keys) if progress.counts.get(key, 0) < quota[key]), 0)
+
+    def target_mark(self, progress: Progress, presence: Any) -> dict[str, Any] | None:
+        """#350 4f (technical lead 7369041608): which core, room and data or
+        control the Lattice marks, for the first target the stage still needs.
+        Core rooms and controls only; `cell` and `silt_data` targets keep
+        today's objective. The room and item are sent only while the caller
+        is inside that core (not in its Silt), so a district view never
+        carries a room id. `core_label` is the core's name, for the JOB row in
+        the district (presentation lead 7369085052)."""
+        if not progress.targets:
+            return None
+        target = progress.targets[self.first_needed(progress)]
+        core = self.content.cores.get(target.core or '')
+        if target.kind not in ('core_room', 'core_control') or core is None:
+            return None
+        inside = presence.core == core.id and not presence.descent
+        room = target.room if target.kind == 'core_room' else next(
+            (r.id for r in core.rooms if any(c.id == target.control for c in r.controls)), None)
+        item = target.data if target.kind == 'core_room' else target.control
+        return {'core': core.id, 'core_label': core.name,
+                'room': room if inside else None, 'item': item if inside and room else None}
+
     def guide(self, instance: Instance, progress: Progress, actor: Any, body: dict[str, Any]) -> Any:
         """#334: where the current target is and which way to go, for the
         first target this stage still needs (the Q card's choice)."""
-        from collections import Counter
-        from karst41.server.contracts.engine import target_key
         from karst41.server.guidance import Guide, guide
-        quota = Counter(target_key(t) for t in progress.targets)
-        index = next((i for i, t in enumerate(progress.targets)
-                      if progress.counts.get(target_key(t), 0) < quota[target_key(t)]), 0)
+        index = self.first_needed(progress)
         target = progress.targets[index] if progress.targets else None
         if target is None or actor is None:
             return Guide()
