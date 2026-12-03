@@ -190,6 +190,24 @@ def test_a_run_ended_by_jacking_out_inside_the_core_is_saved_too(content):
     assert saved(game, noor)[HALO]['traced'] is True
 
 
+def test_a_second_run_in_the_same_jack_in_at_trace_100_is_traced_too(content):
+    """Review 7367343765: B keeps the presence, and its threshold 100 has already fired
+    for this core, so a re-entry must still count as traced."""
+    game, (noor,) = world(content)
+    meet(game, noor)
+    lat, presence = enter_halo(game, noor)
+    lat.encounters.trace(presence, 100)
+    presence.room = 'entry'
+    lat.encounters.leave_core(noor.session)  # B: still jacked in, trace still 100.
+    assert presence.trace == 100 and saved(game, noor)[HALO]['traced'] is True
+    lat.encounters.enter(noor.session, HALO, risk=True)
+    lift_archive(game, lat, presence)
+    leave(game, noor, lat, presence)
+    record = saved(game, noor)[HALO]
+    assert (record['traced'], record['took']) == (True, ['halo-contract-archive'])
+    assert talk(game, noor) == 'after-run-archive'
+
+
 def test_b_at_the_entry_queues_a_save(content):
     game, (noor,) = world(content)
     lat, presence = enter_halo(game, noor)

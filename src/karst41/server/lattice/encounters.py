@@ -560,11 +560,13 @@ class Encounters:
             multiplier=self.game.progression.modifiers(self.game.players[presence.player_id]).multiplier("trace_multiplier"))))
         seen = presence.trace_seen.setdefault(scope, set())
         player = self.game.players[presence.player_id]
+        run = self.runs.get(player.id)
+        if presence.trace >= 100 and instance and not presence.descent and run and run.core == presence.core:
+            # #350 4e: trace stood at 100 in this run. Read from the level, not the
+            # crossing: after B, a re-entry in the same jack-in fires no threshold.
+            run.traced = True
         for threshold in trace_thresholds(0 if entered else previous, presence.trace, seen):
             policy = self.policy(presence)
-            run = self.runs.get(player.id)
-            if threshold == 100 and instance and not presence.descent and run and run.core == presence.core:
-                run.traced = True  # #350 4e: the owner gets the name in this run.
             self.log(presence, f"TRACE {threshold}: "+{
                 ("civic", 50): "your name enters the Precinct registry for ten minutes.",
                 ("civic", 100): "Wardens are dispatched to your body's location.",
