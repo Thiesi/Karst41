@@ -35,6 +35,13 @@ class Avatar:
     perception: Perception = field(default_factory=Perception)
     seen_zones: set[str] = field(default_factory=set)
     travel: Travel | None = None
+    approached: set[tuple[str, str]] = field(default_factory=set)
+    """#316 batch: (zone, object) boundaries already announced on this approach."""
+
+
+def boundary_text(obj: Any) -> str:
+    """#316 step 5: a boundary may answer in its own words."""
+    return str(obj.spec.params.get("unavailable_text") or "Construction blocks this route.")
 
 
 class ZoneSimulation:
@@ -208,8 +215,7 @@ class ZoneSimulation:
         if choice.value is not None:
             obj = choice.value
             if obj.spec.params.get("unavailable_target"):
-                # #316 step 5: a boundary may answer in its own words.
-                self.log(session, str(obj.spec.params.get("unavailable_text") or "Construction blocks this route."))
+                self.log(session, boundary_text(obj))
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter") and obj.spec.params.get("locked") and not obj.open:
                 self.log(session, "The door is locked. Its core controls the latch.")
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter"):
@@ -321,9 +327,28 @@ class ZoneSimulation:
                     zone = self.world.zones[actor.zone]
                     if move(actor, zone, vector, tick, action == "sprint"):
                         self.interact(session, avatar, tick, street=True)
+                        if avatar.actor.zone == zone.id:
+                            self.approach(session, avatar, zone)
                         return "moved"
                     return "bump" if self.into_terrain(actor, zone, vector, tick) else "held"
         return "other"
+
+    def approach(self, session: Session, avatar: Avatar, zone: Any) -> None:
+        """#316 batch (technical lead 7416902997): stepping onto a boundary
+        door logs its line once per approach. The approach ends when the
+        caller is out of the door's reach (more than one step, diagonals
+        included, as `interaction_target` counts adjacent)."""
+        actor = avatar.actor
+        def near(tile: tuple[int, int]) -> bool:
+            return max(abs(tile[0]-actor.x), abs(tile[1]-actor.y)) <= 1
+        if avatar.approached:
+            avatar.approached = {key for key in avatar.approached if key[0] == zone.id
+                                 and key[1] in zone.objects and near(zone.objects[key[1]].spec.tile)}
+        for obj in zone.objects.values():
+            if (obj.spec.tile == actor.position and obj.spec.params.get("unavailable_target")
+                    and (zone.id, obj.spec.id) not in avatar.approached):
+                avatar.approached.add((zone.id, obj.spec.id))
+                self.log(session, boundary_text(obj))
 
     @staticmethod
     def into_terrain(actor: Any, zone: Any, vector: str, tick: int) -> bool:

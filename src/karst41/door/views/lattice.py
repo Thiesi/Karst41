@@ -753,9 +753,16 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         return packed_rows
 
     objective = body.get('objective') or {}
-    job = [(str(objective.get('next_action', '')), 'ui_highlight'),
-           (str(objective.get('cost', '')), 'text') if marked_label is None
+    action, cost = str(objective.get('next_action', '')), str(objective.get('cost', ''))
+    job = [(action, 'ui_highlight'),
+           (cost, 'text') if marked_label is None
            else (job_marked(objective, marked_label[0], side_w, marked_label[1]), 'marked:text')] if objective else []
+    if job and marked_label is None and not cost and display_width(action) > side_w:
+        # #316 batch (7398929966 (2)): with no cost to show, the label wraps
+        # into the cost row instead of being cut, so JOB stays two rows.
+        first, *rest = wrapped(action, side_w)
+        job = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight')]
+    job_head = [(action, 'ui_highlight')] if objective else []  # JOB at one row: today's cut label.
     room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
 
     def section(name: str, rows: list[Row]) -> list[Row]:
@@ -775,22 +782,26 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         """Level 0 is everything; each level gives up presentation first, then
         optional detail (terminal UI 3 l.619-621: persistent danger, body safety,
         cast/escape progress and the next trace consequence come first):
-        1 ROOM, and JOB to one row; 2 NEAR compact; 3 NOW compact; 4 JOB;
-        5 the two bars to one row; 6 TARGET, NOW and NEAR under one heading;
-        7 without that heading. Whole rig names first, then two to a row."""
-        runner_rows = [bars, *runner[2:]] if level >= 5 else runner
-        now_rows = now if level < 3 else [*sweeps, *escape_row, *cast_row, *guard_row, *events, *patrol_row]
-        near_rows = near if level < 2 else near_compact
+        1 ROOM; 2 JOB to one row; 3 NEAR compact; 4 NOW compact; 5 JOB;
+        6 the two bars to one row; 7 TARGET, NOW and NEAR under one heading;
+        8 without that heading. Whole rig names first, then two to a row.
+        Each level gives up one thing, so the first that fits keeps every row
+        it can (#316 batch, #364 item 2: ROOM goes before JOB's second row,
+        technical lead's ruling (a))."""
+        runner_rows = [bars, *runner[2:]] if level >= 6 else runner
+        now_rows = now if level < 4 else [*sweeps, *escape_row, *cast_row, *guard_row, *events, *patrol_row]
+        near_rows = near if level < 3 else near_compact
         # #350 4f: where JOB gives up a row, a drawn mark keeps its word: the
         # one row left is `… marked`, so colour is never alone on the map.
-        job_rows = job if level < 1 else job[1:] if level < 4 and marked_label is not None else job[:1] if level < 4 else []
+        job_rows = (job if level < 2 else job[1:] if level < 5 and marked_label is not None
+                    else job_head if level < 5 else [])
         head = [heading('RUNNER', side_w), *runner_rows]
-        if level < 6:
+        if level < 7:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
-                     *section('NEAR', near_rows or ([] if level >= 2 else [('nobody', 'muted')]))]
+                     *section('NEAR', near_rows or ([] if level >= 3 else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
-            head += shared if level >= 7 else section('NOW', shared)
+            head += shared if level >= 8 else section('NOW', shared)
         tail = [*section('JOB', job_rows), *(section('ROOM', room_rows) if level < 1 else [])]
         available = height-len(head)-len(tail)-1
         rig = next((lines for lines in (rig_lines(1), rig_lines(2)) if len(lines) <= available), None)
@@ -830,7 +841,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
             rows = compose()
         return rows
 
-    status = next((rows for rows in map(build, range(8)) if len(rows) <= height), None) or last_resort()
+    status = next((rows for rows in map(build, range(9)) if len(rows) <= height), None) or last_resort()
     for index, (text, role) in enumerate(status[:height]):
         # S48e (presentation lead): a side-panel row too wide for the panel
         # is cut at a whole word, as terminal UI 6 cuts names (#261).

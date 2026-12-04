@@ -29,14 +29,23 @@ def box(buffer: CellBuffer, rect: Rect, palette: Palette, title: str = "") -> No
 MARKED = 'marked on the map'
 
 
+def names_place(label: str, place: str) -> bool:
+    """#316 batch (7398929966 (1)): `label` already names `place`, as whole
+    words and ignoring case and a leading "The": "return to the Tin Halo or
+    Vesper's board" names "The Tin Halo"."""
+    core = re.sub(r'^the\s+', '', place.strip(), flags=re.IGNORECASE)
+    return bool(core) and re.search(r'(?<!\w)' + re.escape(core) + r'(?!\w)', label, re.IGNORECASE) is not None
+
+
 def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
     """#334 (job guidance, #316 7245182632): what, where and which way.
 
     - `label`: the stage's label, with progress only when the stage has
       more than one target;
     - `where`: the target's zone; `marked on the map` in its zone when the
-      target is marked; nothing beside it (the ways replace it) or when the
-      next zone is the target's zone (it isn't repeated);
+      target is marked; nothing beside it (the ways replace it), when the
+      next zone is the target's zone, or when the label already names the
+      zone (it isn't repeated, `names_place`);
     - `route`: `→ <next zone>`, or nothing;
     - `ways`: the stage's ways beside the target, `E by hand 5s`, seconds
       and a real cost (`E by hand 4s 2 shock`) only when non-zero: the
@@ -51,7 +60,8 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
                                        f"{way['seconds']:g}s" if way.get('seconds') else '',
                                        clean_text(str(way.get('cost') or ''))) if part)
             for way in objective.get('approach') or ()]
-    where = '' if ways or place and place == route else place or (MARKED if objective.get('marks') else '')
+    where = ('' if ways or place and (place == route or names_place(label, place))
+             else place or (MARKED if objective.get('marks') else ''))
     return {'label': label, 'where': where, 'route': '→ ' + route if route else '', 'ways': ways,
             'window': clean_text(str(objective.get('window') or ''))}
 

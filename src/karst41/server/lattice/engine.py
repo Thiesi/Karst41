@@ -4,6 +4,7 @@ The body remains in its physical zone. Only its owner's subscription and
 view change; the street continues to simulate and can still hurt it.
 """
 
+from karst41.hints import keymap_named, resolve_keys
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from karst41.server.views import presentation
@@ -304,9 +305,11 @@ class Lattice:
             if not state.get("initiated"):
                 ritual = self.content.text.get("lattice-jackin")
                 if ritual:
+                    # #316 batch (7392172947 (2)): the jack key as the caller's keymap names it.
+                    keymap = keymap_named(self.content.keymaps, session.keymap_id)
                     for line in ritual.body.splitlines():
                         if line:
-                            self.log(session, line)
+                            self.log(session, resolve_keys(line, keymap))
                 state["initiated"] = True
             self.log(session, "You enter "+self.sectors.records[sector].district+". "+self.sectors.cells[sector][presence.cell].label+" resolves.")
         if presence.jack_source:
