@@ -178,6 +178,12 @@ class Panels:
             return 'the board'
         return name+("'" if name.endswith('s') else "'s")+' board'
 
+    def turn_in(self, instance: Instance) -> str:
+        """Where a completed job is turned in, in the panel's words. The HUD's
+        turn-in objective uses this same text (#364 7386203692)."""
+        board = self.board_of(instance.giver)
+        return 'return to '+(board if instance.story or instance.service else 'the Tin Halo or '+board)
+
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
         owner, pid = self.owner, session.player_id
         if panel.tab == 'journal':
@@ -348,9 +354,7 @@ class Panels:
                     detail.insert(3, 'Missing supply? '+verb+(' at '+where if where else '')
                                   +'. Bound copies cannot be sold.')
             elif instance.state == 'complete':
-                board = self.board_of(instance.giver)
-                destination = board if instance.story or instance.service else 'the Tin Halo or '+board
-                detail.insert(0, 'Next: return to '+destination+'.')
+                detail.insert(0, 'Next: '+self.turn_in(instance)+'.')
                 if takes_turnin(panel.handler, instance) and pid not in instance.withdrawn:
                     if instance.options:
                         if not helper and pid not in instance.paid:

@@ -196,7 +196,10 @@ def test_inside_the_core_the_mark_is_the_first_room_still_needed_and_moves_after
         assert view(runner)['objective']['target_mark'] == {**LEDGER, 'room': wanted, 'item': None}
         stand(runner, room)
         seen.append(room)
-    assert 'objective' not in view(runner)  # The stage is done: nothing left to mark.
+    # The stage is done: nothing left to mark. Since #364 (7386203692) the job keeps a
+    # turn-in row until it is turned in, and the Lattice draws no mark for it.
+    objective = view(runner)['objective']
+    assert objective['next_action'] == "return to the Tin Halo or Vesper's board" and 'target_mark' not in objective
 
 
 def test_a_data_target_names_its_room_and_record_but_only_inside_its_core(cold_chain):
