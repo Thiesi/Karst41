@@ -334,10 +334,12 @@ violence). ICE: Tripwire, Bluecoat.
 **Tin Halo** (`lat-tin-halo`) — Vesper, tier 2, 4 rooms. Hardware: back bar cabinet @
 `sodium-tin-halo`. Data: rumours (a lifted rumour names a committed event
 plan and its forecast window; Vesper sells the same thing for
-chits and prefers that), contract archive. When no plan is committed, the
-rumour is the quiet read: the earliest time any event could start, from the
-schedule's cooldowns, its next roll and the hour's notice. It changes when a
-plan is committed after it, rolled or forced. Controls: `back door @
+chits and prefers that), contract archive. When no committed plan is still
+to start, the rumour is the quiet read: the earliest time any event could
+start, from the schedule's cooldowns, its next roll and the 60-minute
+notice. A plan committed after it, or an event an operator forces, marks it
+changed. Neither read names a Ring-fall ring; that stays with the Ring-fall
+Chart and the Ferrymen (game design §7.6). Controls: `back door @
 sodium-tin-halo`. ICE: Tripwire, Liar, Turnstile. Vesper knows when it has
 been run and comments on it; prices still follow the documented vendor rules.
 
