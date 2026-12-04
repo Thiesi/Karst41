@@ -39,9 +39,25 @@ FORECAST_ASSET = 'committed-event-rumour'
 LIST_PRICE = 60
 """Freelance list price, through the normal vendor formula (7386824397)."""
 KEPT = 'Kept with your forecasts: '
-POINTER = 'Read them at any public terminal: V, then H.'
-"""Added once, to a character's first kept forecast (7387052125)."""
+POINTER = 'Read them at any public terminal: F9, V, then H.'
+"""Added once, to a character's first kept forecast (7387052125; the keys corrected in
+#369 7408065403: at a public terminal the services menu is F9)."""
+GOT = 'forecast_got'
+"""#369 (ruling 7408115660): `progress[GOT]` holds the first time this character bought
+(`bought`) or lifted (`lifted`) the forecast. Set once per way, never cleared; the
+dialogue condition `got_forecast` reads it."""
 QUIET_NAME = 'Nothing coming'
+
+
+def got_forecast(progress: dict[str, Any]) -> bool:
+    """The `got_forecast` dialogue fact (ruling 7408115660): bought or lifted at least once.
+
+    Also true for a character who lifted on main before the fact existed: a saved
+    core run whose takes hold the forecast (item 4). As a side effect, a lifter
+    who later runs her core and takes nothing keeps it, where `core_took` (latest
+    run only) did not."""
+    return bool(progress.get(GOT)) or any(
+        FORECAST_ASSET in (run or {}).get('took', ()) for run in progress.get('core_runs', {}).values())
 
 
 def soon(seconds: float) -> str:
@@ -112,6 +128,10 @@ class Forecasts:
         return held.get('revision') == record['revision'] and (
             bool(held.get('detailed')) or held.get('text') == record['text'])
 
+    def got(self, progress: dict[str, Any], way: str) -> None:
+        """Marks `progress` as having bought or lifted the forecast, the first time only."""
+        progress.setdefault(GOT, {}).setdefault(way, self.owner.now())
+
     def keep(self, progress: dict[str, Any], key: str, record: dict[str, Any]) -> str:
         """Writes the record into `progress`; returns the log entry for it."""
         first = not progress.get('event_forecasts')
@@ -141,6 +161,7 @@ class Forecasts:
             raise ValueError(owner.commerce.NOT_ENOUGH_CHITS)
         progress = deepcopy(player.progress)
         entry = self.keep(progress, key, record)
+        self.got(progress, 'bought')  # In the sale's own settle: a refused or failed save sets nothing.
 
         def committed(success: bool) -> None:
             if not success:

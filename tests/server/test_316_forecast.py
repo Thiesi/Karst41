@@ -141,13 +141,14 @@ def test_vesper_sells_the_forecast_her_after_run_line_says_you_took(content):
 
 
 def test_the_halo_runner_carries_the_two_nudge_lines_in_order(content):
-    """#316 7386361081 (line 2 with "Buy it off her, or", 7386824397): both before `greeting`."""
+    """#316 7386361081; the nudge's text and line 1's condition from #369 7408065403 and
+    ruling 7408115660 (a purchase stops the nudge too). Both before `greeting`."""
     lines = content.dialogue[RUNNER].lines
     assert [(line.id, line.text, line.when) for line in lines[:2]] == [
         ('forecast-read', "Read it? Then you know more than most of this bar. Don't tell them.",
-         ('core_took lat-tin-halo committed-event-rumour',)),
-        ('forecast-nudge', "Vesper keeps her forecast in her own core. Buy it off her, or jack in at her cabinet "
-         "and take it, if you don't mind her having an opinion.", ('completed_contract vesper-first-thing',)),
+         ('got_forecast',)),
+        ('forecast-nudge', "Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
+         "from her back bar, if you don't mind her having an opinion.", ('completed_contract vesper-first-thing',)),
     ]
     assert lines[2].id == 'greeting'
 
@@ -210,7 +211,7 @@ def test_with_a_plan_committed_she_sells_its_detailed_read_and_the_log_keeps_it(
     window = game.core.events.window(plan)
     assert window in record['text'] and '-' in window.split()[2]
     [entry] = [text for text in logged(noor) if text.startswith(KEPT)]
-    assert entry == KEPT + record['text'].replace(window, window+' (in 1 h)') + ' Read them at any public terminal: V, then H.'
+    assert entry == KEPT + record['text'].replace(window, window+' (in 1 h)') + ' Read them at any public terminal: F9, V, then H.'
 
 
 def test_with_nothing_committed_she_sells_the_quiet_read(content):
@@ -224,7 +225,7 @@ def test_with_nothing_committed_she_sells_the_quiet_read(content):
     assert (record['until'], record['text']) == (until, f"Nothing's coming before {clock} UTC.")
     [entry] = [text for text in logged(noor) if text.startswith(KEPT)]
     assert entry.startswith(KEPT + f"Nothing's coming before {clock} UTC (in ")
-    assert entry.endswith('). Read them at any public terminal: V, then H.')
+    assert entry.endswith('). Read them at any public terminal: F9, V, then H.')
 
 
 def test_a_caller_who_holds_the_current_read_pays_nothing_and_a_later_quiet_time_is_a_new_sale(content):
@@ -362,3 +363,93 @@ def test_the_runner_nudges_after_the_first_job_and_stops_once_the_forecast_is_ta
     game.core.lattice.leave(noor.session)
     game.step(2)
     assert runner_line(game, noor) == 'forecast-read'
+
+
+# --- owner decision 2 (#369 7408065403, ruling 7408115660): a purchase stops the nudge too ---
+
+def done_first_job(game, caller) -> None:
+    game.core.contracts.state.engine.completed.setdefault(caller.session.player_id, set()).add('vesper-first-thing')
+
+
+def test_after_a_purchase_the_runner_says_read_it_not_the_nudge(content):
+    game, (noor,) = world(content)
+    done_first_job(game, noor)
+    calm(game)
+    assert runner_line(game, noor) == 'forecast-nudge'
+    buy(game, noor)
+    assert player_of(game, noor).chits_hand == 140
+    assert 'bought' in player_of(game, noor).progress['forecast_got']
+    assert runner_line(game, noor) == 'forecast-read'
+
+
+def test_a_lifter_who_runs_her_core_again_and_takes_nothing_keeps_read_it(content):
+    """Behaviour change: `core_took` read only the latest run; `got_forecast` is durable."""
+    game, (noor,) = world(content)
+    done_first_job(game, noor)
+    lift_forecast(game, noor)
+    assert 'lifted' in player_of(game, noor).progress['forecast_got']
+    game.core.lattice.leave(noor.session)
+    game.step(2)
+    game.commit_commerce()
+    lat = game.core.lattice
+    place(game, noor, 'sodium-tin-halo', (10, 14))  # A second run, entered and left with nothing taken.
+    game.step(3)
+    act(game, noor, Frame('key', {'k': 'j', 't': 0}))
+    game.step(20)
+    game.commit_commerce()
+    presence = lat.presences[noor.session.player_id]
+    presence.sector, presence.cell = 'lat-sodium-row', 'lat-sodium-row-c03'
+    lat.encounters.enter(noor.session, HALO, risk=True)
+    lat.leave(noor.session)
+    game.step(2)
+    game.commit_commerce()
+    assert player_of(game, noor).progress['core_runs'][HALO]['took'] == []
+    assert runner_line(game, noor) == 'forecast-read'
+
+
+def test_the_already_held_path_writes_no_fact(content):
+    game, (noor,) = world(content)
+    calm(game)
+    buy(game, noor)
+    player = player_of(game, noor)
+    assert 'bought' in player.progress['forecast_got']
+    del player.progress['forecast_got']  # As if this character had never been marked.
+    press(game, noor, 'f')
+    assert her_line(game, noor) == LINES['held'] and player.chits_hand == 140
+    assert 'forecast_got' not in player.progress
+
+
+def test_a_failed_sale_commit_writes_no_fact_and_no_record(content):
+    game, (noor,) = world(content)
+    calm(game)
+    player_of(game, noor).chits_hand = 200
+    open_vesper(game, noor)
+    game.core.dialogue.input(noor.session, Frame('key', {'k': 'f', 't': 0}), game.clock.now_tick())
+    game.commit_commerce(error=True)
+    game.step()
+    player = player_of(game, noor)
+    assert player.chits_hand == 200 and 'forecast_got' not in player.progress
+    assert 'quiet' not in player.progress.get('event_forecasts', {})
+    press(game, noor, 'f')  # The retry commits: charged once, the fact written with the record.
+    assert player.chits_hand == 140 and 'bought' in player.progress['forecast_got']
+
+
+def test_an_old_save_with_only_the_core_run_take_still_hears_read_it(content):
+    """The backfill (ruling 7408115660 item 4): lifted on main, before the fact existed."""
+    game, (noor,) = world(content)
+    done_first_job(game, noor)
+    progress = player_of(game, noor).progress
+    progress['core_runs'] = {HALO: {'at': 1.0, 'traced': False, 'took': [FORECAST], 'said': True}}
+    progress.pop('forecast_got', None)
+    assert runner_line(game, noor) == 'forecast-read'
+
+
+def test_the_nudge_is_the_owners_new_text():
+    """Owner decision 1 (#369 7408065403), word for word."""
+    import json
+    lines = json.loads((ROOT/'src/karst41/content/dialogue/halo-unmoored-runner.json').read_text(encoding='utf-8'))['lines']
+    nudge = next(line for line in lines if line['id'] == 'forecast-nudge')
+    assert nudge['text'] == ("Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
+                             "from her back bar, if you don't mind her having an opinion.")
+    read = next(line for line in lines if line['id'] == 'forecast-read')
+    assert read['when'] == ['got_forecast'] and lines.index(read) < lines.index(nudge)

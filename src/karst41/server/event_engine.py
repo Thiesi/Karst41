@@ -184,7 +184,7 @@ class Events:
         template = self.content.events.get(plan.template)
         name = template.name if template else plan.template
         when = self.window(plan)+(self.relative(plan) if relative else '')
-        scope = ', '.join(self.place(place) for place in plan.where)
+        scope = self.scope(plan.where)
         named = detailed if ring is None else ring
         if plan.template == 'ring-fall' and not named and self.now() < plan.starts_at-WARNING_SECONDS:
             scope = 'ring named by chart; impact warnings remain public'
@@ -205,6 +205,11 @@ class Events:
 
     def time(self, utc: float) -> str:
         return datetime.fromtimestamp(utc, timezone.utc).strftime('%d %b %H:%M UTC')
+
+    def cell(self, utc: float) -> str:
+        """A Starts UTC cell: the time without ` UTC`, which the column header says
+        (#369 7408065403, the quiet row at 132x50)."""
+        return datetime.fromtimestamp(utc, timezone.utc).strftime('%d %b %H:%M')
 
     def window(self, plan: Plan) -> str:
         """#316: start-end, `03 Dec 21:40-22:00 UTC`. An ASCII hyphen, since
@@ -227,6 +232,14 @@ class Events:
         template = self.content.events.get(plan.template)
         return {'name': template.name if template else plan.template, 'state': plan.state,
                 'revision': plan.revision, 'starts_at': plan.starts_at, 'text': self.text(plan, detailed=True)}
+
+    def scope(self, where: tuple[str, ...]) -> str:
+        """#369 (7408065403): a scope that covers every Lattice sector reads `every
+        sector`, so a Choir Surge's read fits the 3-row log at 80x24."""
+        sectors = set(self.content.sectors)
+        if len(sectors) > 1 and set(where) == sectors:
+            return 'every sector'
+        return ', '.join(self.place(place) for place in where)
 
     def place(self, place: str) -> str:
         if place in self.content.zones:

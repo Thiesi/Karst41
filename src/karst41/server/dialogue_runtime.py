@@ -12,6 +12,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
 from karst41.server.contracts.panels import Panel as ContractPanel
 from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, runs_used, visit_cap
+from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
 from karst41.server.views import presentation
@@ -128,6 +129,7 @@ class Dialogue:
             visits=dict(player.progress.get('talk_visits', {})),
             # #350 4e: an old save without the keys reads as no run.
             core_runs=dict(player.progress.get('core_runs', {})),
+            got_forecast=got_forecast(player.progress),
             recent_runs=lattice.encounters.recent_runs() if (lattice := getattr(self.core, 'lattice', None)) else {},
             heard_runs=dict(player.progress.get('core_heard', {})))
 

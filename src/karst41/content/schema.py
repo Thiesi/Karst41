@@ -1328,6 +1328,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "core_traced": ("CORE",),
     "core_took": ("CORE", "CORE_ITEM"),  # A data or control id of that core, or `nothing`.
     "core_run_recent": ("CORE",),
+    # #369 (ruling 7408115660): the caller has bought or lifted the city forecast at least once.
+    "got_forecast": (),
 }
 """The closed condition set and each condition's argument kinds."""
 

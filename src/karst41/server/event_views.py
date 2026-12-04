@@ -96,7 +96,7 @@ class Views:
 
     def starts(self, plan: Plan) -> str:
         """The Starts UTC cell, with the relative time."""
-        return self.owner.time(plan.starts_at)+self.owner.relative(plan)
+        return self.owner.cell(plan.starts_at)+self.owner.relative(plan)
 
     def detailed(self, session: Session, plan: Plan) -> bool:
         owner = self.owner
@@ -244,7 +244,7 @@ class Views:
             current = owner.scheduler.plans.get(entry)
             later = (owner.relative(current) if current else
                      f' (in {soon(starts-owner.now())})' if entry == QUIET and state == QUIET else '')
-            rows.append({'id': entry, 'cells': [name, state, owner.time(starts)+later if starts is not None else '']})
+            rows.append({'id': entry, 'cells': [name, state, owner.cell(starts)+later if starts is not None else '']})
         body = menu('YOUR RECENT FORECASTS', rows or [{'id': '', 'cells': ['No saved plans.']}],
             0 if panel.selected else panel.cursor-start, detail, 'R read  H city forecasts  Esc/B returns')
         body['actions'] = [{'key': 'r', 'label': 'read'}, {'key': 'h', 'label': 'city forecasts'}]

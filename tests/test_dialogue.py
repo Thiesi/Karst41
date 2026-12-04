@@ -56,6 +56,7 @@ CONDITION_CASES = (
     ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}, heard_runs={'halo': 4.0}), Facts()),
     ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}, core_runs={'halo': {'at': 4.0, 'said': True}}),
      Facts(recent_runs={'halo': 5.0}, core_runs={'halo': {'at': 5.0, 'said': True}})),  # TL ruling 2.
+    ('got_forecast', Facts(got_forecast=True), Facts()),  # #369: bought or lifted at least once.
 )
 
 

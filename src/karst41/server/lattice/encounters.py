@@ -938,6 +938,7 @@ class Encounters:
         if data.asset == FORECAST_ASSET and hasattr(self.game, 'events'):
             forecasts = self.game.events.forecasts
             kept = forecasts.keep(draft.progress, *forecasts.read())
+            forecasts.got(draft.progress, 'lifted')  # #369: in the transfer's own commit.
         # #316 (7386729584): a take counts only when the lift wrote its record.
         wrote = data.asset != FORECAST_ASSET or bool(kept)
         reward = None

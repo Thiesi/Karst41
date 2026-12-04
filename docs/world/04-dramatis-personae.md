@@ -1038,6 +1038,7 @@ slice change:
 | `core_traced CORE` | the caller's latest run of that core reached trace 100, and its known line has not been said |
 | `core_took CORE ID` | that run committed a lift or flip of ID, a data or control id of that core; `nothing` means it took nothing |
 | `core_run_recent CORE` | anyone's latest run of that core ended within the last 20 minutes, and this caller has not heard about that run (nor been told their own known line for it) |
+| `got_forecast` | the caller has bought Vesper's forecast or lifted it from her core at least once (#369). It is kept per character and never cleared; a lift from before it existed counts through a saved run of hers that took it |
 
 Tagged ambient lines use game design §13.4's seeded weights. Required
 instructions and one line from each voice register in a finale cannot

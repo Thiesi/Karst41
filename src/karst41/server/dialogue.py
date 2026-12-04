@@ -46,6 +46,8 @@ class Facts:
     visits: Mapping[str, int] = field(default_factory=dict)
     """Talk-page opens per counting talker (S48c3c-2), saturated at its cap."""
     core_runs: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    got_forecast: bool = False
+    """#369: bought or lifted the city forecast at least once (`progress['forecast_got']`)."""
     """#350 4e: the caller's latest run of each core, as saved: at, traced, took, said."""
     recent_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> when anyone's latest run of it ended, only within the recent window."""
@@ -115,6 +117,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
     if name == 'core_traced':  # #350 4e: their trace reached 100 in that run, not yet told.
         run = facts.core_runs.get(args[0]) or {}
         return bool(run.get('traced')) and not run.get('said')
+    if name == 'got_forecast':
+        return facts.got_forecast
     if name == 'core_took':
         took = (facts.core_runs.get(args[0]) or {}).get('took')
         return took is not None and (not took if args[1] == 'nothing' else args[1] in took)
