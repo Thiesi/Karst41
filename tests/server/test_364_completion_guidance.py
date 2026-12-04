@@ -224,6 +224,7 @@ def test_a_story_job_from_a_giver_with_no_board_gets_the_text_row_only(zone):
                    for zone_ in run.game.core.world.zones.values() for obj in zone_.objects.values())
     instance = job(run)
     instance.index, instance.state = len(instance.stages), 'complete'  # Its stages taken as done.
+    instance.contributions.add(run.pid)
     if zone != 'sodium-tin-halo':
         place(run.game, run.caller, zone, run.content.zones[zone].meta.spawn)
         run.game.commit_commerce()
@@ -255,3 +256,92 @@ def test_on_an_action_job_the_line_follows_objective_recorded():
     assert job(run).state == 'complete', lines
     assert lines.count(COMPLETE) == 1 and lines.index('Objective recorded.') < lines.index(COMPLETE), lines
     assert zone_body(run)['objective']['next_action'] == TURN_IN
+
+
+# --- who is guided: the claim's eligible set (review 7396851204, ruling 7396912409) --
+
+def survey_all(game, caller, instance_id: str) -> None:
+    """E on each target of the job's first stage, in turn, by `caller`."""
+    owner = game.core.contracts
+    for target in owner.state.engine.instances[instance_id].stages[0].targets:
+        zone = game.core.world.zones[target.zone]
+        tile = zone.objects[target.object].spec.tile
+        beside = next((tile[0]+dx, tile[1]+dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                      if (dx, dy) != (0, 0) and zone.passable((tile[0]+dx, tile[1]+dy)))
+        place(game, caller, target.zone, beside)
+        game.commit_commerce()
+        act(game, caller, Frame('key', {'k': 'e', 't': 0}))
+        for _ in range(20):
+            game.step(5)
+            game.commit_commerce()
+
+
+def test_a_crew_member_who_did_not_contribute_gets_neither_the_line_nor_the_objective():
+    content = load_content(ROOT/'src/karst41/content')
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    noor = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'A'})
+    create(game, noor, archetype=0, card='none', name='Noor')
+    kit = game.connect({'user_id': 2, 'handle': 'Kit', 'node_name': 'B'})
+    create(game, kit, archetype=0, card='none', name='Kit')
+    owner, crews = game.core.contracts, game.core.crews
+    a, b = noor.session.player_id, kit.session.player_id
+    for pid in (a, b):
+        owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, noor, 'sodium-tin-halo', (10, 14))
+    place(game, kit, 'sodium-tin-halo', (12, 14))
+    game.step(3)
+    crews.perform(noor.session, 'invite', b)
+    crews.perform(kit.session, 'accept', next(i for i in crews.registry.invites.values() if i.target == b).id)
+    game.commit_characters()
+    engine = owner.state.engine
+    proposal = owner.propose(a, engine.offer(engine.templates['vesper-local-survey'], 'o-364-crew', owner.now()+3600), (a, b))
+    owner.consent(proposal.id, a)
+    owner.consent(proposal.id, b)
+    owner.start(proposal.id, a)
+    game.commit_commerce()
+    [iid] = list(owner.state.engine.instances)
+    survey_all(game, noor, iid)
+    instance = owner.state.engine.instances[iid]
+    assert instance.state == 'complete' and instance.contributions == {a}  # Kit stayed in the Halo.
+    texts = lambda caller: [line['text'] for line in caller.session.log_ring]
+    assert texts(noor).count(COMPLETE) == 1 and COMPLETE not in texts(kit)
+    assert [j.id for j in owner.turnin_jobs(a)] == [iid] and list(owner.turnin_jobs(b)) == []
+
+
+def story_survey(content) -> None:
+    content.contracts['vesper-local-survey'] = replace(content.contracts['vesper-local-survey'], story=True)
+
+
+def test_a_story_helper_gets_neither_the_line_nor_the_objective():
+    run = runner('o-364-helper', 'vesper-local-survey', edit=story_survey)
+    run.owner.state.engine.completed.setdefault(run.pid, set()).add('vesper-local-survey')  # A replay: a helper.
+    assert run.owner.state.engine.helper(job(run), job(run).roster[0])
+    survey_all(run.game, run.caller, run.iid)
+    assert job(run).state == 'complete'
+    assert COMPLETE not in logged(run)
+    assert not zone_body(run).get('objective')
+
+
+def wardens_story(content) -> None:
+    """A story job whose giver's board is in another zone (core-precinct)."""
+    content.contracts['vesper-local-fetch'] = replace(content.contracts['vesper-local-fetch'], story=True, giver='wardens')
+
+
+def test_with_two_completed_jobs_the_hud_prefers_one_with_a_board_here():
+    run = runner('o-364-wardens', 'vesper-local-fetch', edit=wardens_story)  # Held first: first in order.
+    owner, engine = run.owner, run.owner.state.engine
+    proposal = owner.propose(run.pid, engine.offer(engine.templates[HACK], DRAWS['r-entry'], owner.now()+3600), (run.pid,))
+    owner.consent(proposal.id, run.pid)
+    owner.start(proposal.id, run.pid)
+    run.game.commit_commerce()
+    jobs = list(owner.state.engine.instances.values())
+    assert [j.template for j in jobs] == ['vesper-local-fetch', HACK]
+    for instance in jobs:
+        instance.index, instance.state = len(instance.stages), 'complete'
+        instance.contributions.add(run.pid)
+    assert run.game.core.world.actors[run.pid].zone == 'sodium-tin-halo'
+    objective = zone_body(run)['objective']
+    assert objective['next_action'] == TURN_IN, objective  # Not "return to Wardens' board".
+    halo = run.game.core.world.zones['sodium-tin-halo']
+    assert list(halo.objects['halo-contract-board'].spec.tile) in objective['marks']

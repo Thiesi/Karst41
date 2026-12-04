@@ -173,8 +173,10 @@ class Contracts:
                     # The door builds the row from the objective; this is the
                     # plain fallback, and its Next group becomes Q jobs there.
                     body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
-        elif (done := next(self.turnin_jobs(session.player_id), None)) is not None:
-            self.turnin_objective(session, body, done, actor)
+        elif done := list(self.turnin_jobs(session.player_id)):
+            # Ruling #368 7396912409: a job with a text-named board here first, else the first.
+            here = next((job for job in done if actor and self.turnin_boards(job, actor.zone)), done[0])
+            self.turnin_objective(session, body, here, actor)
         if actor:
             for sid, node in self.state.services.nodes.items():
                 template = self.content.services[sid]
@@ -498,13 +500,17 @@ class Contracts:
                 yield instance, instance.stages[instance.index]
 
     def turnin_jobs(self, player: str) -> Iterator[Instance]:
-        """#364 item 1: completed jobs `player` can still turn in: on the
-        roster, not withdrawn, not yet paid, before the deadline (the claim's
-        own conditions, `contracts/engine.py` `claim`)."""
-        for instance in self.state.engine.instances.values():
-            if (instance.state == 'complete'
-                    and player in {p.player for p in instance.roster} - instance.withdrawn - instance.paid
-                    and (instance.expires_at is None or self.now() < instance.expires_at)):
+        """#364 item 1: completed jobs whose turn-in would pay `player`: the
+        claim's own eligible set (`contracts/engine.py` `claim`: not a helper,
+        a contributor, not withdrawn, not yet paid), before the deadline
+        (review 7396851204, ruling #368 7396912409)."""
+        engine = self.state.engine
+        for instance in engine.instances.values():
+            if instance.state != 'complete' or instance.expires_at is not None and self.now() >= instance.expires_at:
+                continue
+            participant = next((p for p in instance.roster if p.player == player), None)
+            if (participant is not None and player in instance.contributions
+                    and player not in instance.withdrawn | instance.paid and not engine.helper(instance, participant)):
                 yield instance
 
     def turnin_objective(self, session: Session, body: dict[str, Any], instance: Instance, actor: Any) -> None:
@@ -528,22 +534,36 @@ class Contracts:
         (1) The nearest such board in the holder's zone; (2) else the zone of
         the first place the text names, with no tile; (3) else no route, the
         text row only."""
-        from karst41.server.contracts.panels import takes_turnin
         from karst41.server.guidance import Guide, guide
         if actor is None or not actor.zone:
             return Guide()
-        if self.board_tiles is None:  # Authored objects: listed once, in content order.
-            self.board_tiles = [(zid, obj.spec.params['contract_handler'], tuple(obj.spec.tile))
-                           for zid, zone in self.world.zones.items() for obj in zone.objects.values()
-                           if obj.spec.params.get('contract_handler')]
-        named = (instance.giver,) if instance.story or instance.service else ('vesper', instance.giver)
-        here = [tile for zid, handler, tile in self.board_tiles
-                if zid == actor.zone and handler in named and takes_turnin(handler, instance)]
+        here = self.turnin_boards(instance, actor.zone)
         if here:
             x, y = actor.position
             return guide(self.world, actor, actor.zone, min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y))))
-        zone = next((zid for zid, handler, _ in self.board_tiles if handler == named[0]), None)
+        first = self.turnin_named(instance)[0]
+        zone = next((zid for zid, handler, _ in self.contract_boards() if handler == first), None)
         return guide(self.world, actor, zone, None) if zone else Guide()
+
+    @staticmethod
+    def turnin_named(instance: Instance) -> tuple[str, ...]:
+        """The handlers whose boards the turn-in text names, in its order."""
+        return (instance.giver,) if instance.story or instance.service else ('vesper', instance.giver)
+
+    def contract_boards(self) -> list[tuple[str, str, tuple[int, int]]]:
+        """(zone, handler, tile) of every contract board: authored objects, listed once."""
+        if self.board_tiles is None:
+            self.board_tiles = [(zid, obj.spec.params['contract_handler'], tuple(obj.spec.tile))
+                                for zid, zone in self.world.zones.items() for obj in zone.objects.values()
+                                if obj.spec.params.get('contract_handler')]
+        return self.board_tiles
+
+    def turnin_boards(self, instance: Instance, zone: str | None) -> list[tuple[int, int]]:
+        """Tiles of the text-named boards in `zone` that take this job at the counter."""
+        from karst41.server.contracts.panels import takes_turnin
+        named = self.turnin_named(instance)
+        return [tile for zid, handler, tile in self.contract_boards()
+                if zid == zone and handler in named and takes_turnin(handler, instance)]
 
     def announce_completions(self, effect: dict[str, Any]) -> None:
         """#364 item 1: "Contract complete. Turn it in to get paid." once per job,
