@@ -341,6 +341,7 @@ async def accept(root: Path, door_python: Path, show: bool,
     guard.__enter__()
     try:
         for width,height in sizes:
+            walked=len(probe.moved_aside)  # #371: this size's entries.
             caller=await probe.open(width,height,"NpcRunner",0,True)
             actor=caller.avatar.actor
             # S48c1b: a character crosses the drone's ring and nothing happens.
@@ -438,7 +439,10 @@ async def accept(root: Path, door_python: Path, show: bool,
             results.append({"size":[width,height],"warning_seconds":response,"heat_wait":"actual 600-second deadline",
                 "safe_damage":False,"local_guards":True,"all_hub_p99_ms":p99,
                 "fixtures":["Clinic Row warden patrol holds fire for the heated trip in and the walk to (44,3); "
-                            "released for the approach (S44 hold-fire precedent; #323)"]})
+                            "released for the approach (S44 hold-fire precedent; #323)",
+                            "anyone standing on a fixed walk destination is moved to the free tile nearest it + (0,4) "
+                            "through World.free_tile and World.enter (#371); see moved_aside"],
+                "moved_aside":probe.moved_aside[walked:]})
         assert not probe.errors,probe.errors
         (probe.root/"result.json").write_text(json.dumps({"passed":True,"transport":"NetBBS Telnet native stdio",
             "teleports":False,"human_playtest":False,"loop_thread_guard":"armed for the whole run (S47)",

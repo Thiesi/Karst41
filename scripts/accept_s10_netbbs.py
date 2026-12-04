@@ -25,6 +25,7 @@ from accept_s04_netbbs import Database, DatabaseLane, DoorProfile, REPO, TelnetS
 from accept_s06_netbbs import ZoneCaller
 from acceptance_duel import Borders, DuelLedger, border_failure, fighter
 from acceptance_hall import return_to
+from acceptance_place import clear
 from acceptance_settle import marked, settled as settle, settled_now
 from acceptance_renderer import stamp as stamp_renderer
 import karst41
@@ -102,6 +103,8 @@ class NativeProbe:
         self.accounts: deque[tuple[Any,bool]] = deque()
         self.homes: dict[str,tuple[int,int]] = {}  # Arrival tile per session (open, then create).
         self.errors: list[str] = []
+        # #371: everyone `walk` moved off a fixed destination, in order.
+        self.moved_aside: list[dict[str, Any]] = []
         self.console = ThreadPoolExecutor(max_workers=1, thread_name_prefix='native-proof-console') if show else None
         self.console_jobs: list[Future[None]] = []
         self.console_max_seconds = 0.0
@@ -295,7 +298,19 @@ class NativeProbe:
                 await asyncio.sleep(.2)
                 continue
             start=av.actor.position
-            occupied={a.position for a in zone.actors.values() if a is not av.actor and not (a.behaviour.get("training") and a.owner!=av.actor.id)}
+            passing=tuple(a for a in zone.actors.values() if a is not av.actor and a.behaviour.get("training") and a.owner!=av.actor.id)
+            blocking=lambda:{a.position for a in zone.actors.values() if a is not av.actor and not any(a is p for p in passing)}
+            occupied=blocking()
+            if not callable(target) and destination in occupied:
+                # #371 (the #338 pattern): an actor standing on a fixed
+                # destination held the caller until the deadline (S11's
+                # (44,3), run s370). Anyone there is moved to the free tile
+                # nearest it + (0,4) through World.free_tile and World.enter,
+                # their own entry rules, and recorded in `moved_aside`.
+                moved=clear(self.service.world,zone.id,destination,keep=(av.actor,*passing))
+                self.moved_aside.append({"zone":zone.id,"tile":list(destination),"moved":moved})
+                self.report(f"MOVED ASIDE {zone.id} {destination}: {', '.join(moved)}")
+                occupied=blocking()
             pending,previous=deque([start]),{start:None}
             exits={e.tile for e in zone.template.meta.exits if e.kind=="street"}
             while pending and destination not in previous:
