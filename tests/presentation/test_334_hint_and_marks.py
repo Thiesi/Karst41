@@ -105,7 +105,8 @@ def test_334_the_132x50_rows_wrap_whole_words_and_never_cut():
                  'progress': '', 'place': 'Block Street', 'route': 'Sodium Row', 'marks': [[1, 1]], 'approach': []}
     rows = objective_rows(objective, wide.side.width - 1)
     labels = [text for text, part in rows if part == 'label']
-    assert len(labels) == 2 and all(display_width(text) <= wide.side.width - 1 for text, _ in rows)
+    # Up to 3 label rows since #368 (7398925861); this label needs 4, so the third is cut at whole words.
+    assert len(labels) == 3 and all(display_width(text) <= wide.side.width - 1 for text, _ in rows)
     assert not any('...' in text for text, _ in rows)
     assert [text for text, part in rows if part != 'label'] == ['at Block Street', '→ Sodium Row']
     here = objective_rows({**objective, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '',

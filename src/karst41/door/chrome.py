@@ -101,12 +101,15 @@ def objective_groups(objective: dict[str, Any], width: int | None = None) -> lis
 def objective_rows(objective: dict[str, Any], width: int) -> list[tuple[str, str]]:
     """#334: the objective's side-panel rows at 132x50 (the presentation NOW
     section and the legacy panel), as (text, part): the label wrapped at
-    whole words in at most 2 rows, the window, `at <zone>` or `marked on the
-    map`, the route row, then the ways. No `...` cuts."""
+    whole words in at most 3 rows, the window, `at <zone>` or `marked on the
+    map`, the route row, then the ways. No `...` cuts. A label that 2 rows
+    would cut gets a third row, so no word is dropped (#368: "return to the
+    Tin Halo or Vesper's board" at 132x50, 7398910206 and 7398925861); one
+    longer than 3 rows is cut at whole words in the third."""
     parts = objective_parts(objective)
     label = wrap_text(parts['label'], width) or ['']
-    if len(label) > 2:
-        label = [label[0], _whole_words(' '.join(label[1:]), width)]
+    if len(label) > 3:
+        label = [*label[:2], _whole_words(' '.join(label[2:]), width)]
     rows = [(text, 'label') for text in label]
     if parts['window']:
         rows.append((parts['window'], 'window'))
