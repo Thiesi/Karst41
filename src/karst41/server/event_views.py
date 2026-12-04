@@ -8,6 +8,7 @@ from typing import Any
 
 from karst41.server.clock import TICK_HZ
 from karst41.server.events import Plan
+from karst41.server.event_forecast import QUIET, QUIET_NAME, soon
 from karst41.server.event_forecasts import remember
 from karst41.server.factions import perk
 from karst41.server.items import ItemInstance
@@ -75,11 +76,35 @@ class Views:
                       if pid not in present and pid in self.owner.scheduler.plans]
         return sorted(plans, key=lambda plan: (plan.starts_at, plan.id))
 
+    def ring_known(self, session: Session, plan: Plan) -> bool:
+        """Whether this caller may read a Ring-fall's ring: a carried chart, the
+        Ferrymen perk, or the impact warning. A forecast bought or lifted from
+        Vesper never names it (#316, 7386824397)."""
+        owner = self.owner
+        player = owner.game.players[session.player_id]
+        return self.chart(player.id) or perk(player, 'ferrymen') or owner.now() >= plan.starts_at-5
+
+    def held_detail(self, session: Session, plan: Plan) -> bool:
+        """#316: a held read from Vesper keeps her detail for this plan."""
+        known = self.owner.game.players[session.player_id].progress.get('event_forecasts', {})
+        return bool(known.get(plan.id, {}).get('detailed'))
+
+    def shown(self, session: Session, plan: Plan) -> str:
+        """The plan's line for this caller, with the relative time (7387052125)."""
+        ring = self.ring_known(session, plan) if plan.template == 'ring-fall' else None
+        return self.owner.text(plan, detailed=self.detailed(session, plan), ring=ring, relative=True)
+
+    def starts(self, plan: Plan) -> str:
+        """The Starts UTC cell, with the relative time."""
+        return self.owner.time(plan.starts_at)+self.owner.relative(plan)
+
     def detailed(self, session: Session, plan: Plan) -> bool:
         owner = self.owner
         player = owner.game.players[session.player_id]
+        if self.held_detail(session, plan):
+            return True
         if plan.template == 'ring-fall':
-            return self.chart(player.id) or perk(player, 'ferrymen') or owner.now() >= plan.starts_at-5
+            return self.ring_known(session, plan)
         if plan.template == 'choir-surge':
             return perk(player, 'choir') or any(
                 owner.commerce.items.get(iid) and owner.commerce.items[iid].template == 'imp_res_tenant_ear'
@@ -89,8 +114,11 @@ class Views:
     def read(self, session: Session, panel: Panel, plan: Plan) -> None:
         self.access(session, panel)
         owner = self.owner
-        text = owner.text(plan, detailed=self.detailed(session, plan))
+        ring = self.ring_known(session, plan) if plan.template == 'ring-fall' else None
+        text = owner.text(plan, detailed=self.detailed(session, plan), ring=ring)
         record = {'revision': plan.revision, 'text': text}
+        if self.held_detail(session, plan):
+            record['detailed'] = True  # #316: rereading at a terminal keeps her detail.
         if not plan.live:
             record['final'] = owner.forecast_outcome(plan)
         self.save(session, panel, plan.id, record)
@@ -129,8 +157,10 @@ class Views:
         start = panel.cursor//PAGE_ROWS*PAGE_ROWS
         selected = owner.scheduler.plans.get(panel.selected) if panel.selected else (
             plans[panel.cursor] if plans else None)
-        detail = (owner.text(selected, detailed=self.detailed(session, selected)) if selected else
+        detail = (self.shown(session, selected) if selected else
             'No committed event is announced. Ordinary work remains open.')
+        if not selected and (quiet := self.quiet_line(session)):
+            detail += '\n'+quiet
         notice = owner.game.players[session.player_id].progress.get('convoy_notice')
         if notice:
             detail += '\nYour reservation: '+notice
@@ -138,7 +168,7 @@ class Views:
             saved = owner.game.players[session.player_id].progress.get('event_forecasts', {}).get(selected.id)
             if saved and saved['revision'] != selected.revision:
                 detail = 'Your forecast changes.\n'+detail
-            if selected.template == 'ring-fall' and not self.detailed(session, selected):
+            if selected.template == 'ring-fall' and not self.ring_known(session, selected):
                 detail += '\nKin reads the ring free. A carried chart also names it. Impact warnings remain public.'
             if selected.allocations.get('route') and selected.state == 'active':
                 route = owner.content.routes.get(selected.allocations['route'])
@@ -146,7 +176,7 @@ class Views:
                     detail += '\nRoute: '+' -> '.join(owner.place(point.zone) for point in route.waypoints)
         rows = [{'id': plan.id, 'cells': [owner.content.events[plan.template].name
                     if plan.template in owner.content.events else plan.template,
-                    plan.state, owner.time(plan.starts_at)]} for plan in plans[start:start+PAGE_ROWS]]
+                    plan.state, self.starts(plan)]} for plan in plans[start:start+PAGE_ROWS]]
         if panel.selected and selected:
             rows = [{'id': selected.id, 'cells': [owner.content.events[selected.template].name
                 if selected.template in owner.content.events else selected.template, selected.state]}]
@@ -158,6 +188,14 @@ class Views:
         body['columns'] = ['Event', 'State', 'Starts UTC']
         body['page'], body['pages'] = start//PAGE_ROWS+1, max(1, (len(plans)+PAGE_ROWS-1)//PAGE_ROWS)
         return body
+
+    def quiet_line(self, session: Session) -> str:
+        """#316 (7387052125): under "No committed event is announced.", the
+        caller's quiet read while it still holds."""
+        held = self.owner.game.players[session.player_id].progress.get('event_forecasts', {}).get(QUIET)
+        if held and self.owner.forecasts.quiet_state(held) == QUIET:
+            return self.owner.forecasts.quiet_text(held['until'], relative=True)
+        return ''
 
     def held_ids(self, session: Session) -> list[str]:
         known = self.owner.game.players[session.player_id].progress.get('event_forecasts', {})
@@ -173,7 +211,10 @@ class Views:
         panel.cursor = min(panel.cursor, max(0, len(ids)-1))
         start = panel.cursor//PAGE_ROWS*PAGE_ROWS
         pid = panel.selected if panel.selected in known else (ids[panel.cursor] if ids else '')
+        forecasts = owner.forecasts
         def fields(pid: str) -> tuple[str, str, float | None]:
+            if pid == QUIET:
+                return QUIET_NAME, forecasts.quiet_state(known[pid]), known[pid].get('until')
             current = owner.scheduler.plans.get(pid)
             final = known[pid].get('final', {})
             name = owner.content.events[current.template].name if current and current.template in owner.content.events else (
@@ -181,11 +222,17 @@ class Views:
             return name, current.state if current else final.get('state', 'closed'), (
                 current.starts_at if current else final.get('starts_at'))
         detail = 'No forecast is saved. Read an announced plan first.'
-        if pid:
+        if pid == QUIET:
+            saved = known[pid]
+            state = forecasts.quiet_state(saved)
+            detail = (('Your forecast changes.\n' if state == 'changed' else '')
+                      + forecasts.quiet_text(saved['until'], relative=state == QUIET)
+                      + '\nRead '+owner.time(saved.get('read_at', 0))+'.')
+        elif pid:
             saved = known[pid]
             current = owner.scheduler.plans.get(pid)
             final = saved.get('final', {})
-            detail = owner.text(current, detailed=self.detailed(session, current)) if current else (
+            detail = self.shown(session, current) if current else (
                 final.get('text') or saved['text']+'\nThis older outcome is no longer in city history.')
             revision = current.revision if current else final.get('revision', saved['revision'])
             if revision != saved['revision']:
@@ -194,7 +241,10 @@ class Views:
         rows = []
         for entry in shown:
             name, state, starts = fields(entry)
-            rows.append({'id': entry, 'cells': [name, state, owner.time(starts) if starts is not None else '']})
+            current = owner.scheduler.plans.get(entry)
+            later = (owner.relative(current) if current else
+                     f' (in {soon(starts-owner.now())})' if entry == QUIET and state == QUIET else '')
+            rows.append({'id': entry, 'cells': [name, state, owner.time(starts)+later if starts is not None else '']})
         body = menu('YOUR RECENT FORECASTS', rows or [{'id': '', 'cells': ['No saved plans.']}],
             0 if panel.selected else panel.cursor-start, detail, 'R read  H city forecasts  Esc/B returns')
         body['actions'] = [{'key': 'r', 'label': 'read'}, {'key': 'h', 'label': 'city forecasts'}]
@@ -242,6 +292,8 @@ class Views:
                     if pid and (name != 'menu_select' or args.get('row') == pid):
                         if plan := self.owner.scheduler.plans.get(pid):
                             self.read(session, panel, plan)
+                        elif pid == QUIET:
+                            pass  # #316: a quiet read is kept as read; rereading would hide a change.
                         elif panel.held:
                             saved = self.owner.game.players[session.player_id].progress['event_forecasts'][pid]
                             record = {key: value for key, value in saved.items() if key != 'read_at'}

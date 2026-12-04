@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any
 from karst41.layout import compute as screen_layout
 from karst41.content.schema import DataSpec, ProgramTemplate
 from karst41.formatting import display_number
+from karst41.server.event_forecast import FORECAST_ASSET
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
 from karst41.server.items import make_item
@@ -931,6 +932,14 @@ class Encounters:
         for pid in data.programs or ((data.asset,) if data.kind == 'program' else ()):
             learn_program(self.content.programs[pid], draft.progress, draft.archetype, draft.standing,
                           self.lat.season, allow_known=data.kind != 'program')
+        # #316 (7386824397): her forecast, lifted, is the same record she sells,
+        # written in this transfer's commit.
+        kept = ''
+        if data.asset == FORECAST_ASSET and hasattr(self.game, 'events'):
+            forecasts = self.game.events.forecasts
+            kept = forecasts.keep(draft.progress, *forecasts.read())
+        # #316 (7386729584): a take counts only when the lift wrote its record.
+        wrote = data.asset != FORECAST_ASSET or bool(kept)
         reward = None
         grant = None
         if presence.core:
@@ -946,10 +955,13 @@ class Encounters:
         def finished(success: bool) -> None:
             self.lat.sources.finish(claim, success)
             if success:
-                self.record_take(run, data.id)  # #350 4e: only a committed transfer is a take.
+                if wrote:
+                    self.record_take(run, data.id)  # #350 4e: only a committed transfer is a take.
                 if offer:
                     self.game.crews.registry.commit_offer(offer)
                 self.log(presence, "Transfer committed: "+(data.label or data.id)+".")
+                if kept:
+                    self.log(presence, kept)
                 self.game.progression.notify_reward(player, reward)
             else:
                 self.log(presence, "The transfer could not be saved. The source remains.", True)

@@ -105,7 +105,7 @@
       "data": [
         {
           "id": "committed-event-rumour",
-          "label": "Committed event forecast",
+          "label": "Vesper's forecast",
           "kind": "contract_key",
           "asset": "committed-event-rumour",
           "amount": 1,

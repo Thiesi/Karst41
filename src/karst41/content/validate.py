@@ -2337,6 +2337,8 @@ class _Validator:
             # S48c3c-2: an ask's answer is never picked by ordinary selection,
             # so it cannot be one of a counting talker's visit lines.
             answers = {offer.ref for offer in node.offers if offer.kind == 'ask'}
+            if any(offer.kind == 'forecast' for offer in node.offers):
+                answers |= set(s.FORECAST_LINES)
             for ln in node.lines:
                 if ln.id in answers and any(cond.split()[:1] == ['visits_below'] for cond in ln.when):
                     self.report(*owner, f"line {ln.id}: an ask's answer line cannot use visits_below", ln.id)
@@ -2365,6 +2367,15 @@ class _Validator:
                 hotkeys.add(offer.hotkey.lower())
                 if offer.kind == 'ask' or offer.asks:
                     self.check_ask(node, offer, owner)
+                    for cond in offer.when:
+                        self.condition(cond, owner, f"offer {offer.label!r}")
+                    continue
+                if offer.kind == 'forecast':
+                    self.ref('vendors', offer.ref, owner, f"offer {offer.label!r}")
+                    ids = {ln.id for ln in node.lines}
+                    for line in s.FORECAST_LINES:
+                        if line not in ids:
+                            self.report(*owner, f"offer {offer.label!r}: a forecast seller needs line {line}")
                     for cond in offer.when:
                         self.condition(cond, owner, f"offer {offer.label!r}")
                     continue

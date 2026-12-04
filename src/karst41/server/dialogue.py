@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from random import Random
 from typing import Any
 
-from karst41.content.schema import Bark, DialogueLine, DialogueNode, Offer
+from karst41.content.schema import FORECAST_LINES, Bark, DialogueLine, DialogueNode, Offer
 from karst41.server.clock import TICK_HZ
 from karst41.server.rules.character import signatory
 
@@ -134,6 +134,8 @@ def matches(conditions: tuple[str, ...], talker: Talker | None, facts: Facts) ->
 def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
     """First eligible line, with optional opposing voice weighting only."""
     answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    if any(offer.kind == 'forecast' for offer in talker.offers):
+        answers |= set(FORECAST_LINES)  # #316: her sale lines answer the offer only.
     for line in talker.lines:
         if line.id in answers or not matches(line.when, talker, facts):
             continue

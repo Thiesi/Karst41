@@ -152,6 +152,24 @@
       "required": true
     },
     {
+      "id": "forecast-plan",
+      "text": "Here's what's coming, sweetheart. It's true until it isn't, and then I'll tell you that too.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "forecast-quiet",
+      "text": "Nothing's coming, sweetheart. Quiet's a forecast too, and you'd be surprised who pays for it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "forecast-held",
+      "text": "You already know what I know, sweetheart. That's the whole product.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Back, sweetheart. The tablet's had a day. Look before you choose.",
       "when": [],
@@ -171,6 +189,13 @@
       "ref": "vesper",
       "label": "Trade",
       "hotkey": "v",
+      "when": []
+    },
+    {
+      "kind": "forecast",
+      "ref": "vesper",
+      "label": "Forecast",
+      "hotkey": "f",
       "when": []
     }
   ],

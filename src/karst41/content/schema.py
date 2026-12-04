@@ -1339,8 +1339,15 @@ BALANCES = ("CUST", "TEN", "EVEN")
 SERVICE_STATES = ("normal", "fault", "repairing", "allocated")
 ARCHETYPES = ("hardline", "ghost", "cantor", "operator")
 
-OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "read"]
-"""`read` (S48c2): `ref` names text assets `<ref>-1`, `<ref>-2`, ...; they open as text pages."""
+OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "read", "forecast"]
+"""`read` (S48c2): `ref` names text assets `<ref>-1`, `<ref>-2`, ...; they open as text pages.
+`forecast` (#316, 7386824397): a priced read of the city's next event, sold on
+the talk page; `ref` names the vendor whose price rules apply."""
+
+FORECAST_LINES = ("forecast-plan", "forecast-quiet", "forecast-held")
+"""#316: a forecast seller's sale lines, in this order: a plan is committed,
+the quiet read, the caller already holds the current read. Like an ask's
+answer, ordinary selection never picks them."""
 
 
 @dataclass(frozen=True)
