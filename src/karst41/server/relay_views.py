@@ -92,7 +92,7 @@ class Views:
             'H starts an explicit physical hold. 3 min with a named runner; 8 min alone.\n')
         detail = (f'{relay.name} | {name} | {relay.rate} influence/hour\n'
             +holding+
-            'S supports the selected named claim. Open relay_open in its core.\n'
+            'S supports the selected named claim. Flip the relay override in its core.\n'
             'Only verified participants receive capture credit; joining a crew gives none.\n'
             'Opposing active claims and Curfew pause clocks. More than 5s away ends a hold.')
         telemetry = owner.benefits.telemetry(player, relay.id)

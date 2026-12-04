@@ -95,7 +95,7 @@
       "controls": [
         {
           "id": "relay_vendor_lock",
-          "label": "relay_vendor_lock",
+          "label": "Relay vendor lock",
           "target": {
             "zone": "under-outworks",
             "object": "relay-outworks"
@@ -139,7 +139,7 @@
       "controls": [
         {
           "id": "relay_open",
-          "label": "relay_open",
+          "label": "Relay override",
           "target": {
             "zone": "under-outworks",
             "object": "relay-outworks"
