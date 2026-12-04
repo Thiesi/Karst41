@@ -146,8 +146,9 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
         core = probe.service.core
         walls = inject_bar(probe)
         zone = probe.service.world.zones[ROW]
-        moved_aside: dict[str, dict[str, list[str]]] = {}  # #338: per tier and walk, everyone moved aside.
+        moved_aside: dict[str, dict[str, list[Any]]] = {}  # #338: per tier and walk, everyone moved aside.
         for tier in ('16', '256', 'truecolor'):
+            walked = len(probe.moved_aside)  # #371: the probe walk's own entries for this tier.
             kwargs = {'archetype': 3, 'sixteen': tier == '16', 'truecolor': tier == 'truecolor'}
             caller = await probe.open(width, height, 'Row'+tier, **kwargs)
             assert caller.session.caps['tier'] == tier, caller.session.caps
@@ -431,6 +432,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                 await asker.caller.write(b'\x1b')
                 await wait(lambda: asker.session.id not in core.dialogue.menus)
             await probe.leave(asker, f's44-left-b-{width}x{height}-{tier}-{renderer}')
+            moved_aside.setdefault(tier, {'stage': [], 'halo_door': []})['walk'] = probe.moved_aside[walked:]
         assert not probe.errors and probe.service.failure is None
         (root/'s44-results.json').write_text(json.dumps({
             'passed': True, 'head': head, 'transport': 'NetBBS Telnet -> registered native stdio',
@@ -447,6 +449,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                          'until the caller reaches the Halo door (90,12), anyone else on it or on the corridor\'s '
                          'middle row (82..89,12) is moved to the free tile nearest (80,9), the same way (#338); '
                          'see moved_aside',
+                         'anyone standing on a fixed probe.walk destination is moved to the free tile nearest it + (0,4), '
+                         'the same way (#371); see moved_aside, by tier, under walk',
                          'price-target: the targeted regular holds still for that step, then wanders again (#225)',
                          'enforcer-ask: the enforcers hold still while the page is open, then are released (#225); the regulars hold still for the E press only, and a page opened on anyone but an enforcer is closed and retried (#247)'],
             'fixture_walls': walls, 'moved_aside': moved_aside, 'walk_timeouts': WALK_TIMEOUTS,
