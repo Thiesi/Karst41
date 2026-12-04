@@ -940,7 +940,8 @@
         "travel": null,
         "logs": [
           "You wake on a gurney under a number.",
-          "Objective recorded."
+          "Objective recorded.",
+          "Contract complete. Turn it in to get paid."
         ],
         "pending": false,
         "waiting": 0,

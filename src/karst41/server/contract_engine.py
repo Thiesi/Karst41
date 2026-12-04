@@ -28,6 +28,10 @@ from karst41.server.sessions import Session
 if TYPE_CHECKING:
     from karst41.server.dialogue_runtime import Dialogue
 
+# #364 item 1: the presentation lead's chrome (7386705481), accepted in
+# 7386837000. It sits between "Contract accepted. ..." and "Contract settled: ...".
+COMPLETED = 'Contract complete. Turn it in to get paid.'
+
 
 @dataclass
 class Proposal:
@@ -93,6 +97,7 @@ class Contracts:
                 self.decorate(session, document)
             return kind, document
         self.lat.encounters.view = network_view
+        self.board_tiles: list[tuple[str, str, tuple[int, int]]] | None = None  # #364: contract boards, for the turn-in route.
         self.lat.encounters.mission_of = self.mission_of
         permission = self.lat.interlock.permit
         self.lat.interlock.permit = lambda player, core, action: (
@@ -168,6 +173,8 @@ class Contracts:
                     # The door builds the row from the objective; this is the
                     # plain fallback, and its Next group becomes Q jobs there.
                     body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
+        elif (done := next(self.turnin_jobs(session.player_id), None)) is not None:
+            self.turnin_objective(session, body, done, actor)
         if actor:
             for sid, node in self.state.services.nodes.items():
                 template = self.content.services[sid]
@@ -401,6 +408,7 @@ class Contracts:
                     lattice['sources'].pop(key, None)
                 return lattice
             effect['lattice_state'] = source_record
+        self.announce_completions(effect)
         join_state(effect, draft.record(), self.install)
 
     def source_fact(self, effect: dict[str, Any], fact: Fact) -> tuple[str, ...]:
@@ -409,6 +417,7 @@ class Contracts:
         changed = self.observe(draft, fact)
         if changed:
             self.finish_services(effect, draft)
+            self.announce_completions(effect)
             join_state(effect, draft.record(), self.install)
         return changed
 
@@ -487,6 +496,80 @@ class Contracts:
             if (instance.state == 'active' and player in {p.player for p in instance.roster} - instance.withdrawn
                     and (instance.expires_at is None or self.now() < instance.expires_at)):
                 yield instance, instance.stages[instance.index]
+
+    def turnin_jobs(self, player: str) -> Iterator[Instance]:
+        """#364 item 1: completed jobs `player` can still turn in: on the
+        roster, not withdrawn, not yet paid, before the deadline (the claim's
+        own conditions, `contracts/engine.py` `claim`)."""
+        for instance in self.state.engine.instances.values():
+            if (instance.state == 'complete'
+                    and player in {p.player for p in instance.roster} - instance.withdrawn - instance.paid
+                    and (instance.expires_at is None or self.now() < instance.expires_at)):
+                yield instance
+
+    def turnin_objective(self, session: Session, body: dict[str, Any], instance: Instance, actor: Any) -> None:
+        """#364 7386203692: a completed job keeps guiding until it is turned
+        in. The row is the panel's own turn-in text. A zone view adds #334's
+        route and marks to the turn-in board; the Lattice draws no mark."""
+        text = self.panels.turn_in(instance)
+        body['objective'] = {'next_action': text, 'cost': '', 'progress': '', 'target': '', 'retry': False}
+        if 'viewport' in body:
+            body['objective'].update(self.turnin_guide(instance, actor).payload())
+            body['objective']['approach'] = []
+            body['objective']['compact_hint'] = True
+            if not body.get('me', {}).get('channel'):
+                body['hint'] = f'Next: {text}  Q jobs'
+
+    def turnin_guide(self, instance: Instance, actor: Any) -> Any:
+        """#364 (the engineer's proposal, accepted on #364; rule 1 follows the
+        text, 7395432426): only boards in places the turn-in text names, the
+        Tin Halo's or the giver's own for an ordinary job, the giver's own only
+        for a story or service job (`takes_turnin` still decides the counter).
+        (1) The nearest such board in the holder's zone; (2) else the zone of
+        the first place the text names, with no tile; (3) else no route, the
+        text row only."""
+        from karst41.server.contracts.panels import takes_turnin
+        from karst41.server.guidance import Guide, guide
+        if actor is None or not actor.zone:
+            return Guide()
+        if self.board_tiles is None:  # Authored objects: listed once, in content order.
+            self.board_tiles = [(zid, obj.spec.params['contract_handler'], tuple(obj.spec.tile))
+                           for zid, zone in self.world.zones.items() for obj in zone.objects.values()
+                           if obj.spec.params.get('contract_handler')]
+        named = (instance.giver,) if instance.story or instance.service else ('vesper', instance.giver)
+        here = [tile for zid, handler, tile in self.board_tiles
+                if zid == actor.zone and handler in named and takes_turnin(handler, instance)]
+        if here:
+            x, y = actor.position
+            return guide(self.world, actor, actor.zone, min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y))))
+        zone = next((zid for zid, handler, _ in self.board_tiles if handler == named[0]), None)
+        return guide(self.world, actor, zone, None) if zone else Guide()
+
+    def announce_completions(self, effect: dict[str, Any]) -> None:
+        """#364 item 1: "Contract complete. Turn it in to get paid." once per job,
+        at the commit that completes it, after the commit's own lines (so after
+        "Objective recorded."), to each participant who can still turn it in.
+        Wrapped once per effect, before `join_state` so that stays the writer
+        (#338's snapshot): the job states are taken now, while nothing else can
+        commit, and compared after the install, so every path that completes
+        a job is covered once."""
+        if effect.get('_completions_joined'):
+            return
+        effect['_completions_joined'] = True
+        before = {iid: job.state for iid, job in self.state.engine.instances.items()}
+        previous = effect.get('callback')
+
+        def committed(success: bool) -> None:
+            if previous:
+                previous(success)
+            if not success:
+                return
+            for instance in self.state.engine.instances.values():
+                if instance.state == 'complete' and before.get(instance.id) not in (None, 'complete'):
+                    for pid in sorted({p.player for p in instance.roster}):
+                        if any(job is instance for job in self.turnin_jobs(pid)):
+                            self.log(pid, COMPLETED, confirmation=True)
+        effect['callback'] = committed
 
     def mission_data(self, instance: Instance, target: StageTarget) -> DataSpec | None:
         if target.kind == 'core_room':
