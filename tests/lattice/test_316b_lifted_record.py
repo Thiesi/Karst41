@@ -63,3 +63,40 @@ def test_a_mission_record_never_lifted_still_needs_its_contract(runners) -> None
     staged(game, data)
     enter(game, caller, LEDGER)
     assert row(game, caller, data.id)['cells'][2] == 'needs contract'
+
+
+def lift_and_complete(game, client, data, core) -> None:
+    """`client` takes a one-stage contract on `data`, lifts it, and the lift completes the contract."""
+    presence = enter(game, client, LEDGER)
+    stage = Stage('lift', 'hack', StageTarget('core_room', core=LEDGER, room=core.entry, data=data.id),
+                  'lift', 'lifted', 'fixture:lift')
+    owner, iid = accept(game, client, (stage,), ('fixture-record',))
+    encounters = game.core.lattice.encounters
+    source = game.core.lattice.sources.refresh(encounters.source(presence, data), data, game.clock.now_tick())
+    encounters.menus.pop(client.session.id, None)
+    intent(game, client, 'lat.lift', target=data.id, generation=source.generation)
+    game.step(presence.procedure.until-game.clock.now_tick())
+    game.commit_commerce()
+    assert owner.state.engine.instances[iid].state == 'complete'
+
+
+def test_another_players_lift_never_marks_the_callers_row_recorded(runners) -> None:
+    """The receipt check reads only the caller's own identity (technical lead, 2a)."""
+    game, caller, other, _ = runners
+    data = DataSpec('fixture-evidence', 'evidence', 1800, asset='fixture-record', scope='mission')
+    core = staged(game, data)
+    lift_and_complete(game, other, data, core)
+    assert row(game, other, data.id)['cells'][2] == 'recorded'
+    enter(game, caller, LEDGER)
+    assert row(game, caller, data.id)['cells'][2] == 'needs contract'
+
+
+def test_a_lift_of_one_record_never_marks_another_record_recorded(runners) -> None:
+    """The receipt check is scoped to this data id: a sibling record never lifted still needs its contract."""
+    game, caller, _, _ = runners
+    data = DataSpec('fixture-evidence', 'evidence', 1800, asset='fixture-record', scope='mission')
+    sibling = DataSpec('fixture-evidence-2', 'evidence', 1800, asset='fixture-record', scope='mission')
+    core = staged(game, data, sibling)
+    lift_and_complete(game, caller, data, core)
+    assert row(game, caller, data.id)['cells'][2] == 'recorded'
+    assert row(game, caller, sibling.id)['cells'][2] == 'needs contract'
