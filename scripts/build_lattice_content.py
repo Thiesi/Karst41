@@ -150,7 +150,7 @@ def build() -> None:
     (ROOT/"text/lattice-jackin.md").write_text(
         "The city goes quiet. Cells resolve under your feet.\n"
         "Your body stays upstairs. Its shelter still matters.\n"
-        "Arrows follow links. J brings you back from a public cell.\n",
+        "Arrows follow links. {jack} brings you back from a public cell.\n",
         encoding="utf-8",newline="\n")
 
 

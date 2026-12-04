@@ -58,6 +58,13 @@ TRACE_NEXT_OTHER = {50: "at 50: it's logged", 100: "at 100: it's logged"}
 # #350 4e (TL ruling 7363862642): how long after anyone's run of a core its
 # owner still says "somebody was in my core tonight".
 CORE_RUN_RECENT_SECONDS = 1200
+# #316 batch (technical lead 7416902997, word accepted by the presentation
+# lead): the room menu's kind cell. `chits` shows its amount instead. A kind
+# content uses must be listed here (tests/lattice/test_316_data_kind_words.py);
+# the raw fallback only keeps an unlisted kind from crashing the menu.
+DATA_KIND_WORDS = {"contract_key": "file", "contribution": "contribution",
+                   "evidence": "evidence", "item": "item", "program": "program",
+                   "schematic": "schematic", "text": "text"}
 
 
 @dataclass
@@ -1288,7 +1295,7 @@ class Encounters:
             evidence = done and data.kind == "evidence" and data.asset in self.content.evidence
             locked = data.scope == "mission" and not self.mission_of(player.id, data.id)
             rows.append({"id": "read:"+data.asset if read else "evidence:"+data.asset if evidence else f"lift:{data.id}:{source.generation}", "cells": [data.label or data.id,
-                f"{data.amount} chits" if data.kind == "chits" else data.kind,
+                f"{data.amount} chits" if data.kind == "chits" else DATA_KIND_WORDS.get(data.kind, data.kind),
                 "needs contract" if locked else "recorded" if done else "ready" if source.available else "replenishing"]})
             offer = self.lat.sources.crew_offers.get(self.lat.sources.unit_id(self.source(presence, data), source.generation), {})
             turn = self.game.crews.offer_label(offer)

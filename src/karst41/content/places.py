@@ -55,6 +55,18 @@ def public_tiles(zone: s.Zone) -> set[s.Tile]:
     return {tile for region in regions for tile in region.tiles()}
 
 
+def ground_only_tiles(zone: s.Zone, tiles: dict[str, s.TileType], public: set[s.Tile]) -> set[s.Tile]:
+    """The public tiles a chart shows as bare ground (#318): objects, exits
+    with a requirement, hazards and interactions. A chart never publishes
+    their class or live state; the zone view and the sign validator share it."""
+    object_tiles = {obj.tile for obj in zone.meta.objects}
+    # A required exit may use plain floor without an object binding.
+    # Its public face still carries no class or live permission state.
+    object_tiles.update(ex.tile for ex in zone.meta.exits if ex.requirement is not None)
+    return {at for at in public
+            if at in object_tiles or (kind := tiles[zone.tile_at(at)]).hazard or kind.interaction}
+
+
 def charting_problems(zone: s.Zone, tiles: dict[str, s.TileType]) -> Iterable[str]:
     """Reject each declared region; never trim a bad region into validity."""
     meta = zone.meta

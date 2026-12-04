@@ -8,7 +8,8 @@ from collections.abc import Callable
 from karst41.content import schema as s
 from karst41.content.ids import display_width, valid_id
 from karst41.content.loader import ContentTree
-from karst41.content.places import DEFAULT_THEME, mark_cells, plain, region_tiles, theme_over, wall, water
+from karst41.content.places import (DEFAULT_THEME, ground_only_tiles, mark_cells, plain, public_tiles, region_tiles,
+                                    theme_over, wall, water)
 from karst41.door.palette import Palette
 from karst41.door.present.paint import BAND_STEP, Paint, light_distance
 
@@ -142,6 +143,39 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         def tile_type(at: s.Tile) -> s.TileType | None:
             return tree.tiles.get(zone.tile_at(at))
 
+        public = public_tiles(zone)
+        ground_only = ground_only_tiles(zone, tree.tiles, public) if public else set()
+        hidden = {ex.tile for ex in zone.meta.exits if ex.hidden}
+
+        def face_side(at: s.Tile, n: s.Tile) -> bool:
+            """#316 batch item 1 (technical lead 7417141531, ruling (b)): `n`
+            keeps the letter's wall at `at` from drawing as roof.
+
+            The presentation renderer draws a wall as roof, a blank, when no
+            4-neighbour carries a disclosed non-wall class
+            (`door/present/zone.py`, `_beside` with `open_tiles`). A chart
+            discloses a ground-only tile with no class (CHARTED_GROUND), and a
+            hidden or non-public tile not at all. So a public letter needs a
+            public neighbour the chart shows by its own class: passable, not
+            a wall, not hidden and not ground-only. Then sight, memory and the
+            chart each give that neighbour a class in every state. The old
+            NOT YET at (92,1) put its Y over the Old Works shutter, which the
+            chart shows as bare ground, so the Y drew as roof.
+
+            A letter outside the public region is disclosed only by sight or
+            memory, and keeps the passable non-wall neighbour rule. Residual,
+            ruled acceptable: sight can show such a wall without its
+            neighbour. vatside-wake-hall's ` RANGE ` R at (23,11), seen from
+            (16,18) at radius 10 with a fresh memory, is wall while (23,10)
+            and (23,12) are unknown; `looks.masked` still withholds the sign
+            until every letter's cell is known. Also excluded: the camera's
+            edge row, where a face's floor just outside the view draws it as
+            roof for one step, as any sign entering the view is cut."""
+            tile = tile_type(n)
+            if tile is None or wall(tile) or not tile.passable:
+                return False
+            return at not in public or (n in public and n not in hidden and n not in ground_only)
+
         for sign in look.signs:
             good_role = role_ok(sign.role, 'looks', zid)
             if not sign.role.startswith('thing_'):
@@ -151,9 +185,9 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             cells = [(sign.at[0] + i, sign.at[1]) for i in range(len(sign.text))]
             for at in cells:
                 tile = tile_type(at)
-                neighbours = [tile_type((at[0] + dx, at[1] + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-                if tile is None or not wall(tile) or not any(n and n.passable for n in neighbours):
-                    report('looks', zid, 'sign letters must sit on wall-face tiles')
+                if tile is None or not wall(tile) or not any(
+                        face_side(at, (at[0] + dx, at[1] + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    report('looks', zid, 'sign letters must sit on wall-face tiles that cannot draw as roof')
                     break
             if good_role and tree.palette:
                 for theme in set(effective):

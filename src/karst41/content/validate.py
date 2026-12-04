@@ -268,6 +268,9 @@ class _Validator:
         self.check_factions()
         self.check_faction_sites()
         self.check_evidence()
+        if "lattice-jackin" in self.t.text:
+            # #316 batch: the ritual names the jack key per keymap.
+            self.check_keys(("text", "lattice-jackin"), self.t.text["lattice-jackin"].body, "jack-in ritual")
         self.check_contracts()
         self.check_routes()
         self.check_events()

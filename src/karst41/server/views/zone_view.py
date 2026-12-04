@@ -16,7 +16,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.npcs.templates import relation
 from karst41.server.views import presentation
 from karst41.server.views import looks
-from karst41.content.places import public_tiles, wall, water, plain
+from karst41.content.places import ground_only_tiles, public_tiles, wall, water, plain
 from karst41.place import CHARTED_GROUND
 
 SCROLL_MARGIN = 4  # Terminal UI section 2.
@@ -179,13 +179,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
     if perception.public_template is not zone.template:
         perception.public_template = zone.template
         perception.public = public_tiles(zone.template)
-        object_tiles = {obj.tile for obj in zone.template.meta.objects}
-        # A required exit may use plain floor without an object binding.
-        # Its public face still carries no class or live permission state.
-        object_tiles.update(ex.tile for ex in zone.template.meta.exits if ex.requirement is not None)
-        perception.ground_only = {at for at in perception.public
-                                 if at in object_tiles or (kind := content.tiles[zone.template.tile_at(at)]).hazard
-                                 or kind.interaction}
+        perception.ground_only = ground_only_tiles(zone.template, content.tiles, perception.public)
         perception.chart_key = None
     public = perception.public
     if public:
