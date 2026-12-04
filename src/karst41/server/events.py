@@ -16,6 +16,8 @@ from karst41.server.rules.events import (
     ADVANCE_SECONDS, HISTORY_PLANS, MAX_RESERVED, ROLL_SECONDS, WARNING_SECONDS,
 )
 
+QUIET_SLOTS = 144  # #316: how far the quiet read looks, in roll slots (48 hours).
+
 PlanState = Literal['planned', 'active', 'complete', 'cancelled']
 TransitionKind = Literal['start', 'mid', 'end', 'cancel', 'warning']
 
@@ -151,15 +153,52 @@ class Scheduler:
             for effect in variant.effects)]
         chosen = (rng.choice(variants).id,) if variants else ()
         self.serial += 1
-        warning = max((effect.warning_seconds for effect in template.effects), default=0)
-        warning = max(warning, *(effect.warning_seconds for variant in template.variants
-                                if variant.id in chosen for effect in variant.effects), WARNING_SECONDS)
-        starts = now + (warning if forced else max(ADVANCE_SECONDS, warning))
+        warning = self.warning(template, chosen)
+        starts = now + (warning if forced else self.lead(template, chosen))
         plan = Plan(f'{self.origin}:event:{self.serial}', template.id, scope, now,
                     starts, starts+template.duration_seconds, seed, chosen, forced=forced)
         self.plans[plan.id] = plan
         self._live[plan.id] = plan
         return plan
+
+    @staticmethod
+    def warning(template: EventTemplate, chosen: tuple[str, ...] = ()) -> float:
+        """The longest warning of `template` and its `chosen` variants."""
+        warning = max((effect.warning_seconds for effect in template.effects), default=0)
+        return max(warning, *(effect.warning_seconds for variant in template.variants
+                              if variant.id in chosen for effect in variant.effects), WARNING_SECONDS)
+
+    def lead(self, template: EventTemplate, chosen: tuple[str, ...] = ()) -> float:
+        """Seconds from a rolled plan's commit to its start (game 12): the
+        advance, or a longer warning. With no variant chosen, the least any
+        rolled plan of `template` can have."""
+        return max(ADVANCE_SECONDS, self.warning(template, chosen))
+
+    def quiet_until(self, now: float, eligible: Callable[[EventTemplate, tuple[str, ...]], bool]) -> float:
+        """#316 (7386729584, ruling 7403195707): the earliest start any plan a
+        roll commits from `now` on can have. Forced plans are excluded.
+
+        It runs this scheduler's own `advance`, `available` and `lead` on a
+        fork, one roll slot at a time, so cooldowns, live plans, the reserve
+        cap and scope overlaps all count as they will. Each template counts
+        whatever its weight, which can only make the answer earlier, so no
+        rolled plan starts before it. With nothing schedulable within
+        QUIET_SLOTS, it is the next roll plus the advance."""
+        draft = self.fork()
+        slot = int(now // ROLL_SECONDS)
+        if self.last_roll is not None and slot <= self.last_roll:
+            slot = self.last_roll+1
+        best: float | None = None
+        for step in range(QUIET_SLOTS):
+            at = max(now, (slot+step)*ROLL_SECONDS)
+            if best is not None and at+ADVANCE_SECONDS >= best:
+                break
+            draft.advance(at, eligible)
+            for template in self.templates.values():
+                if draft.available(template, at, eligible):
+                    start = at+draft.lead(template)
+                    best = start if best is None else min(best, start)
+        return best if best is not None else max(now, slot*ROLL_SECONDS)+ADVANCE_SECONDS
 
     def roll(self, now: float, eligible: Callable[[EventTemplate, tuple[str, ...]], bool],
              weights: Mapping[str, int] | None = None) -> Plan | None:

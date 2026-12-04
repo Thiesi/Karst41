@@ -170,4 +170,4 @@ def test_in_here_lists_controls_and_data_not_the_ice_shown_above(info, halo):
     body = view(halo, 'room-3')  # The Back room: three ICE, the latch and two data.
     _, terminal = draw(info, halo[0], body, 132, 50)
     row = next(r for r in terminal.screen_text().splitlines() if 'In here' in r)
-    assert '◘ back door' in row and '■ Committed event forecast' in row and '‼' not in row, row
+    assert '◘ back door' in row and "■ Vesper's forecast" in row and '‼' not in row, row

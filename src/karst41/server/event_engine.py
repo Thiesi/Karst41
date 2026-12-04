@@ -47,6 +47,8 @@ class Events:
         self.convoys = Convoys(self)
         from karst41.server.event_views import Views
         self.views = Views(self)
+        from karst41.server.event_forecast import Forecasts
+        self.forecasts = Forecasts(self)
         self.game.events = self
         self.bind()
         # Reconcile before the listener opens. Server._character_writes commits
@@ -171,12 +173,20 @@ class Events:
                 return 'The event holds this optional route. Follow the other public exit.'
         return None
 
-    def text(self, plan: Plan, *, detailed: bool = False) -> str:
+    def text(self, plan: Plan, *, detailed: bool = False, ring: bool | None = None,
+             relative: bool = False) -> str:
+        """A plan's forecast line. `detailed` shows hidden detail (defenders,
+        a detour); `ring` whether a Ring-fall's ring may be named, by default
+        the same as `detailed` (#316: Vesper's read is detailed but never
+        names the ring, 7386824397). `relative` adds the time from now after
+        the window, for display only: saved records keep the UTC form
+        (7387052125)."""
         template = self.content.events.get(plan.template)
         name = template.name if template else plan.template
-        when = self.time(plan.starts_at)
-        scope = ', '.join(self.place(place) for place in plan.where)
-        if plan.template == 'ring-fall' and not detailed and self.now() < plan.starts_at-WARNING_SECONDS:
+        when = self.window(plan)+(self.relative(plan) if relative else '')
+        scope = self.scope(plan.where)
+        named = detailed if ring is None else ring
+        if plan.template == 'ring-fall' and not named and self.now() < plan.starts_at-WARNING_SECONDS:
             scope = 'ring named by chart; impact warnings remain public'
         variants = ''
         if detailed and plan.variant_ids and template:
@@ -196,10 +206,40 @@ class Events:
     def time(self, utc: float) -> str:
         return datetime.fromtimestamp(utc, timezone.utc).strftime('%d %b %H:%M UTC')
 
+    def cell(self, utc: float) -> str:
+        """A Starts UTC cell: the time without ` UTC`, which the column header says
+        (#369 7408065403, the quiet row at 132x50)."""
+        return datetime.fromtimestamp(utc, timezone.utc).strftime('%d %b %H:%M')
+
+    def window(self, plan: Plan) -> str:
+        """#316: start-end, `03 Dec 21:40-22:00 UTC`. An ASCII hyphen, since
+        CP437 has no en dash (ruling on #316, 2026-12-04)."""
+        start = datetime.fromtimestamp(plan.starts_at, timezone.utc)
+        end = datetime.fromtimestamp(plan.ends_at, timezone.utc)
+        return start.strftime('%d %b %H:%M')+'-'+end.strftime('%H:%M UTC')
+
+    def relative(self, plan: Plan) -> str:
+        """The presentation lead's relative time (7387052125), with its leading space:
+        ` (in 40 min)` while planned, ` (ends in 12 min)` while active, else nothing."""
+        from karst41.server.event_forecast import soon
+        if plan.state == 'planned' and plan.starts_at > self.now():
+            return f' (in {soon(plan.starts_at-self.now())})'
+        if plan.state == 'active' and plan.ends_at > self.now():
+            return f' (ends in {soon(plan.ends_at-self.now())})'
+        return ''
+
     def forecast_outcome(self, plan: Plan) -> dict[str, Any]:
         template = self.content.events.get(plan.template)
         return {'name': template.name if template else plan.template, 'state': plan.state,
                 'revision': plan.revision, 'starts_at': plan.starts_at, 'text': self.text(plan, detailed=True)}
+
+    def scope(self, where: tuple[str, ...]) -> str:
+        """#369 (7408065403): a scope that covers every Lattice sector reads `every
+        sector`, so a Choir Surge's read fits the 3-row log at 80x24."""
+        sectors = set(self.content.sectors)
+        if len(sectors) > 1 and set(where) == sectors:
+            return 'every sector'
+        return ', '.join(self.place(place) for place in where)
 
     def place(self, place: str) -> str:
         if place in self.content.zones:

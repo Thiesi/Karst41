@@ -464,7 +464,9 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
     assert ids == ['marked', 'enemy', 'after-run-forecast', 'after-run-latch', 'after-run-cache',
                    'after-run-archive', 'after-run-nothing', 'job-in-hand-0', 'job-in-hand-1',
                    'job-in-hand-2', 'job-in-hand-3', 'first-card', 'first', 'after-run-anyone',
-                   'first-done', 'wake', 'finale', 'greeting']
+                   'first-done', 'wake', 'finale',
+                   # #316: her Forecast offer's three sale lines, which ordinary selection never picks.
+                   'forecast-plan', 'forecast-quiet', 'forecast-held', 'greeting']
     lines = {line.id: line for line in content.dialogue['vesper'].lines}
     for took, lid in [*KNOWN.items(), ('nothing', 'after-run-nothing')]:
         assert lines[lid].when == (f'core_traced {HALO}', f'core_took {HALO} {took}')

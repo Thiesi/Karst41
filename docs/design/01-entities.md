@@ -554,12 +554,17 @@ unskippable fallback. Required instructions, costs, warnings and clues
 must use `required: true`. Machine-mind records retain both voice tags;
 their lines never resolve the identity question.
 
-Offers are `kind (contract, vendor, service, recruit, travel, ask), label,
-hotkey, ref, when[]`, and `asks` for an ask. Hotkeys are unique single
-characters; Esc/B always leaves. Showing a line or offer grants nothing. The
-selected hotkey dispatches to the owning subsystem and its live eligibility
-checks. Service references resolve either a work-order node or a vendor with
-a clinic; both retain the owning system's normal counter/board checks.
+Offers are `kind (contract, vendor, service, recruit, travel, ask, read,
+forecast), label, hotkey, ref, when[]`, and `asks` for an ask. A **read**
+offer (S48c2) opens the text assets `<ref>-1`, `<ref>-2`, ... as pages. A
+**forecast** offer (#316) sells the city's next event read at the price the
+vendor `ref`'s rules give, and the talker answers it with its
+`forecast-plan`, `forecast-quiet` or `forecast-held` line. Hotkeys are
+unique single characters; Esc/B always leaves. Showing a line or offer
+grants nothing. The selected hotkey dispatches to the owning subsystem and
+its live eligibility checks. Service references resolve either a work-order
+node or a vendor with a clinic; both retain the owning system's normal
+counter/board checks.
 
 An **ask** offer (S44) is a question the player can put to the talker.
 `asks` is the player's question (at most 200 characters, and it fits the

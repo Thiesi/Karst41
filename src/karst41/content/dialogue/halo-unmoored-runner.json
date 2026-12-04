@@ -8,6 +8,22 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "forecast-read",
+      "text": "Read it? Then you know more than most of this bar. Don't tell them.",
+      "when": [
+        "got_forecast"
+      ],
+      "required": true
+    },
+    {
+      "id": "forecast-nudge",
+      "text": "Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it from her back bar, if you don't mind her having an opinion.",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Everything's salvage eventually. Some of us just got there early.",
       "when": [],

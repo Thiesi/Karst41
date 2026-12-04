@@ -12,6 +12,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
 from karst41.server.contracts.panels import Panel as ContractPanel
 from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, runs_used, visit_cap
+from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
 from karst41.server.views import presentation
@@ -128,6 +129,7 @@ class Dialogue:
             visits=dict(player.progress.get('talk_visits', {})),
             # #350 4e: an old save without the keys reads as no run.
             core_runs=dict(player.progress.get('core_runs', {})),
+            got_forecast=got_forecast(player.progress),
             recent_runs=lattice.encounters.recent_runs() if (lattice := getattr(self.core, 'lattice', None)) else {},
             heard_runs=dict(player.progress.get('core_heard', {})))
 
@@ -362,9 +364,16 @@ class Dialogue:
                     'Choose an action  Esc/B leaves' if screen.contact.lattice else hint)
         body['kind'] = 'talker'
         body['walk_away'] = not screen.contact.lattice
-        body['actions'] = [{'key': offer.hotkey.lower(), 'label': offer.label} for offer in offers]
+        body['actions'] = [{'key': offer.hotkey.lower(), 'label': self.offer_label(session, offer)}
+                           for offer in offers]
         # P12: no 'b Back' action; b and Esc close the page in the client.
         self.sim.external_views[session.id] = 'menu', body
+
+    def offer_label(self, session: Session, offer: Offer) -> str:
+        """#316: a Forecast row carries the caller's price (7386460637 §3)."""
+        if offer.kind == 'forecast':
+            return f'{offer.label} ({self.core.events.forecasts.price(session, offer)} chits)'
+        return offer.label
 
     def counter(self, session: Session, bound: Callable[[Any], bool]) -> str:
         """The counter a talk-page action uses (technical lead, S48e finding 1):
@@ -518,14 +527,11 @@ class Dialogue:
             player = self.game.players[session.player_id]
             session.emit(f'{player.name}: {offer.asks}', kind='speech', channel='zone', role='chan_zone',
                          at=self.clock.now_utc().isoformat(), speaker=player.name, speaker_role='caller')
-            screen.line = answer
-            actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
-            if actor is not None:
-                self.sim.speak(session, actor, answer)
-            else:
-                session.emit(talker.name+': '+answer, kind='speech', channel='zone', role='chan_zone',
-                             at=self.clock.now_utc().isoformat(), speaker=talker.name, speaker_role='service')
-            self.publish(session)
+            self.reply(session, answer)
+        elif offer.kind == 'forecast':
+            # #316 (7386824397): her priced read; the page stays open with her line.
+            talker = self.content.dialogue[self.menus[session.id].contact.talker]
+            self.core.events.forecasts.sell(session, offer, talker, lambda text: self.reply(session, text))
         elif offer.kind == 'travel':
             avatar = self.sim.avatars[session.user_id]
             choice = self.sim.interaction_target(avatar)
@@ -534,6 +540,21 @@ class Dialogue:
                 raise ValueError('Stand beside that route before choosing travel.')
             self.close(session)
             self.sim.interact(session, avatar, self.clock.now_tick(), choice=choice)
+
+    def reply(self, session: Session, text: str) -> None:
+        """The talker's answer to an offer: it replaces the page line and is spoken."""
+        screen = self.menus.get(session.id)
+        if screen is None:
+            return
+        talker = self.content.dialogue[screen.contact.talker]
+        screen.line = text
+        actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
+        if actor is not None:
+            self.sim.speak(session, actor, text)
+        else:
+            session.emit(talker.name+': '+text, kind='speech', channel='zone', role='chan_zone',
+                         at=self.clock.now_utc().isoformat(), speaker=talker.name, speaker_role='service')
+        self.publish(session)
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.player_id not in self.game.players:

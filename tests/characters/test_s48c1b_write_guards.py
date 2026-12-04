@@ -77,6 +77,7 @@ SETTLES = {
     "drones.py::Drones.objective",
     "drones.py::Drones.relocate_follow",
     "event_engine.py::Events.write",
+    "event_forecast.py::Forecasts.sell",  # #316, her forecast sale: guard 2 via Commerce.settle.
     "event_views.py::Views.save",
     "faction_engine.py::Factions.propose",
     "faction_engine.py::Factions.reserve_stock",

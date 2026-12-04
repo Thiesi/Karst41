@@ -176,7 +176,9 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                 await wait(lambda: 'Esc/B  Leave' in talk_rows())
                 await delivered()
                 shown = talk_rows()
-                body = [row for row in shown if row and not row.startswith(('c ', 'v ', 'Esc/B'))]
+                # The talker's own action rows (#316 added Vesper's f), not a fixed list.
+                actions = tuple(f'{offer.hotkey.lower()} ' for offer in dialogue[did].offers) + ('Esc/B',)
+                body = [row for row in shown if row and not row.startswith(actions)]
                 assert ' '.join(body).split() == text.split(), (body, text)
                 assert shown.count('Esc/B  Leave') == 1 and not any('Back' in row for row in shown)
                 await save(scenario, {'talker': did, 'line': text, 'line_rows': len(body), 'talk_rows': shown})

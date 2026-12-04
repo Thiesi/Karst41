@@ -56,6 +56,8 @@ class CommerceMenu:
 
 
 class Commerce:
+    NOT_ENOUGH_CHITS = "You do not have enough chits on hand."  # The counter's refusal; #316's sale reuses it.
+
     def __init__(self, characters: Characters, state: dict[str, Any]) -> None:
         self.game, self.sim = characters, characters.sim
         self.clock, self.content = characters.clock, characters.content
@@ -242,7 +244,7 @@ class Commerce:
                 if cost <= 0:
                     raise ValueError("That item is not for sale.")
                 if draft.chits_hand < cost:
-                    raise ValueError("You do not have enough chits on hand.")
+                    raise ValueError(self.NOT_ENOUGH_CHITS)
                 if template and template.no_vendor_sale:
                     raise ValueError("That item cannot be bought from a counter.")
                 if iid.startswith("prg_"):
