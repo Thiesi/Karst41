@@ -271,6 +271,9 @@ class _Validator:
         if "lattice-jackin" in self.t.text:
             # #316 batch: the ritual names the jack key per keymap.
             self.check_keys(("text", "lattice-jackin"), self.t.text["lattice-jackin"].body, "jack-in ritual")
+        from karst41.server.lattice.lines import KEY_LINES
+        for where, line in KEY_LINES.items():  # #316 batch 2: the Lattice's key-naming log lines.
+            self.check_keys(("lattice", "lines"), line, where)
         self.check_contracts()
         self.check_routes()
         self.check_events()
@@ -1088,6 +1091,9 @@ class _Validator:
     def _check_control(self, core: s.Core, c: s.ControlSpec) -> None:
         owner = ("cores", core.id)
         label = f"control {c.id}"
+        if c.label == c.id and ("_" in c.id or "-" in c.id):
+            # #316 batch 2: the row reads "Flip <label>"; a raw id never reaches players.
+            self.report(*owner, f"{label}: the label is the raw control id; give it player-facing words", c.id)
         lo, hi = CONTROL_RESET_SECONDS
         # Game 6.4's named exceptions never weaken ordinary controls.
         short = ((c.scope == "mission" and c.permission == "contract" and c.reset_seconds == 120)

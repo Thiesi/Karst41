@@ -223,7 +223,7 @@
       "controls": [
         {
           "id": "shaft-door-east",
-          "label": "shaft-door-east",
+          "label": "East shaft door",
           "target": {
             "zone": "under-outworks",
             "object": "outworks-seal-shaft-door-east"
@@ -273,7 +273,7 @@
       "controls": [
         {
           "id": "seal-blast-door",
-          "label": "seal blast door",
+          "label": "Seal blast door",
           "target": {
             "zone": "under-outworks",
             "object": "outworks-seal-seal-blast-door"

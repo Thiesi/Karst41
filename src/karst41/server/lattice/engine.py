@@ -29,6 +29,7 @@ from karst41.server.world.movement import direction
 from karst41.server.world.simulation import Avatar
 from karst41.server.lattice.cores import Sources
 from karst41.server.lattice.encounters import Encounters
+from karst41.server.lattice.lines import PINNED
 
 PUBLIC_LOAN_SLOTS = 3  # Game design 6.1: public terminal loan rig.
 TRANSITION_FRAMES = 3  # Terminal UI 3: bounded jack transition.
@@ -101,7 +102,7 @@ class Lattice:
                      role="warning" if warning else "chan_lat", at=self.clock.now_utc().isoformat())
 
     def jack_key(self, session: Session) -> str:
-        return "Ctrl-O" if session.keymap_id == "vi" else "J"
+        return resolve_keys("{jack}", keymap_named(self.content.keymaps, session.keymap_id))
 
     def saved(self, player: Player) -> dict[str, Any]:
         return player.progress.setdefault("lattice", {})
@@ -408,7 +409,7 @@ class Lattice:
         if presence.instance:
             raise ValueError("Use a linked room or retreat through the core entrance.")
         if self.clock.now_tick() < presence.pinned_until:
-            raise ValueError("You are pinned. J still starts escape.")
+            raise ValueError(resolve_keys(PINNED, keymap_named(self.content.keymaps, session.keymap_id)))
         player = self.game.players[presence.player_id]
         if not self.sectors.adjacent(presence.sector, presence.cell, sector, cell):
             raise ValueError("Choose a linked cell.")

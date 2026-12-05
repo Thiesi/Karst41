@@ -97,7 +97,7 @@
       "controls": [
         {
           "id": "relay_vendor_lock",
-          "label": "relay_vendor_lock",
+          "label": "Relay vendor lock",
           "target": {
             "zone": "spire-shaft-head",
             "object": "relay-shaft"
@@ -141,7 +141,7 @@
       "controls": [
         {
           "id": "relay_open",
-          "label": "relay_open",
+          "label": "Relay override",
           "target": {
             "zone": "spire-shaft-head",
             "object": "relay-shaft"

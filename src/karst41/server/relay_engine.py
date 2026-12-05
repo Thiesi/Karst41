@@ -119,7 +119,7 @@ class Relays:
         if not claim or not self.near(session.player_id, claim.relay) or not self.commerce.ready(session):
             raise ValueError('Read the named claim beside its relay before supporting it.')
         self.claims.support(cid, self.participant(self.game.players[session.player_id]))
-        self.log(session.player_id, 'Runner support accepted. Complete relay_open in this core for this claim.')
+        self.log(session.player_id, 'Runner support accepted. Flip the relay override in this core for this claim.')
 
     def withdraw(self, pid: str, rid: str | None = None) -> None:
         holder = next((c for c in self.claims.active.values() if c.holder.player == pid), None)

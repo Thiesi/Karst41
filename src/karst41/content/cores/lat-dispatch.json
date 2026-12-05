@@ -205,7 +205,7 @@
       "controls": [
         {
           "id": "dispatch-mute-1s",
-          "label": "dispatch-mute-1s",
+          "label": "Dispatcher mute",
           "target": {
             "zone": "tramyard-depots",
             "object": "dispatch-dispatch-mute-1s"
@@ -255,7 +255,7 @@
       "controls": [
         {
           "id": "convoy-route",
-          "label": "convoy route",
+          "label": "Convoy route",
           "target": {
             "zone": "scour-ring-1",
             "object": "dispatch-convoy-route"
@@ -268,7 +268,7 @@
         },
         {
           "id": "unmoored-mirror",
-          "label": "unmoored-mirror",
+          "label": "City terminal mirror",
           "target": {
             "zone": "tramyard-depots",
             "object": "dispatch-unmoored-mirror"

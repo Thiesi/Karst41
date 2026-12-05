@@ -49,7 +49,7 @@
       "controls": [
         {
           "id": "relay_vendor_lock",
-          "label": "relay_vendor_lock",
+          "label": "Relay vendor lock",
           "target": {
             "zone": "terraces-blocks",
             "object": "block-relay"
@@ -90,7 +90,7 @@
       "controls": [
         {
           "id": "relay_open",
-          "label": "relay_open",
+          "label": "Relay override",
           "target": {
             "zone": "terraces-blocks",
             "object": "block-relay"
