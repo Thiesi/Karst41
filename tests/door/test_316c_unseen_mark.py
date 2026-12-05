@@ -186,3 +186,69 @@ def test_the_index_is_rebuilt_when_the_template_is_replaced():
                                                 ObjectSpec('test-vendor', PLAZA_EXIT, 'vendor', params={'vendor': 'x'})))
     zone.template = replace(zone.template, meta=meta)  # As a housing install or a reload replaces it.
     assert static_glyph(world, 'core-plaza', PLAZA_EXIT) == '$'
+
+
+# --- ground, not just blank (technical lead #374 7433270461, presentation lead 7431003861) ----
+# The presentation renderer draws plain ground as its look's texture (always `·` at 16
+# colours), so a marked way out read as a teal `·`. A mark shows the static glyph on any
+# cell that shows ground, in both renderers and every tier; a person keeps their shape.
+
+ROUTE_EXITS = {  # The first job's route out, with the caller close enough for 80x24.
+    'plaza': ('core-plaza', ((86, 31), (85, 31), (87, 31), (86, 30)), (86, 37)),
+    'row': ('sodium-row', ((6, 12), (7, 12), (6, 11), (8, 12)), (1, 12)),
+}
+_BODIES: dict = {}
+
+
+def exit_body(name, size):
+    if (name, size) not in _BODIES:
+        zone, tiles, _ = ROUTE_EXITS[name]
+        for tile in tiles:
+            try:
+                _BODIES[name, size] = job_body(zone, tile, size)
+                break
+            except ValueError:
+                continue
+    return deepcopy(_BODIES[name, size])
+
+
+def draw_tier(body, size, renderer, tier):
+    layout = compute(*size)
+    palette = Palette(asdict(CONTENT.palette), tier)
+    buffer = CellBuffer(*size)
+    if renderer == 'present':
+        drawing.render(buffer, body, layout, Paint(palette))
+        origin = drawing.origin(body, layout)
+    else:
+        render_zone(buffer, body, layout, palette)
+        origin = (layout.viewport.x, layout.viewport.y)
+    return buffer, origin
+
+
+@pytest.mark.parametrize('tier', ['16', '256', 'truecolor'])
+@pytest.mark.parametrize('renderer', ['present', 'legacy'])
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)], ids=['80x24', '132x50'])
+@pytest.mark.parametrize('name', ['plaza', 'row'])
+def test_a_marked_way_out_shows_its_glyph_on_ground_in_every_tier(name, size, renderer, tier):
+    exit_tile = ROUTE_EXITS[name][2]
+    body = exit_body(name, size)
+    assert body['objective']['marks'] == [[*exit_tile, '»']]
+    buffer, origin = draw_tier(body, size, renderer, tier)
+    x, y = at(body, origin, exit_tile)
+    assert buffer.cells[y][x].glyph == '»'
+    mark = Palette(asdict(CONTENT.palette), tier).style('objective_mark_fg', bg='objective_mark')
+    assert buffer.cells[y][x].style.bg == mark.bg  # The mark itself, not an edge arrow.
+
+
+@pytest.mark.parametrize('renderer', ['present', 'legacy'])
+def test_a_person_on_a_marked_way_out_keeps_their_shape(renderer):
+    size, exit_tile = (132, 50), ROUTE_EXITS['plaza'][2]
+    body = exit_body('plaza', size)
+    me = next(a for a in body['actors'] if a.get('role') == 'player_self')  # The job view has no crowd.
+    body['actors'].append({**me, 'id': 'test-standing', 'role': 'npc_neutral', 'glyph_id': 'actor-npc',
+                           'x': exit_tile[0], 'y': exit_tile[1]})
+    marked, origin = draw_tier(body, size, renderer, '256')
+    plain, _ = draw_tier(bare(body), size, renderer, '256')
+    x, y = at(body, origin, exit_tile)
+    assert plain.cells[y][x].glyph not in (' ', '»')
+    assert marked.cells[y][x].glyph == plain.cells[y][x].glyph
