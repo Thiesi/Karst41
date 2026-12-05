@@ -25,6 +25,7 @@ from typing import Any
 
 from karst41.content.loader import ContentTree
 from karst41.content.schema import Tile
+from karst41.server.world.zone import DOOR_KINDS
 
 
 def first_hop(content: ContentTree, source: str, destination: str) -> str | None:
@@ -59,9 +60,52 @@ class Guide:
     marks: tuple[Tile, ...] = field(default_factory=tuple)
     beside: bool = False
     here: bool = False  # The holder is in the target's zone.
+    glyphs: tuple[str | None, ...] = field(default_factory=tuple)
+    """#316 batch 3a (2a): each mark's static glyph (`static_glyph`), or None."""
+
+    def mark_list(self) -> list[list[Any]]:
+        """`[x, y]`, or `[x, y, glyph]` when the mark has a static glyph."""
+        glyphs = self.glyphs or (None,)*len(self.marks)
+        return [[*tile, glyph] if glyph else list(tile) for tile, glyph in zip(self.marks, glyphs)]
 
     def payload(self) -> dict[str, Any]:
-        return {'place': self.place, 'route': self.route, 'marks': [list(tile) for tile in self.marks]}
+        return {'place': self.place, 'route': self.route, 'marks': self.mark_list()}
+
+
+def static_glyph(world: Any, zone_id: str, tile: Tile) -> str | None:
+    """#316 batch 3a, item 2a: what the view draws for the thing on a marked
+    tile at rest, from static content only (technical lead, #316 7427834469).
+
+    Never live state (open or closed, an occupant, a hazard phase), so a mark
+    on unseen ground discloses no more than a chart may (architecture 2.3).
+    A way out (`out`) is `»`; a door-kind object its closed `+`; another
+    object its kind's glyph; else the template grid's tile glyph. Plain floor
+    has none: the mark never shows a ground character.
+    """
+    content = world.content
+    zone = world.zones.get(zone_id)
+    if zone is None:
+        return None
+    glyphs = content.glyphs.glyphs if content.glyphs else {}
+    if any(ex.out and not ex.hidden and tuple(ex.tile) == tuple(tile) for ex in zone.template.meta.exits):
+        return glyphs.get('exit', '»')
+    for obj in zone.objects.values():
+        spec = obj.spec
+        if tuple(spec.tile) != tuple(tile) or spec.params.get('dropped_item') or spec.kind == 'salvage_field':
+            continue
+        key = ('door' if spec.kind in DOOR_KINDS else 'bank' if spec.kind == 'bank'
+               else 'vendor' if spec.params.get('vendor') else spec.kind)
+        if key in glyphs:
+            return glyphs[key]
+    tile_id = zone.template.tile_at(tuple(tile))
+    if tile_id is None or tile_id == 'floor' or tile_id not in content.tiles:
+        return None
+    return glyphs.get(content.tiles[tile_id].glyph)
+
+
+def marked(world: Any, zone_id: str, marks: tuple[Tile, ...], **fields: Any) -> 'Guide':
+    """A Guide whose marks in `zone_id` carry their static glyphs."""
+    return Guide(marks=marks, glyphs=tuple(static_glyph(world, zone_id, tile) for tile in marks), **fields)
 
 
 def private_door(world: Any, zone_id: str, tile: Tile) -> Tile | None:
@@ -97,12 +141,14 @@ def guide(world: Any, actor: Any, target_zone: str | None, target_tile: Tile | N
             return Guide(place=content.zones[target_zone].meta.name)
         exits = tuple(sorted({tuple(ex.tile) for ex in world.zones[actor.zone].template.meta.exits
                               if ex.target_zone == hop and not ex.hidden}))
-        return Guide(place=content.zones[target_zone].meta.name, route=content.zones[hop].meta.name, marks=exits)
+        return marked(world, actor.zone, exits, place=content.zones[target_zone].meta.name, route=content.zones[hop].meta.name)
     if target_tile is None or person and not seen:
         return Guide(here=True)
     zone = world.zones[target_zone]
     if not zone.entry_policy(actor, target_tile):
         door = private_door(world, target_zone, target_tile)
-        return Guide(here=True, marks=(door,) if door else ())
+        return marked(world, target_zone, (door,) if door else (), here=True)
     beside = max(abs(actor.x - target_tile[0]), abs(actor.y - target_tile[1])) <= 1
-    return Guide(here=True, marks=(tuple(target_tile),), beside=beside)
+    if person:  # Marked only while in sight, so it's drawn anyway: no glyph (2a).
+        return Guide(here=True, marks=(tuple(target_tile),), beside=beside)
+    return marked(world, target_zone, (tuple(target_tile),), here=True, beside=beside)

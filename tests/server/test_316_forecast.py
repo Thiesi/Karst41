@@ -148,7 +148,7 @@ def test_the_halo_runner_carries_the_two_nudge_lines_in_order(content):
         ('forecast-read', "Read it? Then you know more than most of this bar. Don't tell them.",
          ('got_forecast',)),
         ('forecast-nudge', "Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
-         "from her back bar, if you don't mind her having an opinion.", ('completed_contract vesper-first-thing',)),
+         "from her back room, if you don't mind her having an opinion.", ('completed_contract vesper-first-thing',)),
     ]
     assert lines[2].id == 'greeting'
 
@@ -445,11 +445,11 @@ def test_an_old_save_with_only_the_core_run_take_still_hears_read_it(content):
 
 
 def test_the_nudge_is_the_owners_new_text():
-    """Owner decision 1 (#369 7408065403), word for word."""
+    """Owner decision 1 (#369 7408065403), word for word; "back room" from #316 7425953356 (4)."""
     import json
     lines = json.loads((ROOT/'src/karst41/content/dialogue/halo-unmoored-runner.json').read_text(encoding='utf-8'))['lines']
     nudge = next(line for line in lines if line['id'] == 'forecast-nudge')
     assert nudge['text'] == ("Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
-                             "from her back bar, if you don't mind her having an opinion.")
+                             "from her back room, if you don't mind her having an opinion.")
     read = next(line for line in lines if line['id'] == 'forecast-read')
     assert read['when'] == ['got_forecast'] and lines.index(read) < lines.index(nudge)

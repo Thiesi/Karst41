@@ -19,7 +19,7 @@ from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.registry import World
 from karst41.server.world.exits import DepartureHolds, Travel, permitted, schedule
-from karst41.server.world.city import overview
+from karst41.server.world.city import overview, page_lines
 from karst41.server.wake import wrapped
 from karst41.content.schema import Exit
 
@@ -416,7 +416,7 @@ class ZoneSimulation:
                     kind, overlay = "menu", body
                 else:
                     text_page = screen_layout(session.caps["width"], session.caps["height"]).city
-                    lines = wrapped(body["detail"], text_page.width)
+                    lines = page_lines(body["detail"], text_page.width)
                     count = text_page.rows
                     pages = max(1, (len(lines) + count - 1) // count)
                     page = min(page, pages - 1)

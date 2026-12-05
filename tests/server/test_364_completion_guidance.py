@@ -191,8 +191,9 @@ def test_in_the_tin_halo_the_route_marks_the_nearer_of_its_two_boards():
     near = min(boards, key=lambda oid: max(abs(boards[oid][0]-actor.position[0]), abs(boards[oid][1]-actor.position[1])))
     objective = zone_body(run)['objective']
     assert actor.zone == 'sodium-tin-halo'
-    assert [list(boards[near])] == [mark for mark in objective['marks'] if mark == list(boards[near])], objective
-    assert list(boards[{'halo-contract-board': 'vesper', 'vesper': 'halo-contract-board'}[near]]) not in objective['marks']
+    tiles = [mark[:2] for mark in objective['marks']]  # #316 batch 3a (2a): a mark may carry its static glyph.
+    assert [list(boards[near])] == [tile for tile in tiles if tile == list(boards[near])], objective
+    assert list(boards[{'halo-contract-board': 'vesper', 'vesper': 'halo-contract-board'}[near]]) not in tiles
 
 
 def test_from_another_zone_the_route_leads_to_the_tin_halo():
@@ -207,7 +208,7 @@ def test_from_another_zone_the_route_leads_to_the_tin_halo():
     from karst41.server.guidance import guide
     expected = guide(run.game.core.world, run.game.core.world.actors[run.pid], 'sodium-tin-halo', None)
     assert (objective['place'], objective['route'], objective['marks']) == (
-        expected.place, expected.route, [list(t) for t in expected.marks])
+        expected.place, expected.route, expected.mark_list())
 
 
 def halvard_story(content) -> None:
@@ -344,4 +345,4 @@ def test_with_two_completed_jobs_the_hud_prefers_one_with_a_board_here():
     objective = zone_body(run)['objective']
     assert objective['next_action'] == TURN_IN, objective  # Not "return to Wardens' board".
     halo = run.game.core.world.zones['sodium-tin-halo']
-    assert list(halo.objects['halo-contract-board'].spec.tile) in objective['marks']
+    assert list(halo.objects['halo-contract-board'].spec.tile) in [mark[:2] for mark in objective['marks']]

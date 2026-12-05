@@ -41,7 +41,6 @@ class Crews:
         self.menus: dict[str, CrewMenu] = {}
         self.requests: dict[str, list[str]] = {}
         self.announced: set[str] = set()
-        self.held: dict[str, str] = {}  # Session id -> BBS user, until a non-pocket zone (#254).
         self.guards: dict[tuple[str, str], tuple[int, int]] = {}
         self.guarded_at: dict[tuple[str, str], int] = {}
         self.actions: dict[str, int] = {}
@@ -65,41 +64,21 @@ class Crews:
             return result
         self.sim.target_provider = target
         self.sim.crew_view = self.decorate
-        attached = self.game.attached
-        def on_attach(session: Session, player: Any) -> None:
-            attached(session, player)
-            if player.bbs_user_id in self.announced:
-                return
-            if self.opening_in_pocket(session, player):
-                self.held[session.id] = player.bbs_user_id  # #254: told on the first street.
-                return
-            self.announce(session, player.bbs_user_id)
-        self.game.attached = on_attach
 
-    def announce(self, session: Session, user: str) -> None:
-        """S19's once-per-run notice that crews end on a restart."""
-        self.announced.add(user)
-        self.held.pop(session.id, None)
+    def announce(self, pid: str) -> None:
+        """S19's once-per-run notice that crews end on a restart.
+
+        #316 batch 3a (technical lead, 2d): told on the player's first crew
+        business this run (an invitation received or sent, or joining), not
+        on attach: a logout already ends the crew and an invitation needs an
+        online recipient, so nobody attaches crewed or invited.
+        """
+        player, session = self.game.players.get(pid), self.session(pid)
+        if player is None or session is None or player.bbs_user_id in self.announced:
+            return
+        self.announced.add(player.bbs_user_id)
         session.emit(self.text('restart'), kind="notice", channel="system", role="ui_text",
                      at=self.clock.now_utc().isoformat())
-
-    def opening_in_pocket(self, session: Session, player: Any) -> bool:
-        """A new player still in the opening, standing in a pocket zone (#254)."""
-        opening = player.progress.get("opening")
-        if not isinstance(opening, dict) or opening.get("done"):
-            return False
-        avatar = self.sim.avatars.get(session.user_id)
-        zone = self.world.zones.get(avatar.actor.zone if avatar else player.zone)
-        return zone is not None and zone.template.meta.safety == "pocket"
-
-    def release_held(self) -> None:
-        for sid, user in tuple(self.held.items()):
-            session = self.game.sessions.active.get(sid)
-            player = self.game.players.get(session.player_id) if session and not session.closed else None
-            if player is None or user in self.announced:
-                self.held.pop(sid, None)  # Gone, or told already: the next attach decides again.
-            elif not self.opening_in_pocket(session, player):
-                self.announce(session, user)
 
     def crew_id(self, player: str) -> str | None:
         return self.registry.memberships.get(player)
@@ -177,6 +156,8 @@ class Crews:
                 return  # Holding I never floods another caller's log or refreshes consent.
             self.log(target, self.text('invite_received', name=self.name(pid)))
             self.log(pid, self.text('invite_sent', name=self.name(target)))
+            self.announce(target)
+            self.announce(pid)
         elif verb == 'accept':
             invitation = self.registry.offered(pid, target, tick)
             if not self.session(invitation.inviter):
@@ -184,6 +165,7 @@ class Crews:
             crew = self.registry.accept(pid, target, tick)
             self.actions.pop(pid, None)
             self.changed(crew.members, self.text('joined', name=self.name(pid)))
+            self.announce(pid)
         elif verb == 'decline':
             self.registry.decline(pid, target, tick)
             self.log(pid, self.text('declined'))
@@ -439,6 +421,7 @@ class Crews:
             member = next((r for r in self.roster(pid) if r['id'] == selected), None)
             if member and member['beacon']:
                 detail += '\nBeacon: '+member['zone']+'\nRoute: '+(member['direction'] or 'Location stays private.')
+        detail += '\n' + self.text('restart_page')  # #316 batch 3a (2d): always on the G page.
         if screen.confirmation:
             verb, target = screen.confirmation
             detail = 'Confirm '+verb+(' '+self.name(target) if target else '')+'? Y confirms; Esc/B cancels.'
@@ -524,7 +507,6 @@ class Crews:
         return False
 
     def tick(self, ctx: TickContext) -> None:
-        self.release_held()
         for pid in tuple(self.registry.memberships):
             if pid not in self.game.players or not self.session(pid):
                 change = self.registry.remove(pid)

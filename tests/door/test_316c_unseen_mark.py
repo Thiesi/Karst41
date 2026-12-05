@@ -1,0 +1,153 @@
+"""#316 batch 3a, item 2a: a mark on unseen ground shows the tile's static glyph.
+
+The presentation lead's spec and the technical lead's ruling (#316
+7427834469 and the clarification after it). At 132x50 the first job's hatch
+mark on Block Street was a lone glyphless teal cell in the unseen field. Now
+the server's mark carries the glyph the view draws for the thing at rest
+(`[72, 24, "+"]`, the hatch's closed door), from static content only, and
+`marks.draw` puts it only on a cell drawn blank. One tile is disclosed and
+nothing around it; on seen ground the drawn glyph stays; live state (the door
+open) never changes it; an unseen street exit shows `»`, never `·`.
+"""
+
+from copy import deepcopy
+from dataclasses import asdict, replace
+
+import pytest
+
+from karst41.door import marks
+from karst41.door.cells import CellBuffer
+from karst41.door.model import Display
+from karst41.door.palette import Palette
+from karst41.door.present import zone as drawing
+from karst41.door.present.paint import Paint
+from karst41.door.views.zone import render_zone
+from karst41.layout import compute
+from karst41.server.guidance import static_glyph
+from karst41.server.protocol import Frame, encode
+from tests.character_helpers import create, place
+from tests.fake_terminal import FakeTerminal
+from tests.harness import HeadlessServer
+from tests.presentation.test_334_hint_and_marks import CONTENT
+
+HATCH = (72, 24)
+ARRIVAL = (45, 3)  # Block Street, from Meridian Plaza.
+PLAZA_EXIT = (86, 37)  # Meridian Plaza's street exit to Block Street.
+
+
+def job_body(zone, tile, size, before=None):
+    """The first job's view at `tile` (#334's setup), after `before(game)`."""
+    content = deepcopy(CONTENT)
+    content.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in content.zones.items()}
+    game = HeadlessServer(content, character_state={})
+    caller = game.connect(width=size[0], height=size[1])
+    create(game, caller, archetype=0, card='none')
+    owner, pid = game.core.contracts, caller.session.player_id
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, caller, 'sodium-tin-halo', (34, 9))
+    proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    if before:
+        before(game)
+    place(game, caller, zone, tile)
+    game.step(2)
+    return deepcopy(game.core.characters.sim.views[caller.session.id].previous['body'])
+
+
+def draw(body, size, renderer):
+    layout = compute(*size)
+    palette = Palette(asdict(CONTENT.palette), '256')
+    buffer = CellBuffer(*size)
+    if renderer == 'present':
+        drawing.render(buffer, body, layout, Paint(palette))
+        origin = drawing.origin(body, layout)
+    else:
+        render_zone(buffer, body, layout, palette)
+        origin = (layout.viewport.x, layout.viewport.y)
+    return buffer, origin, palette
+
+
+def at(body, origin, tile):
+    return origin[0] + tile[0] - body['viewport']['x'], origin[1] + tile[1] - body['viewport']['y']
+
+
+def bare(body):
+    plain = deepcopy(body)
+    plain['objective']['marks'] = []
+    return plain
+
+
+@pytest.mark.parametrize('renderer', ['present', 'legacy'])
+@pytest.mark.parametrize('size, tile', [((132, 50), ARRIVAL), ((80, 24), (60, 19))], ids=['132x50', '80x24'])
+def test_a_mark_on_unseen_ground_draws_its_glyph_in_the_mark_style(renderer, size, tile):
+    body = job_body('terraces-blocks', tile, size)
+    assert body['objective']['marks'] == [[*HATCH, '+']]
+    vp = body['viewport']
+    assert body['tiles'][HATCH[1]-vp['y']][HATCH[0]-vp['x']] == -1  # Unseen, and in view.
+    marked, origin, palette = draw(body, size, renderer)
+    plain, _, _ = draw(bare(body), size, renderer)
+    x, y = at(body, origin, HATCH)
+    assert plain.cells[y][x].glyph == ' '
+    mark = palette.style('objective_mark_fg', bg='objective_mark')
+    assert marked.cells[y][x].glyph == '+' and marked.cells[y][x].style.bg == mark.bg
+    assert marked.cells[y][x].style.fg == mark.fg
+    # Only that tile: no unseen neighbour is drawn or styled.
+    for nx, ny in ((x+dx, y+dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy):
+        assert marked.cells[ny][nx] == plain.cells[ny][nx]
+
+
+@pytest.mark.parametrize('presentation', [False, True], ids=['legacy', 'present'])
+def test_a_glyph_only_capture_shows_it(info, presentation):
+    size = (132, 50)
+    body = job_body('terraces-blocks', ARRIVAL, size)
+    display = Display(replace(info, width=size[0], height=size[1], color_depth='256'), presentation=presentation)
+    display.receive(Frame('welcome', {'keymap': asdict(CONTENT.keymaps), 'palette': asdict(CONTENT.palette)}), 0)
+    frame = Frame('view', {'rev': 1, 'kind': 'zone', 'body': body})
+    encode(frame)
+    display.receive(frame, 1)
+    terminal = FakeTerminal(*size)
+    terminal.write(display.render(1)[0])
+    layout = compute(*size)
+    origin = drawing.origin(body, layout) if presentation else (layout.viewport.x, layout.viewport.y)
+    x, y = at(body, origin, HATCH)
+    assert terminal.screen_text().split('\n')[y][x] == '+'
+
+
+@pytest.mark.parametrize('renderer', ['present', 'legacy'])
+def test_a_mark_on_seen_ground_keeps_the_drawn_glyph(renderer):
+    body = job_body('terraces-blocks', (72, 25), (132, 50))  # Beside the hatch: seen.
+    marked, origin, _ = draw(body, (132, 50), renderer)
+    plain, _, _ = draw(bare(body), (132, 50), renderer)
+    x, y = at(body, origin, HATCH)
+    assert plain.cells[y][x].glyph != ' '
+    assert marked.cells[y][x].glyph == plain.cells[y][x].glyph  # Legacy keeps its drawn `≡`, not the static `+`.
+
+
+def test_live_state_never_changes_the_marks_glyph():
+    def open_hatch(game):
+        game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].open = True
+    closed = job_body('terraces-blocks', ARRIVAL, (132, 50))
+    opened = job_body('terraces-blocks', ARRIVAL, (132, 50), before=open_hatch)
+    assert closed['objective']['marks'] == opened['objective']['marks'] == [[*HATCH, '+']]
+
+
+def test_an_unseen_marked_street_exit_draws_its_way_out_not_the_ground():
+    body = job_body('core-plaza', (86, 10), (132, 50))
+    assert body['objective']['marks'] == [[*PLAZA_EXIT, '»']]
+    for renderer in ('present', 'legacy'):
+        marked, origin, _ = draw(body, (132, 50), renderer)
+        x, y = at(body, origin, PLAZA_EXIT)
+        assert marked.cells[y][x].glyph == '»'
+
+
+def test_plain_floor_carries_no_glyph():
+    """The mark never shows a ground character. (Hidden exits are never
+    marked at all: #334's rule 5 tests in tests/server/test_334_guidance.py.)"""
+    world = HeadlessServer(CONTENT, character_state={}).core.world
+    zone = world.zones['terraces-blocks']
+    floor = next((x, y) for y, row in enumerate(zone.template.grid) for x, tile in enumerate(row)
+                 if tile == 'floor' and not any((x, y) == tuple(o.spec.tile) for o in zone.objects.values()))
+    assert static_glyph(world, 'terraces-blocks', floor) is None
+    assert marks.mark_glyphs({'objective': {'marks': [[*floor]]}}) == {}

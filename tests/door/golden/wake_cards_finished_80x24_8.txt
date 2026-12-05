@@ -16,7 +16,7 @@
 │    │                                                                    │    │
 │    │ enter ask about joining  Esc/B put the cards down                  │    │
 │    └────────────────────────────────────────────────────────────────────┘    │
-├Crews end on a service restart. Use G to invite.──────────────────────────────┤
+├──────────────────────────────────────────────────────────────────────────────┤
 │[zone] You wake on a gurney under a number.                                   │
 │                                                                              │
 │                                                                              │

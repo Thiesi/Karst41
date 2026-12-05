@@ -7,6 +7,11 @@ colour. Arrows are the four CP437 ones: the spec's diagonals are not in
 CP437, so a cell off both edges points along the axis it is farther off.
 Nothing blinks (terminal UI line 552). The caller's own cell is never
 restyled: the mark stays distinct from you.
+
+#316 batch 3a, item 2a (presentation lead's spec, technical lead's ruling,
+#316 7427834469): a mark may carry the tile's static glyph (`[x, y, "+"]`).
+On a cell drawn blank (unseen ground) the mark puts that glyph in the mark
+style; anywhere else the drawn glyph stays. Only that one cell is disclosed.
 """
 
 from typing import Any
@@ -23,6 +28,14 @@ def mark_tiles(body: dict[str, Any]) -> list[tuple[int, int]]:
         if isinstance(source, dict) and source.get('marks'):
             return [(int(t[0]), int(t[1])) for t in source['marks']]
     return []
+
+
+def mark_glyphs(body: dict[str, Any]) -> dict[tuple[int, int], str]:
+    """The static glyph each mark tile carries, if any (2a)."""
+    for source in (body.get('objective'), body.get('lesson')):
+        if isinstance(source, dict) and source.get('marks'):
+            return {(int(t[0]), int(t[1])): str(t[2]) for t in source['marks'] if len(t) > 2 and t[2]}
+    return {}
 
 
 def placements(tiles: list[tuple[int, int]], viewport: dict[str, int], origin: tuple[int, int],
@@ -59,9 +72,12 @@ def draw(buffer: CellBuffer, body: dict[str, Any], origin: tuple[int, int],
     me = next(((a['x'], a['y']) for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
     vp = body['viewport']
     self_cell = (origin[0] + me[0] - vp['x'], origin[1] + me[1] - vp['y']) if me else None
+    statics = mark_glyphs(body)
     for sx, sy, glyph in placements(tiles, vp, origin, bounds):
         if glyph is None:
             if (sx, sy) != self_cell:
-                buffer.put(sx, sy, buffer.cells[sy][sx].glyph, mark)
+                drawn = buffer.cells[sy][sx].glyph
+                static = statics.get((sx - origin[0] + vp['x'], sy - origin[1] + vp['y']))
+                buffer.put(sx, sy, static if static and drawn == ' ' else drawn, mark)
         else:
             buffer.put(sx, sy, glyph, arrow)
