@@ -412,8 +412,8 @@ TARGET and the pinned vitals.
    right-aligned on their name row in the warning role, and the name is
    cut first. NPC rows never show it. A talker you have heard before
    carries the speech mark `"`, in `log_speech`, in the column left of
-   their shape, while their page would show a line with a condition other
-   than the one you last heard there. The mark clears when their page
+   their shape, while their page would show a line you haven't heard
+   from them yet. The mark clears when their page
    opens. Barks neither set nor clear it, and a talker you have never
    heard never carries it. The legacy renderer, which has no gutter, puts
    the mark after the name, and the name gives up two cells. Marked

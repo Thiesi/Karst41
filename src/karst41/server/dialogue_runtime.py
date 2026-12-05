@@ -318,7 +318,7 @@ class Dialogue:
         counting = seen < visit_cap(talker)
         met = talker.id in facts.met
         # #316 batch 3b: the page line heard now, kept per character so NEARBY
-        # can mark a talker whose page would say something else.
+        # can mark a talker whose page would say something not yet heard.
         heard = self.heard_after(player, talker, facts) if player is not None else None
         if met and not counting and not used:
             # A talk that writes nothing else never waits on a settle: the page
@@ -372,7 +372,7 @@ class Dialogue:
 
     def speech_marks(self, session: Session, present: frozenset[str] | None = None) -> frozenset[str]:
         """#316 batch 3b (terminal UI 2.4 item 5): the heard talkers in NEARBY whose page
-        would now show a line with other conditions than the one last heard.
+        would now show a line the caller hasn't heard from them yet.
 
         `present` is the heard talkers in NEARBY; None reuses the last set.
         Recomputed only when the caller's facts revision, the minute (marks,
@@ -440,7 +440,7 @@ class Dialogue:
         # stable, so the rest keep their order.
         nearby.sort(key=lambda entry: (entry.get('relation') != '!', not entry.get('speech')))
 
-    def keep_heard(self, player: Any, heard: dict[str, str]) -> None:
+    def keep_heard(self, player: Any, heard: dict[str, list[str]]) -> None:
         """#316 batch 3b: keep the heard line after a page that wrote nothing else.
 
         Best effort: an unread body holds it live; a busy commerce queue
@@ -458,18 +458,23 @@ class Dialogue:
         except ValueError:
             pass
 
-    def heard_after(self, player: Any, talker: DialogueNode, facts: Facts) -> dict[str, str] | None:
+    def heard_after(self, player: Any, talker: DialogueNode, facts: Facts) -> dict[str, list[str]] | None:
         """#316 batch 3b: `heard_lines` after this open, or None when it would not change.
 
-        Bounded: only talkers the content still has, so one entry per talker
-        at most (technical lead's constraint iii).
+        Per talker, the words of the page lines heard (template text, before
+        substitution; owner, #376 7443972124), so twins with the same words are
+        heard together. Pruned on write to the talkers and texts the content
+        still has, so it is bounded by each talker's line count (technical
+        lead's constraint iii).
         """
         page = page_line(talker, facts)
         heard = player.progress.get('heard_lines') or {}
-        if page is None or heard.get(talker.id) == page.id:
+        if page is None or page.text in heard.get(talker.id, ()):
             return None
-        return {key: value for key, value in sorted({**heard, talker.id: page.id}.items())
-                if key in self.content.dialogue}
+        dialogue = self.content.dialogue
+        merged = {**heard, talker.id: [*heard.get(talker.id, ()), page.text]}
+        return {tid: sorted(set(texts) & {line.text for line in dialogue[tid].lines})
+                for tid, texts in sorted(merged.items()) if tid in dialogue}
 
     def publish(self, session: Session) -> None:
         if session.id in self.reading:

@@ -4,7 +4,7 @@ The adapter supplies committed facts, a zone RNG and ticks. Selecting a
 line neither changes the player nor grants an offered action.
 """
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from random import Random
 from typing import Any
@@ -157,9 +157,9 @@ def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
     """#316 batch 3b: the line a talker's page would show, without chance.
 
     `evaluate` without its opposing-voice skip, so NEARBY's speech mark
-    never flickers on a coin toss. What the mark compares is this line's
-    conditions (terminal UI 2.4 item 5: "a line with a condition other than
-    the one you last heard there").
+    never flickers on a coin toss. The mark asks whether this line's words
+    were heard (terminal UI 2.4 item 5: "a line you haven't heard from them
+    yet").
     """
     answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
     if any(offer.kind == 'forecast' for offer in talker.offers):
@@ -168,17 +168,14 @@ def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
                  if line.id not in answers and matches(line.when, talker, facts)), None)
 
 
-def news(talker: Talker, facts: Facts, heard: str) -> bool:
-    """#316 batch 3b: would the page show a line with conditions other than `heard`'s?
+def news(talker: Talker, facts: Facts, heard: Collection[str]) -> bool:
+    """#316 batch 3b (owner, #376 7443972124): would the page show words not yet heard?
 
-    A heard line that has left the content counts as other, so the mark
-    shows once and the next open clears it.
+    `heard` is the talker's heard texts, template text before substitution,
+    so twin lines with the same words count as heard together.
     """
     now = page_line(talker, facts)
-    if now is None:
-        return False
-    before = next((line for line in talker.lines if line.id == heard), None)
-    return before is None or tuple(before.when) != tuple(now.when)
+    return now is not None and now.text not in heard
 
 
 def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:

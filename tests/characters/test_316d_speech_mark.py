@@ -1,25 +1,37 @@
 """#316 batch 3b: NEARBY's speech mark (terminal UI 2.4 item 5, owner-approved 7425953356).
 
 A talker you have heard before carries `"` while their page would show a
-line with a condition other than the one you last heard there. It clears
+line you haven't heard from them yet (owner, #376 7443972124). It clears
 when their page opens; barks neither set nor clear it; a talker never heard
 never carries it. Marked talkers sort first after hostiles in NEARBY; the
 rest keep their order. The technical lead's constraints: (i) the line is
 recomputed only when the caller's facts change or a talker enters NEARBY,
-never per publish; (iii) the heard lines persist per character, bounded.
+never per publish; (iii) the heard lines persist per character, bounded:
+per talker, the words of the lines heard, pruned to the texts it still has.
 
 Dolf (Tin Halo) says `first` on a first meeting and `greeting` after it
 (for a caller who is not a hardline; hardlines hear `situation` always).
 """
 
-from dataclasses import asdict
+from copy import deepcopy
+from dataclasses import asdict, replace
+from pathlib import Path
 
 import pytest
 
+from karst41.content.loader import load_content
+from karst41.server.dialogue import page_line
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
+from tests.server.test_350_4e_vesper_after_run import VESPER, give_job, player_of, run, talk as talk_vesper, world
 
 DOLF = 'npc-cast-dolf'
+ROOT = Path(__file__).parents[2]
+
+
+def said(game, tid: str, lid: str) -> str:
+    """A line's words: what the heard store keeps."""
+    return next(line.text for line in game.core.world.content.dialogue[tid].lines if line.id == lid)
 
 
 def setup(game: HeadlessServer):
@@ -73,10 +85,10 @@ def test_heard_once_the_page_would_say_something_else_so_the_mark_shows_then_cle
     contact = beside(game, caller, zone, dolf)
     talk(game, caller, contact)  # Heard `first` (first_meeting); now the page would say `greeting`.
     player = game.core.characters.players[caller.session.player_id]
-    assert player.progress['heard_lines'] == {'dolf': 'first'}
+    assert player.progress['heard_lines'] == {'dolf': [said(game, 'dolf', 'first')]}
     assert row(game, caller, dolf).get('speech') is True
     talk(game, caller, contact)  # Heard `greeting`: nothing new.
-    assert player.progress['heard_lines'] == {'dolf': 'greeting'}
+    assert player.progress['heard_lines'] == {'dolf': sorted([said(game, 'dolf', 'first'), said(game, 'dolf', 'greeting')])}
     assert 'speech' not in row(game, caller, dolf)
 
 
@@ -104,19 +116,20 @@ def test_time_and_barks_neither_set_nor_clear_it(game: HeadlessServer) -> None:
     assert row(game, caller, dolf).get('speech') is True
 
 
-def test_the_heard_lines_are_bounded_to_talkers_the_content_has(game: HeadlessServer) -> None:
+def test_the_heard_lines_are_bounded_to_the_talkers_and_texts_the_content_has(game: HeadlessServer) -> None:
     caller, zone, dolf = setup(game)
     player = game.core.characters.players[caller.session.player_id]
-    player.progress['heard_lines'] = {'gone-talker': 'old', 'vesper': 'wake'}
+    wake = said(game, 'vesper', 'wake')
+    player.progress['heard_lines'] = {'gone-talker': ['old'], 'vesper': [wake, 'A line she no longer has.']}
     talk(game, caller, beside(game, caller, zone, dolf))
-    assert player.progress['heard_lines'] == {'dolf': 'first', 'vesper': 'wake'}
+    assert player.progress['heard_lines'] == {'dolf': [said(game, 'dolf', 'first')], 'vesper': [wake]}
 
 
 def test_the_heard_line_is_in_the_saved_character(game: HeadlessServer) -> None:
     caller, zone, dolf = setup(game)
     talk(game, caller, beside(game, caller, zone, dolf))
     saved = game.core.characters.players[caller.session.player_id].record()['progress']
-    assert saved['heard_lines'] == {'dolf': 'first'}
+    assert saved['heard_lines'] == {'dolf': [said(game, 'dolf', 'first')]}
 
 
 def test_the_mark_is_recomputed_only_on_a_facts_change_never_per_publish(game: HeadlessServer, monkeypatch) -> None:
@@ -180,7 +193,7 @@ def test_a_free_talk_never_waits_on_a_settle_for_its_heard_line(game: HeadlessSe
     monkeypatch.setattr(game.core.commerce, 'settle', lambda *args, **kwargs: False)  # A transfer in flight.
     game.core.dialogue.open(caller.session, contact, game.clock.now_tick())
     assert caller.session.id in game.core.dialogue.menus  # The page opened.
-    assert player.progress['heard_lines'] == {'dolf': 'first'}  # Not kept: the mark stays till the next talk.
+    assert player.progress['heard_lines'] == {'dolf': [said(game, 'dolf', 'first')]}  # Not kept: the mark stays till the next talk.
 
 
 @pytest.mark.parametrize('size', [(80, 24), (132, 50)], ids=['80x24', '132x50'])
@@ -206,8 +219,8 @@ def test_a_hostile_row_stays_above_any_number_of_marked_talkers(game: HeadlessSe
     wren = game.core.world.actors[other.session.player_id]
     game.core.combat._mark_player(wren, game.core.world.actors[caller.session.player_id], indirect=False)
     player = game.core.characters.players[caller.session.player_id]
-    # A heard line that has left the content counts as other: every talker here is marked.
-    player.progress['heard_lines'] = {tid: 'gone' for tid in game.core.world.content.dialogue}
+    # Heard, but none of their current words: every talker here is marked.
+    player.progress['heard_lines'] = {tid: [] for tid in game.core.world.content.dialogue}
     game.core.characters.touch(player.id)
     game.step(2)
     body = game.core.characters.sim.views[caller.session.id].previous['body']
@@ -224,3 +237,84 @@ def test_a_hostile_row_stays_above_any_number_of_marked_talkers(game: HeadlessSe
     text = nearby_row(rows[0], layout.side.width)
     assert any(''.join(c.glyph for c in buffer.cells[y][layout.side.x:layout.side.x + display_width(text)]) == text
                for y in range(size[1]))  # Drawn by the legacy panel, inside its `[:3]`.
+
+
+# --- owner, #376 7443972124: mark only lines you haven't heard ----------------------------
+
+def test_a_counting_talkers_second_visit_line_marks_once_and_clears_once_heard(game: HeadlessServer) -> None:
+    caller = game.connect()
+    create(game, caller, archetype=1, card='none')
+    zone = game.core.world.zones['sodium-row']
+    place(game, caller, zone.id, (56, 11))  # The Row wakes; the Clause regulars sit at (55, 5) and (56, 9).
+    game.step(3)
+    game.commit_commerce()
+    regular = next(a for a in zone.actors.values() if a.behaviour.get('template') == 'npc-row-clause-regular')
+    contact = beside(game, caller, zone, regular)
+    talk(game, caller, contact)  # `lease` (visits_below 1); the page would now say `wake`.
+    assert row(game, caller, regular).get('speech') is True
+    talk(game, caller, contact)  # `wake`: heard, so the mark clears.
+    player = game.core.characters.players[caller.session.player_id]
+    assert player.progress['heard_lines']['row-clause-regular'] == sorted(
+        [said(game, 'row-clause-regular', 'lease'), said(game, 'row-clause-regular', 'wake')])
+    game.step(30)
+    assert 'speech' not in row(game, caller, regular)
+    talk(game, caller, contact)
+    assert 'speech' not in row(game, caller, regular)
+
+
+@pytest.fixture(scope='module')
+def vesper_only():
+    tree = load_content(ROOT/'src/karst41/content')
+    tree.zones = {k: replace(z, meta=replace(z.meta, spawners=tuple(
+        s for s in z.meta.spawners if s.npc == VESPER))) for k, z in tree.zones.items()}
+    return tree
+
+
+def vesper_mark(game, caller):
+    game.step(2)
+    zone = game.core.world.zones['sodium-tin-halo']
+    vesper = next(a for a in zone.actors.values() if a.behaviour.get('template') == VESPER)
+    return row(game, caller, vesper).get('speech')
+
+
+def test_after_her_one_time_after_run_line_vespers_mark_stays_off(vesper_only) -> None:
+    """The presentation lead's repro (#376 7434953883): first job turned in, her core
+    run, a talk, the page closes. Her page falls back to `first-done`, which was
+    heard before the run, so no mark, then or on any later tick."""
+    game, (noor,) = world(deepcopy(vesper_only))
+    assert talk_vesper(game, noor) in ('first', 'first-card')
+    pid = noor.session.player_id
+    # State set directly: the turn-in's record (the contract tests cover the turn-in itself).
+    game.core.contracts.state.engine.completed.setdefault(pid, set()).add('vesper-first-thing')
+    game.core.characters.touch(pid)
+    assert vesper_mark(game, noor) is True
+    assert talk_vesper(game, noor) == 'first-done'
+    assert not vesper_mark(game, noor)
+    run(game, noor, traced=True, archive=True)
+    assert vesper_mark(game, noor) is True  # She has something new: the after-run line.
+    assert talk_vesper(game, noor) == 'after-run-archive'
+    assert not vesper_mark(game, noor)  # The page now falls back to `first-done`: heard.
+    for _ in range(4):
+        game.step(30)
+        assert not vesper_mark(game, noor)
+    assert talk_vesper(game, noor) == 'first-done'
+    assert not vesper_mark(game, noor)
+
+
+def test_twin_lines_with_the_same_words_are_heard_together(vesper_only) -> None:
+    """Her `job-in-hand-0`..`-3` say the same words at each contract stage: a new
+    stage is no news."""
+    game, (noor,) = world(deepcopy(vesper_only))
+    talk_vesper(game, noor)
+    give_job(game, noor)
+    assert talk_vesper(game, noor) == 'job-in-hand-0'
+    assert not vesper_mark(game, noor)
+    job = next(j for j in game.core.contracts.state.engine.instances.values() if j.template == 'vesper-first-thing')
+    job.index = 1  # State set directly: the next stage.
+    game.core.characters.touch(noor.session.player_id)
+    talker = game.core.world.content.dialogue['vesper']
+    assert page_line(talker, game.core.dialogue.facts(noor.session, talker)).id == 'job-in-hand-1'
+    assert not vesper_mark(game, noor)
+    talk_vesper(game, noor)  # `job-in-hand-1`: words already heard, so nothing to keep.
+    assert player_of(game, noor).progress['heard_lines']['vesper'].count(said(game, 'vesper', 'job-in-hand-0')) == 1
+    assert not vesper_mark(game, noor)
