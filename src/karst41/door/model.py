@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 from karst41.hints import focus_context
-from karst41.door.cells import CellBuffer, truncate
+from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door import chrome
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.layout import compute
@@ -497,7 +497,15 @@ class Display:
             if not self.presentation and self.kind == 'zone' and not self.body.get('me', {}).get('channel'):
                 context = focus_context(self.body.get('focus'), self.body.get('jack_focus'),
                                         'Ctrl-O' if self.selected_keymap == 'vi' else 'J')
-                hint = chrome.focus_hint(hint, self.layout.hint.width, context, self.body.get('objective'))
+                # #316 batch 3a (newcomer run 7425671450): as the presentation
+                # renderer does, the lesson leads; and a row too wide drops
+                # whole help groups instead of being cut (`I invento...` at
+                # 80x24). A row that fits keeps legacy's own order.
+                if self.local is None and self.body.get('lesson'):
+                    hint = chrome.lesson_hint(self.body['lesson'], self.layout.hint.width, context)
+                else:
+                    hint = chrome.focus_hint(hint, self.layout.hint.width, context, self.body.get('objective'),
+                                             fit_all=display_width(hint) > self.layout.hint.width)
         if self.presentation:
             shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
             primary = bool(self.confirm_exit or self.prompt or self.key_prompt

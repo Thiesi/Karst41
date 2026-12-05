@@ -7,12 +7,22 @@ colour. Arrows are the four CP437 ones: the spec's diagonals are not in
 CP437, so a cell off both edges points along the axis it is farther off.
 Nothing blinks (terminal UI line 552). The caller's own cell is never
 restyled: the mark stays distinct from you.
+
+#316 batch 3a, item 2a (presentation lead's spec, technical lead's ruling,
+#316 7427834469): a mark may carry the tile's static glyph (`[x, y, "+"]`).
+On a cell that shows ground the mark puts that glyph in the mark style; a
+person, an object or an item (or a sign) keeps its drawn glyph. Only that
+one cell is disclosed. Ground is what either renderer draws for plain or
+unseen floor: blank, the floor `·`, or a texture glyph of the view's look
+(the presentation renderer's ground, which at 16 colours is always `·`;
+technical lead's ruling #374 7433270461 on the play-through 7431003861).
 """
 
 from typing import Any
 
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Style
+from karst41.place import DEFAULT_THEME
 
 ARROWS = {(-1, 0): '←', (1, 0): '→', (0, -1): '↑', (0, 1): '↓'}
 
@@ -23,6 +33,28 @@ def mark_tiles(body: dict[str, Any]) -> list[tuple[int, int]]:
         if isinstance(source, dict) and source.get('marks'):
             return [(int(t[0]), int(t[1])) for t in source['marks']]
     return []
+
+
+def mark_glyphs(body: dict[str, Any]) -> dict[tuple[int, int], str]:
+    """The static glyph each mark tile carries, if any (2a)."""
+    for source in (body.get('objective'), body.get('lesson')):
+        if isinstance(source, dict) and source.get('marks'):
+            return {(int(t[0]), int(t[1])): str(t[2]) for t in source['marks'] if len(t) > 2 and t[2]}
+    return {}
+
+
+def ground_glyphs(body: dict[str, Any]) -> frozenset[str]:
+    """What a cell showing only ground can hold: blank, `·`, the look's textures."""
+    look = body.get('looks') or {}
+    textures = [DEFAULT_THEME.texture, (look.get('theme') or {}).get('texture') or '',
+                *((region.get('theme') or {}).get('texture') or '' for region in look.get('regions', ()))]
+    return frozenset({' ', '·'}.union(*textures))
+
+
+def occupied(body: dict[str, Any]) -> set[tuple[int, int]]:
+    """Tiles where the view draws a person, an object or an item."""
+    return {(int(entry['x']), int(entry['y'])) for key in ('actors', 'objects')
+            for entry in body.get(key, ()) if 'x' in entry and 'y' in entry}
 
 
 def placements(tiles: list[tuple[int, int]], viewport: dict[str, int], origin: tuple[int, int],
@@ -59,9 +91,16 @@ def draw(buffer: CellBuffer, body: dict[str, Any], origin: tuple[int, int],
     me = next(((a['x'], a['y']) for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
     vp = body['viewport']
     self_cell = (origin[0] + me[0] - vp['x'], origin[1] + me[1] - vp['y']) if me else None
+    statics = mark_glyphs(body)
+    ground = ground_glyphs(body) if statics else frozenset()
+    taken = occupied(body) if statics else set()
     for sx, sy, glyph in placements(tiles, vp, origin, bounds):
         if glyph is None:
             if (sx, sy) != self_cell:
-                buffer.put(sx, sy, buffer.cells[sy][sx].glyph, mark)
+                drawn = buffer.cells[sy][sx].glyph
+                tile = (sx - origin[0] + vp['x'], sy - origin[1] + vp['y'])
+                static = statics.get(tile)
+                shown = static if static and drawn in ground and tile not in taken else drawn
+                buffer.put(sx, sy, shown, mark)
         else:
             buffer.put(sx, sy, glyph, arrow)

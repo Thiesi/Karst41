@@ -16,7 +16,7 @@
 │    │ and hazards get managed. Good gear, good clinic. Take the card.    │    │
 │    │ enter take a card  Esc/B put the cards down                        │    │
 │    └────────────────────────────────────────────────────────────────────┘    │
-├Crews end on a service restart. Use G to invite.──────────────────────────────┤
+├──────────────────────────────────────────────────────────────────────────────┤
 │[zone] You wake on a gurney under a number.                                   │
 │                                                                              │
 │                                                                              │
