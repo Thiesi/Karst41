@@ -3,14 +3,18 @@
 A talker you have heard before carries `"` while their page would show a
 line with a condition other than the one you last heard there. It clears
 when their page opens; barks neither set nor clear it; a talker never heard
-never carries it. Marked talkers sort first in NEARBY; the rest keep their
-order. The technical lead's constraints: (i) the line is recomputed only
-when the caller's facts change or a talker enters NEARBY, never per
-publish; (iii) the heard lines persist per character, bounded.
+never carries it. Marked talkers sort first after hostiles in NEARBY; the
+rest keep their order. The technical lead's constraints: (i) the line is
+recomputed only when the caller's facts change or a talker enters NEARBY,
+never per publish; (iii) the heard lines persist per character, bounded.
 
 Dolf (Tin Halo) says `first` on a first meeting and `greeting` after it
 (for a caller who is not a hardline; hardlines hear `situation` always).
 """
+
+from dataclasses import asdict
+
+import pytest
 
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
@@ -177,3 +181,46 @@ def test_a_free_talk_never_waits_on_a_settle_for_its_heard_line(game: HeadlessSe
     game.core.dialogue.open(caller.session, contact, game.clock.now_tick())
     assert caller.session.id in game.core.dialogue.menus  # The page opened.
     assert player.progress['heard_lines'] == {'dolf': 'first'}  # Not kept: the mark stays till the next talk.
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)], ids=['80x24', '132x50'])
+def test_a_hostile_row_stays_above_any_number_of_marked_talkers(game: HeadlessServer, size) -> None:
+    """Owner ruling (#376 7433270017): marked talkers sort first after hostiles,
+    so a `!` row is never pushed out of NEARBY's cut (legacy draws `[:3]`)."""
+    from karst41.door.cells import CellBuffer, display_width
+    from karst41.door.palette import Palette
+    from karst41.door.views.zone import nearby_row, render_zone
+    from karst41.layout import compute
+
+    caller = game.connect(width=size[0], height=size[1])
+    create(game, caller, archetype=1, card='none')
+    zone = game.core.world.zones['sodium-tin-halo']
+    place(game, caller, zone.id, (34, 12))
+    game.step(3)
+    game.commit_commerce()
+    dolf = next(a for a in zone.actors.values() if a.behaviour.get('template') == DOLF)
+    other = game.connect({'user_id': 2, 'handle': 'Wren', 'node_name': 'S316'})
+    create(game, other, name='Wren', card='none')
+    beside(game, other, zone, dolf)
+    game.step(2)
+    wren = game.core.world.actors[other.session.player_id]
+    game.core.combat._mark_player(wren, game.core.world.actors[caller.session.player_id], indirect=False)
+    player = game.core.characters.players[caller.session.player_id]
+    # A heard line that has left the content counts as other: every talker here is marked.
+    player.progress['heard_lines'] = {tid: 'gone' for tid in game.core.world.content.dialogue}
+    game.core.characters.touch(player.id)
+    game.step(2)
+    body = game.core.characters.sim.views[caller.session.id].previous['body']
+    rows = body['nearby']
+    assert rows[0]['id'] == wren.id and rows[0]['relation'] == '!'
+    marked = [i for i, entry in enumerate(rows) if entry.get('speech')]
+    assert len(marked) >= 3  # Enough to fill legacy's three rows on their own.
+    hostile = [i for i, entry in enumerate(rows) if entry['relation'] == '!']
+    assert max(hostile) < min(marked)  # Every hostile above every marked talker.
+    assert marked == list(range(len(hostile), len(hostile) + len(marked)))  # Then marked, then the rest.
+    layout = compute(*size)
+    buffer = CellBuffer(*size)
+    render_zone(buffer, body, layout, Palette(asdict(game.core.world.content.palette), '256'))
+    text = nearby_row(rows[0], layout.side.width)
+    assert any(''.join(c.glyph for c in buffer.cells[y][layout.side.x:layout.side.x + display_width(text)]) == text
+               for y in range(size[1]))  # Drawn by the legacy panel, inside its `[:3]`.

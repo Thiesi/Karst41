@@ -411,7 +411,7 @@ class Dialogue:
         return self.speech[session.id][1]
 
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
-        """#316 batch 3b: mark NEARBY talkers with news; marked rows sort first.
+        """#316 batch 3b: mark NEARBY talkers with news; they sort first after hostiles.
 
         Only `nearby` changes: its order feeds no Tab, focus or focus label
         (Tab sorts its own candidates; focus is the interaction resolver).
@@ -436,7 +436,9 @@ class Dialogue:
         for entry in nearby:
             if talkers.get(entry['id']) in marks:
                 entry['speech'] = True
-        nearby.sort(key=lambda entry: not entry.get('speech'))  # Stable: the rest keep their order.
+        # Owner ruling (#376 7433270017): hostiles stay first, then marked talkers;
+        # stable, so the rest keep their order.
+        nearby.sort(key=lambda entry: (entry.get('relation') != '!', not entry.get('speech')))
 
     def keep_heard(self, player: Any, heard: dict[str, str]) -> None:
         """#316 batch 3b: keep the heard line after a page that wrote nothing else.

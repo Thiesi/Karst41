@@ -417,8 +417,8 @@ TARGET and the pinned vitals.
    opens. Barks neither set nor clear it, and a talker you have never
    heard never carries it. The legacy renderer, which has no gutter, puts
    the mark after the name, and the name gives up two cells. Marked
-   talkers sort first in NEARBY, and the other rows keep their order. Tab
-   order, focus and focus labels don't change.
+   talkers sort first after hostiles, and the other rows keep their
+   order. Tab order, focus and focus labels don't change.
 6. **CREW** (with a crew): beacon `♦`, leader `+`, health, zone. The
    beaconed member in another zone also gets a route row, `→` and the
    next zone toward them (`→ Meridian Plaza`), the zone name cut at whole
