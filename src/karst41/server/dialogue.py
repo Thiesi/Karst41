@@ -153,6 +153,34 @@ def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
     raise ValueError(f'Talker {talker.id} has no eligible fallback line')
 
 
+def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
+    """#316 batch 3b: the line a talker's page would show, without chance.
+
+    `evaluate` without its opposing-voice skip, so NEARBY's speech mark
+    never flickers on a coin toss. What the mark compares is this line's
+    conditions (terminal UI 2.4 item 5: "a line with a condition other than
+    the one you last heard there").
+    """
+    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    if any(offer.kind == 'forecast' for offer in talker.offers):
+        answers |= set(FORECAST_LINES)
+    return next((line for line in talker.lines
+                 if line.id not in answers and matches(line.when, talker, facts)), None)
+
+
+def news(talker: Talker, facts: Facts, heard: str) -> bool:
+    """#316 batch 3b: would the page show a line with conditions other than `heard`'s?
+
+    A heard line that has left the content counts as other, so the mark
+    shows once and the next open clears it.
+    """
+    now = page_line(talker, facts)
+    if now is None:
+        return False
+    before = next((line for line in talker.lines if line.id == heard), None)
+    return before is None or tuple(before.when) != tuple(now.when)
+
+
 def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:
     """#350 4e: what showing `line` uses up, as (kind, core) pairs.
 

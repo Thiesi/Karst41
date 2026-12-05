@@ -1,0 +1,137 @@
+"""#316 batch 3b: NEARBY's speech mark (terminal UI 2.4 item 5, owner-approved 7425953356).
+
+A talker you have heard before carries `"` while their page would show a
+line with a condition other than the one you last heard there. It clears
+when their page opens; barks neither set nor clear it; a talker never heard
+never carries it. Marked talkers sort first in NEARBY; the rest keep their
+order. The technical lead's constraints: (i) the line is recomputed only
+when the caller's facts change or a talker enters NEARBY, never per
+publish; (iii) the heard lines persist per character, bounded.
+
+Dolf (Tin Halo) says `first` on a first meeting and `greeting` after it
+(for a caller who is not a hardline; hardlines hear `situation` always).
+"""
+
+from tests.character_helpers import create, place
+from tests.harness import HeadlessServer
+
+DOLF = 'npc-cast-dolf'
+
+
+def setup(game: HeadlessServer):
+    caller = game.connect()
+    create(game, caller, archetype=1, card='none')
+    assert game.core.characters.players[caller.session.player_id].archetype != 'hardline'
+    zone = game.core.world.zones['sodium-tin-halo']
+    place(game, caller, zone.id, (34, 12))  # The Halo wakes; its cast spawns.
+    game.step(3)
+    game.commit_commerce()
+    dolf = next(a for a in zone.actors.values() if a.behaviour.get('template') == DOLF)
+    return caller, zone, dolf
+
+
+def beside(game, caller, zone, actor):
+    for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)):
+        try:
+            place(game, caller, zone.id, (actor.position[0]+dx, actor.position[1]+dy))
+        except ValueError:
+            continue
+        if (contact := game.core.dialogue.contact(caller.session, actor.id)) is not None:
+            return contact
+    raise AssertionError('no tile beside the talker reaches it')
+
+
+def talk(game, caller, contact):
+    game.core.dialogue.open(caller.session, contact, game.clock.now_tick())
+    game.commit_commerce()
+    game.step()
+    game.core.dialogue.close(caller.session)
+    game.step(2)
+
+
+def nearby(game, caller):
+    return game.core.characters.sim.views[caller.session.id].previous['body']['nearby']
+
+
+def row(game, caller, actor):
+    return next(entry for entry in nearby(game, caller) if entry['id'] == actor.id)
+
+
+def test_a_talker_never_heard_carries_no_mark(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    beside(game, caller, zone, dolf)
+    game.step(3)
+    assert 'speech' not in row(game, caller, dolf)
+
+
+def test_heard_once_the_page_would_say_something_else_so_the_mark_shows_then_clears(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    contact = beside(game, caller, zone, dolf)
+    talk(game, caller, contact)  # Heard `first` (first_meeting); now the page would say `greeting`.
+    player = game.core.characters.players[caller.session.player_id]
+    assert player.progress['heard_lines'] == {'dolf': 'first'}
+    assert row(game, caller, dolf).get('speech') is True
+    talk(game, caller, contact)  # Heard `greeting`: nothing new.
+    assert player.progress['heard_lines'] == {'dolf': 'greeting'}
+    assert 'speech' not in row(game, caller, dolf)
+
+
+def test_marked_talkers_sort_first_and_the_rest_keep_their_order(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    talk(game, caller, beside(game, caller, zone, dolf))
+    rows = nearby(game, caller)
+    assert rows[0]['id'] == dolf.id and rows[0].get('speech')
+    rest = [entry['id'] for entry in rows[1:]]
+    game.core.characters.players[caller.session.player_id].progress['heard_lines'] = {}
+    game.core.characters.touch(caller.session.player_id)
+    game.step(2)
+    plain = [entry['id'] for entry in nearby(game, caller)]
+    assert [pid for pid in plain if pid != dolf.id] == rest
+    assert all('speech' not in entry for entry in nearby(game, caller))
+
+
+def test_time_and_barks_neither_set_nor_clear_it(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    talk(game, caller, beside(game, caller, zone, dolf))
+    player = game.core.characters.players[caller.session.player_id]
+    heard = dict(player.progress['heard_lines'])
+    game.step(400)  # The Halo's ambience barks around the caller.
+    assert player.progress['heard_lines'] == heard
+    assert row(game, caller, dolf).get('speech') is True
+
+
+def test_the_heard_lines_are_bounded_to_talkers_the_content_has(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    player = game.core.characters.players[caller.session.player_id]
+    player.progress['heard_lines'] = {'gone-talker': 'old', 'vesper': 'wake'}
+    talk(game, caller, beside(game, caller, zone, dolf))
+    assert player.progress['heard_lines'] == {'dolf': 'first', 'vesper': 'wake'}
+
+
+def test_the_heard_line_is_in_the_saved_character(game: HeadlessServer) -> None:
+    caller, zone, dolf = setup(game)
+    talk(game, caller, beside(game, caller, zone, dolf))
+    saved = game.core.characters.players[caller.session.player_id].record()['progress']
+    assert saved['heard_lines'] == {'dolf': 'first'}
+
+
+def test_the_mark_is_recomputed_only_on_a_facts_change_never_per_publish(game: HeadlessServer, monkeypatch) -> None:
+    caller, zone, dolf = setup(game)
+    talk(game, caller, beside(game, caller, zone, dolf))
+    dialogue = game.core.dialogue
+    calls = []
+    real = dialogue.facts
+    monkeypatch.setattr(dialogue, 'facts', lambda session, talker: calls.append(talker) or real(session, talker))
+    # Pin the minute so the time-based recompute can't land inside the window.
+    now = game.clock.now_utc
+    frozen = now()
+    monkeypatch.setattr(game.clock, 'now_utc', lambda: frozen)
+    zone.revision += 1
+    for _ in range(40):
+        zone.revision += 1  # A busy zone: a fresh publish every tick.
+        game.step()
+    assert calls == []
+    game.core.characters.touch(caller.session.player_id)
+    zone.revision += 1
+    game.step()
+    assert len(calls) == 1

@@ -2,16 +2,17 @@
 
 from collections.abc import Callable, Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
+import zlib
 
 from karst41.content.schema import DialogueNode, Exit, Offer
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
 from karst41.server.contracts.panels import Panel as ContractPanel
-from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, runs_used, visit_cap
+from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, news, page_line, runs_used, visit_cap
 from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
@@ -63,6 +64,10 @@ class Dialogue:
         # S26 binds only its committed settlement. No placement or pending
         # finale proposal supplies a historical outcome.
         self.season_facts: Callable[[Any], SeasonFacts] = lambda player: SeasonFacts()
+        # #316 batch 3b: NEARBY's speech mark, per session: the heard talkers
+        # last seen in NEARBY, and (key, marked talkers) for the last compute.
+        self.speech_present: dict[str, frozenset[str]] = {}
+        self.speech: dict[str, tuple[tuple[Any, ...], frozenset[str]]] = {}
         # P8: the one ambient emitter (architecture 5.5.3).
         self.ambience = Ambience(self.world, self.content, self.sim, self.clock,
                                  threatened=self.threatened, talking=self.talking,
@@ -221,6 +226,11 @@ class Dialogue:
         found.sort(key=lambda contact: (contact.tile != actor.position, contact.target))
         return found[0] if found else None
 
+    def forget(self, session: Session) -> None:
+        """#316 batch 3b: a gone session's speech marks."""
+        self.speech.pop(session.id, None)
+        self.speech_present.pop(session.id, None)
+
     def close(self, session: Session) -> None:
         self.reading.pop(session.id, None)
         self.menus.pop(session.id, None)
@@ -303,7 +313,10 @@ class Dialogue:
         seen = facts.visits.get(talker.id, 0)
         counting = seen < visit_cap(talker)
         met = talker.id in facts.met
-        if met and not counting and not used:
+        # #316 batch 3b: the page line heard now, kept per character so NEARBY
+        # can mark a talker whose page would say something else.
+        heard = self.heard_after(player, talker, facts) if player is not None else None
+        if met and not counting and not used and heard is None:
             self.show(session, contact, line, tick)
             return
         player = self.game.players[session.player_id]
@@ -316,6 +329,9 @@ class Dialogue:
             shown = self.show(session, contact, line, tick)
             if shown and used:
                 self.use_runs(player.progress, used, facts)  # Held live, like its meetings.
+            if shown and heard is not None:
+                player.progress['heard_lines'] = heard  # Held live, like its meetings.
+                self.game.touch(player.id)
             if shown and counting:
                 wake.visits[talker.id] = seen+1
                 player.progress['talk_visits'] = dict(wake.visits)
@@ -326,8 +342,11 @@ class Dialogue:
         progress['met_talkers'] = sorted((facts.met & self.content.dialogue.keys()) | {talker.id})
         if counting:
             progress['talk_visits'] = {**progress.get('talk_visits', {}), talker.id: seen+1}
-        before = {key: deepcopy(player.progress.get(key)) for key in ('core_runs', 'core_heard')} if used else None
+        kept = (('core_runs', 'core_heard') if used else ()) + (('heard_lines',) if heard is not None else ())
+        before = {key: deepcopy(player.progress.get(key)) for key in kept} or None
         self.use_runs(progress, used, facts)
+        if heard is not None:
+            progress['heard_lines'] = heard
         def committed(success: bool) -> None:
             if success:
                 # A read-only inventory may have opened during the write.
@@ -343,6 +362,82 @@ class Dialogue:
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
                                      self.commerce.caches, self.commerce.serial, committed):
             raise ValueError('Let the current transfer settle before talking.')
+
+    def speech_marks(self, session: Session, present: frozenset[str] | None = None) -> frozenset[str]:
+        """#316 batch 3b (terminal UI 2.4 item 5): the heard talkers in NEARBY whose page
+        would now show a line with other conditions than the one last heard.
+
+        `present` is the heard talkers in NEARBY; None reuses the last set.
+        Recomputed only when the caller's facts revision, the minute (marks,
+        events and recent runs expire with time) or `present` changes, never
+        per publish (technical lead's constraint i).
+        """
+        player = self.game.players.get(session.player_id)
+        if player is None:
+            return frozenset()
+        heard = player.progress.get('heard_lines') or {}
+        if present is None:
+            present = self.speech_present.get(session.id, frozenset())
+        self.speech_present[session.id] = present
+        present = frozenset(tid for tid in present if tid in heard)  # An undo may have dropped one.
+        # Each session's minute starts at its own second, so the time-based
+        # recomputes spread over the minute instead of landing on one tick.
+        minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
+        key = (self.game.facts_revision.get(player.id, 0), minute, present)
+        cached = self.speech.get(session.id)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        marks: set[str] = set()
+        if present:
+            facts = self.facts(session, None)
+            variants = {False: facts}  # `enemy` is the only per-talker fact; one copy at most.
+            for tid in present:
+                talker = self.content.dialogue[tid]
+                enemy = relation(self.content.factions, player.faction, talker.faction) == 'H'
+                if enemy not in variants:
+                    variants[enemy] = replace(facts, enemy=enemy)
+                if news(talker, variants[enemy], heard[tid]):
+                    marks.add(tid)
+        self.speech[session.id] = key, frozenset(marks)
+        return self.speech[session.id][1]
+
+    def decorate(self, session: Session, body: dict[str, Any]) -> None:
+        """#316 batch 3b: mark NEARBY talkers with news; marked rows sort first.
+
+        Only `nearby` changes: its order feeds no Tab, focus or focus label
+        (Tab sorts its own candidates; focus is the interaction resolver).
+        """
+        player = self.game.players.get(session.player_id)
+        nearby = body.get('nearby') or []
+        heard = (player.progress.get('heard_lines') or {}) if player is not None else {}
+        talkers: dict[str, str] = {}
+        for entry in nearby:
+            actor = self.world.actors.get(entry['id'])
+            template = self.content.npcs.get(actor.behaviour.get('template')) if actor is not None else None
+            tid = template.dialogue if template is not None else None
+            if (tid in heard and tid in self.content.dialogue and not self.content.dialogue[tid].machine_mind
+                    and self.content.active('dialogue', tid)):
+                talkers[entry['id']] = tid
+        marks = self.speech_marks(session, frozenset(talkers.values()))
+        if not marks:
+            return
+        for entry in nearby:
+            if talkers.get(entry['id']) in marks:
+                entry['speech'] = True
+        nearby.sort(key=lambda entry: not entry.get('speech'))  # Stable: the rest keep their order.
+
+    def heard_after(self, player: Any, talker: DialogueNode, facts: Facts) -> dict[str, str] | None:
+        """#316 batch 3b: `heard_lines` after this open, or None when it would not change.
+
+        Bounded: only talkers the content still has, so one entry per talker
+        at most (technical lead's constraint iii).
+        """
+        page = page_line(talker, facts)
+        heard = player.progress.get('heard_lines') or {}
+        if page is None or heard.get(talker.id) == page.id:
+            return None
+        return {key: value for key, value in sorted({**heard, talker.id: page.id}.items())
+                if key in self.content.dialogue}
 
     def publish(self, session: Session) -> None:
         if session.id in self.reading:
