@@ -14,7 +14,7 @@ from karst41.door.palette import Palette
 from karst41.door.present.paint import BAND_STEP, Paint, light_distance
 
 # UI 2.2: decoration may not masquerade as a thing, actor or warning.
-RULE_GLYPHS = frozenset('@☺☻τ§Ω$■+≡☼Θ*♦»‼░▒▓≈█')
+RULE_GLYPHS = frozenset('@☺☻τ§Ω$■+≡☼Θ*♦»‼░▒▓≈█π')
 GRAIN_GLYPHS = frozenset("·∙,'` ")
 
 

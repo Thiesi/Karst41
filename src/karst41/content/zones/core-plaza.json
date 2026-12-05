@@ -211,7 +211,12 @@
       "kind": "terminal",
       "essential": false,
       "params": {
-        "name": "Civic notice board"
+        "name": "Civic notice board",
+        "notices": [
+          "CIVIC LEDGER. The records annex is closed to the public. Unauthorised access is logged with the Precinct.",
+          "KESTREL NOTICE. Rim services may hold without warning. Holds are for your safety. The Dispatcher thanks you for your patience.",
+          "FOUND, by the Stair: one boot, small. If it's yours, you've walked a long way in one."
+        ]
       }
     },
     {

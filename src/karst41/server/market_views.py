@@ -45,10 +45,12 @@ class Views:
         def decorate(session: Session, body: dict[str, Any]) -> None:
             previous(session, body)
             try:
-                owner.terminal(session)
+                terminal = owner.terminal(session)
             except ValueError:
                 return
-            body['hint'] = body.get('hint', '')+'  F9 services'
+            # #316 step 2 (G5, presentation lead 7434997714): E jacks in, so F9 is the way to the notices.
+            notices = getattr(getattr(terminal, 'spec', None), 'params', {}).get('notices')
+            body['hint'] = body.get('hint', '')+('  F9 notices' if notices else '  F9 services')
         owner.sim.crew_view = decorate
 
     def close(self, session: Session) -> None:
@@ -106,7 +108,10 @@ class Views:
         owner, pid = self.owner, session.player_id
         player = owner.game.players[pid]
         if panel.kind == 'terminal':
-            return [{'id': 'market', 'cells': ['Market', 'Listings, bids and delivery']},
+            # G5: the Notices row leads where there are notices, so F9 then Enter reads them.
+            return [*([{'id': 'notices', 'cells': ['Notices', 'What is posted here']}]
+                      if self.notices(session, panel) else []),
+                    {'id': 'market', 'cells': ['Market', 'Listings, bids and delivery']},
                     {'id': 'bounties', 'cells': ['Bounties', 'Prices on local names']},
                     {'id': 'jack', 'cells': ['Jack in', 'Your body stays here']},
                     {'id': 'collect', 'cells': ['Collect', 'Your protected market deliveries']},
@@ -173,6 +178,8 @@ class Views:
             text, actions = 'Choose the listing duration.', 'Enter choose  Esc/B returns'
         elif panel.kind == 'terminal':
             text, actions = 'Public services. Jacking leaves your body here.', 'M market  O bounty  J jack  C collect  V forecast  Esc/B'
+            if self.notices(session, panel):
+                actions = 'N notices  '+actions
         if panel.confirmation:
             text = panel.confirmation[2]+'\nY confirms. Esc/B returns without a transfer.'
             actions = 'Y confirm  Esc/B returns'
@@ -181,7 +188,8 @@ class Views:
                     cursor-start, text, actions)
         body['page'] = start//MENU_PAGE_ROWS+1
         body['pages'] = max(1, (total+MENU_PAGE_ROWS-1)//MENU_PAGE_ROWS)
-        keys = {'terminal': [('m', 'market'), ('o', 'bounties'), ('j', 'jack'), ('c', 'collect'), ('v', 'forecast')],
+        keys = {'terminal': [*([('n', 'notices')] if panel.kind == 'terminal' and self.notices(session, panel) else []),
+                             ('m', 'market'), ('o', 'bounties'), ('j', 'jack'), ('c', 'collect'), ('v', 'forecast')],
             'market': [('d', 'bid'), ('u', 'buyout'), ('l', 'list'), ('m', 'my listings'),
                        ('c', 'collect'), ('k', 'cancel'), ('f', 'class'), ('s', 'sort')],
             'bounties': [('p', 'post')], 'items': [('enter', 'choose')],
@@ -195,6 +203,13 @@ class Views:
             'terminal': ['Service', 'Use'], 'expiry': ['Duration']}[panel.kind]
         body['clear_prompt'] = session.id not in self.prompts
         return body
+
+    def notices(self, session: Session, panel: Panel) -> tuple[str, ...]:
+        """#316 step 2 (G5, technical lead 7434784867): the open terminal's notices, if it carries any."""
+        avatar = self.owner.sim.avatars.get(session.user_id)
+        zone = self.owner.game.world.zones.get(avatar.actor.zone) if avatar and avatar.actor.zone else None
+        obj = zone.objects.get(panel.terminal) if zone else None
+        return tuple(obj.spec.params.get('notices', ())) if obj is not None else ()
 
     def prompt(self, session: Session, field: str, label: str) -> None:
         self.serial += 1
@@ -231,8 +246,14 @@ class Views:
                 panel.kind = 'bounties' if action == 'post' else 'collect' if action == 'collect' else 'market'
             return
         if panel.kind == 'terminal':
-            choice = {'m': 'market', 'o': 'bounties', 'j': 'jack', 'c': 'collect', 'v': 'forecast'}.get(key, row if key == 'enter' else '')
-            if choice == 'jack':
+            notices = self.notices(session, panel)
+            choice = {'m': 'market', 'o': 'bounties', 'j': 'jack', 'c': 'collect', 'v': 'forecast',
+                      **({'n': 'notices'} if notices else {})}.get(key, row if key == 'enter' else '')
+            if choice == 'notices' and notices:
+                self.close(session)
+                for notice in notices:  # #316 step 2 (G5): each notice one whole log entry (P12).
+                    owner.sim.log(session, notice)
+            elif choice == 'jack':
                 self.close(session)
                 owner.lat.jack_in(session, panel.terminal)
             elif choice == 'forecast':

@@ -43,13 +43,30 @@
       "required": true
     },
     {
+      "id": "ask-name",
+      "text": "Every lease has a clause. Nobody in here has read it. Seemed a good name for a bar.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "The Clause doesn't care who decanted you. It cares who's buying.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the name",
+      "hotkey": "a",
+      "ref": "ask-name",
+      "asks": "Why 'the Clause'?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Somebody's tally stopped at sixty-one. Nobody rubs it out.",

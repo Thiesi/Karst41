@@ -20,6 +20,16 @@
       "text": "You're new, so once. Draw on this street and we come for you. The Halo won't have you either.",
       "when": [
         "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake-again",
+      "text": "Still empty-handed. Good. Stay that way.",
+      "when": [
+        "is_wake",
         "not_signatory"
       ],
       "required": true
@@ -27,6 +37,12 @@
     {
       "id": "ask-peace",
       "text": "Nobody draws. Somebody does, we come for them, whoever they are. They pay. A few think they're quicker than us. Fewer are.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "ask-cost",
+      "text": "Fire on this street and we come, and the Halo shuts its door. Fire at another runner and you're Marked a quarter hour. Nobody here works you till it's gone.",
       "when": [],
       "required": false
     },
@@ -44,6 +60,16 @@
       "hotkey": "a",
       "ref": "ask-peace",
       "asks": "What's the arrangement here?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask what it costs",
+      "hotkey": "c",
+      "ref": "ask-cost",
+      "asks": "What happens if I draw?",
       "when": [
         "not_marked"
       ]
