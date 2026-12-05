@@ -116,7 +116,12 @@ def test_a_created_character_hears_o1_o2_o3_then_the_fallback_and_visit_four_wri
     assert TALKER in calls[0]['progress']['met_talkers']  # Visit 1: the meeting and the count, one settle.
     calls.clear()
     assert [visit(game, caller) for _ in range(2)] == [AFTER, AFTER]
-    assert calls == [] and player(game, caller).progress['talk_visits'] == {TALKER: 3}
+    # #316 batch 3b: the first AFTER adds to the heard words (NEARBY's speech
+    # mark keeps them), so visit four writes once, with no count; visit five
+    # writes nothing.
+    assert [(c['progress']['heard_lines'][TALKER], c['progress']['talk_visits'])
+            for c in calls] == [(sorted([O1, O2, O3, AFTER]), {TALKER: 3})]
+    assert player(game, caller).progress['talk_visits'] == {TALKER: 3}
 
 
 def test_an_unread_body_hears_them_in_order_held_in_the_wake_record(content):
