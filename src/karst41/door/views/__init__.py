@@ -6,7 +6,7 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.chrome import box, render_frame
-from karst41.door.fit import fit_text, talk_rows
+from karst41.door.fit import fit_text, key_row, talk_rows
 from karst41.door.layout import Layout, Rect
 from karst41.door.palette import Palette
 
@@ -51,8 +51,8 @@ def render_menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
                    truncate(text, listing.width).ljust(listing.width), palette.style("text", reverse=selected))
     for index, line in enumerate(fit_text(str(body.get("detail", "")), shape.detail.width, shape.detail.height)):
         buffer.put(shape.detail.x, shape.detail.y + index, line, palette.style())
-    actions = "  ".join(f"{a.get('key', '')} {a.get('label', '')}" for a in body.get("actions", []))
-    buffer.put(shape.actions.x, shape.actions.y, truncate(actions + "  Esc/B " + str(body.get("back") or "back"), shape.actions.width), palette.style("hint"))
+    buffer.put(shape.actions.x, shape.actions.y,
+               key_row(body.get("actions", []), str(body.get("back") or "back"), shape.actions.width), palette.style("hint"))
 
 
 def _render_talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, palette: Palette) -> None:

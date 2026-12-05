@@ -2,16 +2,16 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "f835ad82141063d6b38dd9719e049b9931523f48046ab190ea69e76a4bd99f31",
-  "cases": 11040,
+  "sha256": "e5bb0380ab61690632059651cd9531b30756077d5166aa2b1dfa3d6602a56b5a",
+  "cases": 11112,
   "handlers": {
-    "characters": 1384,
+    "characters": 1402,
     "combat": 100,
     "commerce": 274,
     "contracts": 144,
     "fabrication": 34,
     "interlock": 412,
-    "lattice": 8280,
+    "lattice": 8334,
     "npcs": 2,
     "relays": 36,
     "terminal": 356,
@@ -77,6 +77,11 @@
       "sha256_from": "379eb5b4de73f291980df8f7487f0a0d9094face4607af309b8ab65a308a6543",
       "reason": "#316 step 5: the Sodium Row boundary 'boundary-oldworks-main' answers with its own unavailable_text; 11040 cases and every handler count unchanged. 18 rows change, each only in its log line 'Construction blocks this route.' -> 'Shuttered from the Old Works side. A fresh tag on it reads NOT YET.': the unjacked interact cases (key and intent) at the 9 tiles (95..97, 1..3) around the shutter on sodium-row. Measured on main 51bc1500 (#366). Confirmed by the owner in the engineer's session.",
       "approval": "https://github.com/Thiesi/Karst41/issues/316#issuecomment-7388015451"
+    },
+    {
+      "sha256_from": "f835ad82141063d6b38dd9719e049b9931523f48046ab190ea69e76a4bd99f31",
+      "reason": "#316 step 2 (G6): Vesper's shelf, a new `fixture` object 'vesper-shelf' at (27, 2) in sodium-tin-halo, adds 72 cases (11040 -> 11112): the 3x3 around it, (26..28, 1..3), 8 cases per tile. characters 1384 -> 1402 (the unjacked E pair at each tile logs the shelf's look) and lattice 8280 -> 8334 (the J and jacked pairs, as elsewhere); every other handler count unchanged. No existing row is removed or changed (row diff against main 124b4fa2). The civic board's notices (G5) change no row. Confirmed by the owner with these exact values.",
+      "approval": "https://github.com/Thiesi/Karst41/issues/316#issuecomment-7445849309"
     }
   ]
 }

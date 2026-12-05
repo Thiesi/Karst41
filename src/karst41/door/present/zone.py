@@ -23,7 +23,8 @@ THINGS = {"terminal": ("§", "thing_terminal"), "descent_console": ("§", "thing
           "vendor": ("$", "thing_vendor"), "bank": ("$", "thing_vendor"), "hardware": ("■", "thing_hardware"),
           "door": ("+", "thing_door"), "apartment_door": ("+", "thing_door"), "gate": ("+", "thing_door"),
           "shutter": ("+", "thing_door"), "relay": ("Ω", "thing_terminal"), "light": ("☼", "thing_light"),
-          "vat": ("Θ", "thing_vat"), "cache": ("*", "thing_vendor"), "beacon": ("♦", "player_crew"),
+          "vat": ("Θ", "thing_vat"), "cache": ("*", "thing_vendor"), "fixture": ("π", "thing_vendor"),
+          "beacon": ("♦", "player_crew"),
           "exit": ("»", "thing_exit"), "hazard": ("‼", "thing_hazard")}
 TILE_ROLES = {"wall": "wall", "door": "thing_door", "locked-door": "thing_door", "terminal": "thing_terminal",
               "relay": "thing_terminal", "exit": "thing_exit", "hazard": "thing_hazard", "vendor": "thing_vendor",
@@ -301,7 +302,8 @@ def actor_shape(entry: dict[str, Any]) -> str:
 # and NEARBY's own sources, so nothing undisclosed can reach the legend.
 THING_WORDS = {"vat": "decant vat", "vendor": "desk, table or counter", "bank": "bank counter",
                "terminal": "terminal", "descent_console": "terminal", "relay": "relay", "light": "light",
-               "hardware": "street hardware", "cache": "dropped goods", "beacon": "crew beacon",
+               "hardware": "street hardware", "cache": "dropped goods", "fixture": "shelf or fixture",
+               "beacon": "crew beacon",
                "door": "door inside a place", "apartment_door": "door inside a place", "gate": "gate",
                "shutter": "shutter", "exit": "way out", "hazard": "hazard"}
 TILE_WORDS = {"wall": "wall", "door": "door inside a place", "locked-door": "locked door", "exit": "way out",

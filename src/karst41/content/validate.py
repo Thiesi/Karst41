@@ -619,6 +619,19 @@ class _Validator:
                         self.report(*owner, 'scripted machine-mind records cannot be physical talkers', obj.id)
             if obj.params.get("inspect_verb", "inspect") not in ("inspect", "look at"):
                 self.report(*owner, "inspect_verb must be inspect or look at", obj.id)
+            # #316 step 2 (G6, technical lead 7434784867): a fixture is looked at, never used.
+            look = obj.params.get("look")
+            if obj.kind == "fixture" and not (isinstance(obj.params.get("name"), str) and obj.params["name"]):
+                self.report(*owner, "a fixture needs a name", obj.id)
+            if (obj.kind == "fixture") != (look is not None):
+                self.report(*owner, "look belongs on a fixture, and a fixture needs a look", obj.id)
+            elif look is not None and not (isinstance(look, str) and look.strip() and "\n" not in look):
+                self.report(*owner, "look must be one line of text", obj.id)
+            # G5: a terminal may carry notices, each one whole log entry.
+            notices = obj.params.get("notices")
+            if notices is not None and (obj.kind != "terminal" or not isinstance(notices, list) or not notices
+                                        or not all(isinstance(n, str) and n.strip() and "\n" not in n for n in notices)):
+                self.report(*owner, "notices must be a terminal's list of one-line texts", obj.id)
             if obj.kind == "salvage_field":
                 fields += 1
                 if type(obj.params.get("ring")) is not int or obj.params["ring"] not in (1, 2, 3, 4):

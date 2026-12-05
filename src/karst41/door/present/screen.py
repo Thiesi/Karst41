@@ -10,7 +10,7 @@ from dataclasses import replace
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
-from karst41.door.fit import fit_text, talk_rows
+from karst41.door.fit import fit_text, key_row, talk_rows
 from karst41.layout import Layout, Rect
 from karst41.door.present import chrome, zone
 from karst41.door.present.paint import Paint
@@ -63,8 +63,8 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
                    paint('panel_text', reverse=cursor == index or cursor == row.get('id')))
     for index, line in enumerate(fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)):
         buffer.put(shape.detail.x, shape.detail.y + index, line, paint('panel_text'))
-    actions = '  '.join(f"{a.get('key', '')} {a.get('label', '')}" for a in body.get('actions', []))
-    buffer.put(shape.actions.x, shape.actions.y, truncate(actions + '  Esc/B ' + str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
+    buffer.put(shape.actions.x, shape.actions.y,
+               key_row(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
 def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> None:

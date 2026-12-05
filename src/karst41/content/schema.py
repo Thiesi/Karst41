@@ -155,7 +155,7 @@ ObjectKind = Literal[
     "apartment_door", "light", "hardware", "descent_console", "workshop",
     "bank", "turret", "camera", "shutter", "cable_car", "pump", "lift",
     "patrol_beacon", "gate", "gantry", "salvage_node", "salvage_field",
-    "storage", "apartment_safe", "bed",
+    "storage", "apartment_safe", "bed", "fixture",
 ]
 
 

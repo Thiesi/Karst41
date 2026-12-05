@@ -20,6 +20,16 @@
       "text": "First time down the Stair? Walk to the end. Everybody does.",
       "when": [
         "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake-again",
+      "text": "Five bars and a door at the end. Takes a minute to walk and a night to finish.",
+      "when": [
+        "is_wake",
         "not_signatory"
       ],
       "required": true
@@ -27,6 +37,12 @@
     {
       "id": "ask-end",
       "text": "The Halo. Vesper. Work if you want it, a price on it either way. Everybody ends up there.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "ask-bars",
+      "text": "Upstairs by the Stair is Halvard and Sablier. Long Shift's Kestrel. Quarter Tone's the Choir, so keep it down. The Clause takes anyone. Spare Parts is Unmoored. Then the Halo.",
       "when": [],
       "required": false
     },
@@ -44,6 +60,16 @@
       "hotkey": "a",
       "ref": "ask-end",
       "asks": "What's down the end?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the bars",
+      "hotkey": "r",
+      "ref": "ask-bars",
+      "asks": "Whose bar is whose?",
       "when": [
         "not_marked"
       ]

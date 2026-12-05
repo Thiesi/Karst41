@@ -30,8 +30,9 @@ from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).parents[2]
 FIRST_JOB = 'vesper-first-thing'
+# Owner change for canon consistency (#316 7426667659): "Was a runner once", not "Been dead".
 RUNNER = ("There's a voice on the Old Works wire. Calls itself Ninety-Nine, calls everyone kid. "
-          "Been dead longer than you've been alive. Better company than most of us.")
+          "Was a runner once, longer ago than you've been alive. Better company than most of us.")
 VESPER = ("Good. That's a thing done. Old Works has a voice that calls itself Ninety-Nine, and Ilka Strand "
           "pays for anyone who'll listen. The street's shut for now, sweetheart. Doors open.")
 NOTE = ("If you're reading this on the Row, you're one street short, kid. Somebody keeps leaving me on "
@@ -60,7 +61,8 @@ def test_the_runner_names_ninety_nine_only_after_the_first_job(content):
     assert line(content, 'row-unmoored-runner')[0] == 'greeting'
     assert line(content, 'row-unmoored-runner', completed=frozenset({FIRST_JOB})) == ('ninety-nine', RUNNER)
     ids = [ln.id for ln in content.dialogue['row-unmoored-runner'].lines]
-    assert ids == ['member', 'enemy', 'ghost', 'ninety-nine', 'greeting']  # member, enemy, ghost stay first.
+    # member, enemy, ghost stay first; step 2's ask answers (#316 7426312864) never show as page lines.
+    assert ids == ['member', 'enemy', 'ghost', 'ninety-nine', 'ask-jack', 'ask-oldworks', 'greeting']
     assert line(content, 'row-unmoored-runner', completed=frozenset({FIRST_JOB}), faction='unmoored')[0] == 'member'
 
 

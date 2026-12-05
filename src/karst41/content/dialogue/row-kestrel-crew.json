@@ -32,13 +32,38 @@
       "required": true
     },
     {
+      "id": "ask-trams",
+      "text": "Kestrel owns them. The Dispatcher runs them. Nobody's met the Dispatcher. It held me nine minutes at the Rim tonight and never said why.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Long Shift's open every hour a tram runs. That's every hour.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "Still walking it? Should've put a tram in. I say that every shift.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the trams",
+      "hotkey": "a",
+      "ref": "ask-trams",
+      "asks": "Who runs the trams?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Dispatcher held me at the Rim for nine minutes. No reason given. There's never a reason.",

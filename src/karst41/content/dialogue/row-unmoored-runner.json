@@ -33,11 +33,23 @@
     },
     {
       "id": "ninety-nine",
-      "text": "There's a voice on the Old Works wire. Calls itself Ninety-Nine, calls everyone kid. Been dead longer than you've been alive. Better company than most of us.",
+      "text": "There's a voice on the Old Works wire. Calls itself Ninety-Nine, calls everyone kid. Was a runner once, longer ago than you've been alive. Better company than most of us.",
       "when": [
         "completed_contract vesper-first-thing"
       ],
       "required": true
+    },
+    {
+      "id": "ask-jack",
+      "text": "Any public terminal. The Row's got three. Arrows follow the links, J brings you back. Trace down here is Sable's, so jack light.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "ask-oldworks",
+      "text": "The next street over, past the Halo. Shuttered from their side tonight. Row 3's terminal is the closest you'll get.",
+      "when": [],
+      "required": false
     },
     {
       "id": "greeting",
@@ -46,7 +58,29 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about jacking in",
+      "hotkey": "a",
+      "ref": "ask-jack",
+      "asks": "Where do I jack in?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about Old Works",
+      "hotkey": "o",
+      "ref": "ask-oldworks",
+      "asks": "What's Old Works?",
+      "when": [
+        "completed_contract vesper-first-thing",
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Thirty seconds of dark. You'd be amazed what thirty seconds is worth on this street.",

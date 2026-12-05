@@ -221,7 +221,8 @@ class ZoneSimulation:
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter"):
                 zone.set_door(obj.spec.id, not obj.open)
             else:
-                self.log(session, str(obj.spec.params.get("name", obj.spec.id)))
+                # #316 step 2 (G6): a fixture's `look` is what you see; anything else logs its name.
+                self.log(session, str(obj.spec.params.get("look") or obj.spec.params.get("name", obj.spec.id)))
 
     def connect(self, session: Session) -> None:
         if session.role != "caller":

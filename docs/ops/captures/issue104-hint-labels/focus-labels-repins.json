@@ -191,6 +191,16 @@
         ]
       ],
       "reason": "#316 step 5: the Sodium Row boundary is renamed 'Old Works shutter'; 'Construction boundary' stays on the other boundaries (owner approval https://github.com/Thiesi/Karst41/issues/316#issuecomment-7388015451)"
+    },
+    {
+      "removed": [],
+      "added": [
+        [
+          "inspect",
+          "Vesper's shelf"
+        ]
+      ],
+      "reason": "#316 step 2 (G6): Vesper's shelf, a `fixture` in her back room, inspected (owner approval https://github.com/Thiesi/Karst41/issues/316#issuecomment-7446248785)"
     }
   ]
 }
