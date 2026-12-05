@@ -61,7 +61,7 @@
       "controls": [
         {
           "id": "relay_vendor_lock",
-          "label": "relay_vendor_lock",
+          "label": "Relay vendor lock",
           "target": {
             "zone": "oldworks-yards",
             "object": "relay-yard"
@@ -104,7 +104,7 @@
       "controls": [
         {
           "id": "relay_open",
-          "label": "relay_open",
+          "label": "Relay override",
           "target": {
             "zone": "oldworks-yards",
             "object": "relay-yard"

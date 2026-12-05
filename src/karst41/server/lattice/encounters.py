@@ -17,12 +17,14 @@ from typing import TYPE_CHECKING, Any
 from karst41.layout import compute as screen_layout
 from karst41.content.schema import DataSpec, ProgramTemplate
 from karst41.formatting import display_number
+from karst41.hints import keymap_named, resolve_keys
 from karst41.server.event_forecast import FORECAST_ASSET
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
 from karst41.server.items import make_item
 from karst41.server.lattice.cores import CORE_IDLE_RESET_SECONDS, TRACE_PER_SECOND, CoreGraph, trace_thresholds
 from karst41.server.lattice.ice import Ice, IceEvent, Location, Runner
+from karst41.server.lattice.lines import CORE_ENTRY, PINNED, SILT_ENTRY
 from karst41.server.lattice.presence import INTEGRITY_MAX, Presence, Procedure, directional_neighbour, movement_ticks
 from karst41.server.lattice.programs import Cast, Effects, attack_damage, bind, can_cast, cast_ticks, occupied_slots, ticks, trace_gain, learn as learn_program
 from karst41.server.lattice.silt import Descent, adjacent_hidden, generate, survey_directions
@@ -161,6 +163,11 @@ class Encounters:
     def actor(self, presence: Presence):
         return self.combat.actor(self.game.players[presence.player_id])
 
+    def keys(self, presence: Presence, text: str) -> str:
+        """`text` with its `{action}` keys named in the caller's keymap (#316 batch 2)."""
+        session = self.session(presence.player_id)
+        return resolve_keys(text, keymap_named(self.content.keymaps, session.keymap_id if session else None))
+
     def log(self, presence: Presence, text: str, warning: bool = False, *, kind: LogKind = "system") -> None:
         session = self.session(presence.player_id)
         if session and not session.closed:
@@ -274,7 +281,7 @@ class Encounters:
         if not spec.training:  # The training core enters with 8.1 and 8.2 alone (creative lead).
             self.end_run(player)
             self.runs[player.id] = CoreRun(player.id, core_id)
-            self.log(presence, "You enter "+spec.name+". B returns along the entry; J starts escape.")
+            self.log(presence, "You enter "+spec.name+". "+self.keys(presence, CORE_ENTRY))
             self.log_place(presence, instance.graph.room(instance.graph.entry), spec)
         if black:
             self.log(presence, "BLACK ICE / NPC BODY RISK remains active for this run.", True)
@@ -369,7 +376,7 @@ class Encounters:
             if cell.hidden and target not in presence.found_silt.get(instance.id, set()):
                 raise ValueError("Survey or Lantern can reveal that branch. A visible route continues.")
         if self.clock.now_tick() < presence.pinned_until:
-            raise ValueError("You are pinned. J still starts escape.")
+            raise ValueError(self.keys(presence, PINNED))
         if not self.idle(presence):
             raise ValueError("Finish or cancel the current action first.")
         retreat = (instance.graph.band.route(presence.room, instance.graph.entry,
@@ -470,7 +477,7 @@ class Encounters:
         presence.found_silt.setdefault(iid, set()).add(presence.room)
         self.lat.sense_hidden(presence)
         self.follow(presence)
-        self.log(presence, f"SILT / {band.name}. No trace. B follows the riser; J starts escape.")
+        self.log(presence, f"SILT / {band.name}. No trace. "+self.keys(presence, SILT_ENTRY))
         self.log(presence, "NPC BLACK FEEDBACK / BODY RISK below remains active.", True)
 
     def survey(self, presence: Presence, sample: bool = False) -> None:
@@ -1290,13 +1297,19 @@ class Encounters:
             rows.append({"id": "descend", "cells": ["Descend with NPC risk", "BLACK ICE can injure body"]})
         for data in room.data:
             source = self.lat.sources.refresh(self.source(presence, data), data, self.clock.now_tick())
-            done = data.scope != "shared" and self.source(presence, data) in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+            receipts = self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+            key = self.source(presence, data)
+            locked = data.scope == "mission" and not self.mission_of(player.id, data.id)
+            # #316 batch 2: with no mission binding it, the key ends in
+            # `:mission:unassigned`; a receipt under any earlier mission means
+            # the caller already lifted it, and done beats locked.
+            lifted = locked and any(k.startswith(key.rpartition(":mission:")[0]+":mission:") for k in receipts)
+            done = data.scope != "shared" and (key in receipts or lifted)
             read = done and data.kind == "text" and data.asset in self.content.text
             evidence = done and data.kind == "evidence" and data.asset in self.content.evidence
-            locked = data.scope == "mission" and not self.mission_of(player.id, data.id)
             rows.append({"id": "read:"+data.asset if read else "evidence:"+data.asset if evidence else f"lift:{data.id}:{source.generation}", "cells": [data.label or data.id,
                 f"{data.amount} chits" if data.kind == "chits" else DATA_KIND_WORDS.get(data.kind, data.kind),
-                "needs contract" if locked else "recorded" if done else "ready" if source.available else "replenishing"]})
+                "recorded" if done else "needs contract" if locked else "ready" if source.available else "replenishing"]})
             offer = self.lat.sources.crew_offers.get(self.lat.sources.unit_id(self.source(presence, data), source.generation), {})
             turn = self.game.crews.offer_label(offer)
             if turn:

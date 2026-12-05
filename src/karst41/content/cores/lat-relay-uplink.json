@@ -52,7 +52,7 @@
       "controls": [
         {
           "id": "relay_open",
-          "label": "Relay terminal override",
+          "label": "Relay override",
           "target": {
             "zone": "scour-ring-1",
             "object": "relay-mile"
