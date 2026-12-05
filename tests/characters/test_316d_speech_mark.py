@@ -135,3 +135,16 @@ def test_the_mark_is_recomputed_only_on_a_facts_change_never_per_publish(game: H
     zone.revision += 1
     game.step()
     assert len(calls) == 1
+
+
+def test_a_caller_who_has_heard_nobody_takes_the_cheap_path(game: HeadlessServer, monkeypatch) -> None:
+    """Most publishes (and every S11 caller): nothing heard, so no facts, no key, no cache entry."""
+    caller, zone, dolf = setup(game)
+    beside(game, caller, zone, dolf)
+    dialogue = game.core.dialogue
+    monkeypatch.setattr(dialogue, 'facts', lambda session, talker: (_ for _ in ()).throw(AssertionError('facts read')))
+    for _ in range(20):
+        zone.revision += 1
+        game.step()
+    assert caller.session.id not in dialogue.speech
+    assert all('speech' not in entry for entry in nearby(game, caller))

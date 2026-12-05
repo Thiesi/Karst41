@@ -50,6 +50,10 @@ class TalkerMenu:
     hit_serial: int
 
 
+NO_MARKS: frozenset[str] = frozenset()
+"""#316 batch 3b: no NEARBY talker carries the speech mark."""
+
+
 class Dialogue:
     def __init__(self, core: Any) -> None:
         self.core, self.game, self.clock = core, core.characters, core.clock
@@ -375,9 +379,11 @@ class Dialogue:
         player = self.game.players.get(session.player_id)
         if player is None:
             return frozenset()
-        heard = player.progress.get('heard_lines') or {}
+        heard = player.progress.get('heard_lines')
+        if not heard:
+            return NO_MARKS  # Nobody heard yet (and every S11 caller): no key, no clock.
         if present is None:
-            present = self.speech_present.get(session.id, frozenset())
+            present = self.speech_present.get(session.id, NO_MARKS)
         self.speech_present[session.id] = present
         present = frozenset(tid for tid in present if tid in heard)  # An undo may have dropped one.
         # Each session's minute starts at its own second, so the time-based
@@ -408,8 +414,11 @@ class Dialogue:
         (Tab sorts its own candidates; focus is the interaction resolver).
         """
         player = self.game.players.get(session.player_id)
-        nearby = body.get('nearby') or []
-        heard = (player.progress.get('heard_lines') or {}) if player is not None else {}
+        nearby = body.get('nearby')
+        heard = player.progress.get('heard_lines') if player is not None else None
+        if not heard or not nearby:
+            self.speech_present[session.id] = NO_MARKS
+            return
         talkers: dict[str, str] = {}
         for entry in nearby:
             actor = self.world.actors.get(entry['id'])
