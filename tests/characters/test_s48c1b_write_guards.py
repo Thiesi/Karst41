@@ -70,6 +70,7 @@ SETTLES = {
     "contract_engine.py::Contracts.write",
     "contracts/scenes.py::Scenes.escorts",
     "dialogue_runtime.py::Dialogue.open",
+    "dialogue_runtime.py::Dialogue.keep_heard",  # #316 batch 3b, a free talk's heard line: guard 2 via Commerce.settle; an unread body holds it live.
     "dialogue_runtime.py::Dialogue.undo_meeting.restore",
     "drones.py::Drones.checkpoint",
     "drones.py::Drones.command",

@@ -164,3 +164,16 @@ def test_a_combat_mark_is_a_facts_change(game: HeadlessServer) -> None:
     game.core.combat._mark_player(actor, target, indirect=False)
     assert game.core.characters.players[pid].marked_until is not None
     assert game.core.characters.facts_revision.get(pid, 0) == before + 1
+
+
+def test_a_free_talk_never_waits_on_a_settle_for_its_heard_line(game: HeadlessServer, monkeypatch) -> None:
+    """Head review 7431765692: a met talker's page used to open with no write;
+    keeping a changed heard line must not refuse it while commerce is busy."""
+    caller, zone, dolf = setup(game)
+    contact = beside(game, caller, zone, dolf)
+    talk(game, caller, contact)  # Met, heard `first`; the page would now say `greeting`.
+    player = game.core.characters.players[caller.session.player_id]
+    monkeypatch.setattr(game.core.commerce, 'settle', lambda *args, **kwargs: False)  # A transfer in flight.
+    game.core.dialogue.open(caller.session, contact, game.clock.now_tick())
+    assert caller.session.id in game.core.dialogue.menus  # The page opened.
+    assert player.progress['heard_lines'] == {'dolf': 'first'}  # Not kept: the mark stays till the next talk.

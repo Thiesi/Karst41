@@ -1017,6 +1017,7 @@ class Characters:
             previous = player.legal_at
             player.update_personhood(self.identities[player.bbs_user_id], self.clock.now_utc())
             if previous != player.legal_at:
+                self.touch(player.id)  # #316 batch 3b: `legal` and `signatory` are dialogue facts.
                 self.queue("save", player.bbs_user_id, player, immediate=True)
         for avatar in self.sim.avatars.values():
             actor = avatar.actor

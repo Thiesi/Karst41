@@ -320,8 +320,11 @@ class Dialogue:
         # #316 batch 3b: the page line heard now, kept per character so NEARBY
         # can mark a talker whose page would say something else.
         heard = self.heard_after(player, talker, facts) if player is not None else None
-        if met and not counting and not used and heard is None:
-            self.show(session, contact, line, tick)
+        if met and not counting and not used:
+            # A talk that writes nothing else never waits on a settle: the page
+            # shows first, and the heard line is kept only if one can start.
+            if self.show(session, contact, line, tick) and heard is not None:
+                self.keep_heard(player, heard)
             return
         player = self.game.players[session.player_id]
         wake = self.game.wakes.get(session.id)
@@ -434,6 +437,24 @@ class Dialogue:
             if talkers.get(entry['id']) in marks:
                 entry['speech'] = True
         nearby.sort(key=lambda entry: not entry.get('speech'))  # Stable: the rest keep their order.
+
+    def keep_heard(self, player: Any, heard: dict[str, str]) -> None:
+        """#316 batch 3b: keep the heard line after a page that wrote nothing else.
+
+        Best effort: an unread body holds it live; a busy commerce queue
+        skips it, and the mark simply stays until the next talk.
+        """
+        if self.game.unread(player.id):
+            player.progress['heard_lines'] = heard
+            self.game.touch(player.id)
+            return
+        progress = deepcopy(player.progress)
+        progress['heard_lines'] = heard
+        try:
+            self.commerce.settle(player, {'progress': progress}, self.commerce.items,
+                                 self.commerce.caches, self.commerce.serial, lambda success: None)
+        except ValueError:
+            pass
 
     def heard_after(self, player: Any, talker: DialogueNode, facts: Facts) -> dict[str, str] | None:
         """#316 batch 3b: `heard_lines` after this open, or None when it would not change.
