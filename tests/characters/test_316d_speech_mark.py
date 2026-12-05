@@ -148,3 +148,19 @@ def test_a_caller_who_has_heard_nobody_takes_the_cheap_path(game: HeadlessServer
         game.step()
     assert caller.session.id not in dialogue.speech
     assert all('speech' not in entry for entry in nearby(game, caller))
+
+
+def test_a_combat_mark_is_a_facts_change(game: HeadlessServer) -> None:
+    """A Mark is set in memory, not by a commit; `not_marked` gates many Row lines,
+    so it bumps the facts revision at once instead of waiting for the minute."""
+    caller, zone, dolf = setup(game)
+    other = game.connect({'user_id': 2, 'handle': 'Wren', 'node_name': 'S316'})
+    create(game, other, name='Wren', card='none')
+    beside(game, other, zone, dolf)  # Any free tile in the Halo; (34, 12) is the caller's.
+    game.step(2)
+    pid = caller.session.player_id
+    actor, target = game.core.world.actors[pid], game.core.world.actors[other.session.player_id]
+    before = game.core.characters.facts_revision.get(pid, 0)
+    game.core.combat._mark_player(actor, target, indirect=False)
+    assert game.core.characters.players[pid].marked_until is not None
+    assert game.core.characters.facts_revision.get(pid, 0) == before + 1

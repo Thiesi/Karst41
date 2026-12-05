@@ -290,11 +290,18 @@ class Combat:
         bodies = (source, target) if indirect else (source,)
         return not all(self.world.zones[actor.zone].safety_at(actor.position) == "open" for actor in bodies)
 
+    def touch_facts(self, pid: str) -> None:
+        """#316 batch 3b: a Mark set or ended in memory, not by a commit, is a dialogue fact."""
+        touch = getattr(self.game, 'touch', None)
+        if touch is not None:
+            touch(pid)
+
     def _mark_player(self, source: Actor, target: Actor, *, indirect: bool) -> None:
         if not self.would_mark(source, target, indirect=indirect):
             return
         player = self.game.players[source.id]
         player.marked_until = datetime.fromtimestamp(self.now()+rules.MARKED_SECONDS, timezone.utc).isoformat()
+        self.touch_facts(player.id)
         zone = self.world.zones[target.zone]
         if zone.template.meta.truce:
             # S44: the Halo's door reads this Mark's own expiry; a later Mark
@@ -1081,6 +1088,7 @@ class Combat:
             expired = False
             if player.marked_until and not actor.marked:
                 player.marked_until = None
+                self.touch_facts(player.id)
                 expired = True
                 if was_marked:
                     self.log(actor, "Your Mark ends.")
