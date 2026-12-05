@@ -12,7 +12,8 @@ from karst41.server.protocol import Frame
 from karst41.server.quality import detail
 from karst41.server.rules.market import BOUNTY_MIN_TARGET_GRADE, LISTING_EXPIRIES, MARKET_ACTION_SECONDS, fee
 from karst41.server.sessions import MARKET_PER_SECOND, Session
-from karst41.server.wake import menu
+from karst41.layout import compute as screen_layout, wrapped
+from karst41.server.wake import menu, pages
 from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
 
 
@@ -197,12 +198,41 @@ class Views:
             'expiry': [('enter', 'choose')]}[panel.kind]
         body['actions'] = [{'key': k, 'label': label} for k, label in
                            ([('y', 'confirm')] if panel.confirmation else keys)]
+        if body['actions'] and body['actions'][0]['key'] == 'n' and panel.kind == 'terminal' and not panel.confirmation:
+            # Presentation lead (#378 7446340174): the Notices row is under the cursor and
+            # the bottom line names N, so the panel's own key row lets it go first.
+            body['actions'][0]['yields'] = True
         body['columns'] = {'market': ['Item', 'Bid/ask', 'Time', 'Seller'],
             'bounties': ['Name / handle', 'Chits', 'Posters'], 'targets': ['Name', 'Handle', 'Grade'],
             'items': ['Item', 'Quality'], 'collect': ['Item', 'Collection'],
             'terminal': ['Service', 'Use'], 'expiry': ['Duration']}[panel.kind]
         body['clear_prompt'] = session.id not in self.prompts
         return body
+
+    def notice_pages(self, session: Session, panel: Panel) -> list[list[str]]:
+        """The open terminal's notices, wrapped whole and paged like a `read` offer's page."""
+        page = screen_layout(session.caps['width'], session.caps['height']).briefing
+        return pages(wrapped('\n\n'.join(self.notices(session, panel)), page.width), page.rows)
+
+    def notice_page(self, session: Session, panel: Panel) -> dict[str, Any]:
+        """#316 step 2 (G5): the flowed `text` page the dialogue `read` offer uses (7446273791)."""
+        book = self.notice_pages(session, panel)
+        index = min(panel.cursor, len(book)-1)
+        zone = self.owner.game.world.zones.get(self.owner.sim.avatars[session.user_id].actor.zone)
+        obj = zone.objects.get(panel.terminal) if zone else None
+        name = str(obj.spec.params.get('name', 'Notices')) if obj is not None else 'Notices'
+        # Presentation lead (#378 7446340174): `(n/m)` only when there is more than one page.
+        count = f' ({index+1}/{len(book)})' if len(book) > 1 else ''
+        return {'title': f'{name.upper()} - NOTICES{count}', 'lines': book[index],
+                'flow': True, 'page': 1, 'pages': 1,
+                'hint': 'Any key continues  Esc/B returns', 'clear_prompt': True}
+
+    def turn_notices(self, session: Session, panel: Panel, key: str) -> None:
+        """Esc/B, or any key on the last page, returns to the services rows; any other key turns the page."""
+        if key not in ('escape', 'b') and panel.cursor+1 < len(self.notice_pages(session, panel)):
+            panel.cursor += 1
+            return
+        panel.kind, panel.cursor = 'terminal', 0
 
     def notices(self, session: Session, panel: Panel) -> tuple[str, ...]:
         """#316 step 2 (G5, technical lead 7434784867): the open terminal's notices, if it carries any."""
@@ -250,8 +280,10 @@ class Views:
             choice = {'m': 'market', 'o': 'bounties', 'j': 'jack', 'c': 'collect', 'v': 'forecast',
                       **({'n': 'notices'} if notices else {})}.get(key, row if key == 'enter' else '')
             if choice == 'notices' and notices:
-                self.close(session)
-                for notice in notices:  # #316 step 2 (G5): each notice one whole log entry (P12).
+                # Technical lead 7446273791 (head review 7446198834): the notices on a page of
+                # their own, each whole, and each also logged once (P12) for scrollback.
+                panel.kind, panel.cursor = 'notices', 0
+                for notice in notices:
                     owner.sim.log(session, notice)
             elif choice == 'jack':
                 self.close(session)
@@ -357,6 +389,11 @@ class Views:
                     return True
             if not panel:
                 return False
+            if panel.kind == 'notices':
+                # A text page: keys turn it or return; its menu intents have no rows to act on.
+                if key or name == 'menu_close':
+                    self.turn_notices(session, panel, key or 'escape')
+                return True
             if name in ('menu_close', 'prompt_cancel') or key in ('escape', 'b'):
                 self.close(session)
             elif frame.type == 'line':
@@ -393,5 +430,6 @@ class Views:
             except (ValueError, KeyError):
                 self.close(session)
                 continue
-            self.owner.sim.external_views[sid] = 'menu', self.body(session, panel)
+            self.owner.sim.external_views[sid] = (('text', self.notice_page(session, panel)) if panel.kind == 'notices'
+                                                  else ('menu', self.body(session, panel)))
         self.requests = {sid: ids for sid, ids in self.requests.items() if sid in self.owner.game.sessions.active}

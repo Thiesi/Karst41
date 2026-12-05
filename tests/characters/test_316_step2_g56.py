@@ -5,12 +5,16 @@ Texts: the creative lead's 7426312864, approved by the owner as written in
 - G6: a `fixture` object, looked at, never used. E logs its `look` through the
   generic object fallback (which otherwise logs the object's name).
 - G5: a terminal's `notices`. Its menu gets a Notices row only when it carries
-  them; choosing it logs each notice as one whole entry (P12). Jack-in and the
-  board's contract stages are unchanged.
+  them. Choosing it opens the notices on a page of their own, each whole (the
+  flowed `text` page a `read` offer uses; technical lead 7446273791, after head
+  review 7446198834), and logs each as one whole entry (P12). Esc/B returns to
+  the services rows. Jack-in and the board's contract stages are unchanged.
 """
 
 from dataclasses import replace
 from pathlib import Path
+
+import pytest
 
 from karst41.content.loader import load_content
 from karst41.content.validate import validate
@@ -102,7 +106,21 @@ def terminal_menu(game, caller):
     return views, views.menus.get(caller.session.id)
 
 
-def test_the_boards_menu_has_a_notices_row_that_logs_each_notice_whole(game: HeadlessServer) -> None:
+NL = chr(10)
+
+
+def paragraphs(lines: list[str]) -> list[str]:
+    """A page's wrapped lines back as whole texts, one per paragraph."""
+    return [' '.join(part.split(NL)) for part in NL.join(lines).split(NL*2) if part.strip()]
+
+
+def page(game, caller) -> dict:
+    kind, body = game.core.characters.sim.external_views[caller.session.id]
+    assert kind == 'text'
+    return body
+
+
+def test_the_boards_menu_has_a_notices_row_that_opens_a_page_of_whole_notices(game: HeadlessServer) -> None:
     caller = caller_in(game, 'core-plaza', (68, 29))
     views, panel = terminal_menu(game, caller)
     assert panel is not None and panel.kind == 'terminal' and panel.terminal == 'civic-notice-board'
@@ -110,11 +128,30 @@ def test_the_boards_menu_has_a_notices_row_that_logs_each_notice_whole(game: Hea
     # Presentation lead 7434997714: Notices leads, with the cursor on it.
     assert rows == ['notices', 'market', 'bounties', 'jack', 'collect', 'forecast'] and panel.cursor == 0
     body = views.body(caller.session, panel)
-    assert body['actions'][0] == {'key': 'n', 'label': 'notices'}
+    assert body['actions'][0] == {'key': 'n', 'label': 'notices', 'yields': True}
     before = len(logged(caller))
     press(game, caller, 'n')
-    assert logged(caller)[before:] == list(NOTICES)  # One whole entry each, in order.
-    assert caller.session.id not in views.menus  # The menu closes so the log shows.
+    assert logged(caller)[before:] == list(NOTICES)  # Logged once each, whole, for scrollback.
+    shown = page(game, caller)
+    # Head review 7446198834: at 80x24 the 3-row log holds one notice; the page holds all three.
+    assert shown['title'] == 'CIVIC NOTICE BOARD - NOTICES' and shown['flow'] is True  # No (1/1) on one page.
+    assert paragraphs(shown['lines']) == list(NOTICES)
+    assert all(len(line) <= 51 for line in shown['lines'])  # The page width at 80x24, never cut.
+
+
+def test_esc_on_the_notices_page_returns_to_the_services_rows(game: HeadlessServer) -> None:
+    caller = caller_in(game, 'core-plaza', (68, 29))
+    views, panel = terminal_menu(game, caller)
+    press(game, caller, 'n')
+    act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+    kind, body = game.core.characters.sim.external_views[caller.session.id]
+    assert kind == 'menu' and panel.kind == 'terminal' and panel.cursor == 0
+    assert [row['id'] for row in views.rows(caller.session, panel)][0] == 'notices'
+    press(game, caller, 'enter')
+    act(game, caller, Frame('key', {'k': 'x', 't': 0}))  # Any key on the last page returns too.
+    assert game.core.characters.sim.external_views[caller.session.id][0] == 'menu'
+    act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+    assert caller.session.id not in views.menus  # And Esc there closes the services, as before.
 
 
 def test_f9_then_enter_reads_the_notices_and_the_hint_names_them(game: HeadlessServer) -> None:
@@ -124,7 +161,7 @@ def test_f9_then_enter_reads_the_notices_and_the_hint_names_them(game: HeadlessS
     views, panel = terminal_menu(game, caller)
     before = len(logged(caller))
     press(game, caller, 'enter')
-    assert logged(caller)[before:] == list(NOTICES) and caller.session.id not in views.menus
+    assert logged(caller)[before:] == list(NOTICES) and paragraphs(page(game, caller)['lines']) == list(NOTICES)
 
 
 def test_a_terminal_without_notices_has_no_row_and_n_does_nothing(game: HeadlessServer) -> None:
@@ -182,3 +219,36 @@ def test_notices_belong_on_a_terminal_as_one_line_texts(repo_root: Path) -> None
     assert message in broken(repo_root, 'core-plaza', 'civic-notice-board',
                              params={'name': 'Civic notice board', 'notices': ['one', 'two\nlines']})
     assert message in broken(repo_root, 'core-plaza', 'civic-descent', params={'notices': ['x']})
+
+
+# --- the 80x24 key row (presentation lead, #378 7446340174) ------------------------------
+
+@pytest.mark.parametrize('size, row', [
+    ((80, 24), 'm market  o bounties  j jack  c collect  v forecast  Esc/B back'),
+    ((132, 50), 'n notices  m market  o bounties  j jack  c collect  v forecast  Esc/B back')])
+def test_the_key_row_lets_notices_go_first_and_never_cuts(game: HeadlessServer, size, row) -> None:
+    from karst41.door.fit import key_row
+    from karst41.layout import compute
+    caller = game.connect(width=size[0], height=size[1])
+    create(game, caller, archetype=1, card='none')
+    place(game, caller, 'core-plaza', (68, 29))
+    game.step(3)
+    game.commit_commerce()
+    views, panel = terminal_menu(game, caller)
+    body = views.body(caller.session, panel)
+    assert key_row(body['actions'], 'back', compute(*size).menu.actions.width) == row
+    press(game, caller, 'n')  # The key still works when the row stops naming it.
+    assert page(game, caller)['title'] == 'CIVIC NOTICE BOARD - NOTICES'
+
+
+def test_a_row_without_a_yielding_group_keeps_its_old_cut() -> None:
+    from karst41.door.cells import truncate
+    from karst41.door.fit import key_row
+    actions = [{'key': k, 'label': label} for k, label in (('d', 'bid'), ('u', 'buyout'), ('l', 'list'),
+               ('m', 'my listings'), ('c', 'collect'), ('k', 'cancel'), ('f', 'class'), ('s', 'sort'))]
+    joined = '  '.join(f"{a['key']} {a['label']}" for a in actions)
+    for width in (30, 66, 106):
+        assert key_row(actions, 'back', width) == truncate(joined + '  Esc/B back', width)
+    assert key_row([], 'returns', 66) == '  Esc/B returns'
+    # Groups drop whole from the end once nothing yields any more; Esc/B stays whole.
+    assert key_row([{'key': 'n', 'label': 'notices', 'yields': True}, *actions[:3]], 'back', 27) == 'd bid  u buyout  Esc/B back'
