@@ -86,21 +86,44 @@ def static_glyph(world: Any, zone_id: str, tile: Tile) -> str | None:
     zone = world.zones.get(zone_id)
     if zone is None:
         return None
+    tile = (int(tile[0]), int(tile[1]))
+    found = static_index(content, zone).get(tile)
+    if found:
+        return found
+    tile_id = zone.template.tile_at(tile)
+    if tile_id is None or tile_id == 'floor' or tile_id not in content.tiles:
+        return None
     glyphs = content.glyphs.glyphs if content.glyphs else {}
-    if any(ex.out and not ex.hidden and tuple(ex.tile) == tuple(tile) for ex in zone.template.meta.exits):
-        return glyphs.get('exit', '»')
-    for obj in zone.objects.values():
-        spec = obj.spec
-        if tuple(spec.tile) != tuple(tile) or spec.params.get('dropped_item') or spec.kind == 'salvage_field':
-            continue
+    return glyphs.get(content.tiles[tile_id].glyph)
+
+
+def static_index(content: ContentTree, zone: Any) -> dict[Tile, str]:
+    """`{tile: glyph}` for a zone's ways out and static objects (2a).
+
+    Built once per zone template, lazily, from the template's own object
+    specs, the housing specs installed with it (`apartment_unit`) and its
+    `out` exits; rebuilt when the template or the glyph table is replaced
+    (housing install, a content reload). Runtime objects (a dropped cache, a
+    salvage field) are never read: their glyph would be live state on unseen
+    ground (technical lead, #374). A way out wins over an object on its tile.
+    """
+    glyphs = content.glyphs.glyphs if content.glyphs else {}
+    cached = zone.__dict__.get('_static_glyphs')
+    if cached is not None and cached[0] is zone.template and cached[1] is glyphs:
+        return cached[2]
+    specs = [*zone.template.meta.objects,
+             *(obj.spec for obj in zone.objects.values() if obj.spec.params.get('apartment_unit'))]
+    index: dict[Tile, str] = {}
+    for spec in specs:
         key = ('door' if spec.kind in DOOR_KINDS else 'bank' if spec.kind == 'bank'
                else 'vendor' if spec.params.get('vendor') else spec.kind)
         if key in glyphs:
-            return glyphs[key]
-    tile_id = zone.template.tile_at(tuple(tile))
-    if tile_id is None or tile_id == 'floor' or tile_id not in content.tiles:
-        return None
-    return glyphs.get(content.tiles[tile_id].glyph)
+            index.setdefault((int(spec.tile[0]), int(spec.tile[1])), glyphs[key])
+    for ex in zone.template.meta.exits:
+        if ex.out and not ex.hidden:
+            index[(int(ex.tile[0]), int(ex.tile[1]))] = glyphs.get('exit', '»')
+    zone.__dict__['_static_glyphs'] = (zone.template, glyphs, index)
+    return index
 
 
 def marked(world: Any, zone_id: str, marks: tuple[Tile, ...], **fields: Any) -> 'Guide':

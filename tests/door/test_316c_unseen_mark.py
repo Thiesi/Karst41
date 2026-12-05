@@ -151,3 +151,38 @@ def test_plain_floor_carries_no_glyph():
                  if tile == 'floor' and not any((x, y) == tuple(o.spec.tile) for o in zone.objects.values()))
     assert static_glyph(world, 'terraces-blocks', floor) is None
     assert marks.mark_glyphs({'objective': {'marks': [[*floor]]}}) == {}
+
+
+# --- the static index (technical lead, #374): runtime objects never reach a mark ------
+
+def runtime_object(game, zone_id, tile, kind, **params):
+    from karst41.content.schema import ObjectSpec
+    from karst41.server.world.zone import ObjectState
+    key = f'runtime-{kind}'
+    game.core.world.zones[zone_id].objects[key] = ObjectState(ObjectSpec(key, tile, kind, params=params))
+
+
+def test_a_dropped_cache_on_a_marked_unseen_tile_keeps_the_marks_glyph():
+    def drop(game):
+        runtime_object(game, 'core-plaza', PLAZA_EXIT, 'cache', dropped_item=True, name='Dropped goods')
+    body = job_body('core-plaza', (86, 10), (132, 50), before=drop)
+    assert body['objective']['marks'] == [[*PLAZA_EXIT, '»']]
+
+
+def test_a_runtime_object_on_a_marked_tile_never_changes_its_glyph():
+    """A runtime terminal (as a drone's) is live state: the index reads only template and housing specs."""
+    def terminal(game):
+        runtime_object(game, 'core-plaza', PLAZA_EXIT, 'terminal')
+    body = job_body('core-plaza', (86, 10), (132, 50), before=terminal)
+    assert body['objective']['marks'] == [[*PLAZA_EXIT, '»']]
+
+
+def test_the_index_is_rebuilt_when_the_template_is_replaced():
+    from karst41.content.schema import ObjectSpec
+    world = HeadlessServer(CONTENT, character_state={}).core.world
+    zone = world.zones['core-plaza']
+    assert static_glyph(world, 'core-plaza', PLAZA_EXIT) == '»'
+    meta = replace(zone.template.meta, objects=(*zone.template.meta.objects,
+                                                ObjectSpec('test-vendor', PLAZA_EXIT, 'vendor', params={'vendor': 'x'})))
+    zone.template = replace(zone.template, meta=meta)  # As a housing install or a reload replaces it.
+    assert static_glyph(world, 'core-plaza', PLAZA_EXIT) == '$'
