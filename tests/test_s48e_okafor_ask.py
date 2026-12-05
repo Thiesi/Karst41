@@ -55,7 +55,8 @@ def test_okafor_answers_what_the_clinic_charges_and_grants_nothing(content):
     game.step(2)
     assert game.core.dialogue.menus[sid].contact.talker == 'okafor'
     body = game.core.characters.sim.external_views[sid][1]
-    assert body['actions'] == [{'key': 'a', 'label': 'What does the clinic charge?'}]
+    # #316 step 2 (G2) adds Ask the way; the clinic ask stays first.
+    assert body['actions'] == [{'key': 'a', 'label': 'What does the clinic charge?'}, {'key': 'w', 'label': 'Ask the way'}]
     # A caller in the Wake hears her situation line; the greeting is for later visits.
     greeting = next(line for line in content.dialogue['okafor'].lines if line.id == 'greeting')
     assert greeting.text == ("Up you get. Ask me about the clinic before you sit down. "

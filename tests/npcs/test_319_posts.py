@@ -206,7 +206,8 @@ def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
     lease = "Days on the lease. A stroke a day. Ninety and you're your own, and we drink. Nobody gets chalked off early."
     # Owner-approved (#316 7245343043); a talk line for a Wake on the lease,
     # first time asked, ahead of the round-3 wake line (creative lead 7264241905).
-    assert [line.id for line in clause.lines] == ['legal', 'lease', 'wake', 'veteran', 'greeting']
+    # #316 step 2 (G2): the ask's answer line sits before the greeting.
+    assert [line.id for line in clause.lines] == ['legal', 'lease', 'wake', 'veteran', 'ask-name', 'greeting']
     assert clause.lines[1].text == lease and clause.lines[1].when == ('is_wake', 'not_signatory', 'visits_below 1')
     assert lease not in {b.text for b in clause.barks}
     every = [line.text for t in talkers for line in content.dialogue[t].lines] + [
