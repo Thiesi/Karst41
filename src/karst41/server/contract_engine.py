@@ -23,6 +23,7 @@ from karst41.server.progression import Grant, award
 from karst41.server.factions import apply_vector, relation
 from karst41.server.protocol import Frame
 from karst41.server.rules import character
+from karst41.server.rules.combat import distance
 from karst41.server.sessions import Session
 
 if TYPE_CHECKING:
@@ -576,20 +577,62 @@ class Contracts:
         if effect.get('_completions_joined'):
             return
         effect['_completions_joined'] = True
-        before = {iid: job.state for iid, job in self.state.engine.instances.items()}
+        before = {iid: (job.state, job.index) for iid, job in self.state.engine.instances.items()}
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
+            if success:
+                self.completion_lines(before)  # #316 G1: before every notice of this commit.
             if previous:
                 previous(success)
             if not success:
                 return
             for instance in self.state.engine.instances.values():
-                if instance.state == 'complete' and before.get(instance.id) not in (None, 'complete'):
+                if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
                     for pid in sorted({p.player for p in instance.roster}):
                         if any(job is instance for job in self.turnin_jobs(pid)):
                             self.log(pid, COMPLETED, confirmation=True)
         effect['callback'] = committed
+
+    def completion_lines(self, before: dict[str, tuple[str, int]]) -> None:
+        """#316 G1: each stage this commit completed speaks its `speech` (as
+        its NPC) and then logs its `receipt_line`, to every participant, in
+        one step with nothing between them. Called before the commit's own
+        notices ("Objective recorded.", "Contract complete..."), so those
+        always follow the receipt (creative lead, via the technical lead)."""
+        for instance in self.state.engine.instances.values():
+            state, index = before.get(instance.id, (None, 0))
+            if state != 'active' or instance.state not in ('active', 'complete'):
+                continue
+            done = instance.stages[index:] if instance.state == 'complete' else instance.stages[index:instance.index]
+            for progress in done:
+                stage = progress.stage
+                if not stage.speech and not stage.receipt_line:
+                    continue
+                for pid in sorted({p.player for p in instance.roster} - instance.withdrawn):
+                    session = self.game.combat.session(pid)
+                    if session is None:
+                        continue
+                    if stage.speech and stage.speech_by:
+                        self.speak_for(session, pid, stage.speech_by, stage.speech)
+                    if stage.receipt_line:
+                        self.sim.log(session, stage.receipt_line, kind='place')
+
+    def speak_for(self, session: Session, pid: str, template: str, text: str) -> None:
+        """`text` as the speech of the nearest `template` body beside the
+        caller (named as this caller may know it), else under the template's
+        name."""
+        player = self.game.players.get(pid)
+        me = self.game.combat.actor(player) if player else None
+        zone = self.world.zones.get(me.zone) if me is not None and me.zone else None
+        bodies = sorted((a for a in zone.actors.values() if a.behaviour.get('template') == template),
+                        key=lambda a: (distance(me.position, a.position), a.id)) if zone else []
+        if bodies:
+            self.sim.speak(session, bodies[0], text)
+            return
+        name = self.content.npcs[template].name
+        session.emit(f'{name}: {text}', kind='speech', channel='zone', role='chan_zone',
+                     at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='service')
 
     def mission_data(self, instance: Instance, target: StageTarget) -> DataSpec | None:
         if target.kind == 'core_room':

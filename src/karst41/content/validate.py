@@ -1718,6 +1718,17 @@ class _Validator:
                     self.report(*owner, f"{label}: a lift names its exact room data", stage.id)
                 if stage.requires_item:
                     self.ref('items', stage.requires_item, owner, label+' supplied item', stage.id)
+                # #316 G1: a completion line is one whole line, and speech names its NPC.
+                if stage.speech_by:
+                    self.ref('npcs', stage.speech_by, owner, label+' speech_by', stage.id)
+                if stage.speech and not stage.speech_by:
+                    self.report(*owner, f"{label}: speech needs speech_by", stage.id)
+                if stage.speech_by and not stage.speech.strip():
+                    self.report(*owner, f"{label}: speech_by needs a speech line", stage.id)
+                for name in ('speech', 'receipt_line'):
+                    text = getattr(stage, name)
+                    if text and (text != text.strip() or len(text.splitlines()) > 1):
+                        self.report(*owner, f"{label}: {name} is one line without outer spaces", stage.id)
                 if stage.destination:
                     self._check_target(owner, label+' destination', stage.destination, stage.id)
                 elif stage.verb == 'escort':

@@ -6,6 +6,7 @@
   "owner_kind": "institution",
   "tier": 2,
   "trace_policy": "civic",
+  "floor_plan": true,
   "hardware": [
     {
       "zone": "core-plaza",
@@ -26,6 +27,9 @@
         0,
         0
       ],
+      "lore": [
+        "lattice-ledger-room-entry"
+      ],
       "neighbours": [
         "r-foyer",
         "r-hall-panel"
@@ -38,6 +42,9 @@
       "pos": [
         1,
         0
+      ],
+      "lore": [
+        "lattice-ledger-room-foyer"
       ],
       "neighbours": [
         "r-entry",
@@ -54,6 +61,9 @@
       "pos": [
         2,
         0
+      ],
+      "lore": [
+        "lattice-ledger-room-records"
       ],
       "neighbours": [
         "r-foyer",
@@ -89,6 +99,9 @@
         3,
         0
       ],
+      "lore": [
+        "lattice-ledger-room-cache"
+      ],
       "neighbours": [
         "r-records"
       ],
@@ -109,6 +122,9 @@
       "pos": [
         0,
         1
+      ],
+      "lore": [
+        "lattice-ledger-room-hall-panel"
       ],
       "neighbours": [
         "r-entry"

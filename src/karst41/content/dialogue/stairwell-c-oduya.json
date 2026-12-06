@@ -7,6 +7,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "oduya-drones-done",
+      "text": "No notices this morning. I'd frame the quiet if I could.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
       "id": "oduya-released-2",
       "text": "It opened. Three weeks, and you did it in a minute. I've got mine.",
       "when": [

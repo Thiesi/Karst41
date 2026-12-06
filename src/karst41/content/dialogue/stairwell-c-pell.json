@@ -7,6 +7,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "pell-drones-done",
+      "text": "Kestrel will say they were recalled.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
       "id": "pell-released-2",
       "text": "Opened without a ticket. Kestrel will write it up as fixed.",
       "when": [

@@ -16,6 +16,7 @@ RESPONSE_COUNT = 2
 RESPONSE_RADIUS = 3
 HEAT_SAVE_SECONDS = 1  # Game design 5.5: coalesce repeated refused inputs.
 FLEE_FRACTION = .20
+MISSION_LEASH = 8  # #316 G1 ruling 3: a mission actor flees only this far from its mission tile.
 WANDER_PAUSE_TICKS = (2, 10)
 REACH_ACTIVE_TICKS = 30 * TICK_HZ  # Game design 5.5: thirty seconds.
 SUBDUE_SECONDS = 3  # Game design 5.3.

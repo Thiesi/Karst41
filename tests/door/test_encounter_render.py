@@ -57,7 +57,10 @@ def test_ui_3_encounter_warnings_costs_and_escape_remain_visible(info, views, si
     text = terminal.screen_text()
     assert 'INTEG ' in text and 'TRACE ' in text and 'HP 130/130' in text
     assert not re.search(r'\(\d\d\)', text)  # #350 4a: no (nn) anywhere.
-    assert 'ROOM /' in text
+    # #316 G1: the Civic Ledger is a floor plan; where its place lines fit
+    # (132x50) the plan replaces the node graph, its caption and geometry.
+    plan = 'ROOM /' not in text and bool(body.get('floor_plan'))
+    assert plan or 'ROOM /' in text
     assert 'J escape' in text
     if scene == 'core':
         assert 'Tripwire' in text and 'Guest\u754c' in text
@@ -73,7 +76,7 @@ def test_ui_3_encounter_warnings_costs_and_escape_remain_visible(info, views, si
     columns, rows = body['layout_size']
     height = max(4, area.height-5-2)  # #350 4a: the 2-row caption sits under the graph.
     occupied = set()
-    for cell in body['cells']:
+    for cell in ([] if plan else body['cells']):
         x = area.x+2+cell['x']*(area.width-5)//max(1, columns-1)
         y = area.y+1+cell['y']*((height-3)//max(1, rows-1))
         assert (x, y) not in occupied

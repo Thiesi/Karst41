@@ -38,13 +38,13 @@
 ║          │ enter select  Esc/B back                                                                                   │          ║
 ║          └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘          ║
 ╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╢
-║+ Your body stays upstairs. Its shelter still matters.                                                                            ║
 ║+ Arrows follow links. J brings you back from a public cell.                                                                      ║
 ║+ You enter Core. Plaza Exchange resolves.                                                                                        ║
 ║· You came down. Most of them stop at the door.                                                                                   ║
 ║· Cell log: one visitor. Two entries.                                                                                             ║
 ║√ You gain 5 XP.                                                                                                                  ║
 ║+ You enter Civic Ledger. B returns along the entry; J starts escape.                                                             ║
+║+ Public index. The city's front counter, down here. Everyone's on file. Nobody's waiting.                                        ║
 ║+ The latch cycles open. Nobody touches it.                                                                                       ║
 ║The menu changed. Choose again.  Esc/B returns without acting  Ctrl-X leave                                                       ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

@@ -105,6 +105,152 @@
       ]
     },
     {
+      "id": "vesper-night-envelope",
+      "name": "An envelope for the Wake Hall",
+      "faction": "vesper",
+      "type": "fetch",
+      "story": true,
+      "crew_scaling": false,
+      "chain": "vesper-first-thing",
+      "reward": {
+        "chits": [
+          150,
+          150
+        ],
+        "xp": 200,
+        "standing": {},
+        "standing_mode": "propagate"
+      },
+      "stages": [
+        {
+          "id": "collect",
+          "verb": "fetch",
+          "target": {
+            "kind": "zone_object",
+            "zone": "sodium-tin-halo",
+            "object": "vesper",
+            "item": "story_vesper_envelope"
+          },
+          "input": "carry",
+          "completion": "carried",
+          "receipt_key": "vesper-night-envelope:collect",
+          "label": "Take Vesper's envelope"
+        },
+        {
+          "id": "deliver",
+          "verb": "fetch",
+          "target": {
+            "kind": "zone_tile",
+            "zone": "vatside-wake-hall",
+            "tile": [
+              35,
+              18
+            ]
+          },
+          "input": "carry",
+          "completion": "delivered",
+          "receipt_key": "vesper-night-envelope:deliver",
+          "label": "Carry the envelope to Nurse Okafor",
+          "requires_item": "story_vesper_envelope",
+          "speech": "That's Vesper's hand on the front. Give it here before it gets wet.",
+          "speech_by": "npc-cast-okafor",
+          "receipt_line": "Okafor files the envelope without opening it. The drawer it goes in is nearly empty."
+        }
+      ],
+      "unlock_conditions": [
+        "completed_contract vesper-first-thing"
+      ]
+    },
+    {
+      "id": "vesper-night-ledger",
+      "name": "A line in the Ledger",
+      "faction": "vesper",
+      "type": "hack",
+      "story": true,
+      "crew_scaling": false,
+      "chain": "vesper-first-thing",
+      "reward": {
+        "chits": [
+          100,
+          100
+        ],
+        "xp": 200,
+        "standing": {},
+        "standing_mode": "propagate"
+      },
+      "stages": [
+        {
+          "id": "audit",
+          "verb": "hack",
+          "target": {
+            "kind": "core_room",
+            "core": "lat-civic-ledger",
+            "room": "r-entry"
+          },
+          "input": "enter",
+          "completion": "entered",
+          "receipt_key": "vesper-night-ledger:audit",
+          "label": "Look in the Civic Ledger's records",
+          "target_pool": [
+            {
+              "kind": "core_room",
+              "core": "lat-civic-ledger",
+              "room": "r-foyer"
+            },
+            {
+              "kind": "core_room",
+              "core": "lat-civic-ledger",
+              "room": "r-records"
+            }
+          ],
+          "receipt_line": "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."
+        }
+      ],
+      "unlock_conditions": [
+        "completed_contract vesper-night-envelope"
+      ]
+    },
+    {
+      "id": "vesper-night-drones",
+      "name": "Notices in the Terraces",
+      "faction": "vesper",
+      "type": "clear",
+      "story": true,
+      "crew_scaling": false,
+      "chain": "vesper-first-thing",
+      "reward": {
+        "chits": [
+          150,
+          150
+        ],
+        "xp": 200,
+        "standing": {},
+        "standing_mode": "propagate"
+      },
+      "stages": [
+        {
+          "id": "clear",
+          "verb": "clear",
+          "target": {
+            "kind": "npc",
+            "zone": "terraces-blocks",
+            "object": "letting-office",
+            "npc": "npc-maintenance-drone"
+          },
+          "input": "interact",
+          "completion": "defeated",
+          "receipt_key": "vesper-night-drones:clear",
+          "label": "Stop the letting office drones",
+          "quantity": 3,
+          "resolution": "lethal",
+          "receipt_line": "The last drone stops mid-notice. The paper says FINAL in three places."
+        }
+      ],
+      "unlock_conditions": [
+        "completed_contract vesper-night-ledger"
+      ]
+    },
+    {
       "id": "vesper-local-fetch",
       "name": "Sealed local delivery",
       "faction": "vesper",

@@ -1,0 +1,222 @@
+"""#316 G1: Vesper's night jobs (technical lead's rulings 7447619862).
+
+Owner-approved texts (#316 7426472962, approved 7426492054), copied
+byte-exact. Three new story jobs follow `vesper-first-thing`, one at a
+time; the six generic board jobs stay as they are. Okafor's line is
+spoken at the hand-over, then the receipt, then any notice (creative
+lead, via the technical lead). Mission actors of one job are one cohort
+(Game 5.5), and a fleeing mission actor stays on its leash.
+"""
+
+from dataclasses import replace
+from pathlib import Path
+from random import Random
+
+import pytest
+
+from karst41.content.loader import load_content
+from karst41.content.validate import validate
+from karst41.server.contract_engine import COMPLETED
+from karst41.server.contracts.engine import Fact
+from karst41.server.dialogue import Facts, evaluate
+from karst41.server.npcs.templates import MISSION_LEASH
+from karst41.server.protocol import Frame
+from karst41.server.rules.combat import distance
+from karst41.content.schema import StageTarget
+from tests.character_helpers import create, place
+from tests.harness import HeadlessServer
+
+ROOT = Path(__file__).parents[2]
+ENVELOPE, LEDGER, DRONES = 'vesper-night-envelope', 'vesper-night-ledger', 'vesper-night-drones'
+ITEM = 'story_vesper_envelope'
+OKAFOR = "That's Vesper's hand on the front. Give it here before it gets wet."
+RECEIPTS = {ENVELOPE: 'Okafor files the envelope without opening it. The drawer it goes in is nearly empty.',
+            LEDGER: "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot.",
+            DRONES: 'The last drone stops mid-notice. The paper says FINAL in three places.'}
+ROOMS = {'r-entry': "The city's front counter, down here. Everyone's on file. Nobody's waiting.", 'r-foyer': "Where the city checks who's asking before it answers.", 'r-records': 'Every ration the city ever counted, line by line, name by name.', 'r-cache': "The Ledger's petty cash. Even the city keeps a drawer.", 'r-hall-panel': 'The hall doors upstairs, from underneath.'}
+AFTER = {'stairwell-c-oduya': "No notices this morning. I'd frame the quiet if I could.",
+         'stairwell-c-pell': 'Kestrel will say they were recalled.',
+         'stairwell-c-haskell': "Three, was it? I'd have got one."}
+
+
+@pytest.fixture(scope='module')
+def content():
+    return load_content(ROOT/'src/karst41/content')
+
+
+def caller_after_first_thing(content, archetype=1):
+    game = HeadlessServer(content, character_state={})
+    client = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'G1'})
+    game.step(2)
+    create(game, client, archetype=archetype, card='none', name='Noor')
+    pid = client.session.player_id
+    owner = game.core.contracts
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    owner.state.engine.completed.setdefault(pid, set()).add('vesper-first-thing')
+    game.step(2)
+    game.commit_characters()
+    game.commit_commerce()
+    return game, client, owner, pid
+
+
+def take(game, client, owner, pid, job):
+    proposal = owner.propose(pid, owner.offer(job, pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    return next(i for i, j in owner.state.engine.instances.items() if j.template == job)
+
+
+def log(client):
+    return [(line['text'], line.get('kind')) for line in client.session.log_ring]
+
+
+def test_g1_three_story_jobs_follow_the_first_thing_with_the_approved_texts(content):
+    jobs = content.contracts
+    for job, previous, name, chits in ((ENVELOPE, 'vesper-first-thing', 'An envelope for the Wake Hall', 150),
+                                       (LEDGER, ENVELOPE, 'A line in the Ledger', 100),
+                                       (DRONES, LEDGER, 'Notices in the Terraces', 150)):
+        template = jobs[job]
+        assert (template.name, template.giver, template.story, template.chain) == (name, 'vesper', True, 'vesper-first-thing')
+        assert template.unlock_conditions == ('completed_contract '+previous,)
+        assert (template.reward.chits, template.reward.xp) == ((chits, chits), 200)
+        assert template.stages[-1].receipt_line == RECEIPTS[job]
+    collect, deliver = jobs[ENVELOPE].stages
+    assert (collect.label, deliver.label) == ("Take Vesper's envelope", 'Carry the envelope to Nurse Okafor')
+    assert collect.target == StageTarget('zone_object', zone='sodium-tin-halo', object='vesper', item=ITEM)
+    assert deliver.target == StageTarget('zone_tile', zone='vatside-wake-hall', tile=(35, 18))
+    assert (deliver.requires_item, deliver.speech_by, deliver.speech) == (ITEM, 'npc-cast-okafor', OKAFOR)
+    assert content.items[ITEM].name == "Vesper's envelope"
+    (audit,) = jobs[LEDGER].stages
+    assert audit.label == "Look in the Civic Ledger's records"
+    assert audit.target == StageTarget('core_room', core='lat-civic-ledger', room='r-entry')
+    assert {target.room for target in audit.target_pool} == {'r-foyer', 'r-records'}
+    (clear,) = jobs[DRONES].stages
+    assert clear.label == 'Stop the letting office drones'
+    assert clear.target == StageTarget('npc', zone='terraces-blocks', object='letting-office', npc='npc-maintenance-drone')
+    assert (clear.quantity, clear.resolution) == (3, 'lethal')
+
+
+def test_g1_the_six_board_jobs_stay_as_they_are(content):
+    names = {job: content.contracts[job].name for job in content.contracts if job.startswith('vesper-local-')}
+    assert names == {'vesper-local-fetch': 'Sealed local delivery', 'vesper-local-hack': 'Audit the local cabinet',
+                     'vesper-local-escort': content.contracts['vesper-local-escort'].name,
+                     'vesper-local-clear': 'Clear the service approach',
+                     'vesper-local-plant': content.contracts['vesper-local-plant'].name,
+                     'vesper-local-survey': content.contracts['vesper-local-survey'].name}
+    assert not any(content.contracts[job].story for job in names)
+
+
+def test_g1_vesper_offers_one_night_job_at_a_time(content):
+    game, client, owner, pid = caller_after_first_thing(content)
+    open_jobs = lambda: [job for job in (ENVELOPE, LEDGER, DRONES)
+                         if not owner.requirements(pid, content.contracts[job], broker=True)]
+    assert open_jobs()[0] == ENVELOPE and LEDGER not in open_jobs() and DRONES not in open_jobs()
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    assert LEDGER in open_jobs() and DRONES not in open_jobs()
+    owner.state.engine.completed[pid].add(LEDGER)
+    assert DRONES in open_jobs()
+
+
+def test_g1_okafor_speaks_then_the_receipt_then_the_notices(content):
+    """Creative lead: her line as her speech, then the receipt as narration,
+    nothing in between; the contract notices come after the receipt."""
+    game, client, owner, pid = caller_after_first_thing(content)
+    place(game, client, 'sodium-tin-halo', (34, 9))
+    iid = take(game, client, owner, pid, ENVELOPE)
+    owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    game.step(5)
+    game.commit_commerce()
+    assert any(game.core.commerce.items[i].template == ITEM for i in owner.game.players[pid].inventory)
+    hall = game.core.world.zones['vatside-wake-hall']
+    okafor = next(a for a in hall.actors.values() if a.behaviour.get('template') == 'npc-cast-okafor')
+    place(game, client, 'vatside-wake-hall', (okafor.x+1, okafor.y))
+    game.step(3)
+    focus = (game.core.characters.sim.views[client.session.id].previous or {}).get('body', {}).get('focus')
+    assert focus['verb'] == 'hand over' and focus['label'] == "Vesper's envelope"
+    before = len(client.session.log_ring)
+    client.send(Frame('key', {'k': 'e', 't': 0}))
+    game.step(3)
+    game.commit_commerce()
+    game.step(3)
+    assert owner.state.engine.instances[iid].state == 'complete'
+    lines = log(client)[before:]
+    spoken = lines.index(('Nurse Bea Okafor: '+OKAFOR, 'speech'))
+    assert lines[spoken:spoken+4] == [('Nurse Bea Okafor: '+OKAFOR, 'speech'), (RECEIPTS[ENVELOPE], 'place'),
+                                      ('Objective recorded.', 'system'), (COMPLETED, 'system')], lines
+    assert client.session.id not in game.core.dialogue.menus  # E handed over; no talk page.
+
+
+def test_g1_entering_the_ledger_records_logs_its_receipt(content):
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    instance = owner.state.engine.instances[iid]
+    progress = instance.stages[0]
+    before = len(client.session.log_ring)
+    for target in progress.targets:
+        draft = owner.state.fork()
+        owner.observe(draft, Fact(pid, 'hack', 'entered', target, f'{target.core}:{target.room}',
+                                  f'{iid}:{progress.stage.id}:{progress.attempt}:entered:{target.room}',
+                                  instance=iid, stage=progress.stage.id, attempt=progress.attempt))
+        owner.write(draft)
+        game.commit_commerce()
+    assert owner.state.engine.instances[iid].state == 'complete'
+    lines = log(client)[before:]
+    receipt = lines.index((RECEIPTS[LEDGER], 'place'))
+    assert lines[receipt+1] == (COMPLETED, 'system'), lines
+
+
+def test_g1_the_third_drone_down_logs_its_receipt(content):
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].update({ENVELOPE, LEDGER})
+    iid = take(game, client, owner, pid, DRONES)
+    place(game, client, 'terraces-blocks', (60, 10))
+    owner.scenes.reconcile()
+    game.step(2)
+    game.commit_commerce()
+    me = game.core.world.actors[pid]
+    drones = sorted((a for a in game.core.world.actors.values() if a.behaviour.get('mission') == iid), key=lambda a: a.id)
+    assert len(drones) == 3
+    before = len(client.session.log_ring)
+    for index, drone in enumerate(drones):
+        drone.health = 0
+        game.core.npcs.died(me, drone)
+        game.commit_commerce()
+        if index < 2:
+            assert RECEIPTS[DRONES] not in [text for text, _ in log(client)[before:]]
+    assert owner.state.engine.instances[iid].state == 'complete'
+    lines = log(client)[before:]
+    receipt = lines.index((RECEIPTS[DRONES], 'place'))
+    done = lines.index((COMPLETED, 'system'))
+    # The notice follows the receipt; only the kill's own reward line may sit between.
+    assert receipt < done and all(kind == 'reward' for _, kind in lines[receipt+1:done]), lines
+
+
+def test_g1_the_civic_ledger_is_a_floor_plan_with_its_place_lines(content):
+    core = content.cores['lat-civic-ledger']
+    assert core.floor_plan
+    for room in core.rooms:
+        body = content.text[room.lore[0]].body
+        assert next(line.strip() for line in body.splitlines() if line.strip()) == ROOMS[room.id]
+
+
+def test_g1_stairwell_c_remembers_the_drones(content):
+    for slug, text in AFTER.items():
+        talker = content.dialogue[slug]
+        first = talker.lines[0]
+        assert (first.text, first.when) == (text, ('completed_contract '+DRONES,))
+        done = Facts(completed=frozenset({'vesper-first-thing', DRONES}), met=frozenset({slug}))
+        assert evaluate(talker, done, Random(0)).text == text
+        assert evaluate(talker, Facts(completed=frozenset({'vesper-first-thing'}), met=frozenset({slug})), Random(0)).text != text
+
+
+def test_g1_validator_checks_the_hand_over_speech_and_the_receipt(content):
+    job = content.contracts[ENVELOPE]
+    deliver = job.stages[1]
+    for bad, message in ((replace(deliver, speech_by='npc-nobody'), 'speech_by'),
+                         (replace(deliver, speech_by=None), 'speech needs speech_by'),
+                         (replace(deliver, receipt_line='two\nlines'), 'receipt_line')):
+        tree = replace(content, contracts={**content.contracts, ENVELOPE: replace(job, stages=(job.stages[0], bad))})
+        assert any(message in problem.message for problem in validate(tree)), message
+    assert not validate(content)

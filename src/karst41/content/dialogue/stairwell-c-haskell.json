@@ -7,6 +7,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "haskell-drones-done",
+      "text": "Three, was it? I'd have got one.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
       "id": "haskell-released-2",
       "text": "Five, was it? I'd have got there.",
       "when": [

@@ -1148,6 +1148,14 @@ class Stage:
     """#334: labels for the ways shown beside the target, by key (E, J).
     The keys and seconds come from the engine; a missing label falls back
     to "by hand" (E) or "jack in" (J)."""
+    speech: str = ""
+    """#316 G1: a line spoken when this stage completes, as `speech_by`'s
+    speech (Okafor at the envelope's hand-over)."""
+    speech_by: str | None = None
+    """The NPC template who speaks `speech`; the nearest such body names it."""
+    receipt_line: str = ""
+    """#316 G1: narration logged when this stage completes, after `speech`
+    and before the contract's own notices."""
 
 
 @dataclass(frozen=True)
