@@ -2,6 +2,7 @@
 
 from karst41.server.interaction import Interaction
 from collections.abc import Callable, Iterator
+from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from math import ceil
@@ -306,11 +307,14 @@ class Contracts:
             return f'{PLANT_TRACE} trace where applicable; '+cost
         return cost
 
-    def log(self, pid: str, text: str, *, confirmation: bool = False) -> None:
+    def log(self, pid: str, text: str, *, confirmation: bool = False, through: bool = False) -> None:
+        """`through`: another player's proposal, which passes a running
+        paced beat (#316 G1, `paced.through`)."""
         session = self.game.combat.session(pid)
         if session:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text, confirmation=confirmation)
+            with paced.through(session) if through else nullcontext():
+                self.sim.log(session, text)
+                self.commerce.toast(session, text, confirmation=confirmation)
 
     def participant(self, pid: str) -> Participant:
         player = self.game.players[pid]
@@ -1033,6 +1037,10 @@ class Contracts:
             paced.release(session, ctx.tick)
             if session.pace is None:
                 del self.paced[sid]
+        if self.acted_by:  # #316 G1: forget a job's actor once it leaves `active` (technical lead, #379).
+            instances = self.state.engine.instances
+            for iid in [iid for iid in self.acted_by if getattr(instances.get(iid), 'state', None) != 'active']:
+                del self.acted_by[iid]
         self.panels.tick(ctx.tick)
         self.actions.tick(ctx.tick)
         # Checkpointed uptime is independent of live social crew membership.

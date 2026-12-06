@@ -233,3 +233,28 @@ def test_g1_validator_checks_the_hand_over_speech_and_the_receipt(content):
         tree = replace(content, contracts={**content.contracts, ENVELOPE: replace(job, stages=(job.stages[0], bad))})
         assert any(message in problem.message for problem in validate(tree)), message
     assert not validate(content)
+
+
+def test_g1_a_jobs_actor_is_forgotten_once_it_leaves_active(content):
+    """Technical lead (#379, review notes 7449428623 and 7449610544):
+    `acted_by` drops a job once it is no longer active, so a commit that
+    failed after an observe leaves nothing behind for long."""
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    progress = owner.state.engine.instances[iid].stages[0]
+    target = progress.targets[0]
+    draft = owner.state.fork()  # Observed, never written: as a failed commit leaves it.
+    owner.observe(draft, Fact(pid, 'hack', 'entered', target, f'{target.core}:{target.room}',
+                              f'{iid}:{progress.stage.id}:{progress.attempt}:entered:{target.room}',
+                              instance=iid, stage=progress.stage.id, attempt=progress.attempt))
+    assert owner.acted_by.get(iid) == pid
+    game.step(2)
+    assert owner.acted_by.get(iid) == pid  # Still active: kept.
+    draft = owner.state.fork()
+    owner.withdraw(draft, iid, pid)
+    owner.write(draft)
+    game.commit_commerce()
+    assert owner.state.engine.instances[iid].state != 'active'
+    game.step(2)
+    assert iid not in owner.acted_by

@@ -532,8 +532,11 @@ is paced: each follows the one before by its reading time
 (`karst41.pace`). Until the last one's reading time ends, nothing else
 lands in that player's log: their other lines wait. A danger or combat
 line, or a reply to the player's own key, sends the remaining lines at
-once, in order, and then follows them. Every other participant gets the
-receipt line and the notices at once, without the speech.
+once, in order, and then follows them. Other players' chat, and their crew
+invitations and job proposals, are never held either, but they release
+nothing: they pass through and the remaining lines keep their timing.
+Every other participant gets the receipt line and the notices at once,
+without the speech.
 `consequence` supplies the contract card's compact operational summary.
 Evidence records add `question` and `next_action`; acquisition stores the
 verified location and UTC observation time separately from the source's

@@ -496,7 +496,7 @@ class Panels:
                 panel.confirmation = ('start', proposal.id, '')
             else:
                 for member in roster:
-                    owner.log(member, 'Work-order proposal ready. Q shows the allocation; A accepts.')
+                    owner.log(member, 'Work-order proposal ready. Q shows the allocation; A accepts.', through=True)
             panel.cursor, panel.page = 0, 0
         elif selected in owner.proposals:
             if key == 'a':
@@ -526,7 +526,7 @@ class Panels:
                 panel.confirmation = ('start', proposal.id, '')
             else:
                 for member in roster:
-                    owner.log(member, 'Contract proposal ready. Q opens its terms; A accepts.')
+                    owner.log(member, 'Contract proposal ready. Q opens its terms; A accepts.', through=True)
             panel.cursor, panel.page = 0, 0
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:

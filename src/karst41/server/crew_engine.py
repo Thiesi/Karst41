@@ -1,6 +1,7 @@
 """Game 10: live social crew adapter, consent and authorized views."""
 
 from karst41.server.interaction import Interaction
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from dataclasses import replace
 from typing import Any
@@ -14,6 +15,7 @@ from karst41.server.progression import Grant, amount
 from karst41.server.skills import Use, eligible
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
+from karst41.server import paced
 from karst41.server.sessions import Session
 from karst41.server.guidance import first_hop
 from karst41.server.wake import menu
@@ -128,11 +130,14 @@ class Crews:
     def session(self, pid: str) -> Session | None:
         return self.combat.session(pid)
 
-    def log(self, pid: str, text: str) -> None:
+    def log(self, pid: str, text: str, *, through: bool = False) -> None:
+        """`through`: another player's invitation, which passes a running
+        paced beat (#316 G1, `paced.through`)."""
         session = self.session(pid)
         if session:
-            self.sim.log(session, text)
-            self.chat.toast(session, text)
+            with paced.through(session) if through else nullcontext():
+                self.sim.log(session, text)
+                self.chat.toast(session, text)
 
     def name(self, pid: str) -> str:
         player = self.game.players.get(pid)
@@ -175,7 +180,7 @@ class Crews:
             self.registry.invite(pid, target, tick)
             if pending:
                 return  # Holding I never floods another caller's log or refreshes consent.
-            self.log(target, self.text('invite_received', name=self.name(pid)))
+            self.log(target, self.text('invite_received', name=self.name(pid)), through=True)
             self.log(pid, self.text('invite_sent', name=self.name(target)))
         elif verb == 'accept':
             invitation = self.registry.offered(pid, target, tick)

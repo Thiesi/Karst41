@@ -414,3 +414,54 @@ def test_g1_the_drones_receipt_is_paced_and_whole_in_legacy_in_calm_play(info, c
     texts = [text for _, text in door.lines()]
     between = texts[texts.index(receipt)+1:texts.index(COMPLETED)]
     assert all(re.fullmatch(r'You gain \d+ XP\.', text) for text in between), between
+
+
+def beat_times(door):
+    """The four beats' texts and arrival times, relative to the speech."""
+    lines = [(at, text) for at, text in beats_after_e(door) if text in BEATS][:4]
+    return [round(at - lines[0][0], 1) for at, _ in lines], [text for _, text in lines]
+
+
+def test_g1_another_players_whisper_and_invite_pass_through_and_the_beats_keep_their_timing(info, content):
+    """Technical lead (#379, after review notes 7449428623 and 7449610544):
+    other players' chat and their crew invitations are never held, and
+    unlike a flush they release nothing. A whisper mid-pause shows at once,
+    in its normal chat style and speaker tag (creative lead, via the
+    technical lead), and the remaining beats keep their timing."""
+    total = int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20
+    calm, _, _, _ = deliver(info, content)
+    press(calm, 'e')
+    calm.step(total)
+    expected, texts = beat_times(calm)
+    assert texts == BEATS
+
+    door, owner, iid, _ = deliver(info, content)
+    game = door.game
+    other = game.connect({'user_id': 2, 'handle': 'Ide', 'node_name': 'G1'}, width=80, height=24)
+    game.step(2)
+    create(game, other, archetype=1, card='none', name='Ide')
+    game.commit_characters()
+    door.drain()
+    game.frames_for(other)
+    press(door, 'e')
+    door.step(int(pace_seconds(OKAFOR) * TICK_HZ) + 5)  # The receipt is out; two beats still to come.
+    assert door.client.session.pace is not None
+    sent_at = game.core.clock.now_tick() / TICK_HZ
+    game.core.chat.speak(other.session, 'whisper', 'You still in the hall?', game.core.clock.now_tick(), target='Noor')
+    game.core.crews.perform(other.session, 'invite', door.client.session.player_id)
+    door.drain()
+    assert door.client.session.pace is not None  # Nothing was flushed.
+    mine = [(at, line) for at, frame in door.arrivals if frame.type == 'log' and not frame.data.get('replay')
+            for line in frame.data['lines'] if at >= sent_at]
+    whisper = next(line for at, line in mine if line['text'].endswith('You still in the hall?'))
+    assert any('Ide invites you.' in line['text'] for _, line in mine)
+    assert any(frame.type == 'toast' and 'Ide invites you.' in frame.data['text'] for at, frame in door.arrivals if at >= sent_at)
+    game.frames_for(other)
+    echo = next(line for line in other.session.log_ring if line['text'] == whisper['text'])
+    strip = lambda line: {k: v for k, v in line.items() if k not in ('at', 'id')}  # Per-session stamps.
+    assert strip(whisper) == strip(echo)  # The same chat style and speaker tag the sender sees.
+    assert (whisper['kind'], whisper['speaker'], whisper['speaker_role'], whisper['channel']) == ('speech', 'Ide', 'caller', 'whisper')
+    assert RECORDED not in [line['text'] for _, line in mine]  # Not released early.
+    door.step(total)
+    times, texts = beat_times(door)
+    assert texts == BEATS and times == expected, (times, expected)

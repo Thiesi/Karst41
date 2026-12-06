@@ -18,6 +18,11 @@ technical lead's rulings on #379):
   the loop handles that caller's input frame), is never held: it sends
   every remaining beat at once, in order, then the waiting lines, then
   itself;
+- other players' chat (speech from a caller: say, shout, whisper, crew,
+  faction, emotes) and their crew invitations and job proposals (sent
+  inside `through`) pass straight through: they release nothing, and the
+  beats keep their timing (technical lead, #379, after review notes
+  7449428623 and 7449610544; a reply that arrives late reads as lag);
 - a caller who disconnects gets everything at once, so the replay ring
   keeps the order.
 """
@@ -25,8 +30,9 @@ technical lead's rulings on #379):
 from __future__ import annotations
 
 from collections import deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterator
 
 from karst41.pace import pace_seconds
 from karst41.server.clock import TICK_HZ
@@ -36,6 +42,7 @@ if TYPE_CHECKING:
     from karst41.server.sessions import Session
 
 DANGER_KINDS = ("danger", "combat")
+_through: set[str] = set()
 
 
 @dataclass
@@ -63,6 +70,22 @@ def spoken(frame: Frame) -> str:
     if line.get("kind") == "speech" and speaker and text.startswith(f"{speaker}: "):
         return text[len(speaker) + 2:]
     return text
+
+
+@contextmanager
+def through(session: Session) -> Iterator[None]:
+    """Frames sent to `session` inside pass a running pace untouched: another
+    player's crew invitation or job proposal."""
+    _through.add(session.id)
+    try:
+        yield
+    finally:
+        _through.discard(session.id)
+
+
+def from_another_player(session: Session, lines: list[dict]) -> bool:
+    return session.id in _through or any(
+        line.get("kind") == "speech" and line.get("speaker_role") == "caller" for line in lines)
 
 
 def begin(session: Session, lead: str) -> None:
@@ -109,6 +132,8 @@ def intercept(session: Session, frame: Frame) -> bool:
     if session.handling is not None:
         flush(session)  # A reply to the caller's own key never waits: beats first, in order.
         return False
+    if from_another_player(session, lines):
+        return False  # Passes through; the beats keep their timing.
     pace.held.append(frame)  # Barks, ambience, arrivals: after the last beat.
     return True
 
