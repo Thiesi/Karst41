@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import load_content
-from karst41.server.guidance import first_hop, guide
+from karst41.server.guidance import first_hop, guide, static_glyph
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
 from tests.test_apartments import housing, housing_content, rent  # noqa: F401
@@ -45,7 +45,10 @@ def objective(game, caller):
 
 
 def exits_to(game, zone, target):
-    return sorted(list(ex.tile) for ex in game.core.world.zones[zone].template.meta.exits if ex.target_zone == target)
+    """The marks toward `target`, each with its static glyph (#316 batch 3a, 2a)."""
+    world = game.core.world
+    tiles = sorted(list(ex.tile) for ex in world.zones[zone].template.meta.exits if ex.target_zone == target)
+    return [[*tile, glyph] if (glyph := static_glyph(world, zone, tuple(tile))) else tile for tile in tiles]
 
 
 def test_334_the_crew_beacon_and_job_guidance_share_one_route_search(job):
@@ -73,7 +76,7 @@ def test_334_away_from_the_target_the_step_says_where_and_which_way(job, zone, t
 
 def test_334_in_the_targets_zone_the_target_is_marked_and_beside_it_the_ways_show(job):
     game, caller, owner, iid = job
-    hatch = list(game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].spec.tile)
+    hatch = [*game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].spec.tile, '+']  # 2a: closed door.
     place(game, caller, 'terraces-blocks', (40, 20))
     seen = objective(game, caller)
     assert (seen['place'], seen['route'], seen['marks'], seen['approach']) == ('', '', [hatch], [])
@@ -130,7 +133,7 @@ def test_334_rule_5_the_holder_sees_the_target_object_and_route_exits_out_of_sig
     body = game.core.characters.sim.views[caller.session.id].previous['body']
     hatch = game.core.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].spec.tile
     assert 'stairwell-c-parcel-hatch' not in {o['id'] for o in body['objects']}  # Not in sight...
-    assert body['objective']['marks'] == [list(hatch)]  # ...but marked for the job's holder.
+    assert body['objective']['marks'] == [[*hatch, '+']]  # ...but marked for the job's holder.
     place(game, caller, 'sodium-tin-halo', (34, 9))
     game.step(2)
     body = game.core.characters.sim.views[caller.session.id].previous['body']

@@ -172,6 +172,14 @@ class Core:
                         self.opening.decorate(session, document)
                     return kind, document
                 self.lattice.encounters.view = opening_network
+        # #316 batch 3b: NEARBY's speech mark, after the crew and opening decorators.
+        if self.dialogue is not None and self.characters is not None:
+            speech_view = self.characters.sim.crew_view
+            def speech_decorated(session: Session, body: dict[str, Any], _previous=speech_view) -> None:
+                _previous(session, body)
+                self.dialogue.decorate(session, body)
+            self.characters.sim.crew_view = speech_decorated
+            self.characters.sim.speech_provider = self.dialogue.speech_marks
         # S48d: a voice in the walls, through P8's emitter and its stride.
         from karst41.server.walls import Walls
         self.walls = Walls(self, self.dialogue.ambience) if self.dialogue is not None and self.characters is not None else None
@@ -189,6 +197,7 @@ class Core:
             self.commerce.reach.pop(session.id, None)
         if self.dialogue:
             self.dialogue.close(session)
+            self.dialogue.forget(session)
         if self.events:
             self.events.views.close(session)
         if self.market:

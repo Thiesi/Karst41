@@ -1330,6 +1330,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "core_run_recent": ("CORE",),
     # #369 (ruling 7408115660): the caller has bought or lifted the city forecast at least once.
     "got_forecast": (),
+    # #316 batch 3a (7425953356): the caller has any saved run of that core.
+    "core_ran": ("CORE",),
 }
 """The closed condition set and each condition's argument kinds."""
 

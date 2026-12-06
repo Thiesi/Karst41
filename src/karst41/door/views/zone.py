@@ -3,11 +3,19 @@
 from dataclasses import replace
 from typing import Any
 
-from karst41.door.cells import CellBuffer, truncate
+from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.chrome import objective_rows
 from karst41.door import marks
 from karst41.layout import Layout
 from karst41.door.palette import Palette
+
+
+def nearby_row(entry: dict[str, Any], side_w: int) -> str:
+    """A NEARBY row; with news (terminal UI 2.4 item 5) the name gives up two cells to ` "`."""
+    name = str(entry.get('name', 'Another Wake'))
+    if entry.get('speech'):
+        return f"{entry.get('relation', '~')} {truncate(name, side_w - 4)} \""
+    return f"{entry.get('relation', '~')} {name}"
 
 
 def render_zone(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
@@ -68,7 +76,10 @@ def render_zone(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     if me.get("weapon") and me["weapon"] != "None":
         rows += ["WEAPON", me["weapon"]]
     rows += ["NEARBY"]
-    rows += [f"{entry.get('relation', '~')} {entry.get('name', 'Another Wake')}" for entry in body.get("nearby", [])[:3]]
+    # Terminal UI 2.4 item 5 (#316 batch 3b): no gutter here, so a heard talker
+    # with news carries the mark after the name, which gives up two cells.
+    speech_rows = {nearby_row(entry, side_w) for entry in body.get("nearby", [])[:3] if entry.get('speech')}
+    rows += [nearby_row(entry, side_w) for entry in body.get("nearby", [])[:3]]
     crew = body.get('crew', [])
     crew_rows = ['CREW']
     for member in crew:
@@ -102,13 +113,14 @@ def render_zone(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         if objective:
             optional.append(str(objective.get('next_action', '')))
         rows = compact+optional[:max(0, budget-len(compact))]
-    name_roles = {f"{entry.get('relation', '~')} {entry.get('name', 'Another Wake')}": entry.get("role", "text")
-                  for entry in body.get("nearby", [])}
+    name_roles = {nearby_row(entry, side_w): entry.get("role", "text") for entry in body.get("nearby", [])}
     name_roles.update({text: 'ui_highlight' for text in event_rows})
     if target:
         name_roles[target["name"]] = target.get("name_role", "text")
     for index, text in enumerate(rows[:max(0, area.height - 6 - extra)]):
         buffer.put(side_x, area.y + index, truncate(text, side_w), palette.style(name_roles.get(text, "text")))
+        if text in speech_rows:
+            buffer.put(side_x + display_width(text) - 1, area.y + index, '"', palette.style('log_speech'))
     bottom = area.y + area.height - 5 - extra
     buffer.put(side_x, bottom, truncate(me.get("name", me.get("handle", "")), side_w), palette.style(me.get("name_role", "title")))
     handle_row = int(bool(extra))

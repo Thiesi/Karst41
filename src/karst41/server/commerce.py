@@ -491,6 +491,8 @@ class Commerce:
         if success:
             self.game.identities.update(deepcopy(effect.get("identities", {})))
             for pid, patch in effect.get("player_patches", {}).items():
+                if pid in self.game.players:
+                    self.game.touch(pid)  # #316 batch 3b: its dialogue facts may have changed.
                 for key, value in self.secondary_patch(pid, patch).items():
                     setattr(self.game.players[pid], key, deepcopy(value))
                     actor = self.sim.world.actors.get(pid)
@@ -498,6 +500,7 @@ class Commerce:
                         setattr(actor, key, value)
             player = self.game.players.get(effect["player_id"])
             if player:
+                self.game.touch(player.id)
                 for key, value in self.settled_patch(effect).items(): setattr(player, key, value)
                 if "identity" in effect: self.game.identities[player.bbs_user_id] = effect["identity"]
             for iid in effect["delete_items"]: self.items.pop(iid, None)

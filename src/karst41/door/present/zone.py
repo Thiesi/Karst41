@@ -422,6 +422,7 @@ def at_hand(body: dict[str, Any]) -> list[str]:
 
 
 TARGET_NAME_CELLS = 16  # Terminal UI 6 (#261): NEARBY and TARGET names.
+SPEECH_MARK = '"'  # Terminal UI 2.4 item 5 (#316 batch 3b): a heard talker with news.
 
 
 def fit_here(text: str, width: int) -> str:
@@ -552,6 +553,9 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if jacked:
                 style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
             buffer.put(x + 1, y, glyph, style)
+            if entry.get('speech'):
+                # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
+                buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
             relation = entry.get('relation', '~')
             relation = relation if relation in TAGS else '~'
             suffix = (' jacked' if jacked else '') + ' ' + relation

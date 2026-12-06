@@ -33,8 +33,9 @@ FIRST_JOB = 'vesper-first-thing'
 # Owner change for canon consistency (#316 7426667659): "Was a runner once", not "Been dead".
 RUNNER = ("There's a voice on the Old Works wire. Calls itself Ninety-Nine, calls everyone kid. "
           "Was a runner once, longer ago than you've been alive. Better company than most of us.")
-VESPER = ("Good. That's a thing done. Old Works has a voice that calls itself Ninety-Nine, and Ilka Strand "
-          "pays for anyone who'll listen. The street's shut for now, sweetheart. Doors open.")
+# #316 batch 3a (owner-approved, 7425953356 (1)): first-done points at the forecast and her core.
+VESPER = ("Good. That's a thing done. My forecast's sixty. Or jack in at my market board, go two east, "
+          "and take it from my back room. Your choice, sweetheart.")
 NOTE = ("If you're reading this on the Row, you're one street short, kid. Somebody keeps leaving me on "
         "terminals. I don't mind. Gets me out. //99")
 SHUTTER = "Shuttered from the Old Works side. A fresh tag on it reads NOT YET."

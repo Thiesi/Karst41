@@ -4,7 +4,7 @@ The adapter supplies committed facts, a zone RNG and ticks. Selecting a
 line neither changes the player nor grants an offered action.
 """
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from random import Random
 from typing import Any
@@ -46,7 +46,8 @@ class Facts:
     visits: Mapping[str, int] = field(default_factory=dict)
     """Talk-page opens per counting talker (S48c3c-2), saturated at its cap."""
     core_runs: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
-    """#350 4e: the caller's latest run of each core, as saved: at, traced, took, said."""
+    """#350 4e: the caller's latest run of each core, as saved: at, traced, took, said.
+    `core_ran CORE` (#316 batch 3a) is true while it holds an entry for CORE."""
     got_forecast: bool = False
     """#369: bought or lifted the city forecast at least once (`progress['forecast_got']`)."""
     recent_runs: Mapping[str, float] = field(default_factory=dict)
@@ -114,6 +115,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return held if name == 'signatory' else not held
     if name == 'visits_below':
         return facts.visits.get(talker.id, 0) < int(args[0])
+    if name == 'core_ran':  # #316 batch 3a: any saved run of that core, by this caller.
+        return args[0] in facts.core_runs
     if name == 'core_traced':  # #350 4e: their trace reached 100 in that run, not yet told.
         run = facts.core_runs.get(args[0]) or {}
         return bool(run.get('traced')) and not run.get('said')
@@ -151,6 +154,31 @@ def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
                 continue
         return line
     raise ValueError(f'Talker {talker.id} has no eligible fallback line')
+
+
+def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
+    """#316 batch 3b: the line a talker's page would show, without chance.
+
+    `evaluate` without its opposing-voice skip, so NEARBY's speech mark
+    never flickers on a coin toss. The mark asks whether this line's words
+    were heard (terminal UI 2.4 item 5: "a line you haven't heard from them
+    yet").
+    """
+    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    if any(offer.kind == 'forecast' for offer in talker.offers):
+        answers |= set(FORECAST_LINES)
+    return next((line for line in talker.lines
+                 if line.id not in answers and matches(line.when, talker, facts)), None)
+
+
+def news(talker: Talker, facts: Facts, heard: Collection[str]) -> bool:
+    """#316 batch 3b (owner, #376 7443972124): would the page show words not yet heard?
+
+    `heard` is the talker's heard texts, template text before substitution,
+    so twin lines with the same words count as heard together.
+    """
+    now = page_line(talker, facts)
+    return now is not None and now.text not in heard
 
 
 def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:

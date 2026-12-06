@@ -20,6 +20,22 @@ def read_record(game: HeadlessServer, client: FakeClient) -> None:
     game.step(2)
 
 
+def create_in_the_opening(game: HeadlessServer, client: FakeClient, name: str = "Noor") -> None:
+    """Character creation with the opening still live (unlike `create`)."""
+    manager = game.core.characters
+    game.step()
+    manager.take_card(client.session, "unmoored")
+    assert manager.open_record(client.session, "door")
+    game.step(4)
+    act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
+    act(game, client, Frame("line", {"id": manager.wakes[client.session.id].prompt_id, "text": name}))
+    game.commit_characters()
+    game.step()
+    game.commit_characters()
+    player = manager.players[client.session.player_id]
+    assert player.name == name and not player.progress["opening"].get("done")
+
+
 def create(game: HeadlessServer, client: FakeClient, archetype: int = 1, name: str = "", card: str = "unmoored", commit: bool = True) -> list[dict[str, Any]]:
     """The S48 opening's direct path: take a card at the table, open the
     decant record (as E at the door would), choose a template and a name."""
