@@ -64,10 +64,18 @@ def test_221_newcomer_lines_are_not_for_a_signatory(content, slug):
     """Creative lead: someone who has earned a signature isn't new to anyone on the street."""
     talker = content.dialogue[slug]
     wake = next(line for line in talker.lines if line.id == 'wake')
-    assert list(wake.when) == ['is_wake', 'not_signatory']
+    # #316 step 2 (G2) counts visits: `wake` may be first-visit only, and a
+    # `wake-again` line follows it. Every one of them stays off a signatory.
+    again = [line for line in talker.lines if line.id == 'wake-again']
+    assert 'is_wake' in wake.when and 'not_signatory' in wake.when
+    assert all('is_wake' in line.when and 'not_signatory' in line.when for line in again), slug
     met = frozenset({slug})
     assert evaluate(talker, Facts(grade=1, met=met), Random(0)).id == 'wake'
     assert evaluate(talker, Facts(grade=5, met=met), Random(0)).id != 'wake'  # Signatory before day 90.
+    second = {slug: 1}  # Second visit: neither line reaches a signatory.
+    assert evaluate(talker, Facts(grade=5, met=met, visits=second), Random(0)).id not in ('wake', 'wake-again')
+    if again:
+        assert evaluate(talker, Facts(grade=1, met=met, visits=second), Random(0)).id == 'wake-again'
 
 
 def test_221_lease_lines_still_reach_a_signatory_before_day_90(content):

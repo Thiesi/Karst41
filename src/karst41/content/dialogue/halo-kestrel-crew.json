@@ -8,13 +8,38 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "ask-here",
+      "text": "Long Shift's full of the shift. In here nobody asks me which tram was late.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Double shift, then a bar. Then the next double.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "Next double's at six. Don't let me miss it.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask why the Halo",
+      "hotkey": "a",
+      "ref": "ask-here",
+      "asks": "Why not the Long Shift?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Double shift, then a bar. Then the next double.",

@@ -54,7 +54,7 @@ after their id.
 | layouts | list of ZoneLayout, optional | named service/event geometry variants |
 | exits | list of Exit | id, tile, target zone, target tile, kind (street, door, tram, ladder, lift, gate, cable), requirement, optional alternatives and locked_text, hidden, optional relay, optional `out` (a way out of a place onto the street: drawn `»`, terminal UI 2.2; S48c3c) |
 | spawners | list of Spawner | id, tile or region, npc template, count, respawn seconds, condition, poses_as (covered spawners only) |
-| objects | list of ObjectSpec | id, tile, kind (door, terminal, vendor, vat, relay, cache, tram_stop, apartment_door, light, hardware, descent_console, workshop, bank, turret, camera, shutter, cable_car, pump, lift, patrol_beacon, gate, gantry), params, essential (clinic, public vat, public uplink) |
+| objects | list of ObjectSpec | id, tile, kind (door, terminal, vendor, vat, relay, cache, tram_stop, apartment_door, light, hardware, descent_console, workshop, bank, turret, camera, shutter, cable_car, pump, lift, patrol_beacon, gate, gantry, fixture), params, essential (clinic, public vat, public uplink) |
 | pockets | list of Pocket | rectangles that are `pocket` safety inside a contested zone; each a Region with `lit` and `charted` (bools, default false), as for the zone. A charted pocket's rectangle joins the zone's public region, under the same checks |
 | lore | list of asset ids | ambient log lines, found texts |
 | instanced | bool | Blacksite levels only |
@@ -82,6 +82,13 @@ An object's `params.name` supplies its display name. Optional
 `params.inspect_verb` is `inspect` (default) or `look at` for a
 person-shaped object. It changes only the inspection hint's wording;
 the selected target, input handler and other action verbs stay the same.
+A `fixture` is a thing in a place that is looked at and never used, such
+as a shelf. It needs `params.name` and `params.look`, one line of text
+that E logs beside it in place of the name. Only a fixture has a `look`.
+A terminal's optional `params.notices` is a non-empty list of one-line
+texts posted there; its services menu then leads with a Notices row that
+logs each notice as one whole entry. `look` and `notices` are words, like
+`name`, so the mechanics fingerprint leaves them out.
 
 An exit requirement has `kind` (`pass`, `key`, `faction`, `member`,
 `story`, `open`), `ref` and optional `standing`/`object`. Pass/key refs resolve carried

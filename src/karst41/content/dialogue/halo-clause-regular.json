@@ -8,13 +8,38 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "ask-days",
+      "text": "The days. Forty down, fifty to go. Then it's my name on the paper and nobody else's.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Day forty and I still check the lease. Nothing on it. I check.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "Checked again. Still nothing. I'll check after this one.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask what they're checking",
+      "hotkey": "a",
+      "ref": "ask-days",
+      "asks": "What are you checking for?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Day forty and I still check the lease. Nothing on it. I check.",

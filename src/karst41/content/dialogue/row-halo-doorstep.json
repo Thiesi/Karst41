@@ -40,9 +40,25 @@
       "text": "That's the Halo. Go on, she's expecting somebody. Might as well be you.",
       "when": [
         "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake-again",
+      "text": "Not gone in yet either? Good. I'm not the only one.",
+      "when": [
+        "is_wake",
         "not_signatory"
       ],
       "required": true
+    },
+    {
+      "id": "ask-waiting",
+      "text": "Someone who said they'd meet me at the Halo. That was a while back. If they come, I'll go in.",
+      "when": [],
+      "required": false
     },
     {
       "id": "greeting",
@@ -51,7 +67,18 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask who they're waiting for",
+      "hotkey": "a",
+      "ref": "ask-waiting",
+      "asks": "Who are you waiting for?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "One more and I'll go in. I said that an hour ago.",

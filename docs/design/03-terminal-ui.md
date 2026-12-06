@@ -673,7 +673,8 @@ still applies, and closing a card never pauses the world.
 F9 beside a public terminal opens services, including terminals that also
 host a contract board. E retains the existing board or jack interaction.
 In services, M opens the market, O bounties, J the jack and C delivery
-collection.
+collection. On a terminal with posted notices, a Notices row comes first,
+N reads them, and the hint says F9 notices.
 Outside menus, M remains the map, O drone commands and C chat. The market
 uses D to bid, U to buy out, L to list, M for own listings, C to collect,
 K to cancel, F to filter class and S to sort. Esc/B leaves every screen

@@ -55,9 +55,11 @@ def projection(content: ContentTree) -> dict[str, Any]:
             'objects': [{'id': obj.id, 'kind': obj.kind, 'tile': obj.tile,
                          'essential': obj.essential,
                          # These fields label inspection text; unknown future keys
-                         # stay in the rule projection until classified.
+                         # stay in the rule projection until classified. #316 step 2
+                         # (technical lead): a fixture's `look` and a terminal's
+                         # `notices` are words logged on E or a menu row, not rules.
                          'params': {key: value for key, value in obj.params.items()
-                                    if key not in ('name', 'inspect_verb')}}
+                                    if key not in ('name', 'inspect_verb', 'look', 'notices')}}
                         for obj in sorted(meta.objects, key=lambda obj: obj.id)],
             'layouts': [asdict(layout) for layout in meta.layouts]}
         if meta.truce:

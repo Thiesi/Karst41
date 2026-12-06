@@ -32,13 +32,38 @@
       "required": true
     },
     {
+      "id": "ask-listen",
+      "text": "Under the bass. Some nights the room hums a note nobody's playing. We don't say what it is. We turn the music down.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Keep your voice down, please. Not for us.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "You came back quiet. Thank you.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask what they're listening for",
+      "hotkey": "a",
+      "ref": "ask-listen",
+      "asks": "What are you listening for?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "There. Under the bass. Did you hear it?",
