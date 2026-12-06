@@ -114,6 +114,8 @@ class Presence:
     loaned_rig: bool = False
     jack_source: str = ""
     link_failed: bool = False
+    cooldown_told: dict[str, float] = field(default_factory=dict)
+    """#316 batch 3a: program -> the cooldown end this presence was already told about."""
 
     def begin_move(self, sector: str, cell: str, tick: int, cortex: int,
                    multiplier: float = 1) -> bool:

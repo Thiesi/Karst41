@@ -265,7 +265,7 @@ def test_game_10_guarding_uses_elapsed_ticks_and_roster_uses_real_integrity_max(
 def test_game_10_crew_event_text_loads_and_formats(callers):
     game, *_ = callers
     crews = game.core.crews
-    assert len(crews.messages) == 15
+    assert len(crews.messages) == 16  # #316 batch 3a: restart_page, the G page's line.
     assert crews.text('friendly_fire') == "You don't shoot crew."
     for message in crews.messages:
         assert crews.text(message, name='Wide界', mode='round robin')

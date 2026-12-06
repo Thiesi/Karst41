@@ -1,4 +1,5 @@
 restart: Crews end on a service restart. Use G to invite.
+restart_page: Crews end on a service restart.
 invite_received: {name} invites you. G opens invitations; A accepts.
 invite_sent: You send a crew invitation to {name}.
 declined: You decline the invitation.
