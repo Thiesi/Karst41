@@ -70,6 +70,7 @@ def test_g3_the_c14_fragment_is_the_approved_text_gated_on_the_first_job(content
 def test_g3_the_lookout_says_five_lines_and_two_asks_in_file_order(content):
     talker = content.dialogue[LOOKOUT]
     assert (talker.name, talker.faction, talker.terminal, talker.machine_mind) == ('Unmoored lookout', 'unmoored', False, False)
+    assert talker.title == 'At the Old Works shutter'  # Creative lead's proposal (#316 7466507243), for the owner.
     page = [(line.id, line.when, line.text) for line in talker.lines if line.required]
     assert page == LINES
     answers = {line.id: line.text for line in talker.lines if not line.required}
