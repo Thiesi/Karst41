@@ -41,7 +41,8 @@ def cast() -> ContentTree:
 
 # #319 (Row 1b): the eight round-3 sets the Row's residents speak, live with their spawners.
 ROW_RESIDENTS = {'row-halvard-offduty', 'row-sablier-offduty', 'row-kestrel-crew', 'row-choir-listener',
-                 'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep'}
+                 'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep',
+                 'row-unmoored-lookout'}  # #316 G3: the lookout at the shutter, live with his spawner.
 # #335 (step 2b): the Halo's copies of three of them, replacing the generic Halo regulars.
 HALO_COPIES = {'halo-clause-regular', 'halo-kestrel-crew', 'halo-unmoored-runner'}
 # #345 (3b): Stairwell C's residents, the owner-approved text (#345 7296871451).

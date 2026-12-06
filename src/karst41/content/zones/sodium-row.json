@@ -313,6 +313,45 @@
       }
     },
     {
+      "id": "row-unmoored-tag-1",
+      "tile": [
+        75,
+        11
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "An Unmoored tag, fresh paint: an arrow up the street, and a door with a line through it. Somebody's map. Not yours yet."
+      }
+    },
+    {
+      "id": "row-unmoored-tag-2",
+      "tile": [
+        84,
+        4
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "A tag around the terminal's frame: a small open mouth, and 99 beside it. Somebody wants this one read."
+      }
+    },
+    {
+      "id": "row-unmoored-tag-3",
+      "tile": [
+        94,
+        3
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "The last tag before the shutter: CONTRACTOR, in Unmoored hand, and an arrow into the steel."
+      }
+    },
+    {
       "id": "boundary-oldworks-main",
       "tile": [
         96,
@@ -578,6 +617,21 @@
           "tile": [
             87,
             11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "row-unmoored-lookout",
+      "npc": "npc-row-unmoored-lookout",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            97,
+            5
           ]
         }
       ]

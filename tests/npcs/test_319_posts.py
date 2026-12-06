@@ -32,6 +32,7 @@ STAGED = {
     'card-court-players': ('npc-row-card-player', [((49, 18), True), ((55, 18), True)]),
     'halo-doorstep-1': ('npc-row-halo-doorstep', [((86, 11), False)]),  # #340: side by side, north wall.
     'halo-doorstep-2': ('npc-row-halo-doorstep', [((87, 11), False)]),
+    'row-unmoored-lookout': ('npc-row-unmoored-lookout', [((97, 5), False)]),  # #316 G3: by the shutter.
 }
 BARS = {'row-bar-1': ('row-upstairs', 'con_row_amber'), 'row-bar-2': ('row-long-shift', 'con_row_shift'),
         'row-bar-3': ('row-quarter-tone', 'con_row_low_note'), 'row-bar-4': ('row-clause', 'con_row_tally'),
@@ -78,7 +79,7 @@ def row(content, *, only_posted: bool = False):
 def test_319_the_eight_sets_are_staged_on_their_posts(content):
     spawners = {s.id: s for s in content.zones[ROW].meta.spawners if s.posts}
     assert {sid: (s.npc, [(p.tile, p.seated) for p in s.posts]) for sid, s in spawners.items()} == STAGED
-    assert sum(s.count for s in spawners.values()) == 14
+    assert sum(s.count for s in spawners.values()) == 15  # #316 G3 adds the lookout.
     assert all(s.count == len(s.posts) for s in spawners.values())
     # Main's other Row people are unchanged by this step.
     others = {s.id: s.npc for s in content.zones[ROW].meta.spawners if not s.posts}
@@ -188,7 +189,7 @@ def test_319_a_cover_posing_as_a_posted_crowd_must_share_its_posts(content):
 
 
 def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
-    talkers = {content.npcs[template].dialogue for template, _ in STAGED.values()}
+    talkers = {content.npcs[template].dialogue for template, _ in STAGED.values()} - {'row-unmoored-lookout'}  # #316 G3.
     assert len(talkers) == 8
     for talker in talkers:
         node = content.dialogue[talker]
