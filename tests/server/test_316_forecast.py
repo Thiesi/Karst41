@@ -149,7 +149,7 @@ def test_the_halo_runner_keeps_read_it_first_and_asks_carry_the_forecast(content
     job, answered in the owner's wording (7425953356); `forecast-read` (#369 7408065403,
     ruling 7408115660) stays first, then the second-visit greeting pair."""
     runner = content.dialogue[RUNNER]
-    assert [(line.id, line.when) for line in runner.lines if line.id != 'ask-forecast'] == [
+    assert [(line.id, line.when) for line in runner.lines if line.id not in ('ask-forecast', 'ask-compass')] == [  # G4 adds ask-compass.
         ('forecast-read', ('got_forecast',)), ('greeting', ('visits_below 1',)), ('greeting-again', ())]
     assert runner.lines[0].text == "Read it? Then you know more than most of this bar. Don't tell them."
     offer = next(offer for offer in runner.offers if offer.ref == 'ask-forecast')

@@ -690,6 +690,13 @@ S12 vendor records also name `object_id`, optional acquisition faction
 and archetype gates, price/salvage multipliers, and daily rotation. Stock
 rows can narrow faction/archetype access and set a price multiplier.
 Program stock refers to `programs.json`; physical stock refers to items.
+#316 G4: a stock row may carry `purchase_line` (one line of text) and
+`purchase_by` (an NPC template). When a purchase of that row commits, the
+buyer alone gets the line once, after the purchase's own line: as
+`purchase_by`'s speech (the nearest such body, named as the buyer may
+know it), or, without `purchase_by`, as narration (a place line). A
+refused or failed purchase logs nothing. The line is a reply to the
+buyer's own key, so it is not paced.
 S16 adds optional `clinic: sablier | black`. This declares surgery at the
 vendor's actual local counter; only Sablier offers detox. Clinic purchase
 and installation use the clinic's disclosed 8.5 tariff, while ordinary

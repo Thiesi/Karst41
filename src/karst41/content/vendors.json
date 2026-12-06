@@ -210,7 +210,8 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_sablier_patch"
+          "item": "con_sablier_patch",
+          "purchase_line": "Press it where it hurts. It does the rest."
         },
         {
           "item": "con_sablier_trauma_kit"
@@ -222,10 +223,12 @@
           "item": "con_sablier_pickup"
         },
         {
-          "item": "drug_sablier_focus"
+          "item": "drug_sablier_focus",
+          "purchase_line": "Steadier aim for a while. Shakier after."
         },
         {
-          "item": "drug_sablier_calm"
+          "item": "drug_sablier_calm",
+          "purchase_line": "The shakes go twice as fast. Then they linger."
         },
         {
           "item": "imp_sablier_sub_dermal"
@@ -781,7 +784,9 @@
           "item": "con_sable_stim"
         },
         {
-          "item": "prg_compass"
+          "item": "prg_compass",
+          "purchase_line": "Compass. It shows you what's really there. My back room has a liar in it, sweetheart. I'd know.",
+          "purchase_by": "npc-vendor-sodium-tin-halo-vesper"
         },
         {
           "item": "prg_lance"
@@ -1099,10 +1104,12 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_row_amber"
+          "item": "con_row_amber",
+          "purchase_line": "Amber, in good glass. Upstairs charges for the glass. The shakes ease."
         },
         {
-          "item": "con_kestrel_ration"
+          "item": "con_kestrel_ration",
+          "purchase_line": "It tastes like the wrapper. Your legs come back."
         }
       ],
       "faction": "halvard",
@@ -1115,10 +1122,12 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_row_shift"
+          "item": "con_row_shift",
+          "purchase_line": "Poured before you finished asking. They're used to people in a hurry. The shakes ease."
         },
         {
-          "item": "con_kestrel_ration"
+          "item": "con_kestrel_ration",
+          "purchase_line": "It tastes like the wrapper. Your legs come back."
         }
       ],
       "faction": "kestrel",
@@ -1131,10 +1140,12 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_row_low_note"
+          "item": "con_row_low_note",
+          "purchase_line": "Served without a word. The room stays quiet around it. The shakes ease."
         },
         {
-          "item": "con_kestrel_ration"
+          "item": "con_kestrel_ration",
+          "purchase_line": "It tastes like the wrapper. Your legs come back."
         }
       ],
       "faction": "choir",
@@ -1147,10 +1158,12 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_row_tally"
+          "item": "con_row_tally",
+          "purchase_line": "Somebody chalks a stroke on the slate for you. The shakes ease."
         },
         {
-          "item": "con_kestrel_ration"
+          "item": "con_kestrel_ration",
+          "purchase_line": "It tastes like the wrapper. Your legs come back."
         }
       ],
       "faction": null,
@@ -1163,10 +1176,12 @@
       "tier": "list",
       "stock": [
         {
-          "item": "con_row_coolant"
+          "item": "con_row_coolant",
+          "purchase_line": "It isn't coolant, they promise. It's close. The shakes ease."
         },
         {
-          "item": "con_kestrel_ration"
+          "item": "con_kestrel_ration",
+          "purchase_line": "It tastes like the wrapper. Your legs come back."
         }
       ],
       "faction": "unmoored",
@@ -1179,10 +1194,14 @@
       "tier": "list",
       "stock": [
         {
-          "item": "drug_sable_pink"
+          "item": "drug_sable_pink",
+          "purchase_line": "Pink. Take it when the shakes start, not before. The crash comes either way.",
+          "purchase_by": "npc-cast-solenne"
         },
         {
-          "item": "drug_sable_blue"
+          "item": "drug_sable_blue",
+          "purchase_line": "Blue. Swallow it before you jack in. Down there it keeps you quiet. After, it doesn't.",
+          "purchase_by": "npc-cast-solenne"
         }
       ],
       "faction": "sable",

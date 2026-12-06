@@ -1426,6 +1426,14 @@ class _Validator:
                 self.ref(kind, entry.item, owner, "stock", entry.item)
                 if entry.price_multiplier <= 0:
                     self.report(*owner, "stock price multiplier must be positive")
+                # #316 G4: a purchase line is one line; `purchase_by` names an NPC and needs a line.
+                if entry.purchase_by:
+                    self.ref("npcs", entry.purchase_by, owner, "purchase_by", entry.item)
+                    if not entry.purchase_line:
+                        self.report(*owner, "purchase_by needs a purchase_line", entry.item)
+                line = entry.purchase_line
+                if line and (line != line.strip() or len(line.splitlines()) > 1):
+                    self.report(*owner, "purchase_line is one line without outer spaces", entry.item)
             if vendor.price_multiplier <= 0 or vendor.salvage_multiplier <= 0:
                 self.report(*owner, "vendor price multipliers must be positive")
             if self.current_active and vendor.object_id:

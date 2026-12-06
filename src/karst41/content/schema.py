@@ -928,6 +928,11 @@ class VendorStock:
     factions: tuple[str, ...] = ()
     archetype: str | None = None
     price_multiplier: Number = 1
+    purchase_line: str = ""
+    """#316 G4: logged once to the buyer when a purchase of this entry commits:
+    narration (a place line), or `purchase_by`'s speech."""
+    purchase_by: str | None = None
+    """#316 G4: an NPC template; the purchase line is spoken as the nearest such body."""
 
 
 @dataclass(frozen=True)

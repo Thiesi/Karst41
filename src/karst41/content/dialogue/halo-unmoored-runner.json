@@ -22,6 +22,12 @@
       "required": false
     },
     {
+      "id": "ask-compass",
+      "text": "Shows you a core as it is. Some rooms lie. Vesper's does. She sells the Compass too. She thinks that's funny.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Everything's salvage eventually. Some of us just got there early.",
       "when": [
@@ -45,6 +51,16 @@
       "asks": "Where does Vesper keep her forecast?",
       "when": [
         "completed_contract vesper-first-thing",
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about Compass",
+      "hotkey": "c",
+      "ref": "ask-compass",
+      "asks": "What's Compass for?",
+      "when": [
         "not_marked"
       ]
     }
