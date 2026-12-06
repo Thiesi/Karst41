@@ -167,6 +167,8 @@ class Session:
     notify: Callable[[], None] = field(default=lambda: None, repr=False)
     pace: Any = field(default=None, repr=False)
     """#316 G1: a paced story beat holding this caller's other lines (`karst41.server.paced`)."""
+    passing: bool = field(default=False, repr=False)
+    """#316 G1: set inside `paced.through`: frames sent now pass a running pace."""
 
     @property
     def user_id(self) -> str:

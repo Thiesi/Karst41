@@ -42,7 +42,6 @@ if TYPE_CHECKING:
     from karst41.server.sessions import Session
 
 DANGER_KINDS = ("danger", "combat")
-_through: set[str] = set()
 
 
 @dataclass
@@ -75,16 +74,17 @@ def spoken(frame: Frame) -> str:
 @contextmanager
 def through(session: Session) -> Iterator[None]:
     """Frames sent to `session` inside pass a running pace untouched: another
-    player's crew invitation or job proposal."""
-    _through.add(session.id)
+    player's crew invitation or job proposal. The flag lives on the session
+    (AGENTS.md: no global mutable state)."""
+    before, session.passing = session.passing, True
     try:
         yield
     finally:
-        _through.discard(session.id)
+        session.passing = before
 
 
 def from_another_player(session: Session, lines: list[dict]) -> bool:
-    return session.id in _through or any(
+    return session.passing or any(
         line.get("kind") == "speech" and line.get("speaker_role") == "caller" for line in lines)
 
 
