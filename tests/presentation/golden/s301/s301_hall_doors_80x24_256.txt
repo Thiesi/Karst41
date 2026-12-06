@@ -17,8 +17,8 @@
 ║    │ enter select  Esc/B back                                           │    ║
 ║    └────────────────────────────────────────────────────────────────────┘    ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
-║√ You gain 5 XP.                                                              ║
-║+ You enter Civic Ledger. B returns along the entry; J starts escape.         ║
+║+ Public index. The city's front counter, down here. Everyone's on file.      ║
+║  Nobody's waiting.                                                           ║
 ║+ The latch cycles open. Nobody touches it.                                   ║
 ║The menu changed. Choose again.  Esc/B returns without acting  Ctrl-X leave   ║
 ╚══════════════════════════════════════════════════════════════════════════════

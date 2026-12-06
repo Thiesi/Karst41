@@ -5,7 +5,7 @@ from karst41.content.schema import Spawner
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
-from math import ceil
+from math import ceil, sqrt
 from typing import Any
 
 from karst41.server.combat.engine import Combat
@@ -16,7 +16,7 @@ from karst41.server.loop import TickContext
 from karst41.server.npcs.behaviours import Route, patrol, route_toward, step_toward
 from karst41.server.npcs.spawn import Spawners
 from karst41.server.npcs.templates import (
-    DORMANT_SECONDS, EVALUATION_TICKS, FLEE_FRACTION, HEAT_SECONDS,
+    DORMANT_SECONDS, EVALUATION_TICKS, FLEE_FRACTION, HEAT_SECONDS, MISSION_LEASH,
     LOST_SIGHT_SECONDS, PROVOCATION_SECONDS, WANDER_PAUSE_TICKS,
     SUBDUE_SECONDS, SUBDUE_SHOCK, make_actor, relation, weapon,
     RESPONSE_COUNT, RESPONSE_RADIUS,
@@ -35,6 +35,8 @@ from karst41.server.world.sight import detection_limit, sight_radius
 from karst41.server.world.zone import ZoneInstance
 from karst41.server.views import presentation
 from karst41.server import truce as truce_rules
+
+SQRT2 = sqrt(2)  # The longest single step.
 
 
 class Npcs:
@@ -163,7 +165,8 @@ class Npcs:
         self.spawners.serial += 1
         actor = make_actor(self.content.npcs[template_id],
             f"{self.game.sessions.origin}:npc:{self.spawners.serial}",
-            {"mission": mission, "willing": willing, "home": tile, "phase": self.spawners.serial % EVALUATION_TICKS})
+            {"mission": mission, "willing": willing, "home": tile, "leash": tile,
+             "phase": self.spawners.serial % EVALUATION_TICKS})
         actor.owner = owner.id
         self.world.enter(actor, owner.zone, tile)
         return actor
@@ -230,6 +233,9 @@ class Npcs:
         group = actor.behaviour.get("spawner")
         if group and group == other.behaviour.get("spawner"):
             return False  # Game 5.5: packs and cohorts do not hunt siblings.
+        mission = actor.behaviour.get("mission")
+        if mission and mission == other.behaviour.get("mission"):
+            return False  # #316 G1: one contract's actors are one cohort too.
         template, covered, explicit = self._facts(actor.behaviour.get("template"))
         if template is None:
             return False
@@ -245,6 +251,15 @@ class Npcs:
         if self.world.zones[actor.zone].template.meta.truce:
             return False  # Game 5.5: only provocation/heat breaks the truce.
         return explicit or relation(self.content, actor.faction, other.faction) == "H"
+
+    @staticmethod
+    def leashed(actor: Actor) -> bool:
+        """#316 G1 ruling 3: a mission actor flees only within MISSION_LEASH
+        of its mission tile (`leash`, which a restore keeps; `home` is where the
+        body woke). It stops before a step (at most one diagonal) could take it
+        past the leash; there it stands and fights."""
+        leash = actor.behaviour.get("leash") if actor.behaviour.get("mission") else None
+        return leash is not None and distance(actor.position, tuple(leash)) + SQRT2 > MISSION_LEASH
 
     def armour(self, actor: Actor, kind: str) -> int:
         template = self.content.npcs.get(actor.behaviour.get("template"))
@@ -671,7 +686,8 @@ class Npcs:
             if not self.combat.legal(actor, target):
                 actor.target = None
                 return
-            if state == "flee":
+            cornered = state == "flee" and self.leashed(actor)  # #316 G1: stands and fights.
+            if state == "flee" and not cornered:
                 destinations = [ex.tile for ex in zone.template.meta.exits] + [o.spec.tile for o in zone.objects.values() if o.spec.kind == "vat"]
                 destinations.sort(key=lambda p: (distance(actor.position, p)-distance(target.position, p), p))
                 away = (actor.x + (1 if actor.x >= target.x else -1), actor.y + (1 if actor.y >= target.y else -1))
@@ -683,7 +699,7 @@ class Npcs:
                     jam = max((float(e.get("weapon_multiplier", 1)) for e in actor.effects), default=1)
                     actor.cooldowns["weapon"] = tick + ticks(action_seconds(arm.cooldown, actor.shock, jam))
                     self.combat.shot(actor, target, arm)
-            else:
+            elif not cornered:
                 # S44 (#187): hunt follows a bounded, cached shortest path.
                 route_toward(actor, zone, tuple(actor.behaviour.get("last_position", actor.position)), tick,
                              self.routes.setdefault(actor.id, Route()), avoid)

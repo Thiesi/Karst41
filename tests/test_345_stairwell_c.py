@@ -63,10 +63,17 @@ def test_each_resident_says_the_approved_line_at_every_stage(content, talker):
     assert said(content, talker, completed=frozenset({JOB})) == lines['released']
 
 
+# #316 G1: each resident's line once Vesper's drones job is done (owner-approved,
+# #316 7426472962, approved 7426492054; pinned in tests/server/test_316_g1_night_jobs.py).
+G1_AFTER = {"No notices this morning. I'd frame the quiet if I could.",
+            'Kestrel will say they were recalled.',
+            "Three, was it? I'd have got one."}
+
+
 def test_the_eight_lines_are_exactly_the_approved_text(content):
     texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines}
-    assert texts == {text for _, _, _, lines in RESIDENTS.values() for text in lines.values()}
-    assert len(texts) == 8
+    assert texts == {text for _, _, _, lines in RESIDENTS.values() for text in lines.values()} | G1_AFTER
+    assert len(texts) == 8 + len(G1_AFTER)
     for talker in RESIDENTS:
         assert not content.dialogue[talker].offers and not content.dialogue[talker].barks
 

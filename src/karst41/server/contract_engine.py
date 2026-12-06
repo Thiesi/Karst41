@@ -2,6 +2,7 @@
 
 from karst41.server.interaction import Interaction
 from collections.abc import Callable, Iterator
+from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from math import ceil
@@ -20,9 +21,11 @@ from karst41.server.items import ItemInstance, make_item
 from karst41.server.lattice.programs import learn as learn_program
 from karst41.server.loop import TickContext
 from karst41.server.progression import Grant, award
+from karst41.server import paced
 from karst41.server.factions import apply_vector, relation
 from karst41.server.protocol import Frame
 from karst41.server.rules import character
+from karst41.server.rules.combat import distance
 from karst41.server.sessions import Session
 
 if TYPE_CHECKING:
@@ -56,6 +59,8 @@ class Contracts:
         self.state = Ledger(self.origin, self.content, state)
         self.state.expire(self.now())  # UTC reconciliation before caller attachment.
         self.last_tick = self.clock.now_tick()
+        self.paced: dict[str, Session] = {}  # #316 G1: callers with a paced story beat running, by session id.
+        self.acted_by: dict[str, str] = {}  # #316 G1: the player whose fact last changed each job.
         self.proposals: dict[str, Proposal] = {}
         self.proposal_serial = 0
         self.event_active: Callable[[str], bool] = lambda event: False  # S24 binds committed events.
@@ -304,11 +309,14 @@ class Contracts:
             return f'{PLANT_TRACE} trace where applicable; '+cost
         return cost
 
-    def log(self, pid: str, text: str, *, confirmation: bool = False) -> None:
+    def log(self, pid: str, text: str, *, confirmation: bool = False, through: bool = False) -> None:
+        """`through`: another player's proposal, which passes a running
+        paced beat (#316 G1, `paced.through`)."""
         session = self.game.combat.session(pid)
         if session:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text, confirmation=confirmation)
+            with paced.through(session) if through else nullcontext():
+                self.sim.log(session, text)
+                self.commerce.toast(session, text, confirmation=confirmation)
 
     def participant(self, pid: str) -> Participant:
         player = self.game.players[pid]
@@ -432,7 +440,10 @@ class Contracts:
                    if source == fact.actor and now-tick <= PARTICIPATION_SECONDS*TICK_HZ
                    and crews.nearby(source, pid)}
         verified = replace(fact, contributors=tuple(sorted({*fact.contributors, *guarded})))
-        return draft.observe(verified, self.now())
+        changed = draft.observe(verified, self.now())
+        for iid in changed:  # #316 G1: who completed it, for the hand-over's speech and pace.
+            self.acted_by[iid] = fact.actor
+        return changed
 
     def finish_services(self, effect: dict[str, Any], draft: Ledger) -> None:
         """Join allocation, fixed worker rewards and source patches once.
@@ -578,20 +589,87 @@ class Contracts:
         if effect.get('_completions_joined'):
             return
         effect['_completions_joined'] = True
-        before = {iid: job.state for iid, job in self.state.engine.instances.items()}
+        before = {iid: (job.state, job.index) for iid, job in self.state.engine.instances.items()}
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
-            if previous:
-                previous(success)
-            if not success:
-                return
-            for instance in self.state.engine.instances.values():
-                if instance.state == 'complete' and before.get(instance.id) not in (None, 'complete'):
-                    for pid in sorted({p.player for p in instance.roster}):
-                        if any(job is instance for job in self.turnin_jobs(pid)):
-                            self.log(pid, COMPLETED, confirmation=True)
+            pacing = self.completion_lines(before) if success else {}  # #316 G1: before every notice.
+            try:
+                if previous:
+                    previous(success)
+                if not success:
+                    return
+                for instance in self.state.engine.instances.values():
+                    if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
+                        for pid in sorted({p.player for p in instance.roster}):
+                            if any(job is instance for job in self.turnin_jobs(pid)):
+                                self.log(pid, COMPLETED, confirmation=True)
+            finally:
+                for session in pacing.values():  # The commit's own lines become the paced beats.
+                    paced.end_capture(session, self.clock.now_tick())
+                self.paced.update(pacing)
         effect['callback'] = committed
+
+    def completion_lines(self, before: dict[str, tuple[str, int]]) -> dict[str, Session]:
+        """#316 G1: each stage this commit completed logs its `receipt_line` to
+        every participant. Its `speech` (as its NPC) goes only to the player
+        who completed it, before the receipt, and paces what follows for that
+        player alone; a crewmate elsewhere gets the receipt at once, unpaced
+        (technical lead, #379).
+        Called before the commit's own notices ("Objective recorded.",
+        "Contract complete..."), so those always follow the receipt
+        (creative lead, via the technical lead). For the player who
+        completed it, what follows the stage's first line (its speech, else
+        its receipt) is paced (`karst41.server.paced`, route (b)
+        7448590369, all three night jobs since 7449410716): returns the
+        callers whose pace is capturing, by session id."""
+        pacing: dict[str, Session] = {}
+        for instance in self.state.engine.instances.values():
+            state, index = before.get(instance.id, (None, 0))
+            if state != 'active' or instance.state not in ('active', 'complete'):
+                continue
+            done = instance.stages[index:] if instance.state == 'complete' else instance.stages[index:instance.index]
+            actor = self.acted_by.pop(instance.id, None)
+            for progress in done:
+                stage = progress.stage
+                if not stage.speech and not stage.receipt_line:
+                    continue
+                for pid in sorted({p.player for p in instance.roster} - instance.withdrawn):
+                    session = self.game.combat.session(pid)
+                    if session is None:
+                        continue
+                    if stage.speech and stage.speech_by and pid == actor:
+                        self.speak_for(session, pid, stage.speech_by, stage.speech)
+                        if self.dialogue is not None and pid in self.game.players:
+                            self.dialogue.hear(self.game.players[pid], stage.speech_by, stage.speech)
+                        paced.begin(session, stage.speech)
+                        pacing[session.id] = session
+                    if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.
+                        session.emit(stage.receipt_line, kind='place', channel='zone', role='chan_zone',
+                                     at=self.clock.now_utc().isoformat(), receipt=True)
+                        if pid == actor and session.pace is None:
+                            # No speech: the receipt is the lead, and the commit's
+                            # notices follow it by its reading time (technical lead,
+                            # #379, after the presentation lead's 7449410716).
+                            paced.begin(session, stage.receipt_line)
+                            pacing[session.id] = session
+        return pacing
+
+    def speak_for(self, session: Session, pid: str, template: str, text: str) -> None:
+        """`text` as the speech of the nearest `template` body beside the
+        caller (named as this caller may know it), else under the template's
+        name."""
+        player = self.game.players.get(pid)
+        me = self.game.combat.actor(player) if player else None
+        zone = self.world.zones.get(me.zone) if me is not None and me.zone else None
+        bodies = sorted((a for a in zone.actors.values() if a.behaviour.get('template') == template),
+                        key=lambda a: (distance(me.position, a.position), a.id)) if zone else []
+        if bodies:
+            self.sim.speak(session, bodies[0], text)
+            return
+        name = self.content.npcs[template].name
+        session.emit(f'{name}: {text}', kind='speech', channel='zone', role='chan_zone',
+                     at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='service')
 
     def mission_data(self, instance: Instance, target: StageTarget) -> DataSpec | None:
         if target.kind == 'core_room':
@@ -959,6 +1037,14 @@ class Contracts:
         self.proposals = {key: p for key, p in self.proposals.items() if session.player_id not in p.roster}
 
     def tick(self, ctx: TickContext) -> None:
+        for sid, session in tuple(self.paced.items()):  # #316 G1: due beats, then the held lines.
+            paced.release(session, ctx.tick)
+            if session.pace is None:
+                del self.paced[sid]
+        if self.acted_by:  # #316 G1: forget a job's actor once it leaves `active` (technical lead, #379).
+            instances = self.state.engine.instances
+            for iid in [iid for iid in self.acted_by if getattr(instances.get(iid), 'state', None) != 'active']:
+                del self.acted_by[iid]
         self.panels.tick(ctx.tick)
         self.actions.tick(ctx.tick)
         # Checkpointed uptime is independent of live social crew membership.

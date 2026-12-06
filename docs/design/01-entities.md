@@ -528,6 +528,22 @@ ID. Progress stores its committed `started_at` UTC. Only the current
 stage's window runs; failure restarts the declared checkpoint and clears
 its later attempt receipts, preserving earlier completed stages. The
 card discloses the window before the field leg begins.
+#316 G1: a stage may carry `speech` with `speech_by` (an NPC template)
+and a `receipt_line`. When a commit completes the stage, the player who
+completed it gets the speech as that NPC's speech (the nearest such body,
+named as the caller may know it), then the receipt line as a `place` line
+marked as a receipt (terminal UI 2.5), then the commit's own notices
+("Objective recorded.", "Contract complete."). Each is one line. For that
+player, everything after the first line (the speech, else the receipt)
+is paced: each follows the one before by its reading time
+(`karst41.pace`). Until the last one's reading time ends, nothing else
+lands in that player's log: their other lines wait. A danger or combat
+line, or a reply to the player's own key, sends the remaining lines at
+once, in order, and then follows them. Other players' chat, and their crew
+invitations and job proposals, are never held either, but they release
+nothing: they pass through and the remaining lines keep their timing.
+Every other participant gets the receipt line and the notices at once,
+without the speech.
 `consequence` supplies the contract card's compact operational summary.
 Evidence records add `question` and `next_action`; acquisition stores the
 verified location and UTC observation time separately from the source's

@@ -468,13 +468,28 @@ class Dialogue:
         lead's constraint iii).
         """
         page = page_line(talker, facts)
+        return None if page is None else self.heard_with(player, talker.id, page.text)
+
+    def heard_with(self, player: Any, tid: str, text: str) -> dict[str, list[str]] | None:
+        """`heard_lines` with `text` heard from talker `tid`, pruned as above; None
+        when it is heard already or is none of that talker's lines."""
         heard = player.progress.get('heard_lines') or {}
-        if page is None or page.text in heard.get(talker.id, ()):
-            return None
         dialogue = self.content.dialogue
-        merged = {**heard, talker.id: [*heard.get(talker.id, ()), page.text]}
+        if (tid not in dialogue or text in heard.get(tid, ())
+                or text not in {line.text for line in dialogue[tid].lines}):
+            return None
+        merged = {**heard, tid: [*heard.get(tid, ()), text]}
         return {tid: sorted(set(texts) & {line.text for line in dialogue[tid].lines})
                 for tid, texts in sorted(merged.items()) if tid in dialogue}
+
+    def hear(self, player: Any, template: str, text: str) -> None:
+        """#316 G1 ruling C (7463711795): a stage's speech that is also one of its
+        speaker's page lines counts as heard, so #376's mark doesn't flag the
+        speaker for a line the player just heard. Kept like a free talk's."""
+        npc = self.content.npcs.get(template)
+        heard = self.heard_with(player, npc.dialogue, text) if npc is not None and npc.dialogue else None
+        if heard is not None:
+            self.keep_heard(player, heard)
 
     def publish(self, session: Session) -> None:
         if session.id in self.reading:

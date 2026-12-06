@@ -101,6 +101,38 @@
       "required": true
     },
     {
+      "id": "night-in-hand-envelope-0",
+      "text": "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
+      "when": [
+        "contract_stage vesper-night-envelope 0"
+      ],
+      "required": true
+    },
+    {
+      "id": "night-in-hand-envelope-1",
+      "text": "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
+      "when": [
+        "contract_stage vesper-night-envelope 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "night-in-hand-ledger-0",
+      "text": "The Plaza's Ledger has me down for a ration I never drew. Go in and look, sweetheart. It's the city's core. Loud gets your name to the Precinct. Louder brings Wardens to wherever you're sitting.",
+      "when": [
+        "contract_stage vesper-night-ledger 0"
+      ],
+      "required": true
+    },
+    {
+      "id": "night-in-hand-drones-0",
+      "text": "The letting office has three drones serving notices on the wrong doors. Mrs. Oduya's had four. Stop them, sweetheart. They hit back.",
+      "when": [
+        "contract_stage vesper-night-drones 0"
+      ],
+      "required": true
+    },
+    {
       "id": "first-card",
       "text": "Sweetheart. You've got the card. Sit. First one's on Vantongeren; she pays me to say that.",
       "when": [

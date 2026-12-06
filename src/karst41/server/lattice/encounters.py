@@ -48,7 +48,7 @@ KEY_WINDOW_SECONDS = 10  # Game 17.2, Locksmith.
 DISTRICT_HUNTER_TIER = 3  # Game 6.7: baseline hunter outside a tiered core.
 # #350 4d (owner-approved step 4 text, #316 7311610949 §2): what each ICE fears
 # and its 80x24 short form. Other ICE keep their content counter_label.
-ICE_TEXT = {"tripwire": ("Any attack breaks it.", "wire on the door"),
+ICE_TEXT = {"tripwire": ("Any attack hurts it. Break it to stop it.", "wire on the door"),
             "turnstile": ("Break it, or open it with a key.", "way out barred"),
             "liar": ("Compass shows the real map. Breaking it removes the fake.", "one thing is fake")}
 # #350 4d (owner decision #350 7343032578): the next trace threshold's

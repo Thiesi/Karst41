@@ -3732,6 +3732,20 @@
       }
     },
     {
+      "id": "story_vesper_envelope",
+      "name": "Vesper's envelope",
+      "class": "misc",
+      "tier": 1,
+      "weight": 0.1,
+      "base_price": 0,
+      "description": "",
+      "secured_default": true,
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
       "id": "arm_civic_guard_suit",
       "name": "Civic Pattern guard suit",
       "class": "armour",

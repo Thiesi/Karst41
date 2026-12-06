@@ -81,8 +81,9 @@ def test_the_core_carries_the_approved_rooms_lines_and_its_opt_in(halo):
     assert [d.id for r in core.rooms if r.id == 'room-2' for d in r.data] == ['halo-contract-archive']
 
 
-def test_only_the_tin_halo_opts_into_the_floor_plan(halo):
-    assert sorted(cid for cid, core in halo[0].cores.items() if core.floor_plan) == ['lat-tin-halo']
+def test_only_the_tin_halo_and_the_civic_ledger_opt_into_the_floor_plan(halo):
+    # #316 G1 (technical lead 7426476122): the Ledger's rooms got place lines.
+    assert sorted(cid for cid, core in halo[0].cores.items() if core.floor_plan) == ['lat-civic-ledger', 'lat-tin-halo']
 
 
 def test_the_entry_room_line_follows_core_entry_and_each_arrival_logs_its_line(halo):

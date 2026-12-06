@@ -682,10 +682,13 @@ loop or bounce through authored passable waypoints. Hunt follows the last
 seen position and stops immediately when its reason to attack expires.
 Provoking an NPC makes its spawner group hostile for five minutes.
 Members of one spawning crew do not hunt one another. This also applies
-to wildlife packs and maintenance cohorts that attack all outsiders;
+to wildlife packs and maintenance cohorts that attack all outsiders, and
+to the actors one contract spawns for its job;
 they remain hostile to players, player drones and other hostile crews.
 Unarmed residents retreat from an active threat rather than chase it;
-armed actors flee below the 20 % threshold. Local guards of that NPC's
+armed actors flee below the 20 % threshold. A contract's mission actor
+flees only within 8 tiles of its mission tile; there it stands and
+fights. Local guards of that NPC's
 faction answer too; Sable residents summon Sable
 enforcers rather than remote Wardens. Local guards investigate the reported
 position even beyond their sight; without a sighting they lose the trail

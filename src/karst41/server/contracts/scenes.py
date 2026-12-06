@@ -76,12 +76,15 @@ class Scenes:
                 origin = target.tile
                 if origin is None and target.object in self.world.zones[zone].objects:
                     origin = self.world.zones[zone].objects[target.object].spec.tile
-                tile = tuple(saved.get('tile', origin or self.world.zones[zone].template.meta.spawn or (1, 1)))
+                start = tuple(origin or self.world.zones[zone].template.meta.spawn or (1, 1))
+                tile = tuple(saved.get('tile', start))
+                # `leash` is the mission tile, rebuilt the same on every wake (#316 G1
+                # ruling 3); `home` is the tile the body wakes on.
                 actor = make_actor(self.owner.content.npcs[target.npc], aid, {
                     'mission': instance.id, 'mission_roster': roster,
                     'contract_stage': progress.stage.id, 'contract_attempt': progress.attempt,
                     'contract_target': asdict(target), 'willing': progress.stage.verb == 'escort',
-                    'home': tile, 'phase': index % EVALUATION_TICKS})
+                    'home': tile, 'leash': start, 'phase': index % EVALUATION_TICKS})
                 actor.owner = roster[0] if roster else None
                 actor.health = max(1, int(saved.get('health', actor.health)))
                 actor.shock = float(saved.get('shock', 0))

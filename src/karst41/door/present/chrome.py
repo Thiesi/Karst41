@@ -14,6 +14,7 @@ from karst41.door.chrome import word_prefix, zone_cut, zone_minimum
 from karst41.door.fit import LOG_PROTECT_EXTRA, blank_above, log_cut, log_window, select_lazy
 from karst41.door.log import wrap as word_wrap
 from karst41.layout import Layout, Rect
+from karst41.pace import pace_seconds
 from karst41.door.present.paint import Paint
 
 LINES = {True: ('═', '║', '╔', '╗', '╚', '╟', '╢', '╤'),
@@ -138,6 +139,8 @@ class LogEntry:
     """The authored script line that emitted it; such an entry never merges."""
     lines: list[int] = field(default_factory=list)
     """The `_seq` of each raw line it stands for, so the door can tell which were drawn whole."""
+    receipt: bool = False
+    """A job's receipt, as the server declared it (terminal UI 2.5, #316 G1)."""
 
     @property
     def shown(self) -> str:
@@ -200,7 +203,8 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             prev.at, prev.arrived = at, arrived
             prev.lines.extend(_seq(line))
             continue
-        out.append(LogEntry(str(kind), text, at, arrived, who, role, xp=xp, script=script, lines=_seq(line)))
+        out.append(LogEntry(str(kind), text, at, arrived, who, role, xp=xp, script=script, lines=_seq(line),
+                            receipt=bool(line.get('receipt')) and kind == 'place'))
     return out
 
 
@@ -229,8 +233,10 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
     # entries fit, so stop once that many distinct ones are in; never go
     # past PROTECT_SECONDS (lines arrive in order) or LOG_PROTECT_EXTRA.
     def protected_line(line: dict[str, Any]) -> bool:
-        return (line.get('kind') in ('danger', 'combat') and not released(seconds(line), release)
-                and 0 <= now - float(line.get('_arrived', -1e30)) < PROTECT_SECONDS)
+        return ((line.get('kind') in ('danger', 'combat') and not released(seconds(line), release)
+                 and 0 <= now - float(line.get('_arrived', -1e30)) < PROTECT_SECONDS)
+                or (bool(line.get('receipt')) and line.get('kind') == 'place'
+                    and 0 <= now - float(line.get('_arrived', -1e30)) < pace_seconds(str(line.get('text', '')))))
     found = {(line.get('kind'), line.get('text')) for line in lines[start:] if protected_line(line)}
     floor = max(0, start - LOG_PROTECT_EXTRA)
     while (start > floor and len(found) < height
@@ -251,7 +257,13 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         return (entry.kind in ('danger', 'combat') and not released(entry.at, release)
                 and 0 <= now - entry.arrived < PROTECT_SECONDS)
 
-    shown = select_lazy(len(entries), rows_of, protected, height)
+    def receipt(index: int) -> bool:
+        """Terminal UI 2.5 (#316 G1): a receipt is protected for its reading
+        time and keeps its rows ahead of older danger and combat lines."""
+        entry = entries[index]
+        return entry.receipt and 0 <= now - entry.arrived < pace_seconds(entry.text)
+
+    shown = select_lazy(len(entries), rows_of, protected, height, first=receipt)
     if whole is not None:  # S48c3b: raw lines drawn whole, for the Ctrl-P read-back.
         whole.update(line for index, rows in shown.items() if rows >= len(wrapped[index])
                      for line in entries[index].lines)

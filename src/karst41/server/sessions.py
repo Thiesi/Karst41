@@ -165,6 +165,10 @@ class Session:
     chosen_from: int = -1
     """#301: the newest revision a menu_select was let through from."""
     notify: Callable[[], None] = field(default=lambda: None, repr=False)
+    pace: Any = field(default=None, repr=False)
+    """#316 G1: a paced story beat holding this caller's other lines (`karst41.server.paced`)."""
+    passing: bool = field(default=False, repr=False)
+    """#316 G1: set inside `paced.through`: frames sent now pass a running pace."""
 
     @property
     def user_id(self) -> str:
@@ -178,6 +182,10 @@ class Session:
         """
         if self.closed:
             return False
+        if self.pace is not None:
+            from karst41.server import paced
+            if paced.intercept(self, frame):
+                return True
         if frame.type == "log" and not frame.data.get("replay"):
             lines = []
             for original in frame.data["lines"]:
@@ -219,7 +227,7 @@ class Session:
     def emit(self, text: str, *, kind: LogKind, channel: str, role: str,
              at: str, speaker: str | None = None,
              speaker_role: str | None = None, price: bool = False, replay: bool = True,
-             script: str | None = None, source: str | None = None) -> bool:
+             script: str | None = None, source: str | None = None, receipt: bool = False) -> bool:
         """Architecture 5.5.3: the sole entry for newly authored log lines.
 
         Service notices reach the existing toast surface, outside world
@@ -229,6 +237,8 @@ class Session:
         script line that emitted it; such a line never merges (terminal UI 2.5).
         `source` tags a danger or combat line whose sender can stop acting on
         the caller (see `danger_source`); it never reaches the client.
+        `receipt` marks a job's receipt, a place line the presentation log
+        protects for its reading time (terminal UI 2.5, #316 G1).
         """
         if kind not in get_args(LogKind):
             raise ValueError(f"unknown log kind: {kind}")
@@ -241,6 +251,10 @@ class Session:
             line.update(speaker=speaker, speaker_role=speaker_role)
         if script:
             line["script"] = script
+        if receipt:
+            if kind != "place":
+                raise ValueError("a receipt is a place line")
+            line["receipt"] = True
         if not replay:
             line["_transient"] = True
         if source:
@@ -402,6 +416,9 @@ class Sessions:
         # A replaced transport must not retire or remove its successor.
         if self.active.pop(session.id, None) is None:
             return
+        if session.pace is not None:  # #316 G1: a paced beat goes to the replay ring first.
+            from karst41.server import paced
+            paced.flush(session)
         session.closed = True
         session.input_queue.clear()
         session.disconnected_tick = self.clock.now_tick()
