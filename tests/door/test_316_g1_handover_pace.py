@@ -301,3 +301,54 @@ def test_g1_the_ledger_receipt_stays_whole_for_its_reading_time_at_80x24(info, c
     dangers = [when for when, line in ordered[mine+1:] if line.get('kind') in ('danger', 'combat')]  # Newer only.
     hidden = [now for now, ok in screens if not ok]
     assert screens and all(dangers and now >= min(dangers) for now in hidden), (room, hidden[:5], dangers[:5], later)
+
+
+def test_g1_a_crewmate_elsewhere_gets_the_receipt_at_once_without_speech_or_pace(info, content):
+    """Technical lead (#379): the speech and the pace are the delivering
+    player's alone. A crewmate elsewhere gets the receipt as before,
+    unpaced, with no Okafor line and nothing held."""
+    game = HeadlessServer(content, character_state={})
+    clients = []
+    for uid, name in ((1, 'Noor'), (2, 'Ide')):
+        client = game.connect({'user_id': uid, 'handle': name, 'node_name': 'G1'}, width=80, height=24)
+        game.step(2)
+        create(game, client, archetype=1, card='none', name=name)
+        clients.append(client)
+    owner = game.core.contracts
+    pids = [c.session.player_id for c in clients]
+    for pid in pids:
+        owner.game.players[pid].progress['wake_combat'] = 'skipped'
+        owner.state.engine.completed.setdefault(pid, set()).add('vesper-first-thing')
+    game.step(2)
+    game.commit_characters()
+    game.commit_commerce()
+    crews = game.core.crews
+    crews.perform(clients[0].session, 'invite', pids[1])
+    invitation = next(i for i in crews.registry.invites.values() if i.target == pids[1])
+    crews.perform(clients[1].session, 'accept', invitation.id)
+    game.commit_characters()
+    for client in clients:
+        place(game, client, 'sodium-tin-halo', (34, 9 + clients.index(client)))
+    proposal = owner.propose(pids[0], owner.offer(ENVELOPE, pids[0], 'vesper'), tuple(pids))
+    for pid in pids:
+        owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pids[0])
+    game.commit_commerce()
+    iid = next(i for i, j in owner.state.engine.instances.items() if j.template == ENVELOPE)
+    owner.actions.perform(clients[0].session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    game.step(5)
+    game.commit_commerce()
+    hall = game.core.world.zones['vatside-wake-hall']
+    okafor = next(a for a in hall.actors.values() if a.behaviour.get('template') == 'npc-cast-okafor')
+    place(game, clients[0], 'vatside-wake-hall', (okafor.x+1, okafor.y))
+    game.step(3)
+    deliverer, crewmate = (Door(info, game, client) for client in clients)
+    press(deliverer, 'e')
+    deliverer.step(3)
+    crewmate.drain()
+    mine = [text for _, text in crewmate.lines()]
+    assert RECEIPT in mine and SPEECH not in mine, mine
+    assert crewmate.client.session.pace is None  # Nothing held for the crewmate.
+    assert deliverer.client.session.pace is not None  # The deliverer's beat is running.
+    deliverer.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
+    assert [text for _, text in beats_after_e(deliverer)[:4]] == BEATS

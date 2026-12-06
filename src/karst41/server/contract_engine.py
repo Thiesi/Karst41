@@ -59,6 +59,7 @@ class Contracts:
         self.state.expire(self.now())  # UTC reconciliation before caller attachment.
         self.last_tick = self.clock.now_tick()
         self.paced: dict[str, Session] = {}  # #316 G1: callers with a paced story beat running, by session id.
+        self.acted_by: dict[str, str] = {}  # #316 G1: the player whose fact last changed each job.
         self.proposals: dict[str, Proposal] = {}
         self.proposal_serial = 0
         self.event_active: Callable[[str], bool] = lambda event: False  # S24 binds committed events.
@@ -433,7 +434,10 @@ class Contracts:
                    if source == fact.actor and now-tick <= PARTICIPATION_SECONDS*TICK_HZ
                    and crews.nearby(source, pid)}
         verified = replace(fact, contributors=tuple(sorted({*fact.contributors, *guarded})))
-        return draft.observe(verified, self.now())
+        changed = draft.observe(verified, self.now())
+        for iid in changed:  # #316 G1: who completed it, for the hand-over's speech and pace.
+            self.acted_by[iid] = fact.actor
+        return changed
 
     def finish_services(self, effect: dict[str, Any], draft: Ledger) -> None:
         """Join allocation, fixed worker rewards and source patches once.
@@ -601,8 +605,11 @@ class Contracts:
         effect['callback'] = committed
 
     def completion_lines(self, before: dict[str, tuple[str, int]]) -> dict[str, Session]:
-        """#316 G1: each stage this commit completed speaks its `speech` (as
-        its NPC) and then logs its `receipt_line`, to every participant.
+        """#316 G1: each stage this commit completed logs its `receipt_line` to
+        every participant. Its `speech` (as its NPC) goes only to the player
+        who completed it, before the receipt, and paces what follows for that
+        player alone; a crewmate elsewhere gets the receipt at once, unpaced
+        (technical lead, #379).
         Called before the commit's own notices ("Objective recorded.",
         "Contract complete..."), so those always follow the receipt
         (creative lead, via the technical lead). A stage with speech paces
@@ -614,6 +621,7 @@ class Contracts:
             if state != 'active' or instance.state not in ('active', 'complete'):
                 continue
             done = instance.stages[index:] if instance.state == 'complete' else instance.stages[index:instance.index]
+            actor = self.acted_by.pop(instance.id, None)
             for progress in done:
                 stage = progress.stage
                 if not stage.speech and not stage.receipt_line:
@@ -622,7 +630,7 @@ class Contracts:
                     session = self.game.combat.session(pid)
                     if session is None:
                         continue
-                    if stage.speech and stage.speech_by:
+                    if stage.speech and stage.speech_by and pid == actor:
                         self.speak_for(session, pid, stage.speech_by, stage.speech)
                         paced.begin(session, stage.speech)
                         pacing[session.id] = session
