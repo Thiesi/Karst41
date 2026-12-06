@@ -130,6 +130,8 @@ class Contracts:
         participants = {p.player for instance in self.state.engine.instances.values() for p in instance.roster}
         self.state = Ledger(self.origin, self.content, state)
         participants |= {p.player for instance in self.state.engine.instances.values() for p in instance.roster}
+        for pid in participants:
+            self.game.touch(pid)  # #316 batch 3b: jobs, stages, completions and evidence are dialogue facts.
         for zone in {actor.zone for pid in participants if (actor := self.world.actors.get(pid)) and actor.zone}:
             self.world.zones[zone].revision += 1
 

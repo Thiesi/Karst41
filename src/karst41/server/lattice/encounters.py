@@ -39,6 +39,8 @@ from karst41.server.wake import menu, wrapped
 if TYPE_CHECKING:
     from karst41.server.lattice.engine import Lattice
 
+NPC_OWNER_TRACE_100 = "{owner} now knows it was you. The run goes on."
+"""#316 batch 3a: TRACE 100 in a black-policy core an NPC owns (`owner_kind` npc)."""
 LIFT_SECONDS = 3  # Game 6.1/6.7.
 LIFT_TRACE = 10  # World Lattice 7.
 FORCED_SHOCK = 100  # Game 6.1.
@@ -129,6 +131,11 @@ class Encounters:
 
     def move_multiplier(self, player: Player) -> float:
         return self.game.progression.modifiers(player).multiplier("cell_move_multiplier")
+
+    def owner_name(self, owner: str) -> str:
+        """An NPC core owner's display name: its talker's, else its NPC template's."""
+        talker, npc = self.content.dialogue.get(owner), self.content.npcs.get(owner)
+        return talker.name if talker else npc.name if npc else "The owner"
 
     def publish_report(self, player: Player, owner: str, exact: bool) -> None:
         actor = self.combat.actor(player)
@@ -582,7 +589,12 @@ class Encounters:
             run.traced = True
         for threshold in trace_thresholds(0 if entered else previous, presence.trace, seen):
             policy = self.policy(presence)
-            self.log(presence, f"TRACE {threshold}: "+{
+            if policy == "black" and threshold == 100 and instance and instance.graph.spec.owner_kind == "npc":
+                # #316 batch 3a (owner-approved, 7425953356 (3)): an NPC owner's report
+                # reaches no player, so the line says what it means for the run.
+                self.log(presence, f"TRACE {threshold}: "+NPC_OWNER_TRACE_100.format(owner=self.owner_name(owner)), True)
+            else:
+                self.log(presence, f"TRACE {threshold}: "+{
                 ("civic", 50): "your name enters the Precinct registry for ten minutes.",
                 ("civic", 100): "Wardens are dispatched to your body's location.",
                 ("corporate", 50): "all defenders in this core wake." if instance else "the district records a trace alert.",
@@ -634,7 +646,13 @@ class Encounters:
             raise ValueError("Ledger works while loaded.")
         player = self.game.players[presence.player_id]
         now, tick = self.clock.now_utc().timestamp(), self.clock.now_tick()
-        if player.progress.get("lattice_cooldowns", {}).get(pid, 0) > now:
+        until = player.progress.get("lattice_cooldowns", {}).get(pid, 0)
+        if until > now:
+            # #316 batch 3a: told once per cooldown; a repeat press during the
+            # same cooldown is refused silently (21 lines in one fight, 7425671450).
+            if presence.cooldown_told.get(pid) == until:
+                return
+            presence.cooldown_told[pid] = until
             raise ValueError("That program is cooling down.")
         if program.id == "prg_residual_fragment" and program.id not in self.game.factions.loan_programs(player):
             raise ValueError("The bound faction loan is no longer eligible.")

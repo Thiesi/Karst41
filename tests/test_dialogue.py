@@ -51,6 +51,8 @@ CONDITION_CASES = (
     ('core_took halo nothing', Facts(core_runs={'halo': {'at': 5.0, 'took': []}}),
      Facts(core_runs={'halo': {'at': 5.0, 'took': ['till']}})),
     ('core_took halo nothing', Facts(core_runs={'halo': {'at': 5.0, 'took': []}}), Facts()),  # No run.
+    ('core_ran halo', Facts(core_runs={'halo': {'at': 5.0, 'took': [], 'said': True}}),
+     Facts(core_runs={'ledger': {'at': 5.0, 'took': []}})),  # #316 batch 3a: any saved run of that core.
     ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}),
      Facts(recent_runs={'halo': 5.0}, heard_runs={'halo': 5.0})),
     ('core_run_recent halo', Facts(recent_runs={'halo': 5.0}, heard_runs={'halo': 4.0}), Facts()),

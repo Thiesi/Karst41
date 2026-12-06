@@ -774,7 +774,7 @@ class Opening:
                     from karst41.server.guidance import guide
                     where = guide(self.core.world, avatar.actor, errand.target, None)
                     if where.marks:
-                        body["lesson"]["marks"] = [list(tile) for tile in where.marks]
+                        body["lesson"]["marks"] = where.mark_list()
 
     def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> str:
         """One-time rows, kept as per-character flags (creative lead): never runner state."""

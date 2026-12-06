@@ -137,7 +137,7 @@ def test_in_the_hall_the_read_back_shows_once_and_never_on_clinic_row(game):
 
 
 def create_keeping_the_opening(game: HeadlessServer, client) -> None:
-    from tests.characters.test_s48c3a_crew_notice import create_in_the_opening
+    from tests.character_helpers import create_in_the_opening
     create_in_the_opening(game, client)
 
 

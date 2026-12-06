@@ -410,7 +410,15 @@ TARGET and the pinned vitals.
 5. **NEARBY**: shape in colour (reverse when hostile), then name and
    relation tag; it shrinks first. A drawn player shows `drawn`
    right-aligned on their name row in the warning role, and the name is
-   cut first. NPC rows never show it.
+   cut first. NPC rows never show it. A talker you have heard before
+   carries the speech mark `"`, in `log_speech`, in the column left of
+   their shape, while their page would show a line you haven't heard
+   from them yet. The mark clears when their page
+   opens. Barks neither set nor clear it, and a talker you have never
+   heard never carries it. The legacy renderer, which has no gutter, puts
+   the mark after the name, and the name gives up two cells. Marked
+   talkers sort first after hostiles, and the other rows keep their
+   order. Tab order, focus and focus labels don't change.
 6. **CREW** (with a crew): beacon `♦`, leader `+`, health, zone. The
    beaconed member in another zone also gets a route row, `→` and the
    next zone toward them (`→ Meridian Plaza`), the zone name cut at whole

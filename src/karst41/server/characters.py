@@ -58,6 +58,10 @@ class Characters:
         self.unread_ids: set[str] = set()
         # c2 subscribes to lesson facts (lines, objectives).
         self.lesson_hook: Callable[[Player, str, Any], None] = lambda player, key, value: None
+        # #316 batch 3b: a per-player count of committed fact changes (a player
+        # write, a contract state install). NEARBY's speech mark recomputes
+        # only when it moves (or the minute does), never per publish.
+        self.facts_revision: dict[str, int] = {}
         # S48c2: the opening runner (Core installs it); start, stop, live.
         self.opening_start: Callable[[Session, dict[str, Any]], None] = lambda session, state: None
         self.opening_stop: Callable[[Session], dict[str, Any] | None] = lambda session: None
@@ -106,6 +110,10 @@ class Characters:
                     world.enter(actor, player.zone, world.free_tile(player.zone, player.tile, actor, resume=True))
                     self.sleepers[player.id] = (actor, clock.now_tick() + int(remaining * TICK_HZ))
                     world.zones[player.zone].activate("sleeper:" + player.id, clock.now_tick())
+
+    def touch(self, pid: str) -> None:
+        """#316 batch 3b: a committed change to `pid`'s dialogue facts."""
+        self.facts_revision[pid] = self.facts_revision.get(pid, 0) + 1
 
     def unread(self, pid: str | None) -> bool:
         """An unread body: a Wake that has not yet read its decant record (S48)."""
@@ -1009,6 +1017,7 @@ class Characters:
             previous = player.legal_at
             player.update_personhood(self.identities[player.bbs_user_id], self.clock.now_utc())
             if previous != player.legal_at:
+                self.touch(player.id)  # #316 batch 3b: `legal` and `signatory` are dialogue facts.
                 self.queue("save", player.bbs_user_id, player, immediate=True)
         for avatar in self.sim.avatars.values():
             actor = avatar.actor

@@ -179,6 +179,9 @@ def test_334_marks_draw_in_both_renderers_sizes_and_tiers(size, tier, renderer, 
     for x, y, glyph in wanted:
         cell = marked.cells[y][x]
         if glyph is None:
-            assert cell.glyph == plain.cells[y][x].glyph and cell.style.bg == mark_bg
+            drawn = plain.cells[y][x].glyph
+            static = marks.mark_glyphs(body).get((x - origin[0] + body['viewport']['x'], y - origin[1] + body['viewport']['y']))
+            # #316 batch 3a (2a): on a blank (unseen) cell the mark shows the tile's static glyph.
+            assert cell.glyph == (static if static and drawn == ' ' else drawn) and cell.style.bg == mark_bg
         else:
             assert cell.glyph == glyph and cell.style.fg == arrow_fg
