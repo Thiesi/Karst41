@@ -211,7 +211,11 @@
         "lat-sodium-row-c15",
         "lat-sodium-row-c06"
       ],
-      "label": "Old Works Edge"
+      "label": "Old Works Edge",
+      "note": "Old Works Edge, they call this cell. Flattering. The real edge is further on, and it's shut tonight. I just get left places, kid. //99",
+      "note_when": [
+        "completed_contract vesper-first-thing"
+      ]
     },
     {
       "id": "lat-sodium-row-c15",

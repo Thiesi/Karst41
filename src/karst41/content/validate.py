@@ -891,6 +891,14 @@ class _Validator:
                 if self.ref('dialogue', cell.dialogue, owner, f'cell {cell.id}: talker', cell.id) and cell.dialogue:
                     if not self.t.dialogue[cell.dialogue].terminal or self.t.dialogue[cell.dialogue].machine_mind:
                         self.report(*owner, 'a cell needs an ordinary terminal talker', cell.id)
+                if cell.note or cell.note_when:  # #316 G3: a copy left in the cell.
+                    if not cell.note or cell.note != cell.note.strip() or len(cell.note.splitlines()) > 1:
+                        self.report(*owner, 'a cell note is one line without outer spaces', cell.id)
+                    for text in cell.note_when:
+                        if text.split()[:1] and text.split()[0] in s.TALKER_CONDITIONS:
+                            self.report(*owner, f"note_when: {text.split()[0]} needs a talker", cell.id)
+                        else:
+                            self.condition(text, owner, f"cell {cell.id} note")
                 label = f"cell {cell.id}"
                 if not (0 <= cell.pos[0] < width and 0 <= cell.pos[1] < height):
                     self.report(*owner, f"{label}: position is outside layout bounds", cell.id)

@@ -163,6 +163,30 @@ class Dialogue:
         player.progress['terminal_notes'] = sorted({*read, key})
         return str(note)
 
+    def cell_note(self, session: Session, sector: str, cell: Any) -> str | None:
+        """#316 G3: a copy someone left in a Lattice cell, the terminal note's twin.
+
+        Returns the note once per character, when the cell's `note_when`
+        holds. `cell_notes` lists the notes shown; it is set live at once
+        and kept like a heard line (best effort: a busy commerce queue
+        leaves it to the next save of the character).
+        """
+        note = getattr(cell, 'note', '')
+        player = self.game.players.get(session.player_id)
+        if not note or player is None:
+            return None
+        key, shown = f'{sector}:{cell.id}', player.progress.get('cell_notes', ())
+        if key in shown or not matches(tuple(cell.note_when), None, self.facts(session, None)):
+            return None
+        player.progress['cell_notes'] = sorted({*shown, key})
+        if not self.game.unread(player.id):
+            try:
+                self.commerce.settle(player, {'progress': deepcopy(player.progress)}, self.commerce.items,
+                                     self.commerce.caches, self.commerce.serial, lambda success: None)
+            except ValueError:
+                pass
+        return str(note)
+
     @staticmethod
     def use_runs(progress: dict[str, Any], used: tuple[tuple[str, str], ...], facts: Facts) -> None:
         """#350 4e: mark a known line said for that run, or the anyone line heard."""

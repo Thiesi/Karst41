@@ -71,10 +71,13 @@ def projection(content: ContentTree) -> dict[str, Any]:
     sectors = {sid: {'entry': sector.entry, 'trace_policy': sector.trace_policy,
         'trace_owner': sector.trace_owner,
         'cells': [{key: value for key, value in asdict(cell).items()
-                   if key not in ('label', 'lore')
+                   if key not in ('label', 'lore', 'note')
                    # S27 adds an optional binding. An absent binding keeps
                    # the old projection; a populated binding stays a rule.
-                   and not (key == 'dialogue' and value is None)}
+                   # #316 G3: a cell's `note` is words logged on entry; its
+                   # `note_when` gate stays a rule when it is set.
+                   and not (key == 'dialogue' and value is None)
+                   and not (key == 'note_when' and not value)}
                   for cell in sorted(sector.cells, key=lambda cell: cell.id)]}
         for sid, sector in sorted(content.sectors.items())}
     tile_rules = {tid: {'passable': tile.passable, 'opaque': tile.opaque, 'cover': tile.cover,

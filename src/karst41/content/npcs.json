@@ -1414,6 +1414,36 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "npc-row-unmoored-lookout",
+      "name": "Unmoored lookout",
+      "faction": "unmoored",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "row-unmoored-lookout",
+      "loot": [
+        {
+          "item": "con_kestrel_ration",
+          "chance": 1,
+          "count": 1
+        }
+      ]
     }
   ]
 }

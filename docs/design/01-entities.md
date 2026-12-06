@@ -158,6 +158,12 @@ an optional requirement; links are reciprocal and never name a file path.
 Requirements are item/program IDs, or `item:<id>`, `program:<id>`, `program:<class>:<tier>`,
 `faction:<id>`, `standing:<id>:<minimum>` and `event:<id>` credentials.
 The server names the missing credential before changing a presence.
+#316 G3: a cell may carry a `note` (one line of text) and `note_when`
+(dialogue conditions), like a terminal's note. The first time a character
+enters that cell (by a link move) while `note_when` holds, the note is
+logged after the cell's arrival line. `cell_notes` in the character's
+progress lists the notes shown (sector and cell IDs), so it never grows past
+the notes the content holds; a save without it reads as none shown.
 `gate_owner` is an optional faction ID for a gate. A completed Signet
 may satisfy a Halvard gate's key-program requirement; it never replaces
 an item, event, discovery or story requirement.
