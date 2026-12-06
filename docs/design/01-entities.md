@@ -89,6 +89,25 @@ A terminal's optional `params.notices` is a non-empty list of one-line
 texts posted there; its services menu then leads with a Notices row that
 logs each notice as one whole entry. `look` and `notices` are words, like
 `name`, so the mechanics fingerprint leaves them out.
+#316 G7: an object E can use may carry `params.scene`, a scene played to
+the caller who presses E there: `by` (an NPC template), one-line
+`opening`, `closing` and `refusal`, `picks` (each an `id`, dialogue
+conditions `when`, optional `once`, and four `lines`) and a non-empty
+`rotation` (each an `id` and four `lines`). E picks once: a Marked caller
+gets the refusal from the nearest `by` body and no scene; otherwise the
+first pick whose `when` holds (a `once` pick only until the caller has
+heard its lines), else the character's next rotation entry, starting at a
+fixed per-character place. The opening and closing are place lines; the
+four lines alternate between the nearest two `by` bodies as zone speech;
+each line waits one reading time of the line before it (03-terminal-ui
+2.5). With fewer than two bodies present, E logs the name as before. The
+caller moving more than one tile away, leaving, a danger or combat line,
+or a body going down ends the scene and drops the rest, the closing
+included; E during a scene does nothing, and the two bodies don't bark at
+that caller while it runs. `progress['table_scenes']` keeps, per object,
+the next rotation index and the `once` picks heard. Such an object may
+use `inspect_verb` `sit at`. The lines are words; the speaker, conditions,
+once flags and rotation order are rules in the mechanics fingerprint.
 
 An exit requirement has `kind` (`pass`, `key`, `faction`, `member`,
 `story`, `open`), `ref` and optional `standing`/`object`. Pass/key refs resolve carried

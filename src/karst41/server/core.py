@@ -181,6 +181,13 @@ class Core:
                 self.dialogue.decorate(session, body)
             self.characters.sim.crew_view = speech_decorated
             self.characters.sim.speech_provider = self.dialogue.speech_marks
+        # #316 G7: a scene at a table, per caller (the Row card table).
+        from karst41.server.table_scene import TableScenes
+        self.table_scenes = TableScenes(self) if self.dialogue is not None and self.characters is not None else None
+        if self.table_scenes is not None:
+            self.loop.subsystems.append(self.table_scenes)
+            self.characters.sim.use_object = self.table_scenes.use
+            self.dialogue.ambience.hushed = self.table_scenes.hushed
         # S48d: a voice in the walls, through P8's emitter and its stride.
         from karst41.server.walls import Walls
         self.walls = Walls(self, self.dialogue.ambience) if self.dialogue is not None and self.characters is not None else None
@@ -199,6 +206,8 @@ class Core:
         if self.dialogue:
             self.dialogue.close(session)
             self.dialogue.forget(session)
+        if getattr(self, 'table_scenes', None) is not None:
+            self.table_scenes.forget(session)
         if self.events:
             self.events.views.close(session)
         if self.market:

@@ -617,8 +617,11 @@ class _Validator:
                 if self.ref('dialogue', did, owner, 'terminal talker', obj.id):
                     if self.t.dialogue[did].machine_mind:
                         self.report(*owner, 'scripted machine-mind records cannot be physical talkers', obj.id)
-            if obj.params.get("inspect_verb", "inspect") not in ("inspect", "look at"):
-                self.report(*owner, "inspect_verb must be inspect or look at", obj.id)
+            verbs = ("inspect", "look at", "sit at") if "scene" in obj.params else ("inspect", "look at")
+            if obj.params.get("inspect_verb", "inspect") not in verbs:
+                self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
+            if "scene" in obj.params:
+                self._check_scene(owner, obj)
             # #316 step 2 (G6, technical lead 7434784867): a fixture is looked at, never used.
             look = obj.params.get("look")
             if obj.kind == "fixture" and not (isinstance(obj.params.get("name"), str) and obj.params["name"]):
@@ -1421,6 +1424,48 @@ class _Validator:
             if hymn.cast_seconds < 0 or hymn.cooldown_seconds <= 0:
                 self.report("hymns",hid,"cast must be nonnegative and cooldown positive")
             for iid in hymn.requires_one_of: self.ref("items",iid,("hymns",hid),"required resonance implant")
+
+    def _check_scene(self, owner: tuple[str, str], obj: s.ObjectSpec) -> None:
+        """#316 G7: a table scene's shape (entities 1.2)."""
+        scene = obj.params["scene"]
+        def line(text: object) -> bool:
+            return isinstance(text, str) and bool(text) and text == text.strip() and chr(10) not in text
+        if not isinstance(scene, dict) or obj.kind in ("door", "apartment_door", "gate", "shutter", "fixture"):
+            self.report(*owner, "a scene is a dict on an object E can use", obj.id)
+            return
+        if not isinstance(obj.params.get("name"), str) or not obj.params["name"]:
+            self.report(*owner, "a scene's object needs a name", obj.id)
+        self.ref("npcs", scene.get("by"), owner, "scene by", obj.id)
+        for key in ("opening", "closing", "refusal"):
+            if not line(scene.get(key)):
+                self.report(*owner, f"scene {key} is one line of text", obj.id)
+        ids: set[str] = set()
+        picks, rotation = scene.get("picks", []), scene.get("rotation")
+        if not isinstance(picks, list) or not isinstance(rotation, list) or not rotation:
+            self.report(*owner, "a scene needs a picks list and a non-empty rotation", obj.id)
+            return
+        for entry in [*picks, *rotation]:
+            if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or entry["id"] in ids:
+                self.report(*owner, "each scene entry needs a unique id", obj.id)
+                continue
+            ids.add(entry["id"])
+            lines = entry.get("lines")
+            if not isinstance(lines, list) or len(lines) != 4 or not all(line(text) for text in lines):
+                self.report(*owner, f"scene {entry['id']}: four one-line lines", obj.id)
+        for entry in picks:
+            if not isinstance(entry, dict):
+                continue
+            when = entry.get("when")
+            if not isinstance(when, list) or not when or not all(isinstance(text, str) for text in when):
+                self.report(*owner, f"scene {entry.get('id')}: a pick needs its conditions", obj.id)
+                continue
+            for text in when:
+                if text.split()[:1] and text.split()[0] in s.TALKER_CONDITIONS:
+                    self.report(*owner, f"scene when: {text.split()[0]} needs a talker", obj.id)
+                else:
+                    self.condition(text, owner, f"object {obj.id} scene")
+        if any(isinstance(entry, dict) and ("when" in entry or "once" in entry) for entry in rotation):
+            self.report(*owner, "rotation entries carry no conditions", obj.id)
 
     def check_vendors(self) -> None:
         for vid, vendor in self.each("vendors"):

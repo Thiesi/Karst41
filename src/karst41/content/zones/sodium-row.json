@@ -204,7 +204,81 @@
       "kind": "light",
       "essential": false,
       "params": {
-        "name": "Row card table"
+        "name": "Row card table",
+        "scene": {
+          "by": "npc-row-card-player",
+          "opening": "You pull up a crate. Nobody deals you in. Nobody tells you to leave.",
+          "closing": "The hand ends. Nobody says who won.",
+          "refusal": "Not at this table. Not tonight.",
+          "picks": [
+            {
+              "id": "curfew",
+              "when": [
+                "event_active curfew"
+              ],
+              "lines": [
+                "Stair's shut.",
+                "Wardens'll open it when they're bored.",
+                "They're never bored.",
+                "Then we play till they are."
+              ]
+            },
+            {
+              "id": "choir-surge",
+              "when": [
+                "event_active choir-surge"
+              ],
+              "lines": [
+                "Choir lot are smiling.",
+                "Don't play a Cantor tonight.",
+                "I never play a Cantor.",
+                "That's why you're still here."
+              ]
+            },
+            {
+              "id": "first-job",
+              "when": [
+                "completed_contract vesper-first-thing"
+              ],
+              "once": true,
+              "lines": [
+                "New face at the Halo tonight.",
+                "There's always a new face at the Halo.",
+                "This one came back.",
+                "Huh. Then they can watch."
+              ]
+            }
+          ],
+          "rotation": [
+            {
+              "id": "ration-count",
+              "lines": [
+                "Ration count's off again at the Long Shift.",
+                "Off by how much?",
+                "Same as last week.",
+                "Then it's not off. It's the count."
+              ]
+            },
+            {
+              "id": "late-wire",
+              "lines": [
+                "Spare Parts lot were up late on the wire.",
+                "They're always up late on the wire.",
+                "Said the Old Works end was loud.",
+                "Old Works is always loud. Your bet."
+              ]
+            },
+            {
+              "id": "expired-pass",
+              "lines": [
+                "Somebody tried to pay Vesper with an expired Halvard pass.",
+                "What'd she do?",
+                "Took it. Charged double.",
+                "That's not a rule. That's Vesper."
+              ]
+            }
+          ]
+        }
       }
     },
     {

@@ -56,6 +56,8 @@ class Ambience:
         self.drone_can_act = drone_can_act  # Runner contract amendment 3 (danger.holds).
         # #258: the opening runner holds a due speech line for this caller.
         self.script_holds: Callable[[Session, int], bool] = lambda session, tick: False
+        # #316 G7 (b): a table scene's bodies don't bark at the caller it plays for.
+        self.hushed: Callable[[Session, str], bool] = lambda session, actor_id: False
         self.walls: Any = None  # S48d: polled on this emitter's one-second stride.
         self.zones: dict[str, ZoneVoice] = {}
 
@@ -152,5 +154,5 @@ class Ambience:
             if bark is None:
                 continue
             for session, _ in audience:
-                if self.admit(session, tick):
+                if not self.hushed(session, actor.id) and self.admit(session, tick):
                     self.sim.speak(session, actor, bark.text, replay=False)

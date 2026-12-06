@@ -139,6 +139,9 @@ class Session:
     log_token: str = ""
     log_serial: int = 0
     danger_at: str | None = None
+    danger_count: int = 0
+    """#316 G7: danger and combat lines sent to this session, so a table scene
+    can tell that one arrived (counted, as two may share a second)."""
     """Server-clock stamp of the newest danger or combat line (P8's 10 s hold)."""
     danger_source: str | None = None
     """What sent that line, when it can stop acting on the caller: `training:<pid>`
@@ -194,6 +197,7 @@ class Session:
                 line = {key: value for key, value in original.items() if key not in ("_transient", "_source")}
                 line["id"] = f"{self.log_token or self.id}:{self.log_serial}"
                 if line.get("kind") in ("danger", "combat"):
+                    self.danger_count += 1
                     self.danger_at = line.get("at") or self.danger_at
                     self.danger_source = original.get("_source")
                     if not self.danger_source:

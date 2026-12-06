@@ -14,6 +14,16 @@ from tests.harness import FakeClient, HeadlessServer
 from tests.presentation.snapshots import canonical
 
 
+def scene_rules(scene: Any) -> Any:
+    """#316 G7: a table scene's rules (its speaker, each pick's conditions and
+    once flag, the rotation's order); its lines are words, like a `look`."""
+    if not isinstance(scene, dict):
+        return scene
+    return {'by': scene.get('by'),
+            'picks': [{'id': e.get('id'), 'when': e.get('when'), 'once': bool(e.get('once'))} for e in scene.get('picks', ())],
+            'rotation': [e.get('id') for e in scene.get('rotation', ())]}
+
+
 def zone_seed(zone_id: str) -> int:
     return int.from_bytes(sha256(('P1:'+zone_id).encode('utf-8')).digest()[:8], 'big')
 
@@ -58,7 +68,8 @@ def projection(content: ContentTree) -> dict[str, Any]:
                          # stay in the rule projection until classified. #316 step 2
                          # (technical lead): a fixture's `look` and a terminal's
                          # `notices` are words logged on E or a menu row, not rules.
-                         'params': {key: value for key, value in obj.params.items()
+                         'params': {key: (scene_rules(value) if key == 'scene' else value)
+                                    for key, value in obj.params.items()
                                     if key not in ('name', 'inspect_verb', 'look', 'notices')}}
                         for obj in sorted(meta.objects, key=lambda obj: obj.id)],
             'layouts': [asdict(layout) for layout in meta.layouts]}
