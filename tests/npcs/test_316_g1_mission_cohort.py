@@ -84,3 +84,33 @@ def test_g1_a_fleeing_street_actor_keeps_fleeing(city) -> None:
         game.frames_for(caller)
         farthest = max(farthest, distance(start, guard.position))
     assert farthest > MISSION_LEASH
+
+
+def test_g1_a_restored_mission_actor_keeps_its_leash_on_the_mission_tile(city) -> None:
+    """Head review 7463475310: a scene restored from its checkpoint woke the body
+    with `home` on its saved tile (contracts/scenes.py:84), so the leash moved
+    with each sleep and wake. The leash is measured from the mission tile (Game
+    5.5) and survives save and restore; `home` stays the wake tile."""
+    game, caller = city
+    owner, iid, (drone,) = mission(city)
+    mission_tile = (24, 3)  # tests.contracts.test_scenes.mission's target tile.
+    zone = game.core.world.zones[drone.zone]
+    fled = game.core.world.free_tile(drone.zone, (mission_tile[0]+6, mission_tile[1]), drone)
+    assert MISSION_LEASH - 3 <= distance(mission_tile, fled) <= MISSION_LEASH
+    game.core.world.enter(drone, zone.id, fled)  # It fled this far before the zone slept.
+    saved = owner.record()
+    owner.world.leave(drone)
+    owner.install(saved)
+    owner.scenes.reconcile()
+    (woken,) = [a for a in owner.world.actors.values() if a.behaviour.get('mission') == iid]
+    assert woken.position == fled and tuple(woken.behaviour['home']) == fled  # `home` is unchanged.
+    me = body(game, caller)
+    game.core.world.enter(me, zone.id, game.core.world.free_tile(zone.id, (fled[0]-1, fled[1]), me))
+    woken.health = 1  # Below the 20 % flee line.
+    farthest = 0.0
+    for _ in range(400):  # 40 s.
+        woken.target = me.id
+        game.step()
+        game.frames_for(caller)
+        farthest = max(farthest, distance(mission_tile, woken.position))
+    assert farthest <= MISSION_LEASH, farthest

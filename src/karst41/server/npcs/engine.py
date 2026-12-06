@@ -165,7 +165,8 @@ class Npcs:
         self.spawners.serial += 1
         actor = make_actor(self.content.npcs[template_id],
             f"{self.game.sessions.origin}:npc:{self.spawners.serial}",
-            {"mission": mission, "willing": willing, "home": tile, "phase": self.spawners.serial % EVALUATION_TICKS})
+            {"mission": mission, "willing": willing, "home": tile, "leash": tile,
+             "phase": self.spawners.serial % EVALUATION_TICKS})
         actor.owner = owner.id
         self.world.enter(actor, owner.zone, tile)
         return actor
@@ -254,10 +255,11 @@ class Npcs:
     @staticmethod
     def leashed(actor: Actor) -> bool:
         """#316 G1 ruling 3: a mission actor flees only within MISSION_LEASH
-        of its mission tile. It stops before a step (at most one diagonal)
-        could take it past the leash; there it stands and fights."""
-        home = actor.behaviour.get("home") if actor.behaviour.get("mission") else None
-        return home is not None and distance(actor.position, tuple(home)) + SQRT2 > MISSION_LEASH
+        of its mission tile (`leash`, which a restore keeps; `home` is where the
+        body woke). It stops before a step (at most one diagonal) could take it
+        past the leash; there it stands and fights."""
+        leash = actor.behaviour.get("leash") if actor.behaviour.get("mission") else None
+        return leash is not None and distance(actor.position, tuple(leash)) + SQRT2 > MISSION_LEASH
 
     def armour(self, actor: Actor, kind: str) -> int:
         template = self.content.npcs.get(actor.behaviour.get("template"))
