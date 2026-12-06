@@ -1,8 +1,10 @@
 """#316 G1 (technical lead's route (b), #379 7448590369): a paced story beat.
 
-A hand-over stage with a `speech` speaks it at once. The rest of that
-commit's lines for the caller (the receipt, "Objective recorded.", the
-contract-complete notice and its toast) become beats. Each comes after the
+A story stage's first line for the player who completed it goes at once:
+its `speech` (the hand-over), else its receipt (the Ledger, the drones).
+The rest of that commit's lines for the caller (the receipt after a
+speech, "Objective recorded.", the contract-complete notice and its toast)
+become beats. Each comes after the
 one before has had its reading time, `karst41.pace.pace_seconds` of its
 text, the speaker's name not counted, so each is whole on screen in turn
 at 80x24 in both renderers.

@@ -111,7 +111,7 @@ def test_the_tripwire_speaks_each_approved_state_in_turn(halo):
     assert any(text == 'alarm in 2.0 s, then 8 to you' for text in seen) or seen[0].startswith('alarm in '), seen
     assert 'firing: hit 2 of 3' in ' '.join(seen) and 'firing: hit 3 of 3' in ' '.join(seen), seen
     row = ice_row(view(halo), 'Tripwire')
-    assert (row['fears'], row['short']) == ICE_TEXT['tripwire'] == ('Any attack breaks it.', 'wire on the door')
+    assert (row['fears'], row['short']) == ICE_TEXT['tripwire'] == ('Any attack hurts it. Break it to stop it.', 'wire on the door')
 
 
 def test_an_untriggered_tripwire_has_no_state_only_its_short_form(halo):
@@ -304,7 +304,7 @@ def test_at_132x50_every_ice_in_the_back_room_shows_its_counter_line(info, halo)
     content, _, _, _, _ = halo
     walk_to_back_room(halo)
     rows = [r.strip() for r in map_rows(screen(info, content, view(halo), 132, 50), 132)]
-    for name, fears in (('Tripwire', 'Any attack breaks it.'), ('Turnstile', 'Break it, or open it with a key.'),
+    for name, fears in (('Tripwire', 'Any attack hurts it. Break it to stop it.'), ('Turnstile', 'Break it, or open it with a key.'),
                         ('Liar', 'Compass shows the real map. Breaking it removes the fake.')):
         at = next(i for i, r in enumerate(rows) if r.startswith(f'‼ {name}  '))
         assert rows[at+1] == f'{name}: {fears}', rows[at:at+2]

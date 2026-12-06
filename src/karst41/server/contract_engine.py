@@ -612,9 +612,11 @@ class Contracts:
         (technical lead, #379).
         Called before the commit's own notices ("Objective recorded.",
         "Contract complete..."), so those always follow the receipt
-        (creative lead, via the technical lead). A stage with speech paces
-        what follows it (`karst41.server.paced`, route (b) 7448590369):
-        returns the callers whose pace is capturing, by session id."""
+        (creative lead, via the technical lead). For the player who
+        completed it, what follows the stage's first line (its speech, else
+        its receipt) is paced (`karst41.server.paced`, route (b)
+        7448590369, all three night jobs since 7449410716): returns the
+        callers whose pace is capturing, by session id."""
         pacing: dict[str, Session] = {}
         for instance in self.state.engine.instances.values():
             state, index = before.get(instance.id, (None, 0))
@@ -637,6 +639,12 @@ class Contracts:
                     if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.
                         session.emit(stage.receipt_line, kind='place', channel='zone', role='chan_zone',
                                      at=self.clock.now_utc().isoformat(), receipt=True)
+                        if pid == actor and session.pace is None:
+                            # No speech: the receipt is the lead, and the commit's
+                            # notices follow it by its reading time (technical lead,
+                            # #379, after the presentation lead's 7449410716).
+                            paced.begin(session, stage.receipt_line)
+                            pacing[session.id] = session
         return pacing
 
     def speak_for(self, session: Session, pid: str, template: str, text: str) -> None:

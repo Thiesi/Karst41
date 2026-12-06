@@ -149,6 +149,15 @@ def test_g1_okafor_speaks_then_the_receipt_then_the_notices(content):
     assert client.session.id not in game.core.dialogue.menus  # E handed over; no talk page.
 
 
+def wait_out_the_pace(game, client):
+    """The notices follow a receipt by its reading time (technical lead,
+    #379; pinned in tests/door/test_316_g1_handover_pace.py)."""
+    for _ in range(25 * 10):
+        game.step()
+        game.commit_commerce()
+        game.frames_for(client)
+
+
 def test_g1_entering_the_ledger_records_logs_its_receipt(content):
     game, client, owner, pid = caller_after_first_thing(content)
     owner.state.engine.completed[pid].add(ENVELOPE)
@@ -163,6 +172,7 @@ def test_g1_entering_the_ledger_records_logs_its_receipt(content):
                                   instance=iid, stage=progress.stage.id, attempt=progress.attempt))
         owner.write(draft)
         game.commit_commerce()
+    wait_out_the_pace(game, client)
     assert owner.state.engine.instances[iid].state == 'complete'
     lines = log(client)[before:]
     receipt = lines.index((RECEIPTS[LEDGER], 'place'))
@@ -187,6 +197,7 @@ def test_g1_the_third_drone_down_logs_its_receipt(content):
         game.commit_commerce()
         if index < 2:
             assert RECEIPTS[DRONES] not in [text for text, _ in log(client)[before:]]
+    wait_out_the_pace(game, client)
     assert owner.state.engine.instances[iid].state == 'complete'
     lines = log(client)[before:]
     receipt = lines.index((RECEIPTS[DRONES], 'place'))

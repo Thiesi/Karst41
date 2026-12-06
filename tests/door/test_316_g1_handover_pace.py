@@ -352,3 +352,65 @@ def test_g1_a_crewmate_elsewhere_gets_the_receipt_at_once_without_speech_or_pace
     assert deliverer.client.session.pace is not None  # The deliverer's beat is running.
     deliverer.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
     assert [text for _, text in beats_after_e(deliverer)[:4]] == BEATS
+
+
+def walk_the_ledger(door, room):
+    presence = door.game.core.lattice.presences[door.client.session.player_id]
+    for step in ('r-foyer', 'r-records')[:('r-foyer', 'r-records').index(room)+1]:
+        door.client.send(Frame('intent', {'name': 'lat.room', 'args': {'room': step}}))
+        for _ in range(10 * TICK_HZ):  # A room move takes its time (#360).
+            door.step()
+            if presence.room == step:
+                break
+    assert presence.room == room
+
+
+def paced_and_whole_in_both_renderers(door, receipt):
+    """The notice comes a reading time after the receipt, and the receipt is
+    whole in every render of that time in both renderers at 80x24."""
+    at = next(at for at, text in door.lines() if text == receipt)
+    done = next(when for when, text in door.lines() if text == COMPLETED and when >= at)
+    assert done - at >= pace_seconds(receipt) - 1 / TICK_HZ, (at, done)
+    for renderer in ('presentation', 'legacy'):
+        screens = [(now, receipt in screen) for now, screen in door.screens[renderer]
+                   if at <= now <= at + pace_seconds(receipt) - 1 / TICK_HZ]
+        assert screens and all(ok for _, ok in screens), (renderer, [now for now, ok in screens if not ok][:5])
+
+
+def test_g1_the_ledger_receipt_is_paced_and_whole_in_legacy_in_calm_play(info, content):
+    """Technical lead (#379, after the presentation lead's 7449410716): the
+    notices follow every night job's receipt by its reading time, so in calm
+    play the receipt is whole at 80x24 in legacy too. The records room is
+    calm: nothing fires there. (In the foyer the Tripwire's shots are never
+    held, so legacy shows it about 2 s; accepted as legacy's limit.)"""
+    door = ledger_runner(info, content, 'r-records')
+    walk_the_ledger(door, 'r-records')
+    door.step(25 * TICK_HZ)
+    paced_and_whole_in_both_renderers(door, LEDGER_RECEIPT)
+
+
+def test_g1_the_drones_receipt_is_paced_and_whole_in_legacy_in_calm_play(info, content):
+    """The same for the drones: the third goes down, the caller stands. Only
+    the kill's own reward line may come between the receipt and the notice."""
+    from tests.server.test_316_g1_night_jobs import DRONES, LEDGER as LEDGER_JOB, RECEIPTS, caller_after_first_thing, take
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].update({ENVELOPE, LEDGER_JOB})
+    iid = take(game, client, owner, pid, DRONES)
+    place(game, client, 'terraces-blocks', (60, 10))
+    owner.scenes.reconcile()
+    game.step(2)
+    game.commit_commerce()
+    door = Door(info, game, client)
+    me = game.core.world.actors[pid]
+    drones = sorted((a for a in game.core.world.actors.values() if a.behaviour.get('mission') == iid), key=lambda a: a.id)
+    assert len(drones) == 3
+    for drone in drones:  # Disclosed: each kill is injected, three seconds apart.
+        drone.health = 0
+        game.core.npcs.died(me, drone)
+        door.step(3 * TICK_HZ)
+    door.step(25 * TICK_HZ)
+    receipt = RECEIPTS[DRONES]
+    paced_and_whole_in_both_renderers(door, receipt)
+    texts = [text for _, text in door.lines()]
+    between = texts[texts.index(receipt)+1:texts.index(COMPLETED)]
+    assert all(re.fullmatch(r'You gain \d+ XP\.', text) for text in between), between
