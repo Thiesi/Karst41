@@ -524,9 +524,14 @@ card discloses the window before the field leg begins.
 #316 G1: a stage may carry `speech` with `speech_by` (an NPC template)
 and a `receipt_line`. When a commit completes the stage, each participant
 gets the speech as that NPC's speech (the nearest such body, named as the
-caller may know it), then the receipt line as a `place` line, in one step
-with nothing between them. Both come before the commit's own notices
-("Objective recorded.", "Contract complete."). Each is one line.
+caller may know it), then the receipt line as a `place` line marked as a
+receipt (terminal UI 2.5), then the commit's own notices ("Objective
+recorded.", "Contract complete."). Each is one line. After a speech the
+rest are paced: each follows the one before by its reading time
+(`karst41.pace`). Until the last one's reading time ends, nothing else
+lands in that caller's log: their other lines wait. A danger or combat
+line, or a reply to the caller's own key, sends the remaining lines at
+once, in order, and then follows them.
 `consequence` supplies the contract card's compact operational summary.
 Evidence records add `question` and `next_action`; acquisition stores the
 verified location and UTC observation time separately from the source's

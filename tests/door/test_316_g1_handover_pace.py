@@ -1,0 +1,303 @@
+"""#316 G1: the paced envelope hand-over at 80x24 (technical lead's route (b),
+#379 7448590369, and its refinements; presentation lead's bar, 7448570088).
+
+Okafor's speech, the receipt, "Objective recorded." and the
+contract-complete notice each show whole, in that order, with nothing
+between them:
+- in the presentation renderer, each for its `karst41.pace` reading time;
+- in the legacy renderer, when it lands (no protection there, P12).
+
+Plain movement keeps the pace. A reply to the caller's own key, or a
+danger line, sends the remaining beats at once, in order, then itself.
+Barks and other lines wait until the last beat's reading time. Every beat
+is in the full log (the replay ring, which Ctrl-P reads).
+
+Headless, through the production Core and Display, frames fed as they
+arrive. Disclosed injections: `wake_combat` skipped, the first thing
+marked done, the job started with propose/consent/start, `place()` to the
+Halo and beside Okafor.
+"""
+
+from dataclasses import replace
+from pathlib import Path
+import re
+
+import pytest
+
+from karst41.content.loader import load_content
+from karst41.door.model import Display
+from karst41.pace import pace_seconds
+from karst41.server.clock import TICK_HZ
+from karst41.server.contract_engine import COMPLETED
+from karst41.server.protocol import Frame
+from tests.character_helpers import create, place
+from tests.fake_terminal import FakeTerminal
+from tests.harness import HeadlessServer
+
+ROOT = Path(__file__).parents[2]
+ENVELOPE, ITEM = 'vesper-night-envelope', 'story_vesper_envelope'
+OKAFOR = "That's Vesper's hand on the front. Give it here before it gets wet."
+SPEECH = 'Nurse Bea Okafor: ' + OKAFOR
+RECEIPT = 'Okafor files the envelope without opening it. The drawer it goes in is nearly empty.'
+RECORDED = 'Objective recorded.'
+BEATS = [SPEECH, RECEIPT, RECORDED, COMPLETED]
+WORDS = [OKAFOR, RECEIPT, RECORDED, COMPLETED]  # What each beat's reading time counts.
+BARK = 'G1 test bark.'
+
+
+@pytest.fixture(scope='module')
+def content():
+    return load_content(ROOT/'src/karst41/content')
+
+
+class Door:
+    """One caller's frames, with the tick each arrived, fed to both renderers."""
+
+    def __init__(self, info, game, client):
+        self.game, self.client, self.arrivals = game, client, []
+        self.models = {name: (Display(replace(info, width=80, height=24, color_depth='256'), presentation=presentation),
+                              FakeTerminal(80, 24)) for name, presentation in (('presentation', True), ('legacy', False))}
+        self.screens: dict[str, list[tuple[float, str]]] = {'presentation': [], 'legacy': []}
+        self.drain()
+
+    def drain(self):
+        now = self.game.core.clock.now_tick() / TICK_HZ
+        for frame in self.game.frames_for(self.client):
+            self.arrivals.append((now, frame))
+            for model, _ in self.models.values():
+                model.receive(frame, now)
+                model.prompt = None  # Creation's name prompt, long answered.
+
+    def step(self, ticks=1):
+        for _ in range(ticks):
+            self.game.step()
+            self.game.commit_commerce()  # The off-loop writer drains every tick.
+            self.drain()
+            now = self.game.core.clock.now_tick() / TICK_HZ
+            for name, (model, terminal) in self.models.items():
+                model.update(1 / TICK_HZ, now)
+                terminal.write(model.render(now)[0])
+                self.screens[name].append((now, flat(terminal.screen_text())))
+
+    def lines(self):
+        """(arrival seconds, text) of every log line, transient ones included."""
+        return [(at, line['text']) for at, frame in self.arrivals if frame.type == 'log' and not frame.data.get('replay')
+                for line in frame.data['lines']]
+
+
+def flat(screen: str) -> str:
+    return re.sub(r'\s+', ' ', re.sub(r'[║│]', ' ', screen))
+
+
+def deliver(info, content):
+    """A caller holding the envelope, beside Okafor; returns before E."""
+    game = HeadlessServer(content, character_state={})
+    client = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'G1'}, width=80, height=24)
+    game.step(2)
+    create(game, client, archetype=1, card='none', name='Noor')
+    pid = client.session.player_id
+    owner = game.core.contracts
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    owner.state.engine.completed.setdefault(pid, set()).add('vesper-first-thing')
+    game.step(2)
+    game.commit_characters()
+    game.commit_commerce()
+    place(game, client, 'sodium-tin-halo', (34, 9))
+    proposal = owner.propose(pid, owner.offer(ENVELOPE, pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    iid = next(i for i, j in owner.state.engine.instances.items() if j.template == ENVELOPE)
+    owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    game.step(5)
+    game.commit_commerce()
+    assert any(game.core.commerce.items[i].template == ITEM for i in owner.game.players[pid].inventory)
+    hall = game.core.world.zones['vatside-wake-hall']
+    okafor = next(a for a in hall.actors.values() if a.behaviour.get('template') == 'npc-cast-okafor')
+    place(game, client, 'vatside-wake-hall', (okafor.x+1, okafor.y))
+    game.step(3)
+    door = Door(info, game, client)
+    return door, owner, iid, okafor
+
+
+def press(door, key):
+    door.client.send(Frame('key', {'k': key, 't': 0}))
+
+
+def beats_after_e(door):
+    """Lines from the speech on; the speech must be there."""
+    lines = door.lines()
+    start = next(i for i, (_, text) in enumerate(lines) if text == SPEECH)
+    return lines[start:]
+
+
+def test_g1_handover_beats_come_one_reading_time_apart_and_nothing_between(info, content):
+    door, owner, iid, _ = deliver(info, content)
+    press(door, 'e')
+    door.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
+    assert owner.state.engine.instances[iid].state == 'complete'
+    lines = beats_after_e(door)
+    assert [text for _, text in lines[:4]] == BEATS, lines
+    for (at, _), (later, _), words in zip(lines, lines[1:4], WORDS):
+        assert later - at >= pace_seconds(words) - 1e-9, (at, later, words)
+    assert client_session_has_no_talk_page(door)
+    # Every beat is in the full log (Ctrl-P reads the replay ring), in order.
+    ring = [line['text'] for line in door.client.session.log_ring]
+    start = ring.index(SPEECH)
+    assert ring[start:start+4] == BEATS
+
+
+def client_session_has_no_talk_page(door):
+    return door.client.session.id not in door.game.core.dialogue.menus
+
+
+def whole_for_reading_time(door, renderer):
+    """Each beat is whole on screen from its arrival until its reading time ends
+    (presentation), or on the first render after it lands (legacy)."""
+    lines = beats_after_e(door)[:4]
+    screens = door.screens[renderer]
+    for (at, text), words in zip(lines, WORDS):
+        until = at + pace_seconds(words) - 1 / TICK_HZ if renderer == 'presentation' else at
+        shown = [(now, text in screen) for now, screen in screens if at <= now <= until]
+        assert shown and all(ok for _, ok in shown), (renderer, text, [now for now, ok in shown if not ok][:5])
+
+
+@pytest.mark.parametrize('renderer', ['presentation', 'legacy'])
+def test_g1_handover_each_beat_shows_whole_in_turn_at_80x24(info, content, renderer):
+    door, _, _, _ = deliver(info, content)
+    press(door, 'e')
+    door.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
+    whole_for_reading_time(door, renderer)
+
+
+@pytest.mark.parametrize('renderer', ['presentation', 'legacy'])
+def test_g1_handover_keeps_its_pace_while_the_caller_walks_three_steps(info, content, renderer):
+    """Plain movement logs nothing, so it never flushes the beats."""
+    door, _, _, okafor = deliver(info, content)
+    press(door, 'e')
+    door.step(3)
+    start = door.game.core.world.actors[door.client.session.player_id].position
+    for _ in range(3):
+        door.client.send(Frame('intent', {'name': 'move', 'args': {'dir': 'up'}}))  # Okafor stands west.
+        door.step(6)
+    me = door.game.core.world.actors[door.client.session.player_id]
+    assert me.zone == 'vatside-wake-hall' and me.position == (start[0], start[1]-3), 'the caller walked three steps'
+    door.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ))
+    assert [text for _, text in beats_after_e(door)[:4]] == BEATS
+    whole_for_reading_time(door, renderer)
+
+
+def test_g1_a_bark_mid_pause_waits_until_after_the_notices(info, content):
+    door, _, _, okafor = deliver(info, content)
+    press(door, 'e')
+    door.step(TICK_HZ * 2)  # Mid-pause: the speech is out, the receipt isn't.
+    assert RECEIPT not in [text for _, text in door.lines()]
+    door.game.core.characters.sim.speak(door.client.session, okafor, BARK, replay=False)  # P8's transient bark.
+    door.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
+    texts = [text for _, text in beats_after_e(door)]
+    assert texts[:4] == BEATS and any(BARK in t for t in texts[4:]), texts
+
+
+def test_g1_a_key_reply_mid_pause_sends_the_beats_then_the_reply(info, content):
+    door, _, _, _ = deliver(info, content)
+    press(door, 'e')
+    door.step(TICK_HZ * 2)
+    assert RECEIPT not in [text for _, text in door.lines()]
+    press(door, 'f')  # No target: the reply is a log line, written while the key is handled.
+    door.step(2)
+    lines = beats_after_e(door)
+    texts = [text for _, text in lines]
+    assert texts[:5] == BEATS + ['Select a visible target with Tab.'], texts
+    assert lines[4][0] - lines[0][0] < 3, 'the reply never waits out the beats'
+
+
+def test_g1_leaving_the_hall_mid_pause_sends_the_beats_then_the_arrival(info, content):
+    door, _, _, _ = deliver(info, content)
+    press(door, 'e')
+    door.step(TICK_HZ * 2)
+    place(door.game, door.client, 'vatside-wake-hall', (37, 17))  # Beside the hall door (38, 16).
+    door.step(2)
+    assert RECEIPT not in [text for _, text in door.lines()], 'still mid-pause'
+    press(door, 'e')  # The hall door: E from beside it.
+    door.step(4)
+    assert door.game.core.world.actors[door.client.session.player_id].zone == 'vatside-clinics'
+    texts = [text for _, text in beats_after_e(door)]
+    assert texts[:4] == BEATS and len(texts) > 4, texts
+
+
+def test_g1_a_danger_line_mid_pause_sends_the_beats_first(info, content):
+    door, _, _, _ = deliver(info, content)
+    press(door, 'e')
+    door.step(TICK_HZ * 2)
+    session = door.client.session
+    session.emit('G1 test danger.', kind='danger', channel='zone', role='danger',
+                 at=door.game.core.clock.now_utc().isoformat())
+    door.step(1)
+    texts = [text for _, text in beats_after_e(door)]
+    assert texts[:5] == BEATS + ['G1 test danger.'], texts
+
+
+LEDGER = 'vesper-night-ledger'
+LEDGER_RECEIPT = "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."
+
+
+def ledger_runner(info, content, room):
+    """A runner on the Ledger job whose target is `room` (disclosed: the
+    pool is narrowed to that room), jacked in and inside the Civic Ledger's
+    entry, before walking to the room."""
+    from tests.lattice.test_encounters import enter
+    job = content.contracts[LEDGER]
+    stage = job.stages[0]
+    target = replace(stage.target, room=room)
+    narrowed = replace(job, stages=(replace(stage, target=target, target_pool=()),))
+    content = replace(content, contracts={**content.contracts, LEDGER: narrowed})
+    game = HeadlessServer(content, character_state={})
+    client = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'G1'}, width=80, height=24)
+    game.step(2)
+    create(game, client, archetype=1, card='none', name='Noor')
+    pid = client.session.player_id
+    owner = game.core.contracts
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    owner.state.engine.completed.setdefault(pid, set()).update({'vesper-first-thing', ENVELOPE})
+    game.step(2)
+    game.commit_characters()
+    game.commit_commerce()
+    place(game, client, 'core-plaza', (30, 5))
+    proposal = owner.propose(pid, owner.offer(LEDGER, pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    enter(game, client, 'lat-civic-ledger')
+    return Door(info, game, client)
+
+
+@pytest.mark.parametrize('room', ['r-foyer', 'r-records'])
+def test_g1_the_ledger_receipt_stays_whole_for_its_reading_time_at_80x24(info, content, room):
+    """Presentation lead's D1 (7448570088): the receipt lands beside the
+    room's ICE warning and under "Contract complete."; terminal UI 2.5
+    (7448642347) keeps it whole for its reading time, ahead of older danger
+    and combat lines. The runner stands still, as in the foyer run."""
+    door = ledger_runner(info, content, room)
+    presence = door.game.core.lattice.presences[door.client.session.player_id]
+    for step in ('r-foyer', 'r-records')[:('r-foyer', 'r-records').index(room)+1]:
+        door.client.send(Frame('intent', {'name': 'lat.room', 'args': {'room': step}}))
+        for _ in range(10 * TICK_HZ):  # A room move takes its time (#360).
+            door.step()
+            if presence.room == step:
+                break
+    door.step(int(pace_seconds(LEDGER_RECEIPT) * TICK_HZ) + 10)
+    assert presence.room == room, (presence.room, [text for _, text in door.lines()][-12:])
+    at = next(at for at, text in door.lines() if text == LEDGER_RECEIPT)
+    later = [text for when, text in door.lines() if when >= at and text != LEDGER_RECEIPT]
+    assert COMPLETED in later, later
+    screens = [(now, LEDGER_RECEIPT in screen) for now, screen in door.screens['presentation']
+               if at <= now <= at + pace_seconds(LEDGER_RECEIPT) - 1 / TICK_HZ]
+    # Only the newest line can take a receipt's rows, and only when it needs
+    # them: a hidden render must have a danger or combat line newer than the
+    # receipt as its newest entry.
+    ordered = [(when, line) for when, frame in door.arrivals if frame.type == 'log' and not frame.data.get('replay')
+               for line in frame.data['lines']]
+    mine = next(i for i, (_, line) in enumerate(ordered) if line['text'] == LEDGER_RECEIPT)
+    dangers = [when for when, line in ordered[mine+1:] if line.get('kind') in ('danger', 'combat')]  # Newer only.
+    hidden = [now for now, ok in screens if not ok]
+    assert screens and all(dangers and now >= min(dangers) for now in hidden), (room, hidden[:5], dangers[:5], later)

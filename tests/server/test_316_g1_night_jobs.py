@@ -120,7 +120,8 @@ def test_g1_vesper_offers_one_night_job_at_a_time(content):
 
 def test_g1_okafor_speaks_then_the_receipt_then_the_notices(content):
     """Creative lead: her line as her speech, then the receipt as narration,
-    nothing in between; the contract notices come after the receipt."""
+    nothing in between; the contract notices come after the receipt. The
+    pacing between them is pinned in tests/door/test_316_g1_handover_pace.py."""
     game, client, owner, pid = caller_after_first_thing(content)
     place(game, client, 'sodium-tin-halo', (34, 9))
     iid = take(game, client, owner, pid, ENVELOPE)
@@ -136,9 +137,10 @@ def test_g1_okafor_speaks_then_the_receipt_then_the_notices(content):
     assert focus['verb'] == 'hand over' and focus['label'] == "Vesper's envelope"
     before = len(client.session.log_ring)
     client.send(Frame('key', {'k': 'e', 't': 0}))
-    game.step(3)
-    game.commit_commerce()
-    game.step(3)
+    for _ in range(25 * 10):  # The beats are paced (tests/door/test_316_g1_handover_pace.py).
+        game.step()
+        game.commit_commerce()
+        game.frames_for(client)
     assert owner.state.engine.instances[iid].state == 'complete'
     lines = log(client)[before:]
     spoken = lines.index(('Nurse Bea Okafor: '+OKAFOR, 'speech'))

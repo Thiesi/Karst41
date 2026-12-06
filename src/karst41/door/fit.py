@@ -104,7 +104,8 @@ def log_window(height: int) -> int:
 
 
 def select_lazy(count: int, rows_of: Callable[[int], Sequence[Any]],
-                protected: Callable[[int], bool], height: int) -> dict[int, int]:
+                protected: Callable[[int], bool], height: int,
+                first: Callable[[int], bool] | None = None) -> dict[int, int]:
     """P12 rule 5 (#202): rows each shown entry gets, by index; absent hides it.
 
     The newest entry always gets at least one row. Protected entries then
@@ -116,6 +117,11 @@ def select_lazy(count: int, rows_of: Callable[[int], Sequence[Any]],
     Step 4 stops at the first older entry that doesn't fit whole and leaves
     the rows above it blank (#256), so the log is an unbroken run of the
     newest entries plus any protected ones.
+
+    `first` marks protected entries that fill step 2 ahead of the others: a
+    job's receipt within its reading time (terminal UI 2.5, #316 G1). Only
+    the newest entry can take their rows; a `first` newest takes its full
+    height, like a protected newest.
 
     Work is bounded: `rows_of` (the wrap) is called newest first, only
     for entries the passes reach, and each pass stops once the rows are
@@ -133,19 +139,26 @@ def select_lazy(count: int, rows_of: Callable[[int], Sequence[Any]],
             heights[index] = len(rows_of(index))
         return heights[index]
 
+    ahead = first or (lambda index: False)
+
+    def guarded(index: int) -> bool:
+        return ahead(index) or protected(index)
+
     newest = count - 1
     oldest = max(0, newest - LOG_LOOKBACK_PER_ROW * height)
-    shown[newest] = min(size(newest), height) if protected(newest) else min(1, size(newest))
+    shown[newest] = min(size(newest), height) if guarded(newest) else min(1, size(newest))
     left = height - shown[newest]
 
-    def fill(want_protected: bool, left: int) -> int:
+    def fill(want_protected: bool, left: int, want_first: bool = False) -> int:
         for index in range(newest - 1, -1 if want_protected else oldest - 1, -1):
             if left <= 0:
                 break
+            if index in shown:
+                continue  # Placed by an earlier pass.
             if want_protected:
-                if not protected(index) or size(index) > left:
+                if not (ahead(index) if want_first else protected(index)) or size(index) > left:
                     continue
-            elif protected(index):
+            elif guarded(index):
                 continue  # Step 2's, placed or passed over.
             elif size(index) > left:
                 break  # #256: stop; never skip to an older entry that fits.
@@ -153,6 +166,8 @@ def select_lazy(count: int, rows_of: Callable[[int], Sequence[Any]],
             left -= size(index)
         return left
 
+    if first is not None:
+        left = fill(True, left, want_first=True)
     left = fill(True, left)
     extra = min(size(newest) - shown[newest], left)
     shown[newest] += extra

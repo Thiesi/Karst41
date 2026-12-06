@@ -463,6 +463,7 @@ and takes the sector's colour. Each kind has its own gutter mark, so no
 kind is told apart by colour alone.
 
 - **Place lines** name where you have arrived, once, on first entry.
+  A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.
 - **Ambient lines** are a place's own voice: at most one every 60 to 120
   seconds per caller, never in combat or travel, and they can be muted
   in settings.
@@ -490,6 +491,7 @@ kind is told apart by colour alone.
   only the opening's training
   drone sends it: once the drone is down, skipped or inert (S48c2). Real
   combat sends none and keeps its 10 seconds.
+- A receipt is protected for its reading time: the larger of 4 seconds and its characters / 15 + 1 seconds, as paced speech is. While protected it keeps its rows ahead of older danger and combat lines; only the newest line, which always shows, can take them, and only when it needs them. As with danger lines, this is the presentation renderer's rule; the legacy renderer protects nothing (P12).
 - **The visible log shows whole entries,** never rows of one. It is
   filled in this order:
   1. One row is reserved for the newest entry. If the newest entry is

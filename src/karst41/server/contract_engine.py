@@ -20,6 +20,7 @@ from karst41.server.items import ItemInstance, make_item
 from karst41.server.lattice.programs import learn as learn_program
 from karst41.server.loop import TickContext
 from karst41.server.progression import Grant, award
+from karst41.server import paced
 from karst41.server.factions import apply_vector, relation
 from karst41.server.protocol import Frame
 from karst41.server.rules import character
@@ -57,6 +58,7 @@ class Contracts:
         self.state = Ledger(self.origin, self.content, state)
         self.state.expire(self.now())  # UTC reconciliation before caller attachment.
         self.last_tick = self.clock.now_tick()
+        self.paced: dict[str, Session] = {}  # #316 G1: callers with a paced story beat running, by session id.
         self.proposals: dict[str, Proposal] = {}
         self.proposal_serial = 0
         self.event_active: Callable[[str], bool] = lambda event: False  # S24 binds committed events.
@@ -581,25 +583,32 @@ class Contracts:
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
-            if success:
-                self.completion_lines(before)  # #316 G1: before every notice of this commit.
-            if previous:
-                previous(success)
-            if not success:
-                return
-            for instance in self.state.engine.instances.values():
-                if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
-                    for pid in sorted({p.player for p in instance.roster}):
-                        if any(job is instance for job in self.turnin_jobs(pid)):
-                            self.log(pid, COMPLETED, confirmation=True)
+            pacing = self.completion_lines(before) if success else {}  # #316 G1: before every notice.
+            try:
+                if previous:
+                    previous(success)
+                if not success:
+                    return
+                for instance in self.state.engine.instances.values():
+                    if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
+                        for pid in sorted({p.player for p in instance.roster}):
+                            if any(job is instance for job in self.turnin_jobs(pid)):
+                                self.log(pid, COMPLETED, confirmation=True)
+            finally:
+                for session in pacing.values():  # The commit's own lines become the paced beats.
+                    paced.end_capture(session, self.clock.now_tick())
+                self.paced.update(pacing)
         effect['callback'] = committed
 
-    def completion_lines(self, before: dict[str, tuple[str, int]]) -> None:
+    def completion_lines(self, before: dict[str, tuple[str, int]]) -> dict[str, Session]:
         """#316 G1: each stage this commit completed speaks its `speech` (as
-        its NPC) and then logs its `receipt_line`, to every participant, in
-        one step with nothing between them. Called before the commit's own
-        notices ("Objective recorded.", "Contract complete..."), so those
-        always follow the receipt (creative lead, via the technical lead)."""
+        its NPC) and then logs its `receipt_line`, to every participant.
+        Called before the commit's own notices ("Objective recorded.",
+        "Contract complete..."), so those always follow the receipt
+        (creative lead, via the technical lead). A stage with speech paces
+        what follows it (`karst41.server.paced`, route (b) 7448590369):
+        returns the callers whose pace is capturing, by session id."""
+        pacing: dict[str, Session] = {}
         for instance in self.state.engine.instances.values():
             state, index = before.get(instance.id, (None, 0))
             if state != 'active' or instance.state not in ('active', 'complete'):
@@ -615,8 +624,12 @@ class Contracts:
                         continue
                     if stage.speech and stage.speech_by:
                         self.speak_for(session, pid, stage.speech_by, stage.speech)
-                    if stage.receipt_line:
-                        self.sim.log(session, stage.receipt_line, kind='place')
+                        paced.begin(session, stage.speech)
+                        pacing[session.id] = session
+                    if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.
+                        session.emit(stage.receipt_line, kind='place', channel='zone', role='chan_zone',
+                                     at=self.clock.now_utc().isoformat(), receipt=True)
+        return pacing
 
     def speak_for(self, session: Session, pid: str, template: str, text: str) -> None:
         """`text` as the speech of the nearest `template` body beside the
@@ -1000,6 +1013,10 @@ class Contracts:
         self.proposals = {key: p for key, p in self.proposals.items() if session.player_id not in p.roster}
 
     def tick(self, ctx: TickContext) -> None:
+        for sid, session in tuple(self.paced.items()):  # #316 G1: due beats, then the held lines.
+            paced.release(session, ctx.tick)
+            if session.pace is None:
+                del self.paced[sid]
         self.panels.tick(ctx.tick)
         self.actions.tick(ctx.tick)
         # Checkpointed uptime is independent of live social crew membership.
