@@ -72,6 +72,8 @@ class ZoneSimulation:
         self.arrival_hook: Callable[[Session, Avatar], None] = lambda session, avatar: None
         self.scout_provider: Callable[[Session], tuple[set[tuple[int,int]],set[str]]] = lambda session:(set(),set())
         self.crew_view: Callable[[Session, dict[str, Any]], None] = lambda session, body: None
+        # #316 batch 3b: NEARBY's speech marks (cached; recomputed only on a facts change).
+        self.speech_provider: Callable[[Session], Any] = lambda session: None
         self.fare_menu: Callable[[Session, Any], bool] = lambda session, exit: False
         self.travel_refusal: Callable[[Session, Exit], str | None] = lambda session, exit: None
         self.pvp_provider: Callable[[Actor], bool] = lambda actor: bool(
@@ -442,7 +444,8 @@ class ZoneSimulation:
             local = self.clock.now_local(session.door_info.get("timezone")).strftime("%H:%M")
             focus, jack_focus = self.interaction_provider(session)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
-                     ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None)
+                     ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
+                     self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
                 continue
             scouted,scouted_actors = self.scout_provider(session)
@@ -465,6 +468,8 @@ class ZoneSimulation:
                 groups = focus_context(focus, jack_focus, 'Ctrl-O' if session.keymap_id == 'vi' else 'J')
                 context = '  '.join((prefix+' '+label).rstrip() for prefix, label in groups)
                 body['hint'] = context + '  ' + body['hint'].replace('E interact  ', '')
+            # The build may have recomputed the speech marks for a changed NEARBY.
+            stamp = stamp[:-1] + (self.speech_provider(session),)
             if self.views[session.id].publish(session, body, ctx.tick):
                 self.published[session.id] = stamp
             elif body == (self.views[session.id].previous or {}).get("body"):
