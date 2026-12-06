@@ -279,8 +279,10 @@ def vesper_mark(game, caller):
 
 def test_after_her_one_time_after_run_line_vespers_mark_stays_off(vesper_only) -> None:
     """The presentation lead's repro (#376 7434953883): first job turned in, her core
-    run, a talk, the page closes. Her page falls back to `first-done`, which was
-    heard before the run, so no mark, then or on any later tick."""
+    run, a talk, the page closes. After a run of her core her page falls back to
+    `first-done-hook` (#374's hook, `core_ran lat-tin-halo`), not `first-done`. It is
+    unheard, so the mark stays on (#376: unheard lines only) until she says it, then
+    it is off, then and on any later tick."""
     game, (noor,) = world(deepcopy(vesper_only))
     assert talk_vesper(game, noor) in ('first', 'first-card')
     pid = noor.session.player_id
@@ -293,11 +295,13 @@ def test_after_her_one_time_after_run_line_vespers_mark_stays_off(vesper_only) -
     run(game, noor, traced=True, archive=True)
     assert vesper_mark(game, noor) is True  # She has something new: the after-run line.
     assert talk_vesper(game, noor) == 'after-run-archive'
-    assert not vesper_mark(game, noor)  # The page now falls back to `first-done`: heard.
+    assert vesper_mark(game, noor) is True  # The page now falls back to `first-done-hook`: unheard.
+    assert talk_vesper(game, noor) == 'first-done-hook'
+    assert not vesper_mark(game, noor)
     for _ in range(4):
         game.step(30)
         assert not vesper_mark(game, noor)
-    assert talk_vesper(game, noor) == 'first-done'
+    assert talk_vesper(game, noor) == 'first-done-hook'
     assert not vesper_mark(game, noor)
 
 
