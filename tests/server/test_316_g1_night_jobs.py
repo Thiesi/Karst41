@@ -258,3 +258,45 @@ def test_g1_a_jobs_actor_is_forgotten_once_it_leaves_active(content):
     assert owner.state.engine.instances[iid].state != 'active'
     game.step(2)
     assert iid not in owner.acted_by
+
+
+IN_HAND = {ENVELOPE: "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
+           LEDGER: ("The Plaza's Ledger has me down for a ration I never drew. Go in and look, sweetheart. It's the "
+                    "city's core. Loud gets your name to the Precinct. Louder brings Wardens to wherever you're sitting."),
+           DRONES: ("The letting office has three drones serving notices on the wrong doors. Mrs. Oduya's had four. "
+                    "Stop them, sweetheart. They hit back.")}
+
+
+def test_g1_vespers_in_hand_lines_sit_after_her_job_in_hand_and_before_the_hook(content):
+    """Owner-approved texts (7426472962, 7426492054): one in-hand line per night job
+    (`has_contract`), where her `job-in-hand-*` lines sit, after the after-run lines and
+    before `first-done-hook` and `first-done`. No done lines."""
+    lines = content.dialogue['vesper'].lines
+    ids = [line.id for line in lines]
+    mine = [line for line in lines if any(when.startswith('has_contract vesper-night-') for when in line.when)]
+    assert [(line.when, line.text, line.required) for line in mine] == [
+        ((f'has_contract {job}',), IN_HAND[job], True) for job in (ENVELOPE, LEDGER, DRONES)]
+    at = ids.index(mine[0].id)
+    assert ids[at-1] == 'job-in-hand-3' and ids[at:at+3] == [line.id for line in mine]
+    assert max(i for i, lid in enumerate(ids) if lid.startswith('after-run-') and lid != 'after-run-anyone') < at
+    assert at+3 < ids.index('first-done-hook') < ids.index('first-done')
+
+
+def test_g1_vesper_says_each_in_hand_line_while_the_job_is_held(content):
+    """She says the job's line while it is held, over the hook a Halo run or the
+    forecast would bring; once it is done her page falls back to the pointer."""
+    done = frozenset({'vesper-first-thing'})
+    run = {'lat-tin-halo': {'at': 1.0, 'traced': False, 'took': 'nothing', 'said': False}}
+    said = lambda **facts: evaluate(content.dialogue['vesper'], Facts(met=frozenset({'vesper'}), **facts), Random(0)).text
+    for job, stages in ((ENVELOPE, (0, 1)), (LEDGER, (0,)), (DRONES, (0,))):
+        for stage in stages:
+            assert said(completed=done, contracts={job: stage}) == IN_HAND[job]
+            assert said(completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == IN_HAND[job]
+    assert said(completed=done | {ENVELOPE}) == content.dialogue['vesper'].lines[
+        [line.id for line in content.dialogue['vesper'].lines].index('first-done')].text
+    game, client, owner, pid = caller_after_first_thing(content)
+    take(game, client, owner, pid, ENVELOPE)
+    game.step(2)
+    vesper = content.dialogue['vesper']
+    facts = game.core.dialogue.facts(client.session, vesper)
+    assert facts.contracts.get(ENVELOPE) == 0 and evaluate(vesper, facts, Random(0)).text == IN_HAND[ENVELOPE]
