@@ -68,6 +68,19 @@
       }
     },
     {
+      "id": "vesper-shelf",
+      "tile": [
+        27,
+        2
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Vesper's shelf",
+        "look": "A folded chair, a bottle down by one glass, and a card in her handwriting: IF YOU'RE READING THIS, DOLF SAID NO."
+      }
+    },
+    {
       "id": "ferrymen-liaison",
       "tile": [
         31,

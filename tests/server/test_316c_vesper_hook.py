@@ -7,7 +7,8 @@
   (`core_ran lat-tin-halo`) and `first-done-hook-forecast` (`got_forecast`),
   directly before `first-done`, with first-done's conditions and `required`.
 - The new condition `core_ran CORE`: the caller has any saved run of CORE.
-- The Halo runner's nudge says "back room".
+- The Halo runner's nudge says "back room" (since #316 step 2, the answer to
+  its forecast ask, `ask-forecast`).
 """
 
 from __future__ import annotations
@@ -51,7 +52,8 @@ def test_the_texts_are_the_owners_word_for_word():
     by_id = {line['id']: line for line in vesper}
     assert by_id['first-done']['text'] == FIRST_DONE
     assert by_id['first-done-hook']['text'] == by_id['first-done-hook-forecast']['text'] == HOOK
-    assert next(line for line in runner if line['id'] == 'forecast-nudge')['text'] == NUDGE
+    # #316 step 2 (7426312864): the nudge is now the answer to the runner's forecast ask.
+    assert next(line for line in runner if line['id'] == 'ask-forecast')['text'] == NUDGE
 
 
 def test_the_two_hook_lines_sit_directly_before_first_done_with_its_conditions(content):

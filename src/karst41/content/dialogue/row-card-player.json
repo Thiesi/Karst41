@@ -48,13 +48,38 @@
       "required": true
     },
     {
+      "id": "ask-solenne",
+      "text": "Solenne. Sable's goods, her counter. Pink for the shakes, Blue before you jack in.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Cards are Sable's. So's the peace. Pull up a crate.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "Crate's still there. We don't deal strangers in. We let them watch.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the counter",
+      "hotkey": "a",
+      "ref": "ask-solenne",
+      "asks": "Who's selling by the court?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Somebody sold a Halvard pass for two hundred. Expired, of course.",

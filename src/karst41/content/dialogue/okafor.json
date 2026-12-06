@@ -30,6 +30,12 @@
       "required": false
     },
     {
+      "id": "ask-way",
+      "text": "Out the door, down Clinic Row, across the Plaza to the Neon Stair. Vesper's card says the Tin Halo. Far end of Sodium Row.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Up you get. Ask me about the clinic before you sit down. Nobody needs a speech from me as well.",
       "when": [],
@@ -43,6 +49,14 @@
       "hotkey": "a",
       "ref": "ask-clinic",
       "asks": "What does the clinic charge?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Ask the way",
+      "hotkey": "w",
+      "ref": "ask-way",
+      "asks": "Where do I go now?",
       "when": []
     }
   ],

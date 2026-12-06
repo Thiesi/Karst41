@@ -98,6 +98,25 @@ LOG_DIGEST_LINES_PER_ENTRY = 4
 LOG_PROTECT_EXTRA = 100
 
 
+def key_row(actions: Sequence[dict[str, Any]], back: str, width: int) -> str:
+    """A menu's key row: its actions, then `Esc/B <back>`.
+
+    #316 step 2 (presentation lead, #378 7446340174): a row whose actions
+    include one marked `yields` never ends in a cut. The yielding groups give
+    way first, then groups drop whole from the end; `Esc/B <back>` stays whole.
+    Other rows keep the plain cut they have always had. A yielding action's
+    key still works: the row only stops naming it.
+    """
+    tail = 'Esc/B ' + back
+    groups = [(f"{a.get('key', '')} {a.get('label', '')}", bool(a.get('yields'))) for a in actions]
+    if not any(yields for _, yields in groups):
+        return truncate('  '.join(text for text, _ in groups) + '  ' + tail, width)  # Exactly as before.
+    while groups and display_width('  '.join([*(text for text, _ in groups), tail])) > width:
+        index = next((i for i, (_, yields) in enumerate(groups) if yields), len(groups) - 1)
+        groups.pop(index)
+    return truncate('  '.join([*(text for text, _ in groups), tail]), width)
+
+
 def log_window(height: int) -> int:
     """Newest log lines the presentation log digests at this log height."""
     return LOG_DIGEST_LINES_PER_ENTRY * (LOG_LOOKBACK_PER_ROW * max(0, height) + 1)

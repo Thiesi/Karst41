@@ -28,9 +28,25 @@
       "text": "Vantongeren's? Keep that lease paper dry. The Row is wet.",
       "when": [
         "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake-again",
+      "text": "Lease paper still dry? Good. You'd be amazed how many come back with pulp.",
+      "when": [
+        "is_wake",
         "not_signatory"
       ],
       "required": true
+    },
+    {
+      "id": "ask-pink",
+      "text": "The shakes pass quicker, then slower once it wears off. Solenne sells them by the card court. I'm not your doctor tonight.",
+      "when": [],
+      "required": false
     },
     {
       "id": "greeting",
@@ -39,7 +55,18 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the pink ones",
+      "hotkey": "a",
+      "ref": "ask-pink",
+      "asks": "What do the pink ones do?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Upstairs closes when the last of us remembers the Stair.",

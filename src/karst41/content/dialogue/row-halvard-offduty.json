@@ -28,9 +28,25 @@
       "text": "A Wake on the Row. Stay near the Stair. That's what we do.",
       "when": [
         "is_wake",
+        "not_signatory",
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "wake-again",
+      "text": "Back down the Row. Best glass, shortest walk. You'll stop pretending it's the walk.",
+      "when": [
+        "is_wake",
         "not_signatory"
       ],
       "required": true
+    },
+    {
+      "id": "ask-why",
+      "text": "Upstairs, everything's logged. Down here they only log the tab.",
+      "when": [],
+      "required": false
     },
     {
       "id": "greeting",
@@ -39,7 +55,18 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask why they drink here",
+      "hotkey": "a",
+      "ref": "ask-why",
+      "asks": "Why come down here?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Two flights up and you're back under Warden blue. That's the whole charm.",

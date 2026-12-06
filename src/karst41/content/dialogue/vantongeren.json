@@ -48,6 +48,12 @@
       "required": true
     },
     {
+      "id": "ask-vesper",
+      "text": "A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Still here. Good. Most aren't, and I don't say that to be cruel.",
       "when": [],
@@ -69,6 +75,14 @@
       "ref": "wake-briefing",
       "label": "Hear it again",
       "hotkey": "h",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about Vesper",
+      "hotkey": "v",
+      "ref": "ask-vesper",
+      "asks": "Who's Vesper?",
       "when": []
     }
   ],

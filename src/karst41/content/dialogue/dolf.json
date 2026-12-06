@@ -24,12 +24,45 @@
       "required": true
     },
     {
+      "id": "ask-back",
+      "text": "No.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "ask-vesper",
+      "text": "She prices everything. Then she's fair about it. Most people only notice the first part.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Row's neutral. I'm the reason it stays that way when Sable's not looking.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the back room",
+      "hotkey": "a",
+      "ref": "ask-back",
+      "asks": "What's through there?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about Vesper",
+      "hotkey": "v",
+      "ref": "ask-vesper",
+      "asks": "What's Vesper like?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": []
 }

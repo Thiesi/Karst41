@@ -16,21 +16,39 @@
       "required": true
     },
     {
-      "id": "forecast-nudge",
+      "id": "ask-forecast",
       "text": "Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it from her back room, if you don't mind her having an opinion.",
-      "when": [
-        "completed_contract vesper-first-thing"
-      ],
-      "required": true
+      "when": [],
+      "required": false
     },
     {
       "id": "greeting",
       "text": "Everything's salvage eventually. Some of us just got there early.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting-again",
+      "text": "Back. The Halo grows on you. Like rust.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about Vesper's forecast",
+      "hotkey": "a",
+      "ref": "ask-forecast",
+      "asks": "Where does Vesper keep her forecast?",
+      "when": [
+        "completed_contract vesper-first-thing",
+        "not_marked"
+      ]
+    }
+  ],
   "barks": [
     {
       "text": "Everything's salvage eventually. Some of us just got there early.",

@@ -140,17 +140,22 @@ def test_vesper_sells_the_forecast_her_after_run_line_says_you_took(content):
     assert player_of(game, noor).progress.get('event_forecasts')
 
 
-def test_the_halo_runner_carries_the_two_nudge_lines_in_order(content):
-    """#316 7386361081; the nudge's text and line 1's condition from #369 7408065403 and
-    ruling 7408115660 (a purchase stops the nudge too). Both before `greeting`."""
-    lines = content.dialogue[RUNNER].lines
-    assert [(line.id, line.text, line.when) for line in lines[:2]] == [
-        ('forecast-read', "Read it? Then you know more than most of this bar. Don't tell them.",
-         ('got_forecast',)),
-        ('forecast-nudge', "Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
-         "from her back room, if you don't mind her having an opinion.", ('completed_contract vesper-first-thing',)),
-    ]
-    assert lines[2].id == 'greeting'
+ASK_FORECAST = ("Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
+                "from her back room, if you don't mind her having an opinion.")
+
+
+def test_the_halo_runner_keeps_read_it_first_and_asks_carry_the_forecast(content):
+    """#316 step 2 (7426312864, owner 7426434085): the nudge becomes an ask after the first
+    job, answered in the owner's wording (7425953356); `forecast-read` (#369 7408065403,
+    ruling 7408115660) stays first, then the second-visit greeting pair."""
+    runner = content.dialogue[RUNNER]
+    assert [(line.id, line.when) for line in runner.lines if line.id != 'ask-forecast'] == [
+        ('forecast-read', ('got_forecast',)), ('greeting', ('visits_below 1',)), ('greeting-again', ())]
+    assert runner.lines[0].text == "Read it? Then you know more than most of this bar. Don't tell them."
+    offer = next(offer for offer in runner.offers if offer.ref == 'ask-forecast')
+    assert offer.kind == 'ask' and offer.asks == 'Where does Vesper keep her forecast?'
+    assert offer.when == ('completed_contract vesper-first-thing', 'not_marked')
+    assert next(line for line in runner.lines if line.id == 'ask-forecast').text == ASK_FORECAST
 
 
 # --- helpers for the city's schedule ---------------------------------------------
@@ -354,11 +359,18 @@ def runner_line(game, caller) -> str:
     return evaluate(talker, game.core.dialogue.facts(caller.session, talker), Random(0)).id
 
 
-def test_the_runner_nudges_after_the_first_job_and_stops_once_the_forecast_is_taken(content):
+def forecast_asked(game, caller) -> bool:
+    from karst41.server.dialogue import eligible_offers
+    talker = game.core.characters.content.dialogue[RUNNER]
+    return any(offer.ref == 'ask-forecast'
+               for offer in eligible_offers(talker, game.core.dialogue.facts(caller.session, talker)))
+
+
+def test_the_runners_forecast_ask_opens_after_the_first_job_and_read_it_follows_the_take(content):
     game, (noor,) = world(content)
-    assert runner_line(game, noor) == 'greeting'
+    assert runner_line(game, noor) == 'greeting' and not forecast_asked(game, noor)
     game.core.contracts.state.engine.completed.setdefault(noor.session.player_id, set()).add('vesper-first-thing')
-    assert runner_line(game, noor) == 'forecast-nudge'
+    assert runner_line(game, noor) == 'greeting' and forecast_asked(game, noor)  # An ask now, not a page line.
     lift_forecast(game, noor)
     game.core.lattice.leave(noor.session)
     game.step(2)
@@ -371,11 +383,11 @@ def done_first_job(game, caller) -> None:
     game.core.contracts.state.engine.completed.setdefault(caller.session.player_id, set()).add('vesper-first-thing')
 
 
-def test_after_a_purchase_the_runner_says_read_it_not_the_nudge(content):
+def test_after_a_purchase_the_runner_says_read_it(content):
     game, (noor,) = world(content)
     done_first_job(game, noor)
     calm(game)
-    assert runner_line(game, noor) == 'forecast-nudge'
+    assert runner_line(game, noor) == 'greeting' and forecast_asked(game, noor)
     buy(game, noor)
     assert player_of(game, noor).chits_hand == 140
     assert 'bought' in player_of(game, noor).progress['forecast_got']
@@ -444,12 +456,10 @@ def test_an_old_save_with_only_the_core_run_take_still_hears_read_it(content):
     assert runner_line(game, noor) == 'forecast-read'
 
 
-def test_the_nudge_is_the_owners_new_text():
-    """Owner decision 1 (#369 7408065403), word for word; "back room" from #316 7425953356 (4)."""
+def test_the_forecast_answer_is_the_owners_text_and_no_nudge_line_is_left():
+    """Owner decision 1 (#369 7408065403) as amended (#316 7425953356, "back room"), now the
+    answer to step 2's ask (7426312864), word for word."""
     import json
     lines = json.loads((ROOT/'src/karst41/content/dialogue/halo-unmoored-runner.json').read_text(encoding='utf-8'))['lines']
-    nudge = next(line for line in lines if line['id'] == 'forecast-nudge')
-    assert nudge['text'] == ("Vesper keeps her forecast in her own core. Buy it off her, or jack in and take it "
-                             "from her back room, if you don't mind her having an opinion.")
-    read = next(line for line in lines if line['id'] == 'forecast-read')
-    assert read['when'] == ['got_forecast'] and lines.index(read) < lines.index(nudge)
+    assert not any(line['id'] == 'forecast-nudge' for line in lines)
+    assert next(line for line in lines if line['id'] == 'ask-forecast')['text'] == ASK_FORECAST
