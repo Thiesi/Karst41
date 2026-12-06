@@ -464,8 +464,9 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
     assert ids == ['marked', 'enemy', 'after-run-forecast', 'after-run-latch', 'after-run-cache',
                    'after-run-archive', 'after-run-nothing', 'job-in-hand-0', 'job-in-hand-1',
                    'job-in-hand-2', 'job-in-hand-3',
-                   # #316 G1: one in-hand line per night job, where her job-in-hand lines sit.
-                   'night-in-hand-envelope', 'night-in-hand-ledger', 'night-in-hand-drones',
+                   # #316 G1: the night jobs' in-hand lines, one per work stage, where her job-in-hand lines sit.
+                   'night-in-hand-envelope-0', 'night-in-hand-envelope-1', 'night-in-hand-ledger-0',
+                   'night-in-hand-drones-0',
                    'first-card', 'first', 'after-run-anyone',
                    # #316 batch 3a: the two hook lines (one approved text) sit directly before first-done.
                    'first-done-hook', 'first-done-hook-forecast', 'first-done', 'wake', 'finale',

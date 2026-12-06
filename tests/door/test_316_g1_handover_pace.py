@@ -109,8 +109,13 @@ def deliver(info, content):
     game.commit_commerce()
     iid = next(i for i, j in owner.state.engine.instances.items() if j.template == ENVELOPE)
     owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
-    game.step(5)
-    game.commit_commerce()
+    for _ in range(30 * TICK_HZ):  # Vesper's collect speech paces "Objective recorded." (ruling C).
+        game.step()
+        game.commit_commerce()
+        game.frames_for(client)
+        if client.session.pace is None and game.core.contracts.state.engine.instances[iid].index == 1:
+            break
+    assert client.session.pace is None
     assert any(game.core.commerce.items[i].template == ITEM for i in owner.game.players[pid].inventory)
     hall = game.core.world.zones['vatside-wake-hall']
     okafor = next(a for a in hall.actors.values() if a.behaviour.get('template') == 'npc-cast-okafor')
@@ -243,8 +248,9 @@ LEDGER_RECEIPT = "The Halo's line has one ration keyed twice, a minute apart. A 
 
 def ledger_runner(info, content, room):
     """A runner on the Ledger job whose target is `room` (disclosed: the
-    pool is narrowed to that room), jacked in and inside the Civic Ledger's
-    entry, before walking to the room."""
+    shipped target is r-records since ruling D, 7463711795; the foyer case
+    keeps the 2.5 rule pinned beside the Tripwire), jacked in and inside the
+    Civic Ledger's entry, before walking to the room."""
     from tests.lattice.test_encounters import enter
     job = content.contracts[LEDGER]
     stage = job.stages[0]

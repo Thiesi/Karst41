@@ -640,6 +640,8 @@ class Contracts:
                         continue
                     if stage.speech and stage.speech_by and pid == actor:
                         self.speak_for(session, pid, stage.speech_by, stage.speech)
+                        if self.dialogue is not None and pid in self.game.players:
+                            self.dialogue.hear(self.game.players[pid], stage.speech_by, stage.speech)
                         paced.begin(session, stage.speech)
                         pacing[session.id] = session
                     if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.

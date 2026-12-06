@@ -134,7 +134,9 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "vesper-night-envelope:collect",
-          "label": "Take Vesper's envelope"
+          "label": "Take Vesper's envelope",
+          "speech": "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
+          "speech_by": "npc-vendor-sodium-tin-halo-vesper"
         },
         {
           "id": "deliver",
@@ -185,24 +187,12 @@
           "target": {
             "kind": "core_room",
             "core": "lat-civic-ledger",
-            "room": "r-entry"
+            "room": "r-records"
           },
           "input": "enter",
           "completion": "entered",
           "receipt_key": "vesper-night-ledger:audit",
           "label": "Look in the Civic Ledger's records",
-          "target_pool": [
-            {
-              "kind": "core_room",
-              "core": "lat-civic-ledger",
-              "room": "r-foyer"
-            },
-            {
-              "kind": "core_room",
-              "core": "lat-civic-ledger",
-              "room": "r-records"
-            }
-          ],
           "receipt_line": "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."
         }
       ],

@@ -89,8 +89,9 @@ def test_g1_three_story_jobs_follow_the_first_thing_with_the_approved_texts(cont
     assert content.items[ITEM].name == "Vesper's envelope"
     (audit,) = jobs[LEDGER].stages
     assert audit.label == "Look in the Civic Ledger's records"
-    assert audit.target == StageTarget('core_room', core='lat-civic-ledger', room='r-entry')
-    assert {target.room for target in audit.target_pool} == {'r-foyer', 'r-records'}
+    # Ruling D (7463711795): the records room only, where the receipt is true; no pool.
+    assert audit.target == StageTarget('core_room', core='lat-civic-ledger', room='r-records')
+    assert audit.target_pool == ()
     (clear,) = jobs[DRONES].stages
     assert clear.label == 'Stop the letting office drones'
     assert clear.target == StageTarget('npc', zone='terraces-blocks', object='letting-office', npc='npc-maintenance-drone')
@@ -267,36 +268,79 @@ IN_HAND = {ENVELOPE: "Take this to Nurse Okafor at the Wake Hall. Don't open it,
                     "Stop them, sweetheart. They hit back.")}
 
 
+WORK = {ENVELOPE: (0, 1), LEDGER: (0,), DRONES: (0,)}  # Each job's work stages, before turn-in.
+FIRST_DONE = ("Good. That's a thing done. My forecast's sixty. Or jack in at my market board, go two east, "
+              "and take it from my back room. Your choice, sweetheart.")
+
+
 def test_g1_vespers_in_hand_lines_sit_after_her_job_in_hand_and_before_the_hook(content):
-    """Owner-approved texts (7426472962, 7426492054): one in-hand line per night job
-    (`has_contract`), where her `job-in-hand-*` lines sit, after the after-run lines and
-    before `first-done-hook` and `first-done`. No done lines."""
+    """Owner-approved texts (7426472962, 7426492054): one in-hand line per night job,
+    where her `job-in-hand-*` lines sit, after the after-run lines and before
+    `first-done-hook` and `first-done`. No done lines. Gated on the job's open work
+    stage (`contract_stage`), one line per stage as `job-in-hand-0..3` are (technical
+    lead's ruling B, 7463711795)."""
     lines = content.dialogue['vesper'].lines
     ids = [line.id for line in lines]
-    mine = [line for line in lines if any(when.startswith('has_contract vesper-night-') for when in line.when)]
-    assert [(line.when, line.text, line.required) for line in mine] == [
-        ((f'has_contract {job}',), IN_HAND[job], True) for job in (ENVELOPE, LEDGER, DRONES)]
+    mine = [line for line in lines if line.id.startswith('night-in-hand-')]
+    assert [(line.id, line.when, line.text, line.required) for line in mine] == [
+        (f'night-in-hand-{job.split("-")[-1]}-{stage}', (f'contract_stage {job} {stage}',), IN_HAND[job], True)
+        for job in (ENVELOPE, LEDGER, DRONES) for stage in WORK[job]]
     at = ids.index(mine[0].id)
-    assert ids[at-1] == 'job-in-hand-3' and ids[at:at+3] == [line.id for line in mine]
+    assert ids[at-1] == 'job-in-hand-3' and ids[at:at+len(mine)] == [line.id for line in mine]
     assert max(i for i, lid in enumerate(ids) if lid.startswith('after-run-') and lid != 'after-run-anyone') < at
-    assert at+3 < ids.index('first-done-hook') < ids.index('first-done')
+    assert at+len(mine) < ids.index('first-done-hook') < ids.index('first-done')
 
 
-def test_g1_vesper_says_each_in_hand_line_while_the_job_is_held(content):
-    """She says the job's line while it is held, over the hook a Halo run or the
-    forecast would bring; once it is done her page falls back to the pointer."""
+def said(content, **facts) -> str:
+    return evaluate(content.dialogue['vesper'], Facts(met=frozenset({'vesper'}), **facts), Random(0)).text
+
+
+@pytest.mark.parametrize('job', [ENVELOPE, LEDGER, DRONES])
+def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_at_turn_in(content, job):
+    """Ruling B (creative lead's check 7463698107 §1): while the job's work is open
+    she says its line, over the hook a Halo run or the forecast would bring; with
+    the work done and the job held for turn-in, her page falls through to
+    `first-done`. Live: the dialogue runtime's facts at each point."""
     done = frozenset({'vesper-first-thing'})
     run = {'lat-tin-halo': {'at': 1.0, 'traced': False, 'took': 'nothing', 'said': False}}
-    said = lambda **facts: evaluate(content.dialogue['vesper'], Facts(met=frozenset({'vesper'}), **facts), Random(0)).text
-    for job, stages in ((ENVELOPE, (0, 1)), (LEDGER, (0,)), (DRONES, (0,))):
-        for stage in stages:
-            assert said(completed=done, contracts={job: stage}) == IN_HAND[job]
-            assert said(completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == IN_HAND[job]
-    assert said(completed=done | {ENVELOPE}) == content.dialogue['vesper'].lines[
-        [line.id for line in content.dialogue['vesper'].lines].index('first-done')].text
+    for stage in WORK[job]:
+        assert said(content, completed=done, contracts={job: stage}) == IN_HAND[job]
+        assert said(content, completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == IN_HAND[job]
+    assert said(content, completed=done, contracts={job: len(WORK[job])}) == FIRST_DONE
     game, client, owner, pid = caller_after_first_thing(content)
-    take(game, client, owner, pid, ENVELOPE)
-    game.step(2)
+    completed = owner.state.engine.completed[pid]
+    for earlier in (ENVELOPE, LEDGER, DRONES)[:(ENVELOPE, LEDGER, DRONES).index(job)]:
+        completed.add(earlier)
+    iid = take(game, client, owner, pid, job)
+    owner.game.players[pid].progress['met_talkers'] = ['vesper']  # Met her for the first job.
     vesper = content.dialogue['vesper']
-    facts = game.core.dialogue.facts(client.session, vesper)
-    assert facts.contracts.get(ENVELOPE) == 0 and evaluate(vesper, facts, Random(0)).text == IN_HAND[ENVELOPE]
+    page = lambda: evaluate(vesper, game.core.dialogue.facts(client.session, vesper), Random(0)).text
+    assert page() == IN_HAND[job]
+    instance = owner.state.engine.instances[iid]
+    instance.index, instance.state = len(instance.stages), 'complete'  # The work done, not yet turned in.
+    assert page() == FIRST_DONE
+
+
+def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_it_counts_as_heard(content):
+    """Ruling C (creative lead's check 7463698107 §2): accepting on her Work board
+    logs only "Contract accepted. Nobody can join it now." (ContractEngine.start),
+    so the collect step carries her in-hand line as her speech, the carrier
+    Okafor's line uses; "Objective recorded." follows it by its reading time.
+    It counts as heard for her talker, so #376's mark stays off afterwards."""
+    from tests.characters.test_316d_speech_mark import vesper_mark
+    game, client, owner, pid = caller_after_first_thing(content)
+    place(game, client, 'sodium-tin-halo', (34, 9))
+    iid = take(game, client, owner, pid, ENVELOPE)
+    assert ('Contract accepted. Nobody can join it now.', 'system') in log(client)
+    assert not any(IN_HAND[ENVELOPE] in text for text, _ in log(client))  # Not on accept.
+    collect = content.contracts[ENVELOPE].stages[0]
+    assert (collect.speech, collect.speech_by) == (IN_HAND[ENVELOPE], 'npc-vendor-sodium-tin-halo-vesper')
+    before = len(client.session.log_ring)
+    owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    wait_out_the_pace(game, client)
+    lines = log(client)[before:]
+    spoken = next(i for i, (text, kind) in enumerate(lines) if kind == 'speech' and text.endswith(': '+IN_HAND[ENVELOPE]))
+    assert lines[spoken+1] == ('Objective recorded.', 'system'), lines
+    assert owner.state.engine.instances[iid].index == 1
+    assert IN_HAND[ENVELOPE] in owner.game.players[pid].progress['heard_lines']['vesper']
+    assert not vesper_mark(game, client)  # Her page says the line just heard.
