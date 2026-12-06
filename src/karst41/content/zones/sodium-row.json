@@ -205,6 +205,7 @@
       "essential": false,
       "params": {
         "name": "Row card table",
+        "inspect_verb": "sit at",
         "scene": {
           "by": "npc-row-card-player",
           "opening": "You pull up a crate. Nobody deals you in. Nobody tells you to leave.",

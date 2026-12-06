@@ -63,6 +63,7 @@ def test_g7_the_scene_carries_the_approved_texts_in_order(content):
         ('choir-surge', ['event_active choir-surge'], False, SURGE),
         ('first-job', ['completed_contract vesper-first-thing'], True, FIRST)]
     assert [(e['id'], e['lines']) for e in scene['rotation']] == list(zip(ROTATION, DEFAULTS))
+    assert table(content).params['inspect_verb'] == 'sit at'  # Ruling (c), pending the owner.
 
 
 def test_g7_the_validator_checks_the_scene(content):
@@ -168,6 +169,13 @@ def test_g7_e_plays_opening_four_alternating_lines_and_closing_one_reading_time_
     speech = [ln for ln in caller.session.log_ring if ln['text'].endswith(DEFAULTS[index][0])]
     assert speech and speech[0]['kind'] == 'speech' and speech[0]['channel'] == 'zone'
     assert caller.session.id not in game.core.table_scenes.running
+
+
+def test_g7_the_focus_reads_sit_at_row_card_table():
+    game, caller, _ = row()
+    avatar = game.core.characters.sim.avatars[caller.session.user_id]
+    focus = game.core.characters.sim.interaction_target(avatar).focus
+    assert (focus.verb, focus.label) == ('sit at', 'Row card table')
 
 
 def test_g7_a_marked_caller_gets_the_refusal_from_a_card_player_and_no_scene(monkeypatch):
