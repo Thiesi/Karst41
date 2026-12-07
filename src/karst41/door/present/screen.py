@@ -10,7 +10,7 @@ from dataclasses import replace
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
-from karst41.door.fit import fit_text, key_row, talk_rows
+from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
 from karst41.door.present import chrome, zone
 from karst41.door.present.paint import Paint
@@ -52,6 +52,8 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
     if body.get('kind') == 'talker':
         talker(buffer, body, shape.talk, paint)
         return
+    if body.get('kind') != 'contracts':  # The contract card keeps its own shape.
+        shape = shape.for_detail(len(wrap_text(str(body.get('detail', '')), shape.detail.width)))
     rows, cursor = body.get('rows', []), body.get('cursor', 0)
     header, listing = shape.listing_for(len(rows))
     if header:

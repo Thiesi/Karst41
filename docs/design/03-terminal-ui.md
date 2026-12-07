@@ -654,6 +654,9 @@ to the list; a menu whose rows fit keeps its header. A list scrolls only
 when it still does not fit without the header, and the selected row is
 always in view (#241).
 
+At 80 columns the detail below the list takes the rows its text needs;
+the list gives way first, then scrolls with the selected row in view.
+
 Menus: inventory, equipment, rig, character sheet, skills and grade
 points, contract board, active contracts, vendor, market, bounties, crew,
 sitrep, settings (keymap, palette, log verbosity, sitrep visibility),

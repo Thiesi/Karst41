@@ -6,7 +6,7 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.chrome import box, render_frame
-from karst41.door.fit import fit_text, key_row, talk_rows
+from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.door.layout import Layout, Rect
 from karst41.door.palette import Palette
 
@@ -34,6 +34,8 @@ def render_menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     if body.get('kind') == 'talker':
         _render_talker(buffer, body, shape.talk, palette)
         return
+    if body.get('kind') != 'contracts':  # #316 batch 2b: the detail takes the rows it needs.
+        shape = shape.for_detail(len(wrap_text(str(body.get('detail', '')), shape.detail.width)))
     rows = body.get("rows", [])
     header, listing = shape.listing_for(len(rows))
     available = listing.height

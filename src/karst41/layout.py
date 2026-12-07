@@ -4,7 +4,7 @@ Page metrics preserve existing wrapping and page counts. They describe
 legacy pagination policies, separately from drawable rectangles.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import textwrap
 from typing import Literal
 
@@ -52,9 +52,31 @@ class MenuLayout:
         when the list would not fit with it, the header gives way and the
         list takes its row. Only a list that still does not fit scrolls.
         """
+        if self.columns.height == 0:
+            return False, self.listing  # for_detail gave the header's row to the list.
         if count <= self.listing.height or self.columns.bottom != self.listing.y:
             return True, self.listing
         return False, Rect(self.listing.x, self.columns.y, self.listing.width, self.listing.height + self.columns.height)
+
+    def for_detail(self, rows: int) -> 'MenuLayout':
+        """#316 batch 2b (presentation lead 7491049454): where the detail sits
+        below the list (80 columns), it takes the `rows` its wrapped text
+        needs, growing upward, and the list gives way. The list keeps at
+        least one row: when it would have none, the column header's row goes
+        to it (the header gives way first, #241). So the detail grows to
+        every row but one from the header down; past that, `...` cuts it.
+        Where the detail sits depends only on its own text. A detail beside
+        the list (wide terminals) is left as it is."""
+        detail, listing = self.detail, self.listing
+        if detail.x != listing.x or detail.y < listing.bottom or rows <= detail.height:
+            return self
+        height = min(rows, detail.bottom - self.columns.y - 1)
+        top = detail.bottom - height
+        grown = Rect(detail.x, top, detail.width, height)
+        if top - listing.y >= 1:
+            return replace(self, listing=Rect(listing.x, listing.y, listing.width, top - listing.y), detail=grown)
+        return replace(self, columns=Rect(self.columns.x, self.columns.y, self.columns.width, 0),
+                       listing=Rect(listing.x, self.columns.y, listing.width, top - self.columns.y), detail=grown)
 
 
 @dataclass(frozen=True)

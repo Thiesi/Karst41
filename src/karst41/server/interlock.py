@@ -38,9 +38,10 @@ FLIP_COST = "3s / +10 base trace"
 ORDINARY_STATES = ("on", "off")
 
 
-def fit_control(cells: list[str], reset_seconds: int, width: int) -> list[str]:
-    """`cells` (label, state, reset, cost) fitted to `width` with two-cell
-    gaps, as Interlock.control_row describes."""
+def fit_control(cells: list[str], reset_seconds: int, budget: int) -> list[str]:
+    """`cells` (label, state, reset, cost) fitted to `budget` cells (the
+    menu list's, from karst41.layout) with two-cell gaps, as
+    Interlock.control_row describes."""
     label, state, reset, cost = cells
     ordinary = state in ORDINARY_STATES
     state_width = max(map(len, ORDINARY_STATES)) if ordinary else len(state)
@@ -51,7 +52,7 @@ def fit_control(cells: list[str], reset_seconds: int, width: int) -> list[str]:
             shown.append((reset, reset_width))
         if keep[1]:
             shown.append((cost, len(cost)))
-        if sum(w for _, w in shown) + 2 * (len(shown) - 1) <= width:
+        if sum(w for _, w in shown) + 2 * (len(shown) - 1) <= budget:
             break
     return [text.ljust(w) if i < len(shown) - 1 else text for i, (text, w) in enumerate(shown)]
 
@@ -325,18 +326,18 @@ class Interlock:
         reset = f"{view['reset_in']}s remaining" if view["reset_in"] is not None else f"{control.reset_seconds}s ordinary reset"
         return ["Flip "+control.label, view["state"], reset, FLIP_COST]
 
-    def control_row(self, core: str, control: ControlSpec, width: int | None = None) -> dict[str, Any]:
+    def control_row(self, core: str, control: ControlSpec, budget: int | None = None) -> dict[str, Any]:
         """#316 batch 2b (presentation lead's fit spec, technical lead
-        7424953947): state and reset are separate cells. To fit `width` (the
-        menu list's), the reset gives way first, then the cost; "Flip
+        7424953947): state and reset are separate cells. To fit `budget` (the
+        menu list's cells), the reset gives way first, then the cost; "Flip
         <label>" and the state never do. Which cells show is fixed per
         control from its widest ordinary form (on or off, the ordinary
         reset), so the row keeps its shape as it flips and counts down; the
         pending state ("waiting for safe closure") may drop more. Cells are
         padded to that widest form, so the columns don't move."""
         cells = self.control_cells(core, control)
-        if width is not None:
-            cells = fit_control(cells, control.reset_seconds, width)
+        if budget is not None:
+            cells = fit_control(cells, control.reset_seconds, budget)
         return {"id": "control:"+control.id, "cells": cells}
 
     def open_vestibule(self, presence: Presence, on_changed: Callable[[], None] | None = None,

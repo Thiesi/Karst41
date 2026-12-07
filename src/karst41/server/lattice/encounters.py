@@ -1268,8 +1268,8 @@ class Encounters:
                 except ValueError as exc:
                     self.log(presence, str(exc), True)
 
-    def rows(self, presence: Presence, screen: EncounterMenu, width: int | None = None) -> list[dict[str, Any]]:
-        """The menu's rows. `width` is the caller's list width; control rows
+    def rows(self, presence: Presence, screen: EncounterMenu, budget: int | None = None) -> list[dict[str, Any]]:
+        """The menu's rows. `budget` is the caller's list width; control rows
         fit it (#316 batch 2b). Ids never depend on it."""
         player = self.game.players[presence.player_id]
         if screen.kind == "record":
@@ -1306,7 +1306,7 @@ class Encounters:
         for ice in self.defenders(presence):
             if ice.template.class_ == "liar" and instance.id not in presence.verified_maps:
                 rows.append({"id": "bait:"+ice.id, "cells": ["UNVERIFIED data room", "suspect", "10s dead end / 15 trace"]})
-        rows += [self.lat.interlock.control_row(presence.core, control, width) for control in room.controls]
+        rows += [self.lat.interlock.control_row(presence.core, control, budget) for control in room.controls]
         rows += self.lat.interlock.private.rows(presence)
         if presence.descent:
             rows += [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]},
