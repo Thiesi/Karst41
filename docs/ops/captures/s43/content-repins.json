@@ -34,15 +34,15 @@
     "pr": 252
   },
   "sodium-row-idle": {
-    "body_sha256": "bf323842a5d7edf76b6ee9e702ee813b9be322fe1606a015bd8aa02f16e500c5",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged; #316 step 5: the NOT YET tag (look sign at (89,1)) in the bodies' looks.signs; frames, traces, inputs and moves unchanged",
-    "pr": 367
+    "body_sha256": "efec9768f28cda95e535619d53bd8a250f9c828757d0cd087cf0b3600697a7aa",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged; #316 step 5: the NOT YET tag (look sign at (89,1)) in the bodies' looks.signs; frames, traces, inputs and moves unchanged; #382 #316 G3: the view body carries the three Unmoored tags, the floored (92,5) and the lookout (confirmed: with those three reverted the bodies match main); frames, traces, inputs and moves unchanged",
+    "pr": 382
   },
   "sodium-row-walk": {
     "frame_sha256": "10fbab3caf2dd666f20a3c7aa00826fb012142f209b6d05b6c34b29798fd5570",
-    "body_sha256": "be9b3722b3872552a7dc004d05b73ec27043c70a5f8b75132776b4f1fa2fb4bd",
-    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged; #316 step 5: the NOT YET tag (look sign at (89,1)) in the bodies' looks.signs; frames, traces, inputs and moves unchanged",
-    "pr": 367
+    "body_sha256": "9002c848ccc9aa9d1d1c38fb3e0b718b58bdbba739fe9baf5e1041cf1d095bd0",
+    "reason": "#200 Tin Halo sign and arrival text; #241 S48c1a setup path: bodies match the capture with base/rev normalised; traces, inputs and moves unchanged; #318 Row 1a: the Row and the Halo are the demo map (S25c), new geometry and posts in view; #319 Row 1b: the residents on their posts in view; traces, inputs and moves unchanged; #316 step 5: the NOT YET tag (look sign at (89,1)) in the bodies' looks.signs; frames, traces, inputs and moves unchanged; #382 #316 G3: the view body carries the three Unmoored tags, the floored (92,5) and the lookout (confirmed: with those three reverted the bodies match main); frames, traces, inputs and moves unchanged",
+    "pr": 382
   },
   "sodium-tin-halo-idle": {
     "body_sha256": "fbf7e9358a00a2a42bfb001c019b35b63adf680ccddd42090963c1550900950f",
