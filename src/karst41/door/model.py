@@ -37,6 +37,8 @@ class Display:
         self.paint = Paint(self.palette)
         self.context = Context()
         self.body_safety: str | None = None
+        self.header_facts: dict[str, Any] = {}
+        """The last zone view's threat facts; page headers repeat them (#316 batch 2b)."""
         self.kind = "text"
         self.body = title()
         self.revision = 0
@@ -192,6 +194,10 @@ class Display:
                 self.body_safety = reported
             elif self.kind == 'wake':
                 self.body_safety = None  # A new Wake has no previous physical body.
+                self.header_facts = {}
+            if self.kind == 'zone':
+                me = self.body.get('me', {})
+                self.header_facts = {key: me.get(key) for key in presentation_screen.FACTS}
         self.dirty = True
         return result
 
@@ -598,4 +604,4 @@ class Display:
         presentation_screen.render(buffer, self.layout, self.paint, kind, body, list(self.logs), hint, now,
                                    flash=self.hit_flash, toast=self.toast, handle=self.info.handle,
                                    body_safety=self.body_safety, notice_in_header=self.notice_header,
-                                   danger_release=self.danger_release())
+                                   danger_release=self.danger_release(), facts=self.header_facts)

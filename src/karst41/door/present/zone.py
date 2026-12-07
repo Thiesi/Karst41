@@ -596,21 +596,30 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         buffer.put(x + 10, vy + 4, truncate(lease_row(me), 12), paint("panel_label"))
 
 
+def header_words(me: dict[str, Any]) -> list[tuple[str, str]]:
+    """The safety word and the live threat facts, in header order (UI 2):
+    the zone header and every page header show the same words (#316 batch
+    2b, 7466715743). `me` needs `safety`, and may carry `truce`,
+    `heat_until`, `marked_until` and `hunted`."""
+    safety = me['safety']
+    word = 'CONTESTED─TRUCE─PvP G5+' if safety == 'contested' and me.get('truce') else safety.upper()
+    words = [(word, 'word_' + safety)]
+    if safety == 'contested' and not me.get('truce'):
+        words.append(('PvP G5+', 'head_info'))
+    if me.get('heat_until'):
+        words.append(('HEAT', 'log_danger'))
+    if me.get('marked_until'):
+        words.append(('MARKED', 'log_danger'))
+    if me.get('hunted'):
+        # UI 2.1 (S44): a danger fact, never dropped before MARKED or HEAT.
+        words.append(('HUNTED', 'log_danger'))
+    return words
+
+
 def head(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint, *,
          notice: tuple[str, str, float] | None = None) -> None:
     me = body['me']
-    safety = me['safety']
-    word = 'CONTESTED─TRUCE─PvP G5+' if safety == 'contested' and me.get('truce') else safety.upper()
-    left = [(me['zone_name'], 'head_zone'), (word, 'word_' + safety)]
-    if safety == 'contested' and not me.get('truce'):
-        left.append(('PvP G5+', 'head_info'))
-    if me.get('heat_until'):
-        left.append(('HEAT', 'log_danger'))
-    if me.get('marked_until'):
-        left.append(('MARKED', 'log_danger'))
-    if me.get('hunted'):
-        # UI 2.1 (S44): a danger fact, never dropped before MARKED or HEAT.
-        left.append(('HUNTED', 'log_danger'))
+    left = [(me['zone_name'], 'head_zone'), *header_words(me)]
     if me.get('district'):
         left.append((str(me['district']).upper(), 'head_district'))
     if service := body.get('service'):
