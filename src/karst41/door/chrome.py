@@ -391,6 +391,10 @@ def _zone_header(buffer: CellBuffer, layout: Layout, body: dict[str, Any], palet
     sx = min((slots.heat_safety_right if me.get("heat_until") else slots.safety_right) - len(safety), slots.zone_title.x + display_width(header))
     buffer.put(sx, slots.zone_title.y, safety, palette.style("safety_" + me["safety"]))
     start = sx+len(safety)+2
+    if me.get("marked_until"):
+        # #316 batch 2b: canon's header list includes Marked (UI 2); HUNTED sits beside it.
+        buffer.put(start, slots.zone_title.y, truncate("MARKED", max(0, slots.service_right-start)), palette.style("warning"))
+        start += len("MARKED")+2
     if me.get("hunted"):
         # UI 2.1 (S44): HUNTED is a danger fact; it comes before the service summary.
         buffer.put(start, slots.zone_title.y, truncate("HUNTED", max(0, slots.service_right-start)), palette.style("warning"))

@@ -7,15 +7,18 @@ are"). The page title takes the zone name's place."""
 from __future__ import annotations
 
 from itertools import count
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from karst41.door.cells import display_width
 from karst41.door.chrome import zone_minimum
+from karst41.door.model import Display
 from karst41.server.protocol import Frame
 from tests.fake_terminal import FakeTerminal
 from tests.door.test_lattice_render import sector_views  # noqa: F401
+from karst41.door.doorinfo import DoorInfo
 from tests.harness import WIDE_HANDLE
 from tests.presentation.test_client_foundations import content, display, zone_body, SIZES  # noqa: F401
 
@@ -148,3 +151,53 @@ def test_2b_a_long_title_is_cut_at_a_whole_word_and_no_threat_word_drops(content
     assert shown.endswith('...') and long_title.split()[1].startswith(shown.split()[0].rstrip('.')), shown
     assert all(part in long_title.split() for part in shown[:-3].split()), shown  # Whole words only.
     assert WIDE_HANDLE.text in top or 'HUNTED' in top
+
+
+LEGACY = {
+    'truce': ['CONTESTED─TRUCE─PvP G5+'],
+    'pvp': ['CONTESTED', 'PvP G5+'],
+    'heat': ['SAFE', 'HEAT'],
+    'marked': ['CONTESTED', 'PvP G5+', 'MARKED'],
+    'hunted': ['OPEN', 'HUNTED'],
+    'all': ['CONTESTED─TRUCE─PvP G5+', 'HEAT', 'MARKED', 'HUNTED'],
+}
+
+
+@pytest.mark.parametrize('size', SIZES)
+@pytest.mark.parametrize('state', STATES)
+@pytest.mark.parametrize('kind', [kind for kind in KINDS if kind != 'lattice'])
+def test_2b_legacy_page_header_is_karst_handle_then_the_words(content, sector_views, size, state, kind):
+    """Technical lead 7492083493, within P12: `Karst · <handle>  <words>`,
+    plain text; the handle is cut first and the words never are. The legacy
+    Lattice view draws its own title in that row, so it is left alone."""
+    facts, _ = STATES[state]
+    model = display(content, *size, enabled=False)
+    model.receive(Frame('view', {'rev': 1, 'kind': 'zone', 'body': zone_with(content, size, facts)}), 1)
+    shown_kind, body = page(kind, sector_views, facts['safety'])
+    model.receive(Frame('view', {'rev': 2, 'kind': shown_kind, 'body': body}), 1)
+    top = header_row(model)
+    assert top.startswith('┌─ Karst · '), top
+    expected = '  '.join(LEGACY[state])
+    assert expected in top, (expected, top)
+    for absent in {'TRUCE', 'PvP G5+', 'HEAT', 'MARKED', 'HUNTED'} - {w for word in LEGACY[state] for w in (word, *word.split('─'))}:
+        assert absent not in top, (absent, top)
+
+
+def test_2b_legacy_page_header_cuts_the_handle_before_any_word():
+    size = SIZES[0]
+    info = DoorInfo(Path('unused'), Path(__file__).resolve().parents[2], {'handle': 'H' * 40, 'user_id': 1}, *size, '256', 3600)
+    model = Display(info, presentation=False)
+    model.receive(Frame('view', {'rev': 1, 'kind': 'text', 'body': {
+        'title': TITLE, 'lines': ['x'], 'body_safety': 'contested', 'me': {'truce': 'sable', 'heat_until': 'x',
+                                                                          'marked_until': 'x', 'hunted': True}}}), 1)
+    top = header_row(model)
+    assert '  '.join(LEGACY['all']) in top and 'H' * 40 not in top and 'Karst · H' in top, top
+
+
+@pytest.mark.parametrize('size', SIZES)
+def test_2b_legacy_zone_header_shows_marked_beside_hunted(content, size):
+    model = display(content, *size, enabled=False)
+    model.receive(Frame('view', {'rev': 1, 'kind': 'zone', 'body': zone_with(
+        content, size, {'safety': 'contested', 'marked_until': '2099-01-01T00:00:00+00:00', 'hunted': True})}), 1)
+    top = header_row(model)
+    assert 'MARKED' in top and 'HUNTED' in top and top.index('MARKED') < top.index('HUNTED'), top

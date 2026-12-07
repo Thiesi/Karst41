@@ -187,17 +187,18 @@ class Display:
         new_hit = self.body.get("me",{}).get("hit_serial")
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
-        if self.presentation:
-            shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
-            reported = shown.get('body_safety', shown.get('me', {}).get('safety'))
-            if reported in ('safe', 'pocket', 'contested', 'open'):
-                self.body_safety = reported
-            elif self.kind == 'wake':
-                self.body_safety = None  # A new Wake has no previous physical body.
-                self.header_facts = {}
-            if self.kind == 'zone':
-                me = self.body.get('me', {})
-                self.header_facts = {key: me.get(key) for key in presentation_screen.FACTS}
+        # The last body's safety and threat facts; both renderers' page
+        # headers read them (#316 batch 2b).
+        shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
+        reported = shown.get('body_safety', shown.get('me', {}).get('safety'))
+        if reported in ('safe', 'pocket', 'contested', 'open'):
+            self.body_safety = reported
+        elif self.kind == 'wake':
+            self.body_safety = None  # A new Wake has no previous physical body.
+            self.header_facts = {}
+        if self.kind == 'zone':
+            me = self.body.get('me', {})
+            self.header_facts = {key: me.get(key) for key in presentation_screen.FACTS}
         self.dirty = True
         return result
 
@@ -536,7 +537,7 @@ class Display:
             else:
                 hint = chrome.focus_hint(hint, self.layout.hint.width, context, objective,
                                          fit_all=True, primary=primary, objective_in_panel=self.layout.wide)
-        header = "" if self.kind == "zone" and self.local is None else "Karst · " + truncate(self.info.handle, self.layout.header_slots.handle_width)
+        header = "" if self.kind == "zone" and self.local is None else self._legacy_page_header()
         if not self.presentation:
             chrome.render_frame(buffer, self.layout, self.palette, header, list(self.logs), hint)
         if self.local is not None:
@@ -593,6 +594,25 @@ class Display:
         if self.live_lines - self.log_whole:
             self.missed_sent = True
             self.outbox.append(Frame("intent", {"name": "log_missed", "args": {}}))
+
+    def _legacy_page_header(self) -> str:
+        """#316 batch 2b (technical lead 7492083493): `Karst · <handle>`, then
+        the zone header's safety and threat words, as plain text (P12). The
+        handle is cut first; the words never are. The legacy Lattice view
+        draws its own title here, and a new Wake has no body, so neither
+        shows words."""
+        shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
+        kind = self.body.get('kind') if self.kind == 'wake' else self.kind
+        words = ''
+        safety = shown.get('body_safety', shown.get('me', {}).get('safety', self.body_safety))
+        if (self.local is not None or kind != 'lattice') and safety in ('safe', 'pocket', 'contested', 'open'):
+            own = shown.get('me', {})
+            me = {**self.header_facts, **{key: own[key] for key in presentation_screen.FACTS if key in own},
+                  'safety': safety}
+            words = '  '.join(text for text, _ in present_zone.header_words(me))
+        room = self.layout.header.width - display_width('Karst · ') - (display_width(words) + 2 if words else 0)
+        handle = truncate(self.info.handle, max(0, min(self.layout.header_slots.handle_width, room)))
+        return 'Karst · ' + handle + ('  ' + words if words else '')
 
     def take_outbox(self) -> list[Frame]:
         frames, self.outbox = self.outbox, []
