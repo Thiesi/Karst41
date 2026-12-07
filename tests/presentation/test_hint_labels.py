@@ -140,7 +140,10 @@ def test_ui_11_shipped_people_use_look_at_and_things_keep_inspect(
                           or spec.params.get('inspect_verb') == 'look at')
             obj = ObjectState(spec)
             choice = object_interaction(obj, 'inspect')
-            assert choice.focus.verb == ('look at' if person else 'inspect'), (zone.id, spec.id, name)
+            # #316 G7 (c): an object with a scene may read "sit at" (entities 1.2).
+            expected = 'sit at' if 'scene' in spec.params and spec.params.get('inspect_verb') == 'sit at' else (
+                'look at' if person else 'inspect')
+            assert choice.focus.verb == expected, (zone.id, spec.id, name)
             assert choice.value is obj and choice.tile == spec.tile
             assert object_interaction(obj, 'open').focus.verb == 'open'
             people += person
