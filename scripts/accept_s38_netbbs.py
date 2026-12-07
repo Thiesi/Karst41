@@ -61,11 +61,14 @@ async def drone_warning(probe: NativeProbe, caller: Connection, victim: Connecti
     await commit_key(probe, caller, b"u", lambda: iid in drones.actors)
     def warning_visible() -> bool:
         screen = caller.caller.screen
-        detail = compute(width, height).menu.detail
+        menu = compute(width, height).menu
+        detail = menu.detail
         # Read the shared detail rectangle: wide menus put choices beside
         # it, and longer handles wrap "15 minutes" over two rendered rows.
+        # From the column header's row down: at 80 columns the detail grows
+        # upward into the list as its text needs (#316 batch 2b, UI §4).
         text = " ".join("".join(row[detail.x:detail.right])
-                        for row in screen.grid[detail.y:detail.bottom])
+                        for row in screen.grid[menu.columns.y:detail.bottom])
         return "order marks you for 15 minutes." in " ".join(text.split())
     await wait(warning_visible)
     await settle(caller.session, caller.caller)  # #255: acknowledged and the last frame whole.
