@@ -103,8 +103,10 @@ each line waits one reading time of the line before it (03-terminal-ui
 2.5). With fewer than two bodies present, E logs the name as before. The
 caller moving more than one tile away, leaving, a danger or combat line,
 or a body going down ends the scene and drops the rest, the closing
-included; E during a scene does nothing, and the two bodies don't bark at
-that caller while it runs. `progress['table_scenes']` keeps, per object,
+included. E during a scene does nothing, and the object offers that caller
+no E hint while it runs. While it runs, P8 (barks, ambience and wall lines)
+skips that caller; nothing skipped is spent (a wall line stays unfired, and
+no cooldown or budget moves); chat, system, danger and combat lines pass. `progress['table_scenes']` keeps, per object,
 the next rotation index and the `once` picks heard. Such an object may
 use `inspect_verb` `sit at`. The lines are words; the speaker, conditions,
 once flags and rotation order are rules in the mechanics fingerprint.

@@ -76,6 +76,8 @@ class ZoneSimulation:
         self.speech_provider: Callable[[Session], Any] = lambda session: None
         # #316 G7: True when E on an object is taken (a table scene); else E logs its look or name.
         self.use_object: Callable[[Session, Avatar, Any], bool] = lambda session, avatar, obj: False
+        # #316 G7: True hides an object's E hint (a table while its scene plays); E still reaches it.
+        self.hides_focus: Callable[[Avatar, Any], bool] = lambda avatar, obj: False
         self.fare_menu: Callable[[Session, Any], bool] = lambda session, exit: False
         self.travel_refusal: Callable[[Session, Exit], str | None] = lambda session, exit: None
         self.pvp_provider: Callable[[Actor], bool] = lambda actor: bool(
@@ -182,6 +184,8 @@ class ZoneSimulation:
                              key=lambda obj: (obj.spec.tile != actor.position, obj.spec.id))
             if objects:
                 obj = objects[0]
+                if self.hides_focus(avatar, obj):
+                    return Interaction(None, obj, obj.spec.tile)
                 verb = 'use' if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter') else 'inspect'
                 return object_interaction(obj, verb)
         return Interaction()

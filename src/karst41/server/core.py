@@ -187,7 +187,8 @@ class Core:
         if self.table_scenes is not None:
             self.loop.subsystems.append(self.table_scenes)
             self.characters.sim.use_object = self.table_scenes.use
-            self.dialogue.ambience.hushed = self.table_scenes.hushed
+            self.characters.sim.hides_focus = self.table_scenes.hides_focus
+            self.dialogue.ambience.paused = self.table_scenes.paused
         # S48d: a voice in the walls, through P8's emitter and its stride.
         from karst41.server.walls import Walls
         self.walls = Walls(self, self.dialogue.ambience) if self.dialogue is not None and self.characters is not None else None

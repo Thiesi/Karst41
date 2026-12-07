@@ -17,8 +17,10 @@ there is no scene, and E logs the object's name as before.
 
 The caller moving more than one tile from the table, leaving the zone, a
 danger or combat line, or a scene body going down ends it at once: the
-rest, the closing included, is dropped. E during a scene does nothing.
-While a scene runs, the two bodies' barks are not delivered to that caller.
+rest, the closing included, is dropped. E during a scene does nothing, and
+the table offers that caller no E hint while it runs. While a scene runs,
+P8 (barks, ambience, wall lines) skips that caller, and nothing skipped is
+spent (technical lead's rulings on #382, after the creative lead's 7467751651).
 
 `progress['table_scenes']` keeps, per table (`zone:object`), the next
 rotation index and the `once` picks heard. It only holds tables that carry
@@ -55,6 +57,8 @@ class Running:
     due: int
     at: int = 0
     danger: int = 0
+    actor: str = ""
+    """The caller's body, whose E hint the table hides while the scene runs."""
     once: str | None = None
     """The `once` pick this scene plays, marked heard after its fourth line."""
 
@@ -112,7 +116,8 @@ class TableScenes:
         lines.append((scene['closing'], None))
         now = self.core.clock.now_tick()
         running = Running(zone.id, obj.spec.id, tuple(obj.spec.tile), lines, (bodies[0].id, bodies[1].id),
-                          now, danger=session.danger_count, once=pick['id'] if pick.get('once') else None)
+                          now, danger=session.danger_count, actor=avatar.actor.id,
+                          once=pick['id'] if pick.get('once') else None)
         self.running[session.id] = running
         self.say(session, running, now)
         return True
@@ -138,10 +143,15 @@ class TableScenes:
 
     # --- the tick -------------------------------------------------------------
 
-    def hushed(self, session: Session, actor_id: str) -> bool:
-        """G7 (b): a running scene's two bodies don't bark at its caller."""
-        running = self.running.get(session.id)
-        return running is not None and actor_id in running.bodies
+    def paused(self, session: Session) -> bool:
+        """P8 skips a caller while a scene plays for them (one dict lookup)."""
+        return session.id in self.running
+
+    def hides_focus(self, avatar: Any, obj: Any) -> bool:
+        """The table offers no E hint to the caller its scene plays for. E still
+        reaches it, and does nothing while the scene runs."""
+        return bool(self.running) and any(running.table == obj.spec.id and running.actor == avatar.actor.id
+                                          for running in self.running.values())
 
     def forget(self, session: Session) -> None:
         self.running.pop(session.id, None)

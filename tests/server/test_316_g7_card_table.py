@@ -107,6 +107,10 @@ def row(done: bool = False, *, players: int = 2):
     return game, caller, pid
 
 
+def seat(game, caller) -> None:
+    place(game, caller, ROW, (52, 20))
+
+
 def away(game) -> tuple[int, int]:
     """A free tile two steps from the table."""
     zone = game.core.world.zones[ROW]
@@ -308,37 +312,109 @@ def test_g7_without_both_card_players_e_logs_the_tables_name_as_today(players):
     assert caller.session.id not in game.core.table_scenes.running
 
 
-def test_g7_the_scene_bodies_dont_bark_at_its_caller_while_it_runs_and_do_after(monkeypatch):
-    """Ruling (b): held for the seated caller only, and only while the scene
-    runs; another caller beside them hears the barks as usual."""
-    game, caller, _ = row()
+def second_caller(game, tile):
     other = game.connect({'user_id': 2, 'handle': 'Ines', 'node_name': 'G7'})
     create(game, other, archetype=0, card='none', name='Ines')
     game.core.contracts.game.players[other.session.player_id].progress['wake_combat'] = 'skipped'
     game.commit_commerce()
-    place(game, other, ROW, (51, 20))
+    place(game, other, ROW, tile)
+    return other
+
+
+def test_g7_p8_skips_the_seated_caller_for_barks_and_ambience_and_spends_nothing():
+    """Technical lead on #382 (after the creative lead's 7467751651): while a
+    scene runs, the P8 emitter skips that caller, for every source; another
+    caller is unaffected, and nothing is chosen or spent for the skipped one."""
+    game, caller, _ = row()
+    other = second_caller(game, (51, 20))
     zone = game.core.world.zones[ROW]
     ambience = game.core.dialogue.ambience
     talker = game.core.characters.sim.world.content.dialogue['row-card-player']
-    monkeypatch.setattr(ambience, 'admit', lambda session, tick: True)
+    chosen = []
 
-    def barks_to(session) -> int:
+    def emit(*sessions) -> tuple[dict[str, int], int, int]:
+        """One P8 stride over `sessions`: (per session, bark and ambient lines got), barks chosen, ambient_due."""
         voice = ZoneVoice(Random(0), 0)
-        voice.barks.choose = lambda node, tick, rng, **kw: node.barks[0] if node.id == talker.id else None
-        avatars = game.core.characters.sim.avatars
-        callers = [(s.session, avatars[s.session.user_id].actor) for s in (caller, other)]
-        since = len(session.send_queue)
-        ambience._barks(zone, voice, callers, game.core.clock.now_tick())
-        return sum(1 for frame in list(session.send_queue)[since:] if frame.type == 'log'
-                   for line in frame.data['lines'] if line['text'].endswith(talker.barks[0].text))
+        def choose(node, tick, rng, **kw):
+            chosen.append(node.id)
+            return node.barks[0] if node.id == talker.id else None
+        voice.barks.choose = choose
+        ambience.zones[ROW] = voice
+        for client in (caller, other):
+            client.session.voice_tick = None
+        chosen.clear()
+        before = {c.session.id: len(c.session.send_queue) for c in sessions}
+        tick = (game.core.clock.now_tick() // TICK_HZ + 1) * TICK_HZ
+        ambience.tick(tick, [c.session for c in sessions], lambda session: True)
+        got = {c.session.id: sum(1 for frame in list(c.session.send_queue)[before[c.session.id]:] if frame.type == 'log'
+                                 for line in frame.data['lines'] if line['kind'] in ('speech', 'ambient'))
+               for c in sessions}
+        return got, len(chosen), voice.ambient_due
 
     game.frames_for(caller), game.frames_for(other)
-    assert (barks_to(caller.session), barks_to(other.session)) == (2, 2)  # Before: both bodies reach both.
+    got, picks, _ = emit(caller)
+    assert got[caller.session.id] == 1 and picks  # Before: a line reaches the seated caller.
     press_e(game, caller)
     run(game, 1)
     assert caller.session.id in game.core.table_scenes.running
-    assert (barks_to(caller.session), barks_to(other.session)) == (0, 2)  # During: held for the seated caller only.
+    got, picks, due = emit(caller)
+    assert got == {caller.session.id: 0} and picks == 0 and due == 0  # Alone: nothing chosen, nothing spent.
+    got, picks, _ = emit(caller, other)
+    assert got[caller.session.id] == 0 and got[other.session.id] >= 1  # The other caller still hears.
+    assert ambience.admit(caller.session, game.core.clock.now_tick()) is False
+    assert caller.session.voice_tick is None  # The budget isn't spent on a skipped caller.
     place(game, caller, ROW, away(game))
     run(game, 1)
     assert caller.session.id not in game.core.table_scenes.running
-    assert (barks_to(caller.session), barks_to(other.session)) == (2, 2)  # After: they resume.
+    got, _, _ = emit(caller)
+    assert got[caller.session.id] == 1  # After: P8 reaches them again.
+
+
+W24 = 'They deal the same way every night. I like that.'  # walls.json, region (51,18,3,3): the card table.
+
+
+def test_g7_a_wall_line_due_at_the_table_waits_unfired_for_the_scene_and_a_second_caller_hears_it():
+    game, caller, pid = row()
+    player = game.core.characters.players[pid]
+    player.progress['walls'] = sorted({*player.progress.get('walls', ()), 'w14'})  # Arrival line spent already.
+    press_e(game, caller)
+    start = len(caller.session.log_ring)
+    other = second_caller(game, (53, 20))  # In the same region, not seated.
+    game.core.characters.players[other.session.player_id].progress['walls'] = ['w14']  # Same start as the caller.
+    while caller.session.id in game.core.table_scenes.running:
+        for _ in range(TICK_HZ):
+            game.step()
+            game.commit_commerce()
+            if caller.session.id not in game.core.table_scenes.running:
+                break
+    assert 'w24' not in player.progress.get('walls', ())  # First contact still pending at the closing.
+    assert W24 in [ln['text'] for ln in other.session.log_ring]  # The second caller heard it during the scene.
+    run(game, 25)
+    lines = list(caller.session.log_ring)[start:]
+    texts = [ln['text'] for ln in lines]
+    closing = texts.index(CLOSING)
+    assert not any(ln['kind'] == 'ambient' for ln in lines[:closing])  # Nothing from P8 inside the scene.
+    assert W24 in texts[closing+1:]  # Heard after it, unspent.
+    assert 'w24' in player.progress['walls']
+
+
+def test_g7_the_table_offers_no_e_hint_while_its_scene_plays_and_e_still_does_nothing():
+    game, caller, _ = row()
+    sim = game.core.characters.sim
+    avatar = sim.avatars[caller.session.user_id]
+    other = second_caller(game, (51, 20))
+    press_e(game, caller)
+    run(game, 1)
+    running = game.core.table_scenes.running[caller.session.id]
+    choice = sim.interaction_target(avatar)
+    assert choice.focus is None and choice.value.spec.id == TABLE  # No hint; E still lands on the table.
+    other_focus = sim.interaction_target(sim.avatars[other.session.user_id]).focus
+    assert (other_focus.verb, other_focus.label) == ('sit at', 'Row card table')  # Only for the seated caller.
+    state = (running.at, running.due)
+    press_e(game, caller)
+    game.step()
+    assert (running.at, running.due) == state
+    place(game, caller, ROW, away(game))
+    run(game, 1)
+    seat(game, caller)
+    assert sim.interaction_target(avatar).focus.verb == 'sit at'  # Back after the scene.
