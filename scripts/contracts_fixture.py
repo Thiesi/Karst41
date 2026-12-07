@@ -83,7 +83,8 @@ def build_fixture(shipped: Path, local: Path) -> dict[str,Any]:
     spare=next(r for r in core['rooms'] if r['id']!=entry)
     spare['ice']=['ice_tripwire']  # Alive authored deployment for published telemetry.
     for sid in ('sump','depot','relay-zero'):
-        main['controls'].append(dict(id='fx-'+sid+'-release',label='FIXTURE '+sid+' release',
+        # Control labels are at most 21 cells (#316 batch 2b validator rule).
+        main['controls'].append(dict(id='fx-'+sid+'-release',label='FIXTURE '+sid,
             target=dict(zone=zone_id,object='fx-'+sid+'-hardware'),action='open',reset_seconds=1200,
             scope='mission',permission='contract',safety_policy='none'))
     for id in ('fx-relay-verification','fx-ration-record'):

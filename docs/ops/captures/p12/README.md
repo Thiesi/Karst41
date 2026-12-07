@@ -25,6 +25,10 @@ workflow's `modern`).
 | `log-after-talk` | truecolor | The log after Halvard's line and then Vesper's (see below). |
 | `vendor-detail-wraps` | truecolor | The Wake Hall outfitter with the Kestrel Issue Sidearm selected. Its 86-character description wraps whole at 132x50. At 80x24 the 4-row detail rect ends row 4 with `...`, rule 3's fallback, accepted for that size by the presentation lead. |
 
+The 80x24 `vendor-detail-wraps` capture predates #385. Since then the
+detail below the list takes the rows its text needs (03-terminal-ui §4),
+and the description wraps whole at both sizes.
+
 In `log-after-talk`, Vesper's line is the newest entry and shows whole.
 Halvard's older 3-row entry can't fit whole at 80x24, so it is hidden, as
 rule 5 requires: no entry shows without its head. Where a shorter, older
