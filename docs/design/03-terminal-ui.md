@@ -472,6 +472,7 @@ kind is told apart by colour alone.
 
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.
+  A purchase's narration (a stock row's `purchase_line` without a speaker, #316 G4) is a place line too.
 - **Ambient lines** are a place's own voice: at most one every 60 to 120
   seconds per caller, never in combat or travel, and they can be muted
   in settings.

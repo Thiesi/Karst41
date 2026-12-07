@@ -69,8 +69,9 @@ SETTLES = {
     "contract_engine.py::Contracts.subdued.propose",
     "contract_engine.py::Contracts.write",
     "contracts/scenes.py::Scenes.escorts",
-    "dialogue_runtime.py::Dialogue.open",
+    "dialogue_runtime.py::Dialogue.cell_note",  # #316 G3, the c14 note's shown-once fact: guard 2 via Commerce.settle; skipped for an unread body, which holds it live.
     "dialogue_runtime.py::Dialogue.keep_heard",  # #316 batch 3b, a free talk's heard line: guard 2 via Commerce.settle; an unread body holds it live.
+    "dialogue_runtime.py::Dialogue.open",
     "dialogue_runtime.py::Dialogue.undo_meeting.restore",
     "drones.py::Drones.checkpoint",
     "drones.py::Drones.command",
@@ -97,6 +98,7 @@ SETTLES = {
     "relay_passages.py::Passages.choose.execute",
     "salvage.py::Salvage.commit",
     "substances.py::Substances.refresh.propose",
+    "table_scene.py::TableScenes.keep",  # #316 G7, a table's rotation index and once picks heard: guard 2 via Commerce.settle; skipped for an unread body, which holds it live.
 }
 
 WAKE_RECORD = "the identity's wake record, the one thing an unread body keeps (S48c1a)"

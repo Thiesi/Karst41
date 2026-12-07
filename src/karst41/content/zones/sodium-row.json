@@ -204,7 +204,82 @@
       "kind": "light",
       "essential": false,
       "params": {
-        "name": "Row card table"
+        "name": "Row card table",
+        "inspect_verb": "sit at",
+        "scene": {
+          "by": "npc-row-card-player",
+          "opening": "You pull up a crate. Nobody deals you in. Nobody tells you to leave.",
+          "closing": "The hand ends. Nobody says who won.",
+          "refusal": "Not at this table. Not tonight.",
+          "picks": [
+            {
+              "id": "curfew",
+              "when": [
+                "event_active curfew"
+              ],
+              "lines": [
+                "Stair's shut.",
+                "Wardens'll open it when they're bored.",
+                "They're never bored.",
+                "Then we play till they are."
+              ]
+            },
+            {
+              "id": "choir-surge",
+              "when": [
+                "event_active choir-surge"
+              ],
+              "lines": [
+                "Choir lot are smiling.",
+                "Don't play a Cantor tonight.",
+                "I never play a Cantor.",
+                "That's why you're still here."
+              ]
+            },
+            {
+              "id": "first-job",
+              "when": [
+                "completed_contract vesper-first-thing"
+              ],
+              "once": true,
+              "lines": [
+                "New face at the Halo tonight.",
+                "There's always a new face at the Halo.",
+                "This one came back.",
+                "Huh. Then they can watch."
+              ]
+            }
+          ],
+          "rotation": [
+            {
+              "id": "ration-count",
+              "lines": [
+                "Ration count's off again at the Long Shift.",
+                "Off by how much?",
+                "Same as last week.",
+                "Then it's not off. It's the count."
+              ]
+            },
+            {
+              "id": "late-wire",
+              "lines": [
+                "Spare Parts lot were up late on the wire.",
+                "They're always up late on the wire.",
+                "Said the Old Works end was loud.",
+                "Old Works is always loud. Your bet."
+              ]
+            },
+            {
+              "id": "expired-pass",
+              "lines": [
+                "Somebody tried to pay Vesper with an expired Halvard pass.",
+                "What'd she do?",
+                "Took it. Charged double.",
+                "That's not a rule. That's Vesper."
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -310,6 +385,45 @@
         "note_when": [
           "completed_contract vesper-first-thing"
         ]
+      }
+    },
+    {
+      "id": "row-unmoored-tag-1",
+      "tile": [
+        75,
+        11
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "An Unmoored tag, fresh paint: an arrow up the street, and a door with a line through it. Somebody's map. Not yours yet."
+      }
+    },
+    {
+      "id": "row-unmoored-tag-2",
+      "tile": [
+        84,
+        4
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "A tag around the terminal's frame: a small open mouth, and 99 beside it. Somebody wants this one read."
+      }
+    },
+    {
+      "id": "row-unmoored-tag-3",
+      "tile": [
+        94,
+        3
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Unmoored tag",
+        "look": "The last tag before the shutter: CONTRACTOR, in Unmoored hand, and an arrow into the steel."
       }
     },
     {
@@ -578,6 +692,21 @@
           "tile": [
             87,
             11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "row-unmoored-lookout",
+      "npc": "npc-row-unmoored-lookout",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            97,
+            5
           ]
         }
       ]

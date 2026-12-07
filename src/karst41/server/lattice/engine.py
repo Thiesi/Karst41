@@ -52,6 +52,7 @@ class Lattice:
         # #316 step 5: a terminal's note, marked read before the jack-in's save and logged as
         # its last line (the dialogue runtime sets it).
         self.terminal_note: Callable[[Session, str, Any], str | None] = lambda session, zone, terminal: None
+        self.cell_note: Callable[[Session, str, Any], str | None] = lambda session, sector, cell: None
         self.mobile_terminal: Callable[[Actor, str | None], Any] = lambda actor, target: None
         self.mobile_link_status: Callable[[Presence], str] = lambda presence: "ready"
         self.orphans: dict[str, tuple[Session, Avatar]] = {}
@@ -726,6 +727,8 @@ class Lattice:
                     self.encounters.follow(presence)
                     session.subscribed = presence.sector
                     self.log(session, "You enter "+cell.label+".")
+                    if note := self.cell_note(session, presence.sector, cell):
+                        self.log(session, note)  # #316 G3: a copy left in the cell, once.
                     self.game.progression.record_discovery(pid, "cell", presence.sector+"/"+presence.cell)
                     self.sense_hidden(presence)
                     self.notify(presence, self.game.players[pid].name+" arrives.", exclude=pid)

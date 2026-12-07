@@ -14,6 +14,16 @@ from tests.harness import FakeClient, HeadlessServer
 from tests.presentation.snapshots import canonical
 
 
+def scene_rules(scene: Any) -> Any:
+    """#316 G7: a table scene's rules (its speaker, each pick's conditions and
+    once flag, the rotation's order); its lines are words, like a `look`."""
+    if not isinstance(scene, dict):
+        return scene
+    return {'by': scene.get('by'),
+            'picks': [{'id': e.get('id'), 'when': e.get('when'), 'once': bool(e.get('once'))} for e in scene.get('picks', ())],
+            'rotation': [e.get('id') for e in scene.get('rotation', ())]}
+
+
 def zone_seed(zone_id: str) -> int:
     return int.from_bytes(sha256(('P1:'+zone_id).encode('utf-8')).digest()[:8], 'big')
 
@@ -58,7 +68,8 @@ def projection(content: ContentTree) -> dict[str, Any]:
                          # stay in the rule projection until classified. #316 step 2
                          # (technical lead): a fixture's `look` and a terminal's
                          # `notices` are words logged on E or a menu row, not rules.
-                         'params': {key: value for key, value in obj.params.items()
+                         'params': {key: (scene_rules(value) if key == 'scene' else value)
+                                    for key, value in obj.params.items()
                                     if key not in ('name', 'inspect_verb', 'look', 'notices')}}
                         for obj in sorted(meta.objects, key=lambda obj: obj.id)],
             'layouts': [asdict(layout) for layout in meta.layouts]}
@@ -71,10 +82,13 @@ def projection(content: ContentTree) -> dict[str, Any]:
     sectors = {sid: {'entry': sector.entry, 'trace_policy': sector.trace_policy,
         'trace_owner': sector.trace_owner,
         'cells': [{key: value for key, value in asdict(cell).items()
-                   if key not in ('label', 'lore')
+                   if key not in ('label', 'lore', 'note')
                    # S27 adds an optional binding. An absent binding keeps
                    # the old projection; a populated binding stays a rule.
-                   and not (key == 'dialogue' and value is None)}
+                   # #316 G3: a cell's `note` is words logged on entry; its
+                   # `note_when` gate stays a rule when it is set.
+                   and not (key == 'dialogue' and value is None)
+                   and not (key == 'note_when' and not value)}
                   for cell in sorted(sector.cells, key=lambda cell: cell.id)]}
         for sid, sector in sorted(content.sectors.items())}
     tile_rules = {tid: {'passable': tile.passable, 'opaque': tile.opaque, 'cover': tile.cover,

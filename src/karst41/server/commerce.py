@@ -222,6 +222,7 @@ class Commerce:
             raise ValueError("Choose a counter or cache.")
         message = "Your transfer settles."
         actor_effects: list[dict[str, Any]] | None = None
+        purchase: tuple[str, str | None] | None = None
         if name.startswith("vendor."):
             vendor, budget_key = self.vendor(session, target)
             if not permitted(player, vendor):
@@ -254,6 +255,8 @@ class Commerce:
                     inventory.add(draft, make_item(next_id(), template, draft.id, self.clock.now_utc().isoformat(), count))
                 draft.chits_hand -= cost
                 message = f"Bought {template.name if template else self.content.programs[iid].name} for {cost} chits."
+                if entry.purchase_line:  # #316 G4: logged only once the purchase commits.
+                    purchase = (entry.purchase_line, entry.purchase_by)
             elif name == "vendor.sell":
                 item = inventory.owned(draft, iid)
                 template = self.content.items[item.template]
@@ -390,7 +393,7 @@ class Commerce:
             "progress_base":deepcopy(player.progress),
             "items": {key: item for key, item in items.items() if item != self.items.get(key)},
             "delete_items": sorted(set(self.items) - set(items)), "caches": caches, "budgets": budgets, "serial": serial,
-            "message": message, "actor_effects": actor_effects})
+            "message": message, "actor_effects": actor_effects, "purchase": purchase})
         self.pending = True
 
     def can_commit(self, effect: dict[str, Any]) -> bool:
@@ -485,6 +488,26 @@ class Commerce:
         self.pending = True
         return True
 
+    def purchase_line(self, session: Session, avatar: Any, line: str, speaker: str | None) -> None:
+        """#316 G4: a stock entry's purchase line, after the purchase's own
+        line: the nearest `speaker` body's speech (named as this buyer knows
+        it), else narration as a place line. Not paced: a reply to the
+        buyer's own key."""
+        zone = self.sim.world.zones.get(avatar.zone) if avatar is not None and avatar.zone else None
+        if speaker:
+            me = avatar.actor if avatar is not None else None
+            bodies = sorted((a for a in zone.actors.values() if a.behaviour.get("template") == speaker
+                             and a.stance not in ("down", "dead")),
+                            key=lambda a: (max(abs(a.x-me.x), abs(a.y-me.y)), a.id)) if zone and me else []
+            if bodies:
+                self.sim.speak(session, bodies[0], line)
+                return
+            name = self.content.npcs[speaker].name
+            session.emit(f"{name}: {line}", kind="speech", channel="zone", role="chan_zone",
+                         at=self.clock.now_utc().isoformat(), speaker=name, speaker_role="service")
+            return
+        session.emit(line, kind="place", channel="zone", role="chan_zone", at=self.clock.now_utc().isoformat())
+
     def committed(self, effect: dict[str, Any], success: bool) -> None:
         self.pending = False
         session = self.game.sessions.active.get(effect["session"])
@@ -518,6 +541,8 @@ class Commerce:
                     self.sim.world.zones[av.zone].revision += 1
                 session.emit(effect["message"], kind="system", channel="system", role="chan_sys",
                              at=self.clock.now_utc().isoformat())
+                if effect.get("purchase"):
+                    self.purchase_line(session, av, *effect["purchase"])
                 self.toast(session, effect["message"])
         elif session:
             self.toast(session, "The transfer could not be saved. Your goods remain.")

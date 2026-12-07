@@ -56,6 +56,10 @@ class Ambience:
         self.drone_can_act = drone_can_act  # Runner contract amendment 3 (danger.holds).
         # #258: the opening runner holds a due speech line for this caller.
         self.script_holds: Callable[[Session, int], bool] = lambda session, tick: False
+        # #316 G7 (technical lead on #382): while a table scene plays for a caller,
+        # this emitter skips that caller: no bark, ambience or wall line is chosen
+        # for them or spent on them, and every other caller is unaffected.
+        self.paused: Callable[[Session], bool] = lambda session: False
         self.walls: Any = None  # S48d: polled on this emitter's one-second stride.
         self.zones: dict[str, ZoneVoice] = {}
 
@@ -75,6 +79,8 @@ class Ambience:
         avatar = self.sim.avatars.get(session.user_id)
         if avatar is None or avatar.travel is not None:
             return False
+        if self.paused(session):
+            return False  # #316 G7: a table scene runs; nothing is spent, a wall line stays unfired.
         if self.script_holds(session, tick):
             return False  # #258: a waiting script line keeps the next free slot.
         if holds(session, self.clock.now_utc(), self.drone_can_act):
@@ -93,7 +99,7 @@ class Ambience:
             return  # Cost: once a second, not every tick (PR notes give the figures).
         present: dict[str, list[tuple[Session, Actor]]] = {}
         for session in sessions:
-            if session.closed or session.role != "caller" or not playing(session):
+            if session.closed or session.role != "caller" or not playing(session) or self.paused(session):
                 continue
             avatar = self.sim.avatars.get(session.user_id)
             if avatar is None or not avatar.actor.zone:

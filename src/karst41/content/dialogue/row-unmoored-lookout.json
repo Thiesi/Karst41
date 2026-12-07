@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "row-unmoored-lookout",
+  "name": "Unmoored lookout",
+  "faction": "unmoored",
+  "title": "At the Old Works shutter",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "marked",
+      "text": "Red name at our shutter. Walk back up the street. Slowly.",
+      "when": [
+        "marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "member",
+      "text": "Not tonight. Not even for us.",
+      "when": [
+        "member_of unmoored"
+      ],
+      "required": true
+    },
+    {
+      "id": "enemy",
+      "text": "Truce holds. Walk on.",
+      "when": [
+        "enemy_of_me"
+      ],
+      "required": true
+    },
+    {
+      "id": "ask-behind",
+      "text": "Contractor Street. Old Works. Ours. Not tonight.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "ask-99",
+      "text": "A voice on our wire. Was a runner. That's all we say about it. Talks better than most of us, mind.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "greeting-first",
+      "text": "End of the Row. The shutter's ours, and it stays down tonight.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "greeting",
+      "text": "Still down. It was down a minute ago too.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask what's behind it",
+      "hotkey": "a",
+      "ref": "ask-behind",
+      "asks": "What's behind the shutter?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about Ninety-Nine",
+      "hotkey": "n",
+      "ref": "ask-99",
+      "asks": "Who's Ninety-Nine?",
+      "when": [
+        "completed_contract vesper-first-thing",
+        "not_marked"
+      ]
+    }
+  ],
+  "barks": []
+}
