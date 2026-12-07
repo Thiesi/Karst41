@@ -23,7 +23,8 @@ P8 (barks, ambience, wall lines) skips that caller, and nothing skipped is
 spent (technical lead's rulings on #382, after the creative lead's 7467751651).
 
 `progress['table_scenes']` keeps, per table (`zone:object`), the next
-rotation index and the `once` picks heard. It only holds tables that carry
+rotation index (advanced once the first card line is said, #383) and the
+`once` picks heard. It only holds tables that carry
 a scene, so it stays bounded.
 """
 
@@ -61,6 +62,8 @@ class Running:
     """The caller's body, whose E hint the table hides while the scene runs."""
     once: str | None = None
     """The `once` pick this scene plays, marked heard after its fourth line."""
+    advance: int | None = None
+    """The rotation's next index, kept once the first card line is said (#383)."""
 
 
 def ticks(text: str) -> int:
@@ -103,21 +106,23 @@ class TableScenes:
         pick = next((entry for entry in scene.get('picks', ())
                      if matches(tuple(entry.get('when', ())), None, facts)
                      and not (entry.get('once') and entry['id'] in heard)), None)
+        advance = None
         if pick is None:
             rotation = scene['rotation']
             index = record.get('next')
             if not isinstance(index, int) or not 0 <= index < len(rotation):
                 index = zlib.crc32(player.id.encode('utf-8')) % len(rotation)  # Per character, fixed.
             pick = rotation[index]
-            record['next'] = (index + 1) % len(rotation)
-            self.keep(player, key, record)
+            # #383: kept once the first card line is said, so a scene broken
+            # before that plays again on the next E instead of being skipped.
+            advance = (index + 1) % len(rotation)
         lines = [(scene['opening'], None)]
         lines += [(text, bodies[i % 2].id) for i, text in enumerate(pick['lines'])]
         lines.append((scene['closing'], None))
         now = self.core.clock.now_tick()
         running = Running(zone.id, obj.spec.id, tuple(obj.spec.tile), lines, (bodies[0].id, bodies[1].id),
                           now, danger=session.danger_count, actor=avatar.actor.id,
-                          once=pick['id'] if pick.get('once') else None)
+                          once=pick['id'] if pick.get('once') else None, advance=advance)
         self.running[session.id] = running
         self.say(session, running, now)
         return True
@@ -140,6 +145,15 @@ class TableScenes:
                             commerce.caches, commerce.serial, lambda success: None)
         except ValueError:
             pass
+
+    def update(self, session: Session, running: Running, change: Any) -> None:
+        """Apply `change` to this table's record for the caller, then keep it."""
+        player = self.core.characters.players.get(session.player_id)
+        if player is not None:
+            key = f'{running.zone}:{running.table}'
+            record = dict(player.progress.get(KEY, {}).get(key, {}))
+            change(record)
+            self.keep(player, key, record)
 
     # --- the tick -------------------------------------------------------------
 
@@ -187,13 +201,11 @@ class TableScenes:
         else:
             self.sim.speak(session, self.core.world.zones[running.zone].actors[speaker], text)
         running.at += 1
+        if running.advance is not None and running.at == 2:  # The first card line is said.
+            self.update(session, running, lambda record: record.update(next=running.advance))
         if running.once and running.at == len(running.lines) - 1:  # The fourth line is said.
-            player = self.core.characters.players.get(session.player_id)
-            if player is not None:
-                key = f'{running.zone}:{running.table}'
-                record = dict(player.progress.get(KEY, {}).get(key, {}))
-                record['heard'] = sorted({*record.get('heard', ()), running.once})
-                self.keep(player, key, record)
+            self.update(session, running, lambda record: record.update(
+                heard=sorted({*record.get('heard', ()), running.once})))
         if running.at >= len(running.lines):
             self.running.pop(session.id, None)
         else:
