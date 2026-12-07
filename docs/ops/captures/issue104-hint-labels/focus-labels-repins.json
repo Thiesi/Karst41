@@ -201,6 +201,25 @@
         ]
       ],
       "reason": "#316 step 2 (G6): Vesper's shelf, a `fixture` in her back room, inspected (owner approval https://github.com/Thiesi/Karst41/issues/316#issuecomment-7446248785)"
+    },
+    {
+      "removed": [
+        [
+          "inspect",
+          "Row card table"
+        ]
+      ],
+      "added": [
+        [
+          "inspect",
+          "Unmoored tag"
+        ],
+        [
+          "sit at",
+          "Row card table"
+        ]
+      ],
+      "reason": "#316 G3 + G7 (#382): the three Unmoored tags, `fixture` objects on the Row, inspected; the Row card table, which now plays a scene, reads \"sit at\" (owner approval https://github.com/Thiesi/Karst41/issues/316#issuecomment-7467376332)"
     }
   ]
 }
