@@ -1268,7 +1268,9 @@ class Encounters:
                 except ValueError as exc:
                     self.log(presence, str(exc), True)
 
-    def rows(self, presence: Presence, screen: EncounterMenu) -> list[dict[str, Any]]:
+    def rows(self, presence: Presence, screen: EncounterMenu, budget: int | None = None) -> list[dict[str, Any]]:
+        """The menu's rows. `budget` is the caller's list width; control rows
+        fit it (#316 batch 2b). Ids never depend on it."""
         player = self.game.players[presence.player_id]
         if screen.kind == "record":
             text = self.content.text[screen.target]
@@ -1304,7 +1306,7 @@ class Encounters:
         for ice in self.defenders(presence):
             if ice.template.class_ == "liar" and instance.id not in presence.verified_maps:
                 rows.append({"id": "bait:"+ice.id, "cells": ["UNVERIFIED data room", "suspect", "10s dead end / 15 trace"]})
-        rows += [self.lat.interlock.control_row(presence.core, control) for control in room.controls]
+        rows += [self.lat.interlock.control_row(presence.core, control, budget) for control in room.controls]
         rows += self.lat.interlock.private.rows(presence)
         if presence.descent:
             rows += [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]},
@@ -1645,7 +1647,8 @@ class Encounters:
                     **self.lat.interlock.control_view(presence.core, c)} for c in room.controls]}
         screen = self.menus.get(session.id)
         if screen:
-            rows = self.rows(presence, screen)
+            shape = screen_layout(session.caps['width'], session.caps['height'])
+            rows = self.rows(presence, screen, shape.menu_for(False).listing.width)
             screen.cursor = min(screen.cursor, max(0, len(rows)-1))
             detail = "Programs load only while idle in a public district cell. Cooldowns survive rebinding."
             if screen.kind in ("rig", "binding") and rows:
@@ -1660,6 +1663,12 @@ class Encounters:
                 detail = "Select ICE to inspect and target. Select data to start a three-second lift."
                 if rows and rows[screen.cursor]['cells'][-1].startswith('Crew turn:'):
                     detail = rows[screen.cursor]['cells'][-1]+'\n'+detail
+                selected = rows[screen.cursor]['id'] if rows else ''
+                control = next((c for c in room.controls if selected == "control:"+c.id), None) if instance else None
+                if control:
+                    # #316 batch 2b: the selected control's full values, which
+                    # the fitted row may not show, replace the guidance line.
+                    detail = '  '.join(self.lat.interlock.control_cells(presence.core, control))
             title = "ROOM" if screen.kind == "room" else "RIG"
             if screen.kind in ("record", "evidence"):
                 title = (screen.label or screen.target.replace("-", " ")).upper()
@@ -1671,7 +1680,7 @@ class Encounters:
                 stats += f"  DECOY {presence.effects.decoy:g}"
             if body.get('black_risk'):
                 title = 'BLACK ICE / BODY RISK / '+title
-            columns = screen_layout(session.caps['width'], session.caps['height']).encounter_width
+            columns = shape.encounter_width
             detail = stats+'\n'+'\n'.join(wrapped(detail, columns))
             result = menu(title, rows, screen.cursor, detail,
                           self.lat.jack_key(session)+" escape  Esc/B returns without acting")

@@ -67,6 +67,7 @@ ITEM_TIER = (1, 3)
 LATTICE_TIER = (1, 5)
 # 00-game-design.md section 6.4: ordinary controls reset in 5-30 minutes.
 CONTROL_RESET_SECONDS = (300, 1800)
+CONTROL_LABEL_CELLS = 21  # #316 batch 2b: "Flip " + label + 2 + "waiting for safe closure" = 52.
 # 00-game-design.md sections 7.5 and 12: hazards warn at least 5 s ahead.
 HAZARD_WARNING_SECONDS = 5
 # 00-game-design.md section 13.2: balance is clamped to -3..+3.
@@ -1118,6 +1119,10 @@ class _Validator:
         if c.label == c.id and ("_" in c.id or "-" in c.id):
             # #316 batch 2: the row reads "Flip <label>"; a raw id never reaches players.
             self.report(*owner, f"{label}: the label is the raw control id; give it player-facing words", c.id)
+        if text_width(c.label) > CONTROL_LABEL_CELLS:
+            # #316 batch 2b: "Flip " + the label + the pending state fits the
+            # 52-cell list at the 132x50 split (presentation lead 7491049454).
+            self.report(*owner, f"{label}: the label is over {CONTROL_LABEL_CELLS} cells", c.id)
         lo, hi = CONTROL_RESET_SECONDS
         # Game 6.4's named exceptions never weaken ordinary controls.
         short = ((c.scope == "mission" and c.permission == "contract" and c.reset_seconds == 120)

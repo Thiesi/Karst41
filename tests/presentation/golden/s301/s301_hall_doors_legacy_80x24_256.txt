@@ -1,7 +1,7 @@
-┌─ Karst · Wide界 ─────────────────────────────────────────────────────────────┐
+┌─ Karst · Wide界  SAFE ───────────────────────────────────────────────────────┐
 │    ┌─ ROOM ─────────────────────────────────────────────────────────────┐    │
 │    │ Choice                                                             │    │
-│    │ Flip hall doors  on / 300s remaining  3s / +10 base trace          │    │
+│    │ Flip hall doors  on   300s remaining       3s / +10 base trace     │    │
 │    │                                                                    │    │
 │    │                                                                    │    │
 │    │                                                                    │    │
@@ -11,8 +11,8 @@
 │    │                                                                    │    │
 │    │                                                                    │    │
 │    │ HP 130/130  INT 100  TRACE 4.1                                     │    │
-│    │ Select ICE to inspect and target. Select data to start a three-    │    │
-│    │ second lift.                                                       │    │
+│    │ Flip hall doors  on  300s remaining  3s / +10 base trace           │    │
+│    │                                                                    │    │
 │    │                                                                    │    │
 │    │ enter select  Esc/B back                                           │    │
 │    └────────────────────────────────────────────────────────────────────┘    │

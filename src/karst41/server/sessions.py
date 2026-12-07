@@ -45,10 +45,15 @@ CHOICE_COUNTDOWNS = tuple(re.compile(pattern, re.MULTILINE) for pattern in (
     r'Reservation: \d+ s',                 # Service node under repair.
     r'Expiry: \d+ s',                      # Allocated service node.
     r'^HP [\d.]+/[\d.]+  INT \S+  TRACE \S+(  SHIELD \S+)?(  DECOY \S+)?$',  # Lattice menus' caller status.
-    # #246: a flipped control's reset, "on / 42s remaining". Only the seconds:
-    # the state stays a term. A flip re-reads the control's revision, layout
-    # and current state when it completes (Interlock.complete_flip).
-    r'(?<= / )\d+s remaining$',
+    # #246: a flipped control's reset, "42s remaining". Only the seconds: the
+    # state stays a term. A flip re-reads the control's revision, layout and
+    # current state when it completes (Interlock.complete_flip). Since #316
+    # batch 2b the reset is its own row cell (padded to the control's widest
+    # form, so its padding goes with the seconds) and the selected control's
+    # detail line repeats it between two-cell gaps. The server wraps that
+    # line (encounters, `wrapped`), which can put "remaining" on the next
+    # row ("waiting for safe closure  1200s" / "remaining" at 80x24).
+    r'(?:^|(?<=  ))\d+s[ \n]remaining(?= |$) *',
     # #246: a crew data offer's turn, "Crew turn: Noor (12s).". The holder is
     # kept (`keep`), only the seconds go: whose turn it is is re-checked by
     # LootOffer.permits when the lift starts and when it completes

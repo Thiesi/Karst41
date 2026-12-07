@@ -10,7 +10,7 @@ from dataclasses import replace
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
-from karst41.door.fit import fit_text, key_row, talk_rows
+from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
 from karst41.door.present import chrome, zone
 from karst41.door.present.paint import Paint
@@ -37,6 +37,10 @@ def flow(lines: list[object], width: int) -> list[str]:
     return out
 
 
+FACTS = ('truce', 'heat_until', 'marked_until', 'hunted')
+"""The zone view's threat facts a page header repeats (UI 2, #316 batch 2b)."""
+
+
 def safety(body: dict[str, Any], last_body: str | None = None) -> str:
     value = body.get('body_safety', body.get('me', {}).get('safety', last_body or 'safe'))
     return value if value in ('safe', 'pocket', 'contested', 'open') else 'contested'
@@ -48,6 +52,8 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
     if body.get('kind') == 'talker':
         talker(buffer, body, shape.talk, paint)
         return
+    if body.get('kind') != 'contracts':  # The contract card keeps its own shape.
+        shape = shape.for_detail(len(wrap_text(str(body.get('detail', '')), shape.detail.width)))
     rows, cursor = body.get('rows', []), body.get('cursor', 0)
     header, listing = shape.listing_for(len(rows))
     if header:
@@ -81,8 +87,12 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
            logs: list[dict[str, Any]], hint: str, now: float, *, flash: bool = False,
            toast: tuple[str, str, float] | None = None, handle: str = '',
            body_safety: str | None = None, notice_in_header: bool = False,
-           danger_release: float | None = None) -> None:
-    """Compose all kinds, including nested Wake and talker menus."""
+           danger_release: float | None = None, facts: dict[str, Any] | None = None) -> None:
+    """Compose all kinds, including nested Wake and talker menus.
+
+    `facts` are the threat facts of the body's last zone view (`truce`,
+    `heat_until`, `marked_until`, `hunted`): a page header shows them as
+    the zone header does (#316 batch 2b)."""
     word = safety(body, body_safety)
     chrome.frame(buffer, layout, paint, word, side=kind in ('zone', 'lattice'), flash=flash)
     header_notice = toast if notice_in_header else None
@@ -109,8 +119,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         render_text(buffer, body, replace(layout, text_area=area), paint.palette)
     if kind != 'zone':
         me = body.get('me', {})
+        known = {**(facts or {}), **{key: me[key] for key in FACTS if key in me}}
         chrome.header(buffer, layout, paint,
-                      [(str(body.get('title', 'Karst')), 'head_zone'), (word.upper(), 'word_' + word)],
+                      [(str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
                       [(truncate(handle, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
     chrome.log(buffer, layout, paint, logs, now, danger_release)

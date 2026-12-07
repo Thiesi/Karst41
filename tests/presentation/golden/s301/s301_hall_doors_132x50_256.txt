@@ -1,9 +1,9 @@
 ╔═ROOM═SAFE════════════════════════════════════════════════════════════════════════════════════════════════════════════Wide界══════╗
 ║          ┌─ ROOM ─────────────────────────────────────────────────────────────────────────────────────────────────────┐          ║
 ║          │ Choice                                               HP 130/130  INT 100  TRACE 4.1                        │          ║
-║          │ Flip hall doors  on / 300s remaining  3s / +10 ba... Select ICE to inspect and target. Select data to      │          ║
-║          │                                                      start                                                 │          ║
-║          │                                                      a three-second lift.                                  │          ║
+║          │ Flip hall doors  on   3s / +10 base trace            Flip hall doors  on  300s remaining  3s / +10 base    │          ║
+║          │                                                      trace                                                 │          ║
+║          │                                                                                                            │          ║
 ║          │                                                                                                            │          ║
 ║          │                                                                                                            │          ║
 ║          │                                                                                                            │          ║

@@ -77,7 +77,7 @@
       "controls": [
         {
           "id": "gate-nine-service-latch",
-          "label": "Gate Nine service latch",
+          "label": "Gate Nine latch",
           "target": {
             "zone": "tramyard-wall-gate",
             "object": "gatehouse-east-gate-nine-service-latch"
