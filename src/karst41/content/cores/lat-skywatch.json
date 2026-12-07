@@ -157,7 +157,7 @@
       "controls": [
         {
           "id": "patrol-beacon-dispatch",
-          "label": "patrol beacon dispatch",
+          "label": "Patrol beacon",
           "target": {
             "zone": "scour-ring-2",
             "object": "skywatch-patrol-beacon-dispatch"

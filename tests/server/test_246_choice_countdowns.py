@@ -5,7 +5,8 @@ the same choice on the same terms, ignoring the caller's status block and
 the countdowns sessions.CHOICE_COUNTDOWNS names. Two room-menu cells count
 down by themselves and were not named:
 
-- a flipped control's reset, "<state> / 42s remaining" (Interlock.control_row);
+- a flipped control's reset, "42s remaining" (Interlock.control_row; its own
+  cell since #316 batch 2b, and repeated in the selected control's detail);
 - a crew data offer's turn, "Crew turn: Noor (12s)." (Crews.offer_label).
 
 While either is on screen the choice digest changes every second, so an
@@ -34,11 +35,12 @@ def room_view(*cells: list[str]) -> Frame:
                                                    'actions': [{'key': 'enter', 'label': 'select'}]}})
 
 
-def latch_row(state: str, reset_in: int | None) -> list[str]:
+def latch_row(state: str, reset_in: int | None, width: int | None = None) -> list[str]:
     """The control row exactly as Interlock.control_row builds it."""
     interlock = SimpleNamespace(control_view=lambda core, control: {'state': state, 'reset_in': reset_in})
+    interlock.control_cells = lambda core, control: Interlock.control_cells(interlock, core, control)
     control = SimpleNamespace(id='gate-nine-service-latch', label='Service latch', reset_seconds=60)
-    return Interlock.control_row(interlock, 'lat-gatehouse-east', control)['cells']
+    return Interlock.control_row(interlock, 'lat-gatehouse-east', control, width)['cells']
 
 
 def crew_cell(holder: str, remaining: float) -> str:
@@ -49,7 +51,7 @@ def crew_cell(holder: str, remaining: float) -> str:
 
 
 def test_the_latch_reset_countdown_is_not_a_term_of_the_choice():
-    assert latch_row('on', 42)[1] == 'on / 42s remaining'
+    assert latch_row('on', 42)[1:3] == ['on', '42s remaining']
     assert choice_state(room_view(latch_row('on', 42))) == choice_state(room_view(latch_row('on', 41)))
     # The latch's state is a term: a flip now would do something else.
     assert choice_state(room_view(latch_row('on', 42))) != choice_state(room_view(latch_row('off', 42)))
@@ -85,8 +87,9 @@ BLANKED_BEFORE_246 = [
 def test_the_earlier_countdowns_blank_exactly_what_they_did_before():
     for text, blanked in BLANKED_BEFORE_246:
         assert _without_countdowns(text) == blanked, text
-    assert _without_countdowns(['on / 42s remaining', 'Crew turn: Noor (12s).']) == [
-        r'on / (?<= / )\d+s remaining$', r'^Crew turn: (?P<keep>.+) \(\d+s\)\.$[Noor]']
+    # #316 batch 2b: the control reset is its own cell now.
+    assert _without_countdowns(['42s remaining', 'Crew turn: Noor (12s).']) == [
+        r'(?:^|(?<=  ))\d+s remaining(?= |$) *', r'^Crew turn: (?P<keep>.+) \(\d+s\)\.$[Noor]']
 
 
 def test_enter_on_a_flipped_latch_survives_a_reset_second_in_flight(runners):  # noqa: F811
@@ -115,3 +118,18 @@ def test_enter_on_a_flipped_latch_survives_a_reset_second_in_flight(runners):  #
     game.step(2)
     assert b.session.id not in lattice.encounters.menus, 'The Enter was refused as stale'
     assert second.procedure and second.procedure.kind == 'flip'
+
+
+def test_the_fitted_latch_row_and_its_detail_line_blank_only_the_seconds():
+    """#316 batch 2b: the reset cell is padded to the control's widest form,
+    and the selected control's detail line repeats the full values."""
+    for width in (66, 52):
+        assert choice_state(room_view(latch_row('on', 42, width))) == choice_state(room_view(latch_row('on', 9, width)))
+        assert choice_state(room_view(latch_row('on', 42, width))) != choice_state(room_view(latch_row('off', 42, width)))
+    line = lambda state, reset_in: '  '.join(latch_row(state, reset_in))  # noqa: E731
+    assert line('on', 42) == 'Flip Service latch  on  42s remaining  3s / +10 base trace'
+    assert _without_countdowns(line('on', 42)) == _without_countdowns(line('on', 7))
+    assert _without_countdowns(line('on', 42)) != _without_countdowns(line('off', 42))
+    assert _without_countdowns(line('on', 42)) != _without_countdowns(line('on', None))
+    # A phase countdown elsewhere ("charging 42s remaining.") stays a term, as before.
+    assert _without_countdowns('Stim: charging 42s remaining.') == 'Stim: charging 42s remaining.'

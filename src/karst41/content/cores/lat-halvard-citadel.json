@@ -276,7 +276,7 @@
       "controls": [
         {
           "id": "executive-lift-lockdown",
-          "label": "executive lift lockdown",
+          "label": "Executive lift lock",
           "target": {
             "zone": "spire-atrium",
             "object": "halvard-citadel-executive-lift-lockdown"

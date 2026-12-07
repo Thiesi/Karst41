@@ -34,6 +34,28 @@ THEFT_SECONDS = 86400  # Game 6.4: rolling 24 h, per apartment.
 HACK_LOG_LIMIT = 20  # Entity 2.9.
 
 
+FLIP_COST = "3s / +10 base trace"
+ORDINARY_STATES = ("on", "off")
+
+
+def fit_control(cells: list[str], reset_seconds: int, width: int) -> list[str]:
+    """`cells` (label, state, reset, cost) fitted to `width` with two-cell
+    gaps, as Interlock.control_row describes."""
+    label, state, reset, cost = cells
+    ordinary = state in ORDINARY_STATES
+    state_width = max(map(len, ORDINARY_STATES)) if ordinary else len(state)
+    reset_width = max(len(f"{reset_seconds}s ordinary reset"), len(f"{reset_seconds}s remaining"), len(reset))
+    for keep in ((True, True), (False, True), (False, False)):
+        shown = [(label, len(label)), (state, state_width)]
+        if keep[0]:
+            shown.append((reset, reset_width))
+        if keep[1]:
+            shown.append((cost, len(cost)))
+        if sum(w for _, w in shown) + 2 * (len(shown) - 1) <= width:
+            break
+    return [text.ljust(w) if i < len(shown) - 1 else text for i, (text, w) in enumerate(shown)]
+
+
 class Interlock:
     def __init__(self, lattice: "Lattice", saved: dict[str, Any] | None = None) -> None:
         self.lat = lattice
@@ -297,11 +319,25 @@ class Interlock:
         return {"state": "waiting for safe closure" if obj.state.get("pending") else "on" if enabled else "off",
                 "reset_in": ceil(max(0, effect["expires"]-self.now())) if active and effect["expires"] else None}
 
-    def control_row(self, core: str, control: ControlSpec) -> dict[str, Any]:
+    def control_cells(self, core: str, control: ControlSpec) -> list[str]:
+        """A control's full values: "Flip <label>", the state, the reset, the cost."""
         view = self.control_view(core, control)
         reset = f"{view['reset_in']}s remaining" if view["reset_in"] is not None else f"{control.reset_seconds}s ordinary reset"
-        return {"id": "control:"+control.id, "cells": ["Flip "+control.label,
-                view["state"]+" / "+reset, "3s / +10 base trace"]}
+        return ["Flip "+control.label, view["state"], reset, FLIP_COST]
+
+    def control_row(self, core: str, control: ControlSpec, width: int | None = None) -> dict[str, Any]:
+        """#316 batch 2b (presentation lead's fit spec, technical lead
+        7424953947): state and reset are separate cells. To fit `width` (the
+        menu list's), the reset gives way first, then the cost; "Flip
+        <label>" and the state never do. Which cells show is fixed per
+        control from its widest ordinary form (on or off, the ordinary
+        reset), so the row keeps its shape as it flips and counts down; the
+        pending state ("waiting for safe closure") may drop more. Cells are
+        padded to that widest form, so the columns don't move."""
+        cells = self.control_cells(core, control)
+        if width is not None:
+            cells = fit_control(cells, control.reset_seconds, width)
+        return {"id": "control:"+control.id, "cells": cells}
 
     def open_vestibule(self, presence: Presence, on_changed: Callable[[], None] | None = None,
                        key_tier: int = 1) -> None:
