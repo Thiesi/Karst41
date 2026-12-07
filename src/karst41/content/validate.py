@@ -1119,7 +1119,7 @@ class _Validator:
         if c.label == c.id and ("_" in c.id or "-" in c.id):
             # #316 batch 2: the row reads "Flip <label>"; a raw id never reaches players.
             self.report(*owner, f"{label}: the label is the raw control id; give it player-facing words", c.id)
-        if len(c.label) > CONTROL_LABEL_CELLS:
+        if text_width(c.label) > CONTROL_LABEL_CELLS:
             # #316 batch 2b: "Flip " + the label + the pending state fits the
             # 52-cell list at the 132x50 split (presentation lead 7491049454).
             self.report(*owner, f"{label}: the label is over {CONTROL_LABEL_CELLS} cells", c.id)

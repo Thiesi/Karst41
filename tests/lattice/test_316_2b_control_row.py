@@ -160,3 +160,23 @@ def test_the_room_menu_shows_a_fitted_control_row_and_the_selected_controls_full
         detail = ' '.join(line.strip('║│ ') for line in screen.splitlines())
         assert all(part in detail for part in full.split('  ')[1:]), (enabled, full)
         assert 'Select ICE to inspect' not in screen
+
+
+
+def test_the_validator_measures_control_labels_in_cells():
+    """Technical lead on the #385 review: the limit is in cells, so a wide
+    character counts two. 11 wide characters are 11 characters but 22 cells."""
+    from karst41.content.validate import validate
+    tree = load_content(ROOT/'src/karst41/content')
+    core = tree.cores['lat-relay-mile']
+
+    def relabel(label: str) -> list[str]:
+        rooms = tuple(replace(room, controls=tuple(replace(c, label=label) if c.id == 'relay_open' else c
+                                                   for c in room.controls)) for room in core.rooms)
+        tree.cores[core.id] = replace(core, rooms=rooms)
+        return [str(p) for p in validate(tree) if 'over 21 cells' in str(p)]
+
+    assert relabel('界' * 10) == []
+    assert any('relay_open' in p for p in relabel('界' * 11))
+    assert any('relay_open' in p for p in relabel('R' * 22))
+    assert relabel('R' * 21) == []

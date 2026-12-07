@@ -89,7 +89,7 @@ def test_the_earlier_countdowns_blank_exactly_what_they_did_before():
         assert _without_countdowns(text) == blanked, text
     # #316 batch 2b: the control reset is its own cell now.
     assert _without_countdowns(['42s remaining', 'Crew turn: Noor (12s).']) == [
-        r'(?:^|(?<=  ))\d+s remaining(?= |$) *', r'^Crew turn: (?P<keep>.+) \(\d+s\)\.$[Noor]']
+        r'(?:^|(?<=  ))\d+s[ \n]remaining(?= |$) *', r'^Crew turn: (?P<keep>.+) \(\d+s\)\.$[Noor]']
 
 
 def test_enter_on_a_flipped_latch_survives_a_reset_second_in_flight(runners):  # noqa: F811
@@ -133,3 +133,25 @@ def test_the_fitted_latch_row_and_its_detail_line_blank_only_the_seconds():
     assert _without_countdowns(line('on', 42)) != _without_countdowns(line('on', None))
     # A phase countdown elsewhere ("charging 42s remaining.") stays a term, as before.
     assert _without_countdowns('Stim: charging 42s remaining.') == 'Stim: charging 42s remaining.'
+
+
+def test_the_selected_controls_detail_wrapped_by_the_server_still_blanks_only_the_seconds():
+    """#385 review 7494551264: at 80x24 the server wraps the pending
+    control's detail line between "1200s" and "remaining" (encounters,
+    `wrapped`). The seconds still go; the state stays a term."""
+    from karst41.layout import compute
+    from karst41.server.wake import wrapped
+    columns = compute(80, 24).encounter_width
+    control = SimpleNamespace(id='parcel-release', label='Release parcel hatch', reset_seconds=1200)
+
+    def detail(state: str, reset_in: int | None) -> str:
+        interlock = SimpleNamespace(control_view=lambda core, c: {'state': state, 'reset_in': reset_in})
+        line = '  '.join(Interlock.control_cells(interlock, 'core', control))
+        return 'HP 58/58  INT 100  TRACE 0\n'+'\n'.join(wrapped(line, columns))
+
+    assert '1200s\nremaining' in detail('waiting for safe closure', 1200)  # The wrap this guards.
+    for state in ('waiting for safe closure', 'on', 'off'):
+        assert _without_countdowns(detail(state, 1200)) == _without_countdowns(detail(state, 1199))
+        assert _without_countdowns(detail(state, 1200)) == _without_countdowns(detail(state, 42))
+    assert _without_countdowns(detail('waiting for safe closure', 1200)) != _without_countdowns(detail('on', 1200))
+    assert _without_countdowns(detail('on', 1200)) != _without_countdowns(detail('on', None))
