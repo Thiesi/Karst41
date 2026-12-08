@@ -350,15 +350,16 @@ class Actions:
                 continue
             if stage.target.kind in ('core_room', 'core_control', 'cell', 'silt_data'):
                 continue
+            for target in instance.stages[instance.index].targets:
+                if self.near(actor, target):
+                    choice = self.target_interaction(actor, target, stage.verb, stage)
+                    return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
+            # #316 stumble (a): the counter first, where it is in reach; else its speaker.
             if (body := self.speaker(actor, stage)) is not None and (handled := self.handled_item(
                     stage, instance.stages[instance.index].targets[0])):
                 verb, name = handled
                 return Interaction(Focus(body.id, name, verb), (iid, instance.stages[instance.index].targets[0]),
                                    body.position, body.id, 'contract_speaker')
-            for target in instance.stages[instance.index].targets:
-                if self.near(actor, target):
-                    choice = self.target_interaction(actor, target, stage.verb, stage)
-                    return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
         return None
 
     def speaker(self, actor: Any, stage: Stage) -> Any:

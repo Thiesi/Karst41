@@ -8,6 +8,7 @@ roster and the stage order are unchanged. The cursor starts on that job.
 The word is the presentation lead's, by stage, at both sizes.
 """
 
+from dataclasses import replace
 from itertools import count
 from pathlib import Path
 from types import SimpleNamespace
@@ -42,9 +43,22 @@ def actions(game, client) -> list[dict]:
     return panels.body(client.session, panels.menus[sid])['actions']
 
 
-def carrying_the_parcel(content):
-    """Vesper's first job taken from (33,12) ((8,13) before #318), worked up to its delivery stage."""
-    game, client, vesper = at(content, HALO, VESPER, (33, 11), (33, 12))
+def board_vehicle(content):
+    """#316 stumble (a): the owner's decision (7500203438) has E beside Vesper
+    hand her parcel over directly (`by_speaker`), so for these two stages the
+    board path no longer applies (technical lead's ruling, option 1). The board
+    grant's tests ride a test-only copy of her first job whose deliver-parcel
+    stage has no `by_speaker`: the S48 rule (a stage at the talker's counter is
+    done from their board) holds for every stage without it."""
+    job = content.contracts['vesper-first-thing']
+    stages = tuple(replace(s, by_speaker=False) if s.id == 'deliver-parcel' else s for s in job.stages)
+    return replace(content, contracts={**content.contracts, 'vesper-first-thing': replace(job, stages=stages)})
+
+
+def carrying_the_parcel(content, shipped: bool = False):
+    """Vesper's first job taken from (33,12) ((8,13) before #318), worked up to its delivery stage.
+    On `board_vehicle`'s copy unless `shipped` (the stumble tests' shipped stage)."""
+    game, client, vesper = at(content if shipped else board_vehicle(content), HALO, VESPER, (33, 11), (33, 12))
     owner, pid = game.core.contracts, client.session.player_id
     owner.game.players[pid].progress['wake_combat'] = 'skipped'
     talk(game, client)

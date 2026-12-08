@@ -219,3 +219,69 @@ def test_c_row_3_lands_at_spare_parts_jack_with_its_note_then_old_works_edge_eas
     since = len(caller.session.log_ring)
     walk_to(game, caller, C14)
     assert logged(caller, since)[:2] == ['You enter Old Works Edge.', FRAGMENT]
+
+
+# --- the S48e board grant at Vesper (technical lead's ruling, option 1) ---------------
+
+AROUND = [(32, 10), (33, 10), (32, 11), (34, 11), (32, 12), (33, 12), (34, 12)]  # Within one of (33,11), off the counter.
+
+
+def envelope_beside(content, tile):
+    """The night job taken, Vesper held at (33,11) and the caller on `tile`."""
+    from tests.test_s48e_talker_reach import HALO, at
+    game, client, vesper = at(content, HALO, VESPER, (33, 11), tile)
+    owner, pid = game.core.contracts, client.session.player_id
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    owner.state.engine.completed.setdefault(pid, set()).add(FIRST)
+    game.commit_characters()
+    iid = take(game, client, owner, pid, ENVELOPE)
+    game.step(2)
+    return game, client, owner, iid
+
+
+@pytest.mark.parametrize('tile', AROUND)
+def test_a_on_every_tile_beside_vesper_e_takes_the_envelope_never_her_page(content, tile):
+    """Owner's decision 7500203438: during the stage, E beside her hands over.
+    Where her counter (34,10) is also in reach, its own focus takes it: the same
+    stage, the same line once, no page (route and focus as P3 predicts them)."""
+    game, client, owner, iid = envelope_beside(content, tile)
+    route, choice = predicted(game, client)
+    counter = max(abs(tile[0]-34), abs(tile[1]-10)) <= 1
+    assert (route, choice.kind, choice.focus.verb, choice.focus.label) == (
+        'contracts', 'contract_action' if counter else 'contract_speaker', 'take', "Vesper's envelope")
+    before = len(client.session.log_ring)
+    press(game, client, 'e', 4)
+    wait_out_the_pace(game, client)
+    assert owner.state.engine.instances[iid].index == 1 and not page_open(game, client)
+    assert sum(TAKE_THIS in text for text, _ in log(client)[before:]) == 1
+
+
+@pytest.mark.parametrize('tile', [(33, 12), (34, 11)], ids=['33_12', 'counter_in_reach_34_11'])
+def test_a_from_33_12_and_beside_the_counter_e_hands_the_parcel_over_with_no_page(content, tile):
+    """The S48e tile (33,12): with the parcel, E hands it over with no page (the
+    board path is for stages without by_speaker). At (34,11) the counter's own
+    focus takes it, with the same result."""
+    from tests.test_s48e_board_action import carrying_the_parcel
+    from tests.test_s48e_talker_reach import HALO
+    game, client, iid, job = carrying_the_parcel(content, shipped=True)
+    place(game, client, HALO, tile)
+    game.step(2)
+    route, choice = predicted(game, client)
+    assert (route, choice.focus.verb, choice.focus.label) == ('contracts', 'hand over', "Vesper's parcel")
+    before = len(client.session.log_ring)
+    press(game, client, 'e', 4)
+    wait_out_the_pace(game, client)
+    assert job().state == 'complete' and not page_open(game, client)
+    assert sum(MY_PARCEL in text for text, _ in log(client)[before:]) == 1
+
+
+def test_a_the_board_grant_still_offers_its_action_at_vesper_for_a_stage_without_by_speaker(content):
+    """S48 (S48-first-evening.md:591-603): a stage at the talker's counter is
+    done from their board, for every stage without by_speaker."""
+    from tests.test_s48e_board_action import actions, carrying_the_parcel
+    from tests.test_s48e_talker_reach import talk
+    game, client, iid, job = carrying_the_parcel(content)  # The parcel stage without by_speaker.
+    assert not job().stages[job().index].stage.by_speaker
+    talk(game, client)
+    press(game, client, 'c', 1)
+    assert actions(game, client)[0] == {'key': 'e', 'label': 'hand over'}
