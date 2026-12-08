@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import load_content
+from karst41.content.schema import StageTarget
 from karst41.content.validate import validate
 from karst41.server.protocol import Frame
 from tests.character_helpers import create, place
@@ -95,6 +96,21 @@ def test_a_the_validator_allows_by_speaker_only_on_a_fetch_at_a_zone_object_with
                                              ENVELOPE: replace(template, stages=(broken, *template.stages[1:]))})
         assert any('by_speaker needs a fetch at a zone object with speech_by' in problem.message
                    for problem in validate(edited))
+
+
+def test_386_by_speaker_is_refused_on_a_stage_that_would_channel(content):
+    """#386 (7503640330, #389 review 7502112009 finding 2): a channel's finish
+    re-checks reach without the speaker, so a `by_speaker` stage must be
+    instant: no `seconds` and no `linked_control` (Contracts.duration). Fails
+    on a09c135f: both variants validated."""
+    assert not validate(content)
+    template = content.contracts[ENVELOPE]
+    stage = template.stages[0]
+    control = StageTarget('core_control', zone=stage.target.zone, core='lat-tin-halo', control='hall-doors')
+    for broken in (replace(stage, seconds=3), replace(stage, linked_control=control)):
+        edited = replace(content, contracts={**content.contracts,
+                                             ENVELOPE: replace(template, stages=(broken, *template.stages[1:]))})
+        assert any('by_speaker needs an instant stage' in problem.message for problem in validate(edited)), broken
 
 
 def test_a_beside_vesper_e_takes_the_envelope_once_and_her_next_e_opens_her_page(content):

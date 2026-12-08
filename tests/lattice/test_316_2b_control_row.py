@@ -106,6 +106,25 @@ def test_a_wide_list_shows_every_cell_and_a_narrow_one_drops_the_reset_then_the_
         ['off', '42s remaining      ']  # Padded to "600s ordinary reset", so the cost stays put.
 
 
+def test_386_the_fit_measures_in_cells_so_a_wide_glyph_label_never_overflows():
+    """#386 item 1 (review 7496920245): `fit_control` sizes in display cells,
+    as the validator measures labels. Not reachable today (every shipped
+    label is ASCII), so this calls the fit directly. Fails on a09c135f: the
+    full row counted 59 by len() but drew 60 cells, so it overflowed a 59-cell
+    budget by one."""
+    label = 'Flip 東 doors'  # 12 characters, 13 cells.
+    assert (len(label), display_width(label)) == (12, 13)
+    full = fit_control([label, 'on', '600s ordinary reset', FLIP_COST], 600, 80)
+    widest = display_width('  '.join(full))
+    for budget in range(widest-3, widest+2):
+        cells = fit_control([label, 'on', '600s ordinary reset', FLIP_COST], 600, budget)
+        assert display_width('  '.join(cells)) <= budget, (budget, cells)
+    assert len(fit_control([label, 'on', '600s ordinary reset', FLIP_COST], 600, widest)) == 4
+    assert len(fit_control([label, 'on', '600s ordinary reset', FLIP_COST], 600, widest-1)) == 3
+    # Padding is in cells too: every cell but the last is as wide as its column.
+    assert display_width(full[0]) == 13
+
+
 @pytest.fixture(params=SIZES, ids=lambda size: f'{size[0]}x{size[1]}')
 def runner(request, repo_root: Path):
     content = load_content(repo_root/'src/karst41/content')
