@@ -2,7 +2,7 @@
   "source_base": "9907c90a66c036c0876803a180c22f9d53b403d3",
   "reference_checkout": "4142cc31850be2daa8e68c480bc8c84569d65222",
   "note": "Runtime Python source, harness and character helpers match source_base; both independent executions used the same matrix driver and content.",
-  "sha256": "ec3613996eef255f2d89dfa49224d1e1414e1d6c34ad9bf1e52d46e439e44e42",
+  "sha256": "a992dc7d2b6f3d1c388834e34cae43425f29ce7bb2e3335ecef09a34475f5e7e",
   "cases": 11288,
   "handlers": {
     "characters": 1446,
@@ -82,6 +82,11 @@
       "sha256_from": "f835ad82141063d6b38dd9719e049b9931523f48046ab190ea69e76a4bd99f31",
       "reason": "#316 step 2 (G6): Vesper's shelf, a new `fixture` object 'vesper-shelf' at (27, 2) in sodium-tin-halo, adds 72 cases (11040 -> 11112): the 3x3 around it, (26..28, 1..3), 8 cases per tile. characters 1384 -> 1402 (the unjacked E pair at each tile logs the shelf's look) and lattice 8280 -> 8334 (the J and jacked pairs, as elsewhere); every other handler count unchanged. No existing row is removed or changed (row diff against main 124b4fa2). The civic board's notices (G5) change no row. Confirmed by the owner with these exact values.",
       "approval": "https://github.com/Thiesi/Karst41/issues/316#issuecomment-7445849309"
+    },
+    {
+      "sha256_from": "ec3613996eef255f2d89dfa49224d1e1414e1d6c34ad9bf1e52d46e439e44e42",
+      "reason": "#316 stumble (c): the Row 3 public terminal 'row-public-3' lands at lat-sodium-row-c13 (Spare Parts Jack) by its new cell param, not the sector entrance c01 (Stair Foot); 11288 cases and every handler count unchanged. 36 rows change, all on sodium-row at the 9 tiles (83..85, 1..3) around the terminal, unjacked, interact and jack by key and by intent: the presence cell c01 -> c13 and the log line 'You enter Sodium Row. Stair Foot resolves.' -> 'You enter Sodium Row. Spare Parts Jack resolves.'; the first such case, (83, 1) interact by key, also leaves commerce pending, since it is the matrix's first landing at c13 and proposes that cell's one-time discovery receipt (lattice/engine.py:325). The stumble batch's (a) and (b) change no row. Row diff against main 18365cd8; measured on feat/316-stumble-batch 41966815. Confirmed by the owner with these exact values.",
+      "approval": "https://github.com/Thiesi/Karst41/issues/316#issuecomment-7500203438"
     }
   ]
 }

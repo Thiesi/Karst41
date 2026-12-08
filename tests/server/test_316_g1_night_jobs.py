@@ -23,7 +23,7 @@ from karst41.server.npcs.templates import MISSION_LEASH
 from karst41.server.protocol import Frame
 from karst41.server.rules.combat import distance
 from karst41.content.schema import StageTarget
-from tests.character_helpers import create, place
+from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).parents[2]
@@ -266,6 +266,12 @@ IN_HAND = {ENVELOPE: "Take this to Nurse Okafor at the Wake Hall. Don't open it,
                     "city's core. Loud gets your name to the Precinct. Louder brings Wardens to wherever you're sitting."),
            DRONES: ("The letting office has three drones serving notices on the wrong doors. Mrs. Oduya's had four. "
                     "Stop them, sweetheart. They hit back.")}
+# #316 stumble (a) (owner, 7500203438): with the envelope in hand, stage 1 has its own line.
+STILL_SEALED = 'Okafor, at the Wake Hall, sweetheart. Still sealed, I hope.'
+
+
+def in_hand(job: str, stage: int) -> str:
+    return STILL_SEALED if (job, stage) == (ENVELOPE, 1) else IN_HAND[job]
 
 
 WORK = {ENVELOPE: (0, 1), LEDGER: (0,), DRONES: (0,)}  # Each job's work stages, before turn-in.
@@ -283,7 +289,7 @@ def test_g1_vespers_in_hand_lines_sit_after_her_job_in_hand_and_before_the_hook(
     ids = [line.id for line in lines]
     mine = [line for line in lines if line.id.startswith('night-in-hand-')]
     assert [(line.id, line.when, line.text, line.required) for line in mine] == [
-        (f'night-in-hand-{job.split("-")[-1]}-{stage}', (f'contract_stage {job} {stage}',), IN_HAND[job], True)
+        (f'night-in-hand-{job.split("-")[-1]}-{stage}', (f'contract_stage {job} {stage}',), in_hand(job, stage), True)
         for job in (ENVELOPE, LEDGER, DRONES) for stage in WORK[job]]
     at = ids.index(mine[0].id)
     assert ids[at-1] == 'job-in-hand-3' and ids[at:at+len(mine)] == [line.id for line in mine]
@@ -304,8 +310,8 @@ def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_a
     done = frozenset({'vesper-first-thing'})
     run = {'lat-tin-halo': {'at': 1.0, 'traced': False, 'took': 'nothing', 'said': False}}
     for stage in WORK[job]:
-        assert said(content, completed=done, contracts={job: stage}) == IN_HAND[job]
-        assert said(content, completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == IN_HAND[job]
+        assert said(content, completed=done, contracts={job: stage}) == in_hand(job, stage)
+        assert said(content, completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == in_hand(job, stage)
     assert said(content, completed=done, contracts={job: len(WORK[job])}) == FIRST_DONE
     game, client, owner, pid = caller_after_first_thing(content)
     completed = owner.state.engine.completed[pid]
@@ -321,12 +327,18 @@ def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_a
     assert page() == FIRST_DONE
 
 
-def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_it_counts_as_heard(content):
+def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_her_next_line_lights_the_mark_once(content):
     """Ruling C (creative lead's check 7463698107 §2): accepting on her Work board
     logs only "Contract accepted. Nobody can join it now." (ContractEngine.start),
     so the collect step carries her in-hand line as her speech, the carrier
     Okafor's line uses; "Objective recorded." follows it by its reading time.
-    It counts as heard for her talker, so #376's mark stays off afterwards."""
+    It counts as heard for her talker.
+
+    #316 stumble (a) (technical lead's ruling, 7500203438): her stage-1 line is
+    now its own owner-approved line ("Okafor, at the Wake Hall…"), unheard at
+    the hand-over, so #376's mark lights once as the canon rule gives it
+    (unheard lines only) and goes off once she has said it. Before, the
+    stage-1 line repeated the hand-over speech, so the mark stayed off."""
     from tests.characters.test_316d_speech_mark import vesper_mark
     game, client, owner, pid = caller_after_first_thing(content)
     place(game, client, 'sodium-tin-halo', (34, 9))
@@ -343,4 +355,16 @@ def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_it_counts_a
     assert lines[spoken+1] == ('Objective recorded.', 'system'), lines
     assert owner.state.engine.instances[iid].index == 1
     assert IN_HAND[ENVELOPE] in owner.game.players[pid].progress['heard_lines']['vesper']
-    assert not vesper_mark(game, client)  # Her page says the line just heard.
+    assert vesper_mark(game, client)  # Her page's stage-1 line is new and unheard.
+    vesper = next(a for a in game.core.world.zones['sodium-tin-halo'].actors.values()
+                  if a.behaviour.get('template') == 'npc-vendor-sodium-tin-halo-vesper')
+    place(game, client, 'sodium-tin-halo', (vesper.x-1, vesper.y))  # Off the counter: E talks to her.
+    game.step(2)
+    since = len(client.session.log_ring)
+    act(game, client, Frame('key', {'k': 'e', 't': 0}))
+    game.step(3)
+    game.commit_commerce()
+    assert any(kind == 'speech' and text.endswith(': '+STILL_SEALED) for text, kind in log(client)[since:])
+    game.core.dialogue.close(client.session)
+    game.step(2)
+    assert not vesper_mark(game, client)  # Heard: once only.
