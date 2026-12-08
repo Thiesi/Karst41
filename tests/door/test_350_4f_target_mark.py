@@ -250,6 +250,13 @@ def test_the_district_building_is_filled_black_on_the_objective_colour(ledger, s
     marked, layout, palette = draw(body, size, tier, variant)
     plain, _, _ = draw(unmarked(body), size, tier, variant)
     changed = viewport_changes(marked, plain, layout)
+    # #316 stumble (b2): the legend row under the caption, where it fits,
+    # is the only other change (tests/door/test_316_stumble_lattice.py).
+    legend = {y for x, y in changed if marked.cells[y][layout.viewport.x+1].glyph in '▐║'
+              and ''.join(marked.cells[y][x].glyph for x in range(layout.viewport.x+1, layout.viewport.x+4))
+              in ('▐C▌', '║C║') and 'Civic Ledger  marked' in ''.join(c.glyph for c in marked.cells[y])}
+    changed = [(x, y) for x, y in changed if y not in legend]
+    assert len(legend) == (size == (132, 50))  # At 80x24 the caption takes every free row.
     assert len(changed) in (3, 9), changed  # ▐C▌, or ╔═╗ ║C║ ╚═╝.
     for x, y in changed:
         assert marked.cells[y][x].glyph == plain.cells[y][x].glyph

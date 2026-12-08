@@ -367,6 +367,28 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
     return '  '.join(groups)
 
 
+def lattice_hint(hint: str, width: int, objective: dict[str, Any] | None, room: Any) -> str | None:
+    """#316 stumble (b1) (presentation lead 7499961374, technical lead
+    7500203438): in the Lattice, a job's `Next:` leads the hint row under the
+    street's rule (UI 11): the objective, then the E/B/jack context in the
+    server's order, then `? help` and the other key groups, each whole. None
+    (today's row) with no job, or while live ICE is in the room: there the
+    combat row keeps the hint row and JOB carries the job; `Next:` comes back
+    when none is left."""
+    ice = room.get('ice') if isinstance(room, dict) else room
+    if not objective or ice:
+        return None
+    groups = [group for group in hint.split('  ') if group]
+
+    def context(group: str) -> bool:
+        key, _, label = group.partition(' ')
+        return key in ('E', 'B') or label in ('jack out', 'escape')
+    keys = [tuple(group.partition(' ')[::2]) for group in groups if context(group)]
+    raw = '  '.join(group for group in groups if context(group))
+    rest = [group for group in groups if not context(group)]
+    return focus_hint('  '.join([raw, *rest]) if raw else '  '.join(rest), width, keys, objective, fit_all=True)
+
+
 def render_frame(buffer: CellBuffer, layout: Layout, palette: Palette, header: str,
                  lines: list[dict[str, Any]], hint: str) -> None:
     box(buffer, layout.frame, palette, truncate(header, layout.header.width))

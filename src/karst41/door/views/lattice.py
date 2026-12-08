@@ -561,6 +561,25 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
         lines = (travelling+['']*rows)[:rows]
     for index, text in enumerate(lines):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
+    legend = False
+    filled = next((c for c in cells if c["id"] in marked and c["id"] != me.get("cell")), None)
+    if room is None and filled is not None and graph_height+len(lines) < area.height:
+        # #316 stumble (b2) (presentation lead 7499961374): one legend row
+        # under the caption ties the marked building to its name without
+        # colour: its middle row as the map draws it, in the mark style, then
+        # `<core_label>  marked`. Whole or not at all; JOB still says marked.
+        # Not while you stand on it: your own cell is never filled (4f), so
+        # there is no teal building for the row to name.
+        cell = filled
+        initial = core_initial(cell)
+        glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building
+                 else glyphs['lattice-core-left']+initial+glyphs['lattice-core-right'])
+        text = ' '+str(target_mark(body).get('core_label') or cell.get('label', ''))+'  '+MARKED
+        if display_width(glyph+text) <= area.width-2:
+            y = area.y+graph_height+len(lines)
+            buffer.put(area.x+1, y, glyph, mark_style)
+            put_row(buffer, area.x+1+display_width(glyph), y, text, 'marked:text', palette)
+            legend = True
     item = marked_item(body) if marked else None
     item_hidden = False  # #350 4f guard (b): the marked item's row was counted away.
     marked_group = None
@@ -635,7 +654,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     if transition:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
         buffer.put(area.x+1, area.y, truncate(text, area.width-2), palette.style("title"))
-    return not marked or job_word or (marked_group is not None and not item_hidden)
+    return not marked or job_word or legend or (marked_group is not None and not item_hidden)
 
 
 def heading(name: str, width: int) -> Row:
@@ -763,6 +782,13 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         first, *rest = wrapped(action, side_w)
         job = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight')]
     job_head = [(action, 'ui_highlight')] if objective else []  # JOB at one row: today's cut label.
+    job_wrap: list[Row] = []
+    if job and (cost or marked_label is not None) and display_width(action) > side_w:
+        # #316 stumble (b3) (presentation lead 7499961374): where the panel
+        # has a free row, the action wraps at whole words to two rows before
+        # JOB's second row; with none, today's ladder and its cut stay.
+        first, *rest = wrapped(action, side_w)
+        job_wrap = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight'), job[1]]
     room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
 
     def section(name: str, rows: list[Row]) -> list[Row]:
@@ -778,7 +804,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     guard_row: list[Row] = [(' '.join(guards), 'hp_ok')] if guards else []
     patrol_row: list[Row] = [('PATROL Q / journal', 'ui_highlight')] if body.get('published_patrol') else []
 
-    def build(level: int) -> list[Row]:
+    def build(level: int, wrap: bool = False) -> list[Row]:
         """Level 0 is everything; each level gives up presentation first, then
         optional detail (terminal UI 3 l.619-621: persistent danger, body safety,
         cast/escape progress and the next trace consequence come first):
@@ -793,7 +819,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         near_rows = near if level < 3 else near_compact
         # #350 4f: where JOB gives up a row, a drawn mark keeps its word: the
         # one row left is `… marked`, so colour is never alone on the map.
-        job_rows = (job if level < 2 else job[1:] if level < 5 and marked_label is not None
+        job_rows = ((job_wrap if wrap else job) if level < 2 else job[1:] if level < 5 and marked_label is not None
                     else job_head if level < 5 else [])
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 7:
@@ -841,7 +867,11 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
             rows = compose()
         return rows
 
-    status = next((rows for rows in map(build, range(9)) if len(rows) <= height), None) or last_resort()
+    level, status = next(((level, rows) for level, rows in enumerate(map(build, range(9))) if len(rows) <= height),
+                         (None, None))
+    status = status or last_resort()
+    if level == 0 and job_wrap and len(wide := build(0, wrap=True)) == len(status)+1 <= height:
+        status = wide  # Only a free row: the rig keeps its form.
     for index, (text, role) in enumerate(status[:height]):
         # S48e (presentation lead): a side-panel row too wide for the panel
         # is cut at a whole word, as terminal UI 6 cuts names (#261).

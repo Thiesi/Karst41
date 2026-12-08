@@ -165,10 +165,10 @@ Rules:
   fit whole, the gap before it shrinks to one cell of the header's frame
   line, and then the notice is cut at a whole word
   with `...`; the full notice stays on the toast. The safety and threat
-  words (the safety word such as `CONTESTED` or `TRUCE`, then `PvP G5+`
-  and `HUNTED`) are never dropped; heat, Marked and the event summary
-  drop before the zone's minimum. The threat words come before the
-  zone's minimum: if
+  words (the safety word such as `CONTESTED` or `TRUCE`, then `PvP G5+`,
+  `HEAT`, `MARKED` and `HUNTED`) are never dropped; the event summary
+  drops before the zone's minimum (owner, #384). The threat words come
+  before the zone's minimum: if
   both can't fit, the zone's first word is cut inside itself, as
   section 6 allows for a single word too long for its field (S48c3b).
   The frame around it shows safety by line style (2.1); the sketch draws
@@ -254,8 +254,8 @@ The price, the hunted state and the refusals (S44).
   keeper's guards are answering you, wherever you are: off the keeper's
   ground it says that going back means pursuit, and that the Halo is
   shut, as the log line "<Keeper> is waiting for you on <zone>." does.
-  It sits beside `MARKED` when both apply and drops no earlier than
-  `MARKED` or heat. The view carries it as `me.hunted`, the same answer
+  It sits beside `MARKED` when both apply and, like it, is never
+  dropped. The view carries it as `me.hunted`, the same answer
   the Halo's refusal reads.
 - **The Halo's door** refuses in the bouncer's voice and gives the
   minutes left, rounded up so it never says 0: for a Marked
@@ -623,6 +623,14 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
 - Inside a core, the viewport shows the core's room graph the same way,
   and the current room's contents as a short list beneath it.
 - Black ICE hits flash the whole border red for one frame at every tier.
+- With a job, the hint row follows the street's rule (11): `Next:` first,
+  then the E/B/J context, then whole key-help groups. While live ICE is
+  in the room, the combat row keeps the hint row and JOB carries the job.
+  On the district map, while the job's core is marked, one row under the
+  caption names it: the building's middle row as drawn, in the mark
+  style, then `<core>  marked`. It is shown whole or not at all, and never
+  while you stand on that building. Where the side panel has a free row,
+  JOB's action wraps at whole words to two rows (#316 stumble batch).
 
 Core graphs use at most 8x4 authored positions; the current room's
 contents sit beneath the graph rather than below seven rig slots in the

@@ -97,7 +97,10 @@
           "completion": "delivered",
           "receipt_key": "vesper-first-thing:deliver-parcel",
           "label": "Carry the parcel back to Vesper",
-          "requires_item": "story_stuck_door_package"
+          "requires_item": "story_stuck_door_package",
+          "speech": "My parcel. That hatch sticks, doesn't it?",
+          "speech_by": "npc-vendor-sodium-tin-halo-vesper",
+          "by_speaker": true
         }
       ],
       "unlock_conditions": [
@@ -136,7 +139,8 @@
           "receipt_key": "vesper-night-envelope:collect",
           "label": "Take Vesper's envelope",
           "speech": "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
-          "speech_by": "npc-vendor-sodium-tin-halo-vesper"
+          "speech_by": "npc-vendor-sodium-tin-halo-vesper",
+          "by_speaker": true
         },
         {
           "id": "deliver",
