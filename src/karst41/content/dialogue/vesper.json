@@ -110,7 +110,7 @@
     },
     {
       "id": "night-in-hand-envelope-1",
-      "text": "Take this to Nurse Okafor at the Wake Hall. Don't open it, sweetheart. It's about you, and it's dull.",
+      "text": "Okafor, at the Wake Hall, sweetheart. Still sealed, I hope.",
       "when": [
         "contract_stage vesper-night-envelope 1"
       ],

@@ -203,7 +203,7 @@ class Actions:
                 and self.owner.commerce.reach.get(session.id) == (actor.zone, target.object, actor.position))
 
     def perform(self, session: Session, iid: str, target: StageTarget, finished: bool = False,
-                granted: bool = False) -> None:
+                granted: bool = False, speaker: bool = False) -> None:
         owner = self.owner
         if not owner.commerce.ready(session) or owner.commerce.pending:
             raise ValueError('Return to the objective when the current action settles.')
@@ -221,7 +221,8 @@ class Actions:
         # A granted channel's finish keeps the grant it started with: the
         # channel itself is cancelled if the caller moves, changes zone or is
         # hit, so closing the board meanwhile loses nothing (S48e review).
-        if not (self.near(actor, target) or granted and (finished or self.granted(session, actor, target))):
+        if not (self.near(actor, target) or granted and (finished or self.granted(session, actor, target))
+                or speaker and self.speaker(actor, stage) is not None):
             raise ValueError('Move next to the labelled objective.')
         seconds = owner.duration(player.id, stage)
         if seconds and not finished:
@@ -349,11 +350,27 @@ class Actions:
                 continue
             if stage.target.kind in ('core_room', 'core_control', 'cell', 'silt_data'):
                 continue
+            if (body := self.speaker(actor, stage)) is not None and (handled := self.handled_item(
+                    stage, instance.stages[instance.index].targets[0])):
+                verb, name = handled
+                return Interaction(Focus(body.id, name, verb), (iid, instance.stages[instance.index].targets[0]),
+                                   body.position, body.id, 'contract_speaker')
             for target in instance.stages[instance.index].targets:
                 if self.near(actor, target):
                     choice = self.target_interaction(actor, target, stage.verb, stage)
                     return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
         return None
+
+    def speaker(self, actor: Any, stage: Stage) -> Any:
+        """#316 stumble (a): a `by_speaker` stage's speaker (its living
+        `speech_by` body) within one tile of the caller, in the stage target's
+        own zone, or None."""
+        if (not stage.by_speaker or not stage.speech_by or actor is None or actor.zone is None
+                or actor.zone != stage.target.zone):
+            return None
+        return next((a for a in sorted(self.world.zones[actor.zone].actors.values(), key=lambda a: a.id)
+                     if a.behaviour.get('template') == stage.speech_by and a.health > 0
+                     and a.stance not in ('down', 'dead') and max(abs(a.x-actor.x), abs(a.y-actor.y)) <= 1), None)
 
     def handled_item(self, stage: Stage | None, target: Any) -> tuple[str, str] | None:
         """The verb and item name of a fetch that hands an item over or takes
@@ -425,6 +442,8 @@ class Actions:
                         self.reissue(session, iid, target)
                     elif choice.kind == 'contract_npc':
                         self.interact_npc(session, iid, target)
+                    elif choice.kind == 'contract_speaker':
+                        self.perform(session, iid, target, speaker=True)
                     else:
                         self.perform(session, iid, target)
                 return True

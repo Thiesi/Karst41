@@ -1800,6 +1800,9 @@ class _Validator:
                 # #316 G1: a completion line is one whole line, and speech names its NPC.
                 if stage.speech_by:
                     self.ref('npcs', stage.speech_by, owner, label+' speech_by', stage.id)
+                if stage.by_speaker and not (stage.verb == 'fetch' and stage.completion in ('carried', 'delivered')
+                                             and stage.speech_by and stage.target.kind == 'zone_object'):
+                    self.report(*owner, f"{label}: by_speaker needs a fetch at a zone object with speech_by", stage.id)
                 if stage.speech and not stage.speech_by:
                     self.report(*owner, f"{label}: speech needs speech_by", stage.id)
                 if stage.speech_by and not stage.speech.strip():

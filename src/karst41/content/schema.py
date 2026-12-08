@@ -1162,6 +1162,10 @@ class Stage:
     speech (Okafor at the envelope's hand-over)."""
     speech_by: str | None = None
     """The NPC template who speaks `speech`; the nearest such body names it."""
+    by_speaker: bool = False
+    """#316 stumble (a) (owner, 7500203438): E on a `speech_by` body within one
+    tile performs this fetch, as E at its target does; the target keeps
+    working. Vesper hands over her envelope and takes her parcel."""
     receipt_line: str = ""
     """#316 G1: narration logged when this stage completes, after `speech`
     and before the contract's own notices."""
