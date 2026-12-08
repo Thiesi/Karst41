@@ -1803,6 +1803,10 @@ class _Validator:
                 if stage.by_speaker and not (stage.verb == 'fetch' and stage.completion in ('carried', 'delivered')
                                              and stage.speech_by and stage.target.kind == 'zone_object'):
                     self.report(*owner, f"{label}: by_speaker needs a fetch at a zone object with speech_by", stage.id)
+                # #386: a channel's finish re-checks reach without the speaker (Contracts.duration).
+                if stage.by_speaker and (stage.seconds > 0 or stage.linked_control is not None):
+                    self.report(*owner, f"{label}: by_speaker needs an instant stage (no seconds, no linked_control)",
+                                stage.id)
                 if stage.speech and not stage.speech_by:
                     self.report(*owner, f"{label}: speech needs speech_by", stage.id)
                 if stage.speech_by and not stage.speech.strip():

@@ -611,7 +611,7 @@ def header_words(me: dict[str, Any]) -> list[tuple[str, str]]:
     if me.get('marked_until'):
         words.append(('MARKED', 'log_danger'))
     if me.get('hunted'):
-        # UI 2.1 (S44): a danger fact, never dropped before MARKED or HEAT.
+        # UI 2.1 (S44, canon #384): a danger fact; HEAT, MARKED and HUNTED are never dropped.
         words.append(('HUNTED', 'log_danger'))
     return words
 

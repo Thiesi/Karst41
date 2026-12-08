@@ -12,6 +12,7 @@ from math import ceil
 from typing import Any, TYPE_CHECKING
 
 from karst41.content.schema import ControlSpec, StageTarget
+from karst41.door.cells import display_width as text_width
 from karst41.server.rules.combat import distance
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import Procedure, Presence
@@ -41,20 +42,23 @@ ORDINARY_STATES = ("on", "off")
 def fit_control(cells: list[str], reset_seconds: int, budget: int) -> list[str]:
     """`cells` (label, state, reset, cost) fitted to `budget` cells (the
     menu list's, from karst41.layout) with two-cell gaps, as
-    Interlock.control_row describes."""
+    Interlock.control_row describes. Widths are display cells, as the
+    validator measures labels (#386)."""
     label, state, reset, cost = cells
     ordinary = state in ORDINARY_STATES
-    state_width = max(map(len, ORDINARY_STATES)) if ordinary else len(state)
-    reset_width = max(len(f"{reset_seconds}s ordinary reset"), len(f"{reset_seconds}s remaining"), len(reset))
+    state_width = max(map(text_width, ORDINARY_STATES)) if ordinary else text_width(state)
+    reset_width = max(text_width(f"{reset_seconds}s ordinary reset"), text_width(f"{reset_seconds}s remaining"),
+                      text_width(reset))
     for keep in ((True, True), (False, True), (False, False)):
-        shown = [(label, len(label)), (state, state_width)]
+        shown = [(label, text_width(label)), (state, state_width)]
         if keep[0]:
             shown.append((reset, reset_width))
         if keep[1]:
-            shown.append((cost, len(cost)))
+            shown.append((cost, text_width(cost)))
         if sum(w for _, w in shown) + 2 * (len(shown) - 1) <= budget:
             break
-    return [text.ljust(w) if i < len(shown) - 1 else text for i, (text, w) in enumerate(shown)]
+    return [text + " " * (w - text_width(text)) if i < len(shown) - 1 else text
+            for i, (text, w) in enumerate(shown)]
 
 
 class Interlock:

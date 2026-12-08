@@ -165,7 +165,9 @@ def test_s44_hunted_header_golden(repo_root, info, request, width, height, tier,
                   trim=True, update=request.config.getoption("--update-goldens"))
 
 
-def test_s44_hunted_drops_no_earlier_than_marked_or_heat(info):
+def test_s44_hunted_marked_and_heat_are_never_dropped(info):
+    """UI 2.1 (canon #384): HEAT, MARKED and HUNTED are never dropped; the
+    district and the service summary give way."""
     display = Display(replace(info, width=80, height=24), presentation=True)
     me = {"zone_name": "A Very Long Zone Name Indeed For Testing Drops", "safety": "contested", "truce": "Sable",
           "heat_until": "x", "marked_until": "x", "hunted": True, "district": "Lower Ring", "clock": "21:00",
