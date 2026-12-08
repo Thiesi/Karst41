@@ -513,6 +513,10 @@ class Display:
                 else:
                     hint = chrome.focus_hint(hint, self.layout.hint.width, context, self.body.get('objective'),
                                              fit_all=display_width(hint) > self.layout.hint.width)
+            elif not self.presentation and self.kind == 'lattice' and self.local is None:
+                # #316 stumble (b1): the job's Next: leads the Lattice row too.
+                hint = chrome.lattice_hint(hint, self.layout.hint.width, self.body.get('objective'),
+                                           self.body.get('room')) or hint
         if self.presentation:
             shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
             primary = bool(self.confirm_exit or self.prompt or self.key_prompt
@@ -534,6 +538,12 @@ class Display:
                                          fit_all=True, primary=True, escape=escape)
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
+            elif (shown_kind == 'lattice' and self.local is None and not primary and 'hint' in shown
+                  and (row := chrome.lattice_hint(hint, self.layout.hint.width, shown.get('objective'),
+                                                  shown.get('room')))):
+                # #316 stumble (b1): in the Lattice, Next: stays on the hint
+                # row at 132x50 too; the side panel has no objective section.
+                hint = row
             else:
                 hint = chrome.focus_hint(hint, self.layout.hint.width, context, objective,
                                          fit_all=True, primary=primary, objective_in_panel=self.layout.wide)
