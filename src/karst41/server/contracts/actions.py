@@ -354,7 +354,12 @@ class Actions:
                 if self.near(actor, target):
                     choice = self.target_interaction(actor, target, stage.verb, stage)
                     return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
-            # #316 stumble (a): the counter first, where it is in reach; else its speaker.
+            # #316 stumble (a): the counter first, where it is in reach; else its
+            # speaker, only while a delivery's item is carried (review
+            # 7502112009: a crewmate without it keeps E for her page).
+            need = self.required(stage)
+            if need and not self.carried(self.game.players[session.player_id], iid, need):
+                continue
             if (body := self.speaker(actor, stage)) is not None and (handled := self.handled_item(
                     stage, instance.stages[instance.index].targets[0])):
                 verb, name = handled

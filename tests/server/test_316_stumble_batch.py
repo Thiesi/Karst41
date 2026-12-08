@@ -285,3 +285,50 @@ def test_a_the_board_grant_still_offers_its_action_at_vesper_for_a_stage_without
     talk(game, client)
     press(game, client, 'c', 1)
     assert actions(game, client)[0] == {'key': 'e', 'label': 'hand over'}
+
+
+def test_a_a_crewmate_without_the_parcel_beside_vesper_gets_her_page_not_a_hand_over(content):
+    """Automated review 7502112009 finding 1: in a two-runner crew on the first
+    job, the runner who doesn't carry the bound parcel is offered no speaker
+    hand-over, so E beside Vesper opens her page as before. Fails on 5f0fba09:
+    the focus read "hand over Vesper's parcel" and E only toasted "Carry the
+    bound Vesper's parcel from this job first."."""
+    game = HeadlessServer(content, character_state={})
+    a = game.connect({'user_id': 1, 'handle': 'Noor', 'node_name': 'A'})
+    create(game, a, archetype=0, card='none', name='Noor')
+    b = game.connect({'user_id': 2, 'handle': 'Ilse', 'node_name': 'B'})
+    create(game, b, archetype=0, card='none', name='Ilse')
+    owner, pa, pb = game.core.contracts, a.session.player_id, b.session.player_id
+    for pid in (pa, pb):
+        owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, a, 'sodium-tin-halo', (34, 9))
+    place(game, b, 'sodium-tin-halo', (35, 9))
+    game.commit_commerce()
+    crews = game.core.crews
+    crews.perform(a.session, 'invite', pb)
+    crews.perform(b.session, 'accept', next(iter(crews.registry.invites)))
+    game.step(2)
+    proposal = owner.propose(pa, owner.offer(FIRST, pa, 'vesper'), (pa, pb))
+    for pid in (pa, pb):
+        owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pa)
+    game.commit_commerce()
+    iid = next(i for i, j in owner.state.engine.instances.items() if j.template == FIRST)
+    job = lambda: owner.state.engine.instances[iid]
+    place(game, a, 'terraces-blocks', (71, 25))
+    owner.actions.perform(a.session, iid, job().stages[0].targets[0])
+    game.commit_commerce()
+    owner.actions.perform(a.session, iid, job().stages[1].targets[0])
+    game.step(50)
+    game.commit_commerce()
+    place(game, a, 'terraces-blocks', (72, 24))
+    owner.actions.perform(a.session, iid, job().stages[2].targets[0])
+    game.commit_commerce()
+    assert job().stages[job().index].stage.id == 'deliver-parcel'
+    assert owner.actions.carried(owner.game.players[pb], iid, 'story_stuck_door_package') is None
+    vesper = beside_vesper(game, b)
+    prediction = game.core.resolve_interaction(b.session, Frame('key', {'k': 'e', 't': 0}))
+    assert prediction is not None and prediction.choice.kind != 'contract_speaker'
+    assert (prediction.choice.focus.verb, prediction.choice.focus.id) == ('talk to', vesper.id)
+    press(game, b, 'e', 3)
+    assert page_open(game, b) and job().state == 'active'
