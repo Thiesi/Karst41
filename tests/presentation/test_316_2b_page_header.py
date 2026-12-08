@@ -127,6 +127,22 @@ def test_2b_the_facts_follow_the_last_zone_view_and_a_new_wake_clears_them(conte
     assert not any(word in top for word in ('TRUCE', 'HEAT', 'MARKED', 'HUNTED', 'PvP G5+'))
 
 
+def test_386_a_wake_without_a_body_clears_all_four_facts(content, sector_views):
+    """#386 item 2 (review 7498531495, ruled not a defect): a Wake with no
+    body_safety has no body, so every remembered fact goes. A Wake that
+    carries one keeps that standing body's facts (the 2b cases above)."""
+    size = SIZES[0]
+    model = display(content, *size)
+    model.receive(Frame('view', {'rev': 1, 'kind': 'zone', 'body': zone_with(content, size, STATES['all'][0])}), 1)
+    assert all(model.header_facts.get(key) for key in ('truce', 'heat_until', 'marked_until', 'hunted'))
+    kind, body = page('wake', sector_views, 'contested')
+    body['body'].pop('body_safety')
+    model.receive(Frame('view', {'rev': 2, 'kind': kind, 'body': body}), 1)
+    assert model.header_facts == {} and model.body_safety is None
+    top = header_row(model)
+    assert not any(word in top for word in ('TRUCE', 'HEAT', 'MARKED', 'HUNTED', 'PvP G5+')), top
+
+
 def test_2b_a_pages_own_me_overrides_the_remembered_facts(content, sector_views):
     """The sheet carries the player's live Marked and heat; those win."""
     size = SIZES[0]

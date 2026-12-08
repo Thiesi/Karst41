@@ -188,7 +188,11 @@ class Display:
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
         # The last body's safety and threat facts; both renderers' page
-        # headers read them (#316 batch 2b).
+        # headers read them (#316 batch 2b). A Wake that reports a safety is
+        # the record opening over the body standing in the hall
+        # (server/characters.py publish), so the facts from that body's own
+        # zone views stay true and stay shown. A Wake with no body clears
+        # both (#386, review 7498531495: not a defect).
         shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
         reported = shown.get('body_safety', shown.get('me', {}).get('safety'))
         if reported in ('safe', 'pocket', 'contested', 'open'):
