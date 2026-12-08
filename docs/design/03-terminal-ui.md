@@ -623,6 +623,14 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
 - Inside a core, the viewport shows the core's room graph the same way,
   and the current room's contents as a short list beneath it.
 - Black ICE hits flash the whole border red for one frame at every tier.
+- With a job, the hint row follows the street's rule (11): `Next:` first,
+  then the E/B/J context, then whole key-help groups. While live ICE is
+  in the room, the combat row keeps the hint row and JOB carries the job.
+  On the district map, while the job's core is marked, one row under the
+  caption names it: the building's middle row as drawn, in the mark
+  style, then `<core>  marked`. It is shown whole or not at all, and never
+  while you stand on that building. Where the side panel has a free row,
+  JOB's action wraps at whole words to two rows (#316 stumble batch).
 
 Core graphs use at most 8x4 authored positions; the current room's
 contents sit beneath the graph rather than below seven rig slots in the
