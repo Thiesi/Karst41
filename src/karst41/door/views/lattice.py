@@ -562,12 +562,15 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     for index, text in enumerate(lines):
         buffer.put(area.x+1, area.y+graph_height+index, text, palette.style("title" if index == 0 else "text"))
     legend = False
-    if room is None and marked and graph_height+len(lines) < area.height:
+    filled = next((c for c in cells if c["id"] in marked and c["id"] != me.get("cell")), None)
+    if room is None and filled is not None and graph_height+len(lines) < area.height:
         # #316 stumble (b2) (presentation lead 7499961374): one legend row
         # under the caption ties the marked building to its name without
         # colour: its middle row as the map draws it, in the mark style, then
         # `<core_label>  marked`. Whole or not at all; JOB still says marked.
-        cell = next(c for c in cells if c["id"] in marked)
+        # Not while you stand on it: your own cell is never filled (4f), so
+        # there is no teal building for the row to name.
+        cell = filled
         initial = core_initial(cell)
         glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building
                  else glyphs['lattice-core-left']+initial+glyphs['lattice-core-right'])

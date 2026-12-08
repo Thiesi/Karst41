@@ -113,9 +113,21 @@ def test_b1_in_a_core_next_leads_until_live_ice_takes_the_row_back(info, cold_ch
 
 # --- b2: the legend row ----------------------------------------------------------
 
+def standing(body: dict, cell: str) -> dict:
+    moved = deepcopy(body)
+    moved['me']['cell'] = cell
+    return moved
+
+
+def map_rows(buffer, layout) -> list[str]:
+    area = layout.viewport
+    return [''.join(buffer.cells[y][x].glyph for x in range(area.x+1, area.x+area.width-1)).rstrip()
+            for y in range(area.y, area.y+area.height)]
+
+
 @pytest.mark.parametrize('size, glyph', [((80, 24), '▐C▌'), ((132, 50), '║C║')], ids=['80x24', '132x50'])
 def test_b2_the_legend_row_draws_the_marked_building_and_its_name(cold_chain, size, glyph):
-    buffer, layout, palette = draw(deepcopy(cold_chain.district), size)
+    buffer, layout, palette = draw(standing(cold_chain.district, 'lat-vatside-c08'), size)  # Signal rack 08.
     area = layout.viewport
     text = glyph+' Cold Chain Relay  '+MARKED
     rows = {y: ''.join(buffer.cells[y][x].glyph for x in range(area.x+1, area.x+area.width-1)).rstrip()
@@ -129,21 +141,25 @@ def test_b2_the_legend_row_draws_the_marked_building_and_its_name(cold_chain, si
     assert all(buffer.cells[y][at+i].style == palette.style('objective_mark') for i in range(len(MARKED)))
 
 
-def test_b2_no_legend_without_a_mark_inside_a_core_or_without_a_free_row(ledger, cold_chain):
-    for body, size in ((unmarked(cold_chain.district), (80, 24)), (deepcopy(cold_chain.core), (80, 24)),
-                       (deepcopy(cold_chain.core), (132, 50))):
+def test_b2_no_legend_without_a_mark_inside_a_core_or_on_the_marked_building(cold_chain):
+    """Standing on the relay's entrance (the fixture's cell): your own cell is
+    never filled (4f), so no teal building is there for the row to name."""
+    rack = standing(cold_chain.district, 'lat-vatside-c08')
+    for body, size in ((unmarked(rack), (80, 24)), (deepcopy(cold_chain.core), (80, 24)),
+                       (deepcopy(cold_chain.core), (132, 50)), (deepcopy(cold_chain.district), (80, 24)),
+                       (deepcopy(cold_chain.district), (132, 50))):
         buffer, layout, _ = draw(body, size)
-        area = layout.viewport
-        rows = [''.join(buffer.cells[y][x].glyph for x in range(area.x+1, area.x+area.width-1))
-                for y in range(area.y, area.y+area.height)]
-        assert not any(row.lstrip().startswith(('▐C▌', '║C║')) for row in rows)
-    # At 80x24 the Ledger's caption takes all three rows: no legend, JOB still says marked.
-    buffer, layout, _ = draw(view(ledger), (80, 24))
-    area = layout.viewport
-    rows = [''.join(buffer.cells[y][x].glyph for x in range(area.x+1, area.x+area.width-1)).rstrip()
-            for y in range(area.y, area.y+area.height)]
-    assert not any('Civic Ledger  marked' in row for row in rows)
-    assert 'Civic Ledger  marked' in side_rows(buffer, layout)
+        assert not any(row.startswith(('▐C▌', '║C║')) for row in map_rows(buffer, layout)), size
+
+
+def test_b2_with_no_free_row_under_the_caption_job_alone_says_marked(ledger, cold_chain):
+    """At 80x24 the caption takes all three rows from the Ledger fixture's cell
+    and from Signal rack 14: no legend, JOB still says marked."""
+    for body, word in ((view(ledger), 'Civic Ledger  marked'),
+                       (standing(cold_chain.district, 'lat-vatside-c14'), MARKED)):
+        buffer, layout, _ = draw(body, (80, 24))
+        assert not any(row.startswith(('▐C▌', '║C║')) for row in map_rows(buffer, layout))
+        assert word in side_rows(buffer, layout)
 
 
 # --- b3: the JOB wrap ------------------------------------------------------------
