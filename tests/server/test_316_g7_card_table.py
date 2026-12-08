@@ -418,3 +418,39 @@ def test_g7_the_table_offers_no_e_hint_while_its_scene_plays_and_e_still_does_no
     run(game, 1)
     seat(game, caller)
     assert sim.interaction_target(avatar).focus.verb == 'sit at'  # Back after the scene.
+
+
+def rotation_played(record, before: int) -> str | None:
+    said = [text for _, text, who in record[before:] if who is not None]
+    return next((name for name, lines in zip(ROTATION, DEFAULTS) if said and said[0] == lines[0]), None)
+
+
+def test_383_a_scene_broken_before_the_first_card_line_keeps_its_rotation_place(monkeypatch):
+    """#383 item 1 (review 7488770375): the rotation advanced when the scene
+    was picked, so a scene broken in its first second was skipped for good.
+    It now advances once the first card player's line is said."""
+    game, caller, pid = row()
+    record = spoken(game, monkeypatch)
+    start = zlib.crc32(pid.encode('utf-8')) % 3
+    key = f'{ROW}:{TABLE}'
+    player = game.core.characters.players[pid]
+    press_e(game, caller)
+    run(game, 1)  # Only the opening is said.
+    game.core.characters.sim.log(caller.session, 'G7 test alarm.', kind='danger')
+    run(game, 2)
+    assert caller.session.id not in game.core.table_scenes.running
+    assert player.progress.get(KEY, {}).get(key, {}).get('next') is None  # Not advanced.
+    before = len(record)
+    press_e(game, caller)
+    run(game, 40)
+    assert rotation_played(record, before) == ROTATION[start]  # The same scene, now heard through.
+    assert player.progress[KEY][key]['next'] == (start + 1) % 3
+    # Broken after the first card line: that scene counts, and the next E plays the following one.
+    before = len(record)
+    press_e(game, caller)
+    first_gap = ceil(pace_seconds(OPENING) * TICK_HZ)
+    run(game, (first_gap + 2) / TICK_HZ)  # The opening and line A are said.
+    assert rotation_played(record, before) == ROTATION[(start + 1) % 3]
+    place(game, caller, ROW, away(game))
+    run(game, 2)
+    assert player.progress[KEY][key]['next'] == (start + 2) % 3
