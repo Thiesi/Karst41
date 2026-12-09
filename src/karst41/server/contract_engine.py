@@ -593,8 +593,10 @@ class Contracts:
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
-            pacing = self.completion_lines(before) if success else {}  # #316 G1: before every notice.
+            pacing: dict[str, Session] = {}  # Bound first: `finally` ends a partial capture (#381).
             try:
+                if success:
+                    self.completion_lines(before, pacing)  # #316 G1: before every notice.
                 if previous:
                     previous(success)
                 if not success:
@@ -610,7 +612,7 @@ class Contracts:
                 self.paced.update(pacing)
         effect['callback'] = committed
 
-    def completion_lines(self, before: dict[str, tuple[str, int]]) -> dict[str, Session]:
+    def completion_lines(self, before: dict[str, tuple[str, int]], pacing: dict[str, Session]) -> None:
         """#316 G1: each stage this commit completed logs its `receipt_line` to
         every participant. Its `speech` (as its NPC) goes only to the player
         who completed it, before the receipt, and paces what follows for that
@@ -621,9 +623,13 @@ class Contracts:
         (creative lead, via the technical lead). For the player who
         completed it, what follows the stage's first line (its speech, else
         its receipt) is paced (`karst41.server.paced`, route (b)
-        7448590369, all three night jobs since 7449410716): returns the
-        callers whose pace is capturing, by session id."""
-        pacing: dict[str, Session] = {}
+        7448590369, all three night jobs since 7449410716): fills `pacing`
+        with the callers whose pace is capturing, by session id, as each
+        begins, so a raise part-way still ends their capture (#381).
+        A pace still releasing an earlier beat for the player who completed
+        the stage is flushed first, as for a reply to their own key
+        (`paced.intercept`): this commit is the reply to their key, one
+        commit late (#381, technical lead's ruling B). Crewmates keep theirs."""
         for instance in self.state.engine.instances.values():
             state, index = before.get(instance.id, (None, 0))
             if state != 'active' or instance.state not in ('active', 'complete'):
@@ -638,6 +644,8 @@ class Contracts:
                     session = self.game.combat.session(pid)
                     if session is None:
                         continue
+                    if pid == actor and session.pace is not None and not session.pace.capturing:
+                        paced.flush(session)  # #381: the earlier beats at once, in order; then this one paces.
                     if stage.speech and stage.speech_by and pid == actor:
                         self.speak_for(session, pid, stage.speech_by, stage.speech)
                         if self.dialogue is not None and pid in self.game.players:
@@ -653,7 +661,6 @@ class Contracts:
                             # #379, after the presentation lead's 7449410716).
                             paced.begin(session, stage.receipt_line)
                             pacing[session.id] = session
-        return pacing
 
     def speak_for(self, session: Session, pid: str, template: str, text: str) -> None:
         """`text` as the speech of the nearest `template` body beside the
