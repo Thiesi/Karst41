@@ -302,15 +302,24 @@ class NativeProbe:
             blocking=lambda:{a.position for a in zone.actors.values() if a is not av.actor and not any(a is p for p in passing)}
             occupied=blocking()
             if not callable(target) and destination in occupied:
-                # #371 (the #338 pattern): an actor standing on a fixed
-                # destination held the caller until the deadline (S11's
-                # (44,3), run s370). Anyone there is moved to the free tile
-                # nearest it + (0,4) through World.free_tile and World.enter,
-                # their own entry rules, and recorded in `moved_aside`.
-                moved=clear(self.service.world,zone.id,destination,keep=(av.actor,*passing))
-                self.moved_aside.append({"zone":zone.id,"tile":list(destination),"moved":moved})
-                self.report(f"MOVED ASIDE {zone.id} {destination}: {', '.join(moved)}")
-                occupied=blocking()
+                if abs(start[0]-destination[0])+abs(start[1]-destination[1])==1:
+                    # #371 (the #338 pattern): an actor standing on a fixed
+                    # destination held the caller until the deadline (S11's
+                    # (44,3), run s370). Anyone there is moved to the free tile
+                    # nearest it + (0,4) through World.free_tile and World.enter,
+                    # their own entry rules, and recorded in `moved_aside`.
+                    # #375: only at the last step, and the key follows with
+                    # nothing awaited but the caller's own move cooldown.
+                    moved=clear(self.service.world,zone.id,destination,keep=(av.actor,*passing))
+                    self.moved_aside.append({"zone":zone.id,"tile":list(destination),"moved":moved})
+                    self.report(f"MOVED ASIDE {zone.id} {destination}: {', '.join(moved)}")
+                    occupied=blocking()
+                else:
+                    # #375: further out, plan through it. A patrol crossing the
+                    # tile walks on; cleared early, S11's core-plaza wardens
+                    # were set back on their own approach and moved up to 28
+                    # times in a row (s389).
+                    occupied=occupied-{destination}
             pending,previous=deque([start]),{start:None}
             exits={e.tile for e in zone.template.meta.exits if e.kind=="street"}
             while pending and destination not in previous:
