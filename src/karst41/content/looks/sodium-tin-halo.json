@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "sodium-tin-halo",
+  "theme": "sodium-street",
+  "regions": [
+    {"rect": [8, 5, 6, 12], "theme": "sodium-alley"},
+    {"rect": [8, 9, 27, 3], "theme": "sodium-lamp"},
+    {"circle": [11, 7, 2], "theme": "sodium-door-blue"},
+    {"circle": [10, 14, 1], "theme": "sodium-door-teal"},
+    {"rect": [13, 5, 20, 3], "theme": "sodium-door-orange"},
+    {"circle": [32, 8, 2], "theme": "sodium-door-pink"},
+    {"rect": [14, 13, 20, 4], "theme": "sodium-alley"},
+    {"circle": [15, 13, 1], "theme": "sodium-door-violet"},
+    {"circle": [24, 14, 1], "theme": "sodium-door-blue"},
+    {"circle": [29, 13, 1], "theme": "sodium-door-teal"}
+  ],
+  "signs": [
+    {"at": [9, 4], "text": " TIN HALO ", "role": "thing_sign_amber"},
+    {"at": [23, 4], "text": " DOLF ", "role": "thing_sign_orange"},
+    {"at": [13, 17], "text": "1", "role": "thing_sign_pink"},
+    {"at": [18, 17], "text": "2", "role": "thing_sign_pink"},
+    {"at": [23, 17], "text": "3", "role": "thing_sign_pink"},
+    {"at": [29, 17], "text": " FERRY ", "role": "thing_sign_cyan"}
+  ],
+  "marks": [
+    {"at": [14, 5], "text": "╡:╞╡:╞╡:╞", "role": "brass"},
+    {"at": [25, 5], "text": "╡:╞╡:╞", "role": "brass"},
+    {"at": [14, 8], "text": "┬ ┬", "role": "stool"},
+    {"at": [20, 8], "text": "┬ ┬", "role": "stool"},
+    {"at": [26, 8], "text": "┬", "role": "stool"},
+    {"at": [30, 8], "text": "┬", "role": "stool"},
+    {"at": [14, 11], "text": "─ ─ ─ ─ ─ ─ ─ ─ →", "role": "brass"},
+    {"at": [14, 13], "text": "╔═╗", "role": "booth"},
+    {"at": [14, 14], "text": "╚═╝", "role": "booth"},
+    {"at": [19, 13], "text": "╔═╗", "role": "booth"},
+    {"at": [19, 14], "text": "╚═╝", "role": "booth"},
+    {"at": [24, 13], "text": "╔═╗", "role": "booth"},
+    {"at": [24, 14], "text": "╚═╝", "role": "booth"},
+    {"at": [10, 8], "text": "╔╗", "role": "brass"},
+    {"at": [11, 9], "text": "╚", "role": "brass"},
+    {"at": [11, 11], "text": "╔", "role": "brass"},
+    {"at": [10, 12], "text": "╚╝", "role": "brass"}
+  ],
+  "names": {
+    "cover-1": "Bar rail",
+    "cover-2": "Bar rail"
+  },
+  "observations": [
+    {"rect": [26, 1, 10, 3], "text": "You can hear the glasses. The words stop at the door."},
+    {"rect": [30, 5, 7, 8], "text": "Three screens. A drink that never gets any lower.", "night": "Three screens light the same untouched drink."},
+    {"rect": [8, 5, 5, 4], "text": "Half the work slips have the same neat tear."},
+    {"rect": [8, 13, 5, 4], "text": "A ring of coins marks the varnish by the market."},
+    {"rect": [6, 4, 8, 13], "text": "Forty years of smoke on the lids of those cans.", "night": "The cans give a little chime when the door shuts."},
+    {"rect": [13, 5, 17, 5], "text": "You smell cut fruit. Someone here can afford it.", "night": "Along the bar a line of wet glass rings overlaps."},
+    {"rect": [12, 13, 20, 5], "text": "In the booths every coat hangs inside out."},
+    {"text": "A stitch of light runs along the weld over the bar.", "night": "You catch the red of the street in the bottles."}
+  ],
+  "labels": {
+    "halo-contract-board": "Work",
+    "halo-market-board": "Market",
+    "ferrymen-liaison": "Ferrymen",
+    "halo-bar": "Bar",
+    "halo-cabinet-hardware": "Cabinet",
+    "halo-back-room": "Back room"
+  }
+}

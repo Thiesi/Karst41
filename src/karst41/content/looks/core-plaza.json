@@ -3,231 +3,88 @@
   "id": "core-plaza",
   "theme": "core-street",
   "regions": [
-    {
-      "theme": "core-lane",
-      "rect": [
-        1,
-        1,
-        88,
-        3
-      ]
-    },
-    {
-      "theme": "core-lane",
-      "rect": [
-        1,
-        35,
-        88,
-        4
-      ]
-    },
-    {
-      "theme": "core-paving",
-      "rect": [
-        30,
-        9,
-        30,
-        19
-      ]
-    },
-    {
-      "theme": "core-lamp",
-      "circle": [
-        36,
-        13,
-        3
-      ]
-    },
-    {
-      "theme": "core-lamp",
-      "circle": [
-        54,
-        13,
-        3
-      ]
-    },
-    {
-      "theme": "core-rim",
-      "rect": [
-        39,
-        13,
-        12,
-        11
-      ]
-    },
-    {
-      "theme": "core-water",
-      "rect": [
-        40,
-        14,
-        10,
-        9
-      ]
-    }
+    {"theme": "core-lane", "rect": [1, 1, 88, 3]},
+    {"theme": "core-lane", "rect": [1, 35, 88, 4]},
+    {"theme": "core-paving", "rect": [30, 9, 30, 19]},
+    {"theme": "core-lamp", "circle": [36, 13, 3]},
+    {"theme": "core-lamp", "circle": [54, 13, 3]},
+    {"theme": "core-rim", "rect": [39, 13, 12, 11]},
+    {"theme": "core-water", "rect": [40, 14, 10, 9]},
+    {"rect": [4, 5, 12, 2], "theme": "core-paving"},
+    {"rect": [62, 28, 12, 4], "theme": "core-paving"},
+    {"rect": [1, 30, 12, 6], "theme": "core-lane"},
+    {"rect": [61, 10, 3, 17], "theme": "core-lane"},
+    {"rect": [58, 33, 8, 2], "theme": "sodium-door-pink"},
+    {"rect": [73, 5, 10, 2], "theme": "core-paving"}
   ],
   "signs": [
-    {
-      "at": [
-        4,
-        0
-      ],
-      "text": " KESTREL BANK ",
-      "role": "thing_sign_amber"
-    },
-    {
-      "at": [
-        24,
-        0
-      ],
-      "text": " CIVIC AUTHORITY ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        44,
-        0
-      ],
-      "text": " NOODLES ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        55,
-        0
-      ],
-      "text": " TICKETS ",
-      "role": "thing_sign_green"
-    },
-    {
-      "at": [
-        67,
-        0
-      ],
-      "text": " OSTROM SHOWROOM ",
-      "role": "thing_sign_cyan"
-    },
-    {
-      "at": [
-        24,
-        39
-      ],
-      "text": " PRECINCT ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        55,
-        39
-      ],
-      "text": " NEON STAIR ",
-      "role": "thing_sign_pink"
-    }
+    {"at": [4, 0], "text": " KESTREL BANK ", "role": "thing_sign_amber"},
+    {"at": [24, 0], "text": " CIVIC AUTHORITY ", "role": "thing_sign_blue"},
+    {"at": [44, 0], "text": " NOODLES ", "role": "thing_sign_pink"},
+    {"at": [55, 0], "text": " TICKETS ", "role": "thing_sign_green"},
+    {"at": [67, 0], "text": " OSTROM SHOWROOM ", "role": "thing_sign_cyan"},
+    {"at": [24, 39], "text": " PRECINCT ", "role": "thing_sign_blue"},
+    {"at": [55, 39], "text": " NEON STAIR ", "role": "thing_sign_pink"}
   ],
   "marks": [
-    {
-      "line": [
-        [
-          1,
-          4
-        ],
-        [
-          88,
-          4
-        ]
-      ],
-      "glyph": "─",
-      "role": "paint"
-    },
-    {
-      "at": [
-        75,
-        2
-      ],
-      "text": "CLINIC ROW →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        4,
-        36
-      ],
-      "text": "← TRAMS",
-      "role": "paint"
-    },
-    {
-      "at": [
-        30,
-        36
-      ],
-      "text": "PRECINCT",
-      "role": "paint"
-    },
-    {
-      "at": [
-        58,
-        36
-      ],
-      "text": "SODIUM ROW",
-      "role": "paint"
-    },
-    {
-      "at": [
-        80,
-        36
-      ],
-      "text": "TERRACES",
-      "role": "paint"
-    },
-    {
-      "at": [
-        75,
-        3
-      ],
-      "text": "← NEON STAIR",
-      "role": "paint"
-    },
-    {
-      "at": [
-        56,
-        8
-      ],
-      "text": "NEON STAIR ↓",
-      "role": "paint"
-    }
+    {"line": [[1, 4],[88, 4]], "glyph": "─", "role": "paint"},
+    {"at": [75, 2], "text": "CLINIC ROW →", "role": "paint"},
+    {"at": [4, 36], "text": "← TRAMS", "role": "paint"},
+    {"at": [30, 36], "text": "PRECINCT", "role": "paint"},
+    {"at": [58, 36], "text": "SODIUM ROW", "role": "paint"},
+    {"at": [80, 36], "text": "TERRACES", "role": "paint"},
+    {"at": [75, 3], "text": "← NEON STAIR", "role": "paint"},
+    {"at": [56, 8], "text": "NEON STAIR ↓", "role": "paint"},
+    {"at": [4, 6], "text": "╘═══╤═══╧═══╛", "role": "brass"},
+    {"at": [72, 6], "text": "╘═══╤═══╧═══╛", "role": "window_cool"},
+    {"at": [39, 13], "text": "╔══════════╗", "role": "window_cool"},
+    {"at": [39, 23], "text": "╚══════════╝", "role": "window_cool"},
+    {"line": [[39, 14],[39, 22]], "glyph": "║", "role": "platform"},
+    {"line": [[50, 14],[50, 22]], "glyph": "║", "role": "platform"},
+    {"at": [33, 12], "text": "╔═══", "role": "road"},
+    {"at": [53, 12], "text": "═══╗", "role": "road"},
+    {"at": [33, 24], "text": "╚═══", "role": "road"},
+    {"at": [53, 24], "text": "═══╝", "role": "road"},
+    {"at": [34, 10], "text": "M E R I D I A N", "role": "chalk"},
+    {"at": [36, 27], "text": "─  ─  ─  ─  ─  ─", "role": "road"},
+    {"at": [5, 32], "text": "← HUB", "role": "guide_blue"},
+    {"at": [13, 31], "text": "╔═══╧═══╗", "role": "platform"},
+    {"at": [14, 32], "text": "WARDENS", "role": "chalk"},
+    {"at": [56, 30], "text": "LEDGER →", "role": "guide_blue"},
+    {"at": [65, 28], "text": "CIVIC", "role": "letter"},
+    {"at": [65, 31], "text": "╞═══╧══╧══╡", "role": "platform"},
+    {"at": [80, 28], "text": "TERRACES", "role": "chalk"},
+    {"at": [58, 33], "text": "─┬─┬─┬──", "role": "booth"},
+    {"at": [58, 34], "text": "─┴─┴─┴──", "role": "booth"},
+    {"line": [[62, 11],[62, 27]], "glyph": "│", "role": "booth"},
+    {"at": [60, 19], "text": "  ↓", "role": "booth"},
+    {"at": [65, 20], "text": "ROW ↓", "role": "booth"},
+    {"at": [5, 13], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [81, 13], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [5, 23], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [81, 23], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [4, 17], "text": "TRAMS ↓", "role": "chalk"},
+    {"at": [71, 17], "text": "╞══╡", "role": "road"},
+    {"at": [71, 18], "text": "╞══╡", "role": "road"},
+    {"at": [75, 18], "text": " CLINICS ↑", "role": "chalk"},
+    {"at": [16, 9], "text": "┌────┐", "role": "stool"},
+    {"at": [16, 12], "text": "└────┘", "role": "stool"},
+    {"at": [16, 24], "text": "┌────┐", "role": "stool"},
+    {"at": [16, 27], "text": "└────┘", "role": "stool"},
+    {"at": [69, 9], "text": "┌────┐", "role": "stool"},
+    {"at": [69, 12], "text": "└────┘", "role": "stool"},
+    {"at": [69, 24], "text": "┌────┐", "role": "stool"},
+    {"at": [69, 27], "text": "└────┘", "role": "stool"}
   ],
   "glints": [
-    [
-      41,
-      18
-    ],
-    [
-      42,
-      18
-    ],
-    [
-      43,
-      17
-    ],
-    [
-      44,
-      17
-    ],
-    [
-      45,
-      17
-    ],
-    [
-      46,
-      17
-    ],
-    [
-      47,
-      18
-    ],
-    [
-      48,
-      18
-    ]
+    [41, 18],
+    [42, 18],
+    [43, 17],
+    [44, 17],
+    [45, 17],
+    [46, 17],
+    [47, 18],
+    [48, 18]
   ],
   "glint_role": "ring_glint",
   "names": {
@@ -240,5 +97,33 @@
     "The fountain hisses. It has run on the same water for forty years.",
     "A Warden checks a pass and hands it back.",
     "A courier drone ticks past at head height."
-  ]
+  ],
+  "observations": [
+    {"rect": [1, 1, 16, 7], "text": "The little camera above the bank turns with you."},
+    {"rect": [1, 30, 17, 9], "text": "The tram bells carry up through the stone."},
+    {"rect": [31, 10, 27, 17], "text": "You feel the mist. Forty years on the same water.", "night": "The Ring is whole in the water for a second."},
+    {"rect": [61, 26, 18, 8], "text": "There are pencil corrections on a printed decree."},
+    {"rect": [74, 29, 15, 10], "text": "You smell the Terraces before you reach the steps."},
+    {"rect": [52, 31, 20, 8], "text": "One step down, the music comes through your shoes.", "night": "Pink light climbs the steps out of Sodium Row."},
+    {"rect": [73, 1, 16, 7], "text": "The first thing you see is your face on a screen."},
+    {"rect": [1, 24, 35, 12], "text": "Two old bullet holes in the Warden crest."},
+    {"rect": [25, 5, 39, 7], "text": "Shoe prints dry in perfect arcs around the pool."},
+    {"rect": [69, 9, 20, 20], "text": "Every planter is just tall enough to hide behind."},
+    {"text": "The civic clocks agree down to the second.", "night": "The Ring hangs in pieces above the fountain."}
+  ],
+  "labels": {
+    "plaza-general-vendor": "Supplies",
+    "warden-recruiter": "Wardens",
+    "civic-notice-board": "Civic",
+    "civic-descent": "Descent",
+    "kestrel-bank": "Bank",
+    "plaza-public-1": "Public jack",
+    "plaza-public-2": "Public jack",
+    "plaza-public-3": "Public jack",
+    "plaza-public-4": "Public jack",
+    "to-clinics": "Clinic Row",
+    "to-sodium-row": "Sodium Row",
+    "to-tram-hub": "Tram Hub",
+    "to-terraces-blocks": "Block Street"
+  }
 }

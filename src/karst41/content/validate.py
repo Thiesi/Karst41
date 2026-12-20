@@ -793,6 +793,19 @@ class _Validator:
                         points = behaviour.params.get("waypoints")
                         if not isinstance(points, list) or not points or any(not isinstance(p, list) or len(p) != 2 or any(type(n) is not int for n in p) or not self.passable(zone, tuple(p)) for p in points):
                             self.report(*owner, f"{label}: patrol needs passable waypoints", sp.id)
+                        elif 'platform' in behaviour.params or 'duty' in behaviour.params:
+                            from karst41.server.world.exits import TRAM_INTERVAL_SECONDS
+                            gate = behaviour.params.get('platform')
+                            duty = behaviour.params.get('duty')
+                            exits = {ex.id for ex in zone.meta.exits if ex.kind == 'tram' and not ex.hidden}
+                            reserved = {ex.tile for ex in zone.meta.exits} | {o.tile for o in zone.meta.objects}
+                            if (not isinstance(gate, str) or gate not in exits or not isinstance(duty, list)
+                                    or len(duty) != len(points) or behaviour.params.get('bounce')
+                                    or any(type(n) is not int or not 0 <= n < TRAM_INTERVAL_SECONDS for n in duty)
+                                    or sorted(set(duty)) != duty or duty[0] != 0
+                                    or any(tuple(p) in reserved for p in points)):
+                                self.report(*owner, f"{label}: platform duty needs a public tram and ordered "
+                                            "seconds starting at zero, one per free waypoint", sp.id)
             if sp.count < 1:
                 self.report(*owner, f"{label}: count must be at least 1", sp.id)
             if sum((sp.tile is not None, sp.region is not None, bool(sp.posts))) != 1:

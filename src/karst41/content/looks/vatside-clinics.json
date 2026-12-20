@@ -92,6 +92,60 @@
         10,
         6
       ]
+    },
+    {
+      "rect": [
+        12,
+        6,
+        8,
+        4
+      ],
+      "theme": "vat-yard"
+    },
+    {
+      "rect": [
+        42,
+        6,
+        9,
+        4
+      ],
+      "theme": "vat-yard"
+    },
+    {
+      "rect": [
+        23,
+        6,
+        8,
+        7
+      ],
+      "theme": "vat-alley"
+    },
+    {
+      "rect": [
+        6,
+        14,
+        13,
+        2
+      ],
+      "theme": "vat-boulevard"
+    },
+    {
+      "rect": [
+        26,
+        17,
+        14,
+        5
+      ],
+      "theme": "vat-alley"
+    },
+    {
+      "rect": [
+        2,
+        25,
+        4,
+        8
+      ],
+      "theme": "sodium-door-blue"
     }
   ],
   "signs": [
@@ -248,6 +302,222 @@
       ],
       "text": "MERIDIAN PLAZA →",
       "role": "paint"
+    },
+    {
+      "at": [
+        24,
+        2
+      ],
+      "text": "─ ─ ─ ─ ─ →",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        40,
+        3
+      ],
+      "text": "← WAKE HALL",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        55,
+        3
+      ],
+      "text": "PLAZA →",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        63,
+        2
+      ],
+      "text": "─ ─ ─ →",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        6,
+        7
+      ],
+      "text": "╔═══╤══╗",
+      "role": "stool"
+    },
+    {
+      "at": [
+        6,
+        9
+      ],
+      "text": "╚═══╧══╝",
+      "role": "stool"
+    },
+    {
+      "at": [
+        6,
+        10
+      ],
+      "text": "┴┴┴┴",
+      "role": "road"
+    },
+    {
+      "at": [
+        40,
+        7
+      ],
+      "text": "╘═══╤══╛",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        48,
+        10
+      ],
+      "text": "╙═╤═╜",
+      "role": "stool"
+    },
+    {
+      "at": [
+        68,
+        7
+      ],
+      "text": "╔═══╗",
+      "role": "stool"
+    },
+    {
+      "at": [
+        68,
+        9
+      ],
+      "text": "╚═══╝",
+      "role": "stool"
+    },
+    {
+      "at": [
+        25,
+        6
+      ],
+      "text": "┬┬┬┬",
+      "role": "seat"
+    },
+    {
+      "at": [
+        25,
+        8
+      ],
+      "text": "┬┬┬┬",
+      "role": "seat"
+    },
+    {
+      "at": [
+        25,
+        10
+      ],
+      "text": "┬┬┬┬",
+      "role": "seat"
+    },
+    {
+      "at": [
+        24,
+        12
+      ],
+      "text": "QUEUE",
+      "role": "chalk"
+    },
+    {
+      "at": [
+        5,
+        14
+      ],
+      "text": "CLINIC ↑",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        43,
+        14
+      ],
+      "text": "↑ DRUGS",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        28,
+        17
+      ],
+      "text": "╞═══╤═╤═╡",
+      "role": "platform"
+    },
+    {
+      "at": [
+        29,
+        19
+      ],
+      "text": "─ ─ ─",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        28,
+        20
+      ],
+      "text": "─ ─ ─ ─",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        37,
+        20
+      ],
+      "text": "╡",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        4,
+        26
+      ],
+      "text": "╘════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        5,
+        31
+      ],
+      "text": "CITY TRAM",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        60,
+        27
+      ],
+      "text": "VAT ROW →",
+      "role": "chalk"
+    },
+    {
+      "at": [
+        70,
+        30
+      ],
+      "text": "══════",
+      "role": "window_cool"
+    },
+    {
+      "at": [
+        8,
+        23
+      ],
+      "text": "← TRAM",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        41,
+        25
+      ],
+      "text": "SUPPLY  ──  ──  ──",
+      "role": "road"
     }
   ],
   "names": {
@@ -259,5 +529,115 @@
     "A polite overhead voice reminds you that your clone insurance premium is due.",
     "An orderly mops a floor that was already clean.",
     "A clinic door sighs open and shut."
-  ]
+  ],
+  "observations": [
+    {
+      "rect": [
+        1,
+        1,
+        18,
+        4
+      ],
+      "text": "A dryer blows the vat smell out of your clothes."
+    },
+    {
+      "rect": [
+        1,
+        5,
+        21,
+        8
+      ],
+      "text": "There are two prices. One if you can wait."
+    },
+    {
+      "rect": [
+        39,
+        6,
+        20,
+        6
+      ],
+      "text": "The little white boxes are chained to the counter."
+    },
+    {
+      "rect": [
+        22,
+        1,
+        15,
+        12
+      ],
+      "text": "The sign says KEEP YOUR PREMIUM CURRENT."
+    },
+    {
+      "rect": [
+        60,
+        1,
+        19,
+        4
+      ],
+      "text": "The stone turns black halfway to Meridian Plaza.",
+      "night": "The white signs make your shadow blue."
+    },
+    {
+      "rect": [
+        59,
+        5,
+        19,
+        9
+      ],
+      "text": "The glass goes dark when you look through it."
+    },
+    {
+      "rect": [
+        26,
+        13,
+        16,
+        11
+      ],
+      "text": "The cold pipe leaves a white line on the street."
+    },
+    {
+      "rect": [
+        1,
+        25,
+        22,
+        8
+      ],
+      "text": "The platform smells of steel and wet bandages."
+    },
+    {
+      "rect": [
+        64,
+        23,
+        15,
+        10
+      ],
+      "text": "You can feel the pumps in the soles of your feet."
+    },
+    {
+      "text": "You see one dirty footprint on the whole street.",
+      "night": "Condensation drops from the clinic signs."
+    }
+  ],
+  "labels": {
+    "sablier-main-clinic": "Surgery",
+    "clinic-pharmacy": "Pharmacy",
+    "cold-chain-relay": "Cold Chain",
+    "clinic-public-east": "Public",
+    "clinic-public-west": "Public",
+    "to-core-plaza": "Plaza",
+    "to-wake-hall": "Wake Hall",
+    "to-tram-hub": "Tram",
+    "to-vat-row": "Vat Row",
+    "sablier-descent": "Descent",
+    "kestrel-bank": "Bank"
+  },
+  "services": {
+    "to-tram-hub": {
+      "windows": [
+        "White sleeves on a line. Each one opens as the car goes by.",
+        "In the dark glass you look like someone on the other side.",
+        "The speakers crackle. You feel the bells through your heels."
+      ]
+    }
+  }
 }

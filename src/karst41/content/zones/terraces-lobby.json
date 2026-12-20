@@ -3,6 +3,10 @@
   "id": "terraces-lobby",
   "name": "Residence Lobby",
   "district": "The Terraces",
+  "charted": true,
+  "public": [
+    [0,0,40,18]
+  ],
   "safety": "pocket",
   "sight_radius": 10,
   "spawn": [

@@ -14,7 +14,7 @@ from karst41 import truce_text
 from karst41.server.sessions import Session, Sessions
 from karst41.server.views.delta import ViewStore
 from karst41.server.views.zone_view import Perception, build
-from karst41.server.views import presentation
+from karst41.server.views import presentation, tram
 from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.registry import World
@@ -401,6 +401,7 @@ class ZoneSimulation:
 
     def publish(self, ctx: TickContext) -> None:
         node_time = self.clock.now_local()
+        now = self.clock.now_utc().timestamp()
         night = node_time.hour >= NIGHT_START_HOUR or node_time.hour < NIGHT_END_HOUR
         for session in ctx.sessions:
             if session.id not in self.views or session.closed:
@@ -410,12 +411,16 @@ class ZoneSimulation:
             kind = "text"
             if session.id in self.external_views:
                 kind, overlay = self.external_views[session.id]
+            elif avatar.travel and avatar.travel.exit.kind == "tram":
+                if avatar.travel.departed:
+                    overlay = tram.carriage(self.world.content, avatar.zone, avatar.travel, now, night)
+                # Waiting is still part of the street. People and warnings
+                # can reach the rider right up to the moment the door shuts.
             elif avatar.travel:
                 ride = avatar.travel
-                riding_text = "The tram hums." if ride.exit.kind == "tram" else "You travel between zones."
-                overlay = {"title": "The tram hums." if ride.exit.kind == "tram" and ride.departed else "TRAVEL",
-                           "lines": [riding_text if ride.departed else "You wait on the platform.",
-                                     "Arrival follows departure." if ride.departed else f"Departure in {max(0, int(ride.departure - self.clock.now_utc().timestamp()))} s."],
+                overlay = {"title": "TRAVEL",
+                           "lines": ["You travel between zones." if ride.departed else "You wait on the platform.",
+                                     "Arrival follows departure." if ride.departed else f"Departure in {max(0, int(ride.departure - now))} s."],
                            "hint": "Esc shows the log. The journey continues. Ctrl-X leaves." if ride.departed
                                    else "Move or Esc/B cancels boarding. Ctrl-X leaves."}
             elif session.id in self.maps:
@@ -434,9 +439,10 @@ class ZoneSimulation:
                                "page": page+1, "pages": pages, "hint": "PgUp/PgDn reads  Esc/B returns to the street"}
             if overlay is not None:
                 overlay = {**overlay, "me": {**overlay.get("me", {}), **self.place_context(avatar.actor)}}
-                if kind == "lattice":
-                    overlay["focus"], overlay["jack_focus"] = self.interaction_provider(session)
-                    if self.views[session.id].publish(session, overlay, ctx.tick, kind="lattice"):
+                if kind == "lattice" or "ride" in overlay:
+                    if kind == "lattice":
+                        overlay["focus"], overlay["jack_focus"] = self.interaction_provider(session)
+                    if self.views[session.id].publish(session, overlay, ctx.tick, kind=kind):
                         self.overlays[session.id] = kind, overlay
                     continue
                 if (kind, overlay) != self.overlays.get(session.id) or session.needs_full_view:
@@ -449,8 +455,10 @@ class ZoneSimulation:
                 continue
             zone = self.world.zones[avatar.zone]
             local = self.clock.now_local(session.door_info.get("timezone")).strftime("%H:%M")
-            focus, jack_focus = self.interaction_provider(session)
+            focus, jack_focus = (None, None) if avatar.travel else self.interaction_provider(session)
+            services = tram.board(self.world.content, avatar.zone, self.departures, now, avatar.travel)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
+                     services, bool(avatar.travel),
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
                      self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
@@ -468,7 +476,14 @@ class ZoneSimulation:
                 if remaining: body["hint"] = f"Weapon {remaining:.1f}s  " + body["hint"]
             self.crew_view(session, body)
             body['focus'], body['jack_focus'] = focus, jack_focus
-            if channel := avatar.actor.behaviour.get("channel"):
+            if services:
+                body["timetable"] = services
+            if avatar.travel:
+                stop = self.world.content.zones[avatar.travel.exit.target_zone].meta.name
+                body["boarding"] = stop
+                seconds = max(0, int(avatar.travel.departure - int(now)))
+                body["hint"] = f"{stop} in {seconds}s  Move or Esc/B cancels boarding. Ctrl-X leaves."
+            elif channel := avatar.actor.behaviour.get("channel"):
                 body["me"]["channel"] = dict(channel)
                 body["hint"] = f"{channel['label']} {channel['remaining']:.1f}s  Stay still; Esc/B cancels."
             elif focus or jack_focus:

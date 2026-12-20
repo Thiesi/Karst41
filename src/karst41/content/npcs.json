@@ -172,7 +172,8 @@
           }
         }
       ],
-      "xp": 0
+      "xp": 0,
+      "dialogue": "hub-clerk"
     },
     {
       "id": "npc-commuter",
@@ -199,7 +200,8 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "hub-shift"
     },
     {
       "id": "npc-sablier-orderly",
@@ -1444,6 +1446,108 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "npc-hub-porter",
+      "name": "Kestrel porter",
+      "faction": "kestrel",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                16,
+                25
+              ],
+              [
+                12,
+                6
+              ],
+              [
+                23,
+                9
+              ],
+              [
+                22,
+                15
+              ]
+            ],
+            "platform": "to-clinics",
+            "duty": [
+              0,
+              20,
+              47,
+              69
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "hub-porter"
+    },
+    {
+      "id": "npc-hub-collector",
+      "name": "Fare collector",
+      "faction": "kestrel",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                40,
+                18
+              ],
+              [
+                21,
+                25
+              ],
+              [
+                43,
+                6
+              ],
+              [
+                41,
+                15
+              ]
+            ],
+            "platform": "to-terraces-blocks",
+            "duty": [
+              0,
+              12,
+              39,
+              72
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "hub-collector"
     }
   ]
 }

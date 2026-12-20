@@ -732,6 +732,12 @@ class Npcs:
                 return
             if behaviour.kind == "patrol":
                 points = params.get("waypoints", [])
+                if platform := params.get("platform"):
+                    second = self.sim.departures.duty_second((zone.id, platform), self.combat.now())
+                    due = sum(at <= second for at in params['duty']) - 1
+                    # A single point holds the worker on station. Normal
+                    # patrol collision, avoidance and path bounds still apply.
+                    points = [points[due]]
                 patrol(actor, zone, [tuple(p) for p in points], tick, bool(params.get("bounce")), avoid,
                        self.patrol_routes.setdefault(actor.id, Route()))
                 return

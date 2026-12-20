@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "vatside-vat-row",
+  "theme": "vat-street",
+  "regions": [
+    {"rect": [8, 10, 18, 12], "theme": "vat-yard"},
+    {"rect": [17, 10, 1, 12], "theme": "vat-boulevard"},
+    {"rect": [7, 23, 20, 2], "theme": "vat-boulevard"},
+    {"rect": [34, 10, 18, 12], "theme": "vat-yard"},
+    {"rect": [43, 10, 1, 12], "theme": "vat-boulevard"},
+    {"rect": [33, 23, 20, 2], "theme": "vat-boulevard"},
+    {"rect": [60, 10, 18, 12], "theme": "vat-yard"},
+    {"rect": [69, 10, 1, 12], "theme": "vat-boulevard"},
+    {"rect": [59, 23, 20, 2], "theme": "vat-boulevard"}
+  ],
+  "signs": [
+    {"at": [2, 0], "text": " CLINIC ROW ", "role": "thing_sign_sablier"},
+    {"at": [70, 0], "text": " BLOCK STREET ", "role": "thing_sign_amber"},
+    {"at": [9, 9], "text": " VAT HALL 01 ", "role": "thing_sign_sablier"},
+    {"at": [9, 22], "text": " OUT ", "role": "thing_sign_street"},
+    {"at": [35, 9], "text": " VAT HALL 02 ", "role": "thing_sign_sablier"},
+    {"at": [35, 22], "text": " OUT ", "role": "thing_sign_street"},
+    {"at": [61, 9], "text": " VAT HALL 03 ", "role": "thing_sign_sablier"},
+    {"at": [61, 22], "text": " OUT ", "role": "thing_sign_street"}
+  ],
+  "marks": [
+    {"at": [5, 3], "text": "← CLINICS", "role": "guide_blue"},
+    {"at": [68, 3], "text": "BLOCK STREET →", "role": "guide"},
+    {"at": [33, 5], "text": "FILTER WATER   ────", "role": "stool"},
+    {"at": [3, 24], "text": "CLINICS ↑", "role": "guide_blue"},
+    {"at": [63, 25], "text": "CLINIC →", "role": "road"},
+    {"at": [78, 26], "text": "BLOCK ST ↑", "role": "guide"},
+    {"at": [37, 29], "text": "╘══════╤═════╛", "role": "stool"},
+    {"at": [34, 31], "text": "RETURN EMPTY PALLETS", "role": "road"},
+    {"at": [76, 33], "text": "SHAFT", "role": "road"},
+    {"line": [[17, 10],[17, 18]], "glyph": "│", "role": "window_cool"},
+    {"at": [17, 19], "text": "↓", "role": "guide"},
+    {"at": [15, 20], "text": " OUT ", "role": "letter"},
+    {"at": [17, 21], "text": "↓", "role": "guide"},
+    {"at": [18, 23], "text": "→", "role": "guide"},
+    {"at": [12, 7], "text": "↓ 01", "role": "window_cool"},
+    {"line": [[43, 10],[43, 18]], "glyph": "│", "role": "window_cool"},
+    {"at": [43, 19], "text": "↓", "role": "guide"},
+    {"at": [41, 20], "text": " OUT ", "role": "letter"},
+    {"at": [43, 21], "text": "↓", "role": "guide"},
+    {"at": [44, 23], "text": "→", "role": "guide"},
+    {"at": [38, 7], "text": "↓ 02", "role": "window_cool"},
+    {"line": [[69, 10],[69, 18]], "glyph": "│", "role": "window_cool"},
+    {"at": [69, 19], "text": "↓", "role": "guide"},
+    {"at": [67, 20], "text": " OUT ", "role": "letter"},
+    {"at": [69, 21], "text": "↓", "role": "guide"},
+    {"at": [70, 23], "text": "→", "role": "guide"},
+    {"at": [64, 7], "text": "↓ 03", "role": "window_cool"}
+  ],
+  "observations": [
+    {"rect": [8, 10, 18, 12], "text": "A light comes on. Your breath fogs the next tank."},
+    {"rect": [34, 10, 18, 12], "text": "A heartbeat. You check your pulse. It is slower."},
+    {"rect": [60, 10, 18, 12], "text": "No names in this hall. Just dates."},
+    {"rect": [70, 23, 11, 6], "text": "The only clean door here has no company mark."},
+    {"rect": [1, 22, 32, 8], "text": "Your bare feet remember the ridges in the floor."},
+    {"rect": [1, 1, 88, 7], "text": "The pumps shake the whole length of Vat Row.", "night": "One thousand pumps. One light in the office."},
+    {"rect": [39, 25, 11, 8], "text": "A human tooth sits in the bottom of a sample jar."},
+    {"text": "You smell brine and warm rubber."}
+  ],
+  "labels": {
+    "sablier-faction-vat": "Recovery",
+    "vat-technicians": "Technicians",
+    "vatline-hardware": "Vatline",
+    "black-clinic": "Clinic",
+    "to-clinics": "Clinics",
+    "to-terraces-blocks": "Block Street"
+  }
+}

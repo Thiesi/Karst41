@@ -248,6 +248,15 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             if (key not in destinations or not dressing(label) or sum(map(display_width, label)) > 16
                     or any(not (ch.isalnum() or ch in " .'-") for ch in label)):
                 report('looks', zid, 'labels name public exits or objects in 1 to 16 safe cells')
+        routes = {ex.id for ex in zone.meta.exits
+                  if ex.kind == 'tram' and not ex.hidden and not ex.requirement and not ex.relay}
+        for key, service in look.services.items():
+            if key not in routes or not re.fullmatch('[1-9]?', service.platform):
+                report('looks', zid, 'a listed service needs a public tram exit and optional platform digit')
+            for line in service.windows:
+                if (not line or not line.isprintable() or sum(map(display_width, line)) > 68
+                        or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):
+                    report('looks', zid, 'a tram window needs 1 to 68 safe cells in the city voice')
         for i, observation in enumerate(look.observations):
             if observation.rect:
                 x, y, w, h = observation.rect

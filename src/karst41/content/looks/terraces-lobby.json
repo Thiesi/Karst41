@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "terraces-lobby",
+  "theme": "core-street",
+  "regions": [
+    {"rect": [1, 1, 32, 5], "theme": "core-lane"},
+    {"rect": [8, 6, 9, 6], "theme": "sodium-lamp"},
+    {"rect": [3, 12, 16, 5], "theme": "sodium-alley"},
+    {"rect": [21, 9, 12, 6], "theme": "sodium-door-blue"},
+    {"rect": [2, 18, 36, 4], "theme": "sodium-door-chalk"}
+  ],
+  "signs": [
+    {"at": [1, 0], "text": " STREET ", "role": "thing_sign_amber"},
+    {"at": [12, 0], "text": " RECEPTION ", "role": "thing_sign_blue"},
+    {"at": [25, 23], "text": " RESIDENTS ", "role": "thing_sign_amber"}
+  ],
+  "marks": [
+    {"at": [9, 3], "text": "╔══════════╗", "role": "brass"},
+    {"at": [9, 4], "text": "╚═══", "role": "seat"},
+    {"at": [14, 4], "text": "═════╝", "role": "seat"},
+    {"at": [10, 7], "text": "╔══╤══╗", "role": "chalk"},
+    {"at": [10, 8], "text": "║  ", "role": "road"},
+    {"at": [16, 8], "text": "║", "role": "road"},
+    {"at": [10, 9], "text": "╚══╧══╝", "role": "chalk"},
+    {"at": [11, 10], "text": "1 2 3", "role": "letter"},
+    {"at": [6, 13], "text": "╔╤╤╤╤╤╤╤╗", "role": "brass"},
+    {"at": [6, 14], "text": "╟┼┼┼┼┼┼┼╢", "role": "brass"},
+    {"at": [6, 15], "text": "╚╧╧╧", "role": "brass"},
+    {"at": [11, 15], "text": "╧╧╧╝", "role": "brass"},
+    {"at": [24, 10], "text": "TENANCY", "role": "window_cool"},
+    {"at": [3, 18], "text": "╤═════╤═════╤═════╤═════╤═════╤", "role": "road"},
+    {"at": [5, 20], "text": "└─┘", "role": "seat"},
+    {"at": [11, 20], "text": "└─┘", "role": "seat"},
+    {"at": [17, 20], "text": "└─┘", "role": "seat"},
+    {"at": [23, 20], "text": "└─┘", "role": "seat"},
+    {"at": [29, 20], "text": "└─┘", "role": "seat"}
+  ],
+  "observations": [
+    {"rect": [1, 1, 7, 5], "text": "A pair of wet shoes waits on a square of newsprint."},
+    {"rect": [1, 5, 16, 5], "text": "The lift hums past the last number on the dial."},
+    {"rect": [1, 11, 17, 7], "text": "You can tell which boxes get touched every day."},
+    {"rect": [24, 9, 10, 7], "text": "The terminal keys spell RENT in clean plastic."},
+    {"rect": [1, 18, 38, 5], "text": "Five locks. A line of little teeth marks in the key."},
+    {"text": "The smell of soup gets into the lift cables.", "night": "You hear someone tune a radio through the wall."}
+  ],
+  "labels": {
+    "lobby-mailboxes": "Mailboxes",
+    "lobby-concierge": "Concierge",
+    "lobby-public-terminal": "Letting",
+    "lobby-lift": "Lift",
+    "to-blocks": "Street"
+  }
+}

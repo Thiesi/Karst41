@@ -7,7 +7,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
-from karst41.door.present import chrome, zone
+from karst41.door.present import chrome, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
@@ -130,6 +130,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     header_notice = toast if notice_in_header else None
     if kind == 'zone':
         zone.render(buffer, body, layout, paint, notice=header_notice)
+    elif kind == 'text' and 'ride' in body:
+        tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
         # P7 replaces sector/room drawing; P5 supplies only the common chrome.
         render_lattice(buffer, body, layout, paint.palette)
@@ -156,7 +158,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         me = body.get('me', {})
         known = {**(facts or {}), **{key: me[key] for key in FACTS if key in me}}
         chrome.header(buffer, layout, paint,
-                      [(str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
+                      [('IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
                       [(truncate(handle, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
     chrome.log(buffer, layout, paint, logs, now, danger_release)

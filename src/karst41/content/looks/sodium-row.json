@@ -3,245 +3,64 @@
   "id": "sodium-row",
   "theme": "sodium-street",
   "regions": [
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        6,
-        24,
-        84,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        17,
-        17,
-        2,
-        7
-      ]
-    },
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        62,
-        17,
-        2,
-        7
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        10,
-        12,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        32,
-        10,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        54,
-        14,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        76,
-        10,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        84,
-        12,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-door-blue",
-      "circle": [
-        13,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-orange",
-      "circle": [
-        35,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-violet",
-      "circle": [
-        38,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-chalk",
-      "circle": [
-        57,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-green",
-      "circle": [
-        70,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-stage",
-      "circle": [
-        26,
-        19,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-door-pink",
-      "circle": [
-        89,
-        12,
-        2
-      ]
-    }
+    {"theme": "sodium-alley", "rect": [6, 24, 84, 2]},
+    {"theme": "sodium-alley", "rect": [17, 17, 2, 7]},
+    {"theme": "sodium-alley", "rect": [62, 17, 2, 7]},
+    {"theme": "sodium-lamp", "circle": [10, 12, 3]},
+    {"theme": "sodium-lamp", "circle": [32, 10, 3]},
+    {"theme": "sodium-lamp", "circle": [54, 14, 3]},
+    {"theme": "sodium-lamp", "circle": [76, 10, 3]},
+    {"theme": "sodium-lamp", "circle": [84, 12, 3]},
+    {"theme": "sodium-door-blue", "circle": [13, 9, 2]},
+    {"theme": "sodium-door-orange", "circle": [35, 9, 2]},
+    {"theme": "sodium-door-violet", "circle": [38, 9, 2]},
+    {"theme": "sodium-door-chalk", "circle": [57, 9, 2]},
+    {"theme": "sodium-door-green", "circle": [70, 9, 2]},
+    {"theme": "sodium-stage", "circle": [26, 19, 3]},
+    {"theme": "sodium-door-pink", "circle": [89, 12, 2]}
   ],
   "signs": [
-    {
-      "at": [
-        5,
-        8
-      ],
-      "text": "UPSTAIRS",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        21,
-        8
-      ],
-      "text": "24H LONG SHIFT",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        39,
-        8
-      ],
-      "text": " quarter tone ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        58,
-        8
-      ],
-      "text": " THE CLAUSE ",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        89,
-        1
-      ],
-      "text": "NOT YET",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        71,
-        8
-      ],
-      "text": " SPA E PA TS ",
-      "role": "thing_sign_green"
-    },
-    {
-      "at": [
-        82,
-        10
-      ],
-      "text": "TIN HALO",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        19,
-        21
-      ],
-      "text": " STAGE ",
-      "role": "thing_sign_amber"
-    }
+    {"at": [5, 8], "text": "UPSTAIRS", "role": "thing_sign_blue"},
+    {"at": [21, 8], "text": "24H LONG SHIFT", "role": "thing_sign_orange"},
+    {"at": [39, 8], "text": " quarter tone ", "role": "thing_sign_pink"},
+    {"at": [58, 8], "text": " THE CLAUSE ", "role": "thing_sign_street"},
+    {"at": [89, 1], "text": "NOT YET", "role": "thing_sign_street"},
+    {"at": [71, 8], "text": " SPA E PA TS ", "role": "thing_sign_green"},
+    {"at": [82, 10], "text": "TIN HALO", "role": "thing_sign_orange"},
+    {"at": [19, 21], "text": " STAGE ", "role": "thing_sign_amber"}
   ],
   "marks": [
-    {
-      "at": [
-        2,
-        10
-      ],
-      "text": "← NEON STAIR",
-      "role": "paint"
-    },
-    {
-      "at": [
-        5,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        10,
-        12
-      ],
-      "text": "NOBODY DRAWS",
-      "role": "paint"
-    },
-    {
-      "at": [
-        30,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        55,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        58,
-        10
-      ],
-      "text": "||||/ ||||/ ||||/ ||",
-      "role": "paint"
-    }
+    {"at": [2, 10], "text": "← NEON STAIR", "role": "paint"},
+    {"at": [5, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [10, 12], "text": "NOBODY DRAWS", "role": "paint"},
+    {"at": [30, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [55, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [58, 10], "text": "||||/ ||||/ ||||/ ||", "role": "paint"},
+    {"at": [8, 7], "text": "┬┴┬┴", "role": "platform"},
+    {"at": [14, 6], "text": "┌┬┬┐", "role": "window_cool"},
+    {"at": [26, 4], "text": "╘═╤═╛", "role": "brass"},
+    {"at": [33, 6], "text": "└┬┘", "role": "brass"},
+    {"at": [39, 6], "text": "┬┬┬", "role": "booth"},
+    {"at": [48, 4], "text": "╞╤╡", "role": "booth"},
+    {"at": [75, 6], "text": "├──", "role": "window_cool"},
+    {"at": [75, 7], "text": "╘═══╛", "role": "stool"},
+    {"at": [21, 10], "text": "┬─┬─┬─┬", "role": "seat"},
+    {"at": [39, 11], "text": "╚══════╝", "role": "booth"},
+    {"at": [53, 13], "text": "─ ─ ─ ─", "role": "brass"},
+    {"at": [69, 11], "text": "┌─┐", "role": "rope"},
+    {"at": [82, 11], "text": "╘═════╛", "role": "brass"},
+    {"at": [77, 13], "text": "────────→", "role": "brass"},
+    {"at": [23, 19], "text": "─ ─ ─", "role": "window_cool"},
+    {"at": [23, 20], "text": "╒═════╕", "role": "platform"},
+    {"at": [9, 15], "text": "╘", "role": "stool"},
+    {"at": [14, 16], "text": "╛", "role": "stool"},
+    {"at": [50, 18], "text": "┌───┐", "role": "seat"},
+    {"at": [50, 20], "text": "└───┘", "role": "seat"},
+    {"at": [50, 19], "text": "│", "role": "seat"},
+    {"at": [54, 19], "text": "│", "role": "seat"},
+    {"at": [45, 21], "text": "╘═══╛", "role": "booth"},
+    {"at": [56, 21], "text": "┬┬┬", "role": "seat"},
+    {"at": [56, 16], "text": "CARDS↓", "role": "letter"}
   ],
   "names": {
     "cover-1": "barrels",
@@ -252,5 +71,29 @@
     "Music from six doorways at once, none of it the same song.",
     "A sodium lamp buzzes, dims and steadies.",
     "Somebody laughs too loud in a doorway behind you."
-  ]
+  ],
+  "observations": [
+    {"rect": [1, 8, 12, 8], "text": "A strip of brass in the road says NOBODY DRAWS.", "night": "The first door spills blue light across your boots."},
+    {"rect": [1, 2, 20, 6], "text": "The upstairs clock has no minute hand."},
+    {"rect": [21, 2, 16, 8], "text": "There are spare boots on hooks above the seats."},
+    {"rect": [20, 18, 14, 4], "text": "You feel the bass in the loose screws of the stage."},
+    {"rect": [35, 2, 18, 9], "text": "One note holds so long it seems to come from you."},
+    {"rect": [42, 17, 18, 5], "text": "A thumb has worn the corners off the high cards."},
+    {"rect": [61, 8, 10, 6], "text": "You can count the shifts in the cuts on the post."},
+    {"rect": [73, 1, 25, 8], "text": "Two letters are out. Both are R."},
+    {"rect": [81, 9, 10, 5], "text": "The light over the Halo is a ring of welded cans."},
+    {"rect": [1, 23, 89, 3], "text": "In the alley you can hear the glasses being washed."},
+    {"text": "The bars have separate doors and the same drain.", "night": "Streetlight floats in a skin of oil."}
+  ],
+  "labels": {
+    "row-public-1": "Public",
+    "row-public-2": "Public",
+    "row-public-3": "Public",
+    "row-stage": "Stage",
+    "row-drug-dealer": "Pharmacy",
+    "row-ticket-tout": "Tickets",
+    "row-card-table": "Cards",
+    "to-core-plaza": "Plaza",
+    "to-sodium-tin-halo": "Halo"
+  }
 }

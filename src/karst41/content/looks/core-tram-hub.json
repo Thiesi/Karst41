@@ -1,0 +1,673 @@
+{
+  "schema": 1,
+  "id": "core-tram-hub",
+  "theme": "core-street",
+  "regions": [
+    {
+      "rect": [
+        3,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        18,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        23,
+        14,
+        3,
+        14
+      ],
+      "theme": "sodium-door-blue"
+    },
+    {
+      "rect": [
+        33,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        38,
+        14,
+        3,
+        14
+      ],
+      "theme": "sodium-lamp"
+    },
+    {
+      "rect": [
+        48,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        63,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    }
+  ],
+  "signs": [
+    {
+      "at": [
+        4,
+        0
+      ],
+      "text": " KESTREL ",
+      "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        29,
+        0
+      ],
+      "text": " CENTRAL DISPATCH ",
+      "role": "thing_sign_cyan"
+    },
+    {
+      "at": [
+        63,
+        0
+      ],
+      "text": " NOODLES ",
+      "role": "thing_sign_orange"
+    },
+    {
+      "at": [
+        10,
+        29
+      ],
+      "text": " MERIDIAN PLAZA ",
+      "role": "thing_sign_amber"
+    }
+  ],
+  "marks": [
+    {
+      "at": [
+        3,
+        9
+      ],
+      "text": "╔══════════╗",
+      "role": "road"
+    },
+    {
+      "at": [
+        3,
+        10
+      ],
+      "text": "   MARKET   ",
+      "role": "brass"
+    },
+    {
+      "at": [
+        3,
+        11
+      ],
+      "text": "╚═╤══════╤═╝",
+      "role": "road"
+    },
+    {
+      "at": [
+        5,
+        12
+      ],
+      "text": "  │ 1 │",
+      "role": "brass"
+    },
+    {
+      "at": [
+        5,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        10,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        6,
+        16
+      ],
+      "text": " SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        3,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        18,
+        9
+      ],
+      "text": "╔══════════╗",
+      "role": "road"
+    },
+    {
+      "at": [
+        18,
+        10
+      ],
+      "text": " CLINIC ROW ",
+      "role": "letter"
+    },
+    {
+      "at": [
+        18,
+        11
+      ],
+      "text": "╚═╤══════╤═╝",
+      "role": "road"
+    },
+    {
+      "at": [
+        20,
+        12
+      ],
+      "text": "  │ 2 │",
+      "role": "brass"
+    },
+    {
+      "at": [
+        20,
+        14
+      ],
+      "text": "═══╡",
+      "role": "guide"
+    },
+    {
+      "at": [
+        25,
+        14
+      ],
+      "text": "╞═══",
+      "role": "guide"
+    },
+    {
+      "at": [
+        21,
+        16
+      ],
+      "text": " ↑  ↑  ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        18,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        19,
+        19
+      ],
+      "text": "└┬┴┬┘ └┬┴┬┘",
+      "role": "seat"
+    },
+    {
+      "at": [
+        33,
+        9
+      ],
+      "text": "╔══════════╗",
+      "role": "road"
+    },
+    {
+      "at": [
+        33,
+        10
+      ],
+      "text": "BLOCK STREET",
+      "role": "letter"
+    },
+    {
+      "at": [
+        33,
+        11
+      ],
+      "text": "╚═╤══════╤═╝",
+      "role": "road"
+    },
+    {
+      "at": [
+        35,
+        12
+      ],
+      "text": "  │ 3 │",
+      "role": "brass"
+    },
+    {
+      "at": [
+        35,
+        14
+      ],
+      "text": "═══╡",
+      "role": "guide"
+    },
+    {
+      "at": [
+        40,
+        14
+      ],
+      "text": "╞═══",
+      "role": "guide"
+    },
+    {
+      "at": [
+        36,
+        16
+      ],
+      "text": " ↑  ↑  ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        33,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        34,
+        19
+      ],
+      "text": "└┬┴┬┘ └┬┴┬┘",
+      "role": "seat"
+    },
+    {
+      "at": [
+        48,
+        9
+      ],
+      "text": "╔══════════╗",
+      "role": "road"
+    },
+    {
+      "at": [
+        48,
+        10
+      ],
+      "text": "   CHAPEL   ",
+      "role": "brass"
+    },
+    {
+      "at": [
+        48,
+        11
+      ],
+      "text": "╚═╤══════╤═╝",
+      "role": "road"
+    },
+    {
+      "at": [
+        50,
+        12
+      ],
+      "text": "  │ 4 │",
+      "role": "brass"
+    },
+    {
+      "at": [
+        50,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        55,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        51,
+        16
+      ],
+      "text": " SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        48,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        63,
+        9
+      ],
+      "text": "╔══════════╗",
+      "role": "road"
+    },
+    {
+      "at": [
+        63,
+        10
+      ],
+      "text": "    SINK    ",
+      "role": "brass"
+    },
+    {
+      "at": [
+        63,
+        11
+      ],
+      "text": "╚═╤══════╤═╝",
+      "role": "road"
+    },
+    {
+      "at": [
+        65,
+        12
+      ],
+      "text": "  │ 5 │",
+      "role": "brass"
+    },
+    {
+      "at": [
+        65,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        70,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        66,
+        16
+      ],
+      "text": " SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        63,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        4,
+        5
+      ],
+      "text": "└──┴──┴──┴──┘",
+      "role": "brass"
+    },
+    {
+      "at": [
+        33,
+        5
+      ],
+      "text": "╘═════╧═════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        62,
+        5
+      ],
+      "text": "╘╤══╤══╤══╤══╛",
+      "role": "brass"
+    },
+    {
+      "at": [
+        5,
+        7
+      ],
+      "text": "[=]",
+      "role": "road"
+    },
+    {
+      "at": [
+        18,
+        21
+      ],
+      "text": "CLINIC ROW  2 ↑",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        35,
+        21
+      ],
+      "text": "BLOCK STREET  3 ↑",
+      "role": "guide"
+    },
+    {
+      "at": [
+        14,
+        22
+      ],
+      "text": "╔═══",
+      "role": "platform"
+    },
+    {
+      "line": [
+        [
+          14,
+          23
+        ],
+        [
+          14,
+          26
+        ]
+      ],
+      "glyph": "║",
+      "role": "platform"
+    },
+    {
+      "at": [
+        23,
+        22
+      ],
+      "text": "══════╦═══════════╗",
+      "role": "platform"
+    },
+    {
+      "at": [
+        29,
+        23
+      ],
+      "text": "↑",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        41,
+        23
+      ],
+      "text": "↑",
+      "role": "guide"
+    },
+    {
+      "at": [
+        17,
+        24
+      ],
+      "text": "GATES 2-3 ↑",
+      "role": "letter"
+    },
+    {
+      "at": [
+        8,
+        27
+      ],
+      "text": "PLAZA →",
+      "role": "letter"
+    },
+    {
+      "at": [
+        52,
+        24
+      ],
+      "text": "1 4 5   NO SERVICE",
+      "role": "brass"
+    },
+    {
+      "at": [
+        4,
+        21
+      ],
+      "text": "TICKETS ↑",
+      "role": "brass"
+    }
+  ],
+  "observations": [
+    {
+      "rect": [
+        1,
+        1,
+        16,
+        8
+      ],
+      "text": "There are thumbprints in the brass at child height."
+    },
+    {
+      "rect": [
+        55,
+        1,
+        24,
+        7
+      ],
+      "text": "You can smell the broth over the hot brakes."
+    },
+    {
+      "rect": [
+        18,
+        1,
+        36,
+        9
+      ],
+      "text": "The clock above the hiring desk has a second dial."
+    },
+    {
+      "rect": [
+        1,
+        10,
+        15,
+        9
+      ],
+      "text": "You see old rails under the shutter to the market."
+    },
+    {
+      "rect": [
+        16,
+        10,
+        15,
+        10
+      ],
+      "text": "Blue stripe for the clinic. It runs under your feet."
+    },
+    {
+      "rect": [
+        31,
+        10,
+        16,
+        10
+      ],
+      "text": "You can read five older coats of paint on the sill."
+    },
+    {
+      "rect": [
+        47,
+        10,
+        32,
+        12
+      ],
+      "text": "Grit packs the slots where the tickets used to go."
+    },
+    {
+      "rect": [
+        1,
+        22,
+        78,
+        7
+      ],
+      "text": "Site Zero freight shed. Now you are the freight.",
+      "night": "The last bell hangs in the roof long after the blow."
+    },
+    {
+      "text": "Kestrel repaints the cars. The old numbers show.",
+      "night": "Half the vault is dark. A brake drum ticks."
+    }
+  ],
+  "labels": {
+    "hub-noodle-counter": "Noodles",
+    "kestrel-ticket-office": "Tickets",
+    "kestrel-bank": "Bank",
+    "kestrel-recruiter": "Kestrel",
+    "hub-public-west": "Public",
+    "hub-public-east": "Public"
+  },
+  "services": {
+    "to-clinics": {
+      "platform": "2",
+      "windows": [
+        "Hot brakes. The last of the noodle steam slides past the glass.",
+        "A strip of paint comes off on your sleeve. Four colours under it.",
+        "All that white light. Your wrist still knows the weight of the tag."
+      ]
+    },
+    "to-terraces-blocks": {
+      "platform": "3",
+      "windows": [
+        "The shed lets go of the car one iron rib at a time.",
+        "Six bowls on a sill. A kitchen small enough to pass in a blink.",
+        "In the window your face has a thousand other windows for a body."
+      ]
+    }
+  }
+}

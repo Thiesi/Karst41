@@ -139,6 +139,14 @@ class Observation:
 
 
 @dataclass(frozen=True)
+class Service:
+    """Public platform number and a view out of each leg of the tram ride."""
+
+    windows: tuple[str, str, str]
+    platform: str = ""
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -155,6 +163,7 @@ class Look:
     labels: dict[str, str] = field(default_factory=dict)
     facades: tuple[tuple[int, int, str], ...] = ()
     """Upper left and picture id. Only on charted blocks of solid wall."""
+    services: dict[str, Service] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 
 

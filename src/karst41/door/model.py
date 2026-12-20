@@ -520,7 +520,8 @@ class Display:
             hint = str(self.key_prompt["label"])
         elif "hint" in self.body:
             hint = str(self.body["hint"])
-            if not self.presentation and self.kind == 'zone' and not self.body.get('me', {}).get('channel'):
+            if (not self.presentation and self.kind == 'zone' and not self.body.get('boarding')
+                    and not self.body.get('me', {}).get('channel')):
                 context = focus_context(self.body.get('focus'), self.body.get('jack_focus'),
                                         'Ctrl-O' if self.selected_keymap == 'vi' else 'J')
                 # #316 batch 3a (newcomer run 7425671450): as the presentation
@@ -538,7 +539,7 @@ class Display:
                                            self.body.get('room')) or hint
         if self.presentation:
             shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
-            primary = bool(self.confirm_exit or self.prompt or self.key_prompt
+            primary = bool(self.confirm_exit or self.prompt or self.key_prompt or shown.get('boarding')
                            or shown.get('me', {}).get('channel'))
             shown_kind = self.body.get('kind') if self.kind == 'wake' else self.kind
             zone_hint = shown_kind == 'zone' and self.local is None and not primary

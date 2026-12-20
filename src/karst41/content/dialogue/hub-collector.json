@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "hub-collector",
+  "name": "Fare collector",
+  "faction": "kestrel",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "final",
+      "text": "They print FINAL in red ink so people like you and me know when to stop reading. Keep reading.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "We're looking for a small grey glove. The little girl won't go home without it.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "glove",
+      "text": "Her mum's. Got the shift number sewn into it. I told her the cars come back. We'll look in every one.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "fine",
+      "text": "Lost property goes back to the bearer. Lost cargo goes back to the sender. Think about that before you get in the box.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Try the rule on the back of a ticket. It's worth the price of the ride.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "The glove?",
+      "hotkey": "g",
+      "ref": "glove",
+      "asks": "The glove?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What's the rule?",
+      "hotkey": "r",
+      "ref": "fine",
+      "asks": "What's the rule?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "If you want to get through, leave the stripe clear.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Hold your ticket up to the light.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

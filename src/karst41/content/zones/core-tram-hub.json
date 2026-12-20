@@ -3,6 +3,15 @@
   "id": "core-tram-hub",
   "name": "Central Tram Hub",
   "district": "The Core",
+  "charted": true,
+  "public": [
+    [
+      0,
+      0,
+      80,
+      30
+    ]
+  ],
   "safety": "safe",
   "sight_radius": 12,
   "spawn": [
@@ -204,6 +213,28 @@
   ],
   "spawners": [
     {
+      "id": "hub-porter",
+      "npc": "npc-hub-porter",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        16,
+        25
+      ]
+    },
+    {
+      "id": "hub-collector",
+      "npc": "npc-hub-collector",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        40,
+        18
+      ]
+    },
+    {
       "id": "warden-response",
       "npc": "npc-warden-response",
       "count": 2,
@@ -232,14 +263,14 @@
     {
       "id": "commuter",
       "npc": "npc-commuter",
-      "count": 5,
+      "count": 3,
       "respawn_seconds": 60,
       "condition": "always",
       "region": {
-        "x": 28,
-        "y": 3,
-        "w": 15,
-        "h": 2
+        "x": 12,
+        "y": 18,
+        "w": 13,
+        "h": 8
       }
     },
     {
@@ -253,6 +284,19 @@
         "y": 3,
         "w": 1,
         "h": 1
+      }
+    },
+    {
+      "id": "terraces-commuter",
+      "npc": "npc-commuter",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 33,
+        "y": 15,
+        "w": 10,
+        "h": 8
       }
     }
   ],

@@ -3,6 +3,17 @@
   "id": "terraces-blocks",
   "name": "Block Street",
   "district": "The Terraces",
+  "charted": true,
+  "public": [
+    [0,0,120,21],
+    [0,21,9,3],
+    [0,24,120,16],
+    [20,21,8,3],
+    [39,21,8,3],
+    [58,21,8,3],
+    [77,21,8,3],
+    [96,21,24,3]
+  ],
   "safety": "contested",
   "sight_radius": 11,
   "spawn": [

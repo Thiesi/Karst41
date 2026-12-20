@@ -47,6 +47,18 @@ class DepartureHolds:
             travel.departure += delay
             travel.arrival += delay
 
+    def duty_second(self, platform: tuple[str, str], now: float) -> int:
+        """Platform staff finish their round at the bell, including any hold.
+
+        A late service keeps them at the gate through the delayed departure.
+        Thereafter they catch up to the fixed timetable. Time away from a
+        dormant zone never queues up rounds for a player to witness.
+        """
+        until = self.deadlines.get(platform, (0, 0))[0]
+        if until - MAX_HOLD_SECONDS <= now < until:
+            return TRAM_INTERVAL_SECONDS - 1
+        return int(now) % TRAM_INTERVAL_SECONDS
+
 
 def schedule(exit: Exit, now: float) -> Travel:
     departure = ((int(now) // TRAM_INTERVAL_SECONDS) + 1) * TRAM_INTERVAL_SECONDS if exit.kind == "tram" else now

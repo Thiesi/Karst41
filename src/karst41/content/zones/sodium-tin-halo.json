@@ -3,6 +3,10 @@
   "id": "sodium-tin-halo",
   "name": "The Tin Halo",
   "district": "Sodium Row",
+  "charted": true,
+  "public": [
+    [7,4,30,14]
+  ],
   "safety": "pocket",
   "sight_radius": 28,
   "spawn": [

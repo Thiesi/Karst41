@@ -491,6 +491,21 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         section("DANGER", "log_danger")
         line(f"‼ warning {hazard.get('warning', 0):.1f}s", "log_danger", bold=True)
         line("out: " + ", ".join(hazard.get("escape", [])) if hazard.get("escape") else "move off the marked ground", "panel_text")
+    services = body.get('timetable')
+    if services and (body.get('boarding') or not street.tactical(body)):
+        section("BOARDING" if body.get('boarding') else "NEXT TRAMS", "log_place")
+        for service in services:
+            seconds = str(service["seconds"]) + 's'
+            stop = str(service["stop"])
+            prefix = service["gate"] + ' ' if service.get('gate') else ''
+            if display_width(prefix + stop) + len(seconds) + 2 > w:
+                line(prefix + stop, "panel_strong")
+                line(("held  " if service.get("held") else "") + seconds, "log_place")
+            else:
+                space = w - 1 - len(seconds) - display_width(prefix + stop)
+                line(prefix + stop + ' ' * space + seconds, "log_place", bold=service['seconds'] <= 10)
+                if service.get("held"):
+                    line("  signal hold", "panel_label")
     plans = [str(plan["summary"]) for plan in (body.get("event") or {}).get("plans", [])]
     objective = body.get("objective")
     if plans or objective and layout.wide:

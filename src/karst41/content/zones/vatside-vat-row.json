@@ -3,6 +3,15 @@
   "id": "vatside-vat-row",
   "name": "Vat Row",
   "district": "Vatside",
+  "charted": true,
+  "public": [
+    [0,0,90,10],
+    [0,10,8,12],
+    [26,10,8,12],
+    [52,10,8,12],
+    [78,10,12,12],
+    [0,22,90,14]
+  ],
   "safety": "contested",
   "sight_radius": 9,
   "spawn": [
