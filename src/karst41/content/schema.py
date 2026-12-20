@@ -1232,6 +1232,15 @@ class ContractApproach:
 
 
 @dataclass(frozen=True)
+class StreetLead:
+    """A public sign to start from. Not a second objective or a moving fix."""
+
+    zone: str
+    sign: str
+    text: str
+
+
+@dataclass(frozen=True)
 class ContractTemplate:
     id: str
     giver: str = field(metadata=_key("faction"))
@@ -1262,6 +1271,8 @@ class ContractTemplate:
     mission_data: tuple[DataSpec, ...] = ()
     event_only: bool = False
     """Offered only by the committed event source, never a board reroll."""
+    leads: dict[str, StreetLead] = field(default_factory=dict)
+    """Optional directions for a stage, by stage id."""
 
 
 @dataclass(frozen=True)

@@ -14,7 +14,7 @@ from random import Random
 
 import pytest
 
-from karst41.content.loader import load_content
+from karst41.content.loader import ContentTree, load_content
 from karst41.content.validate import validate
 from karst41.server.contract_engine import COMPLETED
 from karst41.server.contracts.engine import Fact
@@ -368,3 +368,40 @@ def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_her_next_li
     game.core.dialogue.close(client.session)
     game.step(2)
     assert not vesper_mark(game, client)  # Heard: once only.
+
+
+def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    # The job exists on the street before its room can be visited.
+    place(game, client, 'sodium-tin-halo', (10, 12))
+    context = owner.game.sim.views[client.session.id]
+    assert context.previous['body']['objective']['route'] == 'Sodium Row'
+    place(game, client, 'core-plaza', (80, 31))
+    street = context.previous['body']
+    assert street['objective']['place'] == 'Public jack 4'
+    assert street['objective']['marks'][0][:2] == [80, 30]
+    assert street['jack_focus']['id'] == 'plaza-public-4'
+    assert owner.state.engine.instances[iid].state == 'active'
+    assert not owner.state.engine.instances[iid].stages[0].counts
+
+
+def test_unseen_drones_have_only_the_published_office_address(content: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].update({ENVELOPE, LEDGER})
+    iid = take(game, client, owner, pid, DRONES)
+    place(game, client, 'terraces-blocks', (45, 3))
+    owner.scenes.reconcile()
+    game.step(2)
+    body = owner.game.sim.views[client.session.id].previous['body']
+    assert body['objective']['place'] == 'Letting office'
+    assert body['objective']['marks'][0][:2] == [103, 10]
+    instance = owner.state.engine.instances[iid]
+    stage = instance.stages[0]
+    target = owner.scenes.unit(instance, stage, 0)
+    drone = game.core.world.actors[target]
+    actor = game.core.world.actors[pid]
+    guide = owner.guide(instance, stage, actor, {'actors': []})
+    assert guide.marks == ((103, 10),)
+    assert owner.guide(instance, stage, actor, {'actors': [{'id': target}]}).marks == (drone.position,)

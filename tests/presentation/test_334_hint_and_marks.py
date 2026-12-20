@@ -158,21 +158,25 @@ def test_334_marks_draw_in_both_renderers_sizes_and_tiers(size, tier, renderer, 
     def draw(view):
         buffer = CellBuffer(*size)
         if renderer == 'present':
-            drawing.render(buffer, view, layout, Paint(palette))
-            origin = drawing.origin(view, layout)
-            area, vp = layout.viewport, view['viewport']
-            bounds = (max(area.x, origin[0]), max(area.y, origin[1]),
-                      min(area.right, origin[0] + vp['w']) - 1, min(area.bottom, origin[1] + vp['h']) - 1)
+            from karst41.door.present import street
+            from karst41.door.present.pictures import Pictures
+            paint = Paint(palette)
+            paint.pictures = Pictures(tier, CONTENT.pictures)
+            plan = street.frame(CellBuffer(*size), view, layout.viewport, paint)
+            drawing.render(buffer, view, layout, paint)
+            origin, bounds, pitch = plan.origin, plan.bounds(view['viewport']), plan.pitch
+            assert pitch == (2 if view['viewport']['w']*2 <= plan.area.width else 1)
         else:
             render_zone(buffer, view, layout, palette)
             area, vp = layout.viewport, view['viewport']
             origin = (area.x, area.y)
+            pitch = 1
             bounds = (area.x, area.y, area.x + min(area.width, vp['w']) - 1, area.y + min(area.height, vp['h']) - 1)
-        return buffer, origin, bounds
+        return buffer, origin, bounds, pitch
 
-    marked, origin, bounds = draw(body)
-    plain, _, _ = draw(bare)
-    wanted = marks.placements(marks.mark_tiles(body), body['viewport'], origin, bounds)
+    marked, origin, bounds, pitch = draw(body)
+    plain, _, _, _ = draw(bare)
+    wanted = marks.placements(marks.mark_tiles(body), body['viewport'], origin, bounds, pitch=pitch)
     assert wanted
     mark_bg = palette.style('objective_mark_fg', bg='objective_mark').bg
     arrow_fg = palette.style('objective_mark').fg
@@ -180,8 +184,14 @@ def test_334_marks_draw_in_both_renderers_sizes_and_tiers(size, tier, renderer, 
         cell = marked.cells[y][x]
         if glyph is None:
             drawn = plain.cells[y][x].glyph
-            static = marks.mark_glyphs(body).get((x - origin[0] + body['viewport']['x'], y - origin[1] + body['viewport']['y']))
-            # #316 batch 3a (2a): on a blank (unseen) cell the mark shows the tile's static glyph.
-            assert cell.glyph == (static if static and drawn == ' ' else drawn) and cell.style.bg == mark_bg
+            at = ((x - origin[0]) // pitch + body['viewport']['x'], y - origin[1] + body['viewport']['y'])
+            assert at in marks.mark_tiles(body)
+            static = marks.mark_glyphs(body).get(at)
+            # #374: charted grain obeys the same static-mark rule as blank floor.
+            if static and drawn in marks.ground_glyphs(body) and at not in marks.occupied(body):
+                assert cell.glyph == static
+            else:
+                assert cell.glyph == drawn
+            assert cell.style.bg == mark_bg
         else:
             assert cell.glyph == glyph and cell.style.fg == arrow_fg

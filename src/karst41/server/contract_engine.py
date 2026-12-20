@@ -239,12 +239,21 @@ class Contracts:
             return Guide()
         if target.kind == 'npc':
             person = self.world.actors.get(self.scenes.unit(instance, progress, index))
-            if person is None or not person.zone:
-                return guide(self.world, actor, target.zone, None)
-            seen = any(entry.get('id') == person.id for entry in body.get('actors', ()))
-            if not seen:  # Rule 5: never the live zone of a person out of sight, only the stage's own.
-                return guide(self.world, actor, target.zone, None)
-            return guide(self.world, actor, person.zone, person.position, person=True, seen=seen)
+            if (person and person.zone and any(entry.get('id') == person.id
+                                               for entry in body.get('actors', ()))):
+                return guide(self.world, actor, person.zone, person.position, person=True)
+        # Rule 5 still applies when a street has a directory. Only a
+        # *fixed* posted sign can be offered for an unseen person or
+        # a way into the Lattice. It says nothing about who is there.
+        job = self.content.contracts.get(instance.template)
+        lead = job.leads.get(progress.stage.id) if job and job.leads else None
+        if lead and (look := self.content.looks.get(lead.zone)):
+            sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
+            if sign:
+                where = guide(self.world, actor, lead.zone, sign)
+                return replace(where, place=lead.sign) if where.here else where
+        if target.kind == 'npc':
+            return guide(self.world, actor, target.zone, None)
         tile = target.tile
         if target.object and target.zone in self.world.zones:
             obj = self.world.zones[target.zone].objects.get(target.object)

@@ -87,3 +87,9 @@ world on its matching game and content version.
   through the square and along the Row reached the three correct exits
   and Vesper in succession. The keyboard still chose each interaction.
   This is a regression test, separate from a real-node playthrough.
+
+* Two jobs now have addresses. The ration slip takes you to a Plaza
+  jack where you still have to find your way into the Ledger. The
+  notices take you to the letting office. An unseen drone has no map
+  pin. Once one is in sight it can replace the fixed address. Both
+  starting points are the same public signs anyone can walk to.

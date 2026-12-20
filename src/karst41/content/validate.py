@@ -1754,6 +1754,14 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            for stage_id, lead in con.leads.items():
+                look = self.t.looks.get(lead.zone)
+                if (not any(s.id == stage_id for s in stages) or not look
+                        or not any(name == lead.sign for _, _, name, _ in look.ways)):
+                    self.report(*owner, f"street lead {stage_id}: unknown stage or public sign")
+                if not lead.text.strip() or not lead.text.isprintable():
+                    self.report(*owner, f"street lead {stage_id}: expected printable directions")
+                self.check_keys(owner, lead.text, f"street lead {stage_id}")
             for approach in con.approaches:
                 if not approach.stages or not approach.label:
                     self.report(*owner, "an approach needs a label and stages", approach.id)

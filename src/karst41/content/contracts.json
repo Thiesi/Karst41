@@ -170,6 +170,13 @@
     {
       "id": "vesper-night-ledger",
       "name": "A line in the Ledger",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "text": "Try public jack 4 in Meridian Plaza. {jack} connects you. Find the Civic Ledger entrance and reach Records. You only need to look."
+        }
+      },
       "faction": "vesper",
       "type": "hack",
       "story": true,
@@ -207,6 +214,13 @@
     {
       "id": "vesper-night-drones",
       "name": "Notices in the Terraces",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      },
       "faction": "vesper",
       "type": "clear",
       "story": true,

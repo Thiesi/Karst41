@@ -342,6 +342,10 @@ class Panels:
                 if progress.stage.window_seconds and progress.started_at is not None:
                     left = max(0, ceil(progress.started_at+progress.stage.window_seconds-owner.now()))
                     detail.insert(2, f'Field window: {left} s remaining. Failure returns to the listed launch checkpoint.')
+                job = owner.content.contracts.get(instance.template)
+                lead = job.leads.get(progress.stage.id) if job else None
+                if lead:
+                    detail.insert(1, resolve_keys(lead.text, keymap_named(owner.content.keymaps, session.keymap_id)))
                 if progress.stage.destination:
                     dest = progress.stage.destination
                     if where := self.place(dest):
