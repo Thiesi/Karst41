@@ -74,6 +74,18 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
         return whole_known(at) and not (ground_only_at and ground_only_at(at))
     result: dict[str, Any] = {'theme': asdict(base), 'regions': [], 'signs': [],
                               'marks': [], 'glints': [], 'names': {}}
+    # Each facade is validated as a complete rectangle of public wall.
+    # It never reveals a private room, a hidden door or a live state.
+    if viewport:
+        vx, vy, vw, vh = viewport
+        for x, y, image in look.facades:
+            picture = content.pictures.get(image)
+            if not picture:
+                continue
+            w, h = len(picture.rows[0]), len(picture.rows) // 2
+            if (x + w > vx and y + h > vy and x < vx + vw and y < vy + vh
+                    and all(dressed(at) for at in s.Region(x, y, w, h).tiles())):
+                result.setdefault('facades', []).append([x, y, image])
     for region in look.regions:
         cells = region_tiles(region)
         theme = themes[region.theme]

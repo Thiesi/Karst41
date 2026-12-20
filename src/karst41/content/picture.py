@@ -11,6 +11,12 @@ def problems_with(picture: Picture) -> list[str]:
     problems = []
     if not is_slug(picture.id):
         problems.append("expected a picture slug")
+    if picture.cutout:
+        if (picture.cutout not in picture.inks or picture.foreground
+                or picture.lettering or picture.small_lettering or not picture.id.startswith('figure-')):
+            problems.append("only an unlettered foreground figure can use a transparent ink")
+    if len(picture.foreground) > 5 or any(not 0 <= x <= 100 for x in picture.foreground):
+        problems.append("use up to five percentage anchors")
     if set(picture.night) - picture.inks.keys():
         problems.append("night substitutes existing inks only")
     for inks in (picture.inks, picture.night):

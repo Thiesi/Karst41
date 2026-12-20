@@ -92,6 +92,10 @@ class Picture:
     night: dict[str, tuple[int, int, str]] = field(default_factory=dict)
     lettering: tuple[tuple[int, int, str, str, str], ...] = ()
     small_lettering: tuple[tuple[int, int, str, str, str], ...] = ()
+    foreground: tuple[int, ...] = ()
+    """Horizontal anchors, as percentages, for people currently in sight."""
+    cutout: str = ""
+    """One transparent ink, only for a foreground figure."""
     schema: int = CONTENT_SCHEMA
 
 
@@ -149,6 +153,8 @@ class Look:
     ambient: tuple[str, ...] = ()
     observations: tuple[Observation, ...] = ()
     labels: dict[str, str] = field(default_factory=dict)
+    facades: tuple[tuple[int, int, str], ...] = ()
+    """Upper left and picture id. Only on charted blocks of solid wall."""
     schema: int = CONTENT_SCHEMA
 
 

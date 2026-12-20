@@ -469,7 +469,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     crew = body.get('crew', [])
     # UI 2: reserve a target and one crew member before optional nearby rows.
     crew_reserve = 3 if crew else 0
-    target_reserve = 4 if body.get('target') else 2
+    live = bool(body.get('street'))
+    target_reserve = 4 if body.get('target') else 0 if live else 2
     limit = vy - 1 - crew_reserve - target_reserve
     active = False
 
@@ -522,7 +523,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                 y += 1
     limit += target_reserve
     target = body.get("target")
-    section("TARGET")
+    if target or not live:
+        section("TARGET")
     if target:
         tag = TAGS.get({"hostile": "!", "allied": "+"}.get(target.get("relation", ""), "~"), "neutral")
         if active and y < limit:
@@ -539,7 +541,7 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             line(target["warning"], "log_danger")
         if me.get("weapon") and me["weapon"] != "None":
             line("with " + me["weapon"], "panel_label")
-    else:
+    elif not live:
         line("none   Tab picks", "panel_dim")
     nearby = body.get("nearby", [])
     suffixes: dict[int, str] = {}
@@ -579,6 +581,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             mark = "♦" if member.get("beacon") else "+" if member.get("leader") else " "
             line(mark + truncate(member["name"], w - 3 - len(suffix)) + suffix, "player_crew")
             line("  " + str(member["zone"]), "panel_label")
+    if live:
+        street.below(buffer, body, layout, paint, y, limit)
     chrome.rule(buffer, layout, paint, vy - 1)
     name = clean_text(str(me.get("name", me.get("handle", ""))))
     room = w - 6  # The grade sits at the right (2.4 item 7).

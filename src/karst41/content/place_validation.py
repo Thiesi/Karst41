@@ -231,6 +231,17 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         for tid, name in look.names.items():
             if tid not in tree.tiles or not dressing(name):
                 report('looks', zid, 'names must label existing tiles with safe text')
+        painted: set[s.Tile] = set()
+        for x, y, image in look.facades:
+            picture = tree.pictures.get(image)
+            if not picture or picture.small or picture.lettering or picture.cutout or image.startswith('face-'):
+                report('looks', zid, 'a facade needs a single fixed-size architectural picture')
+                continue
+            tiles = set(s.Region(x, y, len(picture.rows[0]), len(picture.rows) // 2).tiles())
+            if (not tiles <= public or tiles & (hidden | ground_only | painted)
+                    or not all((kind := tile_type(at)) and wall(kind) for at in tiles)):
+                report('looks', zid, 'facades occupy only unbroken public walls, without overlap')
+            painted.update(tiles)
         destinations = {obj.id for obj in zone.meta.objects}
         destinations.update(ex.id for ex in zone.meta.exits if not ex.hidden)
         for key, label in look.labels.items():

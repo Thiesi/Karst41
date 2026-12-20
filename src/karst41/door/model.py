@@ -34,6 +34,7 @@ class Display:
         self.layout = compute(info.width, info.height)
         self.palette = Palette({}, resolve_tier(info.color_depth))
         self.presentation = presentation
+        self.plan_only = False
         self.paint = Paint(self.palette)
         self.context = Context()
         self.body_safety: str | None = None
@@ -264,9 +265,18 @@ class Display:
         lease = lease_line(present_zone.lease_row(me)) if me.get('lease_days') is not None or me.get('legal_at') else ''
         page, rest = this_screen(present_zone.screen_legend(shown), self.keymap, self.selected_keymap, width, rows,
                                  lease)
+        if self.presentation and shown.get('street') and self._plan_key():
+            rest.extend(['', '= switches between the street and a full-height floor plan.',
+                         'In danger the plan opens to its full height.'])
         if rest:
             rest += [''] * (-len(rest) % rows)  # The full legend, then the existing pages on a fresh page.
         return page + rest
+
+    def _plan_key(self) -> bool:
+        """Leave remapped server keys, including operator additions, alone."""
+        return not any('=' in keys for mapping in self.keymap.get('keymaps', ())
+                       if mapping['id'] == self.selected_keymap
+                       for keys in mapping.get('bindings', {}).values())
 
     def refused(self, reason: str) -> None:
         self.connected = False
@@ -330,6 +340,11 @@ class Display:
             return []
         effective_kind = self.body.get("kind") if self.kind == "wake" else self.kind
         effective_body = self.body.get("body", {}) if self.kind == "wake" else self.body
+        if (key == '=' and self.presentation and effective_kind == 'zone'
+                and effective_body.get('street') and self._plan_key()):
+            self.plan_only = not self.plan_only
+            self.force_full = True
+            return []
         if effective_kind == "menu":
             if key == effective_body.get("jack_key"):
                 return [Frame("intent", {"name": "lat.jack_out", "args": {}})]
@@ -567,6 +582,8 @@ class Display:
             body = self.body.get("body", {}) if self.kind == "wake" else self.body
             if self.presentation:
                 if kind == 'zone':
+                    if body.get('street'):
+                        body = {**body, '_plan_only': self.plan_only, '_plan_key': self._plan_key()}
                     self.context.choose(body, now)
                 self._present(buffer, kind, body, hint, now)
             elif kind in self.renderers:

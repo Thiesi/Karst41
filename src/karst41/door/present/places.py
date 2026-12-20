@@ -5,7 +5,7 @@ from typing import Any
 
 from karst41.place import Theme, DEFAULT_THEME, theme_over
 from karst41.door.palette import Style
-from karst41.door.cells import CellBuffer
+from karst41.door.cells import Cell, CellBuffer
 from karst41.door.present.paint import Paint
 
 
@@ -17,6 +17,7 @@ def stable(x: int, y: int) -> int:
 class Places:
     look: dict[str, Any]
     viewport: dict[str, int]
+    night: bool = False
 
     def __post_init__(self) -> None:
         # Protocol updates may mutate the caller's viewport dictionary.
@@ -50,6 +51,7 @@ class Places:
                       for sign in self.look.get('signs', []) for i, ch in enumerate(sign['text'])}
         self.marks = {(mark['at'][0] + i, mark['at'][1]): (ch, mark['role'])
                       for mark in self.look.get('marks', []) for i, ch in enumerate(mark['text'])}
+        self.facades: dict[tuple[int, int], Cell] = {}
         self.glints = {tuple(at) for at in self.look.get('glints', [])}
         self.cells: dict[tuple[tuple[int, int], str, bool, bool, bool], tuple[str, Style]] = {}
         self.terrain_buffer: CellBuffer | None = None
@@ -63,6 +65,13 @@ class Places:
         self.terrain_roofs: set[tuple[int, int]] = set()
         self.terrain_near_walls: set[tuple[int, int]] = set()
 
+    def load_walls(self, paint: Paint) -> None:
+        for x, y, image in self.look.get('facades', []):
+            facade = paint.pictures.get(image, 40, self.night)
+            if facade:
+                self.facades.update({(x+i, y+j): cell for j, row in enumerate(facade.cells[:-1])
+                                     for i, cell in enumerate(row)})
+
     def theme(self, at: tuple[int, int]) -> Theme:
         return self.grounds.get(at, (self.base, (0., 0.)))[0]
 
@@ -70,6 +79,10 @@ class Places:
              roof: bool, beside_wall: bool, live: bool) -> tuple[str, Style]:
         # The look and viewport are immutable for this cache. Memory dimming,
         # warnings and live overlays are applied by the caller afterwards.
+        # These are elevations on the public street chart, not floor
+        # behind a wall. Only a disclosed solid tile can carry the ink.
+        if entry.get('wall') and (face := self.facades.get(at)) is not None:
+            return face.glyph, face.style
         key = at, entry.get('id', ''), roof, beside_wall, live
         if key not in self.cells:
             glyph, style = self._cell(paint, entry, at, roof=roof, beside_wall=beside_wall)
@@ -122,7 +135,9 @@ def for_frame(paint: Paint, body: dict[str, Any]) -> Places | None:
     if not look:
         return None
     saved = getattr(paint, 'place_cache', None)
-    if saved is None or saved.look != look or saved.viewport != body['viewport']:
-        saved = Places(look, body['viewport'])
+    night = bool((body.get('street') or {}).get('night'))
+    if saved is None or saved.look != look or saved.viewport != body['viewport'] or saved.night != night:
+        saved = Places(look, body['viewport'], night)
+        saved.load_walls(paint)
         paint.place_cache = saved
     return saved

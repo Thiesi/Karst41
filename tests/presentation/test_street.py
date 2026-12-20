@@ -106,3 +106,49 @@ def test_a_portrait_yields_to_long_speech_or_a_full_action_list(size: tuple[int,
     assert not screen.conversation(buf, body | {'detail': 'Long ' * 500}, area, paint)
     assert not screen.conversation(buf, body | {'portrait': 'sky'}, area, paint)
     assert not screen.conversation(buf, body | {'actions': body['actions'] * 80}, area, paint)
+
+def test_a_passing_figure_uses_the_disclosed_class_and_leaves_no_memory() -> None:
+    from dataclasses import replace
+    from karst41.door.present.crowd import foreground
+
+    paint = brush()
+    book = paint.pictures
+    sky = replace(book.sources['sky'], foreground=(10, 90))
+    coat = Picture('figure-hood', sky.inks, ('abaa', 'baba'), cutout='b')
+    figures = Pictures('256', {p.id: p for p in (sky, coat)})
+    area = compute(80, 24).viewport
+
+    def draw(actors: list[dict[str, Any]]) -> list[list[Any]]:
+        buf = CellBuffer(80, 24)
+        foreground(buf, figures, 'sky', scene() | {'actors': actors}, area, False)
+        return buf.cells
+
+    empty = draw([])
+    civilian = {'id': 'a', 'role': 'npc_neutral', 'class': 'civilian', 'x': 11, 'y': 12}
+    clothed = draw([civilian])
+    assert clothed != empty
+    # Name, true allegiance and actor id cannot distinguish two covers.
+    assert clothed == draw([civilian | {'name': 'Different', 'id': 'b', 'role': 'npc_warden'}])
+    for change in ({'role': 'player_self'}, {'stance': 'jacked'}, {'x': 9}, {'y': 22}):
+        assert draw([civilian | change]) == empty
+    assert draw([]) == empty
+
+
+def test_a_public_elevation_can_only_dress_a_disclosed_wall() -> None:
+    from karst41.door.present.places import for_frame
+
+    paint = brush()
+    body = scene() | {'looks': {'theme': {}, 'facades': [[12, 6, 'sky']]}}
+    places = for_frame(paint, body)
+    assert places
+    wall = {'id': 'wall', 'wall': True}
+    floor = {'id': 'floor', 'plain': True}
+    kwargs = {'roof': True, 'beside_wall': True, 'live': True}
+    assert places.cell(paint, wall, (12, 6), **kwargs)[0] == '▀'
+    assert places.cell(paint, floor, (12, 6), **kwargs)[0] == '·'
+    body['tiles'][1][2] = -1
+    buf = CellBuffer(80, 24)
+    layout = compute(80, 24)
+    zone.terrain(buf, body, layout, paint)
+    x, y = zone.origin(body, layout)
+    assert buf.cells[y+1][x+2].glyph == ' '

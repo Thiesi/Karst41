@@ -6,7 +6,8 @@ from typing import Any
 from karst41.door import marks
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present.paint import Paint
-from karst41.layout import Rect
+from karst41.door.present.crowd import foreground
+from karst41.layout import Layout, Rect
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,7 @@ class Plan:
 
 def extend(glyph: str) -> str:
     """A tile spans two terminal columns on a roomy indoor plan."""
-    if glyph in '█░▒▓≈':
+    if glyph in '█░▒▓≈▀▄':
         return glyph
     if glyph in '╔╚╠╦╩╬═╟╞╤╧':
         return '═'
@@ -53,7 +54,9 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
         card = paint.pictures.get(name, min(12, area.height - 11), night)
         if card:
             h = min(area.height - 11, card.height - 1)
-            paint.pictures.draw(buffer, name, Rect(area.x, area.y, area.width, h), night)
+            illustration = Rect(area.x, area.y, area.width, h)
+            paint.pictures.draw(buffer, name, illustration, night)
+            foreground(buffer, paint.pictures, name, body, illustration, night)
             words = truncate(str(street.get('line', '')), area.width - 2)
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))
@@ -67,6 +70,72 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
     if me and vp['h'] > area.height:
         y -= max(0, min(vp['h'] - area.height, me['y'] - vp['y'] - area.height // 2))
     return Plan(area, (x, y), pitch)
+
+
+def bearing(dx: int, dy: int) -> str:
+    """Relative displacement of an already disclosed tile, not a path."""
+    x = ('→' if dx > 0 else '←') + str(abs(dx)) if dx else ''
+    y = ('↓' if dy > 0 else '↑') + str(abs(dy)) if dy else ''
+    return ' '.join(filter(None, (x, y))) or 'here'
+
+
+def visible_labels(body: dict[str, Any]) -> list[tuple[int, int, str]]:
+    """Cross-check a fixture against the current sight grid, including during a scroll."""
+    vp = body['viewport']
+    return [(x, y, name) for x, y, name in body['street'].get('labels', ())
+            if 0 <= x - vp['x'] < vp['w'] and 0 <= y - vp['y'] < vp['h']
+            and body['tiles'][y - vp['y']][x - vp['x']] >= 0]
+
+
+def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
+          top: int, limit: int) -> None:
+    """Use spare rows only, below protected threat, crew and action information."""
+    from karst41.door.present.chrome import rule
+
+    x, w = layout.side.x + 1, layout.side.width - 2
+    me = next((a for a in body['actors'] if a.get('role') == 'player_self'), None)
+    if not me or limit <= top:
+        return
+    if tactical(body):
+        if body.get('target'):
+            text = 'Tab switch  F fire' if body['target'].get('relation') == 'hostile' else 'Check before firing'
+        else:
+            text = 'Tab select target'
+        buf.put(x, limit - 1, text, paint('log_danger', bold=True))
+        return
+    if body.get('_plan_key', True):
+        limit -= 1
+        buf.put(x, limit, '= street' if body.get('_plan_only') else '= full plan', paint('key_text'))
+    if limit <= top + 1:
+        return
+    mx, my = me['x'], me['y']
+    targets = marks.mark_tiles(body)
+    if targets and limit >= top + 2:
+        tx, ty = min(targets, key=lambda p: abs(p[0]-mx) + abs(p[1]-my))
+        rule(buf, layout, paint, top, 'MARK')
+        buf.put(x, top + 1, bearing(tx - mx, ty - my), paint('key_text', bold=True))
+        top += 2
+    if limit <= top + 1:
+        return
+    labelled = sorted(visible_labels(body),
+                      key=lambda row: abs(row[0]-mx) + abs(row[1]-my))
+    first = True
+    for px, py, name in labelled:
+        if max(abs(px-mx), abs(py-my)) <= 1:
+            continue
+        vector = bearing(px-mx, py-my)
+        room = w - display_width(vector) - 1
+        if room < display_width(name):
+            continue
+        if first:
+            rule(buf, layout, paint, top, 'IN SIGHT')
+            top += 1
+            first = False
+        buf.put(x, top, name, paint('panel_text'))
+        buf.put(x + room + 1, top, vector, paint('panel_label'))
+        top += 1
+        if top >= limit:
+            break
 
 
 def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
@@ -126,5 +195,5 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         if actor and actor.get('glyph_id') == 'actor-npc':
             label(actor['x'], actor['y'], clean_text(str(other.get('name', ''))),
                   'paper_light' if other.get('speech') else 'log_speaker')
-    for x, y, text in street.get('labels', ()):
+    for x, y, text in visible_labels(body):
         label(x, y, clean_text(str(text)), 'log_place')
