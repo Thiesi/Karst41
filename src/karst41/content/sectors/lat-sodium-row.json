@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-sodium-row",
   "district": "Sodium Row",
+  "theme": "wire_rose",
   "entry": "lat-sodium-row-c01",
   "layout_size": [
     8,
@@ -19,6 +20,8 @@
         "lat-sodium-row-c02",
         "lat-sodium-row-c09"
       ],
+      "badge": "Stair",
+      "stamp": "Foot",
       "label": "Stair Foot"
     },
     {
@@ -33,6 +36,7 @@
         "lat-sodium-row-c03",
         "lat-sodium-row-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +55,7 @@
         "lat-sodium-row-c04",
         "lat-sodium-row-c11"
       ],
+      "badge": "HALO",
       "label": "Tin Halo Back Bar",
       "access": "public",
       "core_id": "lat-tin-halo"
@@ -67,6 +72,8 @@
         "lat-sodium-row-c05",
         "lat-sodium-row-c12"
       ],
+      "badge": "LIGHT",
+      "stamp": "LAMP",
       "label": "House Lights",
       "access": "public",
       "core_id": "lat-house-lights"
@@ -83,6 +90,8 @@
         "lat-sodium-row-c06",
         "lat-sodium-row-c13"
       ],
+      "badge": "Upper",
+      "stamp": "Up",
       "label": "Upstairs Line"
     },
     {
@@ -97,6 +106,8 @@
         "lat-sodium-row-c07",
         "lat-sodium-row-c14"
       ],
+      "badge": "Shift",
+      "stamp": "Tap",
       "label": "Long Shift Tap"
     },
     {
@@ -111,6 +122,7 @@
         "lat-sodium-row-c08",
         "lat-sodium-row-c15"
       ],
+      "badge": "Tone",
       "label": "Quarter Tone Feed"
     },
     {
@@ -124,6 +136,8 @@
         "lat-sodium-row-c07",
         "lat-sodium-row-c16"
       ],
+      "badge": "Slate",
+      "stamp": "Bill",
       "label": "Clause Slate"
     },
     {
@@ -138,6 +152,8 @@
         "lat-sodium-row-c01",
         "lat-sodium-row-c17"
       ],
+      "badge": "Cards",
+      "stamp": "Card",
       "label": "Card Court"
     },
     {
@@ -153,6 +169,8 @@
         "lat-sodium-row-c02",
         "lat-sodium-row-c18"
       ],
+      "badge": "Stage",
+      "stamp": "Feed",
       "label": "Stage Feed"
     },
     {
@@ -168,6 +186,8 @@
         "lat-sodium-row-c03",
         "lat-sodium-row-c19"
       ],
+      "badge": "Signs",
+      "stamp": "Grid",
       "label": "Sign Grid"
     },
     {
@@ -183,6 +203,7 @@
         "lat-sodium-row-c04",
         "lat-sodium-row-c20"
       ],
+      "badge": "Tabs",
       "label": "Solenne's Tabs"
     },
     {
@@ -197,6 +218,8 @@
         "lat-sodium-row-c14",
         "lat-sodium-row-c05"
       ],
+      "badge": "Parts",
+      "stamp": "Jack",
       "label": "Spare Parts Jack"
     },
     {
@@ -211,6 +234,8 @@
         "lat-sodium-row-c15",
         "lat-sodium-row-c06"
       ],
+      "badge": "Works",
+      "stamp": "Edge",
       "label": "Old Works Edge",
       "note": "Old Works Edge, they call this cell. Flattering. The real edge is further on, and it's shut tonight. I just get left places, kid. //99",
       "note_when": [
@@ -229,6 +254,8 @@
         "lat-sodium-row-c16",
         "lat-sodium-row-c07"
       ],
+      "badge": "Secure",
+      "stamp": "Lock",
       "label": "Halo Security",
       "requirement": "program:key:2",
       "access": "gated"
@@ -244,6 +271,8 @@
         "lat-sodium-row-c15",
         "lat-sodium-row-c08"
       ],
+      "badge": "Board",
+      "stamp": "Dim",
       "label": "Lighting Board",
       "requirement": "program:key:2",
       "access": "gated"
@@ -259,6 +288,8 @@
         "lat-sodium-row-c18",
         "lat-sodium-row-c09"
       ],
+      "badge": "Count",
+      "stamp": "Sum",
       "label": "Sable's Count",
       "requirement": "program:key:2"
     },
@@ -274,6 +305,8 @@
         "lat-sodium-row-c19",
         "lat-sodium-row-c10"
       ],
+      "badge": "Enforce",
+      "stamp": "Net",
       "label": "Enforcer Net",
       "requirement": "program:key:2"
     },
@@ -289,6 +322,8 @@
         "lat-sodium-row-c20",
         "lat-sodium-row-c11"
       ],
+      "badge": "Drain",
+      "stamp": "Pipe",
       "label": "Puddle Drain"
     },
     {
@@ -302,6 +337,7 @@
         "lat-sodium-row-c19",
         "lat-sodium-row-c12"
       ],
+      "badge": "Door",
       "label": "Stage Door",
       "access": "hidden"
     }

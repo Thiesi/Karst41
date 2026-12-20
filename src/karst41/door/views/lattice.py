@@ -7,11 +7,12 @@ where you are, then every link from there as an arrow and a name. The side
 panel is in headed sections in canon's priority order.
 """
 
+from collections.abc import Callable
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.chrome import short_name, word_prefix
-from karst41.layout import Layout
+from karst41.layout import Layout, Rect
 from karst41.door.palette import Palette
 from karst41.formatting import display_number
 
@@ -431,20 +432,26 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
             buffer.put(x+w-2, y, "♦", palette.style(peer.get("marker_role", "player_neutral")))
 
 
-def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
+Field = Callable[[CellBuffer, dict[str, Any], Rect, dict[str, str], set[Any],
+                  dict[Any, tuple[int, int, int, int]] | None], bool]
+
+
+def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
+                   *, field: Field | None = None) -> None:
     """#350 4f (technical lead 7380144223, presentation lead 7380126303): the
     fill follows the word. A map mark is drawn only while `marked` is on
     screen, on the JOB row or a contents row; where the panel's fit ladder
     (#351, danger first) leaves neither, the frame is drawn as with no job."""
     saved = [row[:] for row in buffer.cells] if target_mark(body) else None
-    if draw_lattice(buffer, body, layout, palette) or saved is None:
+    if draw_lattice(buffer, body, layout, palette, field=field) or saved is None:
         return
     buffer.cells[:] = saved
     draw_lattice(buffer, {**body, 'objective': {k: v for k, v in body['objective'].items() if k != 'target_mark'}},
-                 layout, palette)
+                 layout, palette, field=field)
 
 
-def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> bool:
+def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
+                 *, field: Field | None = None) -> bool:
     """The frame; False when a map mark was drawn without `marked` on screen."""
     area = layout.viewport
     columns, rows = body.get("layout_size", [8, 6])
@@ -478,13 +485,18 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
             if smaller is None or not places_fit(body, smaller, glyphs):
                 break
             graph_height, boxes = graph_height-1, smaller
-    for y in range(area.y, area.y+graph_height) if boxes is None else ():
+    # The illustrated door may compose the field within these same bounds.
+    # It shares the caption, disclosure, danger and whole-group fit rules.
+    drawn = field and field(buffer, body, Rect(area.x+1, area.y, area.width-2, graph_height),
+                            glyphs, marked, boxes)
+    nodes = not drawn and boxes is None
+    for y in range(area.y, area.y+graph_height) if nodes else ():
         for x in range(area.x+1, area.x+area.width-1, 2):
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
-    if boxes is not None:
+    if not drawn and boxes is not None:
         render_plan(buffer, body, boxes, glyphs, palette, marked)
         render_travel(buffer, body, travel_path(body, positions, boxes), glyphs, palette)
-    for edge in edges if boxes is None else ():
+    for edge in edges if nodes else ():
         if edge["a"] not in positions or edge["b"] not in positions:
             continue
         ax, ay = positions[edge["a"]]
@@ -499,7 +511,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 # A found hidden passage is drawn in the cells' light, apart
                 # from the dim dot field by shape and colour (#351 ruling).
                 buffer.put(x, y, glyph, palette.style("lattice_cell" if kind == "hidden" else "muted"))
-    if boxes is None:
+    if nodes:
         # The cells, buildings and their marker columns are drawn over the
         # links; the arrow travels only where the link shows.
         covered = set()
@@ -513,7 +525,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                                      and area.x <= x < area.x+area.width and area.y <= y < area.y+graph_height],
                       glyphs, palette)
     peers = body.get("presences", [])
-    for cell in cells if boxes is None else ():
+    for cell in cells if nodes else ():
         x, y = positions[cell["id"]]
         reverse = cell["id"] == me.get("cell")
         if cell["kind"] == "core_entrance":
@@ -572,7 +584,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
         # there is no teal building for the row to name.
         cell = filled
         initial = core_initial(cell)
-        glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building
+        glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building and not drawn
                  else glyphs['lattice-core-left']+initial+glyphs['lattice-core-right'])
         text = ' '+str(target_mark(body).get('core_label') or cell.get('label', ''))+'  '+MARKED
         if display_width(glyph+text) <= area.width-2:
@@ -586,19 +598,22 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     if room is not None:
         # Groups of rows, each shown whole or counted: the title (node view),
         # one group per ICE (a long state wraps onto its own rows), then "In here".
-        groups: list[list[Row]] = [] if boxes is not None else [[("ROOM / "+str(body.get("label", "")), "title")]]
+        # The lit circuits label their own rooms just as a floor plan
+        # does. Spend the spare row on the names of what can be handled.
+        labelled = boxes is not None or (drawn and isinstance(room, dict))
+        groups: list[list[Row]] = [] if labelled else [[("ROOM / "+str(body.get("label", "")), "title")]]
         ice_groups = ice_lines(room_ice, me.get("target"), glyphs, area.width-2)
         groups += ice_groups
-        if not ice_groups and boxes is None:
+        if not ice_groups and not labelled:
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
             groups.append([(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")])
-        if item is not None and boxes is None:
+        if item is not None and not labelled:
             # #350 4f (presentation lead, call 2): one row for the marked item,
             # after the ICE groups, inside the whole-or-counted rule.
             marked_group = len(groups)
             groups.append([marked_row(item, room, glyphs)])
-        if boxes is not None and isinstance(room, dict):
+        if labelled and isinstance(room, dict):
             # #350 4c: the plan names the room; beneath it, what's in here.
             # #350 4d: the ICE have their own rows above; "In here" lists the room's controls and data.
             # #350 4f: the marked item reads "<glyph> <label>  marked" here too.
@@ -619,6 +634,10 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 groups.append([(listed, "marked:text" if item is not None and not item_hidden else "text")])
         top = area.y+graph_height+max(CAPTION_ROWS, len(lines))
         free = max(0, area.y+area.height-top)
+        if drawn and not ice_groups and not marked and (sheet := body.get("wire_lesson", {}).get("sheet")):
+            copy = sheet.splitlines()
+            if copy and len(copy) <= free and all(display_width(s) <= area.width-2 for s in copy):
+                groups = [[(s, "paper_light" if s.isupper() else "text") for s in copy]]
         details: list[Row] = []
         for index, group in enumerate(groups):
             rest = len(groups)-index-1
@@ -643,7 +662,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 if hint and len(hint) <= spare:
                     counters[index], spare = hint, spare-len(hint)
             if counters:
-                head = len(groups[0]) if boxes is None else 0
+                head = 0 if labelled else len(groups[0])
                 body_rows = [row for index, group in enumerate(ice_groups) for row in group+counters.get(index, [])]
                 after = head+sum(map(len, ice_groups))
                 details = details[:head]+body_rows+details[after:]
@@ -878,4 +897,8 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         text = str(text)
         shown = text if display_width(text) <= side_w else word_prefix(text, side_w)
         put_row(buffer, side_x, area.y+index, shown, role, palette)
+        if role == 'panel_rule' and "ui_paper" in palette.roles:
+            name = shown.strip("─ ")
+            if name:
+                buffer.put(side_x+2, area.y+index, name, palette.style("panel_label"))
     return any(role.startswith('marked:') for _, role in status[:height])

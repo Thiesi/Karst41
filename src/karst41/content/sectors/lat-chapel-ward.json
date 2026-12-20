@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-chapel-ward",
   "district": "Chapel Ward",
+  "theme": "wire_ether",
   "entry": "lat-chapel-ward-c01",
   "layout_size": [
     8,
@@ -19,6 +20,7 @@
         "lat-chapel-ward-c02",
         "lat-chapel-ward-c09"
       ],
+      "badge": "Nave",
       "label": "Nave Node"
     },
     {
@@ -33,6 +35,7 @@
         "lat-chapel-ward-c03",
         "lat-chapel-ward-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +54,8 @@
         "lat-chapel-ward-c04",
         "lat-chapel-ward-c11"
       ],
+      "badge": "Bells",
+      "stamp": "Bell",
       "label": "Bell Gallery"
     },
     {
@@ -65,6 +70,7 @@
         "lat-chapel-ward-c05",
         "lat-chapel-ward-c12"
       ],
+      "badge": "Post",
       "label": "Listening Post Approach"
     },
     {
@@ -79,6 +85,7 @@
         "lat-chapel-ward-c06",
         "lat-chapel-ward-c13"
       ],
+      "badge": "R05",
       "label": "Signal rack 05"
     },
     {
@@ -93,6 +100,7 @@
         "lat-chapel-ward-c07",
         "lat-chapel-ward-c14"
       ],
+      "badge": "R06",
       "label": "Signal rack 06"
     },
     {
@@ -107,6 +115,7 @@
         "lat-chapel-ward-c08",
         "lat-chapel-ward-c15"
       ],
+      "badge": "R07",
       "label": "Signal rack 07"
     },
     {
@@ -120,6 +129,7 @@
         "lat-chapel-ward-c07",
         "lat-chapel-ward-c16"
       ],
+      "badge": "R08",
       "label": "Signal rack 08"
     },
     {
@@ -134,6 +144,7 @@
         "lat-chapel-ward-c01",
         "lat-chapel-ward-c17"
       ],
+      "badge": "R09",
       "label": "Signal rack 09"
     },
     {
@@ -149,6 +160,7 @@
         "lat-chapel-ward-c02",
         "lat-chapel-ward-c18"
       ],
+      "badge": "Well",
       "label": "The Well",
       "access": "public"
     },
@@ -165,6 +177,7 @@
         "lat-chapel-ward-c03",
         "lat-chapel-ward-c19"
       ],
+      "badge": "NAVE",
       "label": "Nave entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -184,6 +197,8 @@
         "lat-chapel-ward-c04",
         "lat-chapel-ward-c20"
       ],
+      "badge": "LISTEN",
+      "stamp": "EAR",
       "label": "Listening Post entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -203,6 +218,7 @@
         "lat-chapel-ward-c05",
         "lat-chapel-ward-c21"
       ],
+      "badge": "BELL",
       "label": "Bell Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -222,6 +238,7 @@
         "lat-chapel-ward-c06",
         "lat-chapel-ward-c22"
       ],
+      "badge": "R14",
       "label": "Signal rack 14",
       "requirement": "program:key:2"
     },
@@ -237,6 +254,7 @@
         "lat-chapel-ward-c16",
         "lat-chapel-ward-c07"
       ],
+      "badge": "R15",
       "label": "Signal rack 15",
       "requirement": "program:key:2"
     },
@@ -251,6 +269,7 @@
         "lat-chapel-ward-c15",
         "lat-chapel-ward-c08"
       ],
+      "badge": "R16",
       "label": "Signal rack 16",
       "requirement": "program:key:2"
     },
@@ -265,6 +284,7 @@
         "lat-chapel-ward-c18",
         "lat-chapel-ward-c09"
       ],
+      "badge": "R17",
       "label": "Signal rack 17"
     },
     {
@@ -279,6 +299,7 @@
         "lat-chapel-ward-c19",
         "lat-chapel-ward-c10"
       ],
+      "badge": "R18",
       "label": "Signal rack 18"
     },
     {
@@ -293,6 +314,7 @@
         "lat-chapel-ward-c20",
         "lat-chapel-ward-c11"
       ],
+      "badge": "R19",
       "label": "Signal rack 19"
     },
     {
@@ -307,6 +329,7 @@
         "lat-chapel-ward-c21",
         "lat-chapel-ward-c12"
       ],
+      "badge": "R20",
       "label": "Signal rack 20"
     },
     {
@@ -321,6 +344,7 @@
         "lat-chapel-ward-c22",
         "lat-chapel-ward-c13"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -334,6 +358,7 @@
         "lat-chapel-ward-c21",
         "lat-chapel-ward-c14"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     }
   ],

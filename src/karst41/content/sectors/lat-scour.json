@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-scour",
   "district": "Scour",
+  "theme": "wire_pearl",
   "entry": "lat-scour-c01",
   "layout_size": [
     8,
@@ -19,6 +20,7 @@
         "lat-scour-c02",
         "lat-scour-c09"
       ],
+      "badge": "Land",
       "label": "Landing Uplink",
       "uplink": {
         "sector": "lat-core",
@@ -37,6 +39,7 @@
         "lat-scour-c03",
         "lat-scour-c10"
       ],
+      "badge": "Mile",
       "label": "Mile Relay",
       "uplink": {
         "sector": "lat-undercity",
@@ -55,6 +58,8 @@
         "lat-scour-c04",
         "lat-scour-c11"
       ],
+      "badge": "Beacon",
+      "stamp": "Bcn",
       "label": "Beacon Relay",
       "uplink": {
         "sector": "lat-old-works",
@@ -73,6 +78,8 @@
         "lat-scour-c05",
         "lat-scour-c12"
       ],
+      "badge": "Crash",
+      "stamp": "Wrek",
       "label": "Crash Relay",
       "uplink": {
         "sector": "lat-tramyard",
@@ -91,6 +98,7 @@
         "lat-scour-c06",
         "lat-scour-c13"
       ],
+      "badge": "Far",
       "label": "Far Relay",
       "uplink": {
         "sector": "lat-spire",
@@ -109,6 +117,8 @@
         "lat-scour-c07",
         "lat-scour-c14"
       ],
+      "badge": "Patrol",
+      "stamp": "Pat",
       "label": "Patrol Beacon",
       "uplink": {
         "sector": "lat-terraces",
@@ -127,6 +137,8 @@
         "lat-scour-c08",
         "lat-scour-c15"
       ],
+      "badge": "PATROL",
+      "stamp": "PAT",
       "label": "Patrol Beacon entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -145,6 +157,7 @@
         "lat-scour-c07",
         "lat-scour-c16"
       ],
+      "badge": "LAND",
       "label": "Landing entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -163,6 +176,7 @@
         "lat-scour-c01",
         "lat-scour-c17"
       ],
+      "badge": "MILE",
       "label": "Mile Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -182,6 +196,8 @@
         "lat-scour-c02",
         "lat-scour-c18"
       ],
+      "badge": "BEACON",
+      "stamp": "BCN",
       "label": "Beacon Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -200,6 +216,8 @@
         "lat-scour-c12",
         "lat-scour-c03"
       ],
+      "badge": "CRASH",
+      "stamp": "WREK",
       "label": "Crash Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -218,6 +236,7 @@
         "lat-scour-c13",
         "lat-scour-c04"
       ],
+      "badge": "FAR",
       "label": "Far Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -236,6 +255,7 @@
         "lat-scour-c14",
         "lat-scour-c05"
       ],
+      "badge": "R13",
       "label": "Signal rack 13",
       "requirement": "program:key:2"
     },
@@ -251,6 +271,7 @@
         "lat-scour-c15",
         "lat-scour-c06"
       ],
+      "badge": "R14",
       "label": "Signal rack 14",
       "requirement": "program:key:2"
     },
@@ -266,6 +287,7 @@
         "lat-scour-c16",
         "lat-scour-c07"
       ],
+      "badge": "R15",
       "label": "Signal rack 15",
       "requirement": "program:key:2"
     },
@@ -280,6 +302,7 @@
         "lat-scour-c15",
         "lat-scour-c08"
       ],
+      "badge": "R16",
       "label": "Signal rack 16",
       "requirement": "program:key:2"
     },
@@ -294,6 +317,7 @@
         "lat-scour-c18",
         "lat-scour-c09"
       ],
+      "badge": "R17",
       "label": "Signal rack 17",
       "requirement": "program:key:2"
     },
@@ -308,6 +332,8 @@
         "lat-scour-c17",
         "lat-scour-c10"
       ],
+      "badge": "Static",
+      "stamp": "Hiss",
       "label": "Static",
       "requirement": "event:ring-fall",
       "access": "gated"

@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-old-works",
   "district": "Old Works",
+  "theme": "wire_salt",
   "entry": "lat-old-works-c01",
   "layout_size": [
     8,
@@ -19,6 +20,8 @@
         "lat-old-works-c02",
         "lat-old-works-c09"
       ],
+      "badge": "Floor",
+      "stamp": "Mill",
       "label": "Foundry Floor"
     },
     {
@@ -33,6 +36,7 @@
         "lat-old-works-c03",
         "lat-old-works-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +55,8 @@
         "lat-old-works-c04",
         "lat-old-works-c11"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -69,6 +75,8 @@
         "lat-old-works-c05",
         "lat-old-works-c12"
       ],
+      "badge": "Annex",
+      "stamp": "Desk",
       "label": "Annex Records"
     },
     {
@@ -83,6 +91,7 @@
         "lat-old-works-c06",
         "lat-old-works-c13"
       ],
+      "badge": "99",
       "label": "Ninety-Nine's Drop"
     },
     {
@@ -97,6 +106,7 @@
         "lat-old-works-c07",
         "lat-old-works-c14"
       ],
+      "badge": "Tape",
       "label": "the Tape Room"
     },
     {
@@ -111,6 +121,7 @@
         "lat-old-works-c08",
         "lat-old-works-c15"
       ],
+      "badge": "R07",
       "label": "Signal rack 07"
     },
     {
@@ -124,6 +135,7 @@
         "lat-old-works-c07",
         "lat-old-works-c16"
       ],
+      "badge": "R08",
       "label": "Signal rack 08"
     },
     {
@@ -138,6 +150,7 @@
         "lat-old-works-c01",
         "lat-old-works-c17"
       ],
+      "badge": "R09",
       "label": "Signal rack 09"
     },
     {
@@ -153,6 +166,7 @@
         "lat-old-works-c02",
         "lat-old-works-c18"
       ],
+      "badge": "R10",
       "label": "Signal rack 10"
     },
     {
@@ -168,6 +182,7 @@
         "lat-old-works-c03",
         "lat-old-works-c19"
       ],
+      "badge": "R11",
       "label": "Signal rack 11"
     },
     {
@@ -183,6 +198,7 @@
         "lat-old-works-c04",
         "lat-old-works-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12"
     },
     {
@@ -198,6 +214,8 @@
         "lat-old-works-c05",
         "lat-old-works-c21"
       ],
+      "badge": "FOUNDRY",
+      "stamp": "CAST",
       "label": "Foundry entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -217,6 +235,7 @@
         "lat-old-works-c06",
         "lat-old-works-c22"
       ],
+      "badge": "ZERO",
       "label": "Relay Zero entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -236,6 +255,7 @@
         "lat-old-works-c07",
         "lat-old-works-c23"
       ],
+      "badge": "YARD",
       "label": "Yard Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -254,6 +274,7 @@
         "lat-old-works-c08",
         "lat-old-works-c24"
       ],
+      "badge": "R16",
       "label": "Signal rack 16",
       "requirement": "program:key:2"
     },
@@ -269,6 +290,7 @@
         "lat-old-works-c09",
         "lat-old-works-c25"
       ],
+      "badge": "R17",
       "label": "Signal rack 17",
       "requirement": "program:key:2"
     },
@@ -285,6 +307,7 @@
         "lat-old-works-c10",
         "lat-old-works-c26"
       ],
+      "badge": "R18",
       "label": "Signal rack 18",
       "requirement": "program:key:2"
     },
@@ -301,6 +324,7 @@
         "lat-old-works-c11",
         "lat-old-works-c27"
       ],
+      "badge": "DROP",
       "label": "Ninety-Nine's Drop entrance",
       "access": "hidden",
       "core_placeholder": true,
@@ -319,6 +343,7 @@
         "lat-old-works-c12",
         "lat-old-works-c28"
       ],
+      "badge": "SITE",
       "label": "Site Zero Annex entrance",
       "access": "hidden",
       "core_placeholder": true,
@@ -337,6 +362,7 @@
         "lat-old-works-c13",
         "lat-old-works-c29"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -352,6 +378,7 @@
         "lat-old-works-c14",
         "lat-old-works-c30"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     },
     {
@@ -367,6 +394,7 @@
         "lat-old-works-c15",
         "lat-old-works-c31"
       ],
+      "badge": "R23",
       "label": "Signal rack 23"
     },
     {
@@ -381,6 +409,7 @@
         "lat-old-works-c16",
         "lat-old-works-c32"
       ],
+      "badge": "R24",
       "label": "Signal rack 24"
     },
     {
@@ -395,6 +424,7 @@
         "lat-old-works-c17",
         "lat-old-works-c33"
       ],
+      "badge": "R25",
       "label": "Signal rack 25"
     },
     {
@@ -410,6 +440,7 @@
         "lat-old-works-c18",
         "lat-old-works-c34"
       ],
+      "badge": "R26",
       "label": "Signal rack 26"
     },
     {
@@ -424,6 +455,7 @@
         "lat-old-works-c28",
         "lat-old-works-c19"
       ],
+      "badge": "R27",
       "label": "Signal rack 27"
     },
     {
@@ -438,6 +470,7 @@
         "lat-old-works-c29",
         "lat-old-works-c20"
       ],
+      "badge": "R28",
       "label": "Signal rack 28"
     },
     {
@@ -452,6 +485,7 @@
         "lat-old-works-c30",
         "lat-old-works-c21"
       ],
+      "badge": "R29",
       "label": "Signal rack 29"
     },
     {
@@ -466,6 +500,7 @@
         "lat-old-works-c31",
         "lat-old-works-c22"
       ],
+      "badge": "R30",
       "label": "Signal rack 30"
     },
     {
@@ -480,6 +515,7 @@
         "lat-old-works-c32",
         "lat-old-works-c23"
       ],
+      "badge": "R31",
       "label": "Signal rack 31"
     },
     {
@@ -493,6 +529,7 @@
         "lat-old-works-c31",
         "lat-old-works-c24"
       ],
+      "badge": "R32",
       "label": "Signal rack 32"
     },
     {
@@ -506,6 +543,7 @@
         "lat-old-works-c34",
         "lat-old-works-c25"
       ],
+      "badge": "R33",
       "label": "Signal rack 33"
     },
     {
@@ -519,6 +557,7 @@
         "lat-old-works-c33",
         "lat-old-works-c26"
       ],
+      "badge": "Cut",
       "label": "Cut Cable",
       "access": "hidden"
     }

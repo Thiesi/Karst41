@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-core",
   "district": "Core",
+  "theme": "wire_blue",
   "entry": "lat-core-c01",
   "layout_size": [
     8,
@@ -19,6 +20,8 @@
         "lat-core-c02",
         "lat-core-c09"
       ],
+      "badge": "Plaza",
+      "stamp": "Exch",
       "label": "Plaza Exchange"
     },
     {
@@ -33,6 +36,8 @@
         "lat-core-c03",
         "lat-core-c10"
       ],
+      "badge": "Spire",
+      "stamp": "SP",
       "label": "Spire uplink",
       "uplink": {
         "sector": "lat-spire",
@@ -51,6 +56,7 @@
         "lat-core-c04",
         "lat-core-c11"
       ],
+      "badge": "Vats",
       "label": "Vatside uplink",
       "uplink": {
         "sector": "lat-vatside",
@@ -69,6 +75,7 @@
         "lat-core-c05",
         "lat-core-c12"
       ],
+      "badge": "Tram",
       "label": "Tramyard uplink",
       "uplink": {
         "sector": "lat-tramyard",
@@ -87,6 +94,7 @@
         "lat-core-c06",
         "lat-core-c13"
       ],
+      "badge": "Sink",
       "label": "The Sink uplink",
       "uplink": {
         "sector": "lat-sink",
@@ -105,6 +113,8 @@
         "lat-core-c07",
         "lat-core-c14"
       ],
+      "badge": "Chapel",
+      "stamp": "CHAP",
       "label": "Chapel Ward uplink",
       "uplink": {
         "sector": "lat-chapel-ward",
@@ -123,6 +133,8 @@
         "lat-core-c08",
         "lat-core-c15"
       ],
+      "badge": "Works",
+      "stamp": "Edge",
       "label": "Old Works uplink",
       "uplink": {
         "sector": "lat-old-works",
@@ -140,6 +152,8 @@
         "lat-core-c07",
         "lat-core-c16"
       ],
+      "badge": "Blocks",
+      "stamp": "RES",
       "label": "Terraces uplink",
       "uplink": {
         "sector": "lat-terraces",
@@ -158,6 +172,8 @@
         "lat-core-c01",
         "lat-core-c17"
       ],
+      "badge": "Sodium",
+      "stamp": "ROW",
       "label": "Sodium Row uplink",
       "uplink": {
         "sector": "lat-sodium-row",
@@ -177,6 +193,8 @@
         "lat-core-c02",
         "lat-core-c18"
       ],
+      "badge": "Under",
+      "stamp": "DEEP",
       "label": "Undercity uplink",
       "uplink": {
         "sector": "lat-undercity",
@@ -196,6 +214,8 @@
         "lat-core-c03",
         "lat-core-c19"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -215,6 +235,8 @@
         "lat-core-c04",
         "lat-core-c20"
       ],
+      "badge": "WARDEN",
+      "stamp": "LAW",
       "label": "Precinct entrance",
       "access": "public",
       "core_id": "lat-precinct"
@@ -232,6 +254,8 @@
         "lat-core-c05",
         "lat-core-c21"
       ],
+      "badge": "SIGNAL",
+      "stamp": "RAIL",
       "label": "Tram Signal entrance",
       "access": "public",
       "core_id": "lat-tram-signal"
@@ -249,6 +273,8 @@
         "lat-core-c06",
         "lat-core-c22"
       ],
+      "badge": "LEDGER",
+      "stamp": "CIV",
       "label": "Civic Ledger entrance",
       "core_id": "lat-civic-ledger",
       "access": "public"
@@ -266,6 +292,8 @@
         "lat-core-c07",
         "lat-core-c23"
       ],
+      "badge": "KESTREL",
+      "stamp": "BANK",
       "label": "Kestrel Branch entrance",
       "access": "public",
       "core_id": "lat-kestrel-branch"
@@ -282,6 +310,7 @@
         "lat-core-c08",
         "lat-core-c24"
       ],
+      "badge": "R16",
       "label": "Signal rack 16"
     },
     {
@@ -296,6 +325,7 @@
         "lat-core-c09",
         "lat-core-c25"
       ],
+      "badge": "R17",
       "label": "Signal rack 17"
     },
     {
@@ -311,6 +341,7 @@
         "lat-core-c10",
         "lat-core-c26"
       ],
+      "badge": "R18",
       "label": "Signal rack 18"
     },
     {
@@ -326,6 +357,7 @@
         "lat-core-c11",
         "lat-core-c27"
       ],
+      "badge": "R19",
       "label": "Signal rack 19"
     },
     {
@@ -341,6 +373,7 @@
         "lat-core-c12",
         "lat-core-c28"
       ],
+      "badge": "R20",
       "label": "Signal rack 20"
     },
     {
@@ -356,6 +389,7 @@
         "lat-core-c13",
         "lat-core-c29"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -371,6 +405,7 @@
         "lat-core-c14",
         "lat-core-c30"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     },
     {
@@ -386,6 +421,7 @@
         "lat-core-c15",
         "lat-core-c31"
       ],
+      "badge": "R23",
       "label": "Signal rack 23"
     },
     {
@@ -400,6 +436,7 @@
         "lat-core-c16",
         "lat-core-c32"
       ],
+      "badge": "R24",
       "label": "Signal rack 24"
     },
     {
@@ -414,6 +451,7 @@
         "lat-core-c17",
         "lat-core-c33"
       ],
+      "badge": "R25",
       "label": "Signal rack 25"
     },
     {
@@ -429,6 +467,7 @@
         "lat-core-c18",
         "lat-core-c34"
       ],
+      "badge": "R26",
       "label": "Signal rack 26"
     },
     {
@@ -444,6 +483,7 @@
         "lat-core-c19",
         "lat-core-c35"
       ],
+      "badge": "R27",
       "label": "Signal rack 27"
     },
     {
@@ -459,6 +499,7 @@
         "lat-core-c20",
         "lat-core-c36"
       ],
+      "badge": "R28",
       "label": "Signal rack 28"
     },
     {
@@ -474,6 +515,8 @@
         "lat-core-c21",
         "lat-core-c37"
       ],
+      "badge": "SecHQ",
+      "stamp": "HQ",
       "label": "Precinct security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -491,6 +534,8 @@
         "lat-core-c22",
         "lat-core-c38"
       ],
+      "badge": "Annex",
+      "stamp": "Desk",
       "label": "Annex security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -508,6 +553,8 @@
         "lat-core-c23",
         "lat-core-c39"
       ],
+      "badge": "T-wire",
+      "stamp": "T-LK",
       "label": "Tram Signal security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -524,6 +571,8 @@
         "lat-core-c24",
         "lat-core-c40"
       ],
+      "badge": "K-wire",
+      "stamp": "K-LK",
       "label": "Kestrel Branch security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -539,6 +588,7 @@
         "lat-core-c34",
         "lat-core-c25"
       ],
+      "badge": "R33",
       "label": "Signal rack 33",
       "requirement": "program:key:2"
     },
@@ -554,6 +604,7 @@
         "lat-core-c35",
         "lat-core-c26"
       ],
+      "badge": "R34",
       "label": "Signal rack 34",
       "requirement": "program:key:2"
     },
@@ -569,6 +620,7 @@
         "lat-core-c36",
         "lat-core-c27"
       ],
+      "badge": "R35",
       "label": "Signal rack 35",
       "requirement": "program:key:2"
     },
@@ -584,6 +636,8 @@
         "lat-core-c37",
         "lat-core-c28"
       ],
+      "badge": "Grate",
+      "stamp": "Drop",
       "label": "The Grate",
       "requirement": "program:key:2",
       "access": "gated"
@@ -600,6 +654,7 @@
         "lat-core-c38",
         "lat-core-c29"
       ],
+      "badge": "R37",
       "label": "Signal rack 37"
     },
     {
@@ -614,6 +669,7 @@
         "lat-core-c39",
         "lat-core-c30"
       ],
+      "badge": "R38",
       "label": "Signal rack 38"
     },
     {
@@ -628,6 +684,7 @@
         "lat-core-c40",
         "lat-core-c31"
       ],
+      "badge": "R39",
       "label": "Signal rack 39"
     },
     {
@@ -641,6 +698,7 @@
         "lat-core-c39",
         "lat-core-c32"
       ],
+      "badge": "R40",
       "label": "Signal rack 40"
     }
   ],

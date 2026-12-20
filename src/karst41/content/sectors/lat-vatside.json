@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-vatside",
   "district": "Vatside",
+  "theme": "wire_sea",
   "entry": "lat-vatside-c01",
   "layout_size": [
     8,
@@ -19,6 +20,7 @@
         "lat-vatside-c02",
         "lat-vatside-c09"
       ],
+      "badge": "Wake",
       "label": "Wake Hall Node"
     },
     {
@@ -33,6 +35,7 @@
         "lat-vatside-c03",
         "lat-vatside-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +54,8 @@
         "lat-vatside-c04",
         "lat-vatside-c11"
       ],
+      "badge": "VATLINE",
+      "stamp": "VATS",
       "label": "Vatline entrance",
       "access": "public",
       "core_id": "lat-vatline"
@@ -67,6 +72,8 @@
         "lat-vatside-c05",
         "lat-vatside-c12"
       ],
+      "badge": "CLINIC",
+      "stamp": "MED",
       "label": "Sablier Clinical entrance",
       "access": "public",
       "core_id": "lat-sablier-clinical"
@@ -83,6 +90,8 @@
         "lat-vatside-c06",
         "lat-vatside-c13"
       ],
+      "badge": "Vault",
+      "stamp": "Keep",
       "label": "Template Vault Approach"
     },
     {
@@ -97,6 +106,7 @@
         "lat-vatside-c07",
         "lat-vatside-c14"
       ],
+      "badge": "HALL",
       "label": "Wake Hall entrance",
       "access": "public",
       "core_id": "lat-wake-hall"
@@ -113,6 +123,7 @@
         "lat-vatside-c08",
         "lat-vatside-c15"
       ],
+      "badge": "COLD",
       "label": "Cold Chain Relay entrance",
       "access": "public",
       "core_id": "lat-relay-cold-chain"
@@ -128,6 +139,7 @@
         "lat-vatside-c07",
         "lat-vatside-c16"
       ],
+      "badge": "R08",
       "label": "Signal rack 08"
     },
     {
@@ -142,6 +154,7 @@
         "lat-vatside-c01",
         "lat-vatside-c17"
       ],
+      "badge": "R09",
       "label": "Signal rack 09"
     },
     {
@@ -157,6 +170,7 @@
         "lat-vatside-c02",
         "lat-vatside-c18"
       ],
+      "badge": "R10",
       "label": "Signal rack 10"
     },
     {
@@ -172,6 +186,7 @@
         "lat-vatside-c03",
         "lat-vatside-c19"
       ],
+      "badge": "R11",
       "label": "Signal rack 11"
     },
     {
@@ -187,6 +202,7 @@
         "lat-vatside-c04",
         "lat-vatside-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12"
     },
     {
@@ -202,6 +218,7 @@
         "lat-vatside-c05",
         "lat-vatside-c21"
       ],
+      "badge": "R13",
       "label": "Signal rack 13"
     },
     {
@@ -217,6 +234,7 @@
         "lat-vatside-c06",
         "lat-vatside-c22"
       ],
+      "badge": "R14",
       "label": "Signal rack 14"
     },
     {
@@ -232,6 +250,8 @@
         "lat-vatside-c07",
         "lat-vatside-c23"
       ],
+      "badge": "V-Gate",
+      "stamp": "V-LK",
       "label": "Vatline security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -248,6 +268,8 @@
         "lat-vatside-c08",
         "lat-vatside-c24"
       ],
+      "badge": "S-Gate",
+      "stamp": "S-LK",
       "label": "Sablier Clinical security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -264,6 +286,8 @@
         "lat-vatside-c09",
         "lat-vatside-c25"
       ],
+      "badge": "C-Gate",
+      "stamp": "C-LK",
       "label": "Cold Chain Relay security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -281,6 +305,7 @@
         "lat-vatside-c10",
         "lat-vatside-c26"
       ],
+      "badge": "R18",
       "label": "Signal rack 18",
       "requirement": "program:key:2"
     },
@@ -297,6 +322,7 @@
         "lat-vatside-c11",
         "lat-vatside-c27"
       ],
+      "badge": "R19",
       "label": "Signal rack 19",
       "requirement": "program:key:2"
     },
@@ -313,6 +339,7 @@
         "lat-vatside-c12",
         "lat-vatside-c28"
       ],
+      "badge": "R20",
       "label": "Signal rack 20",
       "requirement": "program:key:2"
     },
@@ -328,6 +355,7 @@
         "lat-vatside-c22",
         "lat-vatside-c13"
       ],
+      "badge": "R21",
       "label": "Signal rack 21",
       "requirement": "program:key:2"
     },
@@ -343,6 +371,7 @@
         "lat-vatside-c23",
         "lat-vatside-c14"
       ],
+      "badge": "R22",
       "label": "Signal rack 22",
       "requirement": "program:key:2"
     },
@@ -358,6 +387,7 @@
         "lat-vatside-c24",
         "lat-vatside-c15"
       ],
+      "badge": "R23",
       "label": "Signal rack 23",
       "requirement": "program:key:2"
     },
@@ -372,6 +402,7 @@
         "lat-vatside-c23",
         "lat-vatside-c16"
       ],
+      "badge": "R24",
       "label": "Signal rack 24",
       "requirement": "program:key:2"
     },
@@ -386,6 +417,7 @@
         "lat-vatside-c26",
         "lat-vatside-c17"
       ],
+      "badge": "R25",
       "label": "Signal rack 25"
     },
     {
@@ -400,6 +432,7 @@
         "lat-vatside-c27",
         "lat-vatside-c18"
       ],
+      "badge": "R26",
       "label": "Signal rack 26"
     },
     {
@@ -414,6 +447,7 @@
         "lat-vatside-c28",
         "lat-vatside-c19"
       ],
+      "badge": "R27",
       "label": "Signal rack 27"
     },
     {
@@ -427,6 +461,8 @@
         "lat-vatside-c27",
         "lat-vatside-c20"
       ],
+      "badge": "Drain",
+      "stamp": "Pipe",
       "label": "Drain",
       "access": "hidden"
     }

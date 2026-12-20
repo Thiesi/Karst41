@@ -887,6 +887,9 @@ class _Validator:
         for sid, sector in self.each("sectors"):
             assert isinstance(sector, s.Sector)
             owner = ("sectors", sid)
+            if (sector.theme and sector.theme.startswith("wire_")
+                    and (not self.t.palette or sector.theme not in self.t.palette.roles)):
+                self.report(*owner, "unknown Lattice light")
             if sector.trace_owner:
                 self.ref("factions", sector.trace_owner, owner, "trace owner")
             cells = {c.id: c for c in sector.cells}
@@ -911,6 +914,12 @@ class _Validator:
                 if self.ref('dialogue', cell.dialogue, owner, f'cell {cell.id}: talker', cell.id) and cell.dialogue:
                     if not self.t.dialogue[cell.dialogue].terminal or self.t.dialogue[cell.dialogue].machine_mind:
                         self.report(*owner, 'a cell needs an ordinary terminal talker', cell.id)
+                if cell.badge and (len(cell.badge) > 8 or not cell.badge.isascii()
+                                   or not cell.badge.isprintable() or cell.badge != cell.badge.strip()):
+                    self.report(*owner, "badge takes up to eight plain characters", cell.id)
+                if cell.stamp and (not cell.badge or len(cell.stamp) > 4 or not cell.stamp.isascii()
+                                   or not cell.stamp.isprintable() or cell.stamp != cell.stamp.strip()):
+                    self.report(*owner, "compact badge takes up to four plain characters", cell.id)
                 if cell.note or cell.note_when:  # #316 G3: a copy left in the cell.
                     if not cell.note or cell.note != cell.note.strip() or len(cell.note.splitlines()) > 1:
                         self.report(*owner, 'a cell note is one line without outer spaces', cell.id)

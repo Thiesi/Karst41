@@ -607,6 +607,7 @@ class Lattice:
         ids = {cell.id for cell in known}
         cells = [{"id": c.id, "x": c.pos[0], "y": c.pos[1], "kind": c.kind,
                   "access": access(c), "label": c.label, "known": True,
+                  **({"badge": c.badge, "stamp": c.stamp or c.badge} if c.badge else {}),
                   "core": c.core_id, "placeholder": c.core_placeholder,
                   "offline": bool(c.core_id and self.interlock.offline(c.core_id)),
                   "uplink": bool(c.uplink)} for c in known]

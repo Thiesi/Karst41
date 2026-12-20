@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-sink",
   "district": "The Sink",
+  "theme": "wire_red",
   "entry": "lat-sink-c01",
   "layout_size": [
     8,
@@ -19,6 +20,8 @@
         "lat-sink-c02",
         "lat-sink-c09"
       ],
+      "badge": "Cable",
+      "stamp": "Bus",
       "label": "Cable Car Bus"
     },
     {
@@ -33,6 +36,7 @@
         "lat-sink-c03",
         "lat-sink-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +55,8 @@
         "lat-sink-c04",
         "lat-sink-c11"
       ],
+      "badge": "Wards",
+      "stamp": "Ward",
       "label": "Terrace Wards"
     },
     {
@@ -65,6 +71,8 @@
         "lat-sink-c05",
         "lat-sink-c12"
       ],
+      "badge": "Market",
+      "stamp": "Mkt",
       "label": "Floor Market"
     },
     {
@@ -79,6 +87,8 @@
         "lat-sink-c06",
         "lat-sink-c13"
       ],
+      "badge": "Sable",
+      "stamp": "Bar",
       "label": "Sable's Back Room"
     },
     {
@@ -93,6 +103,7 @@
         "lat-sink-c07",
         "lat-sink-c14"
       ],
+      "badge": "R06",
       "label": "Signal rack 06"
     },
     {
@@ -107,6 +118,7 @@
         "lat-sink-c08",
         "lat-sink-c15"
       ],
+      "badge": "R07",
       "label": "Signal rack 07"
     },
     {
@@ -120,6 +132,7 @@
         "lat-sink-c07",
         "lat-sink-c16"
       ],
+      "badge": "R08",
       "label": "Signal rack 08"
     },
     {
@@ -134,6 +147,7 @@
         "lat-sink-c01",
         "lat-sink-c17"
       ],
+      "badge": "R09",
       "label": "Signal rack 09"
     },
     {
@@ -149,6 +163,7 @@
         "lat-sink-c02",
         "lat-sink-c18"
       ],
+      "badge": "R10",
       "label": "Signal rack 10"
     },
     {
@@ -164,6 +179,7 @@
         "lat-sink-c03",
         "lat-sink-c19"
       ],
+      "badge": "R11",
       "label": "Signal rack 11"
     },
     {
@@ -179,6 +195,7 @@
         "lat-sink-c04",
         "lat-sink-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12"
     },
     {
@@ -194,6 +211,7 @@
         "lat-sink-c05",
         "lat-sink-c21"
       ],
+      "badge": "BACK",
       "label": "Sable's Back Room entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -213,6 +231,7 @@
         "lat-sink-c06",
         "lat-sink-c22"
       ],
+      "badge": "WARD",
       "label": "Terrace Wards entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -232,6 +251,7 @@
         "lat-sink-c07",
         "lat-sink-c23"
       ],
+      "badge": "CAR",
       "label": "Cable Car entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -250,6 +270,7 @@
         "lat-sink-c08",
         "lat-sink-c24"
       ],
+      "badge": "SUMP",
       "label": "Sump entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -268,6 +289,7 @@
         "lat-sink-c09",
         "lat-sink-c25"
       ],
+      "badge": "LINE",
       "label": "Cable Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -287,6 +309,8 @@
         "lat-sink-c10",
         "lat-sink-c26"
       ],
+      "badge": "RELAY",
+      "stamp": "RLY",
       "label": "Sump Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -306,6 +330,7 @@
         "lat-sink-c11",
         "lat-sink-c27"
       ],
+      "badge": "R19",
       "label": "Signal rack 19",
       "requirement": "program:key:2"
     },
@@ -322,6 +347,7 @@
         "lat-sink-c12",
         "lat-sink-c28"
       ],
+      "badge": "R20",
       "label": "Signal rack 20",
       "requirement": "program:key:2"
     },
@@ -338,6 +364,7 @@
         "lat-sink-c13",
         "lat-sink-c29"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -353,6 +380,7 @@
         "lat-sink-c14",
         "lat-sink-c30"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     },
     {
@@ -367,6 +395,7 @@
         "lat-sink-c24",
         "lat-sink-c15"
       ],
+      "badge": "R23",
       "label": "Signal rack 23"
     },
     {
@@ -380,6 +409,7 @@
         "lat-sink-c23",
         "lat-sink-c16"
       ],
+      "badge": "R24",
       "label": "Signal rack 24"
     },
     {
@@ -393,6 +423,7 @@
         "lat-sink-c26",
         "lat-sink-c17"
       ],
+      "badge": "R25",
       "label": "Signal rack 25"
     },
     {
@@ -407,6 +438,7 @@
         "lat-sink-c27",
         "lat-sink-c18"
       ],
+      "badge": "R26",
       "label": "Signal rack 26"
     },
     {
@@ -421,6 +453,7 @@
         "lat-sink-c28",
         "lat-sink-c19"
       ],
+      "badge": "R27",
       "label": "Signal rack 27"
     },
     {
@@ -435,6 +468,7 @@
         "lat-sink-c29",
         "lat-sink-c20"
       ],
+      "badge": "R28",
       "label": "Signal rack 28"
     },
     {
@@ -449,6 +483,7 @@
         "lat-sink-c30",
         "lat-sink-c21"
       ],
+      "badge": "R29",
       "label": "Signal rack 29"
     },
     {
@@ -462,6 +497,7 @@
         "lat-sink-c29",
         "lat-sink-c22"
       ],
+      "badge": "Drop",
       "label": "The Drop",
       "access": "hidden"
     }

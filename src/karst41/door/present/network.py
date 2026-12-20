@@ -1,0 +1,390 @@
+"""The Lattice as the lit wiring under the street.
+
+This field gets just the cells, rooms, neighbours and annotations in the
+caller view. It owns no map or fog memory. Every cut and the moving pulse
+share the same edges. The surrounding view keeps the danger and trace rules.
+"""
+
+from typing import Any
+
+from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.palette import Palette
+from karst41.door.present.paint import Paint
+from karst41.door.views import lattice as wire
+from karst41.layout import Rect
+
+View = dict[str, Any]
+Points = dict[str, tuple[int, int]]
+Boxes = dict[str, tuple[int, int, int, int]]
+DARK = "wire_depth"
+SLOT = "wire_seat"
+CURRENT = "wire_pearl"
+
+
+def centered(text: str, width: int) -> str:
+    fitted = truncate(text, width, ellipsis=False)
+    left = width - display_width(fitted)
+    return ' '*(left//2) + fitted + ' '*(left-left//2)
+
+
+def light(body: View, palette: Palette) -> str:
+    theme = body.get('theme') or ''
+    return theme if theme.startswith("wire_") and theme in palette.roles else "guide_blue"
+
+
+def strip(buf: CellBuffer, rect: Rect, palette: Palette, active: str, bottom: bool = False) -> None:
+    """Cut ends of ribbon cable. Confined to spare rows outside the diagram."""
+    if rect.height <= 0:
+        return
+    for i in range(0, rect.width-1, 3):
+        length = 1 + ((i*11 + i*i//7 + (7 if bottom else 0)) % rect.height)
+        x = rect.x+i
+        for j in range(length):
+            y = rect.bottom-1-j if bottom else rect.y+j
+            tip = j == length-1
+            if tip:
+                buf.put(x, y, '▄' if bottom else '▀',
+                        palette.style(active if i % 4 == 0 else 'wire_trace', bg=DARK))
+            elif j == 0 or i % 4 != 0:
+                buf.put(x, y, '░▒', palette.style('wire_trace', bg=SLOT))
+            else:
+                buf.put(x, y, ' ░', palette.style('wire_trace', bg=DARK))
+
+
+def contact(body: View) -> tuple[str, str, str]:
+    """The next key depends on what the runner has actually selected."""
+    room, me, lesson = body["room"], body["me"], body["wire_lesson"]
+    target = next((ice for ice in room['ice'] if ice['id'] == me.get('target')), None)
+    if cast := me.get("cast"):
+        return (cast["name"].upper(), f"Hold   {cast['ticks']/10:.1f} s", "B cancels the action")
+    if room['data'] and room['data'][0].get('recorded'):
+        if lesson.get("private_copy"):
+            return ("COPIED", "B    Take it upstairs",
+                    "After naming, Q then J reads it." if lesson["naming"] else "Q then J reads it upstairs.")
+        return ("ON FILE", lesson["open"]+"    Read the sheet here", "B takes you back upstairs.")
+    if room['ice']:
+        if not target:
+            return ("LIVE WIRE", lesson['select']+"  Select the Tripwire", "Only your link takes damage.")
+        pick = next((r for r in me['rig'] if r.get('program') == 'prg_pick'), None)
+        if pick:
+            return ("TARGETED", f"{pick['slot']}    Cast Pick", "Let it land before you move.")
+        return ("TARGETED", "R    Check your programs", "An attack breaks the wire.")
+    return ("WIRE CLEAR", lesson['open']+"    Open the room", "Enter copies it. Hold still.")
+
+
+def practice(buf: CellBuffer, rect: Rect, paint: Paint, body: View) -> None:
+    palette = paint.palette
+    width = 38 if rect.width >= 79 and rect.height >= 16 else 18
+    left = rect.x + (rect.width-width)//10
+    hand = Rect(left, rect.y, width, rect.height)
+    if not paint.pictures.draw(buf, 'wire-hand', hand):
+        # A newer server can omit an oversized illustration set.
+        for j in range(1, hand.height-1):
+            glyph = "╔"+"═"*(width-6)+"╗" if j == 1 else "╚"+"═"*(width-6)+"╝" if j == hand.height-2 else (
+                "║"+"░"*(width-6)+"║")
+            buf.put(left+2, rect.y+j, glyph, palette.style("wire_sea", bg=DARK))
+    state, command, note = contact(body)
+    live = bool(body['room']['ice'])
+    accent = 'wire_red' if live else 'wire_sea'
+    if live:
+        y = rect.y+rect.height//2
+        buf.put(left, y, '╞'+'═'*(width-2)+'╡', palette.style(accent, bg=DARK))
+    else:
+        for dy, ends in ((1, '┌┐'), (rect.height-2, '└┘')):
+            for dx, sign in ((0, ends[0]), (width-1, ends[1])):
+                buf.put(left+dx, rect.y+dy, sign, palette.style(accent, bg=DARK))
+    x = hand.right+2
+    w = rect.right-x-1
+    top = rect.y+max(0, (rect.height-10)//2)
+
+    def put(at: int, text: str, role: str, *, reverse: bool = False) -> None:
+        if at < rect.bottom:
+            buf.put(x, at, truncate(text, w), palette.style(role, reverse=reverse, bg=DARK))
+
+    label = body['room']['data'][0]['label'] if body['room']['data'] else body.get('label', '')
+    put(top, "PRACTICE  /  "+state, accent)
+    put(top+2, label.upper(), "title")
+    put(top+3, "▀" * min(w, display_width(label)), "wire_trace")
+    put(top+5, "  "+command+"  ", CURRENT, reverse=True)
+    for i, line in enumerate(wire.wrapped(note, w)):
+        put(top+7+i, line, "text")
+    if rect.bottom-top >= 13 and w >= 38:
+        put(top+11, "That red line is the alarm." if live
+            else "You can feel the nurse's fingers.", "wire_shell")
+
+
+def presence(body: View, cid: str) -> str:
+    for peer in body.get("presences", ()):
+        if peer['cell'] == cid:
+            return peer.get("marker_role", "player_neutral")
+    if any(b['cell'] == cid for b in body.get('beacons', ())):
+        return "player_crew"
+    return ""
+
+
+def grid(cells: list[View], rect: Rect, room: bool) -> tuple[Points, int, int]:
+    """Scale the occupied span. Holes retain their coordinates, never a link."""
+    xs, ys = [int(c['x']) for c in cells], [int(c['y']) for c in cells]
+    left, top = min(xs), min(ys)
+    cols, rows = max(xs)-left+1, max(ys)-top+1
+    dx = (rect.width+1)//cols
+    # Never squeeze an adjacent pair so close that its link disappears.
+    dy = min((rect.height-2)//max(1, rows-1), 5 if not room else 6)
+    if dx < 5 or dy < 1:
+        return {}, 0, 0
+    start_x = rect.x+(rect.width-(cols-1)*dx)//2
+    start_y = rect.y+(rect.height-1-(rows-1)*dy)//2
+    return ({c['id']: (start_x+(int(c['x'])-left)*dx, start_y+(int(c['y'])-top)*dy)
+             for c in cells}, dx, dy)
+
+
+def link(buf: CellBuffer, body: View, palette: Palette, edge: View,
+         path: list[tuple[int, int]], vertical: bool) -> None:
+    near = body['me'].get('cell') in (edge['a'], edge['b'])
+    kind = edge['kind'] if edge['kind'] in ('gated', 'hidden') else 'open'
+    glyph = body['edge_glyphs'][kind][int(vertical)]
+    fg = CURRENT if near else light(body, palette) if kind != 'open' else 'wire_shell'
+    style = palette.style(fg, bg=DARK)
+    for x, y in path:
+        buf.put(x, y, glyph, style)
+
+
+def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool) -> str:
+    if core:
+        return (glyphs['lattice-core-left']+wire.core_initial(cell)+glyphs['lattice-core-right'])
+    icon = wire.cell_glyph(cell, glyphs)
+    if cell.get('kind') == 'room':
+        label = str(cell.get('label') or '')
+        words = label.split()
+        name = words[-1] if display_width(label) > width and words else label
+        return centered(name.upper(), width)
+    if here:
+        return centered('@ YOU' if width >= 5 else '@', width)
+    name = str(cell.get("badge") or cell.get('label', ''))
+    if display_width(name) > width-1:
+        name = str(cell.get("stamp") or '')
+    if display_width(name) > width-1:
+        name = ''
+    gap = ' ' if display_width(name)+2 <= width else ''
+    return centered(icon+gap+name, width)
+
+
+def key(buf: CellBuffer, body: View, space: Rect, palette: Palette, glyphs: dict[str, str]) -> None:
+    """A legend on the end of the last, short bank of contacts."""
+    if space.width < 28 or space.height < 2:
+        return
+    me = body['me']
+    cell = next((c for c in body['cells'] if c['id'] == me.get('cell')), None)
+    if not cell or me.get('move_ticks'):
+        return
+    x, w = space.x, space.width
+    rows = []
+    room = body.get('room')
+    if isinstance(room, dict):
+        if body.get('observation_label'):
+            return
+        if room.get("place"):
+            rows.extend((s, 'text') for s in wire.wrapped(room['place'], w))
+        if room.get('data') or room.get('controls'):
+            rows.append(("E   Inspect the room", CURRENT))
+        if room.get('ice') and not me.get('target'):
+            rows.append(("Tab   Target a defender", "warning"))
+    elif cell.get('kind') == 'core_entrance':
+        rows = [(str(cell.get('label')), 'text'),
+                ('Link offline' if cell.get('offline') else 'E   Inspect entrance', CURRENT)]
+    elif cell.get('uplink'):
+        rows = [(str(cell.get('label')), 'text'), ('E   Change districts', CURRENT)]
+    else:
+        example = next((wire.core_initial(c) for c in body['cells']
+                        if c['kind'] == 'core_entrance' and not c.get('offline')), None)
+        if not example:
+            return
+        rows = [(glyphs['lattice-cell-uplink'] + '  Uplink    ' + glyphs['lattice-cell-gated'] + '  Gated', 'text'),
+                (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+'  Core     E  Inspect', CURRENT)]
+    if not rows or len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
+        return
+    y = space.y+(space.height-len(rows))//2
+    if y > space.y:
+        buf.put(x, y-1, '▀'*min(11, w), palette.style(light(body, palette), bg=DARK))
+    for j, (s, role) in enumerate(rows):
+        buf.put(x, y+j, s, palette.style(role, bg=DARK))
+
+
+def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
+             palette: Palette, marked: set[Any]) -> bool:
+    cells, me = body['cells'], body['me']
+    room = body.get('room') is not None
+    positions, dx, dy = grid(cells, rect, room)
+    if (not positions or dy < 2 or any(
+            edge['a'] in positions and edge['b'] in positions
+            and all(a != b for a, b in zip(positions[edge['a']], positions[edge['b']]))
+            for edge in body.get('edges', ()))):
+        return False
+    ink = light(body, palette)
+    buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
+    lo, hi = min(y for _, y in positions.values()), max(y for _, y in positions.values())
+    if lo-rect.y >= 3:
+        strip(buf, Rect(rect.x, rect.y, rect.width, lo-rect.y-2), palette, ink)
+    if rect.bottom-hi >= 4:
+        strip(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3), palette, ink, True)
+    occupied: set[tuple[int, int]] = set()
+    for edge in body.get('edges', ()):
+        if edge['a'] not in positions or edge['b'] not in positions:
+            continue
+        ax, ay = positions[edge['a']]
+        bx, by = positions[edge['b']]
+        if ay == by:
+            path = [(x, ay) for x in range(min(ax, bx)+1, max(ax, bx))]
+        elif ax == bx:
+            path = [(ax, y) for y in range(min(ay, by)+1, max(ay, by))]
+        else:
+            continue
+        link(buf, body, palette, edge, path, ax == bx)
+
+    for cell in cells:
+        cid = cell['id']
+        x, y = positions[cid]
+        here = cid == me.get('cell')
+        core = cell['kind'] == 'core_entrance'
+        fixed = cid in marked and not here
+        peer = presence(body, cid)
+        fg = wire.owner_role(cell.get('owner'), palette) if core else ink
+        if cell.get('offline'):
+            fg = 'muted'
+        width = min(dx-(2 if dx >= 8 else 1), 24 if room else 10)
+        value = plate({**cell, 'label': body.get('label', '')} if room and here else cell,
+                      width-int(bool(peer)), glyphs, here, core)
+        w = display_width(value)
+        xx = x-w//2
+        if fixed:
+            style = palette.style('objective_mark_fg', bg='objective_mark')
+        elif here:
+            style = palette.style(CURRENT, reverse=True, bg=DARK)
+        else:
+            style = palette.style(fg, bg='wire_slot' if cell.get('uplink') else SLOT)
+        buf.put(xx, y, value, style)
+        occupied.update((xx+i, y) for i in range(w))
+        if peer:
+            buf.put(xx+w, y, '♦', palette.style(peer, bg=DARK))
+            occupied.add((xx+w, y))
+        if core and dy >= 3 and y > rect.y:
+            label = 'OFF' if cell.get('offline') else str(cell.get('badge') or cell.get('label', ''))
+            if display_width(label) > width:
+                label = str(cell.get('stamp') or wire.core_initial(cell))
+            band = centered(label, width)
+            bar = "▀"*width
+            buf.put(x-width//2, y-1, band, palette.style(CURRENT if here else 'text', bg=SLOT, reverse=here))
+            occupied.add((x, y-1))
+            if dy >= 4 and y+1 < rect.bottom:
+                buf.put(x-width//2, y+1, bar, style if fixed else palette.style(fg, bg=DARK))
+                occupied.add((x, y+1))
+        if (room and cell["kind"] == "room" and dy >= 3 and y > rect.y
+                and display_width(str(body.get('label') if here else cell['label'])) > w):
+            label = str(body.get("label") if here else cell['label'])
+            head = label.rpartition(" ")[0]
+            if head:
+                buf.put(xx, y-1, centered(head.upper(), w), style)
+                occupied.add((x, y-1))
+        elif here and dy >= 4 and not core and rect.y < y < rect.bottom-1:
+            buf.put(x-w//2, y-1, "▄"*w, palette.style(CURRENT, bg=DARK))
+            buf.put(x-w//2, y+1, "▀"*w, palette.style(CURRENT, bg=DARK))
+            occupied.update(((x, y-1), (x, y+1)))
+
+    # A key for reading the last bank, only in space outside its wiring.
+    bank = [x for x, y in positions.values() if y == hi]
+    if len(cells) > len(bank) and dy >= 3 and not body.get('sweep_warnings'):
+        end = max(bank)+(dx+1)//2+2
+        before = max(y for _, y in positions.values() if y != hi)
+        bottom = min(hi+2, rect.bottom)
+        free = Rect(end, before+2, rect.right-end-1, bottom-before-2)
+        key(buf, body, free, palette, glyphs)
+    route = [at for at in wire.travel_path(body, positions, None) if at not in occupied]
+    wire.render_travel(buf, body, route, glyphs, palette)
+    return True
+
+
+def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
+           palette: Palette, marked: set[Any], boxes: Boxes) -> None:
+    """A floor plan is opt-in. The drawer under each label holds that
+    room's published place line and only the occupied room's contents.
+    """
+    cells = {c['id']: c for c in body['cells']}
+    here = body['me'].get('cell')
+    buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
+    for edge in body.get('edges', ()):
+        if edge['a'] not in boxes or edge['b'] not in boxes:
+            continue
+        (ax, ay, aw, ah), (bx, by, bw, bh) = sorted((boxes[edge['a']], boxes[edge['b']]))
+        if ay == by:
+            path = [(x, ay+ah//2) for x in range(ax+aw, bx)]
+        elif ax == bx:
+            path = [(ax+aw//2, y) for y in range(ay+ah, by)]
+        else:
+            continue
+        link(buf, body, palette, edge, path, ax == bx)
+    wire.render_travel(buf, body, wire.travel_path(body, {}, boxes), glyphs, palette)
+    show = wire.places_fit(body, boxes, glyphs)
+    last = max(pos[1] for pos in boxes.values())
+    x0 = max(x+w for x, y, w, h in boxes.values() if y == last) + 4
+    key(buf, body, Rect(x0, last, rect.right-x0, rect.bottom-last), palette, glyphs)
+    ink = light(body, palette)
+    for cid, (x, y, w, h) in boxes.items():
+        cell, active = cells[cid], here == cid
+        name = str(body.get("label") if active else cell.get("label", ""))
+        fg = CURRENT if active else ink
+        fill = 'wire_slot' if active else SLOT
+        rim = (palette.style('objective_mark_fg', bg='objective_mark') if cid in marked
+               else palette.style(fg if active else 'wire_trace', bg=fill))
+        buf.fill(x+1, y+1, w-2, h-2, palette.style(bg=fill))
+        buf.put(x, y, '▌' + '▀'*(w-2) + '▐', rim)
+        buf.put(x, y+h-1, '▌' + '▄'*(w-2) + '▐', rim)
+        for i in range(1, h-1):
+            buf.put(x, y+i, '▌', rim)
+            buf.put(x+w-1, y+i, '▐', rim)
+        title = ('@ ' if active else '') + name.upper()
+        buf.put(x+1, y, centered(title, w-2), palette.style(fg, bg=fill, reverse=active))
+        if peer := presence(body, cid):
+            buf.put(x+w-2, y, '♦', palette.style(peer, bg=fill))
+        # As in the original plan, all the places have to fit. Otherwise
+        # draw the contacts and the current data, which remain actionable.
+        inner, cap = w-4, h-2
+        lines = ([(text, 'text') for text in wire.wrapped(str(cell.get('place', '')), inner)]
+                 if show else [])
+        if active:
+            lines += wire.contents(body['room'], glyphs)
+        if len(lines) > cap:
+            text, role = lines[cap-1]
+            rest = f"  +{len(lines)-cap}"
+            lines[cap-1:] = ([(text+rest, role)] if display_width(text+rest) <= inner
+                             else [(f"+{len(lines)-cap+1}", 'warning')])
+        for i, (text, role) in enumerate(lines):
+            buf.put(x+2, y+1+i, truncate(text, inner), palette.style(role, bg=fill))
+        if cap > len(lines):
+            # Physical contacts in the printed circuit, independent of state.
+            for k in range(1, max(2, inner//3)):
+                height = 1 + (k*7+int(cell['x'])*3+int(cell['y'])) % (cap-len(lines))
+                x0 = x+2+k*3-2
+                buf.put(x0, y+h-1-height, '▄', palette.style('wire_trace', bg=fill))
+                for i in range(1, height):
+                    buf.put(x0, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
+            if cap-len(lines) >= 2:
+                buf.put(x+2, y+h-2, '░'*inner, palette.style('wire_trace', bg=fill))
+
+
+class Field:
+    def __init__(self, paint: Paint) -> None:
+        self.paint = paint
+
+    def __call__(self, buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
+                 marked: set[Any], boxes: Boxes | None) -> bool:
+        palette = self.paint.palette
+        if not body.get('cells') or not body.get('me') or DARK not in palette.roles:
+            return False
+        if body.get('wire_lesson') and body.get('room') and not marked and rect.height >= 9:
+            buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
+            practice(buf, rect, self.paint, body)
+        elif boxes and isinstance(body.get('room'), dict):
+            panels(buf, body, rect, glyphs, palette, marked, boxes)
+        else:
+            return district(buf, body, rect, glyphs, palette, marked)
+        return True

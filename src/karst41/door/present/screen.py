@@ -11,6 +11,7 @@ from karst41.door.present import chrome, records, slips, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
+from karst41.door.present import network
 
 
 def flow(lines: list[object], width: int) -> list[str]:
@@ -162,8 +163,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'text' and 'ride' in body:
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
-        # P7 replaces sector/room drawing; P5 supplies only the common chrome.
-        render_lattice(buffer, body, layout, paint.palette)
+        render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
     elif (kind == 'menu' and body.get('kind') == 'talker'
           and conversation(buffer, body, layout.full_text_area, paint)):
         pass

@@ -1650,6 +1650,15 @@ class Encounters:
                 recorded = data.scope != "shared" and (
                     key in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
                     or self.held_copy(presence, key))
+                if graph.spec.training and not data_rows:
+                    body["wire_lesson"]["private_copy"] = (
+                        self.held_copy(presence, key) or
+                        (key in player.progress.get("lattice_receipts", {}) and
+                         player.progress.get("lattice_records", {}).get(data.asset)
+                         == player.progress["lattice_receipts"][key]))
+                    if (recorded and body["wire_lesson"]["private_copy"] and data.kind == "text"
+                            and data.asset and (sheet := self.content.text.get(data.asset)) and len(sheet.body) <= 256):
+                        body["wire_lesson"]["sheet"] = sheet.body
                 data_rows.append({"id": data.id, "label": data.label or data.id, "kind": data.kind,
                     "amount": data.amount, "generation": source.generation,
                     "available": source.available and not recorded,

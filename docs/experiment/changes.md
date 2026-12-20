@@ -166,3 +166,27 @@ or card benefit has changed.
   the relief shift and the old envelope jobs are proposed found texts.
   These sheets grant no apartment, days, pay, faction or other benefit.
   The Q, J label is the ordinary journal route on the street.
+
+## Below the floor
+
+In the lesson you put your hand into the same place you find it in
+the document. The guard crosses the print. Target, cast, transfer,
+cancellation and the page that comes out are tied to the actual room.
+There is no automatic shot. An identity that already has the sheet
+does not give a different character a journal copy.
+
+The public grid carries illuminated short names and four-character stamps.
+The full names remain in the caption. The physical grid is projected
+from disclosed coordinates, including gaps. No link, core entrance or
+player is drawn from an undiscovered address. When the diagram has
+room, the current bank has a small key. Inside a core, the occupied
+floor plan has steel drawers. Timers, job marks with their accompanying
+word, crew, counters and hit risks keep their existing priority.
+
+This is a proposed alternative to UI §3 and the P7 studies. Sector
+theme names select colours. Cell positions, links, lift costs, room
+contents, traces, warnings and body safety rules are unchanged. The
+movement test now plays successive frames onto one terminal. It keeps
+all danger assertions and also repeats the crowded test on the new
+renderer. New tests follow every edge in all eleven districts across
+four terminal sizes, all three tiers, and a wide-character peer.

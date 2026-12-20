@@ -3366,6 +3366,244 @@
         "deutan": 8,
         "protan": 8
       }
+    },
+    "wire_blue": {
+      "truecolor": {
+        "default": "#63D8FA",
+        "deutan": "#63D8FA",
+        "protan": "#63D8FA"
+      },
+      "256": {
+        "default": 81,
+        "deutan": 81,
+        "protan": 81
+      },
+      "16": {
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
+      }
+    },
+    "wire_pearl": {
+      "truecolor": {
+        "default": "#C6F8FF",
+        "deutan": "#C6F8FF",
+        "protan": "#C6F8FF"
+      },
+      "256": {
+        "default": 159,
+        "deutan": 159,
+        "protan": 159
+      },
+      "16": {
+        "default": 15,
+        "deutan": 15,
+        "protan": 15
+      }
+    },
+    "wire_amber": {
+      "truecolor": {
+        "default": "#FFB86A",
+        "deutan": "#FFB86A",
+        "protan": "#FFB86A"
+      },
+      "256": {
+        "default": 215,
+        "deutan": 215,
+        "protan": 215
+      },
+      "16": {
+        "default": 11,
+        "deutan": 11,
+        "protan": 11
+      }
+    },
+    "wire_rose": {
+      "truecolor": {
+        "default": "#FE8BBA",
+        "deutan": "#FE8BBA",
+        "protan": "#FE8BBA"
+      },
+      "256": {
+        "default": 211,
+        "deutan": 211,
+        "protan": 211
+      },
+      "16": {
+        "default": 13,
+        "deutan": 13,
+        "protan": 13
+      }
+    },
+    "wire_red": {
+      "truecolor": {
+        "default": "#F16D66",
+        "deutan": "#F16D66",
+        "protan": "#F16D66"
+      },
+      "256": {
+        "default": 203,
+        "deutan": 203,
+        "protan": 203
+      },
+      "16": {
+        "default": 9,
+        "deutan": 9,
+        "protan": 9
+      }
+    },
+    "wire_leaf": {
+      "truecolor": {
+        "default": "#91F08C",
+        "deutan": "#91F08C",
+        "protan": "#91F08C"
+      },
+      "256": {
+        "default": 120,
+        "deutan": 120,
+        "protan": 120
+      },
+      "16": {
+        "default": 10,
+        "deutan": 10,
+        "protan": 10
+      }
+    },
+    "wire_ether": {
+      "truecolor": {
+        "default": "#C9A6FF",
+        "deutan": "#C9A6FF",
+        "protan": "#C9A6FF"
+      },
+      "256": {
+        "default": 183,
+        "deutan": 183,
+        "protan": 183
+      },
+      "16": {
+        "default": 13,
+        "deutan": 13,
+        "protan": 13
+      }
+    },
+    "wire_salt": {
+      "truecolor": {
+        "default": "#A9CDE5",
+        "deutan": "#A9CDE5",
+        "protan": "#A9CDE5"
+      },
+      "256": {
+        "default": 153,
+        "deutan": 153,
+        "protan": 153
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
+      }
+    },
+    "wire_sea": {
+      "truecolor": {
+        "default": "#55E8BC",
+        "deutan": "#55E8BC",
+        "protan": "#55E8BC"
+      },
+      "256": {
+        "default": 86,
+        "deutan": 86,
+        "protan": 86
+      },
+      "16": {
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
+      }
+    },
+    "wire_seat": {
+      "truecolor": {
+        "default": "#151D29",
+        "deutan": "#151D29",
+        "protan": "#151D29"
+      },
+      "256": {
+        "default": 234,
+        "deutan": 234,
+        "protan": 234
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_depth": {
+      "truecolor": {
+        "default": "#090E19",
+        "deutan": "#090E19",
+        "protan": "#090E19"
+      },
+      "256": {
+        "default": 232,
+        "deutan": 232,
+        "protan": 232
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_trace": {
+      "truecolor": {
+        "default": "#304757",
+        "deutan": "#304757",
+        "protan": "#304757"
+      },
+      "256": {
+        "default": 239,
+        "deutan": 239,
+        "protan": 239
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "wire_slot": {
+      "truecolor": {
+        "default": "#17384c",
+        "deutan": "#17384c",
+        "protan": "#17384c"
+      },
+      "256": {
+        "default": 24,
+        "deutan": 24,
+        "protan": 24
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_shell": {
+      "truecolor": {
+        "default": "#749CB0",
+        "deutan": "#749CB0",
+        "protan": "#749CB0"
+      },
+      "256": {
+        "default": 109,
+        "deutan": 109,
+        "protan": 109
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
+      }
     }
   }
 }

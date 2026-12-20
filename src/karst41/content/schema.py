@@ -476,6 +476,10 @@ class Cell:
     """#316 G3: a copy someone left in this cell, logged once per character on
     entering it while `note_when` (dialogue conditions) holds."""
     note_when: tuple[str, ...] = ()
+    badge: str = ""
+    """Short lettering on the wire. The caption always has the full label."""
+    stamp: str = ""
+    """The same destination in the four spaces beside an 80-column glyph."""
 
     @property
     def access_kind(self) -> str:
