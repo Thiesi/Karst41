@@ -1,0 +1,108 @@
+"""Street plans, disclosure, conversation and a caller at the edge."""
+
+from typing import Any
+
+import pytest
+
+from karst41.content.schema import Look, Observation, Picture
+from karst41.door.cells import CellBuffer, display_width
+from karst41.door.palette import Palette
+from karst41.door.present import screen, street, zone
+from karst41.door.present.paint import Paint
+from karst41.door.present.pictures import Pictures
+from karst41.layout import compute
+from karst41.server.views.looks import street as view
+from tests.fake_terminal import FakeTerminal
+
+
+def brush() -> Paint:
+    ink = {'a': (14, 86, '#65efce'), 'b': (4, 17, '#0e2434')}
+    drawing = Picture('sky', ink, ('a'*55, 'b'*55) * 12, ('b'*55, 'a'*55) * 6)
+    face = Picture('face-doc', ink, ('a'*32, 'b'*32) * 17)
+    paint = Paint(Palette({}))
+    paint.pictures = Pictures('256', {p.id: p for p in (drawing, face)})
+    return paint
+
+
+def scene() -> dict[str, Any]:
+    return {
+        'me': {'zone': 'sky', 'zone_name': 'City', 'district': 'District',
+               'safety': 'safe', 'clock': '22:10', 'hp': 12, 'hp_max': 20, 'sta': 35, 'sta_max': 40},
+        'viewport': {'w': 36, 'h': 17, 'x': 10, 'y': 5},
+        'street': {'night': False, 'line': 'Still wet.', 'labels': [[23, 16, 'Gate']]},
+        'tiles': [[0] * 36 for _ in range(17)], 'legend': [{'id': 'floor', 'plain': True}],
+        'actors': [{'id': 'me', 'role': 'player_self', 'x': 18, 'y': 17}],
+        'objects': [{'id': 'gate', 'kind': 'gate', 'x': 23, 'y': 16}],
+        'lesson': {'marks': [[24, 17, '+'], [50, 16], [17, 4]]},
+    }
+
+
+@pytest.mark.parametrize('size', ((80, 24), (100, 30), (120, 36), (132, 50)))
+def test_same_world_position_through_the_plan_and_objective_projection(size: tuple[int, int]) -> None:
+    body = scene()
+    paint = brush()
+    buf = CellBuffer(*size)
+    layout = compute(*size)
+    plan = street.frame(buf, body, layout.viewport, paint)
+    zone.render(buf, body, layout, paint)
+    x, y = plan.origin
+    step = plan.pitch
+    assert step == (1 if size == (80, 24) else 2)
+    assert buf.cells[y+12][x+8*step].glyph == '@'
+    assert buf.cells[y+11][x+13*step].glyph == '+'
+    assert buf.cells[y+12][x+14*step].glyph == '+'
+    assert buf.cells[plan.bounds(body['viewport'])[1]][x+7*step].glyph == '↑'
+    assert buf.cells[y+11][x+35*step].glyph == '→'
+    assert 'Still wet.' in buf.screen_text()
+    term = FakeTerminal(*size)
+    term.write(buf.full())
+    assert term.screen_text() == buf.screen_text()
+    assert buf.cells[-1][-1].glyph == ' '
+
+
+@pytest.mark.parametrize('facts', [{'target': {'id': 'other'}}, {'hazards': [{}]},
+                                   {'nearby': [{'id': 'other', 'relation': '!'}]},
+                                   {'_plan_only': True}])
+def test_danger_or_explicit_choice_reclaims_all_the_rows(facts: dict[str, Any]) -> None:
+    vp = compute(80, 24).viewport
+    buf = CellBuffer(80, 24)
+    assert street.frame(buf, scene() | facts, vp, brush()).area == vp
+    assert 'Still wet.' not in buf.screen_text()
+
+
+def test_a_label_cannot_print_across_unknown_ground_or_a_person() -> None:
+    body = scene()
+    buf = CellBuffer(80, 24)
+    zone.render(buf, body, compute(80, 24), brush())
+    assert 'Gate' in buf.screen_text()
+    body['tiles'][11] = [-1] * 36
+    buf = CellBuffer(80, 24)
+    zone.render(buf, body, compute(80, 24), brush())
+    assert 'Gate' not in buf.screen_text()
+
+
+def test_observation_discloses_only_here_and_visible_destinations() -> None:
+    from types import SimpleNamespace
+    look = Look('sky', 'sky', observations=(Observation('Heat', 'Smoke', (2, 1, 4, 2)), Observation('Cold')),
+                labels={'gate': 'Gate', 'tower': 'Tower', 'lamp': 'Lamp', 'jack': 'Jack'})
+    zone_stub = SimpleNamespace(meta=SimpleNamespace(exits=[
+        SimpleNamespace(id='tower', hidden=True, tile=(2, 2)),
+        SimpleNamespace(id='gate', hidden=False, tile=(3, 5))]))
+    assert view(look, zone_stub, (2, 2), True, [{'x': 1, 'y': 3, 'id': 'jack'}], ['gate', 'tower']) == {
+        'line': 'Smoke', 'night': True, 'labels': [[3, 5, 'Gate'], [1, 3, 'Jack']]}
+    assert view(look, zone_stub, (6, 2), False, [], []) == {'line': 'Cold', 'night': False, 'labels': []}
+
+
+@pytest.mark.parametrize('size', ((80, 24), (132, 50)))
+def test_a_portrait_yields_to_long_speech_or_a_full_action_list(size: tuple[int, int]) -> None:
+    buf = CellBuffer(*size)
+    paint, area = brush(), compute(*size).full_text_area
+    body = {'portrait': 'face-doc', 'title': 'Doctor - Intake', 'detail': 'Who gave you this?',
+            'actions': [{'key': 's', 'label': 'Show the envelope'}]}
+    assert screen.conversation(buf, body, area, paint)
+    text = buf.screen_text()
+    assert all(word in text for word in ('Doctor', 'Intake', 'Who gave you this?', 'Show the envelope', 'Esc/B'))
+    assert all(display_width(row) == size[0] for row in text.splitlines())
+    assert not screen.conversation(buf, body | {'detail': 'Long ' * 500}, area, paint)
+    assert not screen.conversation(buf, body | {'portrait': 'sky'}, area, paint)
+    assert not screen.conversation(buf, body | {'actions': body['actions'] * 80}, area, paint)

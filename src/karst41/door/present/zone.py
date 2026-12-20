@@ -6,6 +6,7 @@ the P5 tile drawing. Geometry and focus remain their shared contracts.
 """
 
 import json
+from dataclasses import replace
 from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
@@ -13,7 +14,7 @@ from karst41.door.chrome import here_label, objective_rows, panel_names, word_pr
 from karst41.door import marks
 from karst41.door.layout import Layout
 from karst41.door.palette import Style
-from karst41.door.present import chrome
+from karst41.door.present import chrome, street
 from karst41.door.present.places import for_frame
 from karst41.door.present.paint import Paint
 from karst41.place import CHARTED_GROUND
@@ -55,7 +56,7 @@ def origin(body: dict[str, Any], layout: Layout) -> tuple[int, int]:
 
 
 def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-            draw_origin: tuple[int, int] | None = None) -> None:
+            draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     """Draw known terrain, optional dressing and currently visible warnings."""
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
@@ -67,10 +68,10 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
     changed_rows: set[int] | None = None
     reuse_topology = False
     if places:
-        geometry = (buffer.width, buffer.height, ox, oy, area.x, area.y, area.width, area.height,
+        geometry = (buffer.width, buffer.height, ox, oy, pitch, area.x, area.y, area.width, area.height,
                     vp['x'], vp['y'], vp['w'], vp['h'])
         if places.terrain_geometry != geometry:
-            places.terrain_buffer = CellBuffer(buffer.width, buffer.height)
+            places.terrain_buffer = CellBuffer(buffer.width, buffer.height, paint.palette.style())
             places.terrain_states.clear()
             places.terrain_rows = ()
             places.terrain_indices.clear()
@@ -141,7 +142,8 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
         if not area.y <= oy + y < area.bottom:
             continue
         for x, value in enumerate(row[:vp['w']]):
-            if not area.x <= ox + x < area.right:
+            sx = ox + x * pitch
+            if not area.x <= sx < area.right:
                 continue
             index = resolved[y][x]
             if (reuse_cells and index == places.terrain_indices[y][x]
@@ -163,9 +165,9 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
                     # it is drawn as remembered text on black, never a wall.
                     sign = places.signs.get((vp['x'] + x, vp['y'] + y))
                     if sign is not None:
-                        target.put(ox+x, oy+y, sign[0], paint.known(paint(sign[1], 'ground_black')))
+                        target.put(sx, oy+y, sign[0].ljust(pitch), paint.known(paint(sign[1], 'ground_black')))
                     else:
-                        target.put(ox+x,oy+y,' ')
+                        target.put(sx, oy+y, ' ' * pitch, paint.palette.style())
                 continue
             # Ground-only carries no tile class or rule shape. It also makes
             # no claim about passability for the neighbouring roof test.
@@ -185,7 +187,9 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
                 if (paint.tier == '16' and glyph == '·' and (vp['x'] + x + vp['y'] + y) % 3
                         and not (beside_wall if places else _beside(ids, x, y, opaque))):
                     glyph = ' '
-            target.put(ox + x, oy + y, glyph, style)
+            if pitch == 2:
+                glyph += street.extend(glyph)
+            target.put(sx, oy + y, glyph, style)
     if places:
         buffer.copy_from(target, area.x, area.y, area.width, area.height)
         places.terrain_rows = rows
@@ -209,7 +213,7 @@ def cell(paint: Paint, entry: dict[str, Any], *, roof: bool = False) -> tuple[st
 
 
 def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-           draw_origin: tuple[int, int] | None = None) -> None:
+           draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
     relation = {n['id']: n.get('relation', '~') for n in body.get('nearby', [])}
@@ -219,8 +223,8 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     def inside(entry: dict[str, Any]) -> tuple[int, int] | None:
         x, y = entry['x'] - vp['x'], entry['y'] - vp['y']
         if (0 <= x < vp['w'] and 0 <= y < vp['h']
-                and area.x <= ox + x < area.right and area.y <= oy + y < area.bottom):
-            return ox + x, oy + y
+                and area.x <= ox + x * pitch < area.right and area.y <= oy + y < area.bottom):
+            return ox + x * pitch, oy + y
         return None
 
     objects = body.get('objects', [])
@@ -277,13 +281,13 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
 
 
 def objective_marks(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-                    draw_origin: tuple[int, int] | None = None) -> None:
+                    draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     """#334: the objective's marks over everything drawn on the map."""
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
-    bounds = (max(area.x, ox), max(area.y, oy), min(area.right, ox + vp['w']) - 1, min(area.bottom, oy + vp['h']) - 1)
+    bounds = street.Plan(area, (ox, oy), pitch).bounds(vp)
     marks.draw(buffer, body, (ox, oy), bounds, paint('objective_mark_fg', 'objective_mark'),
-               paint('objective_mark', bold=True))
+               paint('objective_mark', bold=True), pitch=pitch)
 
 
 ACTOR_SHAPES = {'actor-self': '@', 'actor-player': '☺', 'actor-npc': '☻', 'actor-drone': 'τ'}
@@ -629,9 +633,11 @@ def head(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
 
 def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint, *,
            notice: tuple[str, str, float] | None = None) -> None:
-    draw_origin = origin(body, layout)
-    terrain(buffer, body, layout, paint, draw_origin)
-    people(buffer, body, layout, paint, draw_origin)
-    objective_marks(buffer, body, layout, paint, draw_origin)
+    plan = street.frame(buffer, body, layout.viewport, paint)
+    walk = layout if plan.area == layout.viewport else replace(layout, viewport=plan.area)
+    terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    street.labels(buffer, body, plan, paint)
+    objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     panel(buffer, body, layout, paint)
     head(buffer, body, layout, paint, notice=notice)

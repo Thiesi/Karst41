@@ -1,9 +1,4 @@
-"""P5 screen composition from V1 1060c9d, using P2's shared rectangles.
-
-Zone rule drawing is new; Lattice drawing remains its existing renderer
-until P7. Every kind shares this frame/header/log/hint. No place card,
-scene, street, trial key, threat inference or Toast.full is imported.
-"""
+"""Door composition. Keep the safety words, log and controls in every view."""
 
 import textwrap
 from dataclasses import replace
@@ -65,22 +60,59 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
     for index, row in enumerate(rows[first:first + available], first):
         text = truncate('  '.join(str(cell) for cell in row.get('cells', [])), listing.width)
         text += ' ' * (listing.width - display_width(text))
+        chosen = cursor == index or cursor == row.get('id')
         buffer.put(listing.x, listing.y + index - first, text,
-                   paint('panel_text', reverse=cursor == index or cursor == row.get('id')))
+                   paint('paper_light' if chosen else 'panel_text', reverse=chosen))
     for index, line in enumerate(fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)):
         buffer.put(shape.detail.x, shape.detail.y + index, line, paint('panel_text'))
     buffer.put(shape.actions.x, shape.actions.y,
                key_row(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
+def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """Bring a speaker close, with every word, choice and exit intact.
+
+    Use the whole page if necessary. No truncation to buy space for a face.
+    The image is selected by the server, never guessed from a handle.
+    """
+    name = body.get('portrait')
+    if not isinstance(name, str) or not name.startswith('face-'):
+        return False
+    face = paint.pictures.get(name, area.height)
+    if not face:
+        return False
+    detail, actions = str(body.get('detail', '')), body.get('actions', [])
+    speaker, _, trade = str(body.get('title', '')).partition(' - ')
+    column = max([5, *(display_width(str(a.get('key', ''))) for a in actions)]) + 2
+    width = max([48, display_width(speaker), display_width(trade),
+                 *(column + display_width(str(a.get('label', ''))) for a in actions)])
+    gap = 4 if area.width >= 90 else 2
+    art = min(face.width, area.width - gap - width)
+    if art < 23 or area.height < 12:
+        return False
+    width = min(max(width, 56), area.width - gap - art)
+    need = len(wrap_text(detail, width)) + len(actions) + 2
+    if need + 3 > area.height:
+        return False
+    left = area.x + (area.width - width - gap - art) // 2
+    pic = Rect(left, area.y, art, area.height)
+    paint.pictures.draw(buffer, name, pic)
+    x = left + art + gap
+    top = area.y + (area.height - need - 3) // 2
+    buffer.put(x, top, speaker, paint('paper_light', bold=True))
+    buffer.put(x, top + 1, trade, paint('panel_label'))
+    talker(buffer, body, Rect(x, top + 3, width, need), paint)
+    return True
+
+
 def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> None:
     """P12: the line across the whole page, then one action per row."""
     for index, row in enumerate(talk_rows(str(body.get('detail', '')), body.get('actions', []), area.width, area.height)):
         if row.key:
-            buffer.put(area.x, area.y + index, row.key, paint('key_text'))
+            buffer.put(area.x, area.y + index, row.key, paint('key_text', bold=True))
             buffer.put(area.x + display_width(row.key), area.y + index, row.label, paint('panel_text'))
         else:
-            buffer.put(area.x, area.y + index, row.text, paint('panel_text'))
+            buffer.put(area.x, area.y + index, row.text, paint('log_speech'))
 
 
 def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: dict[str, Any],
@@ -101,6 +133,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'lattice':
         # P7 replaces sector/room drawing; P5 supplies only the common chrome.
         render_lattice(buffer, body, layout, paint.palette)
+    elif (kind == 'menu' and body.get('kind') == 'talker'
+          and conversation(buffer, body, layout.full_text_area, paint)):
+        pass
     elif kind == 'menu':
         area = layout.overlay
         buffer.fill(area.x, area.y, area.width, area.height, paint('panel_text'))

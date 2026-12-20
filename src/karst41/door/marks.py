@@ -58,7 +58,7 @@ def occupied(body: dict[str, Any]) -> set[tuple[int, int]]:
 
 
 def placements(tiles: list[tuple[int, int]], viewport: dict[str, int], origin: tuple[int, int],
-               bounds: tuple[int, int, int, int]) -> list[tuple[int, int, str | None]]:
+               bounds: tuple[int, int, int, int], *, pitch: int = 1) -> list[tuple[int, int, str | None]]:
     """(screen x, screen y, arrow) for each tile: arrow None when the tile is
     on the drawn map, else the edge arrow pointing at it. `bounds` is the
     drawn map's screen rectangle, inclusive: left, top, right, bottom."""
@@ -67,7 +67,7 @@ def placements(tiles: list[tuple[int, int]], viewport: dict[str, int], origin: t
         return []
     shown: dict[tuple[int, int], str | None] = {}
     for x, y in tiles:
-        sx, sy = origin[0] + x - viewport['x'], origin[1] + y - viewport['y']
+        sx, sy = origin[0] + (x - viewport['x']) * pitch, origin[1] + y - viewport['y']
         in_view = 0 <= x - viewport['x'] < viewport['w'] and 0 <= y - viewport['y'] < viewport['h']
         if in_view and left <= sx <= right and top <= sy <= bottom:
             shown[sx, sy] = None
@@ -84,23 +84,23 @@ def placements(tiles: list[tuple[int, int]], viewport: dict[str, int], origin: t
 
 
 def draw(buffer: CellBuffer, body: dict[str, Any], origin: tuple[int, int],
-         bounds: tuple[int, int, int, int], mark: Style, arrow: Style) -> None:
+         bounds: tuple[int, int, int, int], mark: Style, arrow: Style, *, pitch: int = 1) -> None:
     tiles = mark_tiles(body)
     if not tiles:
         return
     me = next(((a['x'], a['y']) for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
     vp = body['viewport']
-    self_cell = (origin[0] + me[0] - vp['x'], origin[1] + me[1] - vp['y']) if me else None
+    self_cell = (origin[0] + (me[0] - vp['x']) * pitch, origin[1] + me[1] - vp['y']) if me else None
     statics = mark_glyphs(body)
     ground = ground_glyphs(body) if statics else frozenset()
     taken = occupied(body) if statics else set()
-    for sx, sy, glyph in placements(tiles, vp, origin, bounds):
+    for sx, sy, glyph in placements(tiles, vp, origin, bounds, pitch=pitch):
         if glyph is None:
             if (sx, sy) != self_cell:
                 drawn = buffer.cells[sy][sx].glyph
-                tile = (sx - origin[0] + vp['x'], sy - origin[1] + vp['y'])
+                tile = ((sx - origin[0]) // pitch + vp['x'], sy - origin[1] + vp['y'])
                 static = statics.get(tile)
                 shown = static if static and drawn in ground and tile not in taken else drawn
                 buffer.put(sx, sy, shown, mark)
-        else:
+        elif (sx, sy) != self_cell:
             buffer.put(sx, sy, glyph, arrow)

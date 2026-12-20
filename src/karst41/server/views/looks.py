@@ -9,6 +9,27 @@ from karst41.content import schema as s
 from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, theme_over
 
 
+def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
+           objects: list[dict[str, Any]], exits: list[str]) -> dict[str, Any]:
+    """Only the current observation and signs for already visible fixtures.
+
+    Never send the list of vantage points or the position of an unseen
+    object. A sign names the public fixture, never its current state.
+    """
+    caption = ''
+    for sight in look.observations:
+        if sight.rect is not None:
+            x, y, w, h = sight.rect
+            if not (x <= here[0] < x + w and y <= here[1] < y + h):
+                continue
+        caption = sight.night if night and sight.night else sight.text
+        break
+    labels = [[*ex.tile, look.labels[ex.id]] for ex in zone.meta.exits
+              if not ex.hidden and ex.id in exits and ex.id in look.labels]
+    labels.extend([o['x'], o['y'], look.labels[o['id']]] for o in objects if o['id'] in look.labels)
+    return {'night': night, 'line': caption, 'labels': labels}
+
+
 def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int]:
     """#318, the far-sign rule (technical lead, #316 7245032125): the signs
     whose text may be sent before their wall is seen.

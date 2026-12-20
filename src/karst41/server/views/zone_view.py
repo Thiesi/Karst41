@@ -230,6 +230,9 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                                             if public else None, far=perception.far)
             perception.look_key = look_key
         result['looks'] = perception.looks
+        if zone.id in content.pictures:
+            result['street'] = looks.street(content.looks[zone.id], zone.template, actor.position,
+                                            night, objects, escapes)
         # Add class metadata only for the new place layer. The old no-look
         # legend and switch-off rendering retain their bytes.
         result['legend'] = [{**entry, 'wall': wall(content.tiles[entry['id']]),

@@ -231,6 +231,23 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         for tid, name in look.names.items():
             if tid not in tree.tiles or not dressing(name):
                 report('looks', zid, 'names must label existing tiles with safe text')
+        destinations = {obj.id for obj in zone.meta.objects}
+        destinations.update(ex.id for ex in zone.meta.exits if not ex.hidden)
+        for key, label in look.labels.items():
+            if (key not in destinations or not dressing(label) or sum(map(display_width, label)) > 16
+                    or any(not (ch.isalnum() or ch in " .'-") for ch in label)):
+                report('looks', zid, 'labels name public exits or objects in 1 to 16 safe cells')
+        for i, observation in enumerate(look.observations):
+            if observation.rect:
+                x, y, w, h = observation.rect
+                if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > zone.width or y + h > zone.height:
+                    report('looks', zid, 'observation rectangle outside the map')
+            elif i != len(look.observations) - 1:
+                report('looks', zid, 'only the last observation can cover the whole map')
+            for text in [observation.text, *([observation.night] if observation.night else [])]:
+                if (not text or not text.isprintable() or sum(map(display_width, text)) > 53 or '—' in text
+                        or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
+                    report('looks', zid, 'street observations need 1 to 53 safe cells in the city voice')
         for line in look.ambient:
             if (not line or len(line) > 200 or '—' in line or any(unicodedata.category(ch).startswith('C') for ch in line)
                     or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):

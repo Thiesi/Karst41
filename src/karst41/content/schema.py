@@ -126,6 +126,15 @@ class LookMark:
 
 
 @dataclass(frozen=True)
+class Observation:
+    """A detail visible from a stretch of street. First matching rectangle wins."""
+
+    text: str
+    night: str = ""
+    rect: tuple[int, int, int, int] | None = None
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -138,6 +147,8 @@ class Look:
     glint_role: str | None = None
     names: dict[str, str] = field(default_factory=dict)
     ambient: tuple[str, ...] = ()
+    observations: tuple[Observation, ...] = ()
+    labels: dict[str, str] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 
 

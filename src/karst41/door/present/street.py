@@ -1,0 +1,130 @@
+"""A public skyline over the caller's own, strictly local street plan."""
+
+from dataclasses import dataclass
+from typing import Any
+
+from karst41.door import marks
+from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
+from karst41.door.present.paint import Paint
+from karst41.layout import Rect
+
+
+@dataclass(frozen=True)
+class Plan:
+    area: Rect
+    origin: tuple[int, int]
+    pitch: int
+
+    def bounds(self, vp: dict[str, int]) -> tuple[int, int, int, int]:
+        x, y = self.origin
+        return (max(self.area.x, x), max(self.area.y, y),
+                min(self.area.right - 1, x + (vp['w'] - 1) * self.pitch),
+                min(self.area.bottom, y + vp['h']) - 1)
+
+
+def extend(glyph: str) -> str:
+    """A tile spans two terminal columns on a roomy indoor plan."""
+    if glyph in '█░▒▓≈':
+        return glyph
+    if glyph in '╔╚╠╦╩╬═╟╞╤╧':
+        return '═'
+    if glyph in '┌└├┬┴┼─':
+        return '─'
+    return ' '
+
+
+def tactical(body: dict[str, Any]) -> bool:
+    """Give combat and warnings the whole disclosed viewport, even on a short terminal."""
+    me = body['me']
+    return bool(body.get('target') or body.get('hazards') or me.get('hunted')
+                or me.get('heat_until') or me.get('marked_until') or me.get('channel')
+                or any(n.get('relation') == '!' for n in body.get('nearby', ())))
+
+
+def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> Plan:
+    vp, street = body['viewport'], body.get('street')
+    pitch = 2 if street and vp['w'] * 2 <= area.width else 1
+    me = next((a for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
+    if street and me and not tactical(body) and not body.get('_plan_only'):
+        name = body['me']['zone']
+        night = bool(street.get('night'))
+        # At the floor, leave ten rows to walk in. The small drawing is
+        # separately composed. At 120 by 36 there is room for the full one.
+        card = paint.pictures.get(name, min(12, area.height - 11), night)
+        if card:
+            h = min(area.height - 11, card.height - 1)
+            paint.pictures.draw(buffer, name, Rect(area.x, area.y, area.width, h), night)
+            words = truncate(str(street.get('line', '')), area.width - 2)
+            line = area.y + h
+            buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))
+            buffer.put(area.x + (area.width - display_width(words)) // 2, line, words,
+                       paint('log_place', 'ground_black'))
+            area = Rect(area.x, line + 1, area.width, area.height - h - 1)
+    # A fitting axis stays absolutely still. A cut into a tall viewport
+    # follows the caller without ever looking outside the disclosed cells.
+    x = area.x + max(0, (area.width - vp['w'] * pitch) // 2)
+    y = area.y + max(0, (area.height - vp['h']) // 2)
+    if me and vp['h'] > area.height:
+        y -= max(0, min(vp['h'] - area.height, me['y'] - vp['y'] - area.height // 2))
+    return Plan(area, (x, y), pitch)
+
+
+def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
+    """Label people and destinations beside them, on otherwise bare ground.
+
+    A callout never moves another tile, cuts a name, crosses a wall, stands
+    on a warning or replaces a rule shape. Free space decides which fit.
+    """
+    street = body.get('street')
+    if not street or tactical(body):
+        return
+    vp = body['viewport']
+    left, top, right, bottom = bounds = plan.bounds(vp)
+    ox, oy = plan.origin
+    step = plan.pitch
+    occupied = marks.occupied(body)
+    # A name next to @ can look like the caller's handle. Leave a gutter.
+    for a in body['actors']:
+        if a.get('role') == 'player_self':
+            occupied.update(((a['x'] - 1, a['y']), (a['x'] + 1, a['y'])))
+    keep = {(sx, sy) for sx, sy, _ in marks.placements(marks.mark_tiles(body), vp, plan.origin,
+                                                        bounds, pitch=step)}
+    ground = marks.ground_glyphs(body)
+    actors = {a['id']: a for a in body['actors']}
+    floor = {i for i, t in enumerate(body['legend']) if t.get('plain', t['id'] == 'floor')}
+
+    def free(sx: int, sy: int) -> bool:
+        if (sx, sy) in keep or buffer.cells[sy][sx].glyph not in ground:
+            return False
+        x, y = (sx - ox) // step, sy - oy
+        at = x + vp['x'], y + vp['y']
+        return (at not in occupied and body['tiles'][y][x] in floor
+                and not (step == 2 and (ox + x * 2, sy) in keep))
+
+    taken: set[tuple[int, int]] = set()
+    budget = min(9, plan.area.height // 2 + 1)
+
+    def label(x: int, y: int, name: str, role: str) -> None:
+        if len(taken) >= budget or (x, y) in taken:
+            return
+        sx, sy = ox + (x - vp['x']) * step, oy + y - vp['y']
+        if (sx, sy) in keep or not (left <= sx <= right and top <= sy <= bottom):
+            return
+        width = display_width(name)
+        if not 1 <= width <= 16:
+            return
+        for start in (sx + max(2, step), sx - width - 1):
+            if (left <= start and start + width - 1 <= right
+                    and all(free(i, sy) for i in range(start, start + width))):
+                buffer.put(start, sy, name, paint(role))
+                keep.update((i, sy) for i in range(start - 1, start + width + 1))
+                taken.add((x, y))
+                return
+
+    for other in body.get('nearby', ()):
+        actor = actors.get(other['id'])
+        if actor and actor.get('glyph_id') == 'actor-npc':
+            label(actor['x'], actor['y'], clean_text(str(other.get('name', ''))),
+                  'paper_light' if other.get('speech') else 'log_speaker')
+    for x, y, text in street.get('labels', ()):
+        label(x, y, clean_text(str(text)), 'log_place')

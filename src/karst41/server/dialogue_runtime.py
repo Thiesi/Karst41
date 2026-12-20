@@ -524,16 +524,24 @@ class Dialogue:
         offers = self.offers(session, talker)
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         label = talker.name
+        portrait = ''
         if actor is not None:
             template = self.content.npcs.get(actor.behaviour.get('template'))
             if template and template.presents:
                 viewer = self.sim.avatars[session.user_id].actor
                 label = presentation.name(actor, viewer, self.content)
+            elif (template and template.dialogue == talker.id
+                  and 'face-' + talker.id in self.content.pictures):
+                # The public speaker picks the image. Never send the face of
+                # an actor using a cover, even to someone who knows the name.
+                portrait = 'face-' + talker.id
         title = label+(' - '+talker.title if talker.title else '')
         hint = ('Choose an action; move' if offers else 'Move') + ' or Esc/B leaves'
         body = menu(title, [], 0, screen.line,
                     'Choose an action  Esc/B leaves' if screen.contact.lattice else hint)
         body['kind'] = 'talker'
+        if portrait:
+            body['portrait'] = portrait
         body['walk_away'] = not screen.contact.lattice
         body['actions'] = [{'key': offer.hotkey.lower(), 'label': self.offer_label(session, offer)}
                            for offer in offers]

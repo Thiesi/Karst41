@@ -53,7 +53,9 @@ class Palette:
         if key in self.styles:
             return self.styles[key]
         color = self.colour(role, 7)
-        back = self.colour(bg, 0) if bg else 0
+        # A caller's ANSI black can be a mid-grey. Give reading surfaces
+        # an explicit ground on terminals with a colour cube.
+        back = self.colour(bg or "ui_paper", 0)
         # Terminal UI 1: backgrounds at 16 colours are restricted to 0-7.
         if self.tier == '16' and isinstance(back, int) and back > 7:
             back = 0
