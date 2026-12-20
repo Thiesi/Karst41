@@ -46,3 +46,35 @@ notes and driving the terminal remotely.
   Boarding erased even the destination. I walked back to the Plaza,
   along the Row again, handed Vesper the parcel and claimed the pay.
   She offered a second job. Her envelope is about me.
+
+* Okafor files the envelope in a nearly empty drawer. I asked again.
+  She was straight back on the day count. A regular outside the Halo
+  noticed I'd been in. Vesper only had a lead to a street still closed.
+* No street direction for the Ledger. I found a Plaza pillar, went down
+  the wrong way to Vatside, came up and tried again. In the Civic
+  Ledger I could tell a mistake from a plot just by going to the
+  records room. The interesting risk was the file beside it. I tried
+  to lift my personhood records, hit the Turnstile, retreated and
+  escaped. The Ledger job still paid.
+* Notices sent me wandering the western half of Block Street. I followed
+  a door to the lobby and found a promise of mailboxes. Eventually I
+  checked where the letting office was in the content. I walked there.
+  While trying to stop the maintenance drones I hit the superintendent.
+  Tab had changed my target as a drone fled. The most prominent hint
+  during the fight was to inspect hardware.
+* I died. The timer, cost, reprint, retained job progress and provision
+  of recovery gear all worked. Finding the way out of the vat through
+  a single gap, then crossing a mostly empty street, tried my patience.
+  I walked back, finished the drones, used a med patch and went home to
+  the Halo. The paper has FINAL in three places. I want to know whose.
+* The board paid out. That was it. I asked Vesper again. Still the
+  same rumour. I accepted a generated sealed delivery and logged out.
+  The four authored jobs were real. The moment of coming back and
+  being known was mostly missing.
+
+Selected [before captures](before/) include the [opening](before/wake.png),
+[Halo](before/halo.png), [hatch](before/hatch.png), [Hub](before/hub.png),
+[Civic Ledger](before/ration.png), [death](before/reprint.png) and
+[last conversation](before/epilogue.png). See also the
+[existing first evening plan](../plan/slices/S48-first-evening.md).
+The walk is field evidence, separate from that plan's formal proofs.
