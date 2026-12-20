@@ -31,6 +31,8 @@ HELD_RECORDS = {'s19-war-s1-1-stairwell', 's19-war-s1-2-curfew', 's19-war-s1-3-b
 HELD_RECORDS |= {'s19-sab-s1-1-retrieval', 's19-sab-s1-2-provenance', 's19-sab-s1-3-dreaming',
                  's19-sab-s1-4-batch'}
 HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-wake-hall).
+STATION = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
+           'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector'}
 ORDERLIES = 'sablier-orderly'  # S48c3c-2: O1 to O3, in the same bundle, bound to the orderly template.
 
 
@@ -51,7 +53,7 @@ STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:
     held_cast = (FIXED | MINOR | RECRUITERS | {'machine-mind-encounter'}) - HALL
-    assert set(cast.dialogue) == held_cast | HALL | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C | {'row-street-regular', 'row-enforcer', ORDERLIES}
+    assert set(cast.dialogue) == held_cast | HALL | STATION.keys() | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C | {'row-street-regular', 'row-enforcer', ORDERLIES}
     assert validate(cast) == []
     assert set(cast.bundles['s27-cast'].members['dialogue']) == held_cast - HUB
     assert set(cast.bundles['s48-hub-cast'].members['dialogue']) == HUB
@@ -60,10 +62,13 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
     assert cast.active('dialogue', 'row-street-regular')  # #147's explicit street binding.
     assert cast.active('dialogue', 'row-enforcer')  # S44: the Sable enforcers' set.
     assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES} | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C)
+    for voice, placement in STATION.items():
+        assert cast.active('dialogue', voice)
+        assert cast.npcs[placement].dialogue == voice
     assert not any(obj.params.get('dialogue') for zone in cast.zones.values() for obj in zone.meta.objects)
     assert not any(npc.dialogue in held_cast - HUB for npc in cast.npcs.values())
     assert {npc.id for npc in cast.npcs.values() if npc.dialogue} == {
-        'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
+        *STATION.values(), 'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
         'npc-vendor-sodium-tin-halo-vesper', 'npc-vendor-core-precinct-warden-quartermaster',
         'npc-cast-okafor', 'npc-cast-vantongeren', 'npc-sablier-orderly',
         *(f'npc-{did}' for did in ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C),

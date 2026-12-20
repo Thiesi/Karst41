@@ -42,10 +42,15 @@ def test_the_line_runs_from_the_gurney_to_the_street_door_without_a_gap(tree):
 
 def test_signs_and_paint_words_sit_where_the_proposal_draws_them(tree):
     look = tree.looks['vatside-wake-hall']
-    assert look.theme == 'vat-interior' and not look.regions  # Presentation lead: one interior theme.
-    assert {(s.at, s.text) for s in look.signs} == {((2, 0), ' DECANT '), ((22, 11), ' RANGE '), ((31, 11), ' ISSUE ')}
-    words = {(m.at, m.text) for m in look.marks if not m.line and len(m.text) > 1}
-    assert words == {((9, 11), 'CARDS'), ((24, 17), 'CLINIC ROW →')}
+    assert look.theme == 'vat-interior'
+    assert [r.theme for r in look.regions] == [
+        'vat-boulevard', 'vat-street', 'vat-yard', 'vat-boulevard',
+        'vat-boulevard', 'vat-street', 'vat-yard']
+    assert {(s.at, s.text) for s in look.signs} == {
+        ((2, 0), ' DECANT '), ((22, 11), ' RANGE '), ((31, 11), ' ISSUE '), ((13, 0), ' WAKES ')}
+    words = {(m.at, m.text) for m in look.marks if not m.line and any(ch.isalpha() for ch in m.text)}
+    assert words == {((9, 11), 'CARDS'), ((24, 17), 'CLINIC ROW →'),
+                     ((11, 13), 'RANGE →'), ((32, 13), 'ISSUE'), ((14, 17), 'III')}
 
 
 @pytest.mark.parametrize(('zone', 'at', 'text'), [('vatside-clinics', (5, 3), 'MERIDIAN PLAZA →'),
