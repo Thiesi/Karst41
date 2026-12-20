@@ -47,41 +47,52 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                                    for n in roles[bg].get('16',{}).values()):
                 report(kind,rid,'16-colour background must be 0-7')
 
+    # A change in the grain never changes the contrast test. Check each
+    # mapped combination once per tree, repeating errors for every owner.
+    checked: dict[tuple[str, str, str, str, bool, str], list[str]] = {}
+    occupied = [r for r in roles if r.startswith(('npc_', 'player_', 'thing_'))]
+    people = [r for r in roles if r.startswith(('npc_', 'player_')) and not r.endswith('_light')]
+
+    def check(paint: Paint, theme: s.Theme, tier: str, variant: str) -> list[str]:
+        ground, structure, light = paint.roles_for(theme)
+        problems: list[str] = []
+        if tier == '16':
+            # TR-1 rule 7: ANSI uses categories, not numeric L*
+            # distances. Things keep their roles, people use P5's
+            # bright mapping, Halvard stays 7 and jacked bodies 8.
+            if paint.palette.style(structure).fg != 8:
+                problems.append(f'16/{variant}: wall foreground must be grey 8')
+            for role in occupied:
+                expected = paint(role)
+                if paint.on_theme(role, theme) != expected:
+                    problems.append(f'16/{variant}: categorical role mapping fails for {role!r}')
+                if role.startswith(('npc_', 'player_')) and paint.on_theme(role, theme, jacked=True) != paint.jacked(expected):
+                    problems.append(f'16/{variant}: categorical jacked mapping fails for {role!r}')
+            return problems
+        bands = paint.bands_on(ground, structure)
+        if bands.structure < BAND_STEP or bands.things < bands.structure + BAND_STEP:
+            problems.append(f'{tier}/{variant}: structure/things contrast fails against theme ground')
+        for role in people:
+            chosen = role + '_light' if light or theme.luma == 'light' else role
+            if chosen not in roles:
+                problems.append(f'light theme requires {chosen!r} in every tier and variant')
+                continue
+            style = paint.on_theme(role, theme)
+            if light_distance(style.fg, bands.ground) < bands.people:
+                problems.append(f'{tier}/{variant}: people contrast fails for {chosen!r} against theme ground')
+        return problems
+
     def contrast(theme: s.Theme, kind: str, rid: str) -> None:
         if not tree.palette or not all(r in roles for r in (theme.ground_bg, theme.wall_bg)):
             return
         for tier in s.TIERS:
             for variant in s.VARIANTS:
                 paint = paint_for(tier, variant)
-                ground, structure, light = paint.roles_for(theme)
-                if tier == '16':
-                    # TR-1 rule 7: ANSI uses categories, not numeric L*
-                    # distances. Things keep their roles, people use P5's
-                    # bright mapping, Halvard stays 7 and jacked bodies 8.
-                    if paint.palette.style(structure).fg != 8:
-                        report(kind, rid, f'16/{variant}: wall foreground must be grey 8')
-                    for role in roles:
-                        if not role.startswith(('npc_', 'player_', 'thing_')):
-                            continue
-                        expected = paint(role)
-                        if paint.on_theme(role,theme) != expected:
-                            report(kind, rid, f'16/{variant}: categorical role mapping fails for {role!r}')
-                        if role.startswith(('npc_', 'player_')) and paint.on_theme(role,theme,jacked=True) != paint.jacked(expected):
-                            report(kind, rid, f'16/{variant}: categorical jacked mapping fails for {role!r}')
-                    continue
-                bands = paint.bands_on(ground, structure)
-                if bands.structure < BAND_STEP or bands.things < bands.structure + BAND_STEP:
-                    report(kind, rid, f'{tier}/{variant}: structure/things contrast fails against theme ground')
-                for role in roles:
-                    if not role.startswith(('npc_', 'player_')) or role.endswith('_light'):
-                        continue
-                    chosen = role + '_light' if light or theme.luma == 'light' else role
-                    if chosen not in roles:
-                        report(kind, rid, f'light theme requires {chosen!r} in every tier and variant')
-                        continue
-                    style = paint.on_theme(role, theme)
-                    if light_distance(style.fg, bands.ground) < bands.people:
-                        report(kind, rid, f'{tier}/{variant}: people contrast fails for {chosen!r} against theme ground')
+                key = tier, variant, *paint.roles_for(theme), theme.luma
+                if key not in checked:
+                    checked[key] = check(paint, theme, tier, variant)
+                for problem in checked[key]:
+                    report(kind, rid, problem)
 
     for tid, theme in themes.items():
         if not valid_id('themes', tid):
@@ -130,9 +141,13 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 continue
             # Check actual ordered overlaps, without exponential combinations
             # of regions that cannot occur at the same tile.
+            composites: dict[s.Theme, s.Theme] = {}
             for at in region_tiles(region):
                 if zone.tile_at(at) is not None:
-                    ground_at[at] = theme_over(ground_at.get(at, base), themes[region.theme])
+                    below = ground_at.get(at, base)
+                    if below not in composites:
+                        composites[below] = theme_over(below, themes[region.theme])
+                    ground_at[at] = composites[below]
         effective.extend(set(ground_at.values()))
         for theme in set(effective):
             contrast(theme, 'looks', zid)

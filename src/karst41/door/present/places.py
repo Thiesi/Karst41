@@ -91,9 +91,6 @@ class Places:
 
     def _cell(self, paint: Paint, entry: dict[str, Any], at: tuple[int, int], *,
               roof: bool, beside_wall: bool) -> tuple[str, Style]:
-        # Late import keeps the shared P5 vocabulary authoritative without
-        # an import cycle while zone.py loads this optional place layer.
-        from karst41.door.present.zone import cell as rule_cell
         theme, centre = self.grounds.get(at, (self.base, (0., 0.)))
         if entry.get('wall'):
             if roof:
@@ -118,6 +115,8 @@ class Places:
             if glyph == ' ' and beside_wall:
                 glyph = '·'  # A painted space cannot erase the wall/floor distinction.
             return glyph, style
+        # Defer the cyclic import to the few cells with rule glyphs.
+        from karst41.door.present.zone import cell as rule_cell
         if entry.get('water'):
             glyph, base = rule_cell(paint, entry)
             if at in self.glints:
@@ -136,8 +135,11 @@ def for_frame(paint: Paint, body: dict[str, Any]) -> Places | None:
         return None
     saved = getattr(paint, 'place_cache', None)
     night = bool((body.get('street') or {}).get('night'))
-    if saved is None or saved.look != look or saved.viewport != body['viewport'] or saved.night != night:
-        saved = Places(look, body['viewport'], night)
+    # The legend's current tile names don't change the floor beneath
+    # the caller. A newly visible name must not rebuild a whole street.
+    paintable = look if 'names' not in look else {k: v for k, v in look.items() if k != 'names'}
+    if saved is None or saved.look != paintable or saved.viewport != body['viewport'] or saved.night != night:
+        saved = Places(paintable, body['viewport'], night)
         saved.load_walls(paint)
         paint.place_cache = saved
     return saved

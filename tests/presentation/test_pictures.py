@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import load_content
-from karst41.content.picture import problems_with
-from karst41.content.schema import Picture
+from karst41.picture import Picture, from_wire, problems_with
 from karst41.door.cells import CellBuffer, display_width
 from karst41.door.present.pictures import Pictures
 from karst41.layout import Rect
@@ -82,3 +81,41 @@ def test_ui_6_cut_through_wide_glyphs_and_reserved_corner(size: tuple[int, int])
     term.write(buf.full())
     assert all(display_width(line) == w for line in buf.screen_text().splitlines())
     assert term.screen_text().splitlines()[2][1:7] == "  CD  "
+
+
+def test_public_album_survives_the_real_frame_and_falls_back_when_oversized() -> None:
+    from karst41.door.doorinfo import DoorInfo
+    from karst41.door.model import Display
+    from karst41.server.protocol import MAX_FRAME, decode, encode
+    from tests.harness import HeadlessServer
+
+    content = load_content(Path(__file__).resolve().parents[2] / "src/karst41/content")
+    game = HeadlessServer(content)
+    caller = game.connect()
+    welcome = game.frames_for(caller)[0]
+    assert welcome.type == "welcome"
+    raw = encode(welcome)
+    assert len(raw) < MAX_FRAME
+    decoded = decode(raw[4:], "server")
+    door = Display(DoorInfo(Path("."), Path("."), caller.session.door_info, 80, 24, "256", 600))
+    door.receive(decoded, 0)
+    assert door.paint.pictures.sources == content.pictures
+    assert door.paint.pictures.get("sodium-tin-halo", 10)
+    assert not any(key in decoded.data for key in ("zones", "npcs", "objects"))
+
+    game.core.pictures = {str(n): vars(SAMPLE) for n in range(1200)}
+    small = game.frames_for(game.connect())[0]
+    assert small.type == "welcome" and "pictures" not in small.data
+    door.receive(decode(encode(small)[4:], "server"), 1)
+    assert not door.paint.pictures.sources
+
+
+@pytest.mark.parametrize("changes", [
+    {"id": "../sample"}, {"schema": True}, {"foreground": [False]}, {"inks": None},
+    {"inks": {"a": [1.1, 2, "red"]}}, {"cutout": []}, {"rows": [1, False]},
+    {"lettering": [[0, 0, "\x1b[A", "a", "b"]]}, {"lettering": [[1, "b"]]},
+    {"small": "aabb"}, {"night": "blue"}, {"rows": ["aa", "b"]},
+])
+def test_one_bad_drawing_never_takes_out_the_rest(changes: dict[str, object]) -> None:
+    other = replace(SAMPLE, id="other")
+    assert from_wire({"sample": vars(SAMPLE) | changes, "other": vars(other)}) == {"other": other}

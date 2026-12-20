@@ -11,6 +11,7 @@ from karst41.content.loader import ContentTree, load_content
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
+from karst41.door.present.pictures import Pictures
 from karst41.door.present.screen import render
 from karst41.layout import compute
 from karst41.server.clock import TICK_HZ
@@ -91,6 +92,7 @@ def test_each_window_is_a_leg_of_one_ride(content_tree: ContentTree, tier: str, 
     layout = compute(*size)
     terminal = FakeTerminal(*size)
     paint = Paint(Palette({}, tier))
+    paint.pictures = Pictures(tier, content_tree.pictures)
     previous = None
     lines = []
     for index, now in enumerate([90, 94, 98]):

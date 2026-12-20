@@ -175,3 +175,19 @@ def test_loader_is_not_imported_by_the_door() -> None:
     for name in door_modules:
         source = Path(sys.modules[name].__file__ or "").read_text(encoding="utf-8")
         assert "karst41.content" not in source
+
+
+def test_loaded_text_uses_universal_newlines_while_both_layers_hash_exact_bytes(tmp_path: Path) -> None:
+    from hashlib import sha256
+
+    digest = sha256()
+    for folder, source in [('content', b'paid\r\n'), ('content.local', b'late\r\nowed\ragain\n')]:
+        (tmp_path / folder / 'text').mkdir(parents=True)
+        (tmp_path / folder / 'text/slip.txt').write_bytes(source)
+        name = f'{folder}/text/slip.txt'.encode()
+        digest.update(len(name).to_bytes(4, 'big') + name)
+        digest.update(len(source).to_bytes(8, 'big') + source)
+    paths = tmp_path / 'content', tmp_path / 'content.local'
+    tree = load_content(*paths)
+    assert tree.text['slip'].body == 'late\nowed\nagain\n'
+    assert tree.hash == content_hash(*paths) == digest.hexdigest()

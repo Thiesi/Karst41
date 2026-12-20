@@ -88,6 +88,7 @@ class Welcome(TypedDict):
     keymap: dict[str, Any]
     palette: dict[str, Any]
     motd: str
+    pictures: NotRequired[dict[str, Any]]
 
 
 class View(TypedDict):
@@ -257,6 +258,8 @@ def validate(kind: str, data: dict[str, Any], direction: str | None = None) -> N
         for key in ("keymap", "palette"):
             _need(data, key, isinstance(data.get(key), dict))
         _need(data, "motd", _text(data.get("motd")))
+        if "pictures" in data:
+            _need(data, "pictures", isinstance(data["pictures"], dict))
     elif kind == "log":
         _need(data, "lines", isinstance(data.get("lines"), list))
         for line in data["lines"]:

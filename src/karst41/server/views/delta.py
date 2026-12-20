@@ -120,6 +120,8 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
                 ops.extend(_changes(old[key], new[key], child, measure))
     elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         for index, (before, after) in enumerate(zip(old, new)):
+            if before is after or before == after:
+                continue
             ops.extend(_changes(before, after, path + f"/{index}", measure))
     else:
         return replacement

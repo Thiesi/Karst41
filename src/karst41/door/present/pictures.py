@@ -3,8 +3,7 @@
 from collections import OrderedDict
 from collections.abc import Mapping
 
-from karst41.content.picture import shipped_pictures
-from karst41.content.schema import Picture
+from karst41.picture import Picture
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Color, Style
 from karst41.layout import Rect
@@ -62,14 +61,8 @@ class Pictures:
 
     def __init__(self, tier: str, sources: Mapping[str, Picture] | None = None) -> None:
         self.tier = tier
-        self._sources = sources
+        self.sources = sources if sources is not None else {}
         self._cache: OrderedDict[tuple[str, bool, bool], CellBuffer] = OrderedDict()
-
-    @property
-    def sources(self) -> Mapping[str, Picture]:
-        if self._sources is None:
-            self._sources = shipped_pictures()
-        return self._sources
 
     def get(self, name: str, height: int, night: bool = False) -> CellBuffer | None:
         pic = self.sources.get(name)

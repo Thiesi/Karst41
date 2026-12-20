@@ -68,7 +68,15 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
     x = area.x + max(0, (area.width - vp['w'] * pitch) // 2)
     y = area.y + max(0, (area.height - vp['h']) // 2)
     if me and vp['h'] > area.height:
-        y -= max(0, min(vp['h'] - area.height, me['y'] - vp['y'] - area.height // 2))
+        # Keep the cropped plan still until the caller reaches its
+        # two-row margin. The full view always follows the server.
+        key = body['me']['zone'], vp['y'], vp['h'], area.height
+        old_key, shift = getattr(paint, 'plan_scroll', (None, 0))
+        row = me['y'] - vp['y']
+        if key != old_key or not 2 <= row - shift < area.height - 2:
+            shift = max(0, min(vp['h'] - area.height, row - area.height // 2))
+            paint.plan_scroll = key, shift
+        y -= shift
     return Plan(area, (x, y), pitch)
 
 

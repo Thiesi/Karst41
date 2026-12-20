@@ -45,7 +45,7 @@ class Perception:
 
 
 def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
-           old: dict[str, int] | None) -> dict[str, int]:
+           old: dict[str, int] | None, *, illustrated: bool = False) -> dict[str, int]:
     layout = screen_layout(width, height)
     w, h = min(layout.viewport.width, zone.template.width), min(layout.viewport.height, zone.template.height)
     # Bound unusually large negotiated terminals to the protocol's local
@@ -55,14 +55,16 @@ def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
         x, y = actor.x - w // 2, actor.y - h // 2
     else:
         x, y = old["x"], old["y"]
+        # Illustrated streets cut to the next stretch at the same
+        # four-tile margin, avoiding a full snapshot on every step.
         if actor.x - x < SCROLL_MARGIN:
-            x = actor.x - SCROLL_MARGIN
+            x = actor.x - (w // 2 if illustrated else SCROLL_MARGIN)
         elif actor.x - x >= w - SCROLL_MARGIN:
-            x = actor.x - w + SCROLL_MARGIN + 1
+            x = actor.x - (w // 2 if illustrated else w - SCROLL_MARGIN - 1)
         if actor.y - y < SCROLL_MARGIN:
-            y = actor.y - SCROLL_MARGIN
+            y = actor.y - (h // 2 if illustrated else SCROLL_MARGIN)
         elif actor.y - y >= h - SCROLL_MARGIN:
-            y = actor.y - h + SCROLL_MARGIN + 1
+            y = actor.y - (h // 2 if illustrated else h - SCROLL_MARGIN - 1)
     return {"x": max(0, min(zone.template.width - w, x)), "y": max(0, min(zone.template.height - h, y)), "w": w, "h": h}
 
 
@@ -74,7 +76,8 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
     body_visible = visible_tiles(actor, zone, radius)
     visible = body_visible | (scouted or set())
     remembered = perception.remembered.setdefault(zone.id, {})
-    viewport = camera(actor, zone, width, height, perception.viewport)
+    viewport = camera(actor, zone, width, height, perception.viewport,
+                      illustrated=zone.id in content.pictures)
     perception.viewport = viewport
     glyphs = content.glyphs.glyphs if content.glyphs else {}
     if not perception.legend:

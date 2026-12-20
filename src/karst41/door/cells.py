@@ -62,6 +62,9 @@ class CellBuffer:
         self.width, self.height = width, height
         empty = Cell(style=style)
         self.cells = [[empty] * width for _ in range(height)]
+        # Mostly the same floor, masonry and rule strokes. The cells
+        # are immutable. Never retain a previous frame or a chat log.
+        self._single: dict[tuple[str, Style], Cell] = {}
 
     def _clear_glyph(self, x: int, y: int) -> None:
         row = self.cells[y]
@@ -90,6 +93,17 @@ class CellBuffer:
             return
         limit = self.width - (y == self.height - 1)
         text = clean_text(text)
+        if len(text) == 1 and cell_width(text) == 1:
+            if 0 <= x < limit:
+                row = self.cells[y]
+                if not row[x].glyph or x + 1 < self.width and not row[x + 1].glyph:
+                    self._clear_glyph(x, y)
+                key = text, style
+                cell = self._single.get(key)
+                if cell is None:
+                    cell = self._single[key] = Cell(text, style)
+                row[x] = cell
+            return
         if text.isascii():
             left, right = max(0, x), min(limit, x + len(text))
             if left < right:
@@ -97,7 +111,11 @@ class CellBuffer:
                     self._clear_glyph(left, y)
                 if right < self.width and self.cells[y][right].glyph == "":
                     self._clear_glyph(right, y)
-                self.cells[y][left:right] = [Cell(ch, style) for ch in text[left - x:right - x]]
+                run = text[left - x:right - x]
+                if run.count(run[0]) == len(run):
+                    self.cells[y][left:right] = [Cell(run[0], style)] * len(run)
+                else:
+                    self.cells[y][left:right] = [Cell(ch, style) for ch in run]
             return
         for ch in text:
             size = cell_width(ch)
@@ -175,6 +193,7 @@ class CellBuffer:
         output = bytearray()
         cursor: tuple[int, int] | None = None
         active: Style | None = None
+        transitions: dict[tuple[Style | None, Style], bytes] = {}
         for y, row in enumerate(self.cells):
             old_row = previous.cells[y] if previous is not None else None
             # Cached terrain shares immutable cells. List equality skips
@@ -202,7 +221,11 @@ class CellBuffer:
                 if cursor != (x, y):
                     output.extend(f"\x1b[{y + 1};{x + 1}H".encode("ascii"))
                 if active is not cell.style and active != cell.style:
-                    output.extend(cell.style.sgr())
+                    pair = active, cell.style
+                    codes = transitions.get(pair)
+                    if codes is None:
+                        codes = transitions[pair] = cell.style.after(active)
+                    output.extend(codes)
                     active = cell.style
                 output.extend("".join(run).encode("utf-8"))
                 cursor = (end, y)

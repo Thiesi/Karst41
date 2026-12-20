@@ -69,8 +69,8 @@ def test_hidden_actor_objects_memory_and_night_sight(game: HeadlessServer) -> No
     assert model.body["me"]["clock"] == "20:30"
     # Two nearby bodies separated by the corridor wall cannot see each other.
     b = game.connect({"user_id": 2, "handle": "Behind the wall"})
-    game.core.world.enter(actor, zone.id, (19, 6))
-    game.core.world.enter(game.core.world.actors[b.session.player_id], zone.id, (21, 6))
+    game.core.world.enter(actor, zone.id, (19, 13))
+    game.core.world.enter(game.core.world.actors[b.session.player_id], zone.id, (21, 13))
     game.step()
     receive(game, a, model)
     assert len(model.body["actors"]) == 1
@@ -137,6 +137,7 @@ def test_camera_scroll_at_four_tiles_and_large_layout(game: HeadlessServer) -> N
     actor.x = 51
     moved = camera(actor, zone, 80, 24, first)
     assert moved["x"] == 1
+    assert camera(actor, zone, 80, 24, first, illustrated=True)["x"] == 24
     large = camera(actor, zone, 132, 50, None)
     assert (large["w"], large["h"]) == (80, 34)
 

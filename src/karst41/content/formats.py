@@ -21,7 +21,7 @@ from karst41.content.ids import display_width
 from karst41.version import CONTENT_SCHEMA
 
 T = TypeVar("T")
-_RecordTypes = dict[type[Any], tuple[dict[str, Any], dict[str, Any]]]
+RecordTypes = dict[type[Any], tuple[dict[str, Any], dict[str, Any]]]
 
 
 @dataclass(frozen=True)
@@ -65,10 +65,12 @@ def decode(cls: type[T], data: Any, where: str = "") -> T:
     return _decode(cls, data, where, {})
 
 
-def _decode(tp: Any, value: Any, where: str, records: _RecordTypes) -> Any:
-    origin = get_origin(tp)
-    if tp is Any or tp is object:
+def _decode(tp: Any, value: Any, where: str, records: RecordTypes) -> Any:
+    # Common valid scalar leaves need no typing introspection. Keep the
+    # detailed checks below for mismatches (including bool versus int).
+    if tp is Any or tp is object or tp is type(value) and tp in (str, bool, int, float):
         return value
+    origin = get_origin(tp)
     if origin is Literal:
         # Compare type too: JSON true must not match a Literal 1.
         if not any(value == a and type(value) is type(a) for a in get_args(tp)):
@@ -133,7 +135,7 @@ def _decode(tp: Any, value: Any, where: str, records: _RecordTypes) -> Any:
     raise DecodeError(where, f"cannot decode type {tp!r}")
 
 
-def _decode_record(cls: Any, value: Any, where: str, records: _RecordTypes) -> Any:
+def _decode_record(cls: Any, value: Any, where: str, records: RecordTypes) -> Any:
     # Entities 1.1 public rectangles use [x,y,w,h]; older pockets use
     # named coordinates. Both retain strict integer/unknown-field checks.
     if cls in (s.Region, s.Pocket) and isinstance(value, list) and len(value) == 4:
@@ -288,21 +290,23 @@ def read_table(
         problems.append(Problem(path, None, f'missing list "{list_key}"'))
         return [], data, problems
     records: list[T] = []
+    types_in_table: RecordTypes = {}
     for i, item in enumerate(raw):
         try:
-            records.append(decode(cls, item, f"{list_key}[{i}]"))
+            records.append(_decode(cls, item, f"{list_key}[{i}]", types_in_table))
         except DecodeError as exc:
             problems.append(Problem(path, locate_path(text, exc.where), str(exc)))
     return records, data, problems
 
 
-def read_record(text: str, path: str, cls: type[T]) -> tuple[T | None, list[Problem]]:
+def read_record(text: str, path: str, cls: type[T], *,
+                types_in_layer: RecordTypes | None = None) -> tuple[T | None, list[Problem]]:
     """Read a file that holds exactly one record."""
     data, problems = parse_json(text, path)
     if problems:
         return None, problems
     try:
-        return decode(cls, data), []
+        return _decode(cls, data, '', {} if types_in_layer is None else types_in_layer), []
     except DecodeError as exc:
         return None, [Problem(path, locate_path(text, exc.where), str(exc))]
 

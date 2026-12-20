@@ -97,15 +97,30 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
                 result['regions'].append({'theme': asdict(theme),
                     **({'rect': list(region.rect)} if region.rect else {'circle': list(region.circle)})})
             continue
-        # Row runs reveal neither the undisclosed shape nor its centre.
-        for y in sorted({y for x, y in disclosed}):
-            xs = sorted(x for x, ty in disclosed if ty == y)
+        # A grain is tile-local. Coalesce only identical adjacent runs
+        # of *disclosed* cells. Neither the undisclosed shape nor its
+        # centre is sent. Rings above still require the whole region.
+        ink = asdict(theme)
+        if region.rect and len(cells) == len(disclosed):
+            result['regions'].append({'theme': ink, 'rect': list(region.rect)})
+            continue
+        rows: dict[int, list[int]] = {}
+        for x, y in disclosed:
+            rows.setdefault(y, []).append(x)
+        strips: dict[tuple[int, int], list[int]] = {}
+        for y, row in sorted(rows.items()):
+            xs = sorted(row)
             start = end = xs[0]
             for x in [*xs[1:], None]:
                 if x is not None and x == end + 1:
                     end = x
                     continue
-                result['regions'].append({'theme': asdict(theme), 'rect': [start, y, end - start + 1, 1]})
+                rect = strips.get((start, end))
+                if rect and rect[1] + rect[3] == y:
+                    rect[3] += 1
+                else:
+                    rect = strips[start, end] = [start, y, end - start + 1, 1]
+                    result['regions'].append({'theme': ink, 'rect': rect})
                 start = end = x
     if viewport is None:
         far = frozenset()

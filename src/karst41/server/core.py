@@ -11,7 +11,7 @@ from karst41.server.auth import Authenticator
 from karst41.server.bus import Event, EventBus
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickLoop
-from karst41.server.protocol import Frame, ProtocolError, validate
+from karst41.server.protocol import Frame, ProtocolError, encode, validate
 from karst41.server.sessions import INPUTS_PER_SECOND, Session, Sessions
 from karst41.server.world.registry import World
 from karst41.server.world.simulation import NIGHT_END_HOUR, NIGHT_START_HOUR, ZoneSimulation
@@ -43,6 +43,7 @@ class Core:
         self.keymap = keymap or {}
         self.palette = palette or {}
         self.motd = motd
+        self.pictures = {name: vars(pic) for name, pic in getattr(content, "pictures", {}).items()}
         self.stop_requested = False
         self.status_provider: Callable[[], dict[str, Any]] = self.status
         self.audit: Callable[[dict[str, Any]], None] = lambda row: None
@@ -234,9 +235,20 @@ class Core:
         session = self.sessions.connect(role, frame.data["door_info"], frame.data["caps"])
         session.chat_managed = self.chat is not None
         session.market_managed = self.market is not None
-        session.send(Frame("welcome", {"proto": PROTOCOL_MAJOR, "server_version": PACKAGE_VERSION,
+        welcome: dict[str, Any] = {
+            "proto": PROTOCOL_MAJOR, "server_version": PACKAGE_VERSION,
             "player": self.characters.summary(session.user_id) if self.characters and role == "caller" else None,
-            "keymap": self.keymap, "palette": self.palette, "motd": self.motd}))
+            "keymap": self.keymap, "palette": self.palette, "motd": self.motd}
+        if role == "caller" and self.pictures:
+            # One public, non-positional album on the local connection.
+            # An oversized operator pack must never prevent an ordinary
+            # login or require increasing the frame limit.
+            welcome["pictures"] = self.pictures
+            try:
+                encode(Frame("welcome", welcome))
+            except ProtocolError:
+                del welcome["pictures"]
+        session.send(Frame("welcome", welcome))
         # Replay historical lines before attach can emit a new place line.
         # Otherwise that line is delivered twice and precedes older history.
         session.replay_log()

@@ -13,6 +13,7 @@ section 2) and live simulation state (section 3) belong to the server.
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from karst41.picture import Picture
 from karst41.version import CONTENT_SCHEMA
 from karst41.place import Theme
 
@@ -73,29 +74,6 @@ class Palette:
     """
 
     roles: dict[str, dict[Tier, dict[PaletteVariant, str | int]]]
-    schema: int = CONTENT_SCHEMA
-
-
-@dataclass(frozen=True)
-class Picture:
-    """Public terminal illustration. Two indexed scanlines make one cell.
-
-    An ink gives ANSI, xterm and RGB values. Lettering is set at full
-    character resolution as (column, row, text, foreground, background).
-    Compact drawings are separately composed for short windows.
-    """
-
-    id: str
-    inks: dict[str, tuple[int, int, str]]
-    rows: tuple[str, ...]
-    small: tuple[str, ...] = ()
-    night: dict[str, tuple[int, int, str]] = field(default_factory=dict)
-    lettering: tuple[tuple[int, int, str, str, str], ...] = ()
-    small_lettering: tuple[tuple[int, int, str, str, str], ...] = ()
-    foreground: tuple[int, ...] = ()
-    """Horizontal anchors, as percentages, for people currently in sight."""
-    cutout: str = ""
-    """One transparent ink, only for a foreground figure."""
     schema: int = CONTENT_SCHEMA
 
 

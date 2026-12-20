@@ -43,3 +43,22 @@ and sign-off on the presentation are for the owner and project leads
 before adoption. No dependency or terminal requirement has changed.
 Use a new private installation for the experiment. Keep an existing
 world on its matching game and content version.
+
+## The local connection
+
+* The service validates and supplies an optional public `pictures`
+  dictionary in the caller welcome. It contains terminal scanlines and
+  ink definitions, and no interaction data. The door has no content
+  directory. An older door ignores the field. With an older server or
+  an oversized pack the client keeps the ordinary map. This uses the
+  existing local frame budget. It does not send JSON to the BBS.
+* The map still scrolls at four tiles. On an illustrated street the
+  next stretch is shown in one cut. A whole protocol snapshot can
+  still be drawn as a terminal diff. A requested redraw, reconnect or
+  resync repaints. Foreground-only colour changes can keep their
+  background. Tests compare effective SGR renditions and cells,
+  including wide input and the reserved terminal corner.
+* Startup shares type information within a load and measures colours
+  once per equivalent palette combination. Installed bytes, including
+  hidden overrides, are still fingerprinted in the original order.
+  The hashes and Unicode line endings have independent checks.

@@ -18,6 +18,8 @@ from karst41.door.views.lattice import render_lattice
 from karst41.door.log import rows as log_rows
 from karst41.door.present.context import Context
 from karst41.door.present.paint import Paint
+from karst41.door.present.pictures import Pictures
+from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
@@ -112,6 +114,8 @@ class Display:
             settings = data.get("player", {}).get("settings", {}) if isinstance(data.get("player"), dict) else {}
             self.selected_keymap = settings.get("keymap", "arrows")
             self.palette = Palette(data.get("palette", {}), resolve_tier(self.info.color_depth, settings.get("tier")), settings.get("palette", "default"))
+            self.paint = Paint(self.palette)
+            self.paint.pictures = Pictures(self.palette.tier, from_wire(data.get("pictures")))
             self.body, self.kind = title(data.get("motd", "")), "text"
             self.revision = 0
             if self.local is not None and self.local.get("title") == "HELP":
@@ -125,10 +129,14 @@ class Display:
             if data["kind"] not in VIEW_KINDS:
                 self.unsupported_view = True
                 return []
+            # A complete *protocol* snapshot still describes the same
+            # terminal (architecture 7). Preserve a requested repaint and
+            # force one on recovery, not on every camera scroll.
+            if self.resync_pending or self.unsupported_view:
+                self.force_full = True
             self.revision, self.kind, self.body = data["rev"], data["kind"], deepcopy(data["body"])
             self.resync_pending = False
             self.unsupported_view = False
-            self.force_full = True
             shown = self.body.get("body", {}) if self.kind == "wake" else self.body
             if shown.get("clear_prompt"):
                 self.prompt = self.key_prompt = None
@@ -138,7 +146,7 @@ class Display:
             try:
                 if self.resync_pending or data["base"] != self.revision or data["rev"] <= self.revision:
                     raise ValueError("delta base mismatch")
-                document = {"kind": self.kind, "body": deepcopy(self.body)}
+                document = {"kind": self.kind, "body": self.body}
                 self._patch(document, data["ops"])
                 if not isinstance(document.get("body"), dict) or not isinstance(document.get("kind"), str) or not document["kind"]:
                     raise ValueError("invalid patched view")
@@ -211,6 +219,10 @@ class Display:
     def _patch(document: dict[str, Any], ops: list[dict[str, Any]]) -> None:
         if len(ops) > 256:
             raise ValueError("too many delta operations")
+        # Copy just the changed paths. The original revision stays
+        # intact if even the last operation fails. Hold the copies for
+        # the duration so successive list edits cannot recycle an id.
+        owned: dict[int, Any] = {}
         for op in ops:
             path = op.get("path", "")
             if not isinstance(path, str) or not path.startswith("/") or len(path) > 1024:
@@ -222,7 +234,14 @@ class Display:
             for part in parts[:-1]:
                 if isinstance(target, list) and (not part.isdigit() or int(part) >= len(target)):
                     raise ValueError("invalid delta index")
-                target = target[int(part)] if isinstance(target, list) else target[part]
+                index: Any = int(part) if isinstance(target, list) else part
+                child = target[index]
+                if not isinstance(child, (dict, list)):
+                    raise ValueError("invalid delta parent")
+                if id(child) not in owned:
+                    child = target[index] = child.copy()
+                    owned[id(child)] = child
+                target = child
             if isinstance(target, list) and parts[-1] != "-" and not parts[-1].isdigit():
                 raise ValueError("invalid delta index")
             key: Any = int(parts[-1]) if isinstance(target, list) and parts[-1] != "-" else parts[-1]
@@ -343,7 +362,6 @@ class Display:
         if (key == '=' and self.presentation and effective_kind == 'zone'
                 and effective_body.get('street') and self._plan_key()):
             self.plan_only = not self.plan_only
-            self.force_full = True
             return []
         if effective_kind == "menu":
             if key == effective_body.get("jack_key"):
@@ -652,7 +670,9 @@ class Display:
 
     def _present(self, buffer: CellBuffer, kind: str, body: dict[str, Any], hint: str, now: float) -> None:
         if self.paint.palette is not self.palette:
+            sources = self.paint.pictures.sources
             self.paint = Paint(self.palette)
+            self.paint.pictures = Pictures(self.palette.tier, sources)
         presentation_screen.render(buffer, self.layout, self.paint, kind, body, list(self.logs), hint, now,
                                    flash=self.hit_flash, toast=self.toast, handle=self.info.handle,
                                    body_safety=self.body_safety, notice_in_header=self.notice_header,
