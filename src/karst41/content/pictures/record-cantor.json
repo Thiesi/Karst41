@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "record-cantor",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "v": [
+      6,
+      23,
+      "#104851"
+    ],
+    ":": [
+      0,
+      235,
+      "#19212F"
+    ],
+    "b": [
+      4,
+      60,
+      "#3A4172"
+    ],
+    "m": [
+      5,
+      55,
+      "#542C69"
+    ],
+    "e": [
+      7,
+      103,
+      "#7A86AF"
+    ],
+    "x": [
+      13,
+      177,
+      "#C17AF2"
+    ],
+    "p": [
+      7,
+      223,
+      "#FFE9B5"
+    ],
+    "t": [
+      3,
+      172,
+      "#CD7C2C"
+    ],
+    "o": [
+      3,
+      130,
+      "#AE4F1F"
+    ],
+    "r": [
+      1,
+      52,
+      "#481520"
+    ],
+    "y": [
+      3,
+      214,
+      "#F9A52C"
+    ],
+    "k": [
+      1,
+      89,
+      "#8C2D47"
+    ],
+    "w": [
+      7,
+      230,
+      "#FFF2D6"
+    ],
+    "u": [
+      14,
+      122,
+      "#86FAD6"
+    ],
+    "g": [
+      6,
+      43,
+      "#03BFA9"
+    ]
+  },
+  "rows": [
+    "................................",
+    ".vvv.....:.....:.....:.....:vvv.",
+    ".v:::::::bbbbbmmmmmm::::::::::v.",
+    "...:...beeeexxxxeeebbb.....:....",
+    "...:..beexppppppxxxemmb....:....",
+    "...:..expppttttttppxxmmb...:....",
+    "...:.expptttoooooottpxemb..:....",
+    "...:.expttorrrrrrrottyxmb..:....",
+    ".:::xeptorrkmmmmmrrotyxeb::::::.",
+    "...:.xporkmxexxemmrrotxeb..:....",
+    "...:.xtokmxxppppxekrotxeb..:....",
+    "...:xxtokmxpptooppetotxmb..:....",
+    "...:.xtokmmptorrrotooyxmb..:....",
+    "...:.xmorboooyyyrroooyemb..:....",
+    ".:::exxoroyypppyyoootxemb::::::.",
+    "...xemptoypwyyoyyotxyxmb...:....",
+    "...:mxmxtypyougoyoxkkxmb...:....",
+    "...:..exxyyoguuyyokoxmb....:....",
+    "...:...exoyypppyyooyxmb....:....",
+    "...:....bbooyyyyooyxmb.....:....",
+    ".::::::::bmyyooooyxmb::::::::::.",
+    "...:.....:myoyttyymb.:.....:....",
+    "...:.....:mmyoxyxmb..:.....:....",
+    "...:.....:.yommbbb...:.....:....",
+    "...:.....:..yo.:.....:.....:....",
+    ".v.:.....:.yo..:.....:.....:..v.",
+    ".vvv::::::::yo::::::::::::::vvv.",
+    "...........yo..................."
+  ],
+  "lettering": []
+}

@@ -37,7 +37,10 @@
       ],
       "kind": "vat",
       "essential": true,
-      "params": {"name": "Decant vat"}
+      "params": {
+        "name": "Decant vat 1",
+        "look": "A maker's plate under four coats of paint. SHAFT CREW. RETURN EMPTY."
+      }
     },
     {
       "id": "decant-vat-2",
@@ -47,7 +50,10 @@
       ],
       "kind": "vat",
       "essential": true,
-      "params": {"name": "Decant vat"}
+      "params": {
+        "name": "Decant vat 2",
+        "look": "A small handprint on the glass. You put your hand over it. The fingers are too short."
+      }
     },
     {
       "id": "decant-vat-3",
@@ -57,7 +63,10 @@
       ],
       "kind": "vat",
       "essential": true,
-      "params": {"name": "Decant vat"}
+      "params": {
+        "name": "Decant vat 3",
+        "look": "The valve ticks twice. Someone has wedged a folded recruiter card under the handle."
+      }
     },
     {
       "id": "decant-vat-4",
@@ -67,7 +76,10 @@
       ],
       "kind": "vat",
       "essential": true,
-      "params": {"name": "Decant vat"}
+      "params": {
+        "name": "Decant vat 4",
+        "look": "You find the level mark. Someone has scratched a second one beside it. EYE LINE."
+      }
     },
     {
       "id": "vantongeren-desk",
@@ -75,10 +87,11 @@
         12,
         5
       ],
-      "kind": "vendor",
+      "kind": "fixture",
       "essential": false,
       "params": {
-        "name": "Dr. Ilse Vantongeren",
+        "name": "Vantongeren's desk",
+        "look": "Eight stacks in the drawer. Each card on top has a thumb mark. One loose card, face down. THE TIN HALO.",
         "inspect_verb": "look at"
       }
     },

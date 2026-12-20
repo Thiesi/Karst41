@@ -1,1 +1,1 @@
-You direct the work. You can control two drones. Your Mule carries the load. You watch the costs and keep your crew together.
+A cargo drone answers to you. You can direct two at once. You get better prices and a cut on contracts.

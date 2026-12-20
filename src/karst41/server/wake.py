@@ -6,6 +6,7 @@ from typing import Any
 
 from karst41.layout import card_detail, card_detail_fits, compute as screen_layout, wrapped
 from karst41.content.loader import ContentTree
+from karst41.server.rules import character as rules
 from karst41.server.rules.character import ARCHETYPES, default_name, gurney_name
 
 
@@ -74,9 +75,17 @@ def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool 
     else:
         _, _, verb, detail = extra[cursor - len(deck)]
         lines = wrapped(detail, detail_width)
-    return menu("THE WAKE - Recruiter cards", rows, cursor, "\n".join(lines),
-                # Words: presentation lead, S48c1a (imperative, names the object).
+    body = menu("THE WAKE - Recruiter cards", rows, cursor, "\n".join(lines),
                 f"Enter {verb}  Esc/B put the cards down", verb, "put the cards down")
+    if cursor < len(deck):
+        issuer = card.faction or card.id
+        # The standing is a floor (Game 4), not an additive award.
+        body['recruiter'] = {
+            'seal': 'seal-'+issuer,
+            'text': f'Standing at least +{rules.CARD_STANDING}.',
+            'note': 'One card. No oath.',
+        }
+    return body
 
 
 # S48 (#220): the stages that show a menu over the hall; `hall` is play.
@@ -142,6 +151,14 @@ class Wake:
                         # Words: #220 beat 7, as the presentation lead applied them (S48c1a).
                         "? help  Enter read this line  Esc/B put the record down",
                         "read this line", "put the record down")
+            stats = rules.attributes(slug)
+            body["record"] = {
+                "number": gurney_name(self.serial), "scan": "record-" + slug,
+                "health": rules.health_max(stats["vitals"]),
+                "stamina": rules.stamina_max(stats["nerve"], stats["frame"]),
+                "load": rules.carry_kg(stats["frame"]),
+                "tolerance": rules.tolerance(stats["vitals"], slug),
+            }
             kind = "menu"
         else:
             kind = "text"
@@ -159,6 +176,12 @@ class Wake:
             else:
                 title, lines, hint = "THE WAKE", ["You wait for the record to settle."], "Saving your place."
             body = {"title": title, "lines": lines, "page": 1, "pages": 1, "hint": hint, "clear_prompt": self.stage != "name"}
+            if self.stage == "name":
+                body["band"] = {
+                    "number": gurney_name(self.serial), "template": self.archetype.title(),
+                    "days": rules.LEASE_DAYS,
+                    "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
+                }
             if self.stage == "briefing":
                 body["flow"] = True  # Prose: a renderer may re-wrap each paragraph to its own width.
         if self.error and self.stage != "name":

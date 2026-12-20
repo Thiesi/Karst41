@@ -831,6 +831,8 @@ class Combat:
         obj = self.world.zones[actor.zone].objects.get(target)
         if not obj or obj.spec.kind!="vat" or max(abs(actor.x-obj.spec.tile[0]),abs(actor.y-obj.spec.tile[1]))>1:
             self.log(actor,"Move next to a public vat for recovery supplies."); return
+        if label := obj.spec.params.get("look"):
+            self.log(actor, str(label))
         draft,items,serial = self.recovery_items(player)
         if draft.inventory==player.inventory:
             self.log(actor,"You already carry usable recovery supplies."); return

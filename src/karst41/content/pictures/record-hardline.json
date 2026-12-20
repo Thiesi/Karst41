@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "record-hardline",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "v": [
+      6,
+      23,
+      "#104851"
+    ],
+    ":": [
+      0,
+      235,
+      "#19212F"
+    ],
+    "i": [
+      7,
+      245,
+      "#818779"
+    ],
+    "s": [
+      0,
+      240,
+      "#525357"
+    ],
+    "l": [
+      7,
+      250,
+      "#BEBFB3"
+    ],
+    "#": [
+      0,
+      232,
+      "#090A0F"
+    ],
+    "d": [
+      0,
+      238,
+      "#3C4752"
+    ],
+    "t": [
+      3,
+      172,
+      "#CD7C2C"
+    ],
+    "y": [
+      3,
+      214,
+      "#F9A52C"
+    ],
+    "w": [
+      7,
+      230,
+      "#FFF2D6"
+    ]
+  },
+  "rows": [
+    "................................",
+    ".vvv.....:.....:.....:.....:vvv.",
+    ".v:::::iiiis::::::::siiii:::::v.",
+    "...:..llllis########sillll.:....",
+    "...:..liddddssssssssddddis.:....",
+    "...:..isd##ddiiiiiiid##dss.:....",
+    "...:..iid##ddsssssdddddids.:....",
+    "...:.li#dddd##dddd##dddsis.:....",
+    ".::::ii#tttttttttttttttisds::::.",
+    "...:.si#yyyyyyyyyyyyyytidds:....",
+    "...:di###dddddssssddd###dids....",
+    "...:di#lissddddddddddsi##dis....",
+    "...:d#isddddddddddddddds##is....",
+    "...:##idddssssssssssdddsi###....",
+    ".::::#iddddddddddddddddsi##::::.",
+    "...:..idd#ddddddddddddsdi#.:....",
+    "...:..issdddddddddddddisi#.:....",
+    "...:..issssssssssssssisis#.:....",
+    "...:..i#sssssssssssssi#iss#:....",
+    "...:##ddddddd#ddddddddd#i#ds....",
+    ".:::##ys#iis##iis##iis#t#dds:::.",
+    "...:.#is#sss##sss##sss#s#ds:....",
+    "...:.#dd#dsd##dsd##dsd#d#d#:....",
+    "...:.#dd#ddd##ddd##ddd#d###:....",
+    "...:..###ddd##ddd##ddd####.:....",
+    ".v.:....##############.....:..v.",
+    ".vvv::::::::::::::::::::::::vvv.",
+    "................................"
+  ],
+  "lettering": [
+    [
+      13,
+      7,
+      "+",
+      "w",
+      "s"
+    ],
+    [
+      7,
+      11,
+      "|||",
+      "l",
+      "d"
+    ]
+  ]
+}

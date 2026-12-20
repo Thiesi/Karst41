@@ -1,1 +1,1 @@
-You hear the signal. You can use resonance implants, hymns and dissonance. Your First Ear starts with Steady.
+You hear the signal. The First Ear at your temple knows one hymn. Steady takes the shock out of your crew.

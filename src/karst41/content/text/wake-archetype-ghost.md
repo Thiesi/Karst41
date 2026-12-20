@@ -1,1 +1,1 @@
-You carry a native rig. You can jack in anywhere. You move quietly and use stealth. Your nerve and cortex do the work.
+A rig under the skin. You can jack in on any street, away from a public chair. You can move in stealth.

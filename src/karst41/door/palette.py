@@ -55,8 +55,13 @@ class Style:
 
 
 class Palette:
-    def __init__(self, data: dict[str, Any], tier: str = "256", variant: str = "default") -> None:
-        self.roles = data.get("roles", {})
+    def __init__(self, data: dict[str, Any], tier: str = "256", variant: str = "default",
+                 *, classic: bool = False) -> None:
+        roles = data.get("roles", {})
+        # Opting out of the illustrated door also keeps the original terminal
+        # background and reading colours. Never edit the welcome in place.
+        self.roles = ({k: roles.get("classic_" + k, v) for k, v in roles.items()
+                       if k != "ui_paper"} if classic else roles)
         self.tier = tier
         self.variant = variant if variant in ("default", "deutan", "protan") else "default"
         self.styles: dict[tuple[str, bool] | tuple[str, bool, str], Style] = {}

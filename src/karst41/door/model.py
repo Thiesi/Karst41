@@ -113,7 +113,8 @@ class Display:
             self.keymap = data.get("keymap", {})
             settings = data.get("player", {}).get("settings", {}) if isinstance(data.get("player"), dict) else {}
             self.selected_keymap = settings.get("keymap", "arrows")
-            self.palette = Palette(data.get("palette", {}), resolve_tier(self.info.color_depth, settings.get("tier")), settings.get("palette", "default"))
+            self.palette = Palette(data.get("palette", {}), resolve_tier(self.info.color_depth, settings.get("tier")),
+                                   settings.get("palette", "default"), classic=not self.presentation)
             self.paint = Paint(self.palette)
             self.paint.pictures = Pictures(self.palette.tier, from_wire(data.get("pictures")))
             self.body, self.kind = title(data.get("motd", "")), "text"
@@ -614,6 +615,9 @@ class Display:
             kind = self.body.get("kind") if self.kind == "wake" else self.kind
             body = self.body.get("body", {}) if self.kind == "wake" else self.body
             if self.presentation:
+                if (self.kind == 'wake' and self.body.get('stage') == 'name'
+                        and self.prompt and self.prompt.id.startswith('wake:')):
+                    body = {**body, '_draft': self.prompt.text}
                 if kind == 'zone':
                     if body.get('street'):
                         body = {**body, '_plan_only': self.plan_only, '_plan_key': self._plan_key()}

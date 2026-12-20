@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "record-operator",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "v": [
+      6,
+      23,
+      "#104851"
+    ],
+    ":": [
+      0,
+      235,
+      "#19212F"
+    ],
+    "u": [
+      14,
+      122,
+      "#86FAD6"
+    ],
+    "i": [
+      7,
+      245,
+      "#818779"
+    ],
+    "s": [
+      0,
+      240,
+      "#525357"
+    ],
+    "d": [
+      0,
+      238,
+      "#3C4752"
+    ],
+    "#": [
+      0,
+      232,
+      "#090A0F"
+    ],
+    "y": [
+      3,
+      214,
+      "#F9A52C"
+    ],
+    "t": [
+      3,
+      172,
+      "#CD7C2C"
+    ],
+    "w": [
+      7,
+      230,
+      "#FFF2D6"
+    ],
+    "c": [
+      6,
+      31,
+      "#11738C"
+    ],
+    "o": [
+      3,
+      130,
+      "#AE4F1F"
+    ]
+  },
+  "rows": [
+    "................................",
+    ".vvv.....:.....:.....:...u.:vvv.",
+    ".v:::::::::::::::::::::::i::::v.",
+    "...:.....:.....:.....:...i.:....",
+    "...:....ssdsssdsssdsssdssi.:....",
+    "...:...dsidiiidiiidiiidisi.:....",
+    "...:...dds#sss#sss#sss#sdi.:....",
+    "...:...dds#sss#sss#sss#syit:....",
+    ".::::tytdidiiidiiidiiidiytt::::.",
+    "...:.tytdidiiidiiidiiidiytt:....",
+    "...:.tytyyyyyyyyyyyyyyyyytt:....",
+    "...:.tytttttttttttttttttytt:....",
+    "...:.tytttyyyyyyyyyyyyttytt:....",
+    "...:.tytttyyyyyyyyyyyyttttt:....",
+    ".::::ttts####vuwucv####sttt::::.",
+    "...:.twws####vuuucv####swwt:....",
+    "...sissss####vccccv####sissss...",
+    "...#dddd#####vvvvvv#####dddd#...",
+    "...sissssddddddddddddddsissss...",
+    "...#dddd#oyyoyyoyyoyyoo#dddd#...",
+    ".::sissss##############sissss::.",
+    "...#dddd#:d##########d.#dddd#...",
+    "...sissss:..::::::::.:.sissss...",
+    "...#dddd#:.....:.....:.#dddd#...",
+    "...sissss:.....:.....:.sissss...",
+    ".v.######:.....:.....:.######.v.",
+    ".vvv::::::::::::::::::::::::vvv.",
+    "................................"
+  ],
+  "lettering": [
+    [
+      14,
+      5,
+      ">>>",
+      "o",
+      "y"
+    ]
+  ]
+}

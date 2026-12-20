@@ -7,7 +7,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
-from karst41.door.present import chrome, slips, tram, zone
+from karst41.door.present import chrome, records, slips, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
@@ -60,6 +60,7 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         counter = f" {cursor + 1}/{len(rows)}   page {page} " if type(cursor) is int else ' '+page+' '
         buffer.put(listing.right - len(counter), layout.overlay.y, counter, paint('panel_label'))
     selected = cursor if type(cursor) is int else next((i for i, row in enumerate(rows) if row.get('id') == cursor), 0)
+    listing = records.issuer(buffer, body, listing, paint)
     available = listing.height
     first = max(0, min(len(rows) - max(1, available), selected - max(1, available) + 1))
     for index, row in enumerate(rows[first:first + available], first):
@@ -152,6 +153,12 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     header_notice = toast if notice_in_header else None
     if kind == 'zone':
         zone.render(buffer, body, layout, paint, notice=header_notice)
+    elif (kind == 'text' and body.get('band')
+          and records.wrist(buffer, body, layout.full_text_area, paint)):
+        pass
+    elif (kind == 'menu' and body.get('record')
+          and records.record(buffer, body, layout.full_text_area, paint)):
+        pass
     elif kind == 'text' and 'ride' in body:
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':

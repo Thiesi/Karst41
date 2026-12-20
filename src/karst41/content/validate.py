@@ -627,8 +627,11 @@ class _Validator:
             look = obj.params.get("look")
             if obj.kind == "fixture" and not (isinstance(obj.params.get("name"), str) and obj.params["name"]):
                 self.report(*owner, "a fixture needs a name", obj.id)
-            if (obj.kind == "fixture") != (look is not None):
-                self.report(*owner, "look belongs on a fixture, and a fixture needs a look", obj.id)
+            # A vat can also have an inspection line. It remains a vat for
+            # decant, faction and mission checks. Fixtures always need a line.
+            if (obj.kind == "fixture" and look is None
+                    or obj.kind not in ("fixture", "vat") and look is not None):
+                self.report(*owner, "look belongs on a fixture or vat, and a fixture needs a look", obj.id)
             elif look is not None and not (isinstance(look, str) and look.strip() and "\n" not in look):
                 self.report(*owner, "look must be one line of text", obj.id)
             # G5: a terminal may carry notices, each one whole log entry.

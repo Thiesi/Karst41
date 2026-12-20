@@ -130,3 +130,22 @@ world on its matching game and content version.
   approved speech order in #316 and to the silent offers in #345.
   The new dialogue, paperwork and incidental character details need
   editorial approval before adoption.
+
+## Coming off the table
+
+Four templates have four body scans. Measures on a scan come from the
+server rules. Hardline has two additional tolerance points. The record
+used to imply two additional implants. The revised wording is also
+visible on the unillustrated record. The original palette remains
+available with the older presentation. On the new one the line you
+sign becomes a wristband. The number, the lease, the name you choose
+and the name of the owner appear together.
+
+Each card has its issuer's seal. The standing floor and the freedom
+to walk away are visible before you ask. Beside Okafor, the outfitter
+or the door, an unnamed Wake can tell what E will open. Using a decant
+vat reveals a detail on the glass or the hardware and still checks
+supplies. The doctor's desk was labelled as another vendor. It is now
+a desk you can look at. The doctor is still there to talk to. These
+are deliberate amendments to #316 and S48c. No template, loan, lease
+or card benefit has changed.

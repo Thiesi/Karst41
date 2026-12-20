@@ -2993,6 +2993,74 @@
         "protan": 8
       }
     },
+    "classic_ui_dim": {
+      "truecolor": {
+        "default": "#6B7280",
+        "deutan": "#6B7280",
+        "protan": "#6B7280"
+      },
+      "256": {
+        "default": 243,
+        "deutan": 243,
+        "protan": 243
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "classic_panel_rule": {
+      "truecolor": {
+        "default": "#4E4E4E",
+        "deutan": "#4E4E4E",
+        "protan": "#4E4E4E"
+      },
+      "256": {
+        "default": 239,
+        "deutan": 239,
+        "protan": 239
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "classic_log_speech": {
+      "truecolor": {
+        "default": "#DADADA",
+        "deutan": "#DADADA",
+        "protan": "#DADADA"
+      },
+      "256": {
+        "default": 253,
+        "deutan": 253,
+        "protan": 253
+      },
+      "16": {
+        "default": 15,
+        "deutan": 15,
+        "protan": 15
+      }
+    },
+    "classic_log_reward": {
+      "truecolor": {
+        "default": "#6C6C6C",
+        "deutan": "#6C6C6C",
+        "protan": "#6C6C6C"
+      },
+      "256": {
+        "default": 242,
+        "deutan": 242,
+        "protan": 242
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
     "ui_paper": {
       "truecolor": {
         "default": "#0E141B",
