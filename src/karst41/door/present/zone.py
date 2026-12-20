@@ -657,6 +657,7 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     street.labels(buffer, body, plan, paint)
+    street.footsteps(buffer, body, plan, paint)
     objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     panel(buffer, body, layout, paint)
     head(buffer, body, layout, paint, notice=notice)

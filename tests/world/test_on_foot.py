@@ -1,0 +1,219 @@
+"""On foot. Design §3.1 still owns every step. Architecture §5.4 owns the route."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from karst41.content.loader import ContentTree, load_content
+from karst41.content.places import public_tiles, ground_only_tiles
+from karst41.door.doorinfo import DoorInfo
+from karst41.door.model import Display
+from karst41.server.protocol import Frame
+from karst41.server.views.zone_view import Perception
+from karst41.server.world import on_foot
+from karst41.server.world.registry import World
+from tests.character_helpers import place
+from tests.presentation.mechanics import character_game
+
+
+@pytest.fixture(scope="module")
+def city() -> ContentTree:
+    return load_content(Path(__file__).resolve().parents[2] / "src/karst41/content")
+
+
+def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city: ContentTree) -> None:
+    world = World(city, {z: i for i, z in enumerate(sorted(city.zones))})
+    blocked = []
+    signs = 0
+    for name, look in city.looks.items():
+        if not look.ways:
+            continue
+        zone = world.zones[name]
+        public = public_tiles(zone.template)
+        perception = Perception(public=public, ground_only=ground_only_tiles(zone.template, city.tiles, public))
+        # The first entrance, a disclosed street, not the invisible city behind it.
+        entry = next(ex.tile for ex in zone.template.meta.exits if ex.tile in public and not ex.hidden)
+        for x, y, label, _ in look.ways:
+            walk = on_foot.Walk(name, entry, 100, label, ((x, y),), False)
+            signs += 1
+            if on_foot.at_goal(walk):
+                continue
+            steps = on_foot.path(zone, perception, walk, set())
+            if not steps:
+                blocked.append((name, label))
+                continue
+            assert on_foot.distance(steps[-1][0], (x, y)) == 1
+            assert all(p in public for p, _ in steps)
+            assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
+    assert signs >= 54 and not blocked, blocked
+
+
+class Reader:
+    def __init__(self, city: ContentTree, zone: str = 'core-plaza', start: tuple[int, int] = (47, 21),
+                 size: tuple[int, int] = (80, 24), errand: bool = False, residents: bool = False) -> None:
+        self.game, self.client = character_game(city, *size, isolate_npcs=not residents)
+        self.session = self.client.session
+        self.manager = self.game.core.characters
+        self.avatar = self.manager.sim.avatars[self.session.user_id]
+        self.actor = self.avatar.actor
+        self.player = self.manager.players[self.session.player_id]
+        if errand:
+            self.player.progress['errand'] = True
+        self.display = Display(DoorInfo(Path('.'), Path('.'), self.session.door_info,
+                                       *size, "256", 600), 'walk', presentation=True)
+        place(self.game, self.client, zone, start)
+        self.pump()
+        self.display.prompt = self.display.key_prompt = None
+
+    def now(self) -> float:
+        return self.game.clock.now_tick() / 10
+
+    def pump(self) -> None:
+        for frame in self.game.frames_for(self.client):
+            for response in self.display.receive(frame, self.now()):
+                self.client.send(response)
+        self.client.send(Frame("ack", {"rev": self.display.revision}))
+
+    def advance(self, keys: tuple[str, ...] = ()) -> None:
+        for key in keys:
+            for frame in self.display.key(key, self.now()):
+                self.client.send(frame)
+        self.game.step()
+        self.game.commit_characters()
+        self.game.commit_commerce()
+        self.pump()
+
+    def screen(self) -> str:
+        self.display.render(self.now() + .2)
+        return self.display.previous.screen_text()
+
+    def go(self, key: str) -> None:
+        self.advance((key,))
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_menu_through_the_real_door_then_walk_then_take_the_stairs(city: ContentTree,
+                                                                  size: tuple[int, int]) -> None:
+    reader = Reader(city, size=size)
+    reader.go('m')
+    assert reader.display.kind == 'menu'
+    reader.go('w')
+    assert 'ON FOOT' in reader.screen()
+    assert reader.display.body['rows'][0]['cells'][0] == 'Sodium Row'
+    reader.go('enter')
+    assert reader.avatar.walking
+    reader.advance()
+    assert 'Any key stops' in reader.screen()
+    assert reader.display.body['walking']['trail']
+    previous = reader.actor.position
+    deadline = reader.actor.cooldowns["move"]
+    for _ in range(80):
+        reader.advance()
+        if reader.actor.position != previous:
+            assert reader.game.clock.now_tick() >= deadline
+            assert on_foot.distance(reader.actor.position, previous) == 1
+            previous = reader.actor.position
+            deadline = reader.actor.cooldowns["move"]
+        if not reader.avatar.walking:
+            break
+    assert reader.actor.zone == 'core-plaza'
+    assert on_foot.distance(reader.actor.position, (62, 37)) == 1
+    assert reader.display.body['focus']['label'] == 'Sodium Row'
+    assert not reader.avatar.travel and not reader.avatar.walking
+    reader.go('e')
+    assert reader.actor.zone == 'sodium-row' or reader.avatar.travel
+
+
+def test_job_mark_goes_round_the_block_and_stops_before_the_hatch(city: ContentTree) -> None:
+    reader = Reader(city, 'terraces-blocks', (45, 3))
+    street = reader.manager.sim
+    # Public mark as on the issued job. No fixture path is supplied.
+    def objective(session: Any, body: dict[str, Any]) -> None:
+        body['objective'] = {'next_action': 'Check the parcel hatch', 'marks': [[72, 24]]}
+    street.crew_view = objective
+    reader.session.needs_full_view = True
+    reader.advance()
+    reader.go('.')
+    assert reader.avatar.walking and reader.avatar.walking.following
+    for _ in range(200):
+        reader.advance()
+        if not reader.avatar.walking:
+            break
+    assert reader.actor.zone == 'terraces-blocks'
+    assert on_foot.distance(reader.actor.position, (72, 24)) == 1
+    assert reader.actor.position[1] == 25
+    assert not reader.avatar.travel
+
+
+@pytest.mark.parametrize("interrupt", ["escape", ".", "?", "ctrl-p", "ctrl-x", "=", "i", "hit", "disconnect"])
+def test_walking_yields_before_another_step(city: ContentTree, interrupt: str) -> None:
+    r = Reader(city, errand=True)
+    r.go('.')
+    assert r.avatar.walking
+    r.advance()
+    assert r.actor.position != (47, 21)
+    here = r.actor.position
+    if interrupt == "hit":
+        r.actor.health -= 1
+    elif interrupt == "disconnect":
+        r.game.core.sessions.disconnect(r.session)
+    else:
+        r.go(interrupt)
+    r.game.step(6)
+    assert r.actor.position == here
+    assert r.avatar.walking is None
+
+
+def test_disclosure_and_corner_checks_are_independent_of_live_geometry(city: ContentTree) -> None:
+    zone = World(city, {z: i for i, z in enumerate(sorted(city.zones))}).zones['core-plaza']
+    a, b = (47, 21), (50, 24)
+    walk = on_foot.Walk(zone.id, a, 95, 'test', (b,), True)
+    p = Perception(public={a, (48, 22), (49, 23), b})
+    assert not on_foot.path(zone, p, walk, set())
+    p.public.update(((48, 21), (47, 22), (49, 22), (48, 23)))
+    assert on_foot.path(zone, p, walk, set()) == (((48, 22), 'down_right'), ((49, 23), 'down_right'))
+    assert not on_foot.path(zone, p, walk, {(48, 21), (47, 22)})
+    # A withheld tile may have any geometry. Planning does not probe it.
+    zone.geometry[(48, 22)] = 'wall'
+    assert on_foot.path(zone, p, walk, set())
+    p.remembered[zone.id] = {(48, 22): 'wall'}
+    assert not on_foot.path(zone, p, walk, set())
+
+
+def test_walk_from_the_ward_to_vesper_with_the_live_crowd_and_both_first_visit_tips(city: ContentTree) -> None:
+    start = city.zones['vatside-wake-hall'].meta.exits[0].target_tile
+    r = Reader(city, 'vatside-clinics', start, errand=True, residents=True)
+    r.player.progress['opening'] = {'hints': [], 'done': True}
+    for stop in ('Meridian Plaza', 'Sodium Row', 'The Tin Halo', 'Vesper'):
+        before = r.actor.zone
+        r.go('.')
+        assert r.avatar.walking
+        for _ in range(310):
+            r.advance()
+            if not r.avatar.walking:
+                break
+        assert r.actor.zone == before and not r.avatar.travel
+        assert not r.avatar.walking and r.display.body['focus']['label'] == stop
+        r.go('e')
+        for _ in range(100):
+            if not r.avatar.travel:
+                break
+            r.advance()
+    assert set(r.player.progress['hints_seen']) >= {'shift-runs', 'read-back'}
+    assert any(line.get('speaker') == 'Vesper' for line in r.display.logs)
+
+
+def test_same_input_batch_help_no_lost_stop_and_no_client_coordinates(city: ContentTree) -> None:
+    r = Reader(city, errand=True)
+    here = r.actor.position
+    r.advance(('.', '?'))
+    assert not r.avatar.walking and r.actor.position == here
+    r.go("escape")
+    r.client.send(Frame("intent", {"name": "walk_route", "args": {"x": 2, "y": 17, "zone": "core-precinct"}}))
+    r.advance()
+    assert r.avatar.walking.goals == ((62, 37),)
+    # A hostile or a warning on the caller's own next view breaks the walk.
+    assert on_foot.interrupted(dict(r.display.body, nearby=[{'relation': '!'}]))
+    assert on_foot.interrupted(dict(r.display.body, hazards=[{}]))
+    assert not on_foot.interrupted(dict(r.display.body, nearby=[{'relation': '~'}]))

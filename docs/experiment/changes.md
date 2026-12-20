@@ -62,3 +62,28 @@ world on its matching game and content version.
   once per equivalent palette combination. Installed bytes, including
   hidden overrides, are still fingerprinted in the original order.
   The hashes and Unicode line endings have independent checks.
+
+## Walking
+
+* `.` follows the current objective or errand to within a step. With
+  no mark it opens the street directory. `M`, then `W` opens that
+  directory even on a job. Its 54 entries in nine places are posted,
+  public landmarks. Their notes describe the streets. They make no
+  promise that a specific person is present. The card now leads to
+  Vesper's end of the bar. A key reminder can share the card's line
+  without erasing its mark.
+* The server plans from the public street chart, memory and visible
+  people. It rechecks each step through ordinary movement, with weight,
+  corners, bodies, clock and stamina rules unchanged. No interaction,
+  street crossing, boarding or sprint is part of a walk. A caller can
+  take over at any time. A local overlay sends a stop. A changed mark,
+  danger in the last street view, harm, forced move, disconnect or an
+  obstructed route can also break it off. This cannot promise safety
+  on a contested street. A walk is never resumed from a save.
+* The S18 apartment fixture, which borrows the ward to exercise its
+  third private room, restores its old test floor in the northeast bay.
+  It cannot paint the ward machinery over the private floor.
+* With the live residents, the deterministic route from the ward,
+  through the square and along the Row reached the three correct exits
+  and Vesper in succession. The keyboard still chose each interaction.
+  This is a regression test, separate from a real-node playthrough.

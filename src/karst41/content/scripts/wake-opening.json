@@ -670,7 +670,7 @@
     {
       "zone": "vatside-clinics",
       "target": "sodium-row",
-      "text": "Card: Sodium Row. Follow MERIDIAN PLAZA, east.",
+      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
       "short": "Card: Sodium Row"
     },
     {
@@ -688,8 +688,9 @@
     {
       "zone": "sodium-tin-halo",
       "target": "sodium-tin-halo",
-      "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
-      "short": "Card: Tin Halo"
+      "text": "Card: Find Vesper at the far end of the bar.",
+      "short": "Card: Vesper's end",
+      "counter": "vesper"
     }
   ],
   "hints": [

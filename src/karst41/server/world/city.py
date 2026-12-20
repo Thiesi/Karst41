@@ -11,7 +11,7 @@ def overview(content: ContentTree, current: str, visited: set[str], cursor: int,
              width: int) -> dict[str, Any]:
     district = content.zones[current].meta.district
     zones = sorted((z for z in content.zones.values() if z.meta.district == district), key=lambda z: z.meta.name)
-    rows = [{"id": z.id, "cells": [z.meta.name, z.meta.safety]} for z in zones if z.id in visited]
+    rows = [{"id": z.id, "cells": [z.meta.name, z.meta.safety]} for z in zones if z.id in visited or z.id == current]
     cursor = max(0, min(cursor, len(rows) - 1))
     selected = content.zones[rows[cursor]["id"]] if rows else content.zones[current]
     # #316 batch 3a (newcomer run 7425671450): the selected zone and its exits

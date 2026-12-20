@@ -397,6 +397,11 @@ class Core:
             return
         routes = self.routes_for(session)
         action = key_action(self.keymap, session, frame)
+        street = self.characters.sim if self.characters else self.simulation
+        if street and session.role == 'caller':
+            stopped = street.stop_walking(session)
+            if action == 'walk_stop' or stopped and action == 'walk_route':
+                return
         if self.opening is not None and action:
             self.opening.key_used(session, action)
         if self.walls is not None and session.role == "caller":

@@ -734,5 +734,14 @@
         "The shed roof swallows the house, the blocks and the sky."
       ]
     }
-  }
+  },
+  "ways": [
+    [72, 24, "Stairwell C", "The parcel hatch under the fourth block. Come round to the south side. A chair stands by the latch."],
+    [103, 10, "Letting office", "East end of the main road. Deposits, keys and notices. The last of those come by drone."],
+    [96, 29, "Grocer", "Behind the office. Baskets chained to the rail. The potatoes come loose."],
+    [74, 24, "Lobby", "Mailboxes and a concierge, one door over from the hatch."],
+    [45, 2, "Meridian Plaza", "Cross the square for the Neon Stair. At the foot of it, take the long street to the Halo."],
+    [8, 2, "Tram to the Hub", "The cars pass so close the kitchen spoons ring. Board at the west end."],
+    [79, 2, "Vat Row", "You can smell the steriliser from the steps."]
+  ]
 }

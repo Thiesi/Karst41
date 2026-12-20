@@ -53,3 +53,11 @@ def focus_context(focus: Mapping[str, str] | None, jack: Mapping[str, str] | Non
         return [(f"E/{jack_key} {focus['verb']}", focus['label'])]
     return [(f"{key} {target['verb']}", target['label'])
             for key, target in (('E', focus), (jack_key, jack)) if target]
+
+
+def mark_tiles(body: dict[str, Any]) -> list[tuple[int, int]]:
+    """The tiles the view asks to mark: the objective's, else the errand's."""
+    for source in (body.get('objective'), body.get('lesson')):
+        if isinstance(source, dict) and source.get('marks'):
+            return [(int(t[0]), int(t[1])) for t in source['marks']]
+    return []

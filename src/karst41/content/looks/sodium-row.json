@@ -95,5 +95,14 @@
     "row-card-table": "Cards",
     "to-core-plaza": "Plaza",
     "to-sodium-tin-halo": "Halo"
-  }
+  },
+  "ways": [
+    [90, 12, "The Tin Halo", "Follow the lit cans to the east door. Drinks and paid work. Keep your weapon down."],
+    [26, 21, "Stage", "Under the sign gantry. The same hand chalks the running order on both sides of the curtain."],
+    [52, 19, "Card table", "The short leg rests on a stack of old tram tickets. Watch a hand."],
+    [40, 16, "Public terminal", "Midway along the strip. A length of clean cloth hangs from the jack."],
+    [60, 21, "Night pharmacy", "Three prices in the window. The ink has run on two."],
+    [96, 2, "Old Works shutter", "The road ends at the shutter. Someone has left a fresh tag on it."],
+    [1, 12, "Meridian Plaza", "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."]
+  ]
 }

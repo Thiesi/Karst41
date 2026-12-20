@@ -22,17 +22,10 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Style
+from karst41.hints import mark_tiles
 from karst41.place import DEFAULT_THEME
 
 ARROWS = {(-1, 0): '←', (1, 0): '→', (0, -1): '↑', (0, 1): '↓'}
-
-
-def mark_tiles(body: dict[str, Any]) -> list[tuple[int, int]]:
-    """The tiles the view asks to mark: the objective's, else the errand's."""
-    for source in (body.get('objective'), body.get('lesson')):
-        if isinstance(source, dict) and source.get('marks'):
-            return [(int(t[0]), int(t[1])) for t in source['marks']]
-    return []
 
 
 def mark_glyphs(body: dict[str, Any]) -> dict[tuple[int, int], str]:

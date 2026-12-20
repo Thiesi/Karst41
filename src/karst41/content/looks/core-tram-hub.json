@@ -669,5 +669,14 @@
         "In the window your face has a thousand other windows for a body."
       ]
     }
-  }
+  },
+  "ways": [
+    [24, 14, "2 / Clinic Row", "For the clinics. White stripes on the floor, space by the doors for stretchers."],
+    [39, 14, "3 / Block Street", "Home to the Terraces. The brass rail is smooth where the school bags drag over it."],
+    [8, 4, "Ticket office", "Fares behind the glass. Refunds in a smaller hand on the back of each ticket."],
+    [38, 4, "Kestrel desk", "Work for the people who set the clocks. The badge in the photograph hangs perfectly straight."],
+    [68, 4, "Noodle counter", "A row of hooks under the counter for bags. Every one has a number stamped into it."],
+    [23, 4, "Public terminal", "A jack on the concourse. Put the city under your fingertips."],
+    [18, 27, "Meridian Plaza", "The broad steps out. Cross the square for the Neon Stair and Sodium Row."]
+  ]
 }

@@ -69,5 +69,11 @@
     "black-clinic": "Clinic",
     "to-clinics": "Clinics",
     "to-terraces-blocks": "Block Street"
-  }
+  },
+  "ways": [
+    [87, 2, "Block Street", "The road back to the Terraces. The letting office is at the far end."],
+    [44, 28, "Technicians", "The shift desk under the big fans. If you have a question about a body, bring the number."],
+    [76, 25, "Back clinic", "A second sign hangs edge on to the street. You have to stand under it to read it."],
+    [2, 2, "Clinic Row", "The way to Wake Hall and Meridian Plaza."]
+  ]
 }

@@ -125,5 +125,15 @@
     "to-sodium-row": "Sodium Row",
     "to-tram-hub": "Tram Hub",
     "to-terraces-blocks": "Block Street"
-  }
+  },
+  "ways": [
+    [62, 37, "Sodium Row", "Take the Neon Stair down. The Tin Halo is at the far end of the Row."],
+    [86, 37, "Block Street", "The Terraces. Stairs, babies, registered mail. Look for the number beside each door."],
+    [80, 30, "Public jack 4", "A public terminal for the Core. Follow the links to the Civic Ledger. The descent console is a different way down."],
+    [3, 37, "Central Tram Hub", "Kestrel runs both cars and accounts. Two services through the south doors."],
+    [9, 5, "Kestrel bank", "They set the coin slot at eye level. You see the teller through a piece of glass the size of your hand."],
+    [33, 37, "Warden precinct", "Approach the desk with empty hands. A different rate for every kind of trouble."],
+    [76, 5, "Supplies", "Open counter under the arcade. The paper bags come from the print shop at the Ledger."],
+    [87, 2, "Clinic Row", "Sablier keeps the lights on down there. Wake Hall takes the end of the street."]
+  ]
 }

@@ -6,7 +6,8 @@ from typing import Any
 from collections.abc import Callable
 
 from karst41.layout import compute as screen_layout
-from karst41.hints import focus_context
+from karst41.hints import focus_context, key_name, keymap_named, mark_tiles
+from karst41.server.world import on_foot
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame, LogKind
@@ -25,6 +26,7 @@ from karst41.content.schema import Exit
 
 NIGHT_START_HOUR = 20  # Entity model 1.1: night lighting 20:00-06:00.
 NIGHT_END_HOUR = 6
+ON_FOOT = -1  # Local sign directory, a subpage of the city map.
 MENU_TIMEOUT_SECONDS = 60  # Terminal UI §4: contested/open menu timeout.
 
 
@@ -37,6 +39,7 @@ class Avatar:
     travel: Travel | None = None
     approached: set[tuple[str, str]] = field(default_factory=set)
     """#316 batch: (zone, object) boundaries already announced on this approach."""
+    walking: on_foot.Walk | None = None  # Transient. Never restored after a drop.
 
 
 def boundary_text(obj: Any) -> str:
@@ -123,6 +126,7 @@ class ZoneSimulation:
                          at=self.clock.now_utc().isoformat(), price=True)
 
     def reset_view(self, session: Session, avatar: Avatar) -> None:
+        avatar.walking = None
         avatar.perception.viewport = avatar.perception.grid_key = None
         self.views[session.id] = ViewStore()
         self.published.pop(session.id, None)
@@ -258,6 +262,7 @@ class ZoneSimulation:
         self.discover(session, avatar)
 
     def disconnect(self, session: Session) -> None:
+        self.stop_walking(session)
         self.views.pop(session.id, None)
         self.published.pop(session.id, None)
         self.maps.pop(session.id, None)
@@ -285,6 +290,116 @@ class ZoneSimulation:
         outcome = self.walk(session, avatar, frame, action, key, tick, interaction)
         self.voice_input(session, outcome, tick)
 
+    def stop_walking(self, session: Session) -> bool:
+        avatar = self.avatars.get(session.user_id)
+        if avatar and avatar.walking and avatar.actor.id == session.player_id:
+            avatar.walking = None
+            self.published.pop(session.id, None)
+            return True
+        return False
+
+    def ways(self, zone: str) -> tuple[on_foot.Sign, ...]:
+        look = self.world.content.looks.get(zone)
+        return look.ways if look else ()
+
+    def street_body(self, session: Session) -> dict[str, Any]:
+        view = self.views.get(session.id)
+        last = view.previous if view else None
+        return last["body"] if last and last.get("kind") == "zone" else {}
+
+    def follow(self, session: Session, avatar: Avatar) -> None:
+        body = self.street_body(session)
+        if (not body or body["me"]["zone"] != avatar.zone or session.id in self.external_views
+                or not body.get("on_foot")):
+            return
+        walk = on_foot.marked_walk(avatar.actor, body)
+        if walk is None:
+            if self.ways(avatar.zone):
+                self.maps[session.id] = (0, ON_FOOT)
+                self.map_opened[session.id] = self.clock.now_tick()
+            return
+        if on_foot.at_goal(walk):
+            self.log(session, "The mark is within reach.")
+        elif on_foot.interrupted(body):
+            self.log(session, "Keep your eyes on the street. Use the movement keys.")
+        else:
+            walk.started = self.clock.now_tick()
+            avatar.walking = walk
+            self.published.pop(session.id, None)
+
+    def advance_walk(self, session: Session, avatar: Avatar, tick: int) -> None:
+        walk, actor = avatar.walking, avatar.actor
+        if not walk:
+            return
+        if tick == walk.started:
+            return  # Publish the choice before the first step.
+        body = self.street_body(session)
+        if (avatar.travel or actor.zone != walk.zone or avatar.zone != walk.zone
+                or actor.position != walk.here or actor.health < walk.hp
+                or actor.stance in ("down", "dead", "sleeper", "jacked")
+                or tick < actor.cooldowns.get("knockdown", 0) or actor.behaviour.get("channel")
+                or session.id in self.maps or session.id in self.external_views):
+            self.stop_walking(session)
+            return
+        # A map choice returns to the street first. Never walk blind
+        # behind another view or advance while a snapshot is outstanding.
+        if (not body or not body.get("walking") or body["me"]["zone"] != walk.zone
+                or session.needs_full_view):
+            self.stop_walking(session)
+            return
+        if on_foot.interrupted(body) or (walk.following and tuple(mark_tiles(body)) != walk.goals):
+            self.stop_walking(session)
+            return
+        if tick < actor.cooldowns.get("move", 0):
+            return
+        zone = self.world.zones[walk.zone]
+        step = on_foot.next_step(zone, avatar.perception, actor, walk, body)
+        if (not step or step[0] not in actor.visible or zone.tiles[zone.tile_id(step[0])].hazard
+                or zone.safety_at(step[0]) == 'open' or not move(actor, zone, step[1], tick)):
+            self.stop_walking(session)
+            self.log(session, "No clear path from here. Pick your next step.")
+            return
+        self.approach(session, avatar, zone)
+        self.voice_input(session, "moved", tick)
+        walk.here = actor.position
+        walk.steps = walk.steps[1:]
+        if on_foot.at_goal(walk):
+            self.stop_walking(session)
+
+    def foot_input(self, session: Session, avatar: Avatar, frame: Frame,
+                   action: str, cursor: int) -> None:
+        signs = self.ways(avatar.zone)
+        args = frame.data.get("args", {})
+        if action == "menu_cursor" and type(args.get("delta")) is int:
+            self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), ON_FOOT)
+        elif (action == "menu_select" and 0 <= cursor < len(signs)
+              and args.get("row") == f"sign-{cursor}" and session.fresh(frame.data.get("expected_revision"))):
+            x, y, label, _ = signs[cursor]
+            self.maps.pop(session.id)
+            self.map_opened.pop(session.id, None)
+            self.reset_view(session, avatar)
+            actor = avatar.actor
+            walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False)
+            if on_foot.at_goal(walk):
+                self.log(session, "You are already beside it.")
+            else:
+                walk.started = self.clock.now_tick()
+                avatar.walking = walk
+
+    def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
+        if not body.get("street") or avatar.travel:
+            return
+        keymap = keymap_named(self.world.content.keymaps, session.keymap_id)
+        keys = keymap.bindings.get("walk_route", ()) if keymap else ()
+        if not keys:
+            return
+        marks = mark_tiles(body)
+        if marks or self.ways(avatar.zone):
+            body["on_foot"] = {"key": key_name(keys[0]), "mark": bool(marks)}
+        if walk := avatar.walking:
+            body["walking"] = {"title": walk.title,
+                               "trail": [list(tile) for tile, _ in walk.steps[:7]]}
+
     def walk(self, session: Session, avatar: Any, frame: Frame, action: str, key: str, tick: int,
              interaction: Interaction | None) -> str:
         """The input itself; returns S48d's outcome for the wall voice: `moved`,
@@ -308,6 +423,11 @@ class ZoneSimulation:
                 self.maps.pop(session.id, None)
                 self.map_opened.pop(session.id, None)
                 self.reset_view(session, avatar)
+            elif page == ON_FOOT:
+                self.foot_input(session, avatar, frame, action, cursor)
+            elif (action == "menu_select" and frame.data.get("args", {}).get("key") == "w"
+                  and self.ways(avatar.zone) and session.fresh(frame.data.get("expected_revision"))):
+                self.maps[session.id] = (0, ON_FOOT)
             elif action == "menu_cursor":
                 rows = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])["rows"]
                 self.maps[session.id] = (max(0, min(len(rows)-1, cursor + frame.data.get("args", {}).get("delta", 0))), None)
@@ -317,7 +437,9 @@ class ZoneSimulation:
                 delta = -1 if key in ("pageup", "pgup", "up") else 1
                 self.maps[session.id] = (cursor, max(0, page + delta))
             return "other"
-        if action == "map" or key in ("m", "M"):
+        if action == "walk_route":
+            self.follow(session, avatar)
+        elif action == "map" or key in ("m", "M"):
             self.maps[session.id] = (0, None)
             self.map_opened[session.id] = tick
         elif action == "interact" or key in ("e", "E"):
@@ -380,6 +502,8 @@ class ZoneSimulation:
             avatar = self.avatars.get(session.user_id)
             if avatar and not session.closed:
                 self.transition(session, avatar, now, ctx.tick)
+                if avatar.walking:
+                    self.advance_walk(session, avatar, ctx.tick)
                 # UI §4: menus do not pause a body in dangerous streets.
                 if (session.id in self.maps and ctx.tick - self.map_opened[session.id] >= MENU_TIMEOUT_SECONDS * TICK_HZ
                         and self.world.zones[avatar.zone].allows_hostile(avatar.actor.position)):
@@ -426,7 +550,14 @@ class ZoneSimulation:
             elif session.id in self.maps:
                 cursor, page = self.maps[session.id]
                 body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])
-                if page is None:
+                if page == ON_FOOT and (ways := self.ways(avatar.zone)):
+                    kind = "menu"
+                    name = self.world.content.zones[avatar.zone].meta.name
+                    overlay = on_foot.wayfinding(name, ways, avatar.actor.position, cursor)
+                elif page is None:
+                    if self.ways(avatar.zone):
+                        body["actions"].append({"key": "w", "label": "local walks"})
+                        body["hint"] = "Up/Down selects  Enter reads  W local walks  Esc/B returns"
                     kind, overlay = "menu", body
                 else:
                     text_page = screen_layout(session.caps["width"], session.caps["height"]).city
@@ -490,6 +621,7 @@ class ZoneSimulation:
                 groups = focus_context(focus, jack_focus, 'Ctrl-O' if session.keymap_id == 'vi' else 'J')
                 context = '  '.join((prefix+' '+label).rstrip() for prefix, label in groups)
                 body['hint'] = context + '  ' + body['hint'].replace('E interact  ', '')
+            self.foot_view(session, avatar, body)
             # The build may have recomputed the speech marks for a changed NEARBY.
             stamp = stamp[:-1] + (self.speech_provider(session),)
             if self.views[session.id].publish(session, body, ctx.tick):

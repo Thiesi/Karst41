@@ -639,5 +639,13 @@
         "The speakers crackle. You feel the bells through your heels."
       ]
     }
-  }
+  },
+  "ways": [
+    [77, 2, "Meridian Plaza", "Follow the white arrows uphill. The stair down to Sodium Row starts on the far side of the square."],
+    [12, 12, "Main clinic", "The call bell has two cords. One reaches a hand on a stretcher."],
+    [47, 12, "Pharmacy arcade", "Follow the green cross. The little slips pinned under it ask for blood by type."],
+    [3, 31, "Tram to the Hub", "The covered platform smells of bleach. Central Tram Hub connects to Block Street."],
+    [78, 30, "Vat Row", "Where the clinics grow the next body. They leave the freight gate wide enough for a tank."],
+    [2, 2, "Wake Hall", "The ward where you came round. Start of the painted line."]
+  ]
 }

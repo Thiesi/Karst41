@@ -306,6 +306,17 @@ class Display:
         self.dirty = self.force_full = True
 
     def key(self, key: str, now: float) -> list[Frame]:
+        # Help, scrollback and the plan stay local. Tell the service to
+        # stop even if their key follows the walk key in the same read.
+        local = self.local is None and not self.confirm_exit and not self.prompt and not self.key_prompt
+        frames = self._key(key, now)
+        if (not frames and local and self.connected
+                and (self.body.get("on_foot") or self.body.get("walking")
+                     or self.body.get("directory"))):
+            return [Frame("intent", {"name": "walk_stop", "args": {}})]
+        return frames
+
+    def _key(self, key: str, now: float) -> list[Frame]:
         self.dirty = True
         if self.presentation and self.toast is not None and now >= self.notice_started:
             self.notice_pressed = True
@@ -574,6 +585,9 @@ class Display:
                     escape = back + '  ' + escape
                 hint = chrome.focus_hint(self.toast[0], self.layout.hint.width, [],
                                          fit_all=True, primary=True, escape=escape)
+            elif zone_hint and shown.get("walking"):
+                title = truncate(str(shown["walking"]["title"]), self.layout.hint.width - 32)
+                hint = f"Walking / {title}    Any key stops"
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
             elif (shown_kind == 'lattice' and self.local is None and not primary and 'hint' in shown

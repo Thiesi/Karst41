@@ -748,7 +748,7 @@ class Opening:
         keymap = next((k for k in self.game.content.keymaps.keymaps if k.id == session.keymap_id), None) \
             if self.game.content.keymaps else None
         showing = self.showing.get(session.id)
-        if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1]:
+        if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1] and self.in_hall(session):
             # The in-hall read-back (S48c3b), over a lesson hint for its 8 s.
             body["lesson"] = {"text": resolve_keys(next(h.text for h in self.script.hints if h.id == READ_BACK), keymap)}
             return
@@ -763,18 +763,23 @@ class Opening:
         once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else ""
         if once:
             body["lesson"] = {"text": resolve_keys(once, keymap)}
-            return
         if player.progress.get("errand"):
             errand = next((e for e in self.script.errands if e.zone == zone), None)
             if errand is not None:
-                body["lesson"] = {"text": resolve_keys(errand.text, keymap), "short": errand.short}
+                # A temporary key tip can borrow the line but must not
+                # erase the way to the next street in the middle of a walk.
+                if not once:
+                    body["lesson"] = {"text": resolve_keys(errand.text, keymap), "short": errand.short}
                 if errand.target and avatar:
                     # #334: the errand's way, by the job guidance's route
                     # search and rule 5; the text stays as written.
                     from karst41.server.guidance import guide
-                    where = guide(self.core.world, avatar.actor, errand.target, None)
+                    counter = next((o.tile for o in self.game.content.zones[errand.zone].meta.objects
+                                    if o.id == errand.counter), None) if errand.counter else None
+                    where = guide(self.core.world, avatar.actor, errand.target, counter)
                     if where.marks:
                         body["lesson"]["marks"] = where.mark_list()
+                        body["lesson"]["route"] = where.route or errand.short
 
     def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> str:
         """One-time rows, kept as per-character flags (creative lead): never runner state."""

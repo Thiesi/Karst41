@@ -142,6 +142,8 @@ class Look:
     facades: tuple[tuple[int, int, str], ...] = ()
     """Upper left and picture id. Only on charted blocks of solid wall."""
     services: dict[str, Service] = field(default_factory=dict)
+    ways: tuple[tuple[int, int, str, str], ...] = ()
+    """Fixed entries in a public street directory, never live reports."""
     schema: int = CONTENT_SCHEMA
 
 
@@ -1560,6 +1562,8 @@ class Errand:
     target: str | None = None
     """#334: the zone the errand leads to. Marks its way with the same
     route search as job guidance; the text stays presentation-only."""
+    counter: str | None = None
+    """A public fixture at the end of the errand, not a person's live position."""
 
 
 @dataclass(frozen=True)

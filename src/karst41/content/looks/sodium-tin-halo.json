@@ -62,5 +62,13 @@
     "halo-bar": "Bar",
     "halo-cabinet-hardware": "Cabinet",
     "halo-back-room": "Back room"
-  }
+  },
+  "ways": [
+    [34, 10, "Vesper's end", "Far end of the bar. The owner deals in errands as well as drinks."],
+    [9, 6, "Work board", "Pinned under glass beside the entrance. A job that needs paying for comes back to a board."],
+    [25, 8, "Signal cabinet", "A cable runs under the lip of the bar. Bring a rig to follow it down into the Lattice."],
+    [9, 14, "Market", "Offers from other callers, across from the work board."],
+    [31, 14, "Ferrymen's table", "A seat with a view of both doors. A little roll of maps under the bench."],
+    [7, 10, "Sodium Row", "The only way out onto the street. The Neon Stair is at the other end."]
+  ]
 }

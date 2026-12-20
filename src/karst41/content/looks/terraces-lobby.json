@@ -49,5 +49,11 @@
     "lobby-public-terminal": "Letting",
     "lobby-lift": "Lift",
     "to-blocks": "Street"
-  }
+  },
+  "ways": [
+    [13, 4, "Concierge", "The ledge has a hollow the size of a forearm. Stand here to ask."],
+    [10, 15, "Mailboxes", "The names change more often than the keys."],
+    [28, 12, "Public terminal", "Jack in by the leases. The keys have little paper hoods over them."],
+    [2, 2, "Block Street", "Back out to the hatch and the letting office."]
+  ]
 }

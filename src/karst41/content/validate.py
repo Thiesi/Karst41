@@ -2361,6 +2361,12 @@ class _Validator:
                     continue
                 if errand.target is not None:
                     self.ref("zones", errand.target, owner, f"errand {errand.zone} target")
+                if errand.counter:
+                    fixture = next((o for o in self.t.zones[errand.zone].meta.objects
+                                    if o.id == errand.counter), None)
+                    if (errand.target != errand.zone or fixture is None or not any(
+                            r.contains(fixture.tile) for r in self.t.zones[errand.zone].meta.public)):
+                        self.report(*owner, f"errand {errand.zone}: expected an on-site public counter")
                 self.check_script_hint(owner, errand.text, keymaps, f"errand {errand.zone}", limit=s.HINT_ROW_MAX)
                 labels = [f"E go to {self.t.zones[ex.target_zone].meta.name}" for ex in self.t.zones[errand.zone].meta.exits
                           if ex.target_zone in self.t.zones]

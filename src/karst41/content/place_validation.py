@@ -191,6 +191,16 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 return False
             return at not in public or (n in public and n not in hidden and n not in ground_only)
 
+        for x, y, label, note in look.ways:
+            if (x, y) not in public or (x, y) in hidden:
+                report('looks', zid, 'a directory entry must be on the public street chart')
+            if not all(s and s.isascii() and s.isprintable() for s in (label, note)):
+                report('looks', zid, 'a directory needs printable public labels and notes')
+            if len(label) > 24 or len(note) > 144:
+                report('looks', zid, 'a directory label or note is too long')
+        if len(set(way[2] for way in look.ways)) != len(look.ways):
+            report('looks', zid, 'a directory must distinguish its destinations')
+
         for sign in look.signs:
             good_role = role_ok(sign.role, 'looks', zid)
             if not sign.role.startswith('thing_'):

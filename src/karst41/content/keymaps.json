@@ -212,6 +212,10 @@
     "relays": {
       "context": "zone",
       "label": "territory at terminal"
+    },
+    "walk_route": {
+      "context": "zone",
+      "label": "walk to the mark or pick a local sign"
     }
   },
   "keymaps": [
@@ -395,6 +399,9 @@
         ],
         "relays": [
           "f8"
+        ],
+        "walk_route": [
+          "."
         ]
       }
     },
@@ -565,6 +572,9 @@
         ],
         "relays": [
           "f8"
+        ],
+        "walk_route": [
+          "."
         ]
       }
     }

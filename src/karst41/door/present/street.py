@@ -111,9 +111,14 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
             text = 'Tab select target'
         buf.put(x, limit - 1, text, paint('log_danger', bold=True))
         return
+    keys = []
+    if foot := body.get('on_foot'):
+        keys.append('[' + foot['key'] + ']' + (' walk' if foot['mark'] else ' walks'))
     if body.get('_plan_key', True):
+        keys.append('[=] street' if body.get('_plan_only') else '[=] plan')
+    if keys:
         limit -= 1
-        buf.put(x, limit, '= street' if body.get('_plan_only') else '= full plan', paint('key_text'))
+        buf.put(x, limit, truncate('  '.join(keys), w), paint('key_text'))
     if limit <= top + 1:
         return
     mx, my = me['x'], me['y']
@@ -205,3 +210,22 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
                   'paper_light' if other.get('speech') else 'log_speaker')
     for x, y, text in visible_labels(body):
         label(x, y, clean_text(str(text)), 'log_place')
+
+
+def footsteps(buf: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
+    """Only over currently visible, unoccupied floor. Keep the signs legible."""
+    if not body.get("walking") or tactical(body):
+        return
+    vp = body["viewport"]
+    ox, oy = plan.origin
+    left, top, right, bottom = plan.bounds(vp)
+    occupied, ground = marks.occupied(body), marks.ground_glyphs(body)
+    for x, y in body["walking"]["trail"]:
+        dx, dy = x - vp["x"], y - vp["y"]
+        sx, sy = ox + dx * plan.pitch, oy + dy
+        if not (left <= sx <= right and top <= sy <= bottom):
+            continue
+        index = body["tiles"][dy][dx]
+        if (index >= 0 and body["legend"][index].get("plain") and (x, y) not in occupied
+                and buf.cells[sy][sx].glyph in ground):
+            buf.put(sx, sy, "·", paint("key_text", bold=True))
