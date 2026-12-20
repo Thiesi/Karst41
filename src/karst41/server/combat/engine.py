@@ -3,6 +3,7 @@
 Game design 4, 5.3, 5.4 and 7.3. No I/O or wall-clock reads occur here.
 """
 
+from karst41.hints import key_name, keymap_named
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from collections import deque
@@ -63,6 +64,8 @@ class Combat:
         self.crew_together: Callable[[str, str], bool] = lambda one, other: False
         self.ability_effect: Callable[[Player, HymnTemplate], dict[str, Any]] = lambda player, ability: dict(ability.effect)
         self.sim.target_provider = self.target_view
+        self.sim.sight_clock = self.sight_time
+        self.sim.sight_provider = self.sight
         self.sim.cover_relation_provider = self.presented_relation
         self.sim.pvp_provider = self.pvp_eligible
         self.game.combat = self
@@ -185,10 +188,11 @@ class Combat:
             return line_of_sight(zone, actor.position, target.position)
         return sees_actor(actor, target, visible_tiles(actor, zone, radius), radius)
 
-    def select(self, actor: Actor, backwards: bool = False) -> None:
+    def select(self, actor: Actor, backwards: bool = False, *, threats_only: bool = False) -> None:
         candidates = sorted((a for a in self.world.zones[actor.zone].actors.values()
             if a is not actor and a.stance not in ("down", "dead") and self.visible(actor, a)
-            and not (a.behaviour.get("training") and a.behaviour.get("inert"))),
+            and not (a.behaviour.get("training") and a.behaviour.get("inert"))
+            and (not threats_only or self.presented_relation(actor, a) == "hostile")),
             key=lambda a:(self.presented_relation(actor, a)!="hostile",
                           rules.distance(actor.position, a.position), a.id))
         ids = [a.id for a in candidates]
@@ -260,6 +264,94 @@ class Combat:
             "warning":"Protected" if not self.legal(actor,target) else "Obscured; no clear shot" if obscured
                 else "Firing marks you" if self.would_mark(actor, target,
                     indirect=bool(target.behaviour.get("player_drone"))) else truce_warning}
+
+    def sight_time(self, actor: Actor, tick: int) -> tuple[bool, int, int, int, bool]:
+        """Only this body's clocks (game 5.3). No opponent timer on the wire."""
+        fighting = tick < actor.cooldowns.get("combat", 0)
+        knock = max(0, ceil(actor.cooldowns.get("knockdown", 0) - tick))
+        cycle = max(0, ceil(actor.cooldowns.get("weapon", 0) - tick))
+        raised = self.warnings.get((actor.id, actor.target)) if actor.target else None
+        # -1 is an untouched pair. -2 means only the other body's *private*
+        # exchange clock could keep it raised. Never use that clock for a cue.
+        wait = -1
+        if raised is not None:
+            elapsed = tick - raised
+            if not fighting and elapsed > rules.ticks(rules.COMBAT_SECONDS) and actor.id not in self.training_arms:
+                wait = -2
+            else:
+                wait = max(0, rules.ticks(rules.WARNING_SECONDS) - elapsed)
+        return fighting, knock, cycle, wait, actor.id in self.casts
+
+    def patch_on_one(self, player: Player, actor: Actor) -> bool:
+        if player.progress.get("quick_abilities", {}).get("1") or any(e.get("hush") for e in actor.effects):
+            return False
+        iid = self.quick_item(player, "1")
+        item = self.commerce.items.get(iid) if iid else None
+        return bool(item and item.template == "con_sablier_patch" and item.stack > 0)
+
+    def quick_item(self, player: Player, slot: str) -> str | None:
+        iid = player.equipment.get("quick" + slot)
+        if not iid and slot == "1":
+            iid = next((i for i in player.inventory if i in self.commerce.items
+                        and self.commerce.items[i].template == "con_sablier_patch"), None)
+        return iid
+
+    def sight(self, actor: Actor, session: Session, body: dict[str, Any], tick: int) -> dict[str, str] | None:
+        """A street sight may refer only to a target that made this very view."""
+        player = self.game.players.get(actor.id)
+        target = body.get("target")
+        fighting, knock, cycle, wait, casting = self.sight_time(actor, tick)
+        if not player or not (target or fighting or any(n.get("relation") == "!" for n in body.get("nearby", ()))):
+            return None
+        bindings = getattr(keymap_named(self.content.keymaps, session.keymap_id), "bindings", {})
+
+        def key(action: str, label: str) -> str:
+            return key_name(bindings[action][0]) + " " + label if bindings.get(action) else ""
+
+        equipped = self.weapon(player)
+        weapon = equipped[1] if equipped else None
+        ammo = None
+        if weapon and weapon.ammo and actor.id not in self.training_arms:
+            ammo = sum(item.stack for i in player.inventory if (item := self.commerce.items.get(i))
+                       and item.owner == actor.id and item.template == weapon.ammo)
+        spread = weapon and (weapon.cone or weapon.targets > 1)
+        use = key("target_next", "threats" if fighting else "target")
+        tip = ""
+        if knock:
+            tip = f"Down {knock * rules.TICK_SECONDS:.1f}s"
+        elif not target:
+            pass
+        elif target["protected"] or target["warning"].startswith("Obscured"):
+            tip = target["warning"]
+        elif not weapon:
+            tip = key("inventory", "equip a weapon")
+        elif casting:
+            tip = "Casting"
+        elif ammo == 0:
+            tip = "Out of ammo"
+        elif weapon.melee and actor.stamina < weapon.stamina:
+            tip = "Low stamina"
+        elif rules.distance(actor.position, self.world.actors[target["id"]].position) > self.reach(weapon):
+            tip = f"Too far / {self.reach(weapon):g} m max"
+        elif max(wait, cycle):
+            delay = max(wait, cycle) * rules.TICK_SECONDS
+            tip = f"Hold {delay:.1f}s" if wait > 0 else f"Ready in {delay:.1f}s"
+        elif wait == -1:
+            tip = key("fire", "raise weapon")
+        elif wait == -2:
+            tip = key("fire", "aim/fire")
+        else:
+            tip = key("fire", "strike" if weapon.melee else "fire")
+        cues = [tip, "Spread" if spread and target else "", use,
+                key("quick_1", "patch") if self.patch_on_one(player, actor) else "",
+                "Esc clear" if target else "", key("target_prev", "all") if fighting else "",
+                key("weapon_cycle", "weapon"), key("abilities", "abilities"), key("help", "help")]
+        return {"action": tip or use, "keys": "  ".join(filter(None, cues)),
+                "rounds": "" if ammo is None else str(ammo)}
+
+    @staticmethod
+    def reach(weapon: WeaponBlock) -> float:
+        return 1.5 if weapon.melee else weapon.range
 
     def warn(self, source: Actor, target: Actor, tick: int) -> bool:
         self.reveal(source, target)
@@ -378,7 +470,7 @@ class Combat:
         equipped = self.weapon(player)
         if not equipped: self.log(actor,"Equip a weapon first."); return
         item, weapon = equipped
-        range_ = 1.5 if weapon.melee else weapon.range
+        range_ = self.reach(weapon)
         distance = rules.distance(actor.position,target.position)
         if distance > range_ or not line_of_sight(self.world.zones[actor.zone],actor.position,target.position):
             self.log(actor,"Out of range or line of sight."); return
@@ -1006,12 +1098,29 @@ class Combat:
                         self.close_menu(session); self.cast(player,actor,aid)
                 return True
             if session.id in self.game.screens or session.id in self.sim.maps or session.id in self.commerce.menus or session.id in self.commerce.prompts: return False
-            if action in ("target_next","target_prev"): self.select(actor,action == "target_prev"); return True
-            if action == "target_clear": actor.target = None; self.world.zones[actor.zone].revision += 1; return True
+            if action in ("target_next", "target_prev"):
+                previous = action == "target_prev"
+                self.select(actor, previous, threats_only=not previous and tick < actor.cooldowns.get("combat", 0))
+                return True
+            if action == "target_clear":
+                actor.target = None
+                self.world.zones[actor.zone].revision += 1
+                return True
             if action == "fire":
                 target = args.get("target")
                 if target is not None and not isinstance(target,str): raise ValueError("Choose a target.")
-                self.commerce.enqueue_player(lambda:self.fire(player.id,target)); return True
+                # A pending save must never turn a second press into a shot
+                # at the *next* selection. A typed, named shot stays named.
+                selected = actor.target
+
+                def fire_selected() -> None:
+                    if target:
+                        self.fire(player.id, target)
+                    elif self.actor(player) is actor and actor.target == selected:
+                        self.fire(player.id, selected)
+
+                self.commerce.enqueue_player(fire_selected)
+                return True
             if name == "combat_log_verbose":
                 if actor.id in self.verbose: self.verbose.remove(actor.id)
                 else: self.verbose.add(actor.id)
@@ -1029,8 +1138,7 @@ class Combat:
                 if aid: self.cast(player,actor,aid)
                 else:
                     if any(e.get("hush") for e in actor.effects): raise ValueError("You cannot use consumables yet.")
-                    iid = player.equipment.get("quick"+slot)
-                    if not iid and slot == "1": iid = next((i for i in player.inventory if self.commerce.items[i].template == "con_sablier_patch"),None)
+                    iid = self.quick_item(player, slot)
                     if iid: self.commerce.propose(session,"inv.use",{"item":iid})
                 return True
             if action == "weapon_cycle" or name == "weapon_select":

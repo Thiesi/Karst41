@@ -375,6 +375,10 @@ class Display:
                 and effective_body.get('street') and self._plan_key()):
             self.plan_only = not self.plan_only
             return []
+        if (key == "escape" and effective_kind == "zone" and effective_body.get("aim")
+                and effective_body.get("target") and not effective_body.get("boarding")
+                and not effective_body.get("me", {}).get("channel")):
+            return [Frame("intent", {"name": "target_clear", "args": {}})]
         if effective_kind == "menu":
             if key == effective_body.get("jack_key"):
                 return [Frame("intent", {"name": "lat.jack_out", "args": {}})]
@@ -591,6 +595,8 @@ class Display:
                 hint = f"Walking / {title}    Any key stops"
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
+            elif zone_hint and shown.get("aim"):
+                hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [], fit_all=True)
             elif (shown_kind == 'lattice' and self.local is None and not primary and 'hint' in shown
                   and (row := chrome.lattice_hint(hint, self.layout.hint.width, shown.get('objective'),
                                                   shown.get('room')))):

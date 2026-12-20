@@ -123,7 +123,8 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
             entry["name"] = other.name
         entry.update({"class": presentation.presented_class(other, actor, content),
                       "jacked": other.stance == "jacked"})
-        entry["glyph_id"] = "actor-self" if other is actor else "actor-drone" if other.kind == "drone" else "actor-npc" if other.kind == "npc" else "actor-player"
+        entry["glyph_id"] = ("actor-self" if other is actor else "actor-drone" if entry["class"] == "drone"
+                             else "actor-npc" if other.kind == "npc" else "actor-player")
         if other.kind == "drone" and other.stance != "jacked" and other is not actor:
             entry["glyph"] = "@"  # Current renderer's historical fallback; D6 draws later.
         entry["role"] = presentation.role(other, actor, content, entry["role"])

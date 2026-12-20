@@ -61,6 +61,8 @@ class ZoneSimulation:
         self.serial = 0
         self.me_provider: Callable[[Session], dict[str, Any]] = lambda session: {}
         self.target_provider: Callable[[Actor], dict[str, Any] | None] | None = None
+        self.sight_clock: Callable[[Actor, int], object] | None = None
+        self.sight_provider: Callable[[Actor, Session, dict[str, Any], int], dict[str, str] | None] | None = None
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str] | None = None
         self.interaction_provider: Callable[[Session], tuple[dict[str, str] | None, dict[str, str] | None]] = lambda session: (None, None)
         self.access_provider: Callable[[Session], dict[str, Any]] = lambda session: {}
@@ -590,6 +592,7 @@ class ZoneSimulation:
             services = tram.board(self.world.content, avatar.zone, self.departures, now, avatar.travel)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
                      services, bool(avatar.travel),
+                     self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
                      self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
@@ -602,6 +605,8 @@ class ZoneSimulation:
             body["me"].update(self.place_context(avatar.actor))
             if self.target_provider:
                 body["target"] = self.target_provider(avatar.actor)
+                if self.sight_provider and (sight := self.sight_provider(avatar.actor, session, body, ctx.tick)):
+                    body["aim"] = sight
                 body["hint"] = "Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory  ? help"
                 remaining = max(0,avatar.actor.cooldowns.get("weapon",0)-ctx.tick)/TICK_HZ
                 if remaining: body["hint"] = f"Weapon {remaining:.1f}s  " + body["hint"]

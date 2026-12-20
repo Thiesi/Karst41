@@ -266,6 +266,11 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
             theme = places.theme((entry['x'], entry['y']))
             style = paint.on_theme(role, theme, bold=True, reverse=self or relation.get(entry['id']) == '!', jacked=jacked)
         if entry['id'] == target:
+            if body.get('aim') and not jacked:
+                style = paint('log_danger' if relation.get(target) == '!' else 'key_text',
+                              reverse=True, bold=True)
+            if body.get('aim') and pitch == 2 and at[0] + 1 < area.right:
+                buffer.put(at[0] + 1, at[1], '<', paint('panel_strong', bold=True))
             style = Style(style.fg, style.bg, (*style.attrs, 4), style.tier)
         buffer.put(*at, glyph, style)
     occupied = {(a['x'], a['y']) for a in body.get('actors', [])} | {(o['x'], o['y']) for o in objects}
@@ -470,7 +475,11 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     # UI 2: reserve a target and one crew member before optional nearby rows.
     crew_reserve = 3 if crew else 0
     live = bool(body.get('street'))
-    target_reserve = 4 if body.get('target') else 0 if live else 2
+    target = body.get('target')
+    aiming = body.get('aim')
+    target_reserve = 4 if target else 0 if live else 2
+    if target and aiming and target.get('warning'):
+        target_reserve += 1
     limit = vy - 1 - crew_reserve - target_reserve
     active = False
 
@@ -537,8 +546,14 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                 names.append((x + left, y, label, w - left - 1, paint("panel_text"), "here"))  # One cell of margin.
                 y += 1
     limit += target_reserve
-    target = body.get("target")
-    if target or not live:
+    if target and aiming:
+        shown = {a['id']: a for a in body.get('actors', [])}
+        other = shown.get(target.get('id'))
+        self = next((a for a in shown.values() if a.get('role') == 'player_self'), None)
+        direction = street.bearing(other['x'] - self['x'], other['y'] - self['y']) if self and other else ''
+        section(truncate(("TARGET  " + direction).strip(), w - 3),
+                "log_danger" if target.get("warning") or target.get("relation") == "hostile" else "key_text")
+    elif target or not live:
         section("TARGET")
     if target:
         tag = TAGS.get({"hostile": "!", "allied": "+"}.get(target.get("relation", ""), "~"), "neutral")
@@ -551,10 +566,14 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             chrome.bar(buffer, paint, x + 1, y, "HP", target.get("hp_percent", target.get("hp_pct", 0)), 100, "bar_hp", health, width=10)
             y += 1
         cover = {0: "open", 1: "light cover", 2: "cover", 3: "heavy cover"}.get(target.get("cover", 0), "cover")
-        line(f"{target['range']:g} m  {cover}  {tag}", "panel_label")
+        if aiming:
+            cover = {0: "open", 1: "light", 2: "cover", 3: "heavy"}.get(target.get("cover", 0), "cover")
+            line(f"{target['range']:g}m  {cover}  {tag}", "panel_text")
+        else:
+            line(f"{target['range']:g} m  {cover}  {tag}", "panel_label")
         if target.get("warning"):
-            line(target["warning"], "log_danger")
-        if me.get("weapon") and me["weapon"] != "None":
+            line(target["warning"], "log_danger", bold=bool(aiming))
+        if not aiming and me.get("weapon") and me["weapon"] != "None":
             line("with " + me["weapon"], "panel_label")
     elif not live:
         line("none   Tab picks", "panel_dim")
@@ -574,6 +593,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if jacked:
                 style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
             buffer.put(x + 1, y, glyph, style)
+            if aiming and target and entry['id'] == target.get('id'):
+                buffer.put(x + 2, y, '>', paint('key_text', bold=True))
             if entry.get('speech'):
                 # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
                 buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
@@ -596,7 +617,14 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             mark = "♦" if member.get("beacon") else "+" if member.get("leader") else " "
             line(mark + truncate(member["name"], w - 3 - len(suffix)) + suffix, "player_crew")
             line("  " + str(member["zone"]), "panel_label")
-    if live:
+    if aiming and y < limit:
+        rounds = aiming.get("rounds")
+        if me.get("weapon") and me["weapon"] != "None" and y < limit - 2:
+            section("IN HAND" + (" / " + truncate(rounds, 4) + " left" if rounds else ""), "key_text")
+            line(me["weapon"], "panel_text")
+        if y < limit:
+            buffer.put(x + 1, limit - 1, truncate(aiming["action"], w - 1), paint("log_danger", bold=True))
+    elif live:
         street.below(buffer, body, layout, paint, y, limit)
     chrome.rule(buffer, layout, paint, vy - 1)
     name = clean_text(str(me.get("name", me.get("handle", ""))))

@@ -122,6 +122,7 @@
     },
     {
       "id": "npc-courier",
+      "drone": true,
       "name": "Courier drone",
       "faction": "kestrel",
       "grade": 1,
@@ -534,6 +535,7 @@
     },
     {
       "id": "npc-maintenance-drone",
+      "drone": true,
       "name": "Maintenance drone",
       "faction": null,
       "grade": 1,
@@ -848,6 +850,7 @@
     },
     {
       "id": "npc-oldworks-patrol",
+      "drone": true,
       "name": "Maintenance drone",
       "faction": null,
       "grade": 1,

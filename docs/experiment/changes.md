@@ -190,3 +190,22 @@ movement test now plays successive frames onto one terminal. It keeps
 all danger assertions and also repeats the crowded test on the new
 renderer. New tests follow every edge in all eleven districts across
 four terminal sizes, all three tiers, and a wide-character peer.
+
+## Fire on Block Street
+
+During the ten seconds of an exchange (Game §5.3), forward target
+selection cycles only through visible, apparently hostile candidates.
+Backwards selection still reaches everyone. Esc over a selected street
+target clears it. Cancellation of a channel, boarding and local views
+still comes first. A fire key held behind a pending save can no longer
+be redirected onto a different selection.
+
+The prompt names the weapon state, the firing delay and when a patch
+is actually on key 1. It never uses an opponent's private combat timer.
+The countdown is for the main selection. A spread weapon can still warn
+a new bystander independently. Range, aim, ammunition, hit, cover, truce
+and heat rules are unchanged. The combat panel uses a direction only
+when the actor is in the caller's disclosed list. Ordinary maintenance
+and courier drones now have the drone silhouette. Their rules remain
+NPC rules. This is a proposed change to the input, class and visual
+contracts. It does not implement the separate draw and holster proposal.

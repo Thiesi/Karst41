@@ -1073,6 +1073,7 @@ class NpcTemplate:
     schema: int = CONTENT_SCHEMA
     presents: Literal["civilian", "warden", "security", "service", "hostile"] | None = None
     cover_name: str | None = None
+    drone: bool = False  # Public appearance only. Training and ownership stay separate.
 
 
 @dataclass(frozen=True)

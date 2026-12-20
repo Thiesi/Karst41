@@ -37,7 +37,7 @@ def extend(glyph: str) -> str:
 def tactical(body: dict[str, Any]) -> bool:
     """Give combat and warnings the whole disclosed viewport, even on a short terminal."""
     me = body['me']
-    return bool(body.get('target') or body.get('hazards') or me.get('hunted')
+    return bool(body.get('aim') or body.get('target') or body.get('hazards') or me.get('hunted')
                 or me.get('heat_until') or me.get('marked_until') or me.get('channel')
                 or any(n.get('relation') == '!' for n in body.get('nearby', ())))
 
