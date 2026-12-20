@@ -8,6 +8,23 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "letter-filed",
+      "text": "There. Under your own name. You can have ten numbers by the end of the week. There's one drawer here that doesn't use them.",
+      "when": [
+        "contract_stage vesper-night-envelope 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-letter",
+      "text": "Your envelope's dry. And you can stop trying to read the front of the drawer. It says SPARES. Least interesting word I could find.",
+      "when": [
+        "completed_contract vesper-night-envelope",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
       "id": "situation",
       "text": "Your day count's on the record. Keep an eye on it. Vantongeren does the speech; I do the walking.",
       "when": [
@@ -36,6 +53,24 @@
       "required": false
     },
     {
+      "id": "ask-property",
+      "text": "On paper? All of you. Try asking the paper to get you up in the morning. The days count even when you're away. Ninety. That bit I do like.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-drawer",
+      "text": "Letters. First payslips. Sometimes a drawing. The vats keep a copy of you. They don't keep a copy of the first thing you were proud of.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-copy",
+      "text": "Under the head, just here. Spread your fingers. You'll feel them try to turn towards the sound of you. That's when you say your name.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Up you get. Ask me about the clinic before you sit down. Nobody needs a speech from me as well.",
       "when": [],
@@ -58,6 +93,34 @@
       "ref": "ask-way",
       "asks": "Where do I go now?",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Am I really property?",
+      "hotkey": "r",
+      "ref": "ask-property",
+      "asks": "How much of me do they own?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "The nearly empty drawer",
+      "hotkey": "d",
+      "ref": "ask-drawer",
+      "asks": "What goes in there?",
+      "when": [
+        "contract_stage vesper-night-envelope 2"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Show her what you wrote",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "asks": "I'll be there for the next one.",
+      "when": [
+        "wrote vesper-night-drones witness"
+      ]
     }
   ],
   "barks": []

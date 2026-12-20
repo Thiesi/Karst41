@@ -301,18 +301,27 @@ def said(content, **facts) -> str:
     return evaluate(content.dialogue['vesper'], Facts(met=frozenset({'vesper'}), **facts), Random(0)).text
 
 
+DUE = {
+    ENVELOPE: "You gave it to her? Did you see where she put it? Come on. Turn it in on the board. I'll show you my copy.",
+    LEDGER: "Two entries? Here. Get your pay off the board. Let me dry a bit of the bar so you can show me.",
+    DRONES: "There's something here for you. Two things, counting the money. Turn it in on the board, sweetheart.",
+}
+
+
 @pytest.mark.parametrize('job', [ENVELOPE, LEDGER, DRONES])
-def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_at_turn_in(content, job):
+def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_invites_settlement_at_turn_in(content, job):
     """Ruling B (creative lead's check 7463698107 §1): while the job's work is open
     she says its line, over the hook a Halo run or the forecast would bring; with
-    the work done and the job held for turn-in, her page falls through to
-    `first-done`. Live: the dialogue runtime's facts at each point."""
+    the work done and held for turn-in the experimental branch has a personal
+    invitation in place of the old forecast prompt. Check the original prompt
+    with only the first job paid, then each new invitation through live facts."""
     done = frozenset({'vesper-first-thing'})
     run = {'lat-tin-halo': {'at': 1.0, 'traced': False, 'took': 'nothing', 'said': False}}
+    assert said(content, completed=done) == FIRST_DONE
     for stage in WORK[job]:
         assert said(content, completed=done, contracts={job: stage}) == in_hand(job, stage)
         assert said(content, completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == in_hand(job, stage)
-    assert said(content, completed=done, contracts={job: len(WORK[job])}) == FIRST_DONE
+    assert said(content, completed=done, contracts={job: len(WORK[job])}) == DUE[job]
     game, client, owner, pid = caller_after_first_thing(content)
     completed = owner.state.engine.completed[pid]
     for earlier in (ENVELOPE, LEDGER, DRONES)[:(ENVELOPE, LEDGER, DRONES).index(job)]:
@@ -324,7 +333,7 @@ def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_a
     assert page() == IN_HAND[job]
     instance = owner.state.engine.instances[iid]
     instance.index, instance.state = len(instance.stages), 'complete'  # The work done, not yet turned in.
-    assert page() == FIRST_DONE
+    assert page() == DUE[job]
 
 
 def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_her_next_line_lights_the_mark_once(content):

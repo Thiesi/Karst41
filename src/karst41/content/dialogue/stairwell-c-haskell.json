@@ -47,12 +47,27 @@
       "required": true
     },
     {
+      "id": "ask-count",
+      "text": "Count. Empty cars out, full cars in. Sometimes at home I get halfway through my dinner and I know how many peas there were.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "haskell-default",
       "text": "I tried holding the latch. Got to four and my shift started.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "What do you do on shift?",
+      "hotkey": "f",
+      "ref": "ask-count",
+      "asks": "What do you do on shift?",
+      "when": []
+    }
+  ],
   "barks": []
 }

@@ -71,11 +71,19 @@ G1_AFTER = {"No notices this morning. I'd frame the quiet if I could.",
 
 
 def test_the_eight_lines_are_exactly_the_approved_text(content):
-    texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines}
+    # Optional replies in this experiment sit outside the approved
+    # greeting sequence. Keep checking its words and every new reply.
+    expected = {'stairwell-c-oduya': {'ask-pills', 'ask-bag', 'ask-copy', 'ask-quiet'},
+                'stairwell-c-pell': {'ask-ticket'}, 'stairwell-c-haskell': {'ask-count'}}
+    texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines
+             if line.id not in expected[talker]}
     assert texts == {text for _, _, _, lines in RESIDENTS.values() for text in lines.values()} | G1_AFTER
     assert len(texts) == 8 + len(G1_AFTER)
     for talker in RESIDENTS:
-        assert not content.dialogue[talker].offers and not content.dialogue[talker].barks
+        node = content.dialogue[talker]
+        assert {o.ref for o in node.offers} == expected[talker]
+        assert all(o.kind == 'ask' and o.asks for o in node.offers)
+        assert not node.barks
 
 
 def test_the_residents_hold_posts_clear_of_the_hatch_terminal_cabinet_and_door(content):

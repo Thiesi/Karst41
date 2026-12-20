@@ -55,12 +55,75 @@
       "required": true
     },
     {
+      "id": "ask-pills",
+      "text": "Everything. Work boots. Someone's lunch. My pills in a strip of silver paper. If you wonder why I sit so close, that's why.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-bag",
+      "text": "It said FINAL. First one, I laughed. Second, I rang the office. By the fourth you think, well, the coat can go in the bag.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-copy",
+      "text": "Here. That's the first time in years I've had to write it without a number after it. Two knocks and a pause if it's you. I'll put the water on.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-quiet",
+      "text": "I might take a nap. For weeks I've done it in the chair, coat on. Think of it. Both shoes off.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "oduya-default",
       "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Ask about the silver packet",
+      "hotkey": "p",
+      "ref": "ask-pills",
+      "asks": "What comes through this hatch?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the good coat",
+      "hotkey": "f",
+      "ref": "ask-bag",
+      "asks": "Did you really start packing?",
+      "when": [
+        "has_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Offer the pen",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "asks": "I'm somebody's neighbour. Will you put your name under mine?",
+      "when": [
+        "wrote vesper-night-drones neighbour"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What will you do now?",
+      "hotkey": "t",
+      "ref": "ask-quiet",
+      "asks": "What will you do with the quiet?",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ]
+    }
+  ],
   "barks": []
 }

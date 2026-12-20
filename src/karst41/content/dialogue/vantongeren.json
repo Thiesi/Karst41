@@ -54,6 +54,12 @@
       "required": false
     },
     {
+      "id": "ask-days",
+      "text": "Because that was how long it took me. It was my number first. Some days I wish I'd said a week. Some days I remember what the other offer was.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Still here. Good. Most aren't, and I don't say that to be cruel.",
       "when": [],
@@ -83,6 +89,14 @@
       "hotkey": "v",
       "ref": "ask-vesper",
       "asks": "Who's Vesper?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why ninety days?",
+      "hotkey": "o",
+      "ref": "ask-days",
+      "asks": "Why ninety days?",
       "when": []
     }
   ],

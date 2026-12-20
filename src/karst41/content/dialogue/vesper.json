@@ -158,6 +158,65 @@
       "required": true
     },
     {
+      "id": "paper-due",
+      "text": "My parcel's in. Come and get paid. Work board, then turn it in. I want to show you what your name looks like in print.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
+      "id": "letter-due",
+      "text": "You gave it to her? Did you see where she put it? Come on. Turn it in on the board. I'll show you my copy.",
+      "when": [
+        "contract_stage vesper-night-envelope 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "ration-due",
+      "text": "Two entries? Here. Get your pay off the board. Let me dry a bit of the bar so you can show me.",
+      "when": [
+        "contract_stage vesper-night-ledger 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "drones-due",
+      "text": "There's something here for you. Two things, counting the money. Turn it in on the board, sweetheart.",
+      "when": [
+        "contract_stage vesper-night-drones 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "own-copy",
+      "text": "That's the lot from me for now. I can still put you in the way of work. Or take your copy round. People do like seeing what they've done in writing.",
+      "when": [
+        "completed_contract vesper-night-drones",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper-coat",
+      "text": "A woman up in block four's got her good coat in a bag. There's something you can do about it. On my board.",
+      "when": [
+        "completed_contract vesper-night-ledger",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper-ration",
+      "text": "A ration I never drew and a clerk who'd swear I ate it. The job's on my board. You'll need to go in by wire.",
+      "when": [
+        "completed_contract vesper-night-envelope",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
       "id": "first-done-hook",
       "text": "Old Works has a voice that calls itself Ninety-Nine, and Ilka Strand pays for anyone who'll listen. The street's shut for now, sweetheart. Doors open.",
       "when": [
@@ -222,6 +281,24 @@
       "required": true
     },
     {
+      "id": "ask-ring",
+      "text": "Used to light the whole Row. All it does now is light my ceiling. The tin cans over the door are older. If you're counting them, you've had enough.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-name",
+      "text": "Every faction gets one line. It says you took a job and came back. It doesn't say which job. If it did, where would I be?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-pen",
+      "text": "Keep the pen. Look under Done, the last of my jobs. Turn it over. The space on the back's the bit they forget to charge you for.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Back, sweetheart. The tablet's had a day. Look before you choose.",
       "when": [],
@@ -249,6 +326,34 @@
       "label": "Forecast",
       "hotkey": "f",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why the ring?",
+      "hotkey": "r",
+      "ref": "ask-ring",
+      "asks": "What's that ring above you?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who gets my name?",
+      "hotkey": "n",
+      "ref": "ask-name",
+      "asks": "Where did my name go?",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Where's my copy?",
+      "hotkey": "p",
+      "ref": "ask-pen",
+      "asks": "I want to write on mine.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ]
     }
   ],
   "barks": [

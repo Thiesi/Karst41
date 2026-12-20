@@ -37,6 +37,7 @@ class Facts:
     items: frozenset[str] = frozenset()
     contracts: Mapping[str, int] = field(default_factory=dict)
     completed: frozenset[str] = frozenset()
+    inscriptions: Mapping[str, str] = field(default_factory=dict)
     evidence: frozenset[str] = frozenset()
     receipts: frozenset[str] = frozenset()
     services: Mapping[str, str] = field(default_factory=dict)
@@ -90,6 +91,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.contracts.get(args[0]) == int(args[1])
     if name == 'completed_contract':
         return args[0] in facts.completed
+    if name == 'wrote':
+        return args[0] in facts.completed and facts.inscriptions.get(args[0]) == args[1]
     if name == 'has_item':
         return args[0] in facts.items
     if name == 'season_stage':

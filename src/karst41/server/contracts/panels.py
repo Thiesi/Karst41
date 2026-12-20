@@ -8,6 +8,7 @@ import textwrap
 from types import SimpleNamespace
 from typing import Any
 
+from karst41.content.schema import ContractTemplate, Inscription
 from karst41.hints import keymap_named, resolve_keys
 from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
@@ -34,6 +35,11 @@ class Panel:
     prose: bool = False
     submitted: str = ''
     """A local turn-in, never itself evidence of payment."""
+    writing: str = ''
+    return_row: int = 0
+
+    def put_down_pen(self) -> None:
+        self.writing, self.cursor, self.page = '', self.return_row, 0
 
 
 # S48e finding 2: the board action's word, by stage (presentation lead's table;
@@ -323,6 +329,10 @@ class Panels:
                 job = owner.content.contracts[instance.template]
                 if job.afterword:
                     detail = [*self.copy(job.afterword), '', *detail]
+                if job.inscriptions:
+                    actions.insert(0, {'key': 'p', 'label': 'pen'})
+                    if note := self.written(pid, job):
+                        detail = ['In your hand: '+note.line, note.lead, '', *detail]
             if instance.expires_at is not None:
                 detail.append(f'Deadline: {max(0, ceil(instance.expires_at-owner.now()))} s')
             else:
@@ -430,7 +440,67 @@ class Panels:
             return instance
         return None
 
+    def written(self, pid: str, job: ContractTemplate) -> Inscription | None:
+        current = self.game.players[pid].progress.get('inscriptions', {}).get(job.id)
+        return next((note for note in job.inscriptions if note.id == current), None)
+
+    def paper(self, pid: str, iid: str) -> ContractTemplate:
+        instance = self.owner.state.engine.instances.get(iid)
+        if instance and pid in instance.paid:
+            job = self.owner.content.contracts[instance.template]
+            if job.inscriptions and job.id in self.owner.state.engine.completed.get(pid, ()):
+                return job
+        raise ValueError('That copy is unavailable.')
+
+    def writing(self, session: Session, panel: Panel) -> dict[str, Any]:
+        """A reversible, private annotation. Up and down only preview the words."""
+        pid = session.player_id
+        job = self.paper(pid, panel.writing)
+        previous = self.written(pid, job)
+        panel.cursor = min(panel.cursor, len(job.inscriptions) - 1)
+        choice = job.inscriptions[panel.cursor]
+        rows = [{'id': f'ink:{panel.writing}:{i.id}', 'cells': [i.line]} for i in job.inscriptions]
+        if previous == choice:
+            detail = ['In your hand:', choice.line, '', choice.lead, '', 'Change it later under Q, D, then P.']
+            label = 'put the pen down'
+        else:
+            detail = ['The paper curls. You hold it flat with your thumb.', '',
+                      'What do you want to remember?', '',
+                      'Only your copy changes. You can show it to someone or write a different line later.']
+            if previous:
+                detail += ['', 'Now on the back: '+previous.line]
+            label = 'write this line'
+        width = screen_layout(session.caps['width'], session.caps['height']).contracts.width
+        lines = [s for paragraph in detail for s in (textwrap.wrap(paragraph, width) or [''])]
+        body = menu('THE BACK OF YOUR COPY', rows, panel.cursor, '\n'.join(lines),
+                    'Up/down chooses a line. Esc/B puts the pen down.')
+        body.update(kind='contracts', illustration=job.illustration, page=1, pages=1,
+                    columns=['Up/down    '+str(panel.cursor+1)+'/'+str(len(rows))],
+                    actions=[{'key': 'enter', 'label': label}])
+        return body
+
+    def inscribe(self, session: Session, panel: Panel) -> None:
+        pid = session.player_id
+        job = self.paper(pid, panel.writing)
+        choice = job.inscriptions[panel.cursor]
+        if self.written(pid, job) == choice:
+            panel.put_down_pen()
+            return
+        player = self.game.players[pid]
+        notes = {**player.progress.get('inscriptions', {}), job.id: choice.id}
+        commerce = self.owner.commerce
+
+        def committed(success: bool) -> None:
+            self.owner.log(pid, 'You write: '+choice.line if success
+                           else 'The line could not be saved. Your old copy stands.')
+
+        if not commerce.settle(player, {'progress': {**player.progress, 'inscriptions': notes}},
+                               commerce.items, commerce.caches, commerce.serial, committed):
+            raise ValueError('Give the last transfer a moment.')
+
     def body(self, session: Session, panel: Panel) -> dict[str, Any]:
+        if panel.writing:
+            return self.writing(session, panel)
         settled = self.paid(session, panel)
         if settled:
             job = self.owner.content.contracts[settled.template]
@@ -448,6 +518,8 @@ class Panels:
             reward = self.owner.state.engine.quote(settled, reader)
             detail = [*self.copy(job.afterword), '', 'Paid: '+payment(reward, self.owner.content)]
             actions = [{'key': 'enter', 'label': 'work board'}]
+            if job.inscriptions:
+                actions.append({'key': 'p', 'label': 'pen'})
         else:
             detail, actions = self.card(session, panel, card_target)
             current = self.owner.state.engine.instances.get(card_target)
@@ -499,6 +571,17 @@ class Panels:
         owner, pid = self.owner, session.player_id
         if key in ('[', ']'):
             panel.page = max(0, panel.page + (1 if key == ']' else -1))
+            return
+        if panel.writing:
+            if key == 'enter':
+                self.inscribe(session, panel)
+            return
+        if key == 'p' and panel.tab != 'journal':
+            target = panel.submitted if self.paid(session, panel) else selected
+            job = self.paper(pid, target)
+            previous = self.written(pid, job)
+            panel.writing, panel.return_row, panel.page = target, panel.cursor, 0
+            panel.cursor = job.inscriptions.index(previous) if previous else 0
             return
         panel.submitted = ''
         if key == 'enter':
@@ -615,7 +698,9 @@ class Panels:
         try:
             if panel:
                 if name == 'menu_close' or key.lower() in ('escape', 'b'):
-                    if panel.confirmation:
+                    if panel.writing:
+                        panel.put_down_pen()
+                    elif panel.confirmation:
                         verb, target, _ = panel.confirmation
                         proposal = owner.proposals.get(target)
                         if verb == 'start' and proposal and proposal.roster == (session.player_id,):
@@ -627,6 +712,9 @@ class Panels:
                         self.close(session)
                     return True
                 if name == 'menu_cursor' and type(args.get('delta')) is int and not panel.confirmation:
+                    if panel.writing:
+                        panel.cursor = max(0, panel.cursor + args['delta'])
+                        return True
                     if self.paid(session, panel):
                         return True
                     panel.submitted = ''

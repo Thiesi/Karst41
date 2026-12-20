@@ -249,6 +249,23 @@
       "id": "vesper-night-drones",
       "name": "Notices in the Terraces",
       "illustration": "slip-notice",
+      "inscriptions": [
+        {
+          "id": "neighbour",
+          "line": "I am somebody's neighbour.",
+          "lead": "Show Mrs. Oduya at Stairwell C. There's room under your name for hers."
+        },
+        {
+          "id": "witness",
+          "line": "I'll be there for the next one.",
+          "lead": "Show Nurse Okafor back at the hall. She's the one who had a hand under your head."
+        },
+        {
+          "id": "debt",
+          "line": "I owe them nothing.",
+          "lead": "Show Dolf at the Halo. He came out of a vat too."
+        }
+      ],
       "pitch": [
         "\"Three drones at the letting office. Serving notices on the wrong doors. Mrs. Oduya's had four. She's folded her good coat into a bag.\"",
         "\"Stop them. Take something for the bleeding. They hit back.\""

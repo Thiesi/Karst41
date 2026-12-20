@@ -108,3 +108,25 @@ world on its matching game and content version.
   stays in view, and an unavailable picture or a long page still has
   the ordinary contract layout. An offer, a helper, a failed write or
   a recalled key does not count as a payout.
+
+## The line on the back
+
+* The pen on the last job is yours to pick up. From that receipt, or
+  from its entry under Q, D, P brings up three lines you could write.
+  Arrows preview, Enter keeps a line, Esc puts down the pen. It can be
+  changed. Showing the words to Mrs. Oduya, Okafor or Dolf opens a
+  different conversation. Only the paid reader can write on their own
+  copy. No other player receives the text.
+* A validated inscription id lives in the existing player progress
+  record via commerce settlement. The new dialogue condition `wrote`
+  requires both personal completion and that saved id. There is no
+  inventory item to trade, new currency, mechanical reward, extra
+  lease right or publication. Ordinary questions write no flags.
+* The cast now allows questions at Stairwell C. The original eight
+  greetings and three later reactions still have their stage tests.
+  The four invitations to actually collect pay supersede the generic
+  follow-up at that point. The first-job forecast and longer-term
+  rumour still work. These are proposed changes to the previously
+  approved speech order in #316 and to the silent offers in #345.
+  The new dialogue, paperwork and incidental character details need
+  editorial approval before adoption.

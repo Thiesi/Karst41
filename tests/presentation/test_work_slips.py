@@ -138,3 +138,67 @@ def test_slips_are_checked_by_the_installed_content_validator() -> None:
     errors = str(validate(broken))
     for label in ('missing-drawing', 'pitch', 'afterword'):
         assert label in errors
+
+
+def test_handwriting_belongs_to_the_paid_reader_and_their_last_saved_line(tree: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(tree)
+    owner.state.engine.completed[pid].update(JOBS[:-1])
+    place(game, client, 'sodium-tin-halo', (34, 11))
+    session, panels, slug = client.session, owner.panels, JOBS[-1]
+    panel = Panel(1, 'vesper', 'vesper')
+    panels.menus[session.id] = panel
+    iid = take(game, client, owner, pid, slug)
+
+    def send(frame: Frame) -> None:
+        assert panels.input(session, frame, 2)
+
+    def key(name: str) -> None:
+        send(Frame('key', {'k': name}))
+
+    def readers() -> set[str]:
+        return {did for did in ('stairwell-c-oduya', 'dolf', 'okafor')
+                for o in game.core.dialogue.offers(session, tree.dialogue[did]) if o.ref == 'ask-copy'}
+
+    with pytest.raises(ValueError):
+        panels.paper(pid, iid)
+    job = owner.state.engine.instances[iid]
+    job.state, job.index = 'complete', len(job.stages)
+    job.contributions.add(pid)
+    key('t')
+    key('y')
+    game.commit_commerce()
+    assert not readers()
+    key('p')
+    key('b')
+    assert panels.body(session, panel)['receipt'] and not game.commit_commerce()
+    key('p')
+    key('enter')
+    assert not readers() and game.commit_commerce(error=True)
+    assert not readers()
+    key('enter')
+    game.commit_commerce()
+    assert readers() == {'stairwell-c-oduya'}
+    body = panels.body(session, panel)
+    assert 'Mrs. Oduya' in body['detail']
+    old = body['rows'][body['cursor']]['id']
+    send(Frame('intent', {'name': 'menu_cursor', 'args': {'delta': 1}}))
+    send(Frame('intent', {'name': 'menu_select', 'args': {'key': 'enter', 'row': old},
+                          'request_id': 'ink-1', 'expected_revision': session.view_revision}))
+    assert not game.commit_commerce()  # A delayed key cannot sign the next line.
+    key('enter')
+    assert readers() == {'stairwell-c-oduya'}
+    game.commit_commerce()
+    assert readers() == {'okafor'}
+    key('enter')  # Put it down.
+    key('escape')
+    key('q')
+    key('d')
+    panel = panels.menus[session.id]
+    assert 'Nurse' in panels.body(session, panel)['detail']
+    key('p')
+    send(Frame('intent', {'name': 'menu_cursor', 'args': {'delta': 1}}))
+    key('enter')
+    game.commit_commerce()
+    assert readers() == {'dolf'}
+    assert owner.game.players[pid].progress['inscriptions'] == {slug: 'debt'}
+    assert len(owner.state.engine.claims) == 1

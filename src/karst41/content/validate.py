@@ -1754,6 +1754,17 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            if con.inscriptions:
+                if not con.afterword or len(con.inscriptions) > 8:
+                    self.report(*owner, "inscriptions need an afterword and at most eight choices")
+                if len({i.id for i in con.inscriptions}) != len(con.inscriptions):
+                    self.report(*owner, "duplicate inscription id")
+                for i in con.inscriptions:
+                    if (not i.id or not i.id.isascii() or not i.id.replace('-', '').isalnum()
+                            or len(i.id) > 32 or len(i.line) > 39 or len(i.lead) > 110
+                            or any(not t.strip() or not t.isascii() or not t.isprintable()
+                                   for t in (i.line, i.lead))):
+                        self.report(*owner, "expected a short id, one 39-cell inscription and a short lead")
             if con.afterword and not con.story:
                 self.report(*owner, "only permanent story jobs have an afterword")
             if con.illustration:
@@ -2003,6 +2014,9 @@ class _Validator:
                 self.ref("factions", arg, owner, label, name)
             elif kind == "CONTRACT":
                 self.ref("contracts", arg, owner, label, name)
+            elif kind == "INSCRIPTION" and (job := self.t.contracts.get(args[0])):
+                if arg not in {i.id for i in job.inscriptions}:
+                    self.report(*owner, f"{label}: {args[0]} has no inscription {arg!r}", name)
             elif kind == "ITEM":
                 self.ref("items", arg, owner, label, name)
             elif kind == "EVENT":

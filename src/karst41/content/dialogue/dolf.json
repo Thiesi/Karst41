@@ -36,6 +36,18 @@
       "required": false
     },
     {
+      "id": "ask-copy",
+      "text": "Depends. First day out, someone lent me a shirt. I've bought about forty shirts for people since. Still feel like I owe the first one. Sablier? No.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-owner",
+      "text": "I put my gun down on this bar and told her I was through with firing it. She handed me a wet cloth. Said to start with the ring I'd left on the wood.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Row's neutral. I'm the reason it stays that way when Sable's not looking.",
       "when": [],
@@ -62,6 +74,24 @@
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "Show him your copy",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "asks": "I owe them nothing. Do you think that's true?",
+      "when": [
+        "wrote vesper-night-drones debt"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How did you end up here?",
+      "hotkey": "o",
+      "ref": "ask-owner",
+      "asks": "Did she hire you?",
+      "when": []
     }
   ],
   "barks": []

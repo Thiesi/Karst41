@@ -1241,6 +1241,14 @@ class StreetLead:
 
 
 @dataclass(frozen=True)
+class Inscription:
+    """One of the lines a reader can put on their own copy."""
+    id: str
+    line: str
+    lead: str
+
+
+@dataclass(frozen=True)
 class ContractTemplate:
     id: str
     giver: str = field(metadata=_key("faction"))
@@ -1279,6 +1287,7 @@ class ContractTemplate:
     """Personal copy. Only a paid participant can read it or file it under Done."""
     illustration: str = ""
     """Public drawing of the work, safe to show before acceptance."""
+    inscriptions: tuple[Inscription, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1373,6 +1382,7 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "has_contract": ("CONTRACT",),
     "contract_stage": ("CONTRACT", "N"),
     "completed_contract": ("CONTRACT",),
+    "wrote": ("CONTRACT", "INSCRIPTION"),
     "has_item": ("ITEM",),
     "season_stage": ("STAGE",),
     "chronicle_choice": ("N", "OPTION"),

@@ -131,6 +131,7 @@ class Dialogue:
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed,
+            inscriptions=dict(player.progress.get('inscriptions', {})),
             evidence=frozenset(contracts.state.journal.get(player.id, ())), receipts=receipts,
             services={sid: node.state for sid, node in contracts.state.services.nodes.items()},
             season_stage=season.stage, chronicle=dict(season.choices or {}),
