@@ -154,6 +154,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     header_notice = toast if notice_in_header else None
     if kind == 'zone':
         zone.render(buffer, body, layout, paint, notice=header_notice)
+    elif kind == 'dead' and records.reprint(buffer, body, layout.full_text_area, paint):
+        pass
     elif (kind == 'text' and body.get('band')
           and records.wrist(buffer, body, layout.full_text_area, paint)):
         pass

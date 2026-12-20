@@ -14,6 +14,7 @@ from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
 from karst41.server.protocol import Frame
+from karst41.server.combat import reprint
 from karst41.server.lattice.copies import copies
 from karst41.server.commerce import CommerceMenu
 from karst41.server.sessions import Session
@@ -200,6 +201,8 @@ class Panels:
                     for eid, record in owner.state.journal.get(pid, {}).items()]
             rows.extend({'id': key, 'cells': ['Copy   ' + copy.name]}
                         for key, copy in copies(self.game.players[pid], owner.content).items())
+            if self.game.players[pid].progress.get('last_decant'):
+                rows.append({'id': 'receipt:decant', 'cells': ['Sablier   Last decant']})
             if owner.effects.patrols(pid):
                 rows.append({'id': 'intel:patrol', 'cells': ['Published patrol telemetry']})
             return rows
@@ -247,6 +250,8 @@ class Panels:
                 page = copies(self.game.players[pid], owner.content).get(selected)
                 if page:
                     return [page.name, page.where, '', *page.text.splitlines()], actions
+            if selected == 'receipt:decant' and (data := self.game.players[pid].progress.get('last_decant')):
+                return reprint.account(data, owner.content, owner.now()), actions
             if selected == 'intel:patrol':
                 return ['Observed: current published NPC patrol routes.',
                         'Source says: committed local telemetry.',

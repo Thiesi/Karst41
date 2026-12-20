@@ -209,3 +209,22 @@ when the actor is in the caller's disclosed list. Ordinary maintenance
 and courier drones now have the drone silhouette. Their rules remain
 NPC rules. This is a proposed change to the input, class and visual
 contracts. It does not implement the separate draw and holster proposal.
+
+## The second body
+
+The five seconds for a crew pickup no longer show a clone bill.
+A committed death prints the new body beside your account. The
+existing save transaction records a single private `last_decant` in
+character progress. It contains the costs, fade, number of dropped
+stacks, place and expiry. Q, J keeps the last bill. A failed write
+doesn't replace it. The decision to keep this record needs review.
+
+After a drop, M, W adds **Where you fell** on the illustrated streets
+for the existing five-minute recovery period. The last row points to
+the next ordinary exit, then to the remembered site. It uses the crew
+and contract route search. It has no connection to the state of the
+loot. Crossings, access and recovery all still require the usual keys.
+The first test from the tank found no public way through the hall.
+A two-tile trolley lane now joins all three halls and is part of their
+public chart. Walking back from the tank now reaches the Block Street
+exit. No cost, bank, insurance, crew right or timer has changed.

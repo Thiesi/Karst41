@@ -61,6 +61,7 @@ class ZoneSimulation:
         self.serial = 0
         self.me_provider: Callable[[Session], dict[str, Any]] = lambda session: {}
         self.target_provider: Callable[[Actor], dict[str, Any] | None] | None = None
+        self.personal_sign: Callable[[Session], on_foot.Sign | None] = lambda session: None
         self.sight_clock: Callable[[Actor, int], object] | None = None
         self.sight_provider: Callable[[Actor, Session, dict[str, Any], int], dict[str, str] | None] | None = None
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str] | None = None
@@ -300,9 +301,14 @@ class ZoneSimulation:
             return True
         return False
 
-    def ways(self, zone: str) -> tuple[on_foot.Sign, ...]:
+    def ways(self, zone: str, session: Session | None = None) -> tuple[on_foot.Sign, ...]:
         look = self.world.content.looks.get(zone)
-        return look.ways if look else ()
+        public = look.ways if look else ()
+        # A temporary personal destination is always last. Its expiry can
+        # never redirect an earlier Enter onto a different row.
+        if public and session and (entry := self.personal_sign(session)):
+            return (*public, entry)
+        return public
 
     def street_body(self, session: Session) -> dict[str, Any]:
         view = self.views.get(session.id)
@@ -370,7 +376,7 @@ class ZoneSimulation:
 
     def foot_input(self, session: Session, avatar: Avatar, frame: Frame,
                    action: str, cursor: int) -> None:
-        signs = self.ways(avatar.zone)
+        signs = self.ways(avatar.zone, session)
         args = frame.data.get("args", {})
         if action == "menu_cursor" and type(args.get("delta")) is int:
             self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), ON_FOOT)
@@ -552,9 +558,12 @@ class ZoneSimulation:
             elif session.id in self.maps:
                 cursor, page = self.maps[session.id]
                 body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])
-                if page == ON_FOOT and (ways := self.ways(avatar.zone)):
+                if page == ON_FOOT and (ways := self.ways(avatar.zone, session)):
                     kind = "menu"
                     name = self.world.content.zones[avatar.zone].meta.name
+                    if cursor >= len(ways):  # A personal note has expired.
+                        cursor = len(ways) - 1
+                        self.maps[session.id] = cursor, page
                     overlay = on_foot.wayfinding(name, ways, avatar.actor.position, cursor)
                 elif page is None:
                     if self.ways(avatar.zone):

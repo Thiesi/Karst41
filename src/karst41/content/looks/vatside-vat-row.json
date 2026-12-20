@@ -24,6 +24,16 @@
     {"at": [61, 22], "text": " OUT ", "role": "thing_sign_street"}
   ],
   "marks": [
+    {"line": [[6, 17],[16, 17]], "glyph": "═", "role": "stool"},
+    {"line": [[18, 17],[42, 17]], "glyph": "═", "role": "stool"},
+    {"line": [[44, 17],[68, 17]], "glyph": "═", "role": "stool"},
+    {"line": [[70, 17],[83, 17]], "glyph": "═", "role": "stool"},
+    {"at": [5, 16], "text": "← CLINICS", "role": "guide_blue"},
+    {"at": [20, 16], "text": "BLOCK ST →", "role": "guide"},
+    {"at": [36, 16], "text": "← 01", "role": "road"},
+    {"at": [46, 16], "text": "03 →", "role": "road"},
+    {"at": [55, 16], "text": "TROLLEY LANE", "role": "road"},
+    {"at": [72, 16], "text": "BLOCK ST →", "role": "guide"},
     {"at": [5, 3], "text": "← CLINICS", "role": "guide_blue"},
     {"at": [68, 3], "text": "BLOCK STREET →", "role": "guide"},
     {"at": [33, 5], "text": "FILTER WATER   ────", "role": "stool"},
@@ -53,6 +63,7 @@
     {"at": [64, 7], "text": "↓ 03", "role": "window_cool"}
   ],
   "observations": [
+    {"rect": [1,16,88,2], "text": "The trolley wheels cut two silver tracks."},
     {"rect": [8, 10, 18, 12], "text": "A light comes on. Your breath fogs the next tank."},
     {"rect": [34, 10, 18, 12], "text": "A heartbeat. You check your pulse. It is slower."},
     {"rect": [60, 10, 18, 12], "text": "No names in this hall. Just dates."},

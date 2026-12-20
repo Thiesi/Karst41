@@ -102,3 +102,40 @@ def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bo
         role = 'log_danger' if i == len(lines)-1 and row else 'panel_text'
         buf.put(left, top + 9 + i, row, paint(role))
     return True
+
+
+def reprint(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """The down window is a chance for pickup. Only death gets a new scan."""
+    data = body.get('reprint')
+    if not data:
+        return False
+    down = data['down']
+    scan = str(data['scan'])
+    art = paint.pictures.get(scan, area.height) if scan else None
+    gap = 5 if area.width > 90 else 2
+    space = art.width + gap if art and art.width + gap + 40 <= area.width else 0
+    width = min(area.width - space, 56)
+    name = str(data['name'])
+    lines = [(line, i) for i, row in enumerate(body['lines'][1:])
+             for line in (wrap_text(str(row), width) or [''])]
+    height = len(lines) + 4
+    if height > area.height or display_width(name) > width - 12:
+        return False
+    x = area.x + (area.width - width - space) // 2
+    top = area.y + (area.height - height) // 2
+    if space:
+        paint.pictures.draw(buf, scan, Rect(x, area.y, art.width, area.height))
+        x += space
+    role = 'log_danger' if down else 'paper_light'
+    seconds = f"{body['seconds_left']} s"
+    label = "CREW PICKUP" if down else "CONTINUITY RECORD"
+    buf.put(x, top, label, paint(role, bold=True))
+    buf.put(x, top + 1, name, paint('panel_strong', bold=True))
+    buf.put(x + width - len(seconds), top + 1, seconds, paint(role, bold=True))
+    n = max(0, min(width, width * body['seconds_left'] // max(1, data['total'])))
+    buf.put(x, top + 2, '▀' * n, paint(role))
+    buf.put(x + n, top + 2, '─' * (width - n), paint('panel_rule'))
+    for i, (text, source) in enumerate(lines):
+        ink = 'log_speech' if source == 0 else role if source in (1, 5) else 'panel_text'
+        buf.put(x, top + 4 + i, text, paint(ink, bold=down and source == 1))
+    return True

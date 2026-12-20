@@ -4,6 +4,7 @@ Game design 4, 5.3, 5.4 and 7.3. No I/O or wall-clock reads occur here.
 """
 
 from karst41.hints import key_name, keymap_named
+from karst41.server.combat import reprint
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from collections import deque
@@ -66,6 +67,7 @@ class Combat:
         self.sim.target_provider = self.target_view
         self.sim.sight_clock = self.sight_time
         self.sim.sight_provider = self.sight
+        self.sim.personal_sign = self.recovery_sign
         self.sim.cover_relation_provider = self.presented_relation
         self.sim.pvp_provider = self.pvp_eligible
         self.game.combat = self
@@ -720,7 +722,7 @@ class Combat:
                 controller = self.game.progression.controller(responsible) if responsible is not None else None
                 self.game.players[target.id].progress["combat"] = {"stage":"down", "until":self.now()+rules.DOWN_SECONDS,
                     "killer":controller.id if controller else source_id}
-                self.log(target,"You are down. A nearby ally can press E to pick you up.",True)
+                self.log(target,"You are down. A crew member beside you can press E to pick you up.",True)
             else:
                 if source is not None:
                     self.npc_death_hook(responsible, target)
@@ -745,6 +747,11 @@ class Combat:
     def next_serial(self) -> int:
         return max(self.commerce.serial,max((int(i.rsplit(":",1)[-1]) for i in self.commerce.items),default=0))
 
+    def recovery_sign(self, session: Session) -> tuple[int, int, str, str] | None:
+        player = self.game.players.get(session.player_id)
+        actor = self.actor(player) if player else None
+        return reprint.way(self.world, actor, player, self.now()) if player and actor else None
+
     def die(self, player: Player, actor: Actor) -> None:
         if player.id in self.pending_deaths or self.commerce.pending: return
         progress = deepcopy(player.progress)
@@ -764,6 +771,8 @@ class Combat:
                 equipment = {s:i for s,i in equipment.items() if i not in dropped}
         hand,debt,xp,charge = rules.clone_settlement(player.chits_hand,player.grade,player.xp,character.grade_threshold(player.grade),player.clone_debt)
         state["charge"] = charge
+        progress["last_decant"] = reprint.receipt(player, self.now(), charge, player.chits_hand - hand,
+                                                   debt, player.xp - xp, len(player.inventory) - len(inventory))
         # S44: the death's own durable patch clears the keeper's answer,
         # online or offline, and keeps the respawn line across a restart.
         settled = self.keeper_settles(player)
@@ -1221,9 +1230,7 @@ class Combat:
                 if session:
                     self.game.screens.pop(session.id,None)
                     self.commerce.menus.pop(session.id,None)
-                    self.sim.external_views[session.id] = "dead",{"title":"DOWN" if state["stage"]=="down" else "SABLIER DECANT",
-                        "seconds_left":max(0,ceil(state["until"]-now)),"lines":[f"{max(0,ceil(state['until']-now))} seconds.",
-                            *self.content.text["dead-screen"].body.splitlines(),f"Clone charge {state.get('charge',0)}. Debt owed {player.clone_debt}."],"hint":"Your log remains below. Ctrl-X leaves; the timer continues.","clear_prompt":True}
+                    self.sim.external_views[session.id] = "dead", reprint.page(player, state, session, self.content, now)
                 continue
             if actor.zone:
                 self.training_provider(player,actor,tick)
