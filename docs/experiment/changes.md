@@ -93,3 +93,18 @@ world on its matching game and content version.
   notices take you to the letting office. An unseen drone has no map
   pin. Once one is in sight it can replace the fixed address. Both
   starting points are the same public signs anyone can walk to.
+
+## Vesper's work
+
+* Her first offer now speaks to you before it quotes the rules. The
+  passage in Story Arcs is adapted to the actual communal hatch and
+  the jobs the bar can offer. The legal limit, pay and standing don't
+  change. The existing eight introductions stay eight until the Lamp
+  Compact is built (Game §9). The handover lines commissioned in #316
+  remain. Checking, releasing and taking now have distinct receipts.
+* Four public illustrations show the things on the bar. Each job has
+  an afterword. The board only shows it on a committed personal payout.
+  It can be read again under Done. The world keeps moving, the log
+  stays in view, and an unavailable picture or a long page still has
+  the ordinary contract layout. An offer, a helper, a failed write or
+  a recalled key does not count as a payout.

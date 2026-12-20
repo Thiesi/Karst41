@@ -7,7 +7,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
-from karst41.door.present import chrome, tram, zone
+from karst41.door.present import chrome, slips, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
@@ -51,9 +51,14 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         shape = shape.for_detail(len(wrap_text(str(body.get('detail', '')), shape.detail.width)))
     rows, cursor = body.get('rows', []), body.get('cursor', 0)
     header, listing = shape.listing_for(len(rows))
+    contracts = body.get('kind') == 'contracts'
     if header:
         label = '  '.join(str(c.get('label', c)) if isinstance(c, dict) else str(c) for c in body.get('columns', []))
         buffer.put(shape.columns.x, shape.columns.y, truncate(label, shape.columns.width), paint('panel_label'))
+    elif contracts:
+        page = f"{body.get('page', 1)}/{body.get('pages', 1)}"
+        counter = f" {cursor + 1}/{len(rows)}   page {page} " if type(cursor) is int else ' '+page+' '
+        buffer.put(listing.right - len(counter), layout.overlay.y, counter, paint('panel_label'))
     selected = cursor if type(cursor) is int else next((i for i, row in enumerate(rows) if row.get('id') == cursor), 0)
     available = listing.height
     first = max(0, min(len(rows) - max(1, available), selected - max(1, available) + 1))
@@ -63,10 +68,27 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         chosen = cursor == index or cursor == row.get('id')
         buffer.put(listing.x, listing.y + index - first, text,
                    paint('paper_light' if chosen else 'panel_text', reverse=chosen))
+    if layout.wide:
+        for y in range(shape.detail.y, shape.detail.bottom):
+            buffer.put(shape.detail.x - 1, y, '│', paint('panel_rule'))
+        if contracts:
+            slips.illustration(buffer, body, listing, len(rows), paint)
+    paragraph = 'panel_text'
     for index, line in enumerate(fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)):
-        buffer.put(shape.detail.x, shape.detail.y + index, line, paint('panel_text'))
+        if contracts:
+            if line.startswith('"'):
+                paragraph = 'log_speech'
+            if not line:
+                paragraph = 'panel_text'
+        role = paragraph
+        if line.startswith(('Your solo reward:', 'Your reward:', 'Paid:')):
+            role = 'log_reward'
+        elif line.startswith(('Commit ', 'Next:', 'Requires:', 'Action:', 'Cost:', 'Route:', 'Deadline:')):
+            role = 'paper_light'
+        buffer.put(shape.detail.x, shape.detail.y + index, line, paint(role))
+    renderer = slips.keys if contracts else key_row
     buffer.put(shape.actions.x, shape.actions.y,
-               key_row(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
+               renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
 def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
@@ -137,6 +159,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         render_lattice(buffer, body, layout, paint.palette)
     elif (kind == 'menu' and body.get('kind') == 'talker'
           and conversation(buffer, body, layout.full_text_area, paint)):
+        pass
+    elif (kind == 'menu' and body.get('kind') == 'contracts'
+          and slips.receipt(buffer, body, layout.full_text_area, paint)):
         pass
     elif kind == 'menu':
         area = layout.overlay

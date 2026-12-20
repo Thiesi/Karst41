@@ -3724,7 +3724,7 @@
       "tier": 1,
       "weight": 0.5,
       "base_price": 0,
-      "description": "A package behind a door that sticks.",
+      "description": "The cord bites into the brown paper. A label in block capitals. HALO.",
       "secured_default": true,
       "quality": {
         "kind": "none",
@@ -3738,7 +3738,7 @@
       "tier": 1,
       "weight": 0.1,
       "base_price": 0,
-      "description": "",
+      "description": "The paper is almost transparent. You can feel a thumbprint in the seal.",
       "secured_default": true,
       "quality": {
         "kind": "none",

@@ -1273,6 +1273,12 @@ class ContractTemplate:
     """Offered only by the committed event source, never a board reroll."""
     leads: dict[str, StreetLead] = field(default_factory=dict)
     """Optional directions for a stage, by stage id."""
+    pitch: tuple[str, ...] = ()
+    """The giver's words on the offer, before the terms."""
+    afterword: tuple[str, ...] = ()
+    """Personal copy. Only a paid participant can read it or file it under Done."""
+    illustration: str = ""
+    """Public drawing of the work, safe to show before acceptance."""
 
 
 @dataclass(frozen=True)

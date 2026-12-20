@@ -1,0 +1,77 @@
+"""A signed copy at the work board. The server has already paid the reader."""
+
+from typing import Any
+
+from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.fit import key_row, wrap_text
+from karst41.door.present.paint import Paint
+from karst41.layout import Rect
+
+
+def label(buffer: CellBuffer, x: int, y: int, width: int, text: str, role: str, paint: Paint) -> None:
+    buffer.put(x, y, truncate(text, width), paint(role))
+
+
+def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """An object on the bar with a signed slip. Retain the normal paged
+    contract layout whenever any word, key or payment would be lost."""
+    ticket = body.get('receipt')
+    if not ticket or body.get('pages') != 1 or not body.get('rows'):
+        return False
+    name = str(body.get('illustration', ''))
+    picture = paint.pictures.get(name, area.height)
+    gap = 4 if area.width > 90 else 2
+    art = min(34 if area.width < 88 else 40, picture.width) if picture else 0
+    width = min(58, area.width - gap - art)
+    if not picture or width < 32 or area.height < picture.height - 1:
+        return False
+    title = str(body['rows'][0]['cells'][-1])
+    payee = 'PAID   /   '+str(ticket['name'])
+    if max(display_width(title), display_width(payee)) > width:
+        return False
+    chunks = [wrap_text(p, width) for p in ticket['paragraphs']]
+    length = sum(map(len, chunks))
+    spaces = len(chunks) - 1 if length + len(chunks) + 3 <= area.height else 0
+    height = length + spaces + 4
+    if height > area.height:
+        return False
+    left = area.x + (area.width - width - gap - art) // 2
+    x = left + art + gap
+    top = area.y + (area.height - height) // 2
+    paint.pictures.draw(buffer, name, Rect(left, area.y, art, area.height))
+    label(buffer, x, top, width, payee, 'log_reward', paint)
+    label(buffer, x, top+1, width, title, 'paper_light', paint)
+    y = top + 3
+    for i, lines in enumerate(chunks):
+        role = 'log_reward' if i == len(chunks)-1 else (
+            'log_speech' if lines and lines[0].startswith('"') else 'panel_text')
+        for line in lines:
+            label(buffer, x, y, width, line, role, paint)
+            y += 1
+        if spaces:
+            y += 1
+    keys = key_row(body.get('actions', []), 'leave', width)
+    label(buffer, x, top+height-1, width, keys, 'key_text', paint)
+    return True
+
+
+def illustration(buffer: CellBuffer, body: dict[str, Any], listing: Rect, used: int, paint: Paint) -> None:
+    """Only take unused lines. No overlap with a long list or the detail."""
+    area = Rect(listing.x, listing.y + used, listing.width, listing.height - used)
+    name = str(body.get('illustration', ''))
+    art = paint.pictures.get(name, area.height)
+    if art and art.width <= area.width and art.height - 1 <= area.height:
+        paint.pictures.draw(buffer, name, area)
+
+
+def keys(actions: list[dict[str, Any]], back: str, width: int) -> str:
+    """In a narrow contract card, keep the page controls and exit visible."""
+    complete = key_row(actions, back, 1000)
+    if display_width(complete) <= width:
+        return complete
+    short = {'previous': 'prev', 'journal': 'notes', 'work board': 'board'}
+    groups = [str(a['key'])+' '+short.get(a['label'], a['label']) for a in actions]
+    compact = ' '.join([*groups, 'Esc/B '+back])
+    if display_width(compact) <= width:
+        return compact
+    return key_row(actions, back, width)

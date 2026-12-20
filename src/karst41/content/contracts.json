@@ -4,6 +4,16 @@
     {
       "id": "vesper-first-thing",
       "name": "A thing in the Terraces",
+      "illustration": "slip-cord",
+      "pitch": [
+        "\"Two hundred. A thing in the Terraces. Block four, stairwell C. A parcel behind a door that's stuck. The super won't fix it. You bring the parcel here. I don't ask what's in it and neither do you.\"",
+        "\"It's contested up there. The constable's got a sandwich to finish. Consider it the second thing you've ever done.\""
+      ],
+      "afterword": [
+        "\"Good. That's a thing done. You'll find there are more.\"",
+        "Vesper cuts the cord. Eight little windows light up on the tablet. You watch your name go out to every faction in Karst.",
+        "\"Now they know you work. One more copy. Will you take it back to the woman who got you on your feet?\""
+      ],
       "faction": "vesper",
       "type": "fetch",
       "story": true,
@@ -44,6 +54,7 @@
           "input": "inspect",
           "completion": "observed",
           "receipt_key": "vesper-first-thing:check-latch",
+          "receipt_line": "No fault, says the service slip. A foil strip of pills glints through the grille.",
           "label": "Check the parcel hatch",
           "cost": "No fee. Inspect the latch; the journal shows both routes."
         },
@@ -58,6 +69,7 @@
           "input": "channel",
           "completion": "flipped",
           "receipt_key": "vesper-first-thing:release-latch",
+          "receipt_line": "A bolt draws back. The hatch knocks against the wall. Someone on the stairs lets out a breath.",
           "label": "Release the parcel hatch",
           "seconds": 5,
           "cost": "{interact}: manual 5 s, no fee. {jack}: adjacent loan terminal, flip 3 s, trace 0. Both sheltered.",
@@ -83,6 +95,7 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "vesper-first-thing:collect-parcel",
+          "receipt_line": "The cord cuts into the brown paper. The label says only HALO.",
           "label": "Collect Vesper's parcel"
         },
         {
@@ -110,6 +123,17 @@
     {
       "id": "vesper-night-envelope",
       "name": "An envelope for the Wake Hall",
+      "illustration": "slip-envelope",
+      "pitch": [
+        "\"Nurse Okafor. Wake Hall. Straight into her hand. You can turn it over all you like. It's the same colour on the back.\"",
+        "The paper is thin. You can make out the shape of the name on the first line. It's yours."
+      ],
+      "afterword": [
+        "\"You want to know what I wrote?\"",
+        "She turns her tablet round. The form has a box for the value of the thing delivered, a box for damage in transit. Underneath, in pen, an extra line.",
+        "I saw this one choose to come back.",
+        "\"There's a mistake in the city's books. This time it's me. Have a look?\""
+      ],
       "faction": "vesper",
       "type": "fetch",
       "story": true,
@@ -170,6 +194,16 @@
     {
       "id": "vesper-night-ledger",
       "name": "A line in the Ledger",
+      "illustration": "slip-ration",
+      "pitch": [
+        "\"The Ledger's got me down for a ration I never drew. Jack in at the Plaza. Find the Civic Ledger. Just read the line in Records. Leave the file where it is.\"",
+        "\"Loud gets your name to the Precinct. Louder brings Wardens to the chair.\""
+      ],
+      "afterword": [
+        "\"Twice in a minute? That'll be the clerk on the split shift. Poor sod.\"",
+        "She puts a thumb down twice on the wet bar. A pair of dark whorls.",
+        "\"Suppose it's a notice to quit. Wrong door. How many times does it have to happen before you start packing?\""
+      ],
       "leads": {
         "audit": {
           "zone": "core-plaza",
@@ -214,6 +248,17 @@
     {
       "id": "vesper-night-drones",
       "name": "Notices in the Terraces",
+      "illustration": "slip-notice",
+      "pitch": [
+        "\"Three drones at the letting office. Serving notices on the wrong doors. Mrs. Oduya's had four. She's folded her good coat into a bag.\"",
+        "\"Stop them. Take something for the bleeding. They hit back.\""
+      ],
+      "afterword": [
+        "Vesper lays a strip of paper on the bar. You know the type. FINAL. FINAL. FINAL.",
+        "On the back, in a small, careful hand, someone has written a list. A tin of pills. A good coat. A key.",
+        "\"Things she's put back where they belong. She says if you're ever up her way, knock.\"",
+        "Vesper leaves the pen on your side of the bar."
+      ],
       "leads": {
         "clear": {
           "zone": "terraces-blocks",

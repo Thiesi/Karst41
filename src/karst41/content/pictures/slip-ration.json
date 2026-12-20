@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "slip-ration",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "g": [
+      6,
+      72,
+      "#56B39D"
+    ],
+    "a": [
+      7,
+      152,
+      "#BCE1CB"
+    ],
+    "u": [
+      6,
+      66,
+      "#447979"
+    ],
+    "v": [
+      2,
+      23,
+      "#193F3B"
+    ],
+    "x": [
+      7,
+      230,
+      "#FFEFCE"
+    ],
+    "r": [
+      1,
+      124,
+      "#AB2C22"
+    ],
+    ",": [
+      0,
+      232,
+      "#090b0f"
+    ],
+    "d": [
+      0,
+      238,
+      "#3D4545"
+    ],
+    ":": [
+      0,
+      235,
+      "#222325"
+    ]
+  },
+  "rows": [
+    "........................................",
+    "........gggggggggggggggggggggggggg......",
+    "........auuuuuuuuuuuuuuuuuuuuuvggv......",
+    "........avaaaaaaaaaaaaaaaaaaavvggv......",
+    "........avavaaaaaaaaaaaaaaavavvggv......",
+    "........avaaaaaaaaaaaaaaaaaaavvvvv......",
+    "........avavauuuuuuuuuuuuuavavvvvv......",
+    "........avaaaaaaaaaaaaaaaaaaavvggv......",
+    "........avavaaaaaaaaaaaaxravavvggv......",
+    "........avaaaaaaaaaaaaaarraaavvvvv......",
+    "........avavaaaaaaaaaaaaxravavvvvv......",
+    "........avaaaaaaaaaaaaaarraaa,vddv......",
+    "........avavagggggggggggggava,vddv......",
+    "........avaaaaaaaaaaaaaaaaaaa,vddv......",
+    "........avavaaaaaaaaaaaaaaava,vddv......",
+    "........auggggggggggggggggggg,vddv......",
+    "........dduvuuuuuuuuuuuuuuuvuddddd......",
+    "........vvuuuuuuuuuuuuuuuuuuuvvvvv......",
+    "..........gvgggggggggggggggvg...........",
+    "........,,aaaaaaaaaaaaaaaaaaa,,,,,,,,...",
+    "......:::::::::::::::::::::::::::::.....",
+    "........................................"
+  ],
+  "lettering": [
+    [
+      13,
+      2,
+      "HALO  /  R01",
+      "v",
+      "a"
+    ],
+    [
+      13,
+      4,
+      "+1  RATION",
+      "v",
+      "a"
+    ],
+    [
+      13,
+      5,
+      "+1  RATION",
+      "v",
+      "a"
+    ]
+  ]
+}

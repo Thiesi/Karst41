@@ -1754,6 +1754,14 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            if con.afterword and not con.story:
+                self.report(*owner, "only permanent story jobs have an afterword")
+            if con.illustration:
+                self.ref('pictures', con.illustration, owner, 'illustration')
+            for field in ('pitch', 'afterword'):
+                for line in getattr(con, field):
+                    if not line.strip() or not line.isascii() or not line.isprintable():
+                        self.report(*owner, f"{field}: use printable, nonempty ASCII paragraphs")
             for stage_id, lead in con.leads.items():
                 look = self.t.looks.get(lead.zone)
                 if (not any(s.id == stage_id for s in stages) or not look
