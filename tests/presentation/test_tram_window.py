@@ -2,9 +2,12 @@
 
 from dataclasses import replace
 from math import ceil
+from pathlib import Path
+from typing import Any
 
 import pytest
 
+from karst41.content.loader import ContentTree, load_content
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
@@ -20,7 +23,22 @@ from tests.presentation.budget import Caller
 HUB = 'core-tram-hub'
 
 
-def test_only_listed_public_services_are_on_the_board(content_tree) -> None:
+@pytest.fixture(scope='module')
+def content_tree() -> ContentTree:
+    return load_content(Path(__file__).resolve().parents[2] / 'src/karst41/content')
+
+
+def hold(game: Any, bell: float) -> None:
+    # The committed interlock is authoritative. Each tick reconstructs
+    # the physical schedule from it, even mid-journey.
+    interlock = game.core.lattice.interlock
+    platform = HUB, 'to-clinics'
+    signal = interlock.sim.departures
+    assert signal.hold(platform, interlock.now(), bell)
+    interlock.state['holds'][':'.join(platform)] = list(signal.deadlines[platform])
+
+
+def test_only_listed_public_services_are_on_the_board(content_tree: ContentTree) -> None:
     holds = DepartureHolds()
     assert board(content_tree, 'sodium-row', holds, 87.5, None) == []
     assert [s['stop'] for s in board(content_tree, HUB, holds, 87.5, None)] == [
@@ -36,7 +54,7 @@ def test_only_listed_public_services_are_on_the_board(content_tree) -> None:
 
 
 @pytest.mark.parametrize('size', [(80, 24), (132, 50)])
-def test_a_hold_follows_the_passenger_and_does_not_obscure_the_station(content_tree, size) -> None:
+def test_a_hold_follows_the_passenger_and_does_not_obscure_the_station(content_tree: ContentTree, size: tuple[int, int]) -> None:
     caller = Caller(content_tree, *size, '256', HUB, presentation=True, start=(24, 14))
     display, game = caller.display, caller.game
     assert len(display.body['timetable']) == 2
@@ -46,7 +64,7 @@ def test_a_hold_follows_the_passenger_and_does_not_obscure_the_station(content_t
     assert trip is not None
     clock = game.clock
     old = trip.departure
-    assert game.core.characters.sim.departures.hold((HUB, 'to-clinics'), clock.now_utc().timestamp(), old)
+    hold(game, old)
     caller.tick(0.2)
     assert display.kind == 'zone' and display.body['boarding'] == 'Clinic Row'
     assert display.body['timetable'][0]['held']
@@ -66,7 +84,7 @@ def test_a_hold_follows_the_passenger_and_does_not_obscure_the_station(content_t
 
 @pytest.mark.parametrize('tier', ['16', '256', 'truecolor'])
 @pytest.mark.parametrize('size', [(80, 24), (120, 36), (132, 50)])
-def test_each_window_is_a_leg_of_one_ride(content_tree, tier: str, size: tuple[int, int]) -> None:
+def test_each_window_is_a_leg_of_one_ride(content_tree: ContentTree, tier: str, size: tuple[int, int]) -> None:
     ex = next(e for e in content_tree.zones[HUB].meta.exits if e.id == 'to-terraces-blocks')
     trip = schedule(ex, 87.5)
     trip.departed = True
@@ -92,7 +110,7 @@ def test_each_window_is_a_leg_of_one_ride(content_tree, tier: str, size: tuple[i
     assert all(lines) and len(set(lines)) == 3
 
 
-def test_crew_follow_their_own_signal_even_when_both_gates_are_busy(content_tree) -> None:
+def test_crew_follow_their_own_signal_even_when_both_gates_are_busy(content_tree: ContentTree) -> None:
     caller = Caller(content_tree, 80, 24, '16', HUB, presentation=True, start=(19, 28))
     game, clock = caller.game, caller.game.clock
     sim = game.core.characters.sim
@@ -102,7 +120,7 @@ def test_crew_follow_their_own_signal_even_when_both_gates_are_busy(content_tree
     gate = HUB, 'to-clinics'
     now = clock.now_utc().timestamp()
     bell = 90 * (int(now) // 90 + 1)
-    assert sim.departures.hold(gate, now, bell)
+    hold(game, bell)
     assert sim.departures.duty_second(gate, bell + 6) == 89
     assert sim.departures.duty_second((HUB, 'to-terraces-blocks'), bell + 6) == 6
     occupied = {ex.tile for ex in station.template.meta.exits}
