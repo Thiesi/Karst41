@@ -269,7 +269,12 @@ def test_an_inert_drone_reads_neutral_in_nearby_and_leaves_the_target_panel(game
     shown = next(entry for entry in model.body["actors"] if entry["id"] == drone.id)
     assert shown["glyph_id"] == "actor-drone"  # Still drawn as the drone.
     assert model.body["target"] is None
-    assert "none   Tab picks" in text and "Training drone" in text
+    # The illustrated street gives the idle target's space back to the
+    # room. Check the actual side panel after a diff on the same terminal.
+    side = model.layout.side
+    panel = [line[side.x:side.right] for line in text.splitlines()[side.y:side.bottom]]
+    assert "NEARBY" in panel[0] and "Training drone ~" in panel[1]
+    assert all("TARGET" not in line for line in panel)
 
 
 def test_leaving_an_inert_drone_removes_it_and_no_save_holds_the_pistol(game: HeadlessServer) -> None:
@@ -320,6 +325,14 @@ def test_the_terminal_lesson_enters_its_core_lifts_the_record_and_brings_it_back
     lift_record(game, client, presence)
     wake = manager.wakes[client.session.id]
     assert wake.lessons["lifted"]["asset"] == "lattice-training-record"
+    view = manager.sim.external_views[client.session.id][1]
+    assert view["wire_lesson"]["naming"] and view["room"]["data"][0]["recorded"]
+    assert not view["room"]["data"][0]["available"]
+    intent(game, client, "interact")
+    assert manager.sim.external_views[client.session.id][1]["rows"][0]["id"] == "read:lattice-training-record"
+    intent(game, client, "menu_select", row="read:lattice-training-record")
+    assert "WOULD NOT LET GO" in str(manager.sim.external_views[client.session.id][1]["rows"])
+    intent(game, client, "menu_close")
     logs = [line["text"] for f in game.frames_for(client) if f.type == "log" for line in f.data["lines"]]
     assert logs.count("Transfer committed: Your decant record.") == 1
     lift_record(game, client, presence)  # Idempotent: nothing more is written or logged.

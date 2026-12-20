@@ -14,6 +14,7 @@ from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
 from karst41.server.protocol import Frame
+from karst41.server.lattice.copies import copies
 from karst41.server.commerce import CommerceMenu
 from karst41.server.sessions import Session
 from karst41.server.wake import menu
@@ -197,6 +198,8 @@ class Panels:
         if panel.tab == 'journal':
             rows = [{'id': eid, 'cells': [record['observation']]}
                     for eid, record in owner.state.journal.get(pid, {}).items()]
+            rows.extend({'id': key, 'cells': ['Copy   ' + copy.name]}
+                        for key, copy in copies(self.game.players[pid], owner.content).items())
             if owner.effects.patrols(pid):
                 rows.append({'id': 'intel:patrol', 'cells': ['Published patrol telemetry']})
             return rows
@@ -240,6 +243,10 @@ class Panels:
             if obj.spec.params.get('trade_counter') and not panel.confirmation:
                 actions.append({'key': 'v', 'label': 'trade'})
         if panel.tab == 'journal':
+            if selected.startswith('copy:'):
+                page = copies(self.game.players[pid], owner.content).get(selected)
+                if page:
+                    return [page.name, page.where, '', *page.text.splitlines()], actions
             if selected == 'intel:patrol':
                 return ['Observed: current published NPC patrol routes.',
                         'Source says: committed local telemetry.',
@@ -247,7 +254,7 @@ class Panels:
                         *owner.effects.patrols(pid)], actions
             row = owner.state.journal.get(pid, {}).get(selected)
             if not row:
-                return ['Inspect a labelled objective to acquire a record.'], actions
+                return ['Inspect a labelled objective or copy a page in the Lattice.'], actions
             if panel.prose:
                 asset = owner.content.text.get(row['asset'])
                 return (asset.body.splitlines() if asset else ['No additional source text.']), actions

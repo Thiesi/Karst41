@@ -859,6 +859,14 @@ class Encounters:
             return f"{self.lat.season}:silt:{self.core(presence).graph.sites[data.id]}{suffix}"
         return f"{self.lat.season}:{presence.core}:{data.id}{suffix}"
 
+    def held_copy(self, presence: Presence, key: str) -> bool:
+        """A lesson sheet held until naming is already readable in the room."""
+        if not self.game.unread(presence.player_id):
+            return False
+        session = self.session(presence.player_id)
+        wake = self.game.wakes.get(session.id) if session else None
+        return bool(wake and wake.lessons.get("lifted", {}).get("key") == key)
+
     def start_lift(self, presence: Presence, target: str, generation: int) -> None:
         if not self.idle(presence):
             raise ValueError("Finish or cancel the current action first.")
@@ -993,6 +1001,8 @@ class Encounters:
                 if offer:
                     self.game.crews.registry.commit_offer(offer)
                 self.log(presence, "Transfer committed: "+(data.label or data.id)+".")
+                if data.scope == "identity" and data.kind == "text" and data.asset in self.content.text:
+                    self.log(presence, "Upstairs, press Q then J to read your copy.")
                 if kept:
                     self.log(presence, kept)
                 self.game.progression.notify_reward(player, reward)
@@ -1324,7 +1334,7 @@ class Encounters:
             # `:mission:unassigned`; a receipt under any earlier mission means
             # the caller already lifted it, and done beats locked.
             lifted = locked and any(k.startswith(key.rpartition(":mission:")[0]+":mission:") for k in receipts)
-            done = data.scope != "shared" and (key in receipts or lifted)
+            done = data.scope != "shared" and (key in receipts or lifted or self.held_copy(presence, key))
             read = done and data.kind == "text" and data.asset in self.content.text
             evidence = done and data.kind == "evidence" and data.asset in self.content.evidence
             rows.append({"id": "read:"+data.asset if read else "evidence:"+data.asset if evidence else f"lift:{data.id}:{source.generation}", "cells": [data.label or data.id,
@@ -1627,11 +1637,19 @@ class Encounters:
                         phase, remaining = ice.signal_phase(tick)
                         row["phase"] = f"{phase} {remaining/TICK_HZ:.1f}s"
             room = graph.room(presence.room)
+            if graph.spec.training:
+                body["wire_lesson"] = {
+                    "select": self.keys(presence, "{target_next}"),
+                    "open": self.keys(presence, "{interact}"),
+                    "naming": self.game.unread(player.id),
+                }
             data_rows = []
             for data in room.data:
                 key = self.source(presence, data)
                 source = self.lat.sources.refresh(key, data, tick)
-                recorded = data.scope != "shared" and key in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+                recorded = data.scope != "shared" and (
+                    key in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+                    or self.held_copy(presence, key))
                 data_rows.append({"id": data.id, "label": data.label or data.id, "kind": data.kind,
                     "amount": data.amount, "generation": source.generation,
                     "available": source.available and not recorded,

@@ -149,3 +149,20 @@ supplies. The doctor's desk was labelled as another vendor. It is now
 a desk you can look at. The doctor is still there to talk to. These
 are deliberate amendments to #316 and S48c. No template, loan, lease
 or card benefit has changed.
+
+## Things that come back up
+
+* A lift from an identity-scoped text source can now be read upstairs
+  under Q, J. This checks both halves of the character's existing
+  record, the asset and the matching source receipt. The source must
+  still be in the installed content. Copy text comes from that edition,
+  as in the room. Crew, mission and sibling characters' records are
+  excluded. Publication, forecasts and job evidence remain separate.
+* In the practice room an unnamed Wake can read the copy held against
+  their gurney number. It used to offer a second lift. The existing
+  character creation transaction still writes the two receipts.
+* Six sheets now have particulars of their own. The nurse's remark,
+  the kitchen, the signature on the civic roll, the neighbour's chit,
+  the relief shift and the old envelope jobs are proposed found texts.
+  These sheets grant no apartment, days, pay, faction or other benefit.
+  The Q, J label is the ordinary journal route on the street.
