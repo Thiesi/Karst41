@@ -148,6 +148,27 @@ class CellBuffer:
                 cells[-1] = Cell(style=cells[-1].style)
             self.cells[row_index][left:right] = cells
 
+    def blit(self, source: "CellBuffer", sx: int, sy: int, x: int, y: int, width: int, height: int) -> None:
+        """Translate a rectangle of measured cells. Clip both halves of a wide glyph together."""
+        start = max(0, -sx, -x)
+        for offset in range(max(0, -sy, -y), min(height, source.height - sy, self.height - y)):
+            row = self.cells[y + offset]
+            line = source.cells[sy + offset]
+            end = min(width, self.width - x - (y + offset == self.height - 1), source.width - sx)
+            if start >= end:
+                continue
+            left, right = x + start, x + end
+            if row[left].glyph == "":
+                self._clear_glyph(left, y + offset)
+            if right < self.width and row[right].glyph == "":
+                self._clear_glyph(right, y + offset)
+            cells = line[sx + start:sx + end]
+            if cells[0].glyph == "":
+                cells[0] = Cell(style=cells[0].style)
+            if sx + end < source.width and line[sx + end].glyph == "":
+                cells[-1] = Cell(style=cells[-1].style)
+            row[left:right] = cells
+
     def diff(self, previous: "CellBuffer | None") -> bytes:
         if previous is not None and (previous.width, previous.height) != (self.width, self.height):
             previous = None

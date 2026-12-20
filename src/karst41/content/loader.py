@@ -38,6 +38,7 @@ from karst41.content.formats import (
     read_text_asset,
 )
 from karst41.content.ids import valid_id
+from karst41.content.picture import problems_with
 
 # Files in a content tree that are not content (the shipped tree is
 # also a Python package).
@@ -123,6 +124,7 @@ class ContentTree:
     palette: s.Palette | None = None
     themes: s.ThemeTable | None = None
     looks: dict[str, s.Look] = field(default_factory=dict)
+    pictures: dict[str, s.Picture] = field(default_factory=dict)
     keymaps: s.KeymapTable | None = None
     silt: s.SiltRules | None = None
     walls: s.WallVoice | None = None
@@ -429,6 +431,11 @@ def _load_record_dirs(tree: ContentTree, layer: _Layer) -> None:
                 continue
             if dirname != "seasons" and not _check_id(tree, dirname, rid, rel, text):
                 continue
+            if isinstance(record, s.Picture):
+                defects = problems_with(record)
+                if defects:
+                    tree.load_problems.extend(Problem(rel, None, problem) for problem in defects)
+                    continue
             getattr(tree, dirname)[rid] = record
             tree.sources[(dirname, rid)] = rel
 

@@ -9,6 +9,7 @@ from math import atan2, cos, degrees, hypot, radians, sin
 
 from karst41.door.palette import Color, Palette, Style
 from karst41.place import Theme
+from karst41.door.present.pictures import Pictures
 
 KNOWN_FG, KNOWN_BG = 0.55, 0.62  # Known space: the same hues, about 55-60 per cent light.
 BAND_STEP = 8.0  # UI 2.2 / presentation decision, PR #110 comment 6528855270.
@@ -191,6 +192,7 @@ class Paint:
     the dimmed light of known-but-unseen space."""
 
     def __init__(self, palette: Palette) -> None:
+        self.pictures = Pictures(palette.tier)
         self.palette = palette
         self.tier = palette.tier
         self.dims: dict[Style, Style] = {}

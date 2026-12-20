@@ -393,6 +393,7 @@ TABLE_FILES: dict[str, tuple[str, type]] = {
 """Table file name to (list key and record kind, record type)."""
 
 RECORD_DIRS: dict[str, type] = {
+    "pictures": s.Picture,
     "looks": s.Look,
     "sectors": s.Sector,
     "cores": s.Core,

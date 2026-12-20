@@ -77,6 +77,25 @@ class Palette:
 
 
 @dataclass(frozen=True)
+class Picture:
+    """Public terminal illustration. Two indexed scanlines make one cell.
+
+    An ink gives ANSI, xterm and RGB values. Lettering is set at full
+    character resolution as (column, row, text, foreground, background).
+    Compact drawings are separately composed for short windows.
+    """
+
+    id: str
+    inks: dict[str, tuple[int, int, str]]
+    rows: tuple[str, ...]
+    small: tuple[str, ...] = ()
+    night: dict[str, tuple[int, int, str]] = field(default_factory=dict)
+    lettering: tuple[tuple[int, int, str, str, str], ...] = ()
+    small_lettering: tuple[tuple[int, int, str, str, str], ...] = ()
+    schema: int = CONTENT_SCHEMA
+
+
+@dataclass(frozen=True)
 class ThemeTable:
     themes: dict[str, Theme]
     schema: int = CONTENT_SCHEMA
