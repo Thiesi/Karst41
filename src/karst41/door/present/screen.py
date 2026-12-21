@@ -93,9 +93,9 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
                renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
-def keepsake(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
-    """Hand the print across. Its back can also be read in the private journal."""
-    item = body['keepsake']
+def close_up(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """A receiver, or a print whose back can be read in the private journal."""
+    item = body.get('keepsake') or body['still']
     offered = body.get('kind') == 'talker'
     if not offered and (not body.get('rows') or body.get('pages') != 1):
         return False
@@ -103,7 +103,9 @@ def keepsake(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint)
     x = area.x + (area.width - width) // 2
     actions = body.get('actions', ())
     if offered:
-        title = item['title'] + '   /   Kept in your journal   Q then J'
+        title = item['title']
+        if body.get('keepsake'):
+            title += '   /   Kept in your journal   Q then J'
         need = len(wrap_text(body['detail'], width)) + len(actions) + 2
         if any(display_width(a['label']) + 7 > width for a in actions):
             return False
@@ -222,7 +224,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
-    elif kind == 'menu' and body.get('keepsake') and keepsake(buffer, body, layout.full_text_area, paint):
+    elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))
+          and close_up(buffer, body, layout.full_text_area, paint)):
         pass
     elif (kind == 'menu' and body.get('kind') == 'talker'
           and conversation(buffer, body, layout.full_text_area, paint)):

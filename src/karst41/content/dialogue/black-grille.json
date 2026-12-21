@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "black-grille",
+  "name": "Clinic intercom",
+  "title": "Behind Hall Three",
+  "faction": "sable",
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "fees",
+      "text": "In the Sink they fit it at six tenths of list. Fifteen times in a hundred, it doesn't take. You lose the part. No bookings here.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "part",
+      "text": "Three screens. A lamp. The same chair Sablier uses. Longer straps.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "today",
+      "text": "North road. Head left for Clinic Row. Stand at the counter in the main clinic. If you see the bank, take two steps left.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "mark",
+      "text": "The house on Sodium Row can afford a sign. Sable buys me a little brass plate. I keep it on this side.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "shaft",
+      "text": "Shut till the concrete sets. Water still gets through. They don't have to make the holes very big for water.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "same",
+      "text": "I can tell when people have come back. They check all the pockets. Even the ones nobody gets to.",
+      "when": [
+        "reprinted"
+      ],
+      "required": true
+    },
+    {
+      "id": "patch",
+      "text": "You're dripping. Go to the counter on Clinic Row. They're taking walk-ins.",
+      "when": [
+        "hurt"
+      ],
+      "required": true
+    },
+    {
+      "id": "meet",
+      "text": "I can give you a price through the door. I can't give you a new spine through it. We're closed.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "sleep",
+      "text": "Who are you looking for? Nobody here signs their work.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "What's the price?",
+      "hotkey": "f",
+      "ref": "fees",
+      "asks": "What's the price?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What's behind the door?",
+      "hotkey": "p",
+      "ref": "part",
+      "asks": "What's behind the door?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where can I get work done?",
+      "hotkey": "r",
+      "ref": "today",
+      "asks": "Where can I get work done?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why no sign?",
+      "hotkey": "h",
+      "ref": "mark",
+      "asks": "Why no sign?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What about the ladder?",
+      "hotkey": "l",
+      "ref": "shaft",
+      "asks": "What about the ladder?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

@@ -5,15 +5,60 @@
   "district": "Vatside",
   "charted": true,
   "public": [
-    [0,0,90,10],
-    [0,10,8,12],
-    [26,10,8,12],
-    [52,10,8,12],
-    [78,10,12,12],
-    [0,22,90,14],
-    [8,16,18,2],
-    [34,16,18,2],
-    [60,16,18,2]
+    [
+      0,
+      0,
+      90,
+      10
+    ],
+    [
+      0,
+      10,
+      8,
+      12
+    ],
+    [
+      26,
+      10,
+      8,
+      12
+    ],
+    [
+      52,
+      10,
+      8,
+      12
+    ],
+    [
+      78,
+      10,
+      12,
+      12
+    ],
+    [
+      0,
+      22,
+      90,
+      14
+    ],
+    [
+      8,
+      16,
+      18,
+      2
+    ],
+    [
+      34,
+      16,
+      18,
+      2
+    ],
+    [
+      60,
+      16,
+      18,
+      2
+    ]
   ],
   "safety": "contested",
   "sight_radius": 9,
@@ -51,6 +96,20 @@
   ],
   "objects": [
     {
+      "id": "return-glass",
+      "tile": [
+        43,
+        16
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Test glass",
+        "dialogue": "test-glass",
+        "look": "You see a hand in the tank waiting to go to Wake Hall."
+      }
+    },
+    {
       "id": "black-clinic",
       "tile": [
         76,
@@ -59,7 +118,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Black clinic"
+        "name": "Clinic intercom",
+        "dialogue": "black-grille"
       }
     },
     {
@@ -71,7 +131,7 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Vat technicians",
+        "name": "Vat technician",
         "inspect_verb": "look at"
       }
     },
@@ -84,7 +144,8 @@
       "kind": "vat",
       "essential": true,
       "params": {
-        "name": "Sablier faction vat"
+        "name": "Sablier faction vat",
+        "look": "A slot takes your measure. The trolley tracks lead right towards Block Street."
       }
     },
     {
@@ -110,7 +171,8 @@
       "params": {
         "open": true,
         "unavailable_target": "under-service",
-        "name": "Construction boundary"
+        "name": "Drain ladder",
+        "unavailable_text": "The last rung sits in wet concrete. Water comes up through a little round hole."
       }
     },
     {
@@ -132,6 +194,17 @@
   ],
   "spawners": [
     {
+      "id": "vat-tech",
+      "npc": "npc-vat-tech",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        43,
+        28
+      ]
+    },
+    {
       "id": "sablier-guard",
       "npc": "npc-sablier-guard",
       "count": 3,
@@ -145,8 +218,8 @@
       }
     },
     {
-      "id": "sablier-orderly",
-      "npc": "npc-sablier-orderly",
+      "id": "vat-porter",
+      "npc": "npc-vat-porter",
       "count": 2,
       "respawn_seconds": 60,
       "condition": "always",

@@ -17,7 +17,7 @@ from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, n
 from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
-from karst41.server.views import presentation
+from karst41.server.views import looks, presentation
 from karst41.server.lattice.copies import copies
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
@@ -678,6 +678,13 @@ class Dialogue:
         if screen.printout and (reader := self.game.players.get(session.player_id)):
             body['keepsake'] = {'picture': screen.printout.picture, 'title': screen.printout.title,
                                'reader': reader.name}
+        elif (actor is None and talker.terminal and not screen.contact.lattice
+              and (look := self.content.looks.get(screen.contact.zone))
+              and (reader := self.game.players.get(session.player_id))
+              and (avatar := self.sim.avatars.get(session.user_id))):
+            if picture := looks.close_up(look, screen.contact.target, avatar.actor.position,
+                                         reader.progress.get('told', {})):
+                body['still'] = {'picture': picture, 'title': title, 'reader': reader.name}
         body['walk_away'] = not screen.contact.lattice
         body['actions'] = [{'key': offer.hotkey.lower(), 'label': self.offer_label(session, offer)}
                            for offer in offers]
@@ -943,7 +950,8 @@ class Dialogue:
         actor = self.world.zones[contact.zone].actors.get(contact.target)
         viewer = self.sim.avatars[session.user_id].actor
         label = presentation.name(actor, viewer, self.content) if actor else talker.name
-        verb = 'inspect' if talker.stitches else 'talk to'
+        obj = self.world.zones[contact.zone].objects.get(contact.target)
+        verb = 'inspect' if talker.stitches or obj and obj.spec.kind == 'fixture' else 'talk to'
         return Interaction(Focus(contact.target, label, verb), contact,
                            None if contact.lattice else contact.tile,
                            actor.id if actor else None, kind='dialogue')

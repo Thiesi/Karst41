@@ -882,3 +882,40 @@ shop and kit system. Review the new actor and one extra physical
 counter, including up to another 2,000 chits of resale capacity
 each UTC hour, before accepting the catalogue additions in game
 §17.1. No cross-zone activation of the S25 bundle.
+
+### When the glass knocks back
+
+Two turns off the road between Block Street and the clinic, the
+technician works the fans under Hall Two. At the test pane you can
+listen and go, rest a palm against the glass, give a name, or let
+the other hand withdraw first. Someone who has learned the knock
+from Mrs. Oduya can try it here. Three different traces print with
+the name of the witness. The one you saw comes back in your journal.
+The person behind the glass is being transferred to Wake Hall. The
+scene makes no claim about a template remembering a previous life,
+or about what moved the needle. The sound and the impression are
+your own encounter. Another reader's printout stays private.
+
+The north road is narrower. A cross street and two gaps reach the
+recovery vat, the test pane, the fans and the back clinic. Porters
+now give directions from this street. Waking here after a death
+still uses the existing recovery and safety rules. Use the vat to
+check supplies. The intercom answers from behind a locked grille.
+Gazetteer, Vat Row, suggests black surgery at this address. Current
+game §§8.5 and 17, S16 and the S25 commerce bundle put the operative
+service in the Sink. This experiment does not activate that bundle
+or sell an operation at a closed clinic. Resolve the discrepancy with
+the owner before opening it.
+
+The encounter uses the same durable personal answers as the cuttings
+in the journal. A named public object can now keep its immediate
+illustrated surroundings while you speak and after you leave. The
+object must be the one in that observation, in sight. No other
+position or person comes with it. See `test_contact_glass.py`.
+
+The S25b draft replaces the drain ladder and three sealed tram
+gates with real routes. The authoring script transfers the ladder
+label and posts all five services, with street directions and car
+windows. No activation in the game. Ninety tests passed across the
+glass, the cast, the posted walks and the commissioned draft,
+including two successive generations of the city.

@@ -34,7 +34,7 @@ HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-w
 WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
            'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
            'stall': 'npc-hub-noodles', 'mender': 'npc-mender', 'resident': 'npc-resident',
-           'grocer': 'npc-grocer',
+           'grocer': 'npc-grocer', 'vat-tech': 'npc-vat-tech', 'vat-porter': 'npc-vat-porter',
            'complaints': 'npc-complaints', 'linen': 'npc-linen', 'patient': 'npc-patient',
            'photographer': 'npc-photographer', 'fountain': 'npc-fountain',
            'cleaner': 'npc-cleaner', 'petitioner': 'npc-petitioner', 'plaza-resident': 'npc-civilian'}
@@ -57,7 +57,9 @@ STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
 # The street intercoms and the public telephone cells.
-WIRED = {('terraces-lobby', 'lobby-concierge'): 'concierge',
+WIRED = {('vatside-vat-row', 'return-glass'): 'test-glass',
+         ('vatside-vat-row', 'black-clinic'): 'black-grille',
+         ('terraces-lobby', 'lobby-concierge'): 'concierge',
          ('terraces-lobby', 'lobby-mailboxes'): 'mailbox-quilt',
          ('sodium-row', 'row-stage'): 'sound-check',
          ('sodium-row', 'row-ticket-tout'): 'row-booth',

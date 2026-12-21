@@ -85,6 +85,12 @@
       "required": true
     },
     {
+      "id": "answer",
+      "text": "I used to take my tea down and do that on my break. Did you feel them count your fingers?",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Up you get. Ask me about the clinic before you sit down. Nobody needs a speech from me as well.",
       "when": [],
@@ -150,6 +156,16 @@
       "asks": "Was it your finger I wouldn't let go of?",
       "when": [
         "copied lat-wake-hall decant-record"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "I put a hand on the test glass.",
+      "hotkey": "t",
+      "ref": "answer",
+      "asks": "I put my hand against the one in the tank.",
+      "when": [
+        "told test-glass palm"
       ]
     }
   ],

@@ -60,6 +60,16 @@ def test_game_5_1_complete_city_matches_exact_gazetteer_sizes_and_return_exits(c
         assert not any(obj.params.get('unavailable_target') for obj in zone.meta.objects), zid
 
 
+def test_s25b_reopens_platforms_and_marks_the_drain_ladder(city: ContentTree) -> None:
+    from karst41.server.views.tram import gates
+
+    hub = city.looks['core-tram-hub']
+    assert len(gates(city, 'core-tram-hub')) == 5
+    assert {route.platform for route in hub.services.values()} == set('12345')
+    assert all(pic != 'shed-shut' for _, _, pic in hub.facades)
+    assert city.looks['vatside-vat-row'].labels['to-under-service'] == 'Ladder'
+
+
 def test_s25b_exit_markers_and_corrected_geographic_anchors(city: ContentTree) -> None:
     for zone in city.zones.values():
         for ex in zone.meta.exits:

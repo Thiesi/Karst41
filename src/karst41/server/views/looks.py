@@ -9,6 +9,23 @@ from karst41.content import schema as s
 from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, theme_over
 
 
+def applies(sight: s.Observation, here: s.Tile, told: Mapping[str, Sequence[str]] | None) -> bool:
+    if sight.rect is not None:
+        x, y, w, h = sight.rect
+        if not (x <= here[0] < x + w and y <= here[1] < y + h):
+            return False
+    if sight.after_tell:
+        speaker, reply = sight.after_tell
+        return bool(told and reply in told.get(speaker, ()))
+    return True
+
+
+def close_up(look: s.Look, target: str, here: s.Tile, told: Mapping[str, Sequence[str]]) -> str:
+    """Only for a reached fixed receiver. No live object or bystander conditions."""
+    return next((s.picture for s in look.observations if s.close_up == target
+                 and applies(s, here, told)), '')
+
+
 def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
            objects: list[dict[str, Any]], exits: list[str],
            told: Mapping[str, Sequence[str]] | None = None,
@@ -21,14 +38,10 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     caption, picture = '', ''
     threads: tuple[int, ...] = ()
     for sight in look.observations:
-        if sight.rect is not None:
-            x, y, w, h = sight.rect
-            if not (x <= here[0] < x + w and y <= here[1] < y + h):
-                continue
-        if sight.after_tell:
-            speaker, reply = sight.after_tell
-            if not told or reply not in told.get(speaker, ()):
-                continue
+        if not applies(sight, here, told):
+            continue
+        if sight.close_up and not any(o['id'] == sight.close_up for o in objects):
+            continue
         if sight.open_door and not any(
                 o['id'] == sight.open_door and o['state']['open'] is True for o in objects):
             continue

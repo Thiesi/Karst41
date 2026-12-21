@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "vat-porter",
+  "name": "Tank porter",
+  "title": "North road",
+  "faction": "sablier",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "clam",
+      "text": "For the white doors, go left along this road. For the one with no sign, other side of the third shed.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "legs",
+      "text": "Straight along here, right to the end. See the white shirts hanging out?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "sleeve",
+      "text": "You worked for Sablier before your feet touched the ground. On paper, so do I. Only I've got a chair.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "glass",
+      "text": "Walk round to the side of Hall Two. Halfway down there's a gap. Follow the tracks in and you'll find the test glass.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "last",
+      "text": "Feel that? Rattle in the little wheels. We bring the trolleys straight back. No one wants to wait down here.",
+      "when": [
+        "reprinted"
+      ],
+      "required": true
+    },
+    {
+      "id": "new",
+      "text": "Mind the wheels. See the tracks? Right down the middle of all three sheds. That's the way in.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "st",
+      "text": "If your tank had a stripe you went up to Wake Hall on my shift. If it didn't I don't know you.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "How do I get to the clinic?",
+      "hotkey": "c",
+      "ref": "clam",
+      "asks": "How do I get to the clinic?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Back to Block Street?",
+      "hotkey": "r",
+      "ref": "legs",
+      "asks": "Back to Block Street?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Whose shift am I on?",
+      "hotkey": "s",
+      "ref": "sleeve",
+      "asks": "Whose shift am I on?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who's knocking?",
+      "hotkey": "t",
+      "ref": "glass",
+      "asks": "Who's knocking?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Break the seal, you're a witness.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

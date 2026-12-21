@@ -50,7 +50,7 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
                 assert on_foot.distance(steps[-1][0], (x, y)) == 1
             assert all(p in public for p, _ in steps)
             assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
-    assert signs >= 61 and not blocked, blocked
+    assert signs >= 62 and not blocked, blocked
 
 
 class Reader:
@@ -246,7 +246,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                             "Block Street"),
         "vatside-clinics": ("Meridian Plaza", "Clinic door", "Clinic door", "Central Tram Hub", "Vat Row",
                             "Wake Hall", "Complaints clerk", "Cold Chain Relay"),
-        "vatside-vat-row": ("Block Street", "Vat technicians", "Black clinic", "Clinic Row"),
+        "vatside-vat-row": ("Block Street", "Vat technician", "Clinic intercom", "Test glass", "Clinic Row"),
     }
     r = Reader(city, residents=True)
     r.player.progress.update(opening={"hints": [], "done": True}, hints_seen=["shift-runs", "read-back"])

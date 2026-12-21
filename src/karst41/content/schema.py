@@ -129,6 +129,9 @@ class Observation:
     quilt: str = ""
     """A visible local object with three public rows of stitching."""
 
+    close_up: str = ""
+    """An object whose talk page follows this personal view of the street."""
+
 
 @dataclass(frozen=True)
 class Service:
