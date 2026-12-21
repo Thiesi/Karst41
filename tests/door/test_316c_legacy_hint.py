@@ -38,7 +38,8 @@ def test_the_first_screen_shows_the_lesson_in_both_renderers(info, presentation)
     assert hint_row(info, 1, presentation) == LESSON
 
 
-def test_the_legacy_key_row_drops_whole_groups_and_matches_the_presentation_renderer(info):
+def test_both_drop_whole_groups_and_the_quiet_street_offers_exploration(info):
     legacy, present = hint_row(info, 200, False), hint_row(info, 200, True)
     assert '...' not in legacy and legacy.endswith('E interact')
-    assert legacy == present
+    assert legacy == '? help  Tab target  F fire  X weapon  1-5 quick  V abilities  E interact'
+    assert present == '? help  E interact  ↑↓←→ walk  , people  Q jobs  I kit  M map  P record'

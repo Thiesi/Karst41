@@ -23,7 +23,7 @@ from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
-from karst41.door.present import street
+from karst41.door.present import handbook, street
 from karst41.door.present.chrome import NOTICE_SECONDS, PROTECT_SECONDS
 from karst41.server.protocol import Frame, VIEW_KINDS
 
@@ -101,6 +101,8 @@ class Display:
         self.layout = compute(info.width, info.height)
         self.previous = None
         self.force_full = self.dirty = True
+        if self.local and self.local.get("_guide"):
+            self.open_help()
         if self.local and self.local.get("title") == "SCROLLBACK":
             self.open_help(log_rows(list(self.logs), self.layout.text_area.width), "SCROLLBACK")
 
@@ -125,6 +127,7 @@ class Display:
             self.body, self.kind = title(data.get("motd", "")), "text"
             self.revision = 0
             if self.local is not None and self.local.get("title") == "HELP":
+                self.local.pop("_guide", None)
                 self.local_lines = help_pages(self.keymap)
             self.resync_pending = False
             self.unsupported_view = False
@@ -280,38 +283,35 @@ class Display:
                 raise ValueError("unsupported delta operation")
 
     def open_help(self, lines: list[str | dict[str, str]] | None = None, heading: str = "HELP") -> None:
+        guide = None
         if lines is None:
-            lines = [*self._this_screen(), *help_pages(self.keymap)]
+            guide, pages = self._this_screen()
+            lines = [*pages, *help_pages(self.keymap)]
         self.local_lines = lines
         self.local_page = 0
         self.local = {"title": heading}
+        if guide:
+            self.local['_guide'] = guide
         self.dirty = True
 
-    def _this_screen(self) -> list[str]:
+    def _this_screen(self) -> tuple[handbook.Guide | None, list[str]]:
         """Terminal UI 10: in a zone, help's first page is This screen."""
         shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
         kind = self.body.get('kind') if self.kind == 'wake' else self.kind
         if kind != 'zone' or 'viewport' not in shown:
-            return []
+            return None, []
         rows = max(1, self.layout.text_area.height)
         width = (self.layout.full_text_area if self.presentation else self.layout.text_area).width
         me = shown.get('me', {})
         lease = lease_line(present_zone.lease_row(me)) if me.get('lease_days') is not None or me.get('legal_at') else ''
-        page, rest = this_screen(present_zone.screen_legend(shown), self.keymap, self.selected_keymap, width, rows,
-                                 lease)
-        if self.presentation and shown.get('street') and self._plan_key():
-            rest.extend(['', '= switches between the street and a full-height floor plan.',
-                         'In danger the plan opens to its full height.'])
-        if self.presentation and self.kind == 'zone' and shown.get("street") and self._observe_key():
-            if shown.get('boarding'):
-                if shown.get('notices'):
-                    rest.append(', turns the platform notices. Move or Esc/B cancels boarding.')
-            else:
-                rest.extend([', looks at people in sight. Left and Right choose.',
-                             'Walk over with the walk key. E speaks to them in reach.'])
+        legend = present_zone.screen_legend(shown)
+        if self.presentation and shown.get('street'):
+            return handbook.pages(shown, legend, self.keymap, self.selected_keymap, self.layout, lease,
+                                  look=self.kind == 'zone' and self._observe_key(), plan=self._plan_key())
+        page, rest = this_screen(legend, self.keymap, self.selected_keymap, width, rows, lease)
         if rest:
             rest += [''] * (-len(rest) % rows)  # The full legend, then the existing pages on a fresh page.
-        return page + rest
+        return None, page + rest
 
     def _exploration(self, body: dict[str, Any], hint: str) -> str:
         """Replace only the generic weapon list on a quiet, illustrated street.
@@ -744,6 +744,8 @@ class Display:
                     escape = back + '  ' + escape
                 hint = chrome.focus_hint(self.toast[0], self.layout.hint.width, [],
                                          fit_all=True, primary=True, escape=escape)
+            elif self.local is not None and not primary:
+                hint = 'PgUp/PgDn pages    Esc/B back    Ctrl-X leave'
             elif (shown_kind == 'menu' and not primary and self.local is None
                   and (shown.get('kit') or {}).get('mode') == 'unit'):
                 hint = '? help  ↑↓ choose drone  T sends it to your current target'

@@ -96,9 +96,23 @@ def test_question_mark_opens_this_screen_then_the_existing_pages(info, repo_root
     # The opening's own state: an unread body on its first day.
     assert lines[0] == 'THIS SCREEN'
     assert 'day 1/90  Under lease: day 1 of 90. No renting or joining yet' in lines[:rows]
-    assert '│─└  painted line' in lines[:rows] and 'Θ  decant vat' in lines[:rows]
+    guide = next(line for line in lines[:rows] if line.endswith('  painted line'))
+    assert '║' in guide and '↓' in guide and 'Θ  decant vat' in lines[:rows]
+    assert '│' not in guide  # Window frames have a different role.
+    assert 'POCKET  Safe ground.' in ' '.join(lines[:rows])
     tail = help_pages(model.keymap)
     assert lines[-len(tail):] == tail  # The existing pages follow unchanged.
+    model.toast = None
+    model.render(2.2)
+    first = model.previous.screen_text()
+    assert 'THIS SCREEN' in first and 'POCKET  Safe ground.' in first
+    assert 'talk or use nearby' in first and 'target next' not in first
+    assert 'PgUp/PgDn pages' in first and 'F fire' not in first
+    model.key('pagedown', 3)
+    model.render(3.2)
+    assert 'GETTING AROUND' in model.previous.screen_text()
+    model.key('escape', 4)
+    assert model.local is None
 
 
 def test_a_covered_npc_shows_only_its_cover_in_the_legend(info, repo_root):

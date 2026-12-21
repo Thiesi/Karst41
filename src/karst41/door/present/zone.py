@@ -323,7 +323,7 @@ THING_WORDS = {"vat": "decant vat", "vendor": "desk, table or counter", "bank": 
                "shutter": "shutter", "exit": "way out", "hazard": "hazard"}
 TILE_WORDS = {"wall": "wall", "door": "door inside a place", "locked-door": "locked door", "exit": "way out",
               "hazard": "hazard", "water": "water"}
-LINE_MARKS = '│─└┐┌┘├┤┬┴┼'  # One legend entry for the whole painted line.
+LINE_MARKS = '│─└┐┌┘├┤┬┴┼║═╚╗╟↓→↑←'  # One legend entry for the whole painted line.
 
 
 def screen_legend(body: dict[str, Any]) -> list[tuple[str, str]]:
@@ -365,7 +365,7 @@ def screen_legend(body: dict[str, Any]) -> list[tuple[str, str]]:
     authored = (body.get('looks') or {}).get('names', {})
     covers = {'cover-1': ('░', 'light cover'), 'cover-2': ('▒', 'cover'), 'cover-3': ('▓', 'heavy cover')}
     marks = {(mark['at'][0] + i, mark['at'][1]): ch for mark in (body.get('looks') or {}).get('marks', [])
-             if mark.get('role', 'paint') == 'paint'
+             if mark.get('role', 'paint') in ('paint', 'guide')
              for i, ch in enumerate(mark.get('text', ''))}
     line_glyphs: set[str] = set()
     line_near = 1e9
