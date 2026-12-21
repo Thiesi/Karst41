@@ -1,6 +1,8 @@
 """Public illustrations for the door. No ANSI or executable drawing commands."""
 
 import re
+import zlib
+from base64 import b64decode, b64encode
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -92,20 +94,64 @@ def _labels(raw: object) -> tuple[tuple[int, int, str, str, str], ...]:
     return tuple(_entry(row, int, int, str, str, str) for row in _array(raw))
 
 
+# Only the two rectangles of ink keys are compressed. Their alphabets
+# exclude line breaks, so the separator is unambiguous. No compressed
+# text, commands, object counts or JSON. The frame limit still applies.
+DRAWING_BYTES = 2 * 80 * (160 + 1)  # two drawings, max scanlines + separators
+ALBUM_BYTES = 512 * 1024  # uncompressed ink keys across the whole welcome
+
+
+def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
+    """One public album per loaded world, shared across logins."""
+    left = ALBUM_BYTES
+    result = {}
+    for name, picture in pictures.items():
+        raw = ("\n".join(picture.rows) + "\n\n" + "\n".join(picture.small)).encode("ascii")
+        left -= len(raw)
+        if left < 0:
+            return {}  # Oversized replacement art never prevents login.
+        fields = {k: v for k, v in vars(picture).items() if v and k not in ("rows", "small")}
+        fields["scan"] = b64encode(zlib.compress(raw, 4)).decode("ascii")
+        result[name] = fields
+    return result
+
+
+def _scan(code: object, left: int) -> bytes:
+    """Bound allocation during inflate. Never flush a truncated or second stream."""
+    if not isinstance(code, str) or not code or len(code) > DRAWING_BYTES * 2:
+        raise ValueError
+    stream = zlib.decompressobj()
+    maximum = min(left, DRAWING_BYTES)
+    raw = stream.decompress(b64decode(code, validate=True), maximum + 1)
+    if len(raw) > maximum or not stream.eof or stream.unused_data or stream.unconsumed_tail:
+        raise ValueError
+    return raw
+
+
 def from_wire(raw: object) -> dict[str, Picture]:
     """Accept only usable public drawings. A missing one leaves the plan."""
     result: dict[str, Picture] = {}
     if not isinstance(raw, dict):
         return result
+    left = ALBUM_BYTES
     for name, value in raw.items():
         if not isinstance(name, str) or not isinstance(value, dict) or value.get("id") != name:
             continue
         try:
-            item = Picture(name, _inks(value.get("inks")), _array(value.get("rows")),
-                           _array(value.get("small", ())), _inks(value.get("night", {})),
+            if "scan" in value:
+                if "rows" in value or "small" in value:
+                    continue
+                group = _scan(value["scan"], left)
+                left -= len(group)
+                main, small = group.decode("ascii").split("\n\n")
+                rows = tuple(main.split("\n"))
+                compact = tuple(small.split("\n")) if small else ()
+            else:  # Older experimental servers supply plain rows.
+                rows, compact = _array(value.get("rows")), _array(value.get("small", ()))
+            item = Picture(name, _inks(value.get("inks")), rows, compact, _inks(value.get("night", {})),
                            _labels(value.get("lettering", ())), _labels(value.get("small_lettering", ())),
                            _array(value.get("foreground", ())), value.get("cutout", ""), value.get("schema"))
-        except ValueError:
+        except (ValueError, zlib.error):
             continue
         if (type(item.schema) is int and item.schema == CONTENT_SCHEMA
                 and all(isinstance(row, str) for row in item.rows + item.small)

@@ -392,3 +392,17 @@ on the wristband. The faction benefit still applies only on settlement
 and only once per BBS identity. On the range the hint allows for raising
 the pistol. Suppress further untargeted fire only for a numbered Wake
 whose training pistol has already been taken back.
+
+### Space for a closer look
+
+The same 118 public drawings as bb75463a fit in 89,662 bytes of JSON
+rather than 178,603. A fresh caller welcome measured 132,960 bytes
+including palettes, keymaps and other fields. These are measurements
+at this stage, before adding further scenes. The 256 KiB frame limit
+is unchanged. Only the two rectangles of printable ink keys are
+packed (zlib, Base64). No commands or nested JSON are compressed.
+The door limits expansion as it decodes to two 160 by 80 scanline
+rectangles per drawing, 512 KiB overall. It rejects incomplete or
+joined streams and checks the same content invariants. It accepts
+the original rows too. A missing album leaves the navigable plan.
+No extra software or image transfer on the caller's terminal.

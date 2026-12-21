@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from karst41.content.schema import Exit
+from karst41.picture import album
 from karst41.server.interaction import InputRoute, Interaction, ResolvedInteraction, interact, key_action
 from karst41.server.world.sight import private_visible, sees_actor, sight_radius, visible_tiles
 from karst41.server import admin_endpoint
@@ -43,7 +44,7 @@ class Core:
         self.keymap = keymap or {}
         self.palette = palette or {}
         self.motd = motd
-        self.pictures = {name: vars(pic) for name, pic in getattr(content, "pictures", {}).items()}
+        self.pictures = album(getattr(content, "pictures", {}))
         self.stop_requested = False
         self.status_provider: Callable[[], dict[str, Any]] = self.status
         self.audit: Callable[[dict[str, Any]], None] = lambda row: None

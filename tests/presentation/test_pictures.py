@@ -119,3 +119,42 @@ def test_public_album_survives_the_real_frame_and_falls_back_when_oversized() ->
 def test_one_bad_drawing_never_takes_out_the_rest(changes: dict[str, object]) -> None:
     other = replace(SAMPLE, id="other")
     assert from_wire({"sample": vars(SAMPLE) | changes, "other": vars(other)}) == {"other": other}
+
+
+def test_public_album_compacts_only_scanlines_and_decodes_previous_rows() -> None:
+    from karst41.picture import album
+
+    book = album({"sample": SAMPLE})
+    sample = book["sample"]
+    assert sample["inks"] == SAMPLE.inks and sample["lettering"] == SAMPLE.lettering
+    assert "scan" in sample and "rows" not in sample and "small" not in sample
+    assert from_wire(json.loads(json.dumps(book))) == from_wire({"sample": vars(SAMPLE)}) == {"sample": SAMPLE}
+
+
+def test_only_one_complete_bounded_stream_of_ink_keys_per_picture() -> None:
+    from base64 import b64encode
+    import zlib
+    from karst41.picture import DRAWING_BYTES, album
+
+    other = replace(SAMPLE, id="other")
+    packed = album({"sample": SAMPLE, "other": other})
+    valid = zlib.compress(b"aa\nbb\n\n")
+    for broken in (None, "\x80", "@@", *(b64encode(b).decode("ascii") for b in (
+            b"no stream", valid[:-1], valid + b"x", valid+valid,
+            zlib.compress(b"a" * (DRAWING_BYTES + 1)), zlib.compress(b"aa\nbb"),
+            zlib.compress(b"aa\nbb\n\n\n\n"), zlib.compress(b"\x1b\nb\n\n"),
+            zlib.compress(b"aa\n\xffb\n\n")))):
+        packed["sample"]["scan"] = broken
+        assert from_wire(packed) == {"other": other}
+
+
+def test_full_size_plates_and_total_scanline_limit() -> None:
+    from karst41.picture import ALBUM_BYTES, DRAWING_BYTES, album
+
+    rows = ("a"*160,) * 80
+    book = {f"long-{i}": replace(SAMPLE, id=f"long-{i}", rows=rows, small=rows)
+            for i in range(ALBUM_BYTES // DRAWING_BYTES)}
+    assert from_wire(album(book)) == book
+    extra = {"extra": replace(book["long-0"], id="extra")}
+    assert album(book | extra) == {}
+    assert from_wire(album(book) | album(extra)) == book
