@@ -1732,3 +1732,72 @@ light before, during and after a handover, including a failed save.
 Test the busy corner with a change of state and repeated redraws. The
 content validator rejects conditions about a stranger, unresolved
 replies and items, imaginary stages and combinations with live fixtures.
+
+## What changed after Wick
+
+See [the fifth walk](walk-five.md) for what happened in the ward and
+at the pharmacy. These decisions are specific to the experiment.
+
+### How to get back
+
+`64b8defe` gives someone with a name a way to walk back up the ward.
+M, W opens the posted stops. The west room lists the rail, the doctor
+and the rack. To the east, the jack, nurse and exit are each added only
+when their tiles are in the caller's own memory. This is information
+about a *place*, never a report of the person being there. No new
+public ground. The room still has to be explored. No route round
+the first visit or the decant record.
+
+A previously seen door can inform the route as far as its threshold.
+The server cuts the planned steps off before a crossing, including a
+diagonal across a corner. An actual opening on the caller's view and
+the usual collision, sight, stamina and safety checks still have to
+allow the next step. A gap in memory still stops the walk.
+
+A directory entry on Clinic Row used to land one diagonal step from
+the door. One Up was a wall. It now gets you to the threshold. Only
+when the counter is on the view may the walk continue to it. Stand
+square, because a diagonal can put the bank and surgery both in reach.
+The guide uses no live position outside the actor's sight. You still
+have to open the shop page and make the purchase yourself.
+
+
+### The bedside and the bar
+
+`0a4c0a34` lets the caller see what they are doing with a thing.
+Hands on the rail, patterns in glass and squares of cloth in the
+quilt are personal observations. Nobody puts a voice in their mouths.
+A voice over the line is still someone speaking. You can go back
+through the log with Ctrl-P. The doctor introduces the word Wake.
+Bea sends you to the rail by the vats. The next step in a promise
+gets priority over an idle glance.
+
+The miniature next to a conversation is one of three cuts through the
+actual drawings. Keep features like a brow and a mouth together in
+eight or ten lines of type. If there is too little space for that, let
+the words do it. Study also has a six-row cut. There's no extra trip
+over the wire.
+
+`1b52d306` covers two things the rail changed. You start beside it,
+with a real action, instead of in the empty part of the ward. You can
+still try the old first step there. In a seeded test world the space
+left for salvage also changed. A piece fell within reach of the jack
+station. An actual harvest gets E and J reaches the terminal. The
+test now plays it both with and without a piece. The order of
+actions did not change.
+
+### Which verb
+
+`39af9ed2` names the cost of breaking the truce without opening with
+an instruction to fire. The next move with a baton is a strike. A
+question still in your old papers reads in the past tense when you
+have settled it. The pills and the rent are connected by a name on
+the street. The timer at the other end of the street no longer needs
+a second line. Run the normal clock across ten, nine and one second
+and check the service and the actual line on the glass.
+
+Spending a point used to hide a little movement in a skill. Show a
+sliver. Format derived values without machine precision and make room
+for the result alongside the way back. Keep the deletion key visible
+at the other end of the line. No change to skill calculations, costs,
+combat timing, protection or deletion checks.

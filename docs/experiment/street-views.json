@@ -53,11 +53,11 @@
     "reason": "Block facades, next-door residents, apple counter and laundry.",
     "idle": {
       "frame_sha256": "7b3e320273d28da4af3cc8c203d7a81c8a42b5dc14457a6bc49f652350b70836",
-      "body_sha256": "853630596105ba98b2787281fc80d1b1716b99dad668f7510e45b20ec855cabb"
+      "body_sha256": "fad5b51d336948542111cc1e8e9247984d114c0c1fd0f05e69c1080de16bd7d8"
     },
     "walk": {
       "frame_sha256": "23df944a236a325525e2dceb408f827d828e9dd73bab582de2e7bf3a4e08ce09",
-      "body_sha256": "93654d47731945ec59c4efa13278689739064393c21c29daeb995215efdd5f8a"
+      "body_sha256": "1e0a65931bedfb56db9dec803e9650d5417ade490ad24fb0c948612bce2c6882"
     }
   },
   "terraces-lobby": {
@@ -95,10 +95,11 @@
   "vatside-wake-hall": {
     "reason": "The gurney, staffed lessons, corridor hardware and new street lettering.",
     "idle": {
-      "body_sha256": "11f7c26477312edbb11fcfad25211706d498b38e2c1ca15b2d41a459458bc4eb"
+      "body_sha256": "11529c343df96d520b9b84b2c0a2acf49988c5ee0ac95e485529edb1be4969b5"
     },
     "walk": {
-      "body_sha256": "1dcaafc4b82e06e7c26fce096d4535466e5604abdb09a1f8e352fd1c93aae878"
+      "frame_sha256": "ca74d6ec4b5265a91860732b8233cf0cd76d7d02a67ce3b37403c3799d2667dd",
+      "body_sha256": "c119d0469a3bc271c0ebb8c5ca0775778e2e445e392586483019199205d9f3ea"
     }
   }
 }

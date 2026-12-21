@@ -35,8 +35,8 @@ stopped. The host won't reuse it or attach to another game.
 
 You wake up before you have a name. The **@** is you. The drawing is
 what you see when you lift your eyes. The floor beneath it is where
-you can walk. Listen for the voice at your bed. Try the shelf beside
-it and the people in the room. Follow the painted line to the cards
+you can walk. Listen for the voice at your bed. Try the gurney rail
+and the people in the room. Follow the painted line to the cards
 and around the corner. You can try out a body before signing for it.
 
 | Key | On the street |
