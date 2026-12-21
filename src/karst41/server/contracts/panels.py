@@ -209,20 +209,32 @@ class Panels:
                         items['print:'+voice+':'+offer.ref] = offer.keepsake
         return items
 
+    def papers(self, pid: str) -> list[dict[str, Any]]:
+        """Only papers the caller has actually acquired. Bind presentation
+        to both the evidence id and the source on the old slip. Never swap
+        in a new observation, claim, next action or acquisition site.
+        """
+        owner, player = self.owner, self.game.players[pid]
+        rows = []
+        for eid, record in owner.state.journal.get(pid, {}).items():
+            item = owner.content.evidence.get(eid)
+            matches = item and item.asset == record['asset']
+            title = item.heading if matches and item.heading else record['observation']
+            rows.append({'id': eid, 'cells': ['Record', title], 'cover': item.cover if matches else ''})
+        rows.extend({'id': key, 'cells': ['Copy', copy.name], 'cover': copy.cover}
+                    for key, copy in copies(player, owner.content).items())
+        rows.extend({'id': key, 'cells': ['Print', item.title], 'cover': item.picture}
+                    for key, item in self.keepsakes(pid).items())
+        if player.progress.get('last_decant'):
+            rows.append({'id': 'receipt:decant', 'cells': ['Sablier', 'Last decant']})
+        if owner.effects.patrols(pid):
+            rows.append({'id': 'intel:patrol', 'cells': ['Report', 'Published patrol telemetry']})
+        return rows
+
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
         owner, pid = self.owner, session.player_id
         if panel.tab == 'journal':
-            rows = [{'id': eid, 'cells': [record['observation']]}
-                    for eid, record in owner.state.journal.get(pid, {}).items()]
-            rows.extend({'id': key, 'cells': ['Copy   ' + copy.name]}
-                        for key, copy in copies(self.game.players[pid], owner.content).items())
-            rows.extend({'id': key, 'cells': ['Print   ' + item.title]}
-                        for key, item in self.keepsakes(pid).items())
-            if self.game.players[pid].progress.get('last_decant'):
-                rows.append({'id': 'receipt:decant', 'cells': ['Sablier   Last decant']})
-            if owner.effects.patrols(pid):
-                rows.append({'id': 'intel:patrol', 'cells': ['Published patrol telemetry']})
-            return rows
+            return self.papers(pid)
         result = [{'id': p.id, 'cells': ['Proposal', owner.content.contracts[p.offer.template].name or p.offer.template]}
                   for p in owner.proposals.values() if pid in p.roster and panel.tab == 'jobs']
         for iid, job in owner.state.engine.instances.items():
@@ -314,6 +326,7 @@ class Panels:
             if not row:
                 return ['Inspect a labelled objective or copy a page in the Lattice.'], actions
             if panel.prose:
+                actions.append({'key': 'p', 'label': 'entry'})
                 asset = owner.content.text.get(row['asset'])
                 return (asset.body.splitlines() if asset else ['No additional source text.']), actions
             actions += [{'key': 'p', 'label': 'source text'}]
@@ -731,10 +744,15 @@ class Panels:
                 body['stub'] = detail
                 body['hand'] = next((i for i, line in enumerate(detail)
                                      if line in job.signing.notes.values()), None)
-        if (panel.tab == 'journal' and selected.startswith('print:') and not panel.confirmation
-                and (item := self.keepsakes(session.player_id).get(selected))):
-            body['keepsake'] = {'picture': item.picture, 'title': item.title, 'caption': item.caption,
-                               'reader': self.game.players[session.player_id].name}
+        if panel.tab == 'journal' and selected and not (panel.confirmation or settled):
+            reader = self.game.players[session.player_id].name
+            if pages == 1:
+                # The door may reflow a complete paper. Longer sources use
+                # only the authoritative, paginated detail above.
+                body['journal'] = {'reader': reader, 'source': panel.prose, 'lines': detail}
+            if selected.startswith('print:') and (item := self.keepsakes(session.player_id).get(selected)):
+                body['keepsake'] = {'picture': item.picture, 'title': item.title, 'caption': item.caption,
+                                    'reader': reader}
         if settled:
             body['receipt'] = {'name': self.game.players[session.player_id].name,
                                'paragraphs': [*job.afterword, detail[-1]]}

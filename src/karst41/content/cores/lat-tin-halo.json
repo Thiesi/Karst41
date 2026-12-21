@@ -82,6 +82,7 @@
           "label": "Contract archive",
           "kind": "text",
           "asset": "lattice-halo-contract-archive",
+          "cover": "scene-wet-rings",
           "scope": "identity",
           "respawn_seconds": 0
         }

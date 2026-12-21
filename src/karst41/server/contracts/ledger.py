@@ -34,7 +34,12 @@ class Ledger:
         journal = self.journal.setdefault(player, {})
         if evidence.id in journal:
             return False
-        journal[evidence.id] = {**asdict(evidence), 'location': asdict(location),
+        # An acquired statement survives a content change. Its journal
+        # type and illustration are presentation, not facts of the case.
+        statement = asdict(evidence)
+        statement.pop('heading')
+        statement.pop('cover')
+        journal[evidence.id] = {**statement, 'location': asdict(location),
             'observed_at': now, 'instance': instance, 'publication': '',
             'season': self.engine.instances[instance].season if instance in self.engine.instances else season}
         return True

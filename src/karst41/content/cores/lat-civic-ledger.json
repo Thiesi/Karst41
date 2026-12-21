@@ -84,6 +84,7 @@
           "label": "Ration registry",
           "kind": "text",
           "asset": "lattice-civic-records",
+          "cover": "scene-imprint",
           "scope": "identity",
           "respawn_seconds": 0
         },

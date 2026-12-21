@@ -39,7 +39,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Vesper's desk",
+        "name": "The Tin Halo",
+        "counter_name": "Vesper's desk",
         "vendor": "vesper",
         "contract_handler": "vesper",
         "trade_counter": "vesper"

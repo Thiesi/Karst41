@@ -75,6 +75,8 @@ def test_object_rule_parameters_change_fingerprint_but_display_name_does_not(con
     terminal.params['notices'] = ['Different words on the board.']
     fixture = next(obj for zone in changed.zones.values() for obj in zone.meta.objects if obj.kind == 'fixture')
     fixture.params['look'] = 'Something else on the shelf.'
+    counter = next(o for o in changed.zones['sodium-tin-halo'].meta.objects if o.id == 'vesper')
+    counter.params['counter_name'] = 'The desk'
     assert fingerprint(changed) == original
     terminal.params['sector'] = next(s for s in content.sectors if s != terminal.params['sector'])
     assert fingerprint(changed)['sha256'] != original['sha256']

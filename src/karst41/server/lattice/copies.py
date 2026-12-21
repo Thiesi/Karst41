@@ -11,6 +11,7 @@ class Copy:
     name: str
     where: str
     text: str
+    cover: str = ""
 
 
 def copies(player: Player, content: ContentTree) -> dict[str, Copy]:
@@ -35,5 +36,5 @@ def copies(player: Player, content: ContentTree) -> dict[str, Copy]:
                 if (asset and unit and any(key.endswith(source) and held == unit
                                            for key, held in receipts.items())):
                     result[f"copy:{core.id}:{data.id}"] = Copy(
-                        data.label or data.id, f"{core.name} / {room.label}", asset.body)
+                        data.label or data.id, f"{core.name} / {room.label}", asset.body, data.cover)
     return result

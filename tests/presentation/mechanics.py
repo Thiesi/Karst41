@@ -70,7 +70,7 @@ def projection(content: ContentTree) -> dict[str, Any]:
                          # `notices` are words logged on E or a menu row, not rules.
                          'params': {key: (scene_rules(value) if key == 'scene' else value)
                                     for key, value in obj.params.items()
-                                    if key not in ('name', 'inspect_verb', 'look', 'notices')}}
+                                    if key not in ('name', 'counter_name', 'inspect_verb', 'look', 'notices')}}
                         for obj in sorted(meta.objects, key=lambda obj: obj.id)],
             'layouts': [asdict(layout) for layout in meta.layouts]}
         if meta.truce:

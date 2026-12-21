@@ -623,6 +623,12 @@ class _Validator:
                 self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
             if "scene" in obj.params:
                 self._check_scene(owner, obj)
+            if "counter_name" in obj.params:
+                name = obj.params["counter_name"]
+                if (obj.kind != "vendor" or not obj.params.get("name") or not isinstance(name, str)
+                        or not name.strip() or name.strip() != name or not name.isprintable()
+                        or text_width(name) > 24):
+                    self.report(*owner, "counter_name needs a named vendor and up to 24 cells", obj.id)
             if "timetable" in obj.params:
                 look = self.t.looks.get(zone.id)
                 routes = {ex.id: ex.tile for ex in zone.meta.exits
@@ -1189,7 +1195,18 @@ class _Validator:
                 control_ids.add(control.id)
                 self._check_control(core, control)
 
+    def _still(self, name: str, *, signed: bool = False) -> bool:
+        """Both print sizes, no actors, no live data. At most the reader's name."""
+        pic = self.t.pictures.get(name)
+        return bool(pic and name.startswith('scene-') and pic.small and not pic.foreground
+                    and not pic.cutout and not any(
+                        '{' in tag and not (signed and tag.rstrip() == '{name}')
+                        for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering)))
+
     def _check_data(self, owner: tuple[str, str], data: s.DataSpec, label: str) -> None:
+        if data.cover and (data.kind != 'text' or data.scope != 'identity'
+                           or not self._still(data.cover, signed=True)):
+            self.report(*owner, f"{label}: a journal cover needs an identity text and a static scene in both sizes", data.id)
         if data.scope == 'mission' and (data.kind in ('chits', 'program', 'schematic') or data.programs):
             self.report(*owner, 'mission data cannot grant unbound cash or permanent unlocks; use the contract reward', data.id)
         if data.respawn_seconds < 0 or not 0 < data.chance <= 1:
@@ -1390,12 +1407,8 @@ class _Validator:
             if item.taste and (not item.serve or not item.taste.isprintable()
                                or item.taste.strip() != item.taste or text_width(item.taste) > 68):
                 self.report(*owner, "taste requires a serving and one printable line up to 68 cells")
-            if item.plate:
-                pic = self.t.pictures.get(item.plate)
-                if (not item.serve or not pic or not item.plate.startswith("scene-") or not pic.small
-                        or pic.foreground or pic.cutout
-                        or any("{" in tag for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering))):
-                    self.report(*owner, "a serving needs a static plate scene in both sizes")
+            if item.plate and (not item.serve or not self._still(item.plate)):
+                self.report(*owner, "a serving needs a static plate scene in both sizes")
             if problem := validate_policy(item):
                 self.report(*owner, problem)
             if not ITEM_TIER[0] <= item.tier <= ITEM_TIER[1]:
@@ -1790,6 +1803,11 @@ class _Validator:
             owner = ("evidence", eid)
             self.ref("text", ev.asset, owner, "asset")
             self.ref("contracts", ev.related_objective, owner, "related_objective")
+            if ev.cover and (not ev.heading or not self._still(ev.cover, signed=True)):
+                self.report(*owner, "a journal cover needs a heading and a static scene in both sizes")
+            if ev.heading and (not ev.heading.isprintable() or ev.heading.strip() != ev.heading
+                               or text_width(ev.heading) > 30 or '—' in ev.heading):
+                self.report(*owner, "journal heading must fit 30 cells")
             if ev.related_stage:
                 job = self.t.contracts.get(ev.related_objective)
                 if job is None or ev.related_stage not in {
@@ -2735,15 +2753,11 @@ class _Validator:
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
                 if item := offer.keepsake:
-                    pic = self.t.pictures.get(item.picture)
                     if (offer.kind != 'tell' or node.machine_mind
                             or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())
                             or sum(o.ref == offer.ref for o in node.offers) != 1):
                         self.report(*owner, 'a keepsake needs a unique personal reply from a public speaker')
-                    if (not pic or not item.picture.startswith('scene-') or not pic.small
-                            or pic.foreground or pic.cutout
-                            or any('{' in tag and tag.rstrip() != '{name}'
-                                   for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering))):
+                    if not self._still(item.picture, signed=True):
                         self.report(*owner, 'a keepsake needs a static scene in both sizes')
                     for value, maximum in ((item.title, 30), (item.caption, 144)):
                         if (not value.strip() or not value.isprintable() or text_width(value) > maximum

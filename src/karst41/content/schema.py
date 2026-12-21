@@ -579,6 +579,8 @@ class DataSpec:
     scope: Literal["shared", "identity", "mission"] = "shared"
     chance: Number = 1
     programs: tuple[str, ...] = ()
+    cover: str = ""
+    """Optional still on an owned identity text. Never grants a copy."""
 
 
 ControlAction = Literal["open", "close", "disable", "enable", "toggle", "call"]
@@ -1436,6 +1438,8 @@ class EvidenceRecord:
     related_stage: str | None = None
     claimed_author: str = ""
     claimed_date: str = ""
+    heading: str = ""
+    cover: str = ""
 
 
 EffectType = Literal[

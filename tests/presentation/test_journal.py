@@ -1,0 +1,95 @@
+"""UI §11. Read the actual statement, including on an old signed slip."""
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from karst41.content.loader import ContentTree, load_content
+from karst41.content.schema import StageTarget
+from karst41.content.validate import validate
+from karst41.server.contracts.panels import Panel
+from tests.presentation.test_plaza import press
+from tests.world.test_on_foot import Reader
+
+
+@pytest.fixture(scope='module')
+def city() -> ContentTree:
+    return load_content(Path(__file__).parents[2]/'src/karst41/content')
+
+
+def issue(r: Reader, city: ContentTree) -> None:
+    owner = r.game.core.contracts
+    for key, source in (
+            ('stairwell-c-latch-record', StageTarget('zone_object', zone='terraces-blocks',
+                                                     object='stairwell-c-parcel-hatch')),
+            ('halo-tally', StageTarget('core_data', core='lat-civic-ledger', room='r-records'))):
+        assert owner.state.acquire(r.session.player_id, city.evidence[key], source, owner.now())
+
+
+@pytest.mark.parametrize('size', [(80, 24), (94, 29), (100, 30), (120, 36), (132, 50)])
+def test_thumb_index_and_each_side_of_a_sheet(city: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(city, size=size)
+    r.player.progress.update(opening={'done': True, 'hints': []}, told={'photographer': ['water']})
+    issue(r, city)
+    press(r, 'q')
+    entry = press(r, 'j')
+    assert all(t in entry for t in ('Two bowls, one chit', 'PARCEL FEED', 'Observed:', 'Source says:',
+                                    'Open question:', 'Next action:', 'Stay still for 5 s.',
+                                    'Publication:', 'Where: Stairwell C parcel hatch', 'p source text',
+                                    '↑↓ pages', 'j jobs', 'Esc/B back')), entry
+    assert ('At the water' in entry) == (size[0] >= 100)
+    other = press(r, 'p')
+    assert 'NO FAULT FOUND. NOBODY HOME.' in other and 'p entry' in other
+    assert 'Observed:' in press(r, 'escape')
+    press(r, 'p')
+    second = press(r, 'down')
+    assert 'Observed:' in second and 'THUMB' in second and 'p source text' in second
+    assert '00416' not in second
+    original = press(r, 'p')
+    assert '14.06        00416     1 BOWL' in original and '14.07        00416     1 BOWL' in original
+    assert 'Open question:' not in original and 'Civic Hall Annex' in original
+    assert 'Open question:' in press(r, 'p')
+    print_ = press(r, 'down')
+    assert 'MERIDIAN 01' in print_ and r.player.name in print_ and '3 of 3' in print_
+    assert 'p source text' not in print_
+    press(r, 'j')
+    assert r.display.kind == 'menu' and 'JOURNAL' not in r.display.body['title']
+
+
+def test_cover_reuses_neither_a_siblings_receipt_nor_a_reassigned_asset(city: ContentTree) -> None:
+    r = Reader(city)
+    owner = r.game.core.contracts
+    pages = owner.panels
+    pid = r.session.player_id
+    claim = 'id:lat-wake-hall:decant-record:identity:' + r.player.bbs_user_id
+    r.player.progress.update(lattice_records={'lattice-training-record': 'this'},
+                             lattice_receipts={claim: 'other'})
+    assert not pages.papers(pid)
+    r.player.progress['lattice_receipts'][claim] = 'this'
+    assert [row['cover'] for row in pages.papers(pid)] == ['scene-grip']
+    press(r, 'q')
+    first = press(r, 'j')
+    assert all(t in first for t in ('SABLIER', r.player.name, "Right hand grips examiner's finger.",
+                                    'WOULD NOT LET GO.', 'You keep the copy.')), first
+    issue(r, city)
+    saved = owner.state.journal[pid]['halo-tally']
+    assert {'heading', 'cover'}.isdisjoint(saved)
+    saved.update(asset='another-source', observation='This is the original entry.')
+    page = pages.body(r.session, Panel(0, tab='journal', cursor=1))
+    assert page['rows'][1]['cover'] == ''
+    assert 'This is the original entry.' in page['detail'] and 'Two bowls, one chit' not in str(page)
+
+
+def test_partial_paper_never_includes_the_rest_and_a_plate_cannot_show_live_data(city: ContentTree) -> None:
+    r = Reader(city)
+    issue(r, city)
+    owner = r.game.core.contracts
+    old = owner.state.journal[r.session.player_id]['stairwell-c-latch-record']
+    old.update(next_action='Follow the thread. ' * 60 + 'The far end.')
+    first = owner.panels.body(r.session, Panel(0, tab='journal'))
+    assert first['pages'] > 1 and 'journal' not in first and 'The far end.' not in str(first)
+    assert {']', '['} <= {a['key'] for a in first['actions']}
+    tree = replace(city, evidence={**city.evidence, 'halo-tally': replace(
+        city.evidence['halo-tally'], heading='?', cover='scene-dispatch')})
+    assert 'a journal cover needs a heading and a static scene' in str(validate(tree))

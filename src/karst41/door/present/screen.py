@@ -7,7 +7,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
-from karst41.door.present import atlas, chrome, handbook, kit, papers, records, slips, tram, zone
+from karst41.door.present import atlas, chrome, handbook, journal, kit, papers, records, slips, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
@@ -266,6 +266,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
+    elif kind == 'menu' and body.get('journal') and journal.render(buffer, body, layout, paint):
+        pass
     elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))
           and close_up(buffer, body, layout, paint)):
         if answer:

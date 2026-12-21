@@ -109,6 +109,10 @@ def assert_label_source(core: Any, session: Any, focus: Any) -> None:
         if focus.verb == 'talk to' and (voice := obj.spec.params.get('dialogue')):
             assert focus.label == core.characters.content.dialogue[voice].name
             return
+        if focus.verb == 'open' and 'counter_name' in obj.spec.params:
+            assert obj.spec.kind == 'vendor' and obj.spec.params.get('name')
+            assert focus.label == obj.spec.params['counter_name']
+            return
         assert focus.label == obj.spec.params.get('name')
         return
     for exit in zone.template.meta.exits:

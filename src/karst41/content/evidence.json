@@ -31,6 +31,8 @@
     },
     {
       "id": "halo-tally",
+      "heading": "Two bowls, one chit",
+      "cover": "scene-imprint",
       "asset": "lattice-halo-tally",
       "observation": "Two lines for the Tin Halo. You see the same little break in the thumb mark.",
       "source": "Civic Ledger, ration desk",
@@ -44,6 +46,8 @@
     },
     {
       "id": "stairwell-c-latch-record",
+      "heading": "Stairwell C / service label",
+      "cover": "scene-cert",
       "asset": "stairwell-c-label",
       "observation": "You find a jammed parcel hatch and a working loan terminal beside it.",
       "source": "The cabinet service label",

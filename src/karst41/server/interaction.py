@@ -68,6 +68,10 @@ def interact(frame: Frame) -> bool:
 def object_interaction(obj: ObjectState, verb: str = "open") -> Interaction:
     # Unnamed content still owns the input; internal ids are not display names.
     label = obj.spec.params.get("name")
+    if label and verb == "open":
+        # At a counter name the thing you can open. Directions still
+        # lead to the establishment by its name on the street.
+        label = obj.spec.params.get("counter_name", label)
     if verb == "inspect":
         verb = obj.spec.params.get("inspect_verb", verb)
     focus = Focus(obj.spec.id, str(label), verb) if label else None
