@@ -1423,3 +1423,34 @@ you can work with your hands used to say "hack" on the large
 display. The vi test now reads the actual keymap in the welcome.
 It checks both times and the objective in the new composition and
 retains the old rendering's own reference.
+
+### Walking without republishing the whole street
+
+The eye and plan are live at ten ticks a second. I measured both sides of
+ordinary movement before tuning, then replayed the same inputs and compared
+position, encoded frame bytes and terminal bytes every tick. With the
+headless player harness, I sprinted, walked and changed the plan on the
+Plaza, Sodium Row and the Tin Halo with fresh and complete memories, at
+80×24 ANSI, 120×36 256 and 132×50 RGB. Across all 858 ticks (726 redraws),
+no byte changed from 324d4c15. The summed server work (step and in-memory
+commits) on this Windows host fell from 21.1 to 12.6 seconds. Timing is
+diagnostic, with one active player. It is not the multiplayer gate.
+
+* Keep a private last survey. Copy old rows for the writer, cover what
+  just passed from view and resolve live ground again. A new memory,
+  camera or district starts clean. Learning a single withheld cell, even
+  outside the crop, can change an entire sign, ring or shop. Only reuse
+  the artwork mask while that knowledge stays the same. Tile names still
+  require sight this instant. Another survey rebuilt from scratch at each
+  step is a regression oracle, including a changed wall and a scout.
+* Measure integer-led JSON rows through the encoder in one call. Keep the
+  same choice of patch, nonfinite checks and frame limit.
+* For ordinary radii, invert the existing canonical integer sight lines
+  once into an immutable table. Every blocking cell still gets queried
+  against live doors and geometry, even in another wall's shadow. The
+  table holds offsets, never world data. All larger fields still use
+  individual rays. Test against the independent pre-S43 rays on each
+  side of an opening and closing door, edge cuts and interior views.
+
+211 tests passed across combat, view deltas, P6, stale memories and
+sight. The old 12 P6 visual baselines are a separate review.

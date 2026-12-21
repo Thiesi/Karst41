@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 from typing import Any
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 
 from karst41.content.loader import ContentTree
 from karst41.content import schema as s
@@ -93,6 +93,11 @@ def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int
         result = {i for i, sign in enumerate(look.signs)
                   if all(face((sign.at[0] + j, sign.at[1])) for j in range(len(sign.text)))}
     return frozenset(result)
+
+
+def visible_names(look: s.Look, zone: s.Zone, visible: Iterable[s.Tile]) -> dict[str, str]:
+    ids = {zone.tile_at(at) for at in visible} if look.names else set()
+    return {tid: text for tid, text in look.names.items() if tid in ids}
 
 
 def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
@@ -192,7 +197,6 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
     result['glints'] = [list(at) for at in look.glints if at in known and dressed(at)]
     if result['glints']:
         result['glint_role'] = look.glint_role
-    visible_ids = {zone.tile_at(at) for at in visible & known}
-    result['names'] = {tid: text for tid, text in look.names.items() if tid in visible_ids}
+    result['names'] = visible_names(look, zone, visible & known)
     # Ambient is intentionally not transmitted; its emission is P8.
     return result

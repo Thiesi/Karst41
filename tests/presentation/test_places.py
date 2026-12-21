@@ -575,6 +575,38 @@ def test_ui_2_2_look_keeps_p5_rule_glyphs_roles_and_attributes(fixtures,tier):
             assert glyph == '≡'
 
 
+@pytest.mark.parametrize(('area', 'start'), [
+    ('p6-fixture', (4, 5)), ('core-plaza', (25, 30)), ('vatside-clinics', (8, 10)),
+])
+def test_arch_5_4_walking_grid_matches_a_fresh_survey_and_never_edits_old_views(
+    fixtures, area, start,
+):
+    zone = ZoneInstance(fixtures.zones[area], fixtures.tiles, 7)
+    caller = Actor('caller', 'Wide界', handle='Surveyor', x=start[0], y=start[1])
+    caller.zone = area
+    zone.actors[caller.id] = caller
+    cache, prior = Perception(), None
+    for tick in range(13):
+        caller.x = start[0] + min(tick, 12 - tick)
+        if tick == 6:
+            # One live wall changes. Only sight can update it on the map.
+            zone.geometry[start] = 'wall'
+            zone.geometry_revision += 1
+        if tick == 10:
+            cache.remembered[area] = {}
+        # A camera with the same scroll history, but no cached surveys.
+        fresh = Perception(remembered=deepcopy(cache.remembered), viewport=cache.viewport)
+        scout = {(14, 5)} if tick in (1, 2, 8) else set()
+        size = (132, 50) if tick in (7, 8) else (80, 24)
+        args = fixtures, *size, '03:30', 5 <= tick <= 8, tick, scout
+        current = build(caller, zone, cache, *args)
+        if prior is not None:
+            assert prior == saved
+        assert current == build(caller, zone, fresh, *args)
+        assert cache.remembered == fresh.remembered
+        prior, saved = current, deepcopy(current)
+
+
 def test_arch_5_5_4_mask_cache_does_not_enumerate_whole_memory(fixtures):
     class ViewportMemory(dict):
         def __iter__(self):

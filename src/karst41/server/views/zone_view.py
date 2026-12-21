@@ -29,12 +29,16 @@ class Perception:
     viewport: dict[str, int] | None = None
     grid_key: tuple[object, ...] | None = None
     grid_revision: int = 0
+    last_visible: set[Tile] = field(default_factory=set)
+    last_memory: dict[Tile, str] | None = None
+    last_count: int = 0
     tiles: list[list[int]] = field(default_factory=list)
     memory: list[list[int]] = field(default_factory=list)
     legend: list[dict[str, str]] = field(default_factory=list)
     indices: dict[str, int] = field(default_factory=dict)
     public_template: Zone | None = None
     public: set[Tile] = field(default_factory=set)
+    hidden: set[Tile] = field(default_factory=set)
     ground_only: set[Tile] = field(default_factory=set)
     chart_key: tuple[object, ...] | None = None
     charted: list[list[int]] = field(default_factory=list)
@@ -69,6 +73,48 @@ def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
     return {"x": max(0, min(zone.template.width - w, x)), "y": max(0, min(zone.template.height - h, y)), "w": w, "h": h}
 
 
+def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
+            visible: set[Tile], memory: dict[Tile, str], key: tuple[object, ...]) -> None:
+    """Only live cells and the cells that just left sight can change.
+
+    Memory grows as we walk. Loading a new memory, changing district,
+    resizing or cutting the camera starts a fresh grid. The network writer
+    can still own the old arrays, so even on a one-step change copy rows.
+    """
+    rebuild = (p.grid_key is None or p.public_template is not zone.template
+               or p.viewport != viewport or p.last_memory is not memory
+               or p.last_count != len(memory))
+    if not rebuild and p.grid_key == key:
+        return
+    left, top, w, h = (viewport[k] for k in ("x", "y", "w", "h"))
+    indices = p.indices
+    if rebuild:
+        p.look_key = None
+        recalled = [[indices[memory[x, y]] if (x, y) in memory else -1 for x in range(left, left + w)]
+                    for y in range(top, top + h)]
+        tiles = [[-2 if kind >= 0 else -1 for kind in row] for row in recalled]
+    else:
+        recalled = [row.copy() for row in p.memory]
+        tiles = [row.copy() for row in p.tiles]
+        for x, y in p.last_visible - visible:
+            if left <= x < left + w and top <= y < top + h:
+                tiles[y - top][x - left] = -2
+    for tile in visible:
+        # Learning one tile, even *outside* the viewport, can uncover an
+        # entire sign, ring or shop. Charted plain walls are already known.
+        if (p.look_key is not None and tile not in memory
+                and (tile not in p.public or tile in p.ground_only or tile in p.hidden)):
+            p.look_key = None
+        kind = memory[tile] = zone.tile_id(tile)
+        x, y = tile
+        if left <= x < left + w and top <= y < top + h:
+            tiles[y - top][x - left] = recalled[y - top][x - left] = indices[kind]
+    p.tiles, p.memory = tiles, recalled
+    p.grid_key, p.viewport, p.last_visible = key, viewport, visible
+    p.last_memory, p.last_count = memory, len(memory)
+    p.grid_revision += 1
+
+
 def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: ContentTree,
           width: int, height: int, clock: str, night: bool, tick: int,
           scouted: set[tuple[int,int]] | None = None, scouted_actors: set[str] | None = None,
@@ -81,7 +127,6 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
     remembered = perception.remembered.setdefault(zone.id, {})
     viewport = camera(actor, zone, width, height, perception.viewport,
                       illustrated=zone.id in content.pictures)
-    perception.viewport = viewport
     glyphs = content.glyphs.glyphs if content.glyphs else {}
     if not perception.legend:
         ids = sorted(content.tiles)
@@ -92,25 +137,9 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
             modern = content.glyphs.modern.get(content.tiles[entry["id"]].glyph) if content.glyphs else None
             if modern:
                 entry["glyph_modern"] = modern
-    grid_key = (actor.sight_key, tuple(viewport.values()),frozenset(scouted or ()))
-    if perception.grid_key != grid_key:
-        for tile in visible:
-            remembered[tile] = zone.tile_id(tile)
-        tiles: list[list[int]] = []
-        memory: list[list[int]] = []
-        indices = perception.indices
-        for y in range(viewport["y"], viewport["y"] + viewport["h"]):
-            row, recalled = [], []
-            for x in range(viewport["x"], viewport["x"] + viewport["w"]):
-                tile = x, y
-                row.append(indices[zone.tile_id(tile)] if tile in visible else -2 if tile in remembered else -1)
-                recalled.append(indices[remembered[tile]] if tile in remembered else -1)
-            tiles.append(row)
-            memory.append(recalled)
-        # Replace arrays rather than mutate them: published revisions own the
-        # previous arrays, including while their network writer is pending.
-        perception.tiles, perception.memory, perception.grid_key = tiles, memory, grid_key
-        perception.grid_revision += 1
+    grid_key = actor.sight_key, tuple(viewport.values()), frozenset(scouted or ())
+    previous = perception.grid_revision
+    _survey(perception, zone, viewport, visible, remembered, grid_key)
     actors = []
     direct: set[str] = set()
     for other in sorted(zone.actors.values(), key=lambda a: a.id):
@@ -193,6 +222,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         perception.public_template = zone.template
         perception.directory = ()
         perception.public = public_tiles(zone.template)
+        perception.hidden = {ex.tile for ex in zone.template.meta.exits if ex.hidden}
         perception.ground_only = ground_only_tiles(zone.template, content.tiles, perception.public)
         perception.chart_key = None
     public = perception.public
@@ -201,10 +231,9 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         # a chart never publishes live state, hazards, actors or memory.
         chart_key = id(zone.template), tuple(viewport.values())
         if perception.chart_key != chart_key:
-            hidden = {ex.tile for ex in zone.template.meta.exits if ex.hidden}
             def chart_index(tile: Tile) -> int:
                 kind = content.tiles[zone.template.tile_at(tile)]
-                if tile not in public or tile in hidden:
+                if tile not in public or tile in perception.hidden:
                     return -1
                 if tile in perception.ground_only:
                     return CHARTED_GROUND
@@ -214,26 +243,24 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
             perception.chart_key = chart_key
         result['charted'] = perception.charted
     if zone.id in content.looks:
-        # The grid revision records sight/scout/viewport rebuilds, including
-        # explicit memory restoration with unchanged coordinates. Inspect
-        # the bounded grid on a miss; never enumerate whole-map memory.
-        look_key = id(zone.template), id(content.looks[zone.id]), perception.grid_revision, perception.chart_key
+        # _survey invalidates the static mask on discovery or a fresh grid.
+        # Names alone depend on *current* sight inside the viewport.
+        look = content.looks[zone.id]
+        look_key = id(zone.template), id(look), perception.chart_key
         if perception.look_key != look_key:
             chart = perception.charted if public else []
             known = {(viewport['x'] + x, viewport['y'] + y)
                      for y, row in enumerate(perception.tiles) for x, index in enumerate(row)
                      if index >= 0 or index == -2 and perception.memory[y][x] >= 0
                      or y < len(chart) and (chart[y][x] >= 0 or chart[y][x] == CHARTED_GROUND)}
-            hidden = {ex.tile for ex in zone.template.meta.exits if ex.hidden}
             def known_at(tile: Tile) -> bool:
                 if tile in visible or tile in remembered:
                     return True
-                return tile in public and tile not in hidden
+                return tile in public and tile not in perception.hidden
             def ground_only_at(tile: Tile) -> bool:
                 return tile in perception.ground_only and tile not in visible and tile not in remembered
             # A far sign is bounded by the viewport, which chart_key carries.
             # Which signs qualify is static per template and look (#318).
-            look = content.looks[zone.id]
             if (perception.far_for is None or perception.far_for[0] is not zone.template
                     or perception.far_for[1] is not look):
                 perception.far = looks.far_signs(content, zone.template, look)
@@ -243,6 +270,13 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                                             viewport=(viewport['x'], viewport['y'], viewport['w'], viewport['h'])
                                             if public else None, far=perception.far)
             perception.look_key = look_key
+        elif perception.looks is not None and previous != perception.grid_revision and look.names:
+            x, y = viewport['x'], viewport['y']
+            end_x, end_y = x + viewport['w'], y + viewport['h']
+            here = (at for at in visible if x <= at[0] < end_x and y <= at[1] < end_y)
+            names = looks.visible_names(look, zone.template, here)
+            if names != perception.looks['names']:
+                perception.looks = {**perception.looks, 'names': names}
         result['looks'] = perception.looks
         if zone.id in content.pictures:
             result['street'] = looks.street(content.looks[zone.id], zone.template, actor.position,

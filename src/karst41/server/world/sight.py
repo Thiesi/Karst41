@@ -70,13 +70,63 @@ def line_of_sight(zone: ZoneInstance, a: Tile, b: Tile) -> bool:
     return True
 
 
+# Performance bound, not a game rule. Covers all shipped unmodified
+# radii, including the Tin Halo. Larger radii still use individual rays.
+_TABLE_RADIUS = 28
+
+
+def _occlusion_table() -> tuple[tuple[int, Tile, tuple[Tile, ...]], ...]:
+    """Invert the canonical rays once. No observer or world state here.
+
+    Translating both ends preserves the endpoint order and every tie.
+    Each intermediate cell blocks exactly the endpoints listed under it.
+    Endpoints themselves never enter their own lists.
+    """
+    shadows: dict[Tile, list[Tile]] = {}
+    span = range(-_TABLE_RADIUS, _TABLE_RADIUS + 1)
+    for x in span:
+        for y in span:
+            if x*x + y*y <= _TABLE_RADIUS**2:
+                target = x, y
+                shadows.setdefault(target, [])
+                for cell in line((0, 0), target)[1:-1]:
+                    shadows.setdefault(cell, []).append(target)
+    return tuple(sorted((x*x + y*y, (x, y), tuple(beyond))
+                        for (x, y), beyond in shadows.items()))
+
+
+_RAYS = _occlusion_table()
+
+
+def _field(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
+    width, height = zone.template.width, zone.template.height
+    ax, ay = actor.position
+    if radius > _TABLE_RADIUS or not (0 <= ax < width and 0 <= ay < height):
+        return {(x, y) for y in range(max(0, ay - radius), min(height, ay + radius + 1))
+                for x in range(max(0, ax - radius), min(width, ax + radius + 1))
+                if (x - ax) ** 2 + (y - ay) ** 2 <= radius ** 2
+                and line_of_sight(zone, actor.position, (x, y))}
+    visible: set[Tile] = set()
+    blocked: set[Tile] = set()
+    limit = radius * radius
+    for distance, offset, beyond in _RAYS:
+        if distance > limit:
+            break
+        x, y = ax + offset[0], ay + offset[1]
+        if 0 <= x < width and 0 <= y < height:
+            # All intervening cells are strictly closer. Even an unseen
+            # wall must still cast its shadow on other, non-collinear rays.
+            if offset not in blocked:
+                visible.add((x, y))
+            if beyond and zone.opaque((x, y)):
+                blocked.update(beyond)
+    return visible
+
+
 def visible_tiles(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
     key = (zone.id, actor.position, radius, zone.geometry_revision)
     if actor.sight_key != key:
-        actor.visible = {(x, y) for y in range(max(0, actor.y - radius), min(zone.template.height, actor.y + radius + 1))
-                         for x in range(max(0, actor.x - radius), min(zone.template.width, actor.x + radius + 1))
-                         if (x - actor.x) ** 2 + (y - actor.y) ** 2 <= radius ** 2
-                         and line_of_sight(zone, actor.position, (x, y))}
+        actor.visible = _field(actor, zone, radius)
         actor.sight_key = key
     return actor.visible
 

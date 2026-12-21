@@ -76,6 +76,20 @@ def reference_visible(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile
             and not any(zone.opaque(tile) for tile in reference_line(actor.position, (x, y))[1:-1])}
 
 
+def test_game_5_2_walk_sight_matches_every_reference_ray_on_live_obstructions(world: World) -> None:
+    zone = world.zones['core-plaza']
+    actor = Actor('s43:viewer', 'Viewer')
+    door = ObjectState(ObjectSpec('s43-door', (31, 26), 'door'), open=True)
+    zone.objects[door.spec.id] = door
+    zone.doors[door.spec.tile] = door
+    for origin in ((0, 0), (19, 2), (30, 26), (32, 26), (zone.template.width - 1, 21)):
+        actor.x, actor.y = origin
+        for radius in (1, 5, 13, 28, 29):
+            for state in (False, True):
+                assert zone.set_door(door.spec.id, state)
+                assert visible_tiles(actor, zone, radius) == reference_visible(actor, zone, radius)
+
+
 def render(actor: Actor, zone: ZoneInstance, content: ContentTree, p: Perception,
            width: int, *, scouted: set[Tile] | None = None) -> dict:
     body = build(actor, zone, p, content, width, 24 if width == 80 else 50,

@@ -61,6 +61,11 @@ class Measure:
                 else:  # json converts the key to text; measure it the same way.
                     size += len(json.dumps({key: None}, **_COMPACT).encode("utf-8")) - 7
                 size += 1 + self._child(item)
+        elif isinstance(value, list) and value and type(value[0]) is int:
+            # A changed row usually has dozens of small integers. Measure
+            # it in one pass through the JSON encoder. This is also exact
+            # for a mixed list, including any non-finite child.
+            size = self._dump(value)
         elif isinstance(value, (list, tuple)):
             size = 2 + max(0, len(value) - 1)
             for item in value:
@@ -88,6 +93,9 @@ class Measure:
         return size
 
     def _dump(self, value: object) -> int:
+        if type(value) is str:
+            # The same escaping as ensure_ascii=False for a JSON string.
+            return len(json.encoder.encode_basestring(value).encode("utf-8"))
         try:
             text = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         except ValueError:
