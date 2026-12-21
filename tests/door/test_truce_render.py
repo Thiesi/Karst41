@@ -45,7 +45,7 @@ def test_ui_2_1_truce_header_and_warning(repo_root, info, request, caller_proven
     terminal = FakeTerminal(width, height)
     terminal.write(display.render(20)[0])
     text = terminal.screen_text()
-    assert "Name (Enter keeps default):" not in text
+    assert "Name (Enter" not in text
     assert "CONTESTED─TRUCE─PvP G5+" in text.splitlines()[0]
     keeper_name = game.core.loop.content.factions[keeper].short
     warning = "Truce: Sable answers" if keeper == "sable" else "Unmoored answers"

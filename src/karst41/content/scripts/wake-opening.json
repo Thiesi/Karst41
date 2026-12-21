@@ -642,28 +642,40 @@
   "details": [
     {
       "archetype": "hardline",
-      "text": "That drone would have hurt you less.",
+      "text": "At the first hit your free hand comes up.",
       "requires": [
         "first_hit"
       ]
     },
     {
       "archetype": "ghost",
-      "text": "You wouldn't have needed the terminal. You carry your own.",
+      "text": "Your fingers find the jack at your ear.",
       "requires": [
         "jacked_in"
       ]
     },
     {
       "archetype": "cantor",
-      "text": "The hum under the floor is louder for you. Some people will want to know what you hear."
+      "text": "The floor hums. Your teeth answer."
     },
     {
       "archetype": "operator",
-      "text": "You'd have sent something else down that corridor first.",
+      "text": "You knew that drone's reach at a glance.",
       "requires": [
         "drone_woke"
       ]
+    },
+    {
+      "archetype": "hardline",
+      "text": "You shift your weight. Your knee clicks."
+    },
+    {
+      "archetype": "ghost",
+      "text": "You match the sound of the nurse's feet."
+    },
+    {
+      "archetype": "operator",
+      "text": "Two fingers lift. They mean follow."
     }
   ],
   "errands": [

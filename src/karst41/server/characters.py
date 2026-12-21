@@ -1088,7 +1088,7 @@ class Characters:
                     wake.dirty = False
                     if wake.stage == "name":
                         wake.prompt_id = f"wake:{session.id}:{session.view_revision}"
-                        session.send(Frame("prompt", {"id": wake.prompt_id, "kind": "line", "label": "Name (Enter keeps default)", "max_len": 24}))
+                        session.send(Frame("prompt", {"id": wake.prompt_id, "kind": "line", "label": "Name (Enter signs, Esc returns)", "max_len": 24}))
                 continue
             player = self.players.get(session.player_id)
             if session.id in self.screens and (session.id in self.dirty_screens or session.needs_full_view):

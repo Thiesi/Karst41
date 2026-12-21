@@ -8,6 +8,7 @@ from karst41.layout import card_detail, card_detail_fits, compute as screen_layo
 from karst41.content.loader import ContentTree
 from karst41.server.rules import character as rules
 from karst41.server.rules.character import ARCHETYPES, default_name, gurney_name
+from karst41.server.script import SCRIPT_ID
 
 
 def pages(lines: list[str], count: int) -> list[list[str]]:
@@ -155,7 +156,15 @@ class Wake:
                         "? help  Enter read this line  Esc/B put the record down",
                         "read this line", "put the record down")
             stats = rules.attributes(slug)
+            # Like the held lesson itself, this line belongs to one
+            # caller. Prefer the first applicable conditional over the
+            # fallback for a caller who bypassed the practice floor.
+            script = content.scripts.get(SCRIPT_ID)
+            echo = next((d.text for d in script.details if d.archetype == slug
+                         and all(self.lessons.get(f) for f in d.requires)), "") if script else ""
             body["record"] = {
+                "origin": content.starts[slug].origin if slug in content.starts else "",
+                "echo": echo,
                 "number": gurney_name(self.serial), "scan": "record-" + slug,
                 "health": rules.health_max(stats["vitals"]),
                 "stamina": rules.stamina_max(stats["nerve"], stats["frame"]),
@@ -168,8 +177,8 @@ class Wake:
             if self.stage == "name":
                 lines = ["Your name is yours. Your BBS handle stays visible.", "",
                          "2-24 display columns: letters, digits, space, - _ '",
-                         "Enter keeps: " + default_name(handle), self.error]
-                title, hint = "THE WAKE - Choose your name", "Enter keeps default  Esc returns"
+                         "Leave blank for " + default_name(handle), self.error]
+                title, hint = "THE WAKE - Choose your name", "Enter signs  Esc returns"
             elif self.stage == "briefing":
                 book = briefing(content, self.screen, width, height)
                 self.page = min(self.page, len(book) - 1)
@@ -182,6 +191,7 @@ class Wake:
             if self.stage == "name":
                 body["band"] = {
                     "number": gurney_name(self.serial), "template": self.archetype.title(),
+                    "scan": "record-" + self.archetype,
                     "days": rules.LEASE_DAYS,
                     "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
                 }

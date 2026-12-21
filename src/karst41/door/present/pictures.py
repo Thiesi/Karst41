@@ -81,6 +81,18 @@ class Pictures:
             self._cache[key] = compose(pic, self.tier, small, night)
         return self._cache[key]
 
+    def whole(self, name: str, width: int, height: int) -> Rect | None:
+        """Fit a full plate, including on narrow, tall terminals.
+
+        Return the dimensions that select the corresponding drawing in
+        draw(). A vista can lose a little sky. A template cannot.
+        """
+        for limit in (height, 1):
+            art = self.get(name, limit)
+            if art and art.width <= width and art.height - 1 <= height:
+                return Rect(0, 0, art.width, art.height - 1)
+        return None
+
     def draw(self, buf: CellBuffer, name: str, area: Rect, night: bool = False, *,
              fields: Mapping[str, str] | None = None) -> bool:
         """Center, never stretch. A short window keeps the horizon and clips the edges."""

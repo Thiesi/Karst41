@@ -49,41 +49,52 @@ def record(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> b
     if not data:
         return False
     name = str(data['scan'])
-    art = paint.pictures.get(name, area.height - 1)
-    if not art:
-        return False
     rows = body.get('rows', [])
     gap = 2 if area.width < 95 else 6
-    width = min(54, area.width - gap - art.width)
-    if width < 40 or area.height < art.height:
+    art = paint.pictures.whole(name, area.width - gap - 42, area.height - 1)
+    if not art:
         return False
+    width = min(54, area.width - gap - art.width)
     detail = wrap_text(' '.join(str(body.get('detail', '')).split()), width)
     header = f"{data['number']}    /    Body on file"
     vital = f"Health {data['health']}    Stamina {data['stamina']}"
     load = f"Carry {data['load']:g} kg    Implant tolerance {data['tolerance']}"
     options = ['  '.join(map(str, row.get('cells', []))) for row in rows]
-    if any(display_width(s) > width for s in (*options, header, vital, load)):
+    origin, echo = data.get('origin', ''), data.get('echo', '')
+    if any(display_width(s) > width for s in (*options, header, origin, echo, vital, load)):
         return False
-    height = len(options) + len(detail) + 6
-    if height > area.height - 1:
+    used = len(options) + len(detail) + 3 + bool(origin) + bool(echo)
+    gap_rows = min(4, area.height - 1 - used)
+    height = used + gap_rows
+    if gap_rows < 0:
         return False
     left = area.x + (area.width - art.width - gap - width)//2
     x = left + art.width + gap
     y = area.y + (area.height - height - 1)//2
-    paint.pictures.draw(buf, name, Rect(left, area.y, art.width, area.height - 1))
+    top = area.y + (area.height - 1 - art.height)//2
+    paint.pictures.draw(buf, name, Rect(left, top, art.width, art.height))
     buf.put(x, y, header, paint('panel_label'))
-    y += 2
+    y += 1
+    if origin:
+        buf.put(x, y, origin, paint('paper_light'))
+        y += 1
+    y += int(gap_rows >= 3)
     for i, label in enumerate(options):
         chosen = i == body.get('cursor')
         line = label + ' ' * (width - display_width(label))
         buf.put(x, y, line, paint('paper_light' if chosen else 'panel_text', reverse=chosen))
         y += 1
-    y += 1
+    y += int(gap_rows >= 1)
     for line in detail:
-        buf.put(x, y, line, paint('log_speech'))
+        buf.put(x, y, line, paint('panel_text'))
         y += 1
-    buf.put(x, y+1, vital, paint('log_reward'))
-    buf.put(x, y+2, load, paint('panel_label'))
+    if echo:
+        y += int(gap_rows >= 4)
+        buf.put(x, y, echo, paint('log_speech'))
+        y += 1
+    y += int(gap_rows >= 2)
+    buf.put(x, y, vital, paint('log_reward'))
+    buf.put(x, y+1, load, paint('panel_label'))
     keys = key_row(body['actions'], body.get('back', 'back'), area.width)
     buf.put(area.x + (area.width - display_width(keys))//2, area.bottom-1, keys, paint('key_text'))
     return True
@@ -93,12 +104,19 @@ def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bo
     data = body.get('band')
     if not data:
         return False
-    width = min(78, area.width)
+    scan = str(data.get('scan', ''))
+    art = paint.pictures.whole(scan, area.width - 74, area.height) if scan else None
+    space = art.width + 4 if art else 0
+    width = min(78, area.width - space)
     lines = [row for line in body.get('lines', ()) for row in (wrap_text(str(line), width) or [''])]
     height = 10 + len(lines)
     if height > area.height or width < 70:
         return False
-    left = area.x + (area.width - width)//2
+    left = area.x + (area.width - width - space)//2
+    if art:
+        panel = Rect(left, area.y + (area.height - art.height)//2, art.width, art.height)
+        paint.pictures.draw(buf, scan, panel)
+        left += space
     top = area.y + (area.height - height)//2
     head = f"{data['number']}    {data['template']}"
     owner = f"OWNER   {data['owner']}   /   {data['days']} days"
@@ -125,9 +143,9 @@ def reprint(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> 
         return False
     down = data['down']
     scan = str(data['scan'])
-    art = paint.pictures.get(scan, area.height) if scan else None
     gap = 5 if area.width > 90 else 2
-    space = art.width + gap if art and art.width + gap + 40 <= area.width else 0
+    art = paint.pictures.whole(scan, area.width - gap - 40, area.height) if scan else None
+    space = art.width + gap if art else 0
     width = min(area.width - space, 56)
     name = str(data['name'])
     lines = [(line, i) for i, row in enumerate(body['lines'][1:])
@@ -137,8 +155,9 @@ def reprint(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> 
         return False
     x = area.x + (area.width - width - space) // 2
     top = area.y + (area.height - height) // 2
-    if space:
-        paint.pictures.draw(buf, scan, Rect(x, area.y, art.width, area.height))
+    if art:
+        panel = Rect(x, area.y + (area.height - art.height)//2, art.width, art.height)
+        paint.pictures.draw(buf, scan, panel)
         x += space
     role = 'log_danger' if down else 'paper_light'
     seconds = f"{body['seconds_left']} s"

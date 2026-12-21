@@ -1338,3 +1338,29 @@ update. The once-per-account limit stays on the account. Neither
 standing nor an old account's card proves that the current
 character took it. On a pre-experiment save there's no new
 introduction for a previously taken card.
+
+### Read your body
+
+The record has four new prints at two scales. The rail and the
+shoulder that takes the weight. The jack under the Ghost's ear. A
+frequency in the Cantor's jaw. An Operator's two raised fingers and
+a drone about to obey. The card, band where it fits, personal
+record and next decant use the same print. Pick the largest whole
+one that fits both axes, including in a tall 80-column window.
+Explain signing a blank band where you actually sign.
+
+Show the origin next to the figures from the rules. It's the
+template's history, not an assignment of past identity to this
+person. An optional short line on a character start supplies it.
+The existing opening script's template details now apply here.
+The first matching line can depend on that caller's saved lesson
+facts. Someone who skipped practice still has a physical reaction
+to the print. No new lesson, acquisition or reward. Give the
+Operator the actual contract premium in the choice text. These
+are presentation and content contract proposals under the bible's
+§8.1 and game §3.2.
+
+The four records, practice and skipped readings after a reconnect,
+band input and the rack are exercised at the minimum, narrow and
+tall, 100 by 24, 120 by 36 and 132 by 50. The 317 public drawings
+currently fit in a 251,539-byte test welcome.

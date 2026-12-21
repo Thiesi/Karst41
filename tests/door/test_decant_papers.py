@@ -1,17 +1,22 @@
 """Read the same sheets and try a name through the real Display."""
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
 
 from karst41.content.loader import ContentTree, load_content
+from karst41.door.cells import CellBuffer
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.client import presentation_on
 from karst41.door.model import Display
+from karst41.door.palette import Palette
+from karst41.door.present.paint import Paint
+from karst41.door.present.records import record
+from karst41.layout import compute
 from karst41.server.protocol import Frame
 from karst41.server.rules import character
-from karst41.server.wake import cards
+from karst41.server.wake import Wake, cards
 from tests.fake_terminal import FakeTerminal
 from tests.harness import HeadlessServer
 
@@ -22,7 +27,7 @@ def ward() -> ContentTree:
 
 
 @pytest.mark.parametrize("tier", ["16", "256", "truecolor"])
-@pytest.mark.parametrize(("width", "height"), [(80, 24), (100, 24), (132, 50)])
+@pytest.mark.parametrize(("width", "height"), [(80, 24), (80, 50), (100, 24), (120, 36), (132, 50)])
 def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: str,
                                        width: int, height: int) -> None:
     game = HeadlessServer(ward, character_state={})
@@ -51,6 +56,7 @@ def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: 
         left = first.index("No.")
         screen = " ".join(" ".join(row[left:-1] for row in rows).split())
         stats = character.attributes(slug)
+        assert any(ward.starts[slug].origin in row for row in rows)
         assert f"Health {character.health_max(stats['vitals'])}" in screen
         assert f"Stamina {character.stamina_max(stats['nerve'], stats['frame'])}" in screen
         assert f"Carry {character.carry_kg(stats['frame']):g} kg" in screen
@@ -60,6 +66,7 @@ def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: 
     press("enter", 5)
     screen = read(5.5)
     assert "OWNER" in screen and "Sablier Biomedical" in screen and "90 days" in screen
+    assert "Leave blank for " in screen and "Name (Enter signs, Esc returns)" in screen
     assert "Operator" in screen and "2-24 display columns" in screen
     press("界", 6)
     press("a", 6)
@@ -87,6 +94,44 @@ def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: 
         rect = model.layout.menu.detail
         detail = " ".join(row[rect.x:rect.right] for row in page.splitlines()[rect.y:rect.bottom])
         assert " ".join(body["detail"].split()) == " ".join(detail.split())
+
+
+@pytest.mark.parametrize(("slug", "lesson", "line", "skipped"), [
+    ("hardline", "first_hit", "free hand comes up", "knee clicks"),
+    ("ghost", "jacked_in", "jack at your ear", "nurse's feet"),
+    ("cantor", "", "Your teeth answer", "Your teeth answer"),
+    ("operator", "drone_woke", "drone's reach", "Two fingers lift"),
+])
+def test_record_remembers_the_callers_own_practice(
+    ward: ContentTree, slug: str, lesson: str, line: str, skipped: str,
+) -> None:
+    cursor = [name for name, _ in character.ARCHETYPES].index(slug)
+    visitor = Wake(stage="record", serial=34, cursor=cursor)
+    student = Wake(stage="record", serial=35, cursor=cursor, lessons={lesson: True} if lesson else {})
+    resumed = Wake.restore(student.saved())
+    assert resumed.stage == "hall"
+    resumed.stage = "record"
+    palette = Palette(asdict(ward.palette), "256")
+    paint = Paint(palette)
+    paint.pictures.sources = ward.pictures
+    for w, h in ((80, 24), (80, 50), (100, 24), (101, 34), (120, 36), (132, 50)):
+        area = compute(w, h).full_text_area
+        for caller, expect in ((student, line), (visitor, skipped), (resumed, line)):
+            buf = CellBuffer(w, h, palette.style())
+            body = caller.body(ward, "Name界", w, h)["body"]
+            data = body["record"]
+            assert expect in data["echo"] and data["origin"] == ward.starts[slug].origin
+            assert record(buf, body, area, paint)
+            page = buf.screen_text()
+            assert data["echo"] in page and data["origin"] in page
+            assert all(name.title() in page for name, _ in character.ARCHETYPES)
+            assert "Implant tolerance" in page and "Esc/B put the record down" in page
+            assert buf.cells[-1][-1].glyph == " "
+        art = paint.pictures.whole("record-" + slug, area.width - (44 if w < 99 else 48), area.height - 1)
+        if w == 132:
+            assert art and (art.width, art.height) == (54, 23)
+        if w == 80:
+            assert art and art.width == 32
 
 
 def test_first_walk_inspection_and_registration_are_distinct(ward: ContentTree) -> None:

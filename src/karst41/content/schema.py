@@ -796,6 +796,7 @@ class CharacterStart:
     rig_slots: int = 0
     recovery_items: dict[str, int] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
+    origin: str = ""
 
 
 @dataclass(frozen=True)

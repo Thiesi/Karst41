@@ -49,9 +49,9 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
     a = min(36, 30 + (width - 76) // 8)
     right = left + a + gap
     b = width - a - gap
-    art = paint.pictures.get(data.get('art', ''), height - 2)
     card = data['mode'] == 'introduction'
-    draw = art and not card and art.height <= height - 2 and b >= 44 + art.width + 2
+    art = paint.pictures.whole(data.get('art', ''), b if card else b - 46, height - 2)
+    draw = art and not card
     chart = 'daily' in data and b >= 78 and height >= 7 + len(rows)
     if chart:
         b -= 34
@@ -103,13 +103,14 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
     if chart:
         practice(buf, body, Rect(left + width - 32, top + 1, 32, height - 2), paint)
     elif draw:
-        paint.pictures.draw(buf, data['art'], Rect(left + width - art.width, top + 1, art.width, height - 2))
+        panel = Rect(left + width - art.width, top + (height - art.height)//2, art.width, art.height)
+        paint.pictures.draw(buf, data['art'], panel)
     y = top + 1 + min(3, (height - 2 - len(text)) // 2)
     if card:
         right += (width - (right - left) - b) // 2
         spare = height - 2 - len(text)
-        if art and art.width <= b and spare >= art.height - 1:
-            h = art.height - 1
+        if art and art.width <= b and spare >= art.height:
+            h = art.height
             y = top + 1 + (spare - h) // 3
             if paint.pictures.draw(buf, data['art'], Rect(right, y, b, h)):
                 y += h + int(spare > h)

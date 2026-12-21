@@ -1509,6 +1509,8 @@ class _Validator:
             for kind in ("programs", "hymns"):
                 for target in getattr(start, kind):
                     self.ref(kind, target, ("starts", sid), "starter ability")
+            if start.origin and (not start.origin.isprintable() or text_width(start.origin) > 40):
+                self.report("starts", sid, "expected a short template origin")
             if start.rig_slots < 0:
                 self.report("starts", sid, "rig slots cannot be negative")
         for cid, card in self.each("wake_cards"):
@@ -2552,6 +2554,8 @@ class _Validator:
                 if detail.archetype not in archetypes:
                     self.report(*owner, f"detail: unknown template {detail.archetype!r}")
                     continue
+                if not detail.text.strip() or not detail.text.isprintable() or text_width(detail.text) > 42:
+                    self.report(*owner, f"detail {detail.archetype}: expected one legible line of up to 42 cells")
                 for fact in detail.requires:
                     if fact not in s.LESSON_FACTS:
                         self.report(*owner, f"detail {detail.archetype}: {fact!r} is not a lesson fact")
