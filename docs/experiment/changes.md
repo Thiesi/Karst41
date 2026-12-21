@@ -1454,3 +1454,44 @@ diagnostic, with one active player. It is not the multiplayer gate.
 
 211 tests passed across combat, view deltas, P6, stale memories and
 sight. The old 12 P6 visual baselines are a separate review.
+
+### Rules, traces and pictures
+
+I compared the old P1 projection at 5e7176d5 against gameplay after
+69d05806. The full new reference includes even word changes in object
+parameters and all 310 cell badges. No filters added to the projection.
+A second independent hash, computed on the old and new documents, pins
+the following unchanged parts across future deliberate refreshes.
+
+* All 40 positions and outcomes of the isolated walk and all 17 tile
+  rules. All ten map dimensions, spawn points, safety areas, sight
+  radii, exits, state overrides and layouts.
+* All 11 sector graphs, access, trace, uplink and core assignments. Only
+  the new badge and stamp fields and five phones differ. These are in
+  the full reference along with all new geometry, fixtures and charting.
+
+| Map | Different base cells | Other changes in that projection |
+| --- | ---: | --- |
+| Meridian Plaza | 396 | Same fixtures |
+| Precinct | 0 | Public chart |
+| Central Tram Hub | 392 | Chart, closures, office, food, recruiter desk |
+| Sodium Row | 0 | Five orders and two conversations |
+| Tin Halo | 0 | Chart, Ferrymen contact and drinks |
+| Block Street | 1161 | Chart, laundry press and grocer |
+| Lobby | 231 | Chart and two conversations |
+| Clinic Row | 434 | Chart, notices, desk and pharmacy one step west |
+| Vat Row | 900 | Chart, return glass, clinic and boundary |
+| Wake Hall | 180 | Chart and Vantongeren's desk |
+
+These counts compare map cell types. A counter gaining a service or
+becoming a public fixture can also change play without changing a cell.
+The prior E and J sweep and the tests of the new interactions are
+separate evidence. The reference does not include dynamic residents.
+
+For S43, keep both the archived capture and its later approved changes
+untouched. The separate [experimental overlay](street-views.json)
+can only change the two view digests. Twenty reconstructed idle and
+walking scenes on the new server match the old actor trace, HP, inputs
+and successful movement exactly. Eight even keep the old emitted frame
+hash, despite the new full view body. A delta need not repeat static
+information. The 38 foundation and S43 output tests passed.

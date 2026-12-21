@@ -1,0 +1,104 @@
+{
+  "core-plaza": {
+    "reason": "Public buildings around the fountain, crossing workers and the photographer.",
+    "idle": {
+      "frame_sha256": "c2ef6c72493540b77388bf7a59a3a1fc9fcf4d22cad3f640388e19fc8eb8310d",
+      "body_sha256": "0ea40e1490e8358a5b029fc672f7b7de8252b23615a49b638f8b3e6d1e9bced6"
+    },
+    "walk": {
+      "frame_sha256": "76ad45489359a18ed4237468098def25676511a63add844a02d88c08e8ad250c",
+      "body_sha256": "9fb35bee3429d8efd9665c04cd0b366bdbbe15a5c7344bdc3eda09cd8b635e16"
+    }
+  },
+  "core-precinct": {
+    "reason": "Street record, public plan and guarded entry. No new interior disclosure.",
+    "idle": {
+      "body_sha256": "e498b36e823fb0d0b3a3b4a313812fa07334fbaef66a82d3e7235970b0a2b6a7"
+    },
+    "walk": {
+      "frame_sha256": "3c140701aded7ce7e4c7b185ed156a222c1d853b16b29013de77233a1409674a",
+      "body_sha256": "2415276d1c10367a4aaa9bf14746aa941698cc6ce31a1560028679d8dfa5b213"
+    }
+  },
+  "core-tram-hub": {
+    "reason": "Travel office, platform signs, barriers and live departures.",
+    "idle": {
+      "frame_sha256": "77928de6230ecb2be4983166e6fa0b59e9fb992d655f30ae41c65766b314ec22",
+      "body_sha256": "89353df5e12628675e440ad08259f42885af655c12894197880c91efc6774359"
+    },
+    "walk": {
+      "frame_sha256": "4a443a00c0a3571f5f4471867a06a8b185698a80ac858208f0cf31a804e7e789",
+      "body_sha256": "acad26e1186067cad600d64c68264f93f3241d79c1709ea1a663bff250b42b2f"
+    }
+  },
+  "sodium-row": {
+    "reason": "Five counters, signs, street portraits and the stage intercom.",
+    "idle": {
+      "body_sha256": "eb0c99fdf40441fd8459e4fd8ad98e95063345ccf3e58dd2bf1b866371702b80"
+    },
+    "walk": {
+      "body_sha256": "92164c4a84ab4585a9da01740018ff60a1e5daba9a796a248272fd0100b68336"
+    }
+  },
+  "sodium-tin-halo": {
+    "reason": "The room, Ferrymen contact, counter orders and roaming patrons.",
+    "idle": {
+      "body_sha256": "cbca14cbd7e8c8b70a90060bc18668a0ae135fcd7560c690ce88bf3167a570e7"
+    },
+    "walk": {
+      "body_sha256": "e0b655e2a9df353f138b86c07dfc7599ac2381f7750e1d57e7da39f9b77d5b97"
+    }
+  },
+  "terraces-blocks": {
+    "reason": "Block facades, next-door residents, apple counter and laundry.",
+    "idle": {
+      "frame_sha256": "7b3e320273d28da4af3cc8c203d7a81c8a42b5dc14457a6bc49f652350b70836",
+      "body_sha256": "853630596105ba98b2787281fc80d1b1716b99dad668f7510e45b20ec855cabb"
+    },
+    "walk": {
+      "frame_sha256": "23df944a236a325525e2dceb408f827d828e9dd73bab582de2e7bf3a4e08ce09",
+      "body_sha256": "93654d47731945ec59c4efa13278689739064393c21c29daeb995215efdd5f8a"
+    }
+  },
+  "terraces-lobby": {
+    "reason": "Concierge, lift, mail slots and the shared quilt.",
+    "idle": {
+      "frame_sha256": "d3e35ce557565b49a7829a0beb74719f67b18042c9c3d4966e7c1f3798ed6b30",
+      "body_sha256": "20b0ece88ff031ff2680689496fefe2e75e2dc38a81051f773cea625ecc022bd"
+    },
+    "walk": {
+      "frame_sha256": "b6a43ab0f94a847ed0be1026eb5c1369bc6b0beb900de9d6a57e404c90a01300",
+      "body_sha256": "813cf3fc2397c07f9f2cec2949092d602488020f54a65359ed8d5db91d0a4a8f"
+    }
+  },
+  "vatside-clinics": {
+    "reason": "Canopies, linen run, pharmacy and the complaint counter.",
+    "idle": {
+      "frame_sha256": "a66357f54eca2ecdcaa5780e3631367b110ea3f4872560ef7d3c9786638aee97",
+      "body_sha256": "4ddc608789fd46c1a1be978ec9fdff2226a3f113bb0e292f860624e1ffda58de"
+    },
+    "walk": {
+      "frame_sha256": "71d463f1721fef93dd961ce093f0a9715b5ab24d8859c45915c08d867f9b3cf1",
+      "body_sha256": "aa2dde541dcfeb5fe11a25c123f0ed18f6ee44176187ac3d8245772452fea8ac"
+    }
+  },
+  "vatside-vat-row": {
+    "reason": "Bank of tanks, trolley lane, return glass and technician.",
+    "idle": {
+      "body_sha256": "d376c6a1d508fbf56f5ade6e1c1b7b78de5df5fb4c8da5048089c5b5f8b94aa7"
+    },
+    "walk": {
+      "frame_sha256": "aabf0c0cf64c7fee781d090ad6944f4d7e7624e9b4b478b18ac67786b3e27d27",
+      "body_sha256": "b3991fa9414a435c2c51197fdbc0e658db3f7361e9d1f68d7de13fb0792dd4c7"
+    }
+  },
+  "vatside-wake-hall": {
+    "reason": "The gurney, staffed lessons, corridor hardware and new street lettering.",
+    "idle": {
+      "body_sha256": "11f7c26477312edbb11fcfad25211706d498b38e2c1ca15b2d41a459458bc4eb"
+    },
+    "walk": {
+      "body_sha256": "1dcaafc4b82e06e7c26fce096d4535466e5604abdb09a1f8e352fd1c93aae878"
+    }
+  }
+}

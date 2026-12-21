@@ -3,7 +3,9 @@
 from copy import deepcopy
 from dataclasses import replace
 import json
+from hashlib import sha256
 from pathlib import Path
+from typing import Any
 import time
 from types import SimpleNamespace
 
@@ -125,6 +127,32 @@ def test_every_existing_golden_has_every_style_tier() -> None:
     names = {p.stem for p in root.glob('*.txt')}
     for tier in ('16', '256', 'truecolor'):
         assert {p.stem for p in (root/'styles/cp437'/tier).glob('*.json')} == names
+
+
+def city_contract(document: dict[str, Any]) -> str:
+    """The part of the 5e7176d5 contract that the experiment must preserve.
+
+    Keep the full new reference as well. This second check survives a
+    deliberate glyph refresh, including --update-goldens.
+    """
+    rules = deepcopy(document['projection'])
+    for zone in rules['zones'].values():
+        for key in ('tiles', 'public', 'charted', 'objects'):
+            zone.pop(key, None)
+    phones = {'lat-core-c01', 'lat-core-c22', 'lat-sodium-row-c10', 'lat-terraces-c01', 'lat-vatside-c09'}
+    for sector in rules['sectors'].values():
+        for cell in sector['cells']:
+            cell.pop('stamp', None)
+            cell.pop('badge', None)
+            if cell['id'] in phones:
+                cell.pop('dialogue', None)
+    return sha256(canonical({'projection': rules, 'walk': document['walk']}).encode('utf-8')).hexdigest()
+
+
+def test_public_routes_and_forty_moves_still_match_5e7176d5() -> None:
+    # The next test checks the entire reference against actual gameplay.
+    document = json.loads(Path(__file__).with_name('mechanics.json').read_text(encoding='utf-8'))
+    assert city_contract(document) == 'f020beb599c0bb481540a50527f823b847b871e8ab8b7ae22c0b866e42c80430'
 
 
 def test_mechanics_baseline(content: ContentTree, request: pytest.FixtureRequest) -> None:
