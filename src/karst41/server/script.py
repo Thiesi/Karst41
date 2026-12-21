@@ -759,6 +759,10 @@ class Opening:
         elif "drone_woke" in facts and self.game.training_drone_can_act(player.id):
             flags.add("armed")
         for sign in self.script.signs:
+            if sign.after_tell:
+                speaker, reply = sign.after_tell
+                if reply not in player.progress.get("told", {}).get(speaker, ()):
+                    continue
             if sign.region.contains(avatar.actor.position) and flags.issuperset(sign.when):
                 street["direction"] = [resolve_keys(line, keymap) for line in (sign.heading, *sign.lines)]
                 break

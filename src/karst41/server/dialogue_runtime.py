@@ -53,6 +53,7 @@ class TalkerMenu:
     printout: Keepsake | None = None
     said: str = ''
     asked: str = ''
+    topic: str = ''
 
 
 StreetKey = tuple[str, int, int, bool]
@@ -114,12 +115,23 @@ class Dialogue:
                                  for tile in layer.layout.warning_tiles))
 
     def offers(self, session: Session, talker: DialogueNode) -> list[Offer]:
-        offers = list(eligible_offers(talker, self.facts(session, talker)))
-        if self.game.unread(session.player_id):
+        facts = self.facts(session, talker)
+        screen = self.menus.get(session.id)
+        unread = self.game.unread(session.player_id)
+        offers = list(eligible_offers(talker, facts))
+        if screen and screen.topic and screen.contact.talker == talker.id:
+            # One more exchange, only while the direct question still
+            # qualifies. Don't let a late key select another page's row.
+            if any(o.ref == screen.topic for o in offers):
+                follow = [o for o in eligible_offers(talker, facts, screen.topic)
+                          if not unread or o.kind == 'ask']
+                if follow:
+                    return follow
+        if unread:
             # Questions share the read-only path. No 'tell', recruitment,
             # exchange, paid forecast or other write before registration.
             return [offer for offer in offers if offer.kind in ('read', 'ask')]
-        if (screen := self.menus.get(session.id)) and not screen.contact.lattice:
+        if screen and not screen.contact.lattice:
             # At a crowded bar, E can find a regular before the bar itself.
             # The order key returns to a visible counter in the caller's own
             # reach. The regular has no goods and grants no extra distance.
@@ -553,7 +565,8 @@ class Dialogue:
         if not candidates:
             return
         facts = self.street_read(session, self.street_key(session))
-        offers = [o for o in candidates if matches(o.when, speaker, facts)]
+        offers = [o for o in candidates if matches(o.when, speaker, facts)
+                  and not (o.kind == 'tell' and o.ref in facts.told.get(speaker.id, ()))]
         # An invitation the reader wrote takes precedence over a question.
         choice = next((o for o in offers if o.kind == 'tell'), offers[0] if offers else None)
         if choice:
@@ -861,7 +874,7 @@ class Dialogue:
             answer = next(line.text for line in talker.lines if line.id == offer.ref)
             player = self.game.players[session.player_id]
             asked = self.ask(session, screen, offer, player.name)
-            self.reply(session, answer, asked=asked)
+            self.reply(session, answer, asked=asked, topic=offer.ref)
         elif offer.kind == 'forecast':
             # #316 (7386824397): her priced read; the page stays open with her line.
             talker = self.content.dialogue[self.menus[session.id].contact.talker]
@@ -900,7 +913,7 @@ class Dialogue:
                 return
             if self.menus.get(session.id) is screen:
                 asked = self.ask(session, screen, offer, player.name)
-                self.reply(session, answer, offer.keepsake, asked=asked)
+                self.reply(session, answer, offer.keepsake, asked=asked, topic=offer.ref)
 
         progress = deepcopy(player.progress)
         told = progress.get('told', {})
@@ -933,13 +946,15 @@ class Dialogue:
                      at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
         return self.spoken_id(session, before)
 
-    def reply(self, session: Session, text: str, printout: Keepsake | None = None, *, asked: str = '') -> None:
+    def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
+              asked: str = '', topic: str = '') -> None:
         """The talker's answer to an offer: it replaces the page line and is spoken."""
         screen = self.menus.get(session.id)
         if screen is None:
             return
         talker = self.content.dialogue[screen.contact.talker]
         screen.line, screen.printout = text, printout
+        screen.topic = topic if topic and any(o.follow == topic for o in talker.offers) else ''
         before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None and not screen.contact.lattice:

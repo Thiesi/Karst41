@@ -9,7 +9,7 @@
   "lines": [
     {
       "id": "missing",
-      "text": "A memory. One. Anything from before that bed. There's a box for that. See? Press hard. It's got to go through the carbon.",
+      "text": "A memory. One. Anything from before that bed. There's a box for that. Press hard. It's got to go through the carbon. Blue one's yours.",
       "when": [],
       "required": true
     },
@@ -116,7 +116,12 @@
       "when": [
         "not_told complaints missing"
       ],
-      "invite": "You can file a complaint."
+      "invite": "You can file a complaint.",
+      "keepsake": {
+        "picture": "scene-carbon",
+        "title": "A memory, missing",
+        "caption": "The line runs through the blue paper. A dent where your pen starts. A request for anything from before the bed. Still open."
+      }
     },
     {
       "kind": "ask",

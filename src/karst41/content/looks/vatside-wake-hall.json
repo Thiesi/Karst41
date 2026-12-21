@@ -60,13 +60,138 @@
     {"rect": [10, 4, 9, 4], "theme": "vat-yard"}
   ],
   "observations": [
-    {"rect": [1, 1, 11, 7], "text": "You can count four vats. One is still draining.", "night": "Four vats. One warm hollow in a sheet."},
-    {"rect": [12, 1, 8, 7], "text": "Your hand leaves a wet print on the counter."},
-    {"rect": [1, 8, 19, 5], "text": "Eight colours. The clips have teeth.", "picture": "scene-rack"},
-    {"rect": [1, 13, 20, 6], "text": "The line on the floor runs under the steel door.", "picture": "scene-range"},
-    {"rect": [21, 12, 9, 7], "text": "No blood on the tile. Dents in both walls.", "picture": "scene-range"},
-    {"rect": [30, 12, 9, 7], "text": "The chair beside the terminal is still warm.", "picture": "scene-chair"},
-    {"text": "The air tastes like metal under your tongue."}
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "leave-pay"
+      ],
+      "text": "Your half of the ticket fits the one on the pay slip.",
+      "picture": "scene-claim"
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "leave-palm"
+      ],
+      "text": "Bea has put a small hand under your name.",
+      "picture": "scene-claim"
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "leave-water"
+      ],
+      "text": "A line of gold shows under the edge of your ticket.",
+      "picture": "scene-claim"
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "leave-light"
+      ],
+      "text": "The blue of the Stair comes off on your ticket.",
+      "picture": "scene-claim"
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "leave-carbon"
+      ],
+      "text": "Your half of the ticket has a blue smudge on it.",
+      "picture": "scene-claim"
+    },
+    {
+      "rect": [
+        1,
+        1,
+        11,
+        7
+      ],
+      "text": "You can count four vats. One is still draining.",
+      "night": "Four vats. One warm hollow in a sheet."
+    },
+    {
+      "rect": [
+        12,
+        1,
+        8,
+        7
+      ],
+      "text": "Your hand leaves a wet print on the counter."
+    },
+    {
+      "rect": [
+        1,
+        8,
+        19,
+        5
+      ],
+      "text": "Eight colours. The clips have teeth.",
+      "picture": "scene-rack"
+    },
+    {
+      "rect": [
+        1,
+        13,
+        20,
+        6
+      ],
+      "text": "The line on the floor runs under the steel door.",
+      "picture": "scene-range"
+    },
+    {
+      "rect": [
+        21,
+        12,
+        9,
+        7
+      ],
+      "text": "No blood on the tile. Dents in both walls.",
+      "picture": "scene-range"
+    },
+    {
+      "rect": [
+        30,
+        12,
+        9,
+        7
+      ],
+      "text": "The chair beside the terminal is still warm.",
+      "picture": "scene-chair"
+    },
+    {
+      "text": "The air tastes like metal under your tongue."
+    }
   ],
   "labels": {
     "recruiter-cards": "Cards",

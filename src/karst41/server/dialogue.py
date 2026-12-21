@@ -216,8 +216,8 @@ def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:
     return tuple(used)
 
 
-def eligible_offers(talker: Talker, facts: Facts) -> tuple[Offer, ...]:
-    return tuple(offer for offer in talker.offers if matches(offer.when, talker, facts))
+def eligible_offers(talker: Talker, facts: Facts, topic: str = "") -> tuple[Offer, ...]:
+    return tuple(offer for offer in talker.offers if offer.follow == topic and matches(offer.when, talker, facts))
 
 
 @dataclass

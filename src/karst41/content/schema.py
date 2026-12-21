@@ -1573,6 +1573,10 @@ class Offer:
     invite: str = ""
     picture: str = ""
     keepsake: Keepsake | None = None
+    follow: str = ""
+    """One conversational turn after this speaker's named question.
+    Only available on the live page. No dialogue stack or hidden keys.
+    """
 
 
 @dataclass(frozen=True)
@@ -1740,6 +1744,7 @@ class HallSign:
     lines: tuple[str, ...]
     when: tuple[Literal["unnamed", "issued", "cards", "practice", "personal", "armed",
                         "down", "passed", "copied", "unread_sheet"], ...] = ()
+    after_tell: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)

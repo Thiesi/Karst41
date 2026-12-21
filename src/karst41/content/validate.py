@@ -2523,6 +2523,8 @@ class _Validator:
             for sign in script.signs:
                 title = sign.heading
                 area = sign.region
+                if sign.after_tell:
+                    self.condition("told " + " ".join(sign.after_tell), owner, f"hall sign {title!r}")
                 floor = self.t.zones.get(script.zone)
                 if (not floor or min(area.w, area.h) < 1 or min(area.x, area.y) < 0
                         or area.x + area.w > floor.width or area.y + area.h > floor.height):
@@ -2680,10 +2682,18 @@ class _Validator:
                         or {o.ref for o in choices} != set(node.stitches)
                         or any(not gates.issubset(o.when) for o in choices)):
                     self.report(*owner, "a public quilt needs three mutually exclusive terminal replies")
-            if len(node.offers) > TALK_OFFERS_MAX:
-                self.report(*owner, f"{len(node.offers)} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
+            # A follow-up replaces the choices, never adds rows. Its key
+            # stays unique across the speaker, including during a late save.
+            starts = {o.ref for o in node.offers if not o.follow and o.kind in ('ask', 'tell')}
+            for topic in {o.follow for o in node.offers}:
+                count = sum(o.follow == topic for o in node.offers)
+                if count > TALK_OFFERS_MAX:
+                    self.report(*owner, f"{count} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
             hotkeys: set[str] = set()
             for offer in node.offers:
+                if offer.follow and (offer.kind not in ('ask', 'tell') or offer.invite
+                                     or offer.follow not in starts or node.stitches or node.machine_mind):
+                    self.report(*owner, f"offer {offer.label!r}: follow a direct question with an ask or tell")
                 if (cells := text_width(offer.label)) > TALK_LABEL_CELLS:
                     self.report(*owner, f"offer {offer.label!r}: label is {cells} cells; "
                                 f"at most {TALK_LABEL_CELLS}")

@@ -94,7 +94,9 @@ def test_complaint_belongs_to_the_person_at_the_desk(city: ContentTree, size: tu
     r.actor.health -= 30
     screen = press(r, 'e')
     assert all(t in screen for t in ['CONTESTED', 'Complaints clerk', 'use that patch', 'File a missing part'])
-    assert 'carbon' in press(r, 'm')
+    copy = press(r, 'm')
+    assert all(t in copy for t in ('carbon', 'MISSING', r.player.name, 'Q then J'))
+    assert r.display.body['keepsake']['picture'] == 'scene-carbon'
     assert r.player.progress['told']['complaints'] == ['missing']
     assert 'second cup' in press(r, 't')
     press(r, 'escape')

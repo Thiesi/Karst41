@@ -17,7 +17,7 @@
     },
     {
       "id": "situation",
-      "text": "Hardline template. Same as some of you. Chose the bar. You can choose too.",
+      "text": "I can hear it before you come in. Hardline template. Same as some of you. Chose the bar. You can choose too.",
       "when": [
         "archetype hardline"
       ],
@@ -62,6 +62,12 @@
       "required": true
     },
     {
+      "id": "listen",
+      "text": "The little click when the weight comes off your knee. Listen. I'll walk to the bottles. Now shut your eyes. Which one of us is coming back?",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Row's neutral. I'm the reason it stays that way when Sable's not looking.",
       "when": [],
@@ -69,6 +75,17 @@
     }
   ],
   "offers": [
+    {
+      "kind": "ask",
+      "label": "How can you tell I'm a Hardline?",
+      "hotkey": "k",
+      "ref": "listen",
+      "asks": "Can you hear it too?",
+      "when": [
+        "archetype hardline",
+        "not_marked"
+      ]
+    },
     {
       "kind": "vendor",
       "ref": "halo-drinks",

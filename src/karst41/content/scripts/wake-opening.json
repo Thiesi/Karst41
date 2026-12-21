@@ -747,6 +747,13 @@
     {
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
       "when": ["issued", "copied"],
+      "after_tell": ["okafor", "finger"],
+      "heading": "YOUR SHEET",
+      "lines": ["Bea held on too.", "Q then J for copies", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "copied"],
       "heading": "YOUR SHEET",
       "lines": ["Ask Bea about it", "Q then J for copies", "Clinic Row →"]
     },

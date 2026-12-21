@@ -1278,3 +1278,35 @@ cover the caller. The real street and the real numbers are in
 place on the first frame back. This changes presentation and
 publication during those ticks, with the same escape channel,
 interruptions, subscriptions and disposition of the physical body.
+
+### One copy for SPARES
+
+Toll left the desk wishing the question led somewhere. Ask Bea
+about the drawer after handing over the envelope. She gives the
+caller one space. Leave her a copy of the first wages, the print
+from the practice wire, either photograph or a complaint about a
+missing memory. Only papers in this life are offered. The clerk
+now returns the blue carbon. Bea tears a claim ticket in two,
+keeps half and knows what went into the drawer on a later visit.
+The caller can keep the space open indefinitely. Neither money nor
+a game item ever changes hands. Reprints keep the private record.
+
+An optional `follow` names a direct question on this speaker. It
+offers one more exchange on the same connection. No nesting. Each
+page still fits the smallest terminal and each key belongs to
+one answer across both pages. No change to movement or Esc/B.
+It's possible to remember that a question was asked and withhold a
+second street invitation while still offering the conversation on
+a future visit. A choice needs the right live page, a reachable
+speaker, the existing eligibility checks and a successful save
+for a personal answer. The choice is private. The three public
+stitches have no such follow-ups. This extends the conversation
+contract in entities §1.11. The Hall's standing signs can now
+reflect a saved answer too.
+
+Give Dolf a moment of recognition with a Hardline, let Vesper see
+the corner of the clerk's note, and keep the first line of the
+Ledger receipt true on both routes. The laundry hand explains her
+signal even to someone who has already sewn a square. Let the
+technician recognise the trace without suggesting the experiment
+the caller might just have finished.
