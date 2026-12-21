@@ -157,6 +157,8 @@ class Bystander:
     night: str = ""
     stops: tuple[tuple[int, int, str], ...] = ()
     face: str = ""
+    figures: tuple[str, ...] = ()
+    """One public outfit, or a pose for each moment, stop and night line."""
 
 
 @dataclass(frozen=True)

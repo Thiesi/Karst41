@@ -128,6 +128,8 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                  "role": "player_self" if other is actor else "npc_"+(other.faction or "neutral") if other.kind != "player" else "player_hostile" if other.marked else content.factions[other.faction].colour if other.faction in content.factions else "player_neutral", "stance": other.stance}
         if other is actor:
             entry["name"] = other.name
+        elif other.id not in direct:
+            entry["relay"] = True  # Scouting feed only. Never in front of the viewer.
         entry.update({"class": presentation.presented_class(other, actor, content),
                       "jacked": other.stance == "jacked"})
         entry["glyph_id"] = ("actor-self" if other is actor else "actor-drone" if entry["class"] == "drone"

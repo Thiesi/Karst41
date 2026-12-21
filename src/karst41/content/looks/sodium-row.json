@@ -409,6 +409,7 @@
   },
   "people": {
     "Sable enforcer": {
+      "figures": ["figure-maroon"],
       "detail": "The red of the coat has bled into the shirt at the collar.",
       "moments": [
         "A red sleeve rises. A hand signals easy.",
@@ -418,6 +419,7 @@
       "face": "face-row-enforcer"
     },
     "Sodium regular": {
+      "figures": ["figure-hood"],
       "detail": "You lose sight of the face in the glare. A local by the shoes.",
       "moments": [
         "Someone tips water off the brim of a hat.",
@@ -426,6 +428,7 @@
       "night": "A regular turns up a wet collar."
     },
     "Mira Solenne": {
+      "figures": ["figure-shawl"],
       "detail": "The packets are colour coded. So are her nails.",
       "moments": [
         "Solenne lays out the pinks with her little finger.",
@@ -435,6 +438,7 @@
       "face": "face-solenne"
     },
     "Halvard staff": {
+      "figures": ["figure-glass-eye"],
       "detail": "An office badge tucked away. The outline shows through the silk.",
       "moments": [
         "You see a lens cloud over at Upstairs.",
@@ -444,6 +448,7 @@
       "face": "face-row-halvard-offduty"
     },
     "Sablier staff": {
+      "figures": ["figure-red-mask"],
       "detail": "You see white rubber soles under a civilian coat.",
       "moments": [
         "A finger shakes against the rim of a glass.",
@@ -453,6 +458,7 @@
       "face": "face-row-sablier-offduty"
     },
     "Kestrel crew": {
+      "figures": ["figure-kestrel"],
       "detail": "Thick sleeves with the last stop sewn into the cuff.",
       "moments": [
         "You hear a shift whistle played on a bottle.",
@@ -462,6 +468,7 @@
       "face": "face-row-kestrel-crew"
     },
     "Choir listener": {
+      "figures": ["figure-jaw"],
       "detail": "An old implant under the jaw. It shifts when you speak.",
       "moments": [
         "A listener counts a beat you can't hear.",
@@ -471,6 +478,7 @@
       "face": "face-row-choir-listener"
     },
     "Clause regular": {
+      "figures": ["figure-band"],
       "detail": "You catch the square of clean skin where a band used to be.",
       "moments": [
         "A clean wrist turns in the Clause light.",
@@ -480,6 +488,7 @@
       "face": "face-row-clause-regular"
     },
     "Unmoored runner": {
+      "figures": ["figure-cans"],
       "detail": "A braid of cable in a boot top. The plug is wrapped in paper.",
       "moments": [
         "A runner levers open a spent cell.",
@@ -489,6 +498,7 @@
       "face": "face-row-unmoored-runner"
     },
     "Card player": {
+      "figures": ["figure-cards"],
       "detail": "You see the white edge of a second pack under the table.",
       "moments": [
         "A player squares a stack of greasy chits.",
@@ -498,6 +508,7 @@
       "face": "face-row-card-player"
     },
     "Doorstep regular": {
+      "figures": ["figure-cap"],
       "detail": "A watch on a cord. A drawing of a little tram on one sleeve.",
       "moments": [
         "The regular by the Halo checks the street again.",
@@ -507,6 +518,7 @@
       "face": "face-row-halo-doorstep"
     },
     "Unmoored lookout": {
+      "figures": ["figure-glare"],
       "detail": "One shoulder of the coat is rubbed shiny by the shutter.",
       "moments": [
         "You see a signal pass through the slats.",
@@ -516,6 +528,7 @@
       "face": "face-row-unmoored-lookout"
     },
     "Night clerk": {
+      "figures": ["figure-coat"],
       "detail": "A twist of paper in her hair. Ink stains on the bridge of her nose.",
       "moments": [
         "The night clerk folds a strip of till roll.",

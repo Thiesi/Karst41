@@ -1036,3 +1036,27 @@ or fallback to a plain plan. The door reads the earlier experimental
 formats too. A malformed reference invalidates its own drawing.
 The full welcome must still decode to the exact shipped pictures.
 This is experimental wire format work for architecture §5 review.
+
+### In the foreground
+
+Architecture §5.5.4 and entities §1.8. The first cut placed people
+in actor id order. A closer person could disappear, a passer-by could
+change a worker's clothes and two identical orderlies could crowd the
+doctor right out of the picture.
+
+* The new foreground takes the speaker first, then the people closest
+  to you. No stencil appears twice in the same picture. On the plan
+  below it every disclosed position is still drawn. That map now gets
+  an optional `relay` mark on actors seen by scouting alone. They can
+  appear on the map, never on a card or in the cutaway.
+* Twenty-five more hand-drawn figures have small and full poses.
+  The door gets one pose from the current public observation, or uses
+  the presented class. The same cover gives the same figure. The
+  server ties Dolf's glass, Vesper's screen, the orderly's tube and
+  the commuter's ticket to the action you're reading. The clothing,
+  mask and tools of a worker are part of the drawing. No sign is lost
+  behind a head. The pictures move with your actual steps.
+* The disappearing sitter test previously expected a journey to a
+  vacated seat. It now checks both a successful approach and, after
+  a move, a stop within one step with a reason. No chase through a
+  wall or automatic conversation with a replacement.

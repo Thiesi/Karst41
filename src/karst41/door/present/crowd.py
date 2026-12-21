@@ -56,16 +56,15 @@ def silhouette(buf: CellBuffer, book: Pictures, area: Rect, name: str, centre: i
             buf.put(x, y, glyph, style)
 
 
-def shape(actor: dict[str, Any], slot: int) -> str:
-    """Only presented class and framing affect appearance, including under cover."""
-    group = actor['class']
+def shape(group: str) -> str:
+    """A stable fallback for a stranger, even if a crowd fills the frame."""
     if group in ('warden', 'security'):
         return 'figure-guard'
     if group == 'service':
-        return ('figure-coat', 'figure-collar', 'figure-smock', 'figure-coat')[slot]
+        return 'figure-coat'
     if group in ('caller', 'drone'):
         return 'figure-' + group
-    return ('figure-hood', 'figure-shawl', 'figure-cap', 'figure-hood')[slot]
+    return 'figure-hood'
 
 
 def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any],
@@ -75,7 +74,7 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
         return
     vp = body['viewport']
     w = vp['w']
-    slots = list(enumerate(anchors[:2 if area.width < 72 else 4]))
+    slots = list(anchors[:2 if area.width < 72 else 4])
     # Project the handful of signs using Pictures.draw's centred cut.
     # A sign should neither tattoo a face nor disappear behind a head.
     source = book.sources[scene]
@@ -87,32 +86,51 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
     top = area.y + max(0, area.height-height) // 2 - max(0, height-area.height) // 2
     signs = [(left+x, left+x+len(text), top+y) for x, y, text, *_ in letters
              if left+x < area.right and left+x+len(text) > area.x]
-    taken: list[int] = []
-    for actor in body['actors']:
+    people = body.get('street', {}).get('people', {})
+    focus = (body.get('focus') or {}).get('id')
+    me = next((a for a in body['actors'] if a.get('role') == 'player_self'), vp)
+
+    def priority(a: dict[str, Any]) -> tuple[bool, int, bool, int, int]:
+        distance = (a['x'] - me['x'])**2 + (a['y'] - me['y'])**2
+        return a.get('id') != focus, distance, a.get('class') != 'caller', a['y'], a['x']
+
+    # A cutaway shows a sample of the room. Keep every individual on
+    # the plan below, but avoid the same stencil twice in one picture.
+    pictured: set[str] = set()
+    taken: list[tuple[int, int]] = []
+    for actor in sorted(body['actors'], key=priority):
         if not slots:
             break
-        if (actor.get('role') == 'player_self' or actor.get('stance') in ('down', 'dead', 'jacked')
+        if (actor is me or actor.get('relay') or actor.get('stance') in ('down', 'dead', 'jacked')
                 or not actor.get('class') or not (vp['x'] <= actor['x'] < vp['x'] + w)
                 or not (vp['y'] <= actor['y'] < vp['y'] + vp['h'])):
             continue
-        across = (actor['x'] - vp['x']) * 100 // max(1, w - 1)
-        slot = min(slots, key=lambda a: abs(a[1] - across))
-        slots.remove(slot)
-        index, anchor = slot
-        name = shape(actor, index)
+        pose = people.get(actor.get('id'), {}).get('figure')
+        name = pose if pose in book.sources else shape(actor['class'])
         figure = book.sources.get(name)
-        if not figure:
+        if not figure or not figure.cutout or name in pictured:
             continue
         mask = figure.small if area.height < 10 and figure.small else figure.rows
         brow = area.bottom - len(mask) // 2
-        preferred = area.x + anchor * (area.width - 1) // 100
-        for offset in NUDGES:
-            centre = preferred + offset
-            if (area.x + 2 <= centre < area.right - 2
-                    and all(abs(centre - other) >= 9 for other in taken)
-                    and all(y < brow or centre + 4 < a or centre - 4 >= b for a, b, y in signs)):
-                taken.append(centre)
-                # A small shift follows actual steps. Never animate an idle population.
-                x = centre + (actor['x'] % 5 - 2) // 2
-                silhouette(buf, book, area, name, x, anchor > 50, night)
-                break
+        span = len(mask[0])
+        across = (actor['x'] - vp['x']) * 100 // max(1, w - 1)
+        # Keep the first impression of the room. Gradual parallax as
+        # you walk past, with space for a face on either side of a sign.
+        shift = max(-3, min(3, (actor['x'] - me['x']) // 3))
+        for anchor in sorted(slots, key=lambda a: abs(a - across)):
+            preferred = area.x + anchor * (area.width - 1) // 100 + shift
+            for offset in NUDGES:
+                centre = preferred + offset
+                x = centre - span // 2
+                if (area.x - 1 <= x and x + span <= area.right + 1
+                        and all(x + span <= a or x >= b for a, b in taken)
+                        and all(y < brow or y >= area.bottom or x + span <= a or x >= b
+                                for a, b, y in signs)):
+                    taken.append((x, x + span))
+                    pictured.add(name)
+                    slots.remove(anchor)
+                    silhouette(buf, book, area, name, centre, anchor > 50, night)
+                    break
+            else:
+                continue
+            break

@@ -179,6 +179,7 @@
   ],
   "people": {
     "Halo bouncer": {
+      "figures": ["figure-bouncer"],
       "detail": "A padded coat. Someone has mended the lining with green thread.",
       "moments": [
         "The bouncer keeps one shoe against the door.",
@@ -188,6 +189,7 @@
       "face": "face-bouncer"
     },
     "Kestrel crew": {
+      "figures": ["figure-kestrel"],
       "detail": "The thumb that would punch your ticket is stained blue.",
       "moments": [
         "A Kestrel thumb rolls the bill of a cap.",
@@ -214,6 +216,7 @@
       ]
     },
     "Clause regular": {
+      "figures": ["figure-band"],
       "detail": "Forty little marks on the band. You could do that to yours.",
       "moments": [
         "A thumb rubs salt off a glass.",
@@ -240,6 +243,7 @@
       ]
     },
     "Unmoored runner": {
+      "figures": ["figure-cans"],
       "detail": "Cable ends, a bent spoon and an empty socket by one ear.",
       "moments": [
         "The runner coils a lead around two fingers.",
@@ -266,6 +270,7 @@
       ]
     },
     "Vesper": {
+      "figures": ["figure-screen", "figure-temple", "figure-temple"],
       "detail": "You have to look twice to see the tiny jack at her temple.",
       "moments": [
         "Vesper watches the door in her black screen.",
@@ -275,6 +280,7 @@
       "face": "face-vesper"
     },
     "Dolf": {
+      "figures": ["figure-rim", "figure-dolf", "figure-rim"],
       "detail": "One hand could close around your head. It holds a glass by the rim.",
       "moments": [
         "Dolf rinses a glass. Then he rinses it again.",

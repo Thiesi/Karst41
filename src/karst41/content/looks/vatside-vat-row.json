@@ -299,6 +299,7 @@
   ],
   "people": {
     "Sablier security": {
+      "figures": ["figure-rail-hand"],
       "detail": "A visor like a second tank, right down to the little bubbles.",
       "moments": [
         "You see a tank reflected in a visor.",
@@ -309,6 +310,7 @@
     },
     "Vat technician": {
       "face": "face-vat-tech",
+      "figures": ["figure-smock"],
       "detail": "You see a drop turn to salt at the end of one lash.",
       "moments": [
         "Glass knocks on glass. The technician winces.",
@@ -318,6 +320,7 @@
     },
     "Tank porter": {
       "face": "face-vat-porter",
+      "figures": ["figure-coat"],
       "detail": "Amber stains run up the sleeves of a coat a size too large.",
       "moments": [
         "A porter checks a pressure seal with a thumb.",

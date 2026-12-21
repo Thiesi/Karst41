@@ -370,6 +370,14 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 lines = [*person.moments, *(line for _, _, line in person.stops)]
                 if person.night:
                     lines.append(person.night)
+                if len(person.figures) not in (0, 1, len(lines)):
+                    report('looks', zid, 'use one public outfit or a pose for every bystander line')
+                for figure in person.figures:
+                    cut = tree.pictures.get(figure)
+                    if (not cut or not cut.cutout or not cut.rows or not cut.small
+                            or len(cut.rows) > 16 or len(cut.rows[0]) > 16
+                            or len(cut.small) > 8 or len(cut.small[0]) > 10):
+                        report('looks', zid, 'a public pose needs full and compact foreground figures')
                 for text, limit in [(person.detail, 74), *((sight, 53) for sight in lines)]:
                     if (not text.strip() or not text.isprintable() or sum(map(display_width, text)) > limit
                             or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):

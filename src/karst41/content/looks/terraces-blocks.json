@@ -495,6 +495,7 @@
   "people": {
     "Block resident": {
       "face": "face-resident",
+      "figures": ["figure-resident"],
       "detail": "A meal tin wrapped in yesterday's rent sheet.",
       "moments": [
         "A resident shifts a hot tin from hand to hand.",
@@ -503,6 +504,7 @@
       "night": "You hear a spoon against an empty tin."
     },
     "Superintendent Rasa Ivey": {
+      "figures": ["figure-coat"],
       "detail": "At her belt a ring of brass keys. You count only two with teeth.",
       "moments": [
         "Ivey tests the weight of a key in her palm.",
@@ -512,6 +514,7 @@
       "face": "face-ivey"
     },
     "Warden Constable Teo Marsh": {
+      "figures": ["figure-guard"],
       "detail": "You can see both sides of the sandwich through the paper.",
       "moments": [
         "Marsh tucks the radio under his chin.",
@@ -521,6 +524,7 @@
       "face": "face-marsh"
     },
     "Mrs. Oduya": {
+      "figures": ["figure-shawl"],
       "detail": "A shopping net mended with little twists of silver paper.",
       "moments": [
         "Mrs. Oduya folds the net small in her fist.",
@@ -530,6 +534,7 @@
       "face": "face-stairwell-c-oduya"
     },
     "Pell": {
+      "figures": ["figure-collar"],
       "detail": "Little curls of brass. You find them in the creases of Pell's palms.",
       "moments": [
         "Pell leans close to the service wall.",
@@ -539,6 +544,7 @@
       "face": "face-stairwell-c-pell"
     },
     "Haskell": {
+      "figures": ["figure-cap"],
       "detail": "You see a count going on, finger to finger, one hand to the other.",
       "moments": [
         "Haskell loses count. Back to one.",
@@ -548,6 +554,7 @@
       "face": "face-stairwell-c-haskell"
     },
     "Laundry hand": {
+      "figures": ["figure-smock"],
       "detail": "A small sleeve of its own for each needle. Three stitches in yellow.",
       "moments": [
         "Thread snaps against a tooth.",
@@ -575,6 +582,7 @@
     },
     "Corner grocer": {
       "face": "face-grocer",
+      "figures": ["figure-cap"],
       "detail": "You see only one bare thumb. The other wears a steel cap.",
       "moments": [
         "A red curl of peel falls across the knife.",

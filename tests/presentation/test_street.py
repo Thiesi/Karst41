@@ -148,9 +148,42 @@ def test_a_passing_figure_uses_the_disclosed_class_and_leaves_no_memory() -> Non
     assert clothed != empty
     # Name, true allegiance and actor id cannot distinguish two covers.
     assert clothed == draw([civilian | {'name': 'Different', 'id': 'b', 'role': 'npc_warden'}])
-    for change in ({'role': 'player_self'}, {'stance': 'jacked'}, {'x': 9}, {'y': 22}):
+    for change in ({'role': 'player_self'}, {'stance': 'jacked'}, {'relay': True},
+                   {'x': 9}, {'y': 22}):
         assert draw([civilian | change]) == empty
     assert draw([]) == empty
+
+
+def test_faces_follow_the_speaker_then_distance_and_fit_clear_of_signs() -> None:
+    from dataclasses import replace
+    from karst41.door.present.crowd import foreground
+
+    sky = replace(brush().pictures.sources['sky'], foreground=(50,),
+                  small_lettering=((25, 5, "TILL", "b", "a"),))
+    hood = Picture('figure-hood', sky.inks, ('aaaa', 'babb'), cutout='b')
+    cap = Picture('figure-cap', sky.inks, ('baab', 'baab'), cutout='b')
+    book = Pictures('256', {p.id: p for p in (sky, hood, cap)})
+    far = {'id': 'a', 'class': 'civilian', 'x': 12, 'y': 17}
+    near = {'id': 'z', 'class': 'civilian', 'x': 18, 'y': 16}
+
+    def draw(*actors: dict[str, Any], focus: str = '') -> list[list[Any]]:
+        from karst41.layout import Rect
+
+        body = scene()
+        body['actors'].extend(actors)
+        body['focus'] = {'id': focus}
+        body['street']['people'] = {'z': {'figure': 'figure-cap'}}
+        buf = CellBuffer(80, 24)
+        area = Rect(2, 1, 55, 6)
+        book.draw(buf, 'sky', area)
+        foreground(buf, book, 'sky', body, area, False)
+        assert "TILL" in buf.screen_text()
+        return buf.cells
+
+    assert draw(far, near) == draw(near, far) == draw(near)
+    assert draw(far, near, focus='a') == draw(far)
+    assert draw(far) != draw(near) != draw()
+    assert draw(far, far | {'id': 'second'}) == draw(far)
 
 
 def test_a_public_elevation_can_only_dress_a_disclosed_wall() -> None:

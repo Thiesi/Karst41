@@ -435,6 +435,7 @@
   ],
   "people": {
     "Warden patrol": {
+      "figures": ["figure-guard"],
       "detail": "You see a line of brass buttons reflected under the boots.",
       "moments": [
         "You hear a Warden repeat a street number.",
@@ -444,6 +445,7 @@
       "face": "face-patrol"
     },
     "Plaza resident": {
+      "figures": ["figure-glass-eye"],
       "detail": "Good shoes up here. You look down at your own.",
       "moments": [
         "Someone steps over a seam in the marble.",
@@ -452,6 +454,7 @@
       "night": "Only the soles of the good shoes light up."
     },
     "Courier drone": {
+      "figures": ["figure-drone"],
       "detail": "A red bag under a cage of fans. Six signatures on the seal.",
       "moments": [
         "You feel air come off the courier's fans.",
@@ -460,6 +463,7 @@
       "night": "You see two red lights through the fan cage."
     },
     "Ostrom Showroom": {
+      "figures": ["figure-glass-eye"],
       "detail": "You can see your reflection a fraction late in the clerk's lenses.",
       "moments": [
         "A showroom clerk lifts a lens against the light.",
@@ -469,6 +473,7 @@
       "face": "face-showroom"
     },
     "Sergeant Ama Quaye": {
+      "figures": ["figure-guard"],
       "detail": "The cap is too small. You see the line it leaves across the brow.",
       "moments": [
         "Quaye checks a signature on a folded card.",
@@ -478,6 +483,7 @@
       "face": "face-quaye"
     },
     "Yusuf Ranke": {
+      "figures": ["figure-coat"],
       "detail": "A ruined jack sits in his shirt pocket, pointed end down.",
       "moments": [
         "You see Ranke check the fuse on his lead.",
@@ -487,6 +493,7 @@
       "face": "face-ranke"
     },
     "Street photographer": {
+      "figures": ["figure-shawl"],
       "detail": "A black cloth and an old camera. The woman holds out a plate.",
       "moments": [
         "A woman holds a picture up to the light.",
@@ -496,6 +503,7 @@
       "face": "face-photographer"
     },
     "Fountain hand": {
+      "figures": ["figure-rail-hand"],
       "detail": "You see a pair of white hands and a stain where the water stops.",
       "moments": [
         "A sleeve rolls up past a pale elbow.",
@@ -522,6 +530,7 @@
       ]
     },
     "Petitioner": {
+      "figures": ["figure-window"],
       "detail": "You see a thick sheaf of papers and the mark of a boot sole in ink.",
       "moments": [
         "Someone in line wets a thumb.",
@@ -548,6 +557,7 @@
       ]
     },
     "Street sweeper": {
+      "figures": ["figure-cap"],
       "detail": "A crooked broom. One side of the brush has twice the wear.",
       "moments": [
         "You hear a brush drag on the paving.",

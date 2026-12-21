@@ -976,6 +976,7 @@
   ],
   "people": {
     "Kestrel porter": {
+      "figures": ["figure-porter"],
       "detail": "An insulated box. You can see the outline of frost through the gloves.",
       "moments": [
         "The porter keeps the red label facing out.",
@@ -1007,6 +1008,7 @@
       "face": "face-hub-porter"
     },
     "Fare collector": {
+      "figures": ["figure-fare"],
       "detail": "You see a list on the far side of the punch. All kinds of lost things.",
       "moments": [
         "The collector checks the floor between the shoes.",
@@ -1038,6 +1040,7 @@
       "face": "face-hub-collector"
     },
     "Warden responder": {
+      "figures": ["figure-guard"],
       "detail": "The badge says response. The boots have dust on the toes.",
       "moments": [
         "A Warden untangles a radio lead.",
@@ -1047,6 +1050,7 @@
       "face": "face-patrol"
     },
     "Kestrel clerk": {
+      "figures": ["figure-collar"],
       "detail": "A steel comb for tickets. A bone one in a top pocket.",
       "moments": [
         "You hear the rasp of six tickets fanning out.",
@@ -1056,6 +1060,7 @@
       "face": "face-hub-clerk"
     },
     "Commuter": {
+      "figures": ["figure-ticket", "figure-commute", "figure-ticket"],
       "detail": "You see the shape of another pair of shoes in the bag.",
       "moments": [
         "A hand goes to a pocket. The ticket is there.",
@@ -1065,6 +1070,7 @@
       "face": "face-hub-shift"
     },
     "Sunny Achterberg": {
+      "figures": ["figure-kestrel"],
       "detail": "A blue badge that hangs perfectly straight, even at a run.",
       "moments": [
         "Achterberg counts on a hand with three fingers.",
@@ -1074,6 +1080,7 @@
       "face": "face-achterberg"
     },
     "Noodle cook": {
+      "figures": ["figure-stew"],
       "detail": "Steam beads on the scarf. You see the old burns up both arms.",
       "moments": [
         "A cook tests a noodle against one wrist.",

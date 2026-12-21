@@ -233,6 +233,7 @@
   "people": {
     "Block resident": {
       "face": "face-resident",
+      "figures": ["figure-resident"],
       "detail": "A folded paper turned address out, ready to try the slots.",
       "moments": [
         "A resident sorts small brass keys by touch.",

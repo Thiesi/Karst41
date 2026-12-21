@@ -78,6 +78,7 @@
   },
   "people": {
     "Dr. Ilse Vantongeren": {
+      "figures": ["figure-clinic"],
       "detail": "The band on her wrist is an older cut than yours. Same clasp.",
       "moments": [
         "Vantongeren signs in the box marked WITNESS.",
@@ -87,6 +88,7 @@
       "face": "face-vantongeren"
     },
     "Nurse Bea Okafor": {
+      "figures": ["figure-nurse"],
       "detail": "A clean towel over one arm. The other arm is for people to lean on.",
       "moments": [
         "Okafor counts under her breath. Your steps.",
@@ -96,6 +98,7 @@
       "face": "face-okafor"
     },
     "Sablier orderly": {
+      "figures": ["figure-tube", "figure-smock", "figure-smock"],
       "detail": "Black wheels leave a faint line up each white trouser leg.",
       "moments": [
         "An orderly coaxes a bubble out of a clear tube.",
@@ -105,6 +108,7 @@
       "face": "face-sablier-orderly"
     },
     "Wake Outfitter": {
+      "figures": ["figure-collar"],
       "detail": "Rings of coverall sizes climb a tattooed arm.",
       "moments": [
         "A pair of issue boots land heel to heel.",

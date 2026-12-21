@@ -351,6 +351,7 @@
   ],
   "people": {
     "Sablier security": {
+      "figures": ["figure-rail-hand"],
       "detail": "Padded knuckles. The white gloves fasten at the elbow.",
       "moments": [
         "A guard checks the seams of a glove.",
@@ -360,6 +361,7 @@
       "face": "face-security"
     },
     "Clinic patient": {
+      "figures": ["figure-hood"],
       "detail": "The paper slippers come in one size. Almost nobody fits.",
       "moments": [
         "A patient tests the bend in a new joint.",
@@ -369,6 +371,7 @@
       "face": "face-patient"
     },
     "Warden patrol": {
+      "figures": ["figure-guard"],
       "detail": "A relief map is stitched inside the cuff. Every street has a number.",
       "moments": [
         "A patrol light runs over the clinic doors.",
@@ -378,6 +381,7 @@
       "face": "face-patrol"
     },
     "Sablier Clinic": {
+      "figures": ["figure-smock"],
       "detail": "A smile on one side of the glass. A chart of organs on the other.",
       "moments": [
         "The clinic clerk tears a fresh length of paper.",
@@ -386,6 +390,7 @@
       "night": "The clerk turns up a little desk light."
     },
     "Kasimir Vane": {
+      "figures": ["figure-collar"],
       "detail": "Your cuff has the same monogram as his. His is embroidered.",
       "moments": [
         "Vane straightens a Sablier card with one nail.",
@@ -395,6 +400,7 @@
       "face": "face-vane"
     },
     "Complaints clerk": {
+      "figures": ["figure-window"],
       "detail": "A blot of blue travels up her thumb. She turns a form over.",
       "moments": [
         "The clerk peels back a corner of carbon.",
@@ -404,6 +410,7 @@
       "face": "face-complaints"
     },
     "Linen hand": {
+      "figures": ["figure-smock"],
       "detail": "Two fingers on each hand have little caps of bandage.",
       "moments": [
         "The linen hand snaps out a sheet.",

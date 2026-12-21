@@ -61,6 +61,7 @@
   ],
   "people": {
     "Warden responder": {
+      "figures": ["figure-guard"],
       "detail": "You see the print of a collar left in the skin above the uniform.",
       "moments": [
         "A responder ticks off a list of street names.",
@@ -70,6 +71,7 @@
       "face": "face-patrol"
     },
     "Hanne Lindgren": {
+      "figures": ["figure-collar"],
       "detail": "A brass rubbing on the back of a slip. You make out a serial.",
       "moments": [
         "Lindgren copies a serial by hand.",
@@ -79,6 +81,7 @@
       "face": "face-lindgren"
     },
     "Sablier Clinic": {
+      "figures": ["figure-smock"],
       "detail": "A little roll of gauze serves as a pen rest.",
       "moments": [
         "You hear a roll of tape unwind.",
@@ -87,6 +90,7 @@
       "night": "A clerk watches the clinic light flicker."
     },
     "Sergeant Pieter Amsel": {
+      "figures": ["figure-guard"],
       "detail": "The same little padlock hangs from his drawer and the coffee tin.",
       "moments": [
         "Amsel rinses out a dented metal cup.",
@@ -96,6 +100,7 @@
       "face": "face-amsel"
     },
     "Marshal Odile Brann": {
+      "figures": ["figure-guard"],
       "detail": "A map folded down the ring road. You see the crease across the Core.",
       "moments": [
         "Brann's pencil stops at the edge of the map.",

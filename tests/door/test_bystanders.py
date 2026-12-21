@@ -102,19 +102,22 @@ def test_5_4_no_second_sight_or_unmasking(places: ContentTree) -> None:
 
     assert seen(person.id) == seen(local.id)
     data = view(1)["street"]["people"]
+    assert data[person.id]['figure'] == data[local.id]['figure'] == 'figure-hood'
     assert peer.id not in data and person.id in data and data[person.id]["talk"]
     assert "Warden" not in str(data[person.id]) and not data[person.id]["face"]
     world.enter(person, zone.id, world.free_tile(zone.id, (89, 3)))
     assert person.id not in view(2)["street"]["people"]
     scouted = view(2, True)
     assert any(n["id"] == person.id for n in scouted["nearby"])
+    assert next(a['relay'] for a in scouted['actors'] if a['id'] == person.id)
     assert person.id not in scouted["street"]["people"]
     c.client.send(Frame("intent", {"name": "walk_near", "args": {"target": person.id}}))
     play(c, ticks=3)
     assert c.avatar.walking is None and c.avatar.actor.position == (13, 6)
 
 
-def test_5_4_follow_the_last_disclosed_spot_only(places: ContentTree) -> None:
+@pytest.mark.parametrize("moved", (True, False))
+def test_5_4_follow_the_last_disclosed_spot_only(places: ContentTree, moved: bool) -> None:
     c = Caller(places, 80, 24, "256", "sodium-tin-halo", presentation=True)
     play(c, ",")
     play(c, "right")
@@ -125,11 +128,19 @@ def test_5_4_follow_the_last_disclosed_spot_only(places: ContentTree) -> None:
     old = person.position
     play(c, ".")
     assert c.avatar.walking and c.avatar.walking.goals == (old,)
-    c.game.core.world.enter(person, zone.id, c.game.core.world.free_tile(zone.id, (34, 11)))
+    here = c.avatar.actor.position
+    if moved:
+        c.game.core.world.enter(person, zone.id, c.game.core.world.free_tile(zone.id, (34, 11)))
     play(c, ticks=18)
-    assert c.avatar.walking is None
-    assert max(abs(p-q) for p, q in zip(c.avatar.actor.position, old)) == 1
-    assert c.display.kind == "zone"
+    assert c.avatar.walking is None and c.display.kind == "zone"
+    if moved:
+        # The last published step can finish. No trip to the empty seat,
+        # no pursuit to a new one and no automatic use of either.
+        assert max(abs(p-q) for p, q in zip(c.avatar.actor.position, here)) <= 1
+        assert any("has moved on" in line["text"] for line in c.display.logs)
+    else:
+        assert max(abs(p-q) for p, q in zip(c.avatar.actor.position, old)) == 1
+        assert c.display.body["street"]["people"][target]["beside"]
 
 
 def test_5_4_railway_work_is_at_the_published_platform(places: ContentTree) -> None:
@@ -145,6 +156,25 @@ def test_5_4_require_valid_public_observations(places: ContentTree) -> None:
     look = places.looks["sodium-row"]
     profile = replace(look.people["Sodium regular"], face="not-a-face", detail="\x1b",
                       stops=((-1, 0, "test"),))
+    profile = replace(profile, figures=("no-such-figure", "face-dolf"))
     changed = replace(look, people={"unknown": profile})
     errors = str(validate(replace(places, looks={**places.looks, look.id: changed})))
-    assert all(s in errors for s in ("public name", "public face", "distinct stops", "safe cells"))
+    assert all(s in errors for s in ("public name", "public face", "distinct stops", "safe cells",
+                                     "every bystander line", "compact foreground figures"))
+
+
+def test_5_4_dolf_raises_the_glass_when_you_see_him_do_it(places: ContentTree) -> None:
+    c = Caller(places, 80, 24, "256", "sodium-tin-halo", presentation=True, start=(24, 7))
+    zone = c.game.core.world.zones["sodium-tin-halo"]
+    who = next(a.id for a in zone.actors.values() if a.name == "Dolf")
+    gestures = set()
+    for i in range(12):
+        view = build(c.avatar.actor, zone, Perception(), places, 80, 24, "23:00", True, i * GLANCE)
+        person = view["street"]["people"][who]
+        assert person["beside"]
+        gestures.add((person["line"], person["figure"]))
+    assert gestures == {
+        ("Dolf holds a clean glass up to the dead sign.", "figure-rim"),
+        ("Dolf rinses a glass. Then he rinses it again.", "figure-rim"),
+        ("You see Dolf catch a drip on the back of a hand.", "figure-dolf"),
+    }

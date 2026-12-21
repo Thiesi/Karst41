@@ -43,12 +43,15 @@ def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
         # Instance offsets separate adjacent workers. An actor standing
         # at a particular platform does the work of that platform.
         beat = turn // 2 + crc32(aid.encode())
-        moment = next((s for x, y, s in profile.stops if (x, y) == other.position), '')
-        if not moment:
+        pose = beat % len(profile.moments)
+        moment = profile.moments[pose]
+        for i, (x, y, line) in enumerate(profile.stops):
+            if (x, y) == other.position:
+                pose, moment = len(profile.moments) + i, line
+                break
+        else:
             if street.get('night') and profile.night and beat % 3 == 2:
-                moment = profile.night
-            else:
-                moment = profile.moments[beat % len(profile.moments)]
+                pose, moment = len(profile.moments) + len(profile.stops), profile.night
         template = content.npcs.get(other.behaviour.get("template"))
         tid = template.dialogue if template else None
         speech = bool(tid and tid in content.dialogue and not content.dialogue[tid].machine_mind
@@ -56,6 +59,8 @@ def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
         beside = max(abs(other.x - actor.x), abs(other.y - actor.y)) <= 1
         people[aid] = {'detail': profile.detail, 'line': moment,
                        'face': profile.face, 'talk': speech, 'beside': beside}
+        if profile.figures:
+            people[aid]['figure'] = profile.figures[pose if len(profile.figures) > 1 else 0]
         if beside:
             close.append(moment)
     if people:
