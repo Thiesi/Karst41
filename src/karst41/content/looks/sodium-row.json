@@ -94,6 +94,187 @@
   ],
   "observations": [
     {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Two hundred. How much of a door would that buy?",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Spare boots hang in pairs. One pair is your size.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Uphill, into the Plaza. The trams run from there.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "You change hands. The cord leaves a line."
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "A hook for your load. You keep walking.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "You can feel a hard corner through the paper.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "Your first delivery. A ring of light.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You turn it over. She was right. The same colour.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Under the sign your name comes through in red.",
+      "picture": "scene-solder"
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "The drums make the paper stir in your pocket.",
+      "picture": "scene-mike"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Dry on this side of the street. Just.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your free hand keeps going to your pocket."
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A card skates through a ring of beer.",
+      "picture": "scene-ace"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "She put your name on it. What else did she put?",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "A plate in the window. Someone licks it clean.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "One plate on the table. Six sets of fingers.",
+      "picture": "scene-ace"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "The Ledger is a step off the Plaza wire.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "Did she get to eat? You have his voice now."
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "Two thumb marks. A minute between them."
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "The bar's open between shifts. The sink is full.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "You have a question for the woman at the bar.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "Somewhere in there a bowl has a number.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "A strip of white paper runs along the gutter.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "A row of patches in the pharmacy window.",
+      "picture": "scene-samples"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 0", "told vesper ate", "not_told ration-clerk dinner"],
+      "text": "He asked if she ate. You can call at the Plaza.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "Block four. The coat is already in the bag.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 1", "told stairwell-c-oduya paid-up"],
+      "text": "You can still see the flower when you blink."
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 1", "finished_contract vesper-night-drones"],
+      "text": "A sound in the pit like six little stamps.",
+      "picture": "scene-mike"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-drones 1", "finished_contract vesper-night-drones"],
+      "text": "You listen until you can hear the glasses.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "Spread your fingers. What do you say first?",
+      "picture": "scene-tone"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "It's a long way back to that bed.",
+      "picture": "scene-neon-stair"
+    },
+    {
       "rect": [
         1,
         9,

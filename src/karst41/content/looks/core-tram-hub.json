@@ -832,6 +832,26 @@
       "picture": "scene-shutter-3"
     },
     {
+      "rect": [1, 22, 78, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "One arm round the parcel. One eye on the clock."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Your hands fold over the corners."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A pocket full of warm air."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "BLOCK STREET. You watch the letters click round."
+    },
+    {
       "rect": [
         1,
         22,

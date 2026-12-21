@@ -137,6 +137,62 @@
   ],
   "observations": [
     {
+      "rect": [56, 1, 23, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "The envelope goes stiff in the cold.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [27, 1, 22, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Same hand on every label. Hers is different.",
+      "picture": "scene-shelves"
+    },
+    {
+      "rect": [12, 1, 10, 5],
+      "when": ["told complaints missing", "has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You line up the letters on your two copies.",
+      "picture": "scene-carbon"
+    },
+    {
+      "rect": [1, 1, 11, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Back through the door you came out of."
+    },
+    {
+      "rect": [1, 1, 11, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "You know the sound of that drawer now."
+    },
+    {
+      "rect": [23, 1, 25, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "All those parts. Which one holds a memory?",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [58, 1, 21, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Blood returns to the tips of your fingers."
+    },
+    {
+      "rect": [57, 1, 22, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You come to hold a head. Your hands are cold.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [23, 1, 22, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "In the window, a hand in a bowl of blue water.",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [1, 1, 15, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You try saying your name out loud."
+    },
+    {
       "rect": [
         12,
         1,

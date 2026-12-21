@@ -120,7 +120,8 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
           scouted: set[tuple[int,int]] | None = None, scouted_actors: set[str] | None = None,
           cover_relation: Callable[[Actor, Actor, bool], str] | None = None,
           told: Mapping[str, Sequence[str]] | None = None,
-          quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: int = 0) -> dict[str, Any]:
+          quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: int = 0,
+          remembers: Callable[[tuple[str, ...]], bool] | None = None) -> dict[str, Any]:
     radius = sight_radius(actor, zone, night)
     body_visible = visible_tiles(actor, zone, radius)
     visible = body_visible | (scouted or set())
@@ -280,7 +281,8 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         result['looks'] = perception.looks
         if zone.id in content.pictures:
             result['street'] = looks.street(content.looks[zone.id], zone.template, actor.position,
-                                            night, objects, escapes, told, quilts, heat=bool(heat))
+                                            night, objects, escapes, told, quilts, heat=bool(heat),
+                                            remembers=remembers)
             if heat:
                 result['me']['heat_seconds'] = heat
             by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)

@@ -9,11 +9,14 @@ from karst41.content import schema as s
 from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, theme_over
 
 
-def applies(sight: s.Observation, here: s.Tile, told: Mapping[str, Sequence[str]] | None) -> bool:
+def applies(sight: s.Observation, here: s.Tile, told: Mapping[str, Sequence[str]] | None,
+            remembers: Callable[[tuple[str, ...]], bool] | None = None) -> bool:
     if sight.rect is not None:
         x, y, w, h = sight.rect
         if not (x <= here[0] < x + w and y <= here[1] < y + h):
             return False
+    if sight.when and (remembers is None or not remembers(sight.when)):
+        return False
     if sight.after_tell:
         speaker, reply = sight.after_tell
         return bool(told and reply in told.get(speaker, ()))
@@ -29,7 +32,8 @@ def close_up(look: s.Look, target: str, here: s.Tile, told: Mapping[str, Sequenc
 def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
            objects: list[dict[str, Any]], exits: list[str],
            told: Mapping[str, Sequence[str]] | None = None,
-           quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: bool = False) -> dict[str, Any]:
+           quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: bool = False,
+           remembers: Callable[[tuple[str, ...]], bool] | None = None) -> dict[str, Any]:
     """Only the current observation and signs for already visible fixtures.
 
     Never send the list of vantage points or the position of an unseen
@@ -38,7 +42,7 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     caption, picture = '', ''
     threads: tuple[int, ...] = ()
     for sight in look.observations:
-        if not applies(sight, here, told):
+        if not applies(sight, here, told, remembers):
             continue
         if sight.dispatch and (not heat or not any(
                 o['id'] == sight.dispatch and o['state'].get('enabled') is not False for o in objects)):

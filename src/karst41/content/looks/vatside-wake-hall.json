@@ -194,6 +194,21 @@
       "picture": "scene-claim"
     },
     {
+      "rect": [21, 12, 17, 7],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You know the gold line by heart. Find Bea."
+    },
+    {
+      "rect": [12, 7, 9, 9],
+      "when": ["told okafor ask-copy", "not_told bedside steady"],
+      "text": "You keep your fingers spread, the way she showed."
+    },
+    {
+      "rect": [1, 8, 11, 5],
+      "when": ["told okafor ask-copy", "not_told bedside steady"],
+      "text": "One more bed. A cup going cold."
+    },
+    {
       "rect": [
         1,
         1,

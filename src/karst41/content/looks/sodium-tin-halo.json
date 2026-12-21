@@ -69,6 +69,45 @@
       "text": "You can hear the glasses. The words stop at the door."
     },
     {
+      "rect": [15, 10, 16, 3],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "The gap between you and the bar fits the parcel."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Somebody's drink comes very close to the paper."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A ring on the bar where the envelope lay.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "Two wet rings. One drink or two?",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "He didn't ask her to change the books.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "One thumb goes down twice. You try it.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-drones 1", "told stairwell-c-oduya paid-up"],
+      "text": "Pinches of silver in the creases of your hand."
+    },
+    {
       "rect": [
         31,
         7,

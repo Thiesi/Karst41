@@ -89,6 +89,7 @@ class ZoneSimulation:
         self.crew_view: Callable[[Session, dict[str, Any]], None] = lambda session, body: None
         # #316 batch 3b: NEARBY's speech marks (cached; recomputed only on a facts change).
         self.told_provider: Callable[[Session], Mapping[str, Sequence[str]] | None] = lambda session: None
+        self.remembers: Callable[[Session, tuple[str, ...]], bool] = lambda session, when: False
         self.speech_provider: Callable[[Session], Any] = lambda session: None
         # #316 G7: True when E on an object is taken (a table scene); else E logs its look or name.
         self.use_object: Callable[[Session, Avatar, Any], bool] = lambda session, avatar, obj: False
@@ -790,7 +791,8 @@ class ZoneSimulation:
             scouted,scouted_actors = self.scout_provider(session)
             body = build(avatar.actor, zone, avatar.perception, self.world.content,
                          session.caps["width"], session.caps["height"], local, night, ctx.tick,
-                         scouted, scouted_actors, self.cover_relation_provider, told, quilts, heat=heat)
+                         scouted, scouted_actors, self.cover_relation_provider, told, quilts, heat=heat,
+                         remembers=lambda when: self.remembers(session, when))
             if returning and avatar.actor.stance == "normal":
                 body["transition"] = {"direction": "out", "frame": returning}
             body["me"].update(self.me_provider(session))

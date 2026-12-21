@@ -1596,3 +1596,139 @@ changed style snapshots and their 171 text counterparts where present.
 cell width and colour spans, every text companion agreed and no glyph
 occupied the last corner. Inspected selected screens and their original
 diffs, including combat, truce, cards, training, travel and the ward.
+
+## What changed after Ink
+
+### Coming back to the same bed
+
+[Ink's walk](walk-four.md) asks what the bed at the beginning is
+doing at the end. You can now hold on at the rail before you have
+a name. Somewhere behind your head a voice is reminding Bea about
+her tea. When you get to the records, there's something there you
+might remember doing.
+
+After the fourth job, write that you'll be there for the next one.
+Find Bea again and follow the line back up to the bed. The next
+hand is on the other side of the picture. This time the band has
+your name under HELD BY. You can give her the same answer she gave
+when you woke up. She remembers the two little moons.
+
+- A new fixed, passable fixture under the bed supplies the reach
+  that E promised. Before signing, only read-only questions work.
+  No progress bit or name is smuggled past the registration gate.
+  Signing gives you a name and a record. You're still a Wake on
+  a ninety-day lease.
+- The nurse's reply, your signature, the second contact and your
+  print use existing committed records. There's no extra work reward.
+  The lesson now says when your health will come back. The two
+  drawings are `scene-grip` and `scene-next-hand`.
+- The new fixture adds nine places within reach to the interaction
+  check at eight combinations each. The 11,528 cases include every
+  earlier case. The earlier baseline is intact. In the mechanical
+  data the public fixture was the only change. The forty moves
+  and their outcomes are the same.
+
+### A person at the end of the bar
+
+One path to Vesper left Ink at a counter offering to open the
+building she was standing in. The walk now uses the same public
+stopping places as the street signs. They include the side of
+the desk within reach of all Vesper's regular posts. E still checks
+sight, distance, current occupants and who has priority. The fallback
+counter says whose desk it is. The destination remains the Tin Halo.
+
+There was a second problem. On return from a complete evening of
+work, Ink was still being sent to meet Vesper. Settling other work
+can replace the progress record while the first-steps lesson holds
+on to an old one. The meeting now counts on delivery of the talk
+page. It survives the next save and is recognised on older characters
+with a committed meeting. Failed introductions don't count.
+
+A single item for sale gets the space of a single item. See what
+you ordered and what you can afford. Try a sour at the Halo, a bowl
+at Central or an apple in the Terraces. There is a little of the
+place in each of the nine things you can taste. In particular you
+can sit down to a meal when you aren't tired. The answer still
+reports what you actually gained. Buy, sell, protection and prices
+are unchanged.
+
+At Central the second and third street signs now go to platforms
+two and three. The first is for tickets. On a loan connection the
+district view marks the entrance. The time and trace quotation for
+a release belongs inside, at the control. The manual time is still
+shown upstairs.
+
+### Finish the tune
+
+Coming down from the Quarter Tone with the Choir introduction, Ink
+couldn't get an answer from the stage. There was no surge in town.
+Go to the listener first, then the stage or its public line on the
+wire. Come back with two notes. It's your turn to choose a third.
+The score and the sound you take away from the bar depend on that
+last choice. The city event still has its own sound, its own hours
+and its own part in the glasses. There's no fake surge.
+
+### Copies you can keep
+
+The journal has a short index, a large page for the drawing and a
+way back to the source you actually saw. A kept print can show up
+again after you sign back in. It can't confer a claim on a record.
+When matching a file, check the character, source, scope, room and
+the actual proof the existing subsystem requires. Unillustrated
+and long documents still have their text pages. Nothing changes
+the evidence already stored.
+
+### People on the way home
+
+The regulars on Sodium Row used to recite the same line about
+puddles. They now have nine things to say between them. The sound
+of a tram belongs in the street. What the rings in your drink can
+tell you about the tram is a better thing to hear from a regular.
+
+The scheduler shares two recent lines per repertoire per zone when
+the authored odds are equal. A line counts once if anyone heard
+it. A dozen unsent lines at the same tick won't displace it. Keep
+the original weights for biased draws. Let a street sound
+skip the last delivered line when there is another choice. Keep
+the distance, rate, danger, replay, conversation and zone RNG rules.
+The log captures change just the two things heard before the shot.
+
+### Her copy
+
+You can still go directly for payment when the third machine falls.
+Try the letting office instead. Ask for the rent in writing and take
+one of the two slips back to Stairwell C. Two conversations, two
+pieces of paper. Your carbon goes in the journal. Mrs. Oduya cuts
+a flower for her copy from the silver paper round the pills you
+freed on your first job. You can go back and see it. That is a
+memory for the caller who helped. The next visitor doesn't
+inherit your exchange, and an open hatch takes precedence.
+
+The approved G1 receipt, the words of the original greetings, all
+payments and the independent final choice survive. Either end can
+be done before or after being paid. Neither end changes what
+another tenant owes or issues a transferable item.
+
+### Same streets, another errand
+
+A loop to Vesper can take you past the same brass sign on each of
+four trips. Change what you notice on the way. Take the parcel in
+the other hand. Watch the light come through an envelope. After the
+Ledger the rings on a wet bar look like two prints. You may want
+to go back for the other half of a conversation. The letting office
+is an option while your work mark still points home.
+
+Seven streets and rooms use the optional `when` on a local observation.
+Apply the rectangle first, then the same restricted personal conditions
+that dialogue can ask about. Only your chosen line and drawing cross
+the wire. The local jack can still show a real dispatch. The hatch light
+still beats a memory. A person you're actually next to still gets the
+first word. A short journey fits several long stretches. No new clock,
+popup, reward, objective or command.
+
+The extra reads share the per-session facts revision with speech marks.
+An action still checks the live game. Test two neighbours by the same
+light before, during and after a handover, including a failed save.
+Test the busy corner with a change of state and repeated redraws. The
+content validator rejects conditions about a stranger, unresolved
+replies and items, imaginary stages and combinations with live fixtures.

@@ -245,6 +245,87 @@
       "night": "Your name. Still warm from the slot."
     },
     {
+      "rect": [54, 31, 34, 8],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "The cord slips. You curl a finger under the knot."
+    },
+    {
+      "rect": [57, 31, 31, 8],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You hold the envelope under your chin."
+    },
+    {
+      "rect": [75, 18, 14, 13],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "A dozen clocks. No dates on the envelope.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [73, 1, 16, 12],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Twice on file now. The copy in your hand is warm.",
+      "picture": "scene-roll"
+    },
+    {
+      "rect": [73, 1, 16, 12],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your file lights up before you reach the glass.",
+      "picture": "scene-roll"
+    },
+    {
+      "rect": [75, 18, 14, 13],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your fingers are blue at the tips. Ink.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [56, 31, 32, 8],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "The music is loud enough to lift your feet.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["told vesper ate", "not_told ration-clerk dinner"],
+      "text": "The clerk is owed an answer. Civic Hall Annex.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "You have his question. Did she get to eat?",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["has_evidence halo-tally", "not_told ration-clerk nick"],
+      "text": "Who made that print? One link below the Ledger.",
+      "picture": "scene-imprint"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "Civic Ledger. Four public jacks. Look for No. 4.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 30, 29, 9],
+      "when": ["contract_stage vesper-night-drones 0", "told ration-clerk dinner"],
+      "text": "The last carrot. You can hear him scrape the bowl."
+    },
+    {
+      "rect": [74, 20, 15, 12],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You know the hand that took your first print.",
+      "picture": "scene-imprint"
+    },
+    {
+      "rect": [74, 1, 15, 13],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You pass the camera. This time you look back.",
+      "picture": "scene-roll"
+    },
+    {
       "rect": [
         77,
         11,

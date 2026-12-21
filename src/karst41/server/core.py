@@ -184,6 +184,7 @@ class Core:
             self.characters.sim.crew_view = speech_decorated
             self.characters.sim.speech_provider = self.dialogue.speech_marks
             self.characters.sim.told_provider = self.dialogue.told
+            self.characters.sim.remembers = self.dialogue.remembers
         # #316 G7: a scene at a table, per caller (the Row card table).
         from karst41.server.table_scene import TableScenes
         self.table_scenes = TableScenes(self) if self.dialogue is not None and self.characters is not None else None

@@ -531,6 +531,20 @@ class Dialogue:
         self.speech[session.id] = key, frozenset(marks)
         return self.speech[session.id][1]
 
+    def remembers(self, session: Session, when: tuple[str, ...]) -> bool:
+        """Once per viewer revision. The allowed conditions cannot depend
+        on the time or the whereabouts of a stranger, so no wall clock read per tile.
+        """
+        pid = session.player_id
+        if pid not in self.game.players:
+            return False
+        old = self.street_facts.get(session.id)
+        if old and old[0][:2] == (pid, self.game.facts_revision.get(pid, 0)):
+            facts = old[1]
+        else:
+            facts = self.street_read(session, self.street_key(session))
+        return matches(when, None, facts)
+
     def told(self, session: Session) -> Mapping[str, Sequence[str]] | None:
         """Only committed replies by this caller, including a late save."""
         player = self.game.players.get(session.player_id)

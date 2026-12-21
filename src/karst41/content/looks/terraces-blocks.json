@@ -176,6 +176,50 @@
       "night": "In a lit window someone is still ironing."
     },
     {
+      "rect": [59, 10, 36, 11],
+      "when": ["told ivey copy", "not_told stairwell-c-oduya paid-up"],
+      "text": "Don't crease it. She gets the top copy.",
+      "picture": "scene-gap"
+    },
+    {
+      "rect": [84, 1, 35, 27],
+      "when": ["told ivey copy", "not_told stairwell-c-oduya paid-up"],
+      "text": "One for her. Back to the hatch at Stairwell C.",
+      "picture": "scene-zero"
+    },
+    {
+      "rect": [40, 1, 44, 9],
+      "when": ["told ivey copy", "not_told stairwell-c-oduya paid-up"],
+      "text": "Stairwell C. A slip of paper for Mrs. Oduya."
+    },
+    {
+      "rect": [84, 1, 35, 26],
+      "when": ["finished_contract vesper-night-drones", "not_told ivey copy"],
+      "text": "Who keeps her rent book? The letting office.",
+      "picture": "scene-final"
+    },
+    {
+      "rect": [40, 1, 44, 9],
+      "when": ["finished_contract vesper-night-drones", "not_told ivey copy"],
+      "text": "Ivey at the letting office has her rent book."
+    },
+    {
+      "rect": [40, 1, 44, 9],
+      "when": ["told stairwell-c-oduya paid-up", "contract_stage vesper-night-drones 1"],
+      "text": "For once the first bell is a supper bell."
+    },
+    {
+      "rect": [58, 1, 25, 9],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "Another letter slot opens above you. Then ten."
+    },
+    {
+      "rect": [82, 1, 18, 9],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "Behind the windows, doors with paper at the foot.",
+      "picture": "scene-gap"
+    },
+    {
       "rect": [
         101,
         6,
@@ -235,6 +279,12 @@
       "picture": "scene-bolt",
       "text": "A slit of yellow light falls across your shoes.",
       "open_door": "stairwell-c-parcel-hatch"
+    },
+    {
+      "rect": [66, 23, 13, 6],
+      "when": ["told ivey copy", "not_told stairwell-c-oduya paid-up"],
+      "text": "Mrs. Oduya. One step left from the loan terminal.",
+      "picture": "scene-slot"
     },
     {
       "rect": [

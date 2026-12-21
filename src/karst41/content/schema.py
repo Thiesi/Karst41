@@ -129,6 +129,9 @@ class Observation:
     after_tell: tuple[str, str] | None = None
     """A detail remembered after an exchange with a named speaker."""
 
+    when: tuple[str, ...] = ()
+    """The observer's own work and papers, read after testing the rectangle."""
+
     quilt: str = ""
     """A visible local object with three public rows of stitching."""
 

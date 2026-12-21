@@ -251,6 +251,7 @@ class _Validator:
             for message in charting_problems(zone, self.t.tiles):
                 self.report('zones', zid, message)
         validate_places(self.t, self.report)
+        self.check_observations()
         self.check_housing()
         self.check_sectors()
         self.check_cores()
@@ -2174,6 +2175,36 @@ class _Validator:
         elif self.current_active and not any(permit.target in getattr(self.t, kind)
                 for kind in ('zones', 'cores', 'npcs', 'routes')):
             self.report(*owner, f"{label}: target needs a resolved binding", permit.target)
+
+    def check_observations(self) -> None:
+        """Only committed personal facts may select a street recollection.
+
+        A sightline never tells us about another person's hidden state.
+        Live fixtures have their own disclosure checks in views.looks.
+        """
+        allowed = {'contract_stage', 'finished_contract', 'completed_contract', 'has_item',
+                   'told', 'not_told', 'wrote', 'has_evidence'}
+        for zid, look in self.each("looks"):
+            assert isinstance(look, s.Look)
+            for sight in look.observations:
+                if not sight.when:
+                    continue
+                owner = ('looks', zid)
+                if (not sight.rect or sight.close_up or sight.disabled or sight.after_tell
+                        or sight.open_door or sight.quilt or sight.dispatch):
+                    self.report(*owner, 'a recollection needs a stretch of street of its own')
+                if all(c.startswith('not_told ') for c in sight.when):
+                    self.report(*owner, 'a recollection needs something to remember')
+                for condition in sight.when:
+                    self.condition(condition, owner, 'recollection')
+                    name, _, arg = condition.partition(' ')
+                    if name not in allowed:
+                        self.report(*owner, 'a recollection needs only personal conditions')
+                    if name == 'contract_stage':
+                        job, _, stage = arg.partition(' ')
+                        template = self.t.contracts.get(job)
+                        if template and stage not in map(str, range(len(template.stages) + 1)):
+                            self.report(*owner, f'no stage {stage} in {job} to remember')
 
     def condition(self, text: str, owner: tuple[str, str], what: str) -> None:
         """Check one condition string from the closed set (04-dramatis-
