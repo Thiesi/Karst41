@@ -16,18 +16,19 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     Never send the list of vantage points or the position of an unseen
     object. A sign names the public fixture, never its current state.
     """
-    caption = ''
+    caption, picture = '', ''
     for sight in look.observations:
         if sight.rect is not None:
             x, y, w, h = sight.rect
             if not (x <= here[0] < x + w and y <= here[1] < y + h):
                 continue
         caption = sight.night if night and sight.night else sight.text
+        picture = sight.picture
         break
     labels = [[*ex.tile, look.labels[ex.id]] for ex in zone.meta.exits
               if not ex.hidden and ex.id in exits and ex.id in look.labels]
     labels.extend([o['x'], o['y'], look.labels[o['id']]] for o in objects if o['id'] in look.labels)
-    return {'night': night, 'line': caption, 'labels': labels}
+    return {'night': night, 'line': caption, 'labels': labels, **({'scene': picture} if picture else {})}
 
 
 def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int]:

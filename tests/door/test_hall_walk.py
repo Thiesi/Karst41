@@ -61,6 +61,7 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     assert not game.core.factions.menus and not game.commit_commerce()
     press(game, caller, "b")
     place(game, caller, HALL, (8, 10))
+    assert view(game, caller)["street"]["scene"] == "scene-rack"
     press(game, caller, "e")
     assert "One card" in read()
     act(game, caller, Frame("intent", {"name": "menu_select", "args": {}}))
@@ -71,6 +72,7 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     assert not manager.menu_open(session)
     place(game, caller, HALL, (34, 15))
     screen = read()
+    assert view(game, caller)["street"]["scene"] == "scene-chair"
     assert "J practice" in screen
     assert view(game, caller)["jack_focus"]["id"] == "wake-terminal"
     assert sum(label == "Clinic Row" for _, _, label in view(game, caller)["street"]["labels"]) <= 1
@@ -86,6 +88,7 @@ def test_4_the_last_shot_is_not_a_request_for_another_target(ward: ContentTree) 
     caller = game.connect()
     game.step(2)
     approach(game, caller)
+    assert view(game, caller)["street"]["scene"] == "scene-range"
     assert "PISTOL / LOAN" in view(game, caller)["street"]["direction"]
     fight(game, caller)
     game.step(20)

@@ -91,6 +91,11 @@ def test_observation_discloses_only_here_and_visible_destinations() -> None:
     assert view(look, zone_stub, (2, 2), True, [{'x': 1, 'y': 3, 'id': 'jack'}], ['gate', 'tower']) == {
         'line': 'Smoke', 'night': True, 'labels': [[3, 5, 'Gate'], [1, 3, 'Jack']]}
     assert view(look, zone_stub, (6, 2), False, [], []) == {'line': 'Cold', 'night': False, 'labels': []}
+    closer = Look('sky', 'sky', observations=(Observation('Heat', 'Smoke', (2, 1, 4, 2), 'scene-fire'),
+                                              Observation('Cold')))
+    assert view(closer, zone_stub, (2, 2), True, [], []) == {
+        'line': 'Smoke', 'night': True, 'labels': [], 'scene': 'scene-fire'}
+    assert view(closer, zone_stub, (6, 2), True, [], []) == {'line': 'Cold', 'night': True, 'labels': []}
 
 
 @pytest.mark.parametrize('size', ((80, 24), (132, 50)))

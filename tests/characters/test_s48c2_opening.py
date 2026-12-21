@@ -324,7 +324,11 @@ def test_an_unread_body_talks_to_vantongeren_and_hears_it_again(game: HeadlessSe
     view = manager.sim.external_views[client.session.id]
     assert view[0] == "menu" and view[1]["kind"] == "talker"
     assert view[1]["detail"].startswith("Open your eyes slowly.")
-    assert [a["label"] for a in view[1]["actions"]] == ["Hear it again"]   # Nothing that writes.
+    assert [a["label"] for a in view[1]["actions"]] == [
+        "Hear it again", "Ask about Vesper", "Why ninety days?", "Who names us?",
+        "What happened to my memories?", "Which card would you take?"]
+    assert {offer.kind for offer in game.core.dialogue.offers(
+        client.session, manager.content.dialogue["vantongeren"])} == {"read", "ask"}  # Nothing that writes.
     assert manager.wakes[client.session.id].met == ["vantongeren"]
     assert not [e for e in manager.outbox if e["action"] in ("save", "create")]
     assert not game.core.commerce.outbox

@@ -28,12 +28,13 @@ def painted(look) -> dict[tuple[int, int], str]:
 
 def test_the_line_runs_from_the_gurney_to_the_street_door_without_a_gap(tree):
     cells, hall = painted(tree.looks['vatside-wake-hall']), tree.zones['vatside-wake-hall']
-    expected = {**{(7, y): '│' for y in range(6, 14)}, (7, 14): '└',
-                **{(x, 14): '─' for x in range(8, 20)}, **{(x, 14): '─' for x in range(21, 37)},
-                (37, 14): '┐', (37, 15): '│', (37, 16): '└'}
+    expected = {**{(7, y): g for y, g in enumerate('↓║║║↓╟║║║', 5)},
+                **{(x, 14): g for x, g in enumerate('╚═══→════→══→', 7)},
+                **{(x, 14): g for x, g in enumerate('══→═════→═══→═══╗', 21)},
+                (37, 15): '║', (37, 16): '→'}
     assert {at: cells.get(at) for at in expected} == expected
     # It touches the corridor door from both sides, with no gap (presentation lead).
-    assert hall.grid[14][20] == 'door' and cells[(19, 14)] == cells[(21, 14)] == '─'
+    assert hall.grid[14][20] == 'door' and cells[(19, 14)] == '→' and cells[(21, 14)] == '═'
     assert (20, 14) not in cells  # The door itself is drawn, never painted over.
     # It ends beside the street door, and every painted cell is floor.
     assert next(e for e in hall.meta.exits if e.id == 'to-clinics').tile == (38, 16)

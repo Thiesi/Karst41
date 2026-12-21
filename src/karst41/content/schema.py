@@ -114,6 +114,8 @@ class Observation:
     text: str
     night: str = ""
     rect: tuple[int, int, int, int] | None = None
+    picture: str = ""
+    """A public reverse angle on the architecture, never the occupants."""
 
 
 @dataclass(frozen=True)

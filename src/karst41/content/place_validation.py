@@ -312,6 +312,12 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                             or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
                         report('looks', zid, f'a bystander line needs 1 to {limit} safe cells in the city voice')
         for i, observation in enumerate(look.observations):
+            if observation.picture:
+                pic = tree.pictures.get(observation.picture)
+                if (not pic or not observation.picture.startswith('scene-') or pic.cutout
+                        or len(pic.rows) != 24 or len(pic.small) != 12
+                        or len(pic.rows[0]) < 106 or len(pic.small[0]) < 55):
+                    report('looks', zid, 'an observation needs a scene with both street sizes')
             if observation.rect:
                 x, y, w, h = observation.rect
                 if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > zone.width or y + h > zone.height:

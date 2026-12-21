@@ -406,3 +406,14 @@ rectangles per drawing, 512 KiB overall. It rejects incomplete or
 joined streams and checks the same content invariants. It accepts
 the original rows too. A missing album leaves the navigable plan.
 No extra software or image transfer on the caller's terminal.
+
+### Change the viewpoint on foot
+
+The ward's wide establishing shot now gives way to the card rack,
+the range and the wired chair as you cross the actual floor. A place
+observation can name another validated pair of full and compact prints.
+Only the server chooses that observation by position. The client
+receives the selected public artwork name with the street view. Both
+the space the player can walk and the source of the crowd stay the
+same. Checked the three transitions and the six early questions,
+including arrival at the rack before and after taking a card.

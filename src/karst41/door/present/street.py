@@ -97,6 +97,8 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
     me = next((a for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
     if street and me and not tactical(body) and not body.get('_plan_only'):
         name = body['me']['zone']
+        if (closer := street.get('scene')) and closer in paint.pictures.sources:
+            name = closer
         night = bool(street.get('night'))
         # At the floor, leave ten rows to walk in. The small drawing is
         # separately composed. At 120 by 36 there is room for the full one.
