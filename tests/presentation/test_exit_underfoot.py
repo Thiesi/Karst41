@@ -29,6 +29,10 @@ def test_game_5_6_predicted_equals_dispatched_and_j_equals_main(
     # JSON normalises tuples, just as the separately run main driver does.
     actual = json.loads(json.dumps(actual))
     baseline = json.loads(Path(__file__).with_name('exit-underfoot-baseline.json').read_text())[case][key]
+    if key == 'e' and case == 'board':
+        # No submitted answer, writing action or journal return selected
+        # on arrival. Everything else in the original outcome still matches.
+        baseline['outcome']['menus']['contracts'].update(submitted='', writing='', return_row=0)
     if key == 'j':
         # E focus may intentionally change even in a run that presses J.
         assert actual['predicted'] == baseline['predicted']
@@ -43,7 +47,7 @@ def test_game_5_6_predicted_equals_dispatched_and_j_equals_main(
         assert actual == baseline, (case, key, actual, baseline)
     else:
         assert actual['outcome']['handler'] == 'characters'
-        assert actual['focus'][0]['verb'] == 'go to'
+        assert actual['focus'][0]['verb'] == ('board for' if case == 'tram' else 'go to')
         assert not actual['outcome']['dialogue'] and not actual['outcome']['menus']
         assert baseline['outcome']['handler'] in ('contracts', 'commerce', 'npcs', 'fabrication')
         if case in ('lift', 'tram'):

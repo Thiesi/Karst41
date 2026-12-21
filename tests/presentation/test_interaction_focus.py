@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import asdict, replace
+from hashlib import sha256
 import json
 from pathlib import Path
 from typing import Any
@@ -53,11 +54,25 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
             focus = prediction.choice.focus
             assert_label_source(core, session, focus)
             labels.add((focus.verb, focus.label))
-    result, _ = run_matrix(repo_root, inspect_focus=inspect)
+    result, rows = run_matrix(repo_root, inspect_focus=inspect)
     baseline = json.loads(Path(__file__).with_name('interaction-baseline.json').read_text())
-    assert result['cases'] == baseline['cases']
-    assert result['sha256'] == baseline['sha256'], 'E/J behavior differs from the independently executed pre-P3 baseline'
-    assert result['handlers'] == baseline['handlers']
+    # The unmodified base was run separately with its own code and content.
+    # Retain ALL original positions, ALL J outcomes and every physical
+    # transition. E now opens conversations, signs, boards and counters.
+    trial = json.loads(Path(__file__).with_name('living-interaction.json').read_text(encoding='utf-8'))
+    assert baseline['sha256'] == trial['prior']
+    shared = []
+    for z, p, jacked, action, transport, outcome in rows:
+        if list(p) in trial['added_tiles'].get(z, ()):
+            continue
+        if action == 'interact':
+            outcome = {k: outcome[k] for k in ('body', 'presence', 'travel', 'waiting')}
+        shared.append([z, p, jacked, action, transport, outcome])
+    assert len(shared) == baseline['cases']
+    encoded = json.dumps(shared, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
+    assert sha256(encoded).hexdigest() == trial['unchanged']
+    # Also pin all current handlers and outcomes, including the additions.
+    assert result == trial['expected']
     packet = json.loads((repo_root/'docs/ops/captures/issue104-hint-labels/focus-labels.json').read_text())
     # The original capture stays as evidence; later renames and new labels
     # are re-pin records beside it (technical lead, S48c2).
@@ -67,7 +82,10 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
         assert repin['reason'], repin
         expected -= {tuple(pair) for pair in repin['removed']}
         expected |= {tuple(pair) for pair in repin['added']}
-    assert sorted(labels) == sorted(expected)
+    removed = {tuple(pair) for pair in trial['labels']['removed']}
+    added = {tuple(pair) for pair in trial['labels']['added']}
+    assert removed <= expected and not added & expected
+    assert sorted(labels) == sorted((expected - removed) | added)
 
 
 def assert_label_source(core: Any, session: Any, focus: Any) -> None:
@@ -88,6 +106,9 @@ def assert_label_source(core: Any, session: Any, focus: Any) -> None:
                         if item.salvage and item.salvage.grade == obj.state['grade'])
             assert focus.verb == 'harvest' and focus.label == f"{name} ({obj.state['units']} left)"
             return
+        if focus.verb == 'talk to' and (voice := obj.spec.params.get('dialogue')):
+            assert focus.label == core.characters.content.dialogue[voice].name
+            return
         assert focus.label == obj.spec.params.get('name')
         return
     for exit in zone.template.meta.exits:
@@ -97,6 +118,11 @@ def assert_label_source(core: Any, session: Any, focus: Any) -> None:
     presence = core.lattice.presences.get(session.player_id)
     if presence:
         cell = core.lattice.sectors.cells[presence.sector][presence.cell]
+        if cell.dialogue and focus.id == 'cell:'+presence.sector+':'+cell.id:
+            assert not cell.core_id and not cell.uplink
+            assert focus.label == core.characters.content.dialogue[cell.dialogue].name
+            assert focus.verb == 'talk to'
+            return
         assert focus.id == presence.sector+':'+cell.id and focus.label == cell.label
         return
     pytest.fail(f'No authored label source for {focus!r}')
@@ -213,6 +239,7 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
     lat = core.lattice
     actor = core.characters.sim.avatars[session.user_id].actor
     inspected = uplinks = 0
+    calls: set[str] = set()
     for sector, cells in lat.sectors.cells.items():
         for cell in cells.values():
             presence = Presence(actor.id+':presence', actor.id, sector, cell.id,
@@ -222,6 +249,19 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
             lat.encounters.menus.clear()
             session.log_ring.clear()
             result = core.resolve_interaction(session, E)
+            if result.route.name == 'contracts':
+                assert cell.dialogue and not (cell.uplink or cell.core_id)
+                assert result.choice.kind == 'dialogue'
+                assert result.choice.focus.id == 'cell:'+sector+':'+cell.id
+                assert_label_source(core, session, result.choice.focus)
+                dispatch(game, caller)
+                game.commit_commerce()
+                assert not presence.destination and not presence.instance
+                assert core.contracts.dialogue.menus[session.id].contact.talker == cell.dialogue
+                dispatch(game, caller, Frame('key', {'k': 'escape'}))
+                assert session.id not in core.contracts.dialogue.menus
+                calls.add(cell.id)
+                continue
             assert result.route.name == 'lattice'
             dispatch(game, caller)
             if result.choice.kind == 'encounter':
@@ -237,6 +277,7 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
             else:
                 assert result.choice.focus is None and presence.destination is None
     assert inspected and uplinks
+    assert len(calls) == 5
 
 
 def query_state(game: HeadlessServer, caller: Any) -> dict[str, Any]:

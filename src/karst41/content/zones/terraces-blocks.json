@@ -203,6 +203,7 @@
       "essential": false,
       "params": {
         "name": "Corner grocer",
+        "inspect_verb": "look at",
         "vendor": "terraces-fruit",
         "order": "Order a slice"
       }

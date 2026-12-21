@@ -273,7 +273,7 @@
     {
       "id": "clinic-pharmacy",
       "tile": [
-        50,
+        49,
         9
       ],
       "kind": "vendor",

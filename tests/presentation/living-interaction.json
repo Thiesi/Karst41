@@ -1,0 +1,387 @@
+{
+  "basis": "5e7176d5",
+  "prior": "a992dc7d2b6f3d1c388834e34cae43425f29ce7bb2e3335ecef09a34475f5e7e",
+  "unchanged": "2b79824db98b01b190b68077767f2f2b076ed45e67d279be9e99af4e5be3426d",
+  "added_tiles": {
+    "terraces-blocks": [
+      [
+        48,
+        4
+      ],
+      [
+        48,
+        5
+      ],
+      [
+        48,
+        6
+      ],
+      [
+        49,
+        4
+      ],
+      [
+        49,
+        5
+      ],
+      [
+        49,
+        6
+      ],
+      [
+        50,
+        4
+      ],
+      [
+        50,
+        5
+      ],
+      [
+        50,
+        6
+      ]
+    ],
+    "vatside-clinics": [
+      [
+        48,
+        8
+      ],
+      [
+        48,
+        9
+      ],
+      [
+        48,
+        10
+      ]
+    ],
+    "vatside-vat-row": [
+      [
+        42,
+        15
+      ],
+      [
+        42,
+        16
+      ],
+      [
+        42,
+        17
+      ],
+      [
+        43,
+        15
+      ],
+      [
+        43,
+        16
+      ],
+      [
+        43,
+        17
+      ],
+      [
+        44,
+        15
+      ],
+      [
+        44,
+        16
+      ],
+      [
+        44,
+        17
+      ]
+    ]
+  },
+  "expected": {
+    "sha256": "8a914a60efd44b1417c77e67750b2059174f20a10df2af37ebbf737984194aa0",
+    "cases": 11456,
+    "zones": [
+      "core-plaza",
+      "core-precinct",
+      "core-tram-hub",
+      "fx-open",
+      "fx-safe",
+      "fx-street",
+      "sodium-row",
+      "sodium-tin-halo",
+      "terraces-blocks",
+      "terraces-lobby",
+      "vatside-clinics",
+      "vatside-vat-row",
+      "vatside-wake-hall"
+    ],
+    "handlers": {
+      "characters": 1306,
+      "combat": 100,
+      "commerce": 330,
+      "contracts": 1636,
+      "fabrication": 34,
+      "interlock": 412,
+      "lattice": 7226,
+      "npcs": 2,
+      "relays": 36,
+      "terminal": 356,
+      "wake": 18
+    }
+  },
+  "labels": {
+    "removed": [
+      [
+        "inspect",
+        "Black clinic"
+      ],
+      [
+        "inspect",
+        "Halo bar"
+      ],
+      [
+        "inspect",
+        "Hub noodle counter"
+      ],
+      [
+        "inspect",
+        "Kestrel ticket office"
+      ],
+      [
+        "inspect",
+        "Lobby mailboxes"
+      ],
+      [
+        "inspect",
+        "Pharmacy"
+      ],
+      [
+        "inspect",
+        "Row stage"
+      ],
+      [
+        "look at",
+        "Corner grocer"
+      ],
+      [
+        "look at",
+        "Dr. Ilse Vantongeren"
+      ],
+      [
+        "look at",
+        "Ferrymen liaison"
+      ],
+      [
+        "look at",
+        "Kestrel recruiter"
+      ],
+      [
+        "look at",
+        "Lobby concierge"
+      ],
+      [
+        "look at",
+        "Row ticket tout"
+      ],
+      [
+        "look at",
+        "Sablier recruiter"
+      ],
+      [
+        "look at",
+        "Vat technicians"
+      ],
+      [
+        "use",
+        "Apartment door 1"
+      ],
+      [
+        "use",
+        "Apartment door 2"
+      ],
+      [
+        "use",
+        "Apartment door 3"
+      ],
+      [
+        "use",
+        "Apartment door 4"
+      ],
+      [
+        "use",
+        "Apartment door 5"
+      ],
+      [
+        "use",
+        "Curfew shutters"
+      ],
+      [
+        "use",
+        "Decant vat"
+      ],
+      [
+        "use",
+        "Holding cell west"
+      ],
+      [
+        "use",
+        "Lobby lift"
+      ]
+    ],
+    "added": [
+      [
+        "board for",
+        "Block Street"
+      ],
+      [
+        "board for",
+        "Central Tram Hub"
+      ],
+      [
+        "board for",
+        "Clinic Row"
+      ],
+      [
+        "close",
+        "Curfew shutters"
+      ],
+      [
+        "close",
+        "Holding cell west"
+      ],
+      [
+        "close",
+        "Lobby lift"
+      ],
+      [
+        "inspect",
+        "Mailbox quilt"
+      ],
+      [
+        "inspect",
+        "Test glass"
+      ],
+      [
+        "look at",
+        "Chapel shutter"
+      ],
+      [
+        "look at",
+        "Kestrel cards"
+      ],
+      [
+        "look at",
+        "Laundry press"
+      ],
+      [
+        "look at",
+        "Market shutter"
+      ],
+      [
+        "look at",
+        "Sablier cards"
+      ],
+      [
+        "look at",
+        "Sink shutter"
+      ],
+      [
+        "look at",
+        "Vantongeren's desk"
+      ],
+      [
+        "look at",
+        "Vat technician"
+      ],
+      [
+        "open",
+        "Corner grocer"
+      ],
+      [
+        "open",
+        "Halo bar"
+      ],
+      [
+        "open",
+        "Hub noodle counter"
+      ],
+      [
+        "open",
+        "Sablier Pharmacy"
+      ],
+      [
+        "read",
+        "Clinic door"
+      ],
+      [
+        "read",
+        "Kestrel ticket office"
+      ],
+      [
+        "talk to",
+        "Clinic intercom"
+      ],
+      [
+        "talk to",
+        "Exchange operator"
+      ],
+      [
+        "talk to",
+        "Ferrymen radio"
+      ],
+      [
+        "talk to",
+        "Lobby concierge"
+      ],
+      [
+        "talk to",
+        "Row ticket tout"
+      ],
+      [
+        "talk to",
+        "Stage intercom"
+      ],
+      [
+        "talk to",
+        "Stair telephone"
+      ],
+      [
+        "use",
+        "Decant vat 1"
+      ],
+      [
+        "use",
+        "Decant vat 2"
+      ],
+      [
+        "use",
+        "Decant vat 3"
+      ],
+      [
+        "use",
+        "Decant vat 4"
+      ],
+      [
+        "use",
+        "Door 1 (off list)"
+      ],
+      [
+        "use",
+        "Door 2 (off list)"
+      ],
+      [
+        "use",
+        "Door 3 (off list)"
+      ],
+      [
+        "use",
+        "Door 4 (off list)"
+      ],
+      [
+        "use",
+        "Door 5 (off list)"
+      ],
+      [
+        "use",
+        "Drain ladder"
+      ]
+    ]
+  }
+}

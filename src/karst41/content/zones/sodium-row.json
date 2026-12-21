@@ -180,6 +180,7 @@
       "essential": false,
       "params": {
         "name": "Row ticket tout",
+        "inspect_verb": "look at",
         "dialogue": "row-booth"
       }
     },

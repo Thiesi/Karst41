@@ -52,6 +52,14 @@ def test_game_9_1_network_survey_inspects_three_actual_distinct_cells_atomically
         inspect(game, caller)
         game.commit_commerce()
         assert sum(owner.state.engine.instances[iid].stages[0].counts.values()) == index+1
+        if index == 0:
+            # Plaza Exchange has a phone. A failed survey leaves E for
+            # the retry. Only the next E after recording can make a call.
+            call = owner.dialogue.menus[caller.session.id]
+            assert call.contact.talker == 'plaza-operator'
+            assert call.contact.lattice and not presence.destination
+            act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+            assert caller.session.id not in owner.dialogue.menus
     assert owner.state.engine.instances[iid].state == 'complete'
     assert presence.procedure is None
 

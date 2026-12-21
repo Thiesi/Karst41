@@ -274,6 +274,12 @@ class Dialogue:
         return (voice if voice and voice.terminal and not voice.machine_mind
                 and self.content.active('dialogue', voice.id) else None)
 
+    def call_available(self, session: Session, presence: Any) -> bool:
+        """A street call cannot displace an open menu, lesson or survey."""
+        return (not presence.destination and not presence.escape
+                and not self.core.lattice.encounters.interaction(session, presence)
+                and not self.core.contracts.actions.inspections(presence))
+
     def lines_on_map(self, session: Session, presence: Any, body: dict[str, Any]) -> None:
         """Label known public connections. Only the occupied one gives a voice."""
         lat = self.core.lattice
@@ -284,8 +290,10 @@ class Dialogue:
         key = lat.encounters.keys(presence, "{interact}")
         for item in body.get('cells', ()):
             if (cell := cells.get(item['id'])) and (voice := self.receiver(cell)):
+                if cell.id == presence.cell and not self.call_available(session, presence):
+                    continue
                 item['dial'] = key
-                if cell.id == presence.cell and not presence.destination and not presence.escape:
+                if cell.id == presence.cell:
                     body['handset'] = {'key': key, 'name': voice.name, 'title': voice.title}
                     body['hint'] = lat.encounters.keys(presence,
                         "{interact} call  {jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig")
@@ -299,7 +307,8 @@ class Dialogue:
                 return None
             cell = self.core.lattice.sectors.cells[presence.sector][presence.cell]
             cid = 'cell:'+presence.sector+':'+cell.id
-            if (not target or target == cid) and (voice := self.receiver(cell)):
+            if ((not target or target == cid) and (voice := self.receiver(cell))
+                    and self.call_available(session, presence)):
                 actor = self.sim.avatars[session.user_id].actor
                 return Contact(voice.id, cid, actor.zone, actor.position, True)
             return None

@@ -91,11 +91,11 @@ class Actions:
             callback=lambda success: owner.log(pid, 'Bound supply reissued.' if success else
                                                'The supply could not be saved. Try again.'))
 
-    def inspect_presence(self, presence: Presence) -> None:
-        """Capture the actual place and accepted attempt before queuing a write."""
+    def inspections(self, presence: Presence) -> list[Fact]:
+        """Only observations which still need recording at this address."""
         owner = self.owner
         if owner.lat.presences.get(presence.player_id) is not presence or presence.descent:
-            return
+            return []
         target = (StageTarget('core_room', core=presence.core, room=presence.room)
                   if presence.instance else StageTarget('cell', sector=presence.sector, cell=presence.cell))
         facts = []
@@ -104,9 +104,17 @@ class Actions:
             if stage.verb != 'survey' or stage.input != 'inspect' or not any(matches(t, target) for t in progress.targets):
                 continue
             subject = target_key(target)
+            if subject in progress.subjects or progress.window_closed(owner.now()):
+                continue
             facts.append(Fact(presence.player_id, 'survey', stage.completion, target, subject,
                 f'{instance.id}:{stage.id}:{progress.attempt}:inspect:{subject}',
                 instance=instance.id, stage=stage.id, attempt=progress.attempt))
+        return facts
+
+    def inspect_presence(self, presence: Presence) -> None:
+        """Capture the actual place and accepted attempt before queuing a write."""
+        owner = self.owner
+        facts = self.inspections(presence)
         if not facts:
             return
         def execute() -> None:

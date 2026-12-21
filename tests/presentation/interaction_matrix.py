@@ -206,6 +206,10 @@ def run_matrix(root: Path, *, verify: bool = True,
     for zid in zones:
         zone = core.world.zones[zid]
         points = {obj.spec.tile for obj in zone.objects.values()}
+        if zid == 'vatside-clinics':
+            # Exercise the former pharmacy position as well. In particular
+            # E one square west of the public jack must still operate it.
+            points.add((50, 9))
         points.update(ex.tile for ex in zone.template.meta.exits)
         points.update(actor.position for actor in zone.actors.values() if actor is not body)
         walk(zid, zid, around(zone, points))

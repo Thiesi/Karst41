@@ -1165,3 +1165,34 @@ of real counters, named shutters, a common construction boundary,
 and the new dialogue conditions. The service fixture was cloning
 the drawing and circuit of the hatch into a different cabinet. It
 now clears the depiction along with the controls it replaces.
+
+### A call after the reading
+
+A commissioned cell survey should record the reading, even if a
+public phone is at that address. E takes the reading first. After
+the write succeeds, E dials. A failed transfer leaves E for retry.
+The map and the action share that decision. An open encounter or
+a training entrance still comes first. This does not make a new
+permitted link, charge, time limit or survey target.
+
+For this branch I ran the E/J input matrix in a separate extraction
+of 5e7176d5 against its original game and content. Its 11,288
+outcomes give the unchanged earlier a992dc7d digest. I then ran it
+against this branch. The first comparison found **four** unwanted
+changes to a jack beside the pharmacy. Moved the counter west one
+tile. Kept the former position in the comparison. A second run
+covers 11,456 outcomes, all 11,288 old cases plus 168 more around
+the laundry press, test glass and new counter position.
+
+The additional pin in test_interaction_focus checks the complete
+new outcomes (8a914a60) and also, for the old case set, checks
+every J outcome and E body, presence, travel and waiting result
+against the independent old run. The latter are identical. In 1,894
+old E cases one or more of handler, pending write, text or menu did
+change. Most are calls on public cells, the rest are the new street
+voices, counters and notices or the new blank writing controls on
+a board. The comparison checks the new names against their actual
+speaker, object, person or destination. Labels and verbs include
+boarding and the state of doors already in sight. No original pin
+or historical approval was overwritten. All changes remain subject
+to review.
