@@ -58,7 +58,9 @@ class Places:
             for mark in self.look.get(field, []):
                 x, y = mark['at']
                 text = mark['text']
-                word = self.illustrated and any(c.isalnum() for c in text)
+                # Arrows painted under a public sign are directions too.
+                word = self.illustrated and (any(c.isalnum() for c in text)
+                                             or text in ('↑', '↓', '←', '→') and mark['role'].startswith('thing_sign_'))
                 if word and (x + len(text) - len(text.lstrip()) < left
                              or x + len(text.rstrip()) > left + self.viewport['w']):
                     continue

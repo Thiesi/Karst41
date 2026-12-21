@@ -180,6 +180,7 @@ def test_public_words_survive_the_edge_of_sight_without_illuminating_the_wall(ti
                 [('16', ansi), ('256', cube), ('truecolor', rgb)]}
 
     paint = Paint(Palette({'roles': {
+        'thing_sign_green': ink(10, 120, '#7be18b'),
         'letter': ink(7, 253, '#cddce2'), 'floor': ink(8, 237, '#374151'),
         'ground_black': ink(0, 16, '#000000'), 'guide': ink(11, 221, '#ffd559'),
     }}, tier))
@@ -191,25 +192,29 @@ def test_public_words_survive_the_edge_of_sight_without_illuminating_the_wall(ti
         charted=[[-1, -1, 1, 1, 1, 1, -1] + [1]*29] + [[0]*36 for _ in range(16)],
     )
     body['looks']['marks'].extend([
+        {'at': [16, 6], 'text': '↑', 'role': 'thing_sign_green'},
         {'at': [41, 8], 'text': 'PRINT SHOP', 'role': 'letter'},
         {'at': [5, 9], 'text': 'STAIR B', 'role': 'letter'},
         {'at': [42, 10], 'text': '──────', 'role': 'letter'},
     ])
     body['tiles'][0][:7] = [-1, -1, -1, 1, 1, 1, -1]
     body['tiles'][1][1:4] = [-1, -1, -1]
+    body['tiles'][1][6] = -1
     buf = CellBuffer(80, 24)
     zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
     for y, text, role in [(1, 'PLAZA', 'guide'), (2, 'STAIR', 'letter')]:
         line = buf.cells[y][2:7]
         assert ''.join(c.glyph for c in line) == text
         assert {c.style.fg for c in line} == {paint(role).fg}
+    assert buf.cells[2][7].glyph == '↑' and buf.cells[2][7].style.fg == paint('thing_sign_green').fg
     assert buf.cells[1][1].glyph == buf.cells[1][7].glyph == ' '
     assert 'PRINT' not in buf.screen_text() and buf.cells[5][2].glyph != 'B'
     assert buf.cells[6][36].glyph == '─'  # The edge cuts geometry normally.
     # A withheld cell still cannot carry lettering.
     body['charted'][1][2] = zone.CHARTED_GROUND
+    body['charted'][1][6] = zone.CHARTED_GROUND
     zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
-    assert buf.cells[2][3].glyph != 'T'
+    assert buf.cells[2][3].glyph != 'T' and buf.cells[2][7].glyph != '↑'
     del body['street']
     zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
     assert buf.cells[1][2].style == paint.known(paint('guide', 'ground_black'))

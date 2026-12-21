@@ -819,3 +819,9 @@ describes watch on draw and pursuit on attack as in game §5.5.
 These are experimental variations on the previously approved Row
 dialogue and posts. `test_two_shifts.py` checks both orders, choices,
 a second caller in the same lane and the name at the Clause.
+
+From the Stair the view pulls up level with the Long Shift, turns
+toward the post with the tally marks and comes to rest under the
+lit cans. The back passage has a different horizon. Public directional
+arrows use the same legibility rule as text over ordinary public floor.
+A mark cannot carry a direction into an unknown cell.

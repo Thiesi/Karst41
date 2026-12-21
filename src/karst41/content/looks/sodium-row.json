@@ -35,6 +35,13 @@
     {"at": [19, 21], "text": " STAGE ", "role": "thing_sign_amber"}
   ],
   "marks": [
+    {"at": [13, 9], "text": "↑", "role": "thing_sign_blue"},
+    {"at": [35, 9], "text": "↑", "role": "thing_sign_orange"},
+    {"at": [38, 9], "text": "↑", "role": "thing_sign_pink"},
+    {"at": [57, 9], "text": "↑", "role": "thing_sign_street"},
+    {"at": [70, 9], "text": "↑", "role": "thing_sign_green"},
+    {"at": [24, 16], "text": "PIT↓", "role": "letter"},
+    {"at": [74, 4], "text": "JACK→", "role": "letter"},
     {"at": [2, 10], "text": "← NEON STAIR", "role": "paint"},
     {"at": [5, 14], "text": "TIN HALO →", "role": "paint"},
     {"at": [17, 15], "text": "NOBODY DRAWS", "role": "paint"},
@@ -169,6 +176,17 @@
     },
     {
       "rect": [
+        58,
+        18,
+        3,
+        4
+      ],
+      "picture": "scene-samples",
+      "text": "Two cards of samples nailed up behind glass.",
+      "night": "Fingerprints everywhere. More on the Blue."
+    },
+    {
+      "rect": [
         44,
         17,
         15,
@@ -182,10 +200,12 @@
       "rect": [
         58,
         9,
-        11,
-        5
+        21,
+        8
       ],
-      "text": "You can count the shifts in the cuts on the post."
+      "picture": "scene-post",
+      "text": "A cut in the post for each day on the lease.",
+      "night": "Behind the green door there's a public jack."
     },
     {
       "rect": [
@@ -226,7 +246,60 @@
         89,
         3
       ],
-      "text": "In the alley you can hear the glasses being washed."
+      "text": "In the alley you can hear the glasses being washed.",
+      "picture": "scene-returns"
+    },
+    {
+      "rect": [
+        17,
+        17,
+        2,
+        7
+      ],
+      "picture": "scene-returns",
+      "text": "Back of the bars. Your heel comes up sticky."
+    },
+    {
+      "rect": [
+        62,
+        17,
+        2,
+        7
+      ],
+      "picture": "scene-returns",
+      "text": "Two narrow ways out. Even here you see the Ring."
+    },
+    {
+      "rect": [
+        35,
+        21,
+        8,
+        3
+      ],
+      "picture": "scene-returns",
+      "text": "You can hear the music through the cable duct."
+    },
+    {
+      "rect": [
+        23,
+        9,
+        14,
+        13
+      ],
+      "picture": "scene-crossing",
+      "text": "Warm air from the pit. The stage is below.",
+      "night": "Boots on a board. They start the beat up again."
+    },
+    {
+      "rect": [
+        37,
+        9,
+        21,
+        8
+      ],
+      "picture": "scene-crossing",
+      "text": "Cards below. The Choir bar above. No sign of rain.",
+      "night": "You see the Ring in the palm of a puddle."
     },
     {
       "text": "The bars have separate doors and the same drain.",
