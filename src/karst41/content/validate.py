@@ -1936,6 +1936,22 @@ class _Validator:
                     if control and (control.scope != 'mission' or control.permission != 'contract'
                             or control.action != 'open' or control.safety_policy != 'none'):
                         self.report(*owner, f'{label}: a linked manual release is a benign mission-scoped open', stage.id)
+                if stage.through_hatch:
+                    i = sequence.index(stage)
+                    release = sequence[i - 1] if i else None
+                    zone = self.t.zones.get(stage.target.zone)
+                    objects = {o.id: o for o in zone.meta.objects} if zone else {}
+                    door = objects.get(release.target.object) if release else None
+                    shelf = objects.get(stage.target.object)
+                    if (not release or not release.linked_control or release.verb != 'hack'
+                            or release.seconds <= 0 or release.target.zone != stage.target.zone
+                            or stage.verb != 'fetch' or stage.completion != 'carried'
+                            or stage.seconds or stage.quantity != 1 or stage.target.kind != 'zone_object'
+                            or stage.target_pool or release.target_pool or stage.linked_control or stage.by_speaker
+                            or not door or door.kind != 'door' or not shelf or shelf.kind != 'cache'
+                            or sum(abs(a-b) for a, b in zip(door.tile, shelf.tile)) != 1):
+                        self.report(*owner, f'{label}: a pickup slot needs the shelf next to its preceding release',
+                                    stage.id)
                 # #334: a way's label names a key the stage really offers:
                 # E on a physical target, J only with a linked control.
                 for key, text in stage.ways.items():

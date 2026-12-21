@@ -1123,3 +1123,22 @@ debt. Both prompts name the direction again. The confirmation names
 the actual amount moved and the balances. Impound and market
 collection have their own instructions. No change to a transaction
 amount, risk, range, charge or ownership rule.
+
+### The parcel comes to you
+
+Game §9.4 and entities, for adoption review. Stairwell C's shelf now
+slides forward on the existing release. E takes the parcel beside
+the open hatch from either approach, including the loan jack side.
+The doorway itself still works as before. J still uses the loan.
+The new content switch requires a single instant fetch on a shelf
+adjoining the preceding linked mission release. Both the shelf and
+release must be accessible. The parcel is still bound to the job.
+
+After a pause long enough for the mechanism to reset, the collection
+stage formerly left a caller unable to operate the lever again. If
+the door closes before pickup the same two releases now work for the
+holder until pickup. The ordinary channel, interrupts, cost, sight,
+permission and write commit still apply. Opening the door again
+creates no new receipt or item. A stranger who walks up to an open
+door gets no credit. Tested both routes after the two-minute reset,
+an interrupted pull, failed saves and a second caller at the tray.

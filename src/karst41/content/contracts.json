@@ -76,7 +76,7 @@
           "input": "channel",
           "completion": "flipped",
           "receipt_key": "vesper-first-thing:release-latch",
-          "receipt_line": "A bolt draws back. The hatch knocks against the wall. Someone on the stairs lets out a breath.",
+          "receipt_line": "A bolt draws back. Someone lets out a breath. The shelf slides out through the hatch.",
           "label": "Release the parcel hatch",
           "seconds": 5,
           "cost": "{interact}: manual 5 s, no fee. {jack}: adjacent loan terminal, flip 3 s, trace 0. Both sheltered.",
@@ -92,6 +92,7 @@
         },
         {
           "id": "collect-parcel",
+          "through_hatch": true,
           "verb": "fetch",
           "target": {
             "kind": "zone_object",

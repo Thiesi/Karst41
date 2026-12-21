@@ -205,6 +205,15 @@ class Contracts:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
+                # The holder knows the slot. Its state is live information
+                # only while the door is actually visible.
+                if (where.beside and (release := self.actions.slot(actor, instance))
+                        and not self.actions.near(actor, stage.target)):
+                    door = self.world.zones[actor.zone].objects[release.target.object]
+                    if door.spec.tile in actor.visible and not door.open:
+                        stage = release
+                        body['objective']['next_action'] = stage.label or stage.verb
+                        body['objective']['cost'] = self.action_cost(stage, keymap)
                 body['objective'].update(where.payload())
                 body['objective']['approach'] = self.approach(session.player_id, stage, keymap) if where.beside else []
                 body['objective']['compact_hint'] = True
@@ -290,6 +299,8 @@ class Contracts:
                 return replace(where, place=lead.sign) if where.here else where
         if target.kind == 'npc':
             return guide(self.world, actor, target.zone, None)
+        if (release := self.actions.release(instance)) and not self.actions.near(actor, target):
+            target = release.target
         tile = target.tile
         if target.object and target.zone in self.world.zones:
             obj = self.world.zones[target.zone].objects.get(target.object)
@@ -775,6 +786,11 @@ class Contracts:
             targets = [*progress.targets]
             if progress.stage.linked_control:
                 targets.append(progress.stage.linked_control)
+            # If a hatch shuts while the shelf is still commissioned,
+            # either route may repeat just that benign release.
+            if ((release := self.actions.release(instance)) and release.linked_control
+                    and not self.world.zones[release.target.zone].objects[release.target.object].open):
+                targets.append(release.linked_control)
             need = self.actions.required(progress.stage)
             if need and not self.actions.carried(self.game.players[player], instance.id, need):
                 # Earlier benign manual-release controls may reopen the

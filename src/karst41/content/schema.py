@@ -1276,6 +1276,8 @@ class Stage:
     receipt_line: str = ""
     """#316 G1: narration logged when this stage completes, after `speech`
     and before the contract's own notices."""
+    through_hatch: bool = False
+    """At an instant pickup, the previous release feeds this shelf forward."""
 
 
 @dataclass(frozen=True)

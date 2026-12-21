@@ -34,6 +34,7 @@ class Channel:
     last_hit: int | float | None
     until: int
     granted: bool = False  # S48e finding 2: started from a talker-reach board.
+    reopening: bool = False
 
 
 class Actions:
@@ -202,6 +203,59 @@ class Actions:
         return (obj is not None and target.zone == actor.zone and self.world.object_access(actor, obj.spec)
                 and self.owner.commerce.reach.get(session.id) == (actor.zone, target.object, actor.position))
 
+    @staticmethod
+    def release(instance: Instance) -> Stage | None:
+        """The one mission latch immediately before this pickup (§9.4)."""
+        if instance.index and instance.stages[instance.index].stage.through_hatch:
+            return instance.stages[instance.index - 1].stage
+        return None
+
+    def slot(self, actor: Any, instance: Instance) -> Stage | None:
+        """A sliding shelf can be handled at its open hatch.
+
+        Both objects stay subject to the same entry and access rules.
+        Someone standing beside the shelf can always use it directly.
+        """
+        release = self.release(instance)
+        if release and actor and self.near(actor, release.target):
+            zone = self.world.zones[actor.zone]
+            target = instance.stages[instance.index].stage.target
+            shelf = zone.objects[target.object].spec
+            if (self.world.object_access(actor, shelf) and zone.entry_policy(actor, shelf.tile)
+                    and zone.entry_policy(actor, zone.objects[release.target.object].spec.tile)):
+                return release
+        return None
+
+    def channel(self, session: Session, actor: Any, instance: Instance, target: StageTarget,
+                seconds: float, label: str, *, granted: bool = False, reopening: bool = False) -> None:
+        if actor.behaviour.get('channel') or session.id in self.channels:
+            raise ValueError('Finish or cancel the current channel first.')
+        progress = instance.stages[instance.index]
+        self.channels[session.id] = Channel(instance.id, progress.stage.id, progress.attempt, target,
+            actor.zone, actor.position, actor.cooldowns.get('last_hit'),
+            self.owner.clock.now_tick()+round(seconds*TICK_HZ), granted, reopening)
+        actor.behaviour['channel'] = {'owner': 'contract', 'label': label, 'remaining': seconds}
+        self.world.zones[actor.zone].revision += 1
+
+    def reopen(self, session: Session, iid: str, finished: bool = False) -> None:
+        """Restore the shared release. No second fact, receipt or item."""
+        owner, pid = self.owner, session.player_id
+        instance = next((job for job, _ in owner.current_jobs(pid) if job.id == iid), None)
+        actor = self.game.combat.actor(self.game.players[pid])
+        if (not instance or not owner.commerce.ready(session) or owner.commerce.pending
+                or instance.expires_at is not None and owner.now() >= instance.expires_at
+                or not (release := self.slot(actor, instance)) or not release.linked_control):
+            raise ValueError('Return to the latch for this job.')
+        if self.world.zones[actor.zone].objects[release.target.object].open:
+            raise ValueError('The hatch is open. Take the parcel.')
+        if not finished:
+            self.channel(session, actor, instance, release.target, release.seconds,
+                         release.label or release.verb, reopening=True)
+            return
+        owner.write(owner.state.fork(), linked_control=(pid, release.linked_control),
+                    callback=lambda ok: owner.log(pid, 'The shelf slides forward again.' if ok else
+                                                   'The latch sticks. Try again.'))
+
     def perform(self, session: Session, iid: str, target: StageTarget, finished: bool = False,
                 granted: bool = False, speaker: bool = False) -> None:
         owner = self.owner
@@ -221,19 +275,15 @@ class Actions:
         # A granted channel's finish keeps the grant it started with: the
         # channel itself is cancelled if the caller moves, changes zone or is
         # hit, so closing the board meanwhile loses nothing (S48e review).
-        if not (self.near(actor, target) or granted and (finished or self.granted(session, actor, target))
+        release = self.slot(actor, instance)
+        if not (self.near(actor, target)
+                or release and self.world.zones[actor.zone].objects[release.target.object].open
+                or granted and (finished or self.granted(session, actor, target))
                 or speaker and self.speaker(actor, stage) is not None):
             raise ValueError('Move next to the labelled objective.')
         seconds = owner.duration(player.id, stage)
         if seconds and not finished:
-            if actor.behaviour.get('channel') or session.id in self.channels:
-                raise ValueError('Finish or cancel the current channel first.')
-            self.channels[session.id] = Channel(iid, stage.id, progress.attempt, target,
-                actor.zone, actor.position, actor.cooldowns.get('last_hit'),
-                owner.clock.now_tick()+round(seconds*TICK_HZ), granted)
-            actor.behaviour['channel'] = {'owner': 'contract', 'label': stage.label or stage.verb,
-                                          'remaining': seconds}
-            self.world.zones[actor.zone].revision += 1
+            self.channel(session, actor, instance, target, seconds, stage.label or stage.verb, granted=granted)
             return
         draft, recipient = owner.state.fork(), deepcopy(player)
         items, serial = deepcopy(owner.commerce.items), owner.commerce.serial
@@ -354,6 +404,13 @@ class Actions:
                 if self.near(actor, target):
                     choice = self.target_interaction(actor, target, stage.verb, stage)
                     return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
+            if release := self.slot(actor, instance):
+                door = self.world.zones[actor.zone].objects[release.target.object]
+                if not door.open:
+                    choice = object_interaction(door, 'reopen')
+                    return Interaction(choice.focus, (iid, release.target), choice.tile, kind='contract_reopen')
+                choice = self.target_interaction(actor, stage.target, stage.verb, stage)
+                return Interaction(choice.focus, (iid, stage.target), door.spec.tile, kind='contract_action')
             # #316 stumble (a): the counter first, where it is in reach; else its
             # speaker, only while a delivery's item is carried (review
             # 7502112009: a crewmate without it keeps E for her page).
@@ -444,7 +501,9 @@ class Actions:
                     owner.effects.cache(session, choice)
                 else:
                     iid, target = choice.value
-                    if choice.kind == 'contract_reissue':
+                    if choice.kind == 'contract_reopen':
+                        self.reopen(session, iid)
+                    elif choice.kind == 'contract_reissue':
                         self.reissue(session, iid, target)
                     elif choice.kind == 'contract_npc':
                         self.interact_npc(session, iid, target)
@@ -520,6 +579,9 @@ class Actions:
             if tick >= channel.until and not self.owner.commerce.pending:
                 self.cancel(session)
                 try:
+                    if channel.reopening:
+                        self.reopen(session, channel.instance, finished=True)
+                        continue
                     self.perform(session, channel.instance, channel.target, finished=True,
                                  granted=channel.granted)
                 except (ValueError, KeyError) as exc:
