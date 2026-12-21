@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from karst41.door import marks
+from karst41.door import chrome as words, marks
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present import tram
 from karst41.door.present.paint import Paint
@@ -184,6 +184,58 @@ def visible_labels(body: dict[str, Any]) -> list[tuple[int, int, str]]:
             and body['tiles'][y - vp['y']][x - vp['x']] >= 0]
 
 
+def job_line(body: dict[str, Any], layout: Layout) -> bool:
+    """The small street has room for a job across the rule above the log."""
+    return bool(body.get('street') and (body.get('objective') or {}).get('compact_hint')
+                and (not layout.wide or layout.height < 32 or tactical(body)
+                     or body.get('crew') or body.get('boarding')))
+
+
+def delivery(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> None:
+    """What you promised on the left. The next road or bearing on the right.
+
+    The junction and both ends of the safety frame stay visible. A name
+    here is always from the objective. Distances are to its public marks.
+    The keys and their time/cost go together on the action row below.
+    """
+    if not job_line(body, layout):
+        return
+    objective = body['objective']
+    width, side = layout.viewport.width - 2, layout.side.width - 2
+    parts = words.objective_parts(objective)
+    right = parts['route']
+    if not right and parts['where'] and parts['where'] != words.MARKED:
+        right = parts['where']
+    if not right and (spots := marks.mark_tiles(body)):
+        me = next((a for a in body['actors'] if a.get('role') == 'player_self'), None)
+        if me:
+            x, y = me['x'], me['y']
+            tx, ty = min(spots, key=lambda p: abs(p[0]-x) + abs(p[1]-y))
+            right = 'Mark ' + bearing(tx-x, ty-y)
+    suffix = str(objective.get('progress') or '')
+    label = parts['label'].removesuffix(' ' + suffix) if suffix else parts['label']
+    if parts['window']:
+        suffix = '  '.join(filter(None, (suffix, parts['window'])))
+    if parts['route'] and parts['where'] and parts['where'] != words.MARKED:
+        whole = label + ', ' + parts['where']
+        if display_width('Next: ' + whole + '  ' + suffix) <= width:
+            label = whole
+    if suffix:
+        suffix = '  ' + clean_text(suffix)
+    budget = width - display_width(suffix) - 6
+    lead = 'Next: ' + truncate(words.whole_words(label, budget), max(0, budget))
+    y = layout.separator.y
+    buf.put(layout.viewport.x, y, ' ' + truncate(lead + suffix, width) + ' ',
+            paint('paper_light', 'ground_black', bold=True))
+    if right:
+        # Prefer the name itself to "via Central" for Central Tram Hub.
+        if display_width(right) > side:
+            right = right.removeprefix('via ')
+        right = truncate(words.whole_words(right, side), side)
+        buf.put(layout.side.x + (side-display_width(right))//2, y, ' ' + right + ' ',
+                paint('key_text', 'ground_black', bold=True))
+
+
 def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
           top: int, limit: int) -> None:
     """Use spare rows only, below protected threat, crew and action information."""
@@ -201,8 +253,10 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         buf.put(x, limit - 1, text, paint('log_danger', bold=True))
         return
     keys = []
-    if foot := body.get('on_foot'):
-        keys.append('[' + foot['key'] + ']' + (' walk' if foot['mark'] else ' places'))
+    foot = body.get('on_foot')
+    if foot and not foot.get('reached'):
+        label = ' focus' if foot.get('close') else ' walk' if foot['mark'] else ' places'
+        keys.append('[' + foot['key'] + ']' + label)
     if body.get('_observe_key') and choices(body):
         keys.append('[,] look')
         if limit - top >= 2 and body.get('_plan_key', True):
@@ -212,7 +266,8 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         keys.append('[=] street' if body.get('_plan_only') else '[=] plan')
     if keys:
         limit -= 1
-        buf.put(x, limit, truncate('  '.join(keys), w), paint('key_text'))
+        text = '  '.join(keys)
+        buf.put(x, limit, text if display_width(text) <= w else keys[0], paint('key_text'))
     if foot and foot.get('map') and foot['mark'] and limit > top:
         limit -= 1
         buf.put(x, limit, foot['map'] + ' then W  places', paint('panel_label'))
@@ -220,7 +275,7 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         return
     mx, my = me['x'], me['y']
     targets = marks.mark_tiles(body)
-    if targets and limit >= top + 2:
+    if targets and limit >= top + 2 and not job_line(body, layout):
         tx, ty = min(targets, key=lambda p: abs(p[0]-mx) + abs(p[1]-my))
         rule(buf, layout, paint, top, 'MARK')
         buf.put(x, top + 1, bearing(tx - mx, ty - my), paint('key_text', bold=True))
@@ -291,8 +346,9 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
     for a in body['actors']:
         if a.get('role') == 'player_self':
             occupied.update(((a['x'] - 1, a['y']), (a['x'] + 1, a['y'])))
-    keep = {(sx, sy) for sx, sy, _ in marks.placements(marks.mark_tiles(body), vp, plan.origin,
-                                                        bounds, pitch=step)}
+    pins = marks.placements(marks.mark_tiles(body), vp, plan.origin, bounds, pitch=step)
+    keep = {(sx, sy) for sx, sy, _ in pins}
+    arrows = {(sx, sy) for sx, sy, direction in pins if direction}
     ground = marks.ground_glyphs(body)
     actors = {a['id']: a for a in body['actors']}
     floor = {i for i, t in enumerate(body['legend']) if t.get('plain', t['id'] == 'floor')}
@@ -312,19 +368,56 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         if len(taken) >= budget or (x, y) in taken:
             return
         sx, sy = ox + (x - vp['x']) * step, oy + y - vp['y']
-        if (sx, sy) in keep or not (left <= sx <= right and top <= sy <= bottom):
+        if not (left <= sx <= right and top <= sy <= bottom):
             return
         width = display_width(name)
         if not 1 <= width <= 16:
             return
+        # A mark may be on the speaker. Never label an edge arrow
+        # as the person it covers.
+        if (sx, sy) in arrows:
+            return
+
+        def write(start: int, text: str) -> None:
+            buffer.put(start, sy, text, paint(role))
+            n = display_width(text)
+            keep.update((i, sy) for i in range(start-2, start+n+2))
+            taken.add((x, y))
+
         for start in (sx + max(2, step), sx - width - 1):
             if (left <= start and start + width - 1 <= right
                     and all(free(i, sy) for i in range(start, start + width))):
-                buffer.put(start, sy, name, paint(role))
-                keep.update((i, sy) for i in range(start - 1, start + width + 1))
-                taken.add((x, y))
+                write(start, name)
+                return
+        if role == 'log_place':
+            return
+        # An indoor plan can have a generous margin. When a speaker
+        # stands by a wall or a counter, print the name in the margin
+        # beside them. No callout in the direction of a second person.
+        row = sy - oy
+        # The visible width can be smaller than the reported viewport.
+        # Reserve seen and remembered cells and the public floor plan,
+        # even where their drawn glyph happens to be blank.
+        drawn = [ox + i*step for i in range(vp['w'])
+                 if any(row < len(grid) and i < len(grid[row]) and grid[row][i] != -1
+                        for grid in grids)]
+        if not drawn:
+            return
+        for edge, sign in ((max(drawn), 1), (min(drawn), -1)):
+            if abs(sx-edge) > 3*step:
+                continue
+            start = edge + step + 1 if sign == 1 else edge - width - 3
+            if (plan.area.x <= start and start + width + 2 <= plan.area.right
+                    and not any((i, sy) in keep or buffer.cells[sy][i].glyph != ' '
+                                for i in range(start, start+width+2))
+                    and not any(sy == py and 0 < sign*(px-sx) <= abs(edge-sx)
+                                for px, py in people)):
+                write(start, '─ ' + name if sign == 1 else name + ' ─')
                 return
 
+    grids = [body[k] for k in ('tiles', 'charted', 'remembered') if body.get(k)]
+    people = {(ox + (a['x'] - vp['x']) * step, oy + a['y'] - vp['y'])
+              for a in actors.values()}
     for other in body.get('nearby', ()):
         actor = actors.get(other['id'])
         if actor and actor.get('glyph_id') == 'actor-npc':

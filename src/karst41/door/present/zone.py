@@ -519,11 +519,12 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                     line("  signal hold", "panel_label")
     plans = [str(plan["summary"]) for plan in (body.get("event") or {}).get("plans", [])]
     objective = body.get("objective")
-    if plans or objective and layout.wide:
+    in_panel = objective and layout.wide and not street.job_line(body, layout)
+    if plans or in_panel:
         section("NOW")
         for text in plans[:2]:
             line(text, "log_place")
-        if objective and layout.wide:
+        if in_panel:
             # #334: what, where and which way, wrapped at whole words.
             roles = {"label": "panel_strong", "where": "panel_text", "route": "panel_text",
                      "window": "panel_label", "way": "panel_label"}
@@ -694,4 +695,12 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     street.footsteps(buffer, body, plan, paint)
     objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     panel(buffer, body, layout, paint)
+    street.delivery(buffer, body, layout, paint)
+    if song := (body.get('event') or {}).get('song'):
+        if not street.job_line(body, layout):
+            chrome.song(buffer, layout, paint, song)
+        elif plan.area.y > layout.viewport.y and not body.get('_observe') and not body.get('boarding'):
+            # Both the promise and the current beat fit. Use the picture
+            # caption for the music. A full battle plan keeps every row.
+            chrome.song(buffer, layout, paint, song, caption=plan.area.y-1)
     head(buffer, body, layout, paint, notice=notice)

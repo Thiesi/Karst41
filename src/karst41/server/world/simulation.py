@@ -532,6 +532,14 @@ class ZoneSimulation:
         local = self.ways(avatar.zone)
         if marks or local:
             body["on_foot"] = {"key": key_name(keys[0]), "mark": bool(marks)}
+            if marks and (walk := on_foot.marked_walk(avatar.actor, body)) and on_foot.at_goal(walk):
+                # The first press beside a mark can switch E away from
+                # a bystander. Do not keep inviting the same press.
+                stop = self.arrival(session)
+                if stop and stop.following and stop.goals == walk.goals:
+                    body["on_foot"]["reached"] = True
+                else:
+                    body["on_foot"]["close"] = True
             if local and (binding := keymap.bindings.get("map")):
                 body["on_foot"]["map"] = key_name(binding[0])
         if walk := avatar.walking:

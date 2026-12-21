@@ -346,6 +346,43 @@ class Display:
         quiet = '  '.join(groups)
         return hint.replace(weapons, '').replace('I inventory', quiet)
 
+    def _job_controls(self, body: dict[str, Any], context: list[tuple[str, str]]) -> str:
+        """The job has its own line. Keep what E and J will do in sight."""
+        width = self.layout.hint.width
+        objective = body['objective']
+        # The wide NOW panel already gives both routes and their prices.
+        # At smaller sizes a way replaces only the key it actually owns.
+        ways = chrome.objective_parts(objective)['ways'] if street.job_line(body, self.layout) else []
+        locked = {way.split(' ', 1)[0].upper() for way in ways}
+        context = [(p, name) for p, name in context
+                   if not set(p.split(' ', 1)[0].upper().split('/')) & locked]
+        first = '  '.join(ways)
+        if context:
+            raw = '  '.join((p + ' ' + name).rstrip() for p, name in context)
+            room = width - display_width(first) - (2 if first else 0)
+            here = chrome.focus_hint(raw, room, context, fit_all=True, add_help=False)
+            first = '  '.join(filter(None, (first, here)))
+        groups = [first] if first else []
+        foot = body.get('on_foot') or {}
+        if foot and not ways and not foot.get('reached') and not street.tactical(body):
+            label = ' focus mark' if foot.get('close') else ' walk to mark' if foot['mark'] else ' places'
+            groups.append(foot['key'] + label)
+        if key := bound_key(self.keymap, self.selected_keymap, 'contracts'):
+            groups.append(key + ' jobs')
+        if self._observe_key() and street.choices(body):
+            groups.append(', people')
+        groups.append('? help')
+        if foot.get('map') and foot['mark']:
+            groups.append(foot['map'] + ' W places')
+        if key := bound_key(self.keymap, self.selected_keymap, 'inventory'):
+            groups.append(key + ' kit')
+        shown = ''
+        for group in groups:
+            row = (shown + '  ' + group).strip()
+            if display_width(row) <= width:
+                shown = row
+        return shown
+
     def _observe_key(self) -> bool:
         return not any(',' in keys for mapping in self.keymap.get('keymaps', ())
                        if mapping['id'] == self.selected_keymap
@@ -638,6 +675,7 @@ class Display:
         shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
         return bool(self.confirm_exit or self.prompt or self.key_prompt
                     or shown.get('me', {}).get('channel') or shown.get('hazards')
+                    or not self.notice_hold and shown.get('objective') and shown.get('street')
                     or (shown.get('target') or {}).get('relation') in ('hostile', '!')
                     or any(line.get('kind') in ('danger', 'combat')
                            and not present_chrome.released(present_chrome.seconds(line), self.danger_release())
@@ -718,6 +756,8 @@ class Display:
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
             elif zone_hint and shown.get("aim"):
                 hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [], fit_all=True)
+            elif zone_hint and objective and objective.get('compact_hint') and shown.get('street'):
+                hint = self._job_controls(shown, context)
             elif (shown_kind == 'lattice' and self.local is None and not primary and 'hint' in shown
                   and (row := chrome.lattice_hint(hint, self.layout.hint.width, shown.get('objective'),
                                                   shown.get('room')))):

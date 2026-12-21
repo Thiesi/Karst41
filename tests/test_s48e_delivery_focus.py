@@ -73,13 +73,16 @@ def screen(game, caller, raw, width, height, tmp_path) -> str:
 
 
 @pytest.mark.parametrize('width, height, shown', [
-    (80, 24, 'E hand over parcel'), (132, 50, "E hand over Vesper's parcel")])
+    (80, 24, "E hand over Vesper's parcel"), (132, 50, "E hand over Vesper's parcel")])
 def test_the_delivery_focus_hands_the_parcel_over_by_name(tmp_path, width, height, shown):
     game, caller, raw, job = at_the_counter_with_the_parcel(width, height)
     view = game.core.characters.sim.views[caller.session.id].previous['body']
     assert view['focus'] == {'id': 'vesper', 'label': "Vesper's parcel", 'verb': 'hand over'}
     text = screen(game, caller, raw, width, height, tmp_path)
     assert shown in text, text
+    assert short_name("Vesper's parcel") == 'parcel'
+    if width == 80:
+        assert 'Next: Carry the parcel back to Vesper' in text
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))
     game.commit_commerce()
     assert job().state == 'complete'  # The same outcome as before.

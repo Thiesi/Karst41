@@ -47,18 +47,22 @@ def frame(buffer: CellBuffer, layout: Layout, paint: Paint, safety: str, *,
         buffer.put(divider.x, sep.y, '┴', style)
 
 
-def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any]) -> None:
+def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any],
+         caption: int | None = None) -> None:
     """Let the instrument cross the street. Preserve the divider junction,
     every sight line and the two ends of the safety frame.
     """
-    y = layout.separator.y
+    y = layout.separator.y if caption is None else caption
     rose = paint('wire_rose', 'wire_depth')
     pearl = paint('wire_pearl', 'wire_depth')
     gold = paint('wire_amber', 'wire_depth')
     shape = '──▄█▀▀─▄▄█▀─'
     phase = song['beat'] * 3
-    for area, words in ((layout.viewport, song['line']), (layout.side, 'CHOIR SURGE')):
-        text = ' ' + truncate(words, area.width-8) + ' '
+    fields = ((layout.viewport, song['line']), (layout.side, 'CHOIR SURGE'))
+    if caption is not None:
+        fields = ((layout.viewport, 'Choir / ' + song['line']),)
+    for area, words in fields:
+        text = ' ' + truncate(words, area.width-(2 if caption else 8)) + ' '
         gap = (area.width - display_width(text)) // 2
         buffer.put(area.x+gap, y, text, pearl if area == layout.viewport else gold)
         for i in range(area.width-gap-display_width(text)):

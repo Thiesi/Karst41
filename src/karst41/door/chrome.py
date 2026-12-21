@@ -62,11 +62,13 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
             for way in objective.get('approach') or ()]
     where = ('' if ways or place and (place == route or names_place(label, place))
              else place or (MARKED if objective.get('marks') else ''))
+    if route == place and names_place(label, route):
+        route = ''
     return {'label': label, 'where': where, 'route': 'via ' + route if route else '', 'ways': ways,
             'window': clean_text(str(objective.get('window') or ''))}
 
 
-def _whole_words(text: str, budget: int) -> str:
+def whole_words(text: str, budget: int) -> str:
     """The longest whole-word prefix of `text` within `budget`, keeping at
     least its first word and never adding `...` (#334)."""
     words = text.split(' ')
@@ -88,8 +90,8 @@ def objective_groups(objective: dict[str, Any], width: int | None = None) -> lis
     head = 'Next: ' + parts['label']
     lead = [parts['window']] if parts['window'] else []
     def groups(where: str, label_budget: int | None = None, route_budget: int | None = None) -> list[str]:
-        text = head if label_budget is None else _whole_words(head, label_budget)
-        route = parts['route'] if route_budget is None else _whole_words(parts['route'], route_budget)
+        text = head if label_budget is None else whole_words(head, label_budget)
+        route = parts['route'] if route_budget is None else whole_words(parts['route'], route_budget)
         return [*lead, text + (', ' + where if where else ''), *([route] if route else []), *parts['ways']]
     full = groups(parts['where'])
     if width is None or display_width('  '.join(full)) <= width:
@@ -119,14 +121,14 @@ def objective_rows(objective: dict[str, Any], width: int) -> list[tuple[str, str
     parts = objective_parts(objective)
     label = wrap_text(parts['label'], width) or ['']
     if len(label) > 3:
-        label = [*label[:2], _whole_words(' '.join(label[2:]), width)]
+        label = [*label[:2], whole_words(' '.join(label[2:]), width)]
     rows = [(text, 'label') for text in label]
     if parts['window']:
         rows.append((parts['window'], 'window'))
     if parts['where']:
         rows.append((parts['where'] if parts['where'] == MARKED else 'at ' + parts['where'], 'where'))
     if parts['route']:
-        rows.append((_whole_words(parts['route'], width), 'route'))
+        rows.append((whole_words(parts['route'], width), 'route'))
     rows += [(way, 'way') for way in parts['ways']]
     return rows
 
@@ -297,7 +299,7 @@ def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str
 def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
                objective: dict[str, Any] | None = None, *,
                fit_all: bool = False, primary: bool = False,
-               objective_in_panel: bool = False, escape: str = '') -> str:
+               objective_in_panel: bool = False, escape: str = '', add_help: bool = True) -> str:
     """UI 11: objective/cost, E/J, then whole help groups; never clip a key."""
     raw = '  '.join((prefix + ' ' + label).rstrip() for prefix, label in context)
     if primary:
@@ -365,7 +367,8 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
         window = objective_parts(objective)['window']
         tail = ['Q jobs' if 'Next:' in group and 'Q jobs' in group else group
                 for group in tail if group != window and ('Next:' not in group or 'Q jobs' in group)]
-    tail = ['? help', *(group for group in tail if group != '? help')]
+    if add_help:
+        tail = ['? help', *(group for group in tail if group != '? help')]
     for group in tail:
         if display_width('  '.join([*groups, group])) <= width:
             groups.append(group)
