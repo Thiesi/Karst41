@@ -106,9 +106,20 @@
     {
       "rect": [
         20,
-        18,
+        16,
         14,
-        4
+        6
+      ],
+      "text": "The rig goes black. The lead is still warm.",
+      "picture": "scene-unlit",
+      "disabled": "row-stage"
+    },
+    {
+      "rect": [
+        23,
+        17,
+        7,
+        5
       ],
       "text": "You feel the bass in the loose screws of the stage.",
       "picture": "scene-mike",

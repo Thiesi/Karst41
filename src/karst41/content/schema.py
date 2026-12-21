@@ -120,6 +120,9 @@ class Observation:
     open_door: str = ""
     """Require a door that the current view discloses as open."""
 
+    disabled: str = ""
+    """Require a local light or display that the current view shows without power."""
+
     after_tell: tuple[str, str] | None = None
     """A detail remembered after an exchange with a named speaker."""
 

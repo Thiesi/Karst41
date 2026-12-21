@@ -384,6 +384,10 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                     obj.id == observation.open_door and obj.kind in ('door', 'apartment_door', 'gate', 'shutter')
                     for obj in zone.meta.objects):
                 report('looks', zid, 'an observation may require only a local door')
+            if observation.disabled and not any(
+                    obj.id == observation.disabled and obj.kind in ('light', 'terminal')
+                    for obj in zone.meta.objects):
+                report('looks', zid, 'an outage needs a local light or terminal')
             if observation.picture:
                 pic = tree.pictures.get(observation.picture)
                 if (not pic or not observation.picture.startswith('scene-') or pic.cutout

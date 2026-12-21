@@ -788,3 +788,12 @@ welcome now occupies 183,310 bytes, leaving 78,834 free. All
 188 drawings survive a real encode and decode exactly. The new
 reader still accepts plain ink tables. Use matching experimental
 peers. A door from before this change cannot read the packed inks.
+
+### When the lights go
+
+At the stage, a runner operating the Row lighting in House Lights
+now cuts both your sight and the light on the microphone. Only an
+already disclosed light or display can select an outage illustration.
+Two street witnesses, a runner, commit and the full 30-second reset
+are checked in `tests/lattice/test_house_lights.py`. The sign grid is
+a different control. It does not publish player messages in this build.

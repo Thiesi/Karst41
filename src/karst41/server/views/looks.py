@@ -30,6 +30,9 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
         if sight.open_door and not any(
                 o['id'] == sight.open_door and o['state']['open'] is True for o in objects):
             continue
+        if sight.disabled and not any(
+                o['id'] == sight.disabled and o['state'].get('enabled') is False for o in objects):
+            continue
         caption = sight.night if night and sight.night else sight.text
         picture = sight.picture
         break
