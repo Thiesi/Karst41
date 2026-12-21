@@ -33,10 +33,12 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
         public = public_tiles(zone.template)
         perception = Perception(public=public, ground_only=ground_only_tiles(zone.template, city.tiles, public))
         # The first entrance, a disclosed street, not the invisible city behind it.
-        entry = next(ex.tile for ex in zone.template.meta.exits if ex.tile in public and not ex.hidden)
+        entry = next((ex.tile for ex in zone.template.meta.exits if ex.tile in public and not ex.hidden),
+                     zone.template.meta.spawn)
+        assert entry in public
         for x, y, label, _ in look.ways:
-            walk = on_foot.Walk(name, entry, 100, label, ((x, y),), False,
-                                landings=look.landings.get(label, ()))
+            places = ((x, y),) if label in look.counters else look.landings.get(label, ())
+            walk = on_foot.Walk(name, entry, 100, label, ((x, y),), False, landings=places)
             signs += 1
             if on_foot.at_goal(walk):
                 continue
@@ -329,7 +331,8 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                             ("Laundry hand", "Laundry press"), "Warden Constable Teo Marsh"),
         "terraces-lobby": ("Lobby concierge", "Mailbox quilt", "Public terminal (Lobby)", "Lobby lift",
                             "Block Street"),
-        "vatside-clinics": ("Meridian Plaza", "Clinic door", "Clinic door", "Central Tram Hub", "Vat Row",
+        "vatside-wake-hall": ("Gurney rail", "Dr. Ilse Vantongeren", "Recruiter cards"),
+        "vatside-clinics": ("Meridian Plaza", "Sablier Clinic", "Sablier Pharmacy", "Central Tram Hub", "Vat Row",
                             "Wake Hall", "Complaints clerk", "Cold Chain Relay"),
         "vatside-vat-row": ("Block Street", "Vat technician", "Clinic intercom", "Test glass", "Clinic Row"),
     }
@@ -338,7 +341,9 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
     assert services.keys() == {name for name, look in city.looks.items() if look.ways}
     for name in sorted(services):
         zone = city.zones[name]
-        entry = next(ex.tile for ex in zone.meta.exits if ex.tile in public_tiles(zone) and not ex.hidden)
+        entry = next((ex.tile for ex in zone.meta.exits if ex.tile in public_tiles(zone) and not ex.hidden),
+                     zone.meta.spawn)
+        assert entry is not None
         for i, (sign, want) in enumerate(zip(city.looks[name].ways, services[name], strict=True)):
             x, y, label, _ = sign
             place(r.game, r.client, name, entry)
@@ -353,15 +358,23 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                     break
                 r.advance()
             assert r.actor.zone == name and not r.avatar.travel and not r.avatar.walking
-            assert on_foot.distance(r.actor.position, (x, y)) <= 1, (name, label)
+            vendor = city.looks[name].counters.get(label)
+            service = next(o.tile for o in zone.meta.objects if o.id == vendor) if vendor else (x, y)
+            assert on_foot.distance(r.actor.position, service) <= 1, (name, label, r.actor.position)
             body = r.display.body
             found = {(body.get(key) or {}).get("label") for key in ("focus", "jack_focus")}
             assert found.intersection(want if isinstance(want, tuple) else (want,)), (name, label, found)
-            if want == "Clinic door":
-                assert body["focus"]["verb"] == "read"
-                r.go("e")
-                assert any("OPEN ALL HOURS" in entry.get('text', '') for entry in r.display.logs)
-                assert r.game.core.world.zones[name].objects[body['focus']['id']].open
+
+
+@pytest.mark.parametrize('x', [12, 47])
+def test_the_clinic_door_itself_can_still_be_read(city: ContentTree, x: int) -> None:
+    name = "vatside-clinics"
+    r = Reader(city, name, (x, 13))
+    focus = r.display.body["focus"]
+    assert focus["verb"] == "read" and focus["label"] == "Clinic door"
+    r.go("e")
+    assert any("OPEN ALL HOURS" in entry.get('text', '') for entry in r.display.logs)
+    assert r.game.core.world.zones[name].objects[focus['id']].open
 
 
 def test_an_open_door_needs_sight_and_a_legal_path(city: ContentTree) -> None:

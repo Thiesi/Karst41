@@ -54,18 +54,21 @@ def itinerary(graph: dict[str, dict[str, Exit]], origin: str, target: str) -> tu
     return ()
 
 
-def first_sign(content: ContentTree, current: str, path: tuple[str, ...]) -> Sign | None:
-    """The first step must already be on the local public directory."""
+def first_sign(content: ContentTree, current: str, path: tuple[str, ...],
+               ways: tuple[Sign, ...] | None = None) -> Sign | None:
+    """Only a published sign can start a walk. Never use a personal note."""
     if len(path) < 2 or path[0] != current or not (look := content.looks.get(current)):
         return None
     target = path[1]
     exits = {e.tile for e in content.zones[current].meta.exits if e.target_zone == target
              and not e.hidden and not e.requirement and not e.relay}
-    return next((sign for sign in look.ways if sign[:2] in exits), None)
+    known = look.ways if ways is None else ways
+    return next((sign for sign in (*look.ways, *look.familiar)
+                 if sign in known and sign[:2] in exits), None)
 
 
 def overview(content: ContentTree, current: str, visited: set[str], cursor: int,
-             width: int) -> dict[str, Any]:
+             width: int, ways: tuple[Sign, ...] | None = None) -> dict[str, Any]:
     known = stops(content, current, visited)
     cursor = max(0, min(cursor, len(known) - 1))
     selected = content.zones[known[cursor]].meta
@@ -94,7 +97,7 @@ def overview(content: ContentTree, current: str, visited: set[str], cursor: int,
     if all(z in content.looks and content.looks[z].map_cell is not None for z in known):
         links = connections(content, known)
         path = itinerary(links, current, selected.id)
-        sign = first_sign(content, current, path)
+        sign = first_sign(content, current, path, ways)
         body["chart"] = {
             "origin": current,
             "at": {z: list(content.looks[z].map_cell or ()) for z in known},
@@ -107,7 +110,7 @@ def overview(content: ContentTree, current: str, visited: set[str], cursor: int,
         }
         if sign:
             body["actions"].append({"key": "g", "label": "walk to first crossing"})
-    if current in content.looks and content.looks[current].ways:
+    if current in content.looks and content.looks[current].ways and ways != ():
         body["actions"].append({"key": "w", "label": "local walks"})
     keys = [a["key"] for a in body["actions"]]
     body["hint"] = "  ".join(item for item in (

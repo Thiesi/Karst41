@@ -206,15 +206,36 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         for x, y, label, note in look.ways:
             if (x, y) not in public or (x, y) in hidden:
                 report('looks', zid, 'a directory entry must be on the public street chart')
+        if look.familiar and (not look.ways or zone.meta.instanced):
+            report('looks', zid, 'remembered signs need an ordinary public directory')
+        for x, y, label, _ in look.familiar:
+            at = x, y
+            tile = tile_type(at)
+            if (at in public or not tile or not tile.passable or tile.hazard
+                    or tile.interaction not in (None, 'vendor', 'terminal', 'door')
+                    or any(ex.tile == at and (ex.hidden or ex.requirement or ex.relay or ex.alternatives)
+                           for ex in zone.meta.exits)
+                    or any(obj.housing and at in s.Region(*obj.housing.origin, 6, 4).tiles()
+                           for obj in zone.meta.objects)):
+                report('looks', zid, f'{label} needs an unrestricted interior stop')
+        signs = look.ways + look.familiar
+        for _, _, label, note in signs:
             if not all(s and s.isascii() and s.isprintable() for s in (label, note)):
                 report('looks', zid, 'a directory needs printable public labels and notes')
             if len(label) > 24 or len(note) > 144:
                 report('looks', zid, 'a directory label or note is too long')
-        if len(set(way[2] for way in look.ways)) != len(look.ways):
+        if len(set(way[2] for way in signs)) != len(signs):
             report('looks', zid, 'a directory must distinguish its destinations')
 
         destinations_by_name = {label: (x, y) for x, y, label, _ in look.ways}
         exits = {ex.tile for ex in zone.meta.exits}
+        for label, counter in look.counters.items():
+            anchor = destinations_by_name.get(label)
+            if (not anchor or anchor in exits or label in look.entrances or label in look.landings
+                    or not any(o.tile == anchor and o.kind == 'door' for o in zone.meta.objects)
+                    or not any(o.id == counter and o.kind == 'vendor' and o.params.get('vendor')
+                               for o in zone.meta.objects)):
+                report('looks', zid, 'a shop walk needs a posted door and a vendor')
         doors = {ex.tile: (ex.target_zone, ex.target_tile) for ex in zone.meta.exits
                  if ex.kind == 'door' and ex.tile in public and ex.tile not in hidden
                  and not (ex.relay or ex.requirement or ex.alternatives)}

@@ -65,6 +65,7 @@ class ZoneSimulation:
         self.heat_provider: Callable[[Session, float], int] = lambda session, now: 0
         self.target_provider: Callable[[Actor], dict[str, Any] | None] | None = None
         self.personal_sign: Callable[[Session], on_foot.Sign | None] = lambda session: None
+        self.can_guide: Callable[[Session], bool] = lambda session: True
         self.sight_clock: Callable[[Actor, int], object] | None = None
         self.sight_provider: Callable[[Actor, Session, dict[str, Any], int], dict[str, str] | None] | None = None
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str] | None = None
@@ -367,11 +368,16 @@ class ZoneSimulation:
         return None
 
     def ways(self, zone: str, session: Session | None = None) -> tuple[on_foot.Sign, ...]:
+        if session and not self.can_guide(session):
+            return ()
         look = self.world.content.looks.get(zone)
         public = look.ways if look else ()
-        if (look and look.entrances and session and (av := self.avatars.get(session.user_id))
-                and av.actor.zone == zone):
-            public = tuple(on_foot.entrance(sign, look.entrances, av.actor.position) for sign in public)
+        if (look and session and (av := self.avatars.get(session.user_id)) and av.actor.zone == zone):
+            if look.entrances:
+                public = tuple(on_foot.entrance(sign, look.entrances, av.actor.position) for sign in public)
+            if look.familiar:
+                known = av.perception.remembered.get(zone, {})
+                public += tuple(sign for sign in look.familiar if sign[:2] in known)
         # A temporary personal destination is always last. Its expiry can
         # never redirect an earlier Enter onto a different row.
         if public and session and (entry := self.personal_sign(session)):
@@ -391,7 +397,7 @@ class ZoneSimulation:
         look = self.world.content.looks.get(avatar.zone)
         walk = on_foot.marked_walk(avatar.actor, body, look)
         if walk is None:
-            if self.ways(avatar.zone):
+            if self.ways(avatar.zone, session):
                 self.maps[session.id] = (0, ON_FOOT)
                 self.map_opened[session.id] = self.clock.now_tick()
             return
@@ -466,6 +472,25 @@ class ZoneSimulation:
                 self.stop_walking(session)
                 self.log(session, f"{walk.title} has moved on. Look around again.")
                 return
+        if walk.counter:
+            # From the pavement the sign promises a shop, never its
+            # contents. Continue only to a vendor on the actual view.
+            visible = next(((o["x"], o["y"]) for o in body["objects"]
+                            if o["id"] == walk.counter and (o["x"], o["y"]) in actor.visible), None)
+            if visible:
+                walk.goals = (visible,)
+                walk.counter = ""
+                # Stand square to the counter. From a diagonal both
+                # a neighbouring till and the counter can be in reach.
+                x, y = visible
+                walk.landings = (visible, (x, y + 1), (x, y - 1), (x + 1, y), (x - 1, y))
+                walk.steps = ()
+            if on_foot.at_goal(walk):
+                self.arrivals[session.id] = walk
+                self.stop_walking(session)
+                if walk.counter:
+                    self.log(session, "You're at the door. Look inside for the counter.")
+                return
         if tick < actor.cooldowns.get("move", 0):
             return
         zone = self.world.zones[walk.zone]
@@ -485,7 +510,7 @@ class ZoneSimulation:
         self.voice_input(session, "moved", tick)
         walk.here = actor.position
         walk.steps = walk.steps[1:]
-        if on_foot.at_goal(walk):
+        if not walk.counter and on_foot.at_goal(walk):
             self.arrivals[session.id] = walk
             self.stop_walking(session)
 
@@ -517,10 +542,11 @@ class ZoneSimulation:
         actor = avatar.actor
         look = self.world.content.looks[avatar.zone]
         # Only a posted sign may pick a side of the counter.
+        counter = look.counters.get(label, "") if sign in look.ways else ""
         places = look.landings.get(label, ()) if sign in look.ways else ()
         walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False,
-                            landings=places)
-        if on_foot.at_goal(walk):
+                            landings=((x, y),) if counter else places, counter=counter)
+        if not counter and on_foot.at_goal(walk):
             self.arrivals[session.id] = walk
             self.log(session, "You are already beside it.")
         else:
@@ -535,13 +561,13 @@ class ZoneSimulation:
                 or not session.fresh(frame.data.get("expected_revision"))):
             return
         path = itinerary(connections(content, known), avatar.zone, known[cursor])
-        if sign := first_sign(content, avatar.zone, path):
+        if sign := first_sign(content, avatar.zone, path, self.ways(avatar.zone, session)):
             self.bookmarks[session.id] = path[-1]
             doors = content.looks[avatar.zone].entrances
             self.start_walk(session, avatar, on_foot.entrance(sign, doors, avatar.actor.position))
 
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
-        if not body.get("street") or avatar.travel:
+        if not body.get("street") or avatar.travel or not self.can_guide(session):
             return
         keymap = keymap_named(self.world.content.keymaps, session.keymap_id)
         keys = keymap.bindings.get("walk_route", ()) if keymap else ()
@@ -594,7 +620,7 @@ class ZoneSimulation:
             elif page in (ON_FOOT, DEPARTURES):
                 self.foot_input(session, avatar, frame, action, cursor, page)
             elif (action == "menu_select" and frame.data.get("args", {}).get("key") == "w"
-                  and self.ways(avatar.zone) and session.fresh(frame.data.get("expected_revision"))):
+                  and self.ways(avatar.zone, session) and session.fresh(frame.data.get("expected_revision"))):
                 self.maps[session.id] = (0, ON_FOOT)
             elif action == "menu_select" and page is None and frame.data.get("args", {}).get("key") == "g":
                 self.first_leg(session, avatar, frame, cursor)
@@ -730,14 +756,15 @@ class ZoneSimulation:
                                    else "Move or Esc/B cancels boarding. Ctrl-X leaves."}
             elif session.id in self.maps:
                 cursor, page = self.maps[session.id]
-                body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])
+                ways = self.ways(avatar.zone, session)
+                body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"], ways)
                 if page == DEPARTURES and not tram.gates(self.world.content, avatar.zone):
                     # An involuntary move can take the counter out of the picture.
                     cursor, page = self.maps[session.id] = (0, None)
                 if page == DEPARTURES:
                     kind, overlay = "menu", tram.office(self.world.content, avatar.zone, self.departures,
                                                         now, night, avatar.actor.position, cursor)
-                elif page == ON_FOOT and (ways := self.ways(avatar.zone, session)):
+                elif page == ON_FOOT and ways:
                     kind = "menu"
                     if cursor >= len(ways):  # A personal note has expired.
                         cursor = len(ways) - 1

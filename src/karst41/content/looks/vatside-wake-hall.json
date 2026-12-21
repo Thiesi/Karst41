@@ -4,6 +4,21 @@
   "facades": [[21,1,"elevation-pulse"]],
   "map_cell": [0, 0],
   "map_note": "The band on your wrist still has the number of the table.",
+  "ways": [
+    [6, 6, "Gurney rail", "Four tanks above the bed. There is room on the other side."],
+    [13, 6, "Vantongeren", "The doctor wears a band like yours. Go to her side of the desk."],
+    [8, 10, "Recruiter cards", "Eight stacks in a rack. One card, even if you come back."]
+  ],
+  "landings": {
+    "Gurney rail": [[6, 5], [6, 6], [7, 6]],
+    "Vantongeren": [[13, 7], [14, 6], [14, 7]],
+    "Recruiter cards": [[8, 10], [8, 11], [7, 10]]
+  },
+  "familiar": [
+    [38, 16, "Clinic Row", "The gold stripe ends at this door. You can walk all the way back in."],
+    [35, 18, "Nurse Okafor", "A kettle on the ward. Ask who was here the day you came out."],
+    [35, 15, "Hall terminal", "The practice jack. Get behind the glass again."]
+  ],
   "song": [
     "You hear a new note in your teeth.",
     "The note is in the wires under the beds."

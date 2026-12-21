@@ -200,6 +200,10 @@ class Look:
     """Which side of a posted counter to stand on for service."""
     entrances: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
     """Explicit, interchangeable public doors under the same sign."""
+    familiar: tuple[tuple[int, int, str, str], ...] = ()
+    """Interior signs. Show only after this caller has seen the tile."""
+    counters: dict[str, str] = field(default_factory=dict)
+    """Continue through a posted door to this vendor once it is in sight."""
     people: dict[str, Bystander] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 

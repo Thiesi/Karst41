@@ -42,6 +42,7 @@ class Walk:
     landings: tuple[Tile, ...] = ()
     person: str = ''
     running: bool = False
+    counter: str = ''  # Server only. Walk to the posted door until the vendor is in sight.
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -149,6 +150,7 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
     exits = {e.tile for e in zone.template.meta.exits if not e.hidden}
     omitted = {e.tile for e in zone.template.meta.exits if e.hidden}
     available: dict[Tile, bool] = {}
+    approach: set[Tile] = set()
 
     def free(tile: Tile) -> bool:
         if tile in occupied or tile in exits:
@@ -160,9 +162,14 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
                     return True
                 tid = zone.template.tile_at(tile)
             kind = zone.tiles.get(tid) if tid else None
-            # No E or J on the way. Ordinary shop floors, terminals and
-            # hardware are walkable. A door requires a positive, current
-            # sighting. The next step still has to pass live collision.
+            # A door you remember can guide you as far as the sill.
+            # No step on or across it until the caller sees it open.
+            if (kind and kind.interaction == 'door' and kind.passable and not kind.hazard
+                    and tile in memory and tile in perception.public and tile not in opened
+                    and distance(walk.here, tile) > 1):
+                approach.add(tile)
+                available[tile] = True
+                return True
             available[tile] = bool(kind and not kind.hazard and
                                    (tile in opened or kind.passable and kind.interaction in
                                     (None, 'vendor', 'terminal', 'hardware', 'light')))
@@ -186,7 +193,10 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
             steps = []
             while here != start:
                 before, direction = previous[here]
-                steps.append((here, direction))
+                if approach and not approach.isdisjoint((here, (here[0], before[1]), (before[0], here[1]))):
+                    steps.clear()  # Discard this crossing and everything after it.
+                else:
+                    steps.append((here, direction))
                 here = before
             return tuple(reversed(steps))
         x, y = here

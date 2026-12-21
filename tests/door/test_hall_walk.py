@@ -46,6 +46,8 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
 
     first = read()
     assert "FIRST STEPS" in first and "E feel the rail" in first
+    assert "on_foot" not in display.body
+    assert not manager.sim.ways(HALL, session)
     press(game, caller, "e")
     close = read()
     assert display.body["still"]["picture"] == "scene-grip"

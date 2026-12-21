@@ -363,6 +363,10 @@
       "address": "Central. Lost property is your right. Please claim it."
     }
   },
+  "counters": {
+    "Main clinic": "sablier-main-clinic",
+    "Pharmacy arcade": "clinic-pharmacy"
+  },
   "ways": [
     [
       77,
@@ -374,13 +378,13 @@
       12,
       12,
       "Main clinic",
-      "Step through the door. The bank is straight ahead. Go two left for surgery and supplies."
+      "The bank is straight ahead. Turn left at the door for surgery and supplies."
     ],
     [
       47,
       12,
       "Pharmacy arcade",
-      "Follow the green cross. Vane is on the left. Buy medicine at the counter on the right."
+      "Go in under the green cross. Vane on the left. Medicine at the counter on the right."
     ],
     [
       3,

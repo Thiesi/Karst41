@@ -45,6 +45,7 @@ class Characters:
         # S48 (#220 beat 7): an unread body cannot leave the hall; the street
         # door opens the decant record instead, on E or on a step.
         self.sim.travel_refusal = self.unread_door
+        self.sim.can_guide = lambda session: not self.unread(session.player_id)
         # Game 5.6: S26 supplies committed story/season route permissions.
         self.route_permissions: Callable[[Player], frozenset[str]] = lambda player: frozenset()
         self.item_templates = {row["id"]: row["template"] for row in state.get("items", [])}
