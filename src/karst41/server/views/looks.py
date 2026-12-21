@@ -29,7 +29,7 @@ def close_up(look: s.Look, target: str, here: s.Tile, told: Mapping[str, Sequenc
 def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
            objects: list[dict[str, Any]], exits: list[str],
            told: Mapping[str, Sequence[str]] | None = None,
-           quilts: Mapping[str, tuple[int, ...]] | None = None) -> dict[str, Any]:
+           quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: bool = False) -> dict[str, Any]:
     """Only the current observation and signs for already visible fixtures.
 
     Never send the list of vantage points or the position of an unseen
@@ -39,6 +39,9 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     threads: tuple[int, ...] = ()
     for sight in look.observations:
         if not applies(sight, here, told):
+            continue
+        if sight.dispatch and (not heat or not any(
+                o['id'] == sight.dispatch and o['state'].get('enabled') is not False for o in objects)):
             continue
         if sight.close_up and not any(o['id'] == sight.close_up for o in objects):
             continue

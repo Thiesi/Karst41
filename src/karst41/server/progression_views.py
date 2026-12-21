@@ -115,6 +115,11 @@ def character_sheet(player: Player, content: ContentTree,
         rows.insert(1, Row("freight", "Filed as freight", str(len(notes)),
                            f"Crossings on file  {used}   Awaiting entry  {len(notes) - used}\n"
                            "You check the box marked GOODS.\nIt contains your name."))
+    if heat := player.heat_left(now):
+        rows.insert(1, Row("heat", "Warden heat", f"{heat//60}m {heat%60:02d}s",
+                           "Patrols pursue you on open and contested ground.\n"
+                           "Safe streets and pockets shelter you.\n"
+                           "Time left when read. See the street for live time."))
     gear_evasion = sum(content.items[items[iid].template].armour.evasion
         for iid in set(player.equipment.values()) if iid in items
         and content.items[items[iid].template].armour)

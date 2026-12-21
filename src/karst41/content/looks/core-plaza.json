@@ -196,6 +196,54 @@
   "observations": [
     {
       "rect": [
+        28,
+        3,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-1",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        54,
+        3,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-2",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        6,
+        28,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-3",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        77,
+        28,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-4",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
         77,
         11,
         12,

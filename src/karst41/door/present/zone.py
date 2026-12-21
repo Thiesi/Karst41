@@ -631,7 +631,10 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             buffer.put(x + 1, limit - 1, truncate(aiming["action"], w - 1), paint("log_danger", bold=True))
     elif live:
         street.below(buffer, body, layout, paint, y, limit)
-    chrome.rule(buffer, layout, paint, vy - 1)
+    if heat := street.heat_time(me):
+        chrome.rule(buffer, layout, paint, vy - 1, 'Wardens ' + heat, 'log_danger')
+    else:
+        chrome.rule(buffer, layout, paint, vy - 1)
     name = clean_text(str(me.get("name", me.get("handle", ""))))
     room = w - 6  # The grade sits at the right (2.4 item 7).
     # UI 6 (#261): the handle shows whole or not at all; the full handle

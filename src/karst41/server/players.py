@@ -4,6 +4,7 @@ import base64
 from copy import deepcopy
 from dataclasses import dataclass, field, fields
 from datetime import datetime
+from math import ceil
 import json
 import struct
 import types
@@ -144,6 +145,12 @@ class Player:
             record[f.name] = value if type(value) in _ATOMIC else plain(value)
         record["name_key"] = rules.name_key(self.name)
         return record
+
+    def heat_left(self, now: float) -> int:
+        """Game 5.5. Read the actual deadline, including extensions under curfew."""
+        if not self.warden_heat_until:
+            return 0
+        return max(0, ceil(datetime.fromisoformat(self.warden_heat_until).timestamp() - now))
 
     def actor(self) -> Actor:
         return Actor(self.id, self.name, self.bbs_handle, health=self.health,

@@ -37,10 +37,14 @@ def extend(glyph: str) -> str:
 
 
 def tactical(body: dict[str, Any]) -> bool:
-    """Give combat and warnings the whole disclosed viewport, even on a short terminal."""
+    """Give combat and immediate warnings the entire disclosed viewport.
+
+    A Warden file outlasts an encounter. Keep the street usable until
+    there is a visible threat, a target or one of the other urgent facts.
+    """
     me = body['me']
     return bool(body.get('aim') or body.get('target') or body.get('hazards') or me.get('hunted')
-                or me.get('heat_until') or me.get('marked_until') or me.get('channel')
+                or me.get('marked_until') or me.get('channel')
                 or any(n.get('relation') == '!' for n in body.get('nearby', ())))
 
 
@@ -92,6 +96,12 @@ def study(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
     return data['line']
 
 
+def heat_time(me: dict[str, Any]) -> str:
+    """Only seconds sent by the server, including any Curfew extension."""
+    left = me.get('heat_seconds')
+    return f'{left//60}m {left%60:02d}s' if left else ''
+
+
 def lease_row(me: dict[str, Any]) -> str:
     """Terminal UI 2.4: `on the roll`, then `sig n/90` at grade 5, then `day n/90`.
 
@@ -127,6 +137,7 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
             if not line_text:
                 record = body['me']
                 fields = {'{name}': record.get('name', ''), '{lease}': lease_row(record),
+                          '{heat}': heat_time(record),
                           '{grade}': 'G' + str(record.get('grade', '')), '{clock}': record.get('clock', '')}
                 for i, count in enumerate(street.get('stitches', ())):
                     # Six samples along each hem. The number beside them

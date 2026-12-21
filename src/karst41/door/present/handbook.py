@@ -28,6 +28,10 @@ class Guide:
 
 def safety_note(me: dict[str, Any]) -> str:
     """The safety label in words. Design §§5 and 7.3."""
+    if me.get('heat_until'):
+        if me.get('safety') in ('safe', 'pocket'):
+            return "Wardens have your name. You're under cover here."
+        return 'Warden patrols pursue you here. Find safe ground.'
     if me.get('safety') == 'pocket':
         return 'Safe ground. Watch the safety word as you leave.'
     if me.get('safety') == 'safe':

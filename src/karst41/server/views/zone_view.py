@@ -74,7 +74,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
           scouted: set[tuple[int,int]] | None = None, scouted_actors: set[str] | None = None,
           cover_relation: Callable[[Actor, Actor, bool], str] | None = None,
           told: Mapping[str, Sequence[str]] | None = None,
-          quilts: Mapping[str, tuple[int, ...]] | None = None) -> dict[str, Any]:
+          quilts: Mapping[str, tuple[int, ...]] | None = None, *, heat: int = 0) -> dict[str, Any]:
     radius = sight_radius(actor, zone, night)
     body_visible = visible_tiles(actor, zone, radius)
     visible = body_visible | (scouted or set())
@@ -246,7 +246,9 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         result['looks'] = perception.looks
         if zone.id in content.pictures:
             result['street'] = looks.street(content.looks[zone.id], zone.template, actor.position,
-                                            night, objects, escapes, told, quilts)
+                                            night, objects, escapes, told, quilts, heat=bool(heat))
+            if heat:
+                result['me']['heat_seconds'] = heat
             by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)
         # Add class metadata only for the new place layer. The old no-look
         # legend and switch-off rendering retain their bytes.

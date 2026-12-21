@@ -123,6 +123,9 @@ class Observation:
     disabled: str = ""
     """Require a local light or display that the current view shows without power."""
 
+    dispatch: str = ""
+    """A local jack showing a Warden notice to the caller under heat."""
+
     after_tell: tuple[str, str] | None = None
     """A detail remembered after an exchange with a named speaker."""
 

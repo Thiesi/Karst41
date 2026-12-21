@@ -62,6 +62,7 @@ class ZoneSimulation:
         self.published: dict[str, tuple[object, ...]] = {}
         self.serial = 0
         self.me_provider: Callable[[Session], dict[str, Any]] = lambda session: {}
+        self.heat_provider: Callable[[Session, float], int] = lambda session, now: 0
         self.target_provider: Callable[[Actor], dict[str, Any] | None] | None = None
         self.personal_sign: Callable[[Session], on_foot.Sign | None] = lambda session: None
         self.sight_clock: Callable[[Actor, int], object] | None = None
@@ -757,17 +758,18 @@ class ZoneSimulation:
             # on commit. Only the matching observation goes over the wire.
             told = self.told_provider(session)
             quilts = self.quilts.totals.get(zone.id)
+            heat = self.heat_provider(session, now)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
                      services, bool(avatar.travel), by_street.period(ctx.tick, zone.id),
                      self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
-                     quilts, told, self.speech_provider(session))
+                     quilts, told, heat, self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
                 continue
             scouted,scouted_actors = self.scout_provider(session)
             body = build(avatar.actor, zone, avatar.perception, self.world.content,
                          session.caps["width"], session.caps["height"], local, night, ctx.tick,
-                         scouted,scouted_actors, self.cover_relation_provider, told, quilts)
+                         scouted, scouted_actors, self.cover_relation_provider, told, quilts, heat=heat)
             body["me"].update(self.me_provider(session))
             body["me"].update(self.place_context(avatar.actor))
             if self.target_provider:

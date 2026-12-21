@@ -392,6 +392,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                             or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
                         report('looks', zid, f'a bystander line needs 1 to {limit} safe cells in the city voice')
         for i, observation in enumerate(look.observations):
+            if observation.dispatch:
+                jack = next((o for o in zone.meta.objects if o.id == observation.dispatch), None)
+                if (not jack or jack.kind != 'terminal' or not observation.picture or not observation.rect
+                        or observation.open_door or observation.disabled or observation.quilt or observation.close_up):
+                    report('looks', zid, 'a private dispatch needs a local terminal and a nearby scene')
             if observation.close_up:
                 obj = next((o for o in zone.meta.objects if o.id == observation.close_up), None)
                 node = tree.dialogue.get(str(obj.params.get('dialogue'))) if obj else None

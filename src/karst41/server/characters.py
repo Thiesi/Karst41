@@ -40,6 +40,7 @@ class Characters:
         for player in self.players.values():
             self.sim.quilts.restore(player.progress.get('told', {}))
         self.sim.me_provider = self.me
+        self.sim.heat_provider = self.heat_left
         self.sim.access_provider = self.access
         # S48 (#220 beat 7): an unread body cannot leave the hall; the street
         # door opens the decant record instead, on E or on a step.
@@ -987,6 +988,10 @@ class Characters:
         else:
             self.sim.input(session, frame, tick, interaction=interaction)
 
+    def heat_left(self, session: Session, now: float) -> int:
+        player = self.players.get(session.player_id)
+        return player.heat_left(now) if player else 0
+
     def me(self, session: Session) -> dict[str, Any]:
         player = self.players[session.player_id]
         identity = self.identities[session.user_id]
@@ -1000,7 +1005,7 @@ class Characters:
                 "in_combat": self.clock.now_utc().timestamp()-player.progress.get("last_exchange",0)<combat_rules.COMBAT_SECONDS,
                 "hit_serial": self.sim.avatars[session.user_id].actor.behaviour.get("hit_serial",0),
                 "marked_until": player.marked_until,
-                "heat_until": player.warden_heat_until if player.warden_heat_until and datetime.fromisoformat(player.warden_heat_until) > self.clock.now_utc() else None,
+                "heat_until": player.warden_heat_until if player.heat_left(self.clock.now_utc().timestamp()) else None,
                 "lease_days": days, "legal_at": player.legal_at,
                 "discharge_xp": rules.grade_threshold(rules.DISCHARGE_GRADE), "xp": player.xp,
                 **({"effects": [*deepcopy(self.sim.avatars[session.user_id].actor.effects),
