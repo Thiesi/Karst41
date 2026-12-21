@@ -1801,3 +1801,75 @@ sliver. Format derived values without machine precision and make room
 for the result alongside the way back. Keep the deletion key visible
 at the other end of the line. No change to skill calculations, costs,
 combat timing, protection or deletion checks.
+
+### Renewing the proof
+
+When the ward acquired a way back the apartment fixture still used a
+piece of the hall as a bedroom. `43fb6684` keeps those directions
+off that test floor. The rest of the real hall and its signs stay
+in the validation run. At the end of this stage all 42 checks in the
+housing selection passed.
+
+The walk back, the new bedside, a word in the cost of a truce and
+the smaller faces change the cells we expect in the tests.
+`56c11d7b` records them. I checked the changes in 93 style screens
+(49 small and 44 large) and their 83 text partners where present.
+I also checked widths, counts, colours, controls and the reserved
+corner. In the last six Lattice scenes only the map moved, on 14 or
+22 rows. The trace overlay for the historical S43 publishers changes
+again for four scenes. The keys, successful moves and actors still
+have to match the original evidence.
+
+### Walkers on the wire
+
+The entrance to the Precinct went blue on charcoal in the 16-colour
+terminal. The caller mark was gone at any core. I was looking for my
+next step just where I lost my bearings. `571f5b93` keeps the bright
+letter in the owner's paint. Keep the runner at the door, put the
+other runner beside them and make room for the line. Leave even the
+first bank a row for its names. Where there's room at the end of the
+last bank, give the tier of the core and the key to inspect it.
+
+At 84 by 26 the old screen actually lost the link from Nave Node to
+the Core uplink if someone else was at your stop. All three tiers
+failed. One more column to the left for that pairing and the line
+comes back. Tests replay the same terminal over all eleven sectors,
+including the hidden routes discovered by this caller. Test the
+door itself with two people side by side. Keep the glyph, link,
+style and caption assertions from all four earlier sizes.
+
+### The bar under the bar
+
+One more trip into the Tin Halo core. The first look is a plan of
+the place upstairs. Give it the ring, the hanging chits, the keyholes
+and that envelope between bottles. Read the jobs backwards. Look
+through the wood and see the signatures that accumulated on the other
+side of it. The Civic Ledger keeps a different set of things.
+
+`b6aad354` adds nine unlettered cuts to the public plans. Priority
+stays with the people in the room, the switches, the file, the alarm
+and the music. No private core, descent or false name acquires this
+extra information. No hidden file or contents on the drawing. The
+four place lines in the Halo change, including the arrival logs.
+This revisits #350 and needs approval before adoption.
+
+A file on its own, clear of ICE, can give you a price before you
+move a finger. The server quotes the duration and trace cost at
+the time you look. A program may run out, so quote again when you
+act. Keep the nominal charge and show the difference at inspection.
+The lock, trace rule, receipts and clock are unchanged. After the copy
+commits, your shelf remembers. Only your own receipt can change that mark.
+
+With these nine prints the old indexed album would have left just
+556 bytes of a 256 KiB local connection frame. `ec2dab6a` writes
+each drawing name once and groups the version with the common inks.
+The new reader still understands plain pictures, individual scans and
+the earlier indexed album. Check conflicting names and ink before use.
+For these builds use a matching client and server.
+
+In a fresh headless connection all 340 drawings went out in 250,861
+bytes including framing (11,283 spare). All decoded exactly. The new
+test leaves 8 KiB for variation and keeps the existing limit and
+fallback. The 220 focused checks included four sizes of room, first
+with the ordinary trace cost of 10, then with Nobody running and a
+cost of zero, then with the copy already made.
