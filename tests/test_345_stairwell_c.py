@@ -73,9 +73,11 @@ G1_AFTER = {"No notices this morning. I'd frame the quiet if I could.",
 def test_the_eight_lines_are_exactly_the_approved_text(content):
     # Optional replies in this experiment sit outside the approved
     # greeting sequence. Keep checking its words and every new reply.
-    expected = {'stairwell-c-oduya': {'ask-pills', 'ask-bag', 'ask-copy', 'ask-quiet', 'after-hatch'},
+    expected = {'stairwell-c-oduya': {'ask-pills', 'ask-bag', 'ask-copy', 'ask-quiet', 'paid-up', 'after-hatch'},
                 'stairwell-c-pell': {'ask-ticket'}, 'stairwell-c-haskell': {'ask-count'}}
     added = {'signature': 'Oh, there you are. You can take the coat off. I did.',
+             'petal': ("See the little flower? I cut the petals out of the paper my pills come in. "
+                       "I used to do whole gardens."),
              'waiting': "There. Hear that? That's the catch on my door. I can leave the door on the catch again.",
              'tick': "Wait a minute. When the lift stops here, count to three. If you hear a little tick, that's another notice."}
     texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines
@@ -87,10 +89,12 @@ def test_the_eight_lines_are_exactly_the_approved_text(content):
     assert said(content, neighbour, contracts={'vesper-night-drones': 0}) == added['tick']
     assert said(content, neighbour, awaiting_pay={'vesper-night-drones'}) == added['waiting']
     assert said(content, neighbour, told={neighbour: ['ask-copy']}) == added['signature']
+    assert said(content, neighbour, told={neighbour: ['paid-up']}) == added['petal']
     for talker in RESIDENTS:
         node = content.dialogue[talker]
         assert {o.ref for o in node.offers} == expected[talker]
-        assert all(o.kind == ('tell' if o.ref == 'ask-copy' else 'ask') and o.asks for o in node.offers)
+        assert all(o.kind == ('tell' if o.ref in ('ask-copy', 'paid-up') else 'ask') and o.asks
+                   for o in node.offers)
         assert not node.barks
 
 

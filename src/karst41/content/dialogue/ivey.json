@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "carbon",
+      "text": "My pen went through both copies. Look. You can read the zero in the wood.",
+      "when": [
+        "told ivey copy"
+      ],
+      "required": true
+    },
+    {
       "id": "parts",
       "text": "All three? Kestrel will want to see the pieces. Here, hold the end of this bag open.",
       "when": [
@@ -58,6 +66,12 @@
       "required": true
     },
     {
+      "id": "copy",
+      "text": "Nothing. Put your thumb on the corner. Press hard. There. You keep the carbon. Give her the top one. You can feel the writing.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Private core comes with the flat. Tier one. Runners get in; that's your problem, sweetheart, not mine.",
       "when": [],
@@ -84,6 +98,23 @@
       "when": [
         "finished_contract vesper-night-drones"
       ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "w",
+      "label": "Put it in writing",
+      "ref": "copy",
+      "invite": "Get it in writing for Mrs. Oduya.",
+      "asks": "Write down what Mrs. Oduya owes. Please.",
+      "when": [
+        "finished_contract vesper-night-drones",
+        "not_told ivey copy"
+      ],
+      "keepsake": {
+        "picture": "scene-zero",
+        "title": "Nothing owing",
+        "caption": "Block four. The figure on your copy is a pale green ghost. The top one is for Mrs. Oduya, by the hatch at Stairwell C."
+      }
     },
     {
       "kind": "ask",

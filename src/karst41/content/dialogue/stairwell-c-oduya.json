@@ -15,6 +15,14 @@
       "required": true
     },
     {
+      "id": "petal",
+      "text": "See the little flower? I cut the petals out of the paper my pills come in. I used to do whole gardens.",
+      "when": [
+        "told stairwell-c-oduya paid-up"
+      ],
+      "required": true
+    },
+    {
       "id": "oduya-drones-done",
       "text": "No notices this morning. I'd frame the quiet if I could.",
       "when": [
@@ -109,6 +117,12 @@
       "required": true
     },
     {
+      "id": "paid-up",
+      "text": "Hold the corners. I'll do the paste. Oh, look at that. I could put a flower in that zero.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "oduya-default",
       "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
       "when": [],
@@ -144,6 +158,18 @@
       "when": [
         "wrote vesper-night-drones neighbour",
         "not_told stairwell-c-oduya ask-copy"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "w",
+      "label": "Give her Ivey's copy",
+      "ref": "paid-up",
+      "invite": "You have her copy from the office.",
+      "asks": "You paid every month. Here it is in writing.",
+      "when": [
+        "told ivey copy",
+        "not_told stairwell-c-oduya paid-up"
       ]
     },
     {

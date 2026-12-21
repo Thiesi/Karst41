@@ -238,6 +238,21 @@
     },
     {
       "rect": [
+        65,
+        23,
+        7,
+        6
+      ],
+      "after_tell": [
+        "stairwell-c-oduya",
+        "paid-up"
+      ],
+      "picture": "scene-pinned",
+      "text": "A small flower opens in the zero on her slip.",
+      "night": "A petal of silver paper catches the light."
+    },
+    {
+      "rect": [
         66,
         21,
         13,

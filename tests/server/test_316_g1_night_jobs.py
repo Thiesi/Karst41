@@ -293,7 +293,8 @@ def test_g1_stairwell_c_remembers_the_drones(content):
         if slug == 'stairwell-c-oduya':
             assert talker.lines[0].when == ('told stairwell-c-oduya ask-copy',)
             assert "catch on my door" in evaluate(talker, before_pay, Random(0)).text
-            assert (talker.lines[1].text, talker.lines[1].when) == (text, ('completed_contract '+DRONES,))
+            assert talker.lines[1].when == ('told stairwell-c-oduya paid-up',)
+            assert (talker.lines[2].text, talker.lines[2].when) == (text, ('completed_contract '+DRONES,))
         else:
             assert (talker.lines[0].text, talker.lines[0].when) == (text, ('finished_contract '+DRONES,))
             assert evaluate(talker, before_pay, Random(0)).text == text
