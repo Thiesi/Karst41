@@ -676,6 +676,16 @@ hold at posts instead of wandering, and few people move at once.
 - **Arrivals and departures at an exit** in view still wait for a change
   to the spawn rule above.
 
+**Local experiment only, pending adoption.** A resident entering the
+active simulation is already partway through a stay. Pick the first
+remaining time uniformly from zero to the rolled hold. An errand
+keeps one slot until the return is complete, including time at the
+destination. After five seconds without a move on a blocked route,
+release the slot and try to get home again five seconds later.
+A deliberate pause for a caller does not count towards this timeout.
+The first streets to opt in are Block Street and the Tin Halo. This
+trial covers errands only, with no exchanges of home posts.
+
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols
 loop or bounce through authored passable waypoints. Hunt follows the last

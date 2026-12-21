@@ -794,8 +794,8 @@ class _Validator:
                     elif ((npc_channels(crowd)['name'], npc_channels(crowd)['class'])
                           != (npc.cover_name, npc.presents)):
                         self.report(*owner, f'{label}: poses_as must match the cover name and class', sp.id)
-                    elif sp.posts != counterpart.posts:
-                        self.report(*owner, f'{label}: poses_as must match the posts', sp.id)
+                    elif sp.posts != counterpart.posts or sp.visits != counterpart.visits:
+                        self.report(*owner, f'{label}: poses_as must match the posts and errands', sp.id)
             if sp.condition == "per_player" and npc and not npc.training:
                 self.report(*owner, f"{label}: per_player requires private training", sp.id)
             if npc:
@@ -828,6 +828,8 @@ class _Validator:
                 and any(self.passable(zone, t) for t in sp.region.tiles())
             ):
                 self.report(*owner, f"{label}: region is empty (no passable tile inside the map)", sp.id)
+            if sp.visits and (not sp.posts or zone.meta.moving_budget <= 0):
+                self.report(*owner, f"{label}: errands require home posts and a moving budget", sp.id)
             if sp.posts:
                 self._check_posts(zone, sp, label)
 
@@ -849,8 +851,13 @@ class _Validator:
             self.report(*owner, f"{label}: posts need one post per person", sp.id)
         if len({post.tile for post in sp.posts}) != len(sp.posts):
             self.report(*owner, f"{label}: duplicate post tile", sp.id)
+        if sp.visits:
+            homes = {post.tile for crowd in zone.meta.spawners for post in crowd.posts}
+            stops = {visit.tile for visit in sp.visits}
+            if len(stops) != len(sp.visits) or stops & homes:
+                self.report(*owner, f"{label}: errand stops must be distinct from each other and homes", sp.id)
         doors = self._doors(zone)
-        for post in sp.posts:
+        for post in (*sp.posts, *sp.visits):
             x, y = post.tile
             if not self.passable(zone, post.tile) or post.tile in reserved:
                 self.report(*owner, f"{label}: post {list(post.tile)} must be passable and clear of objects, exits and spawn", sp.id)

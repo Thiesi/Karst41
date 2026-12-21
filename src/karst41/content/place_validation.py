@@ -201,6 +201,7 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         if len(set(way[2] for way in look.ways)) != len(look.ways):
             report('looks', zid, 'a directory must distinguish its destinations')
 
+        lettering: set[s.Tile] = set()
         for sign in look.signs:
             good_role = role_ok(sign.role, 'looks', zid)
             if not sign.role.startswith('thing_'):
@@ -208,6 +209,7 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             if not dressing(sign.text) or any(not (ch.isalnum() or ch in " .,:;'\"-/()") for ch in sign.text):
                 report('looks', zid, 'sign uses a rule glyph or non-letter dressing')
             cells = [(sign.at[0] + i, sign.at[1]) for i in range(len(sign.text))]
+            lettering.update(cells)
             for at in cells:
                 tile = tile_type(at)
                 if tile is None or not wall(tile) or not any(
@@ -263,7 +265,7 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 report('looks', zid, 'a facade needs a single fixed-size architectural picture')
                 continue
             tiles = set(s.Region(x, y, len(picture.rows[0]), len(picture.rows) // 2).tiles())
-            if (not tiles <= public or tiles & (hidden | ground_only | painted)
+            if (not tiles <= public or tiles & (hidden | ground_only | painted | lettering)
                     or not all((kind := tile_type(at)) and wall(kind) for at in tiles)):
                 report('looks', zid, 'facades occupy only unbroken public walls, without overlap')
             painted.update(tiles)
@@ -275,9 +277,17 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 report('looks', zid, 'labels name public exits or objects in 1 to 16 safe cells')
         routes = {ex.id for ex in zone.meta.exits
                   if ex.kind == 'tram' and not ex.hidden and not ex.requirement and not ex.relay}
+        indicators: set[str] = set()
         for key, service in look.services.items():
             if key not in routes or not re.fullmatch('[1-9]?', service.platform):
                 report('looks', zid, 'a listed service needs a public tram exit and optional platform digit')
+            if image := service.gatehouse:
+                gate = tree.pictures.get(image)
+                if (not service.platform or not gate or len(gate.rows) < 6 or len(gate.rows[0]) < 8
+                        or sum(pic == image for _, _, pic in look.facades) != 1
+                        or image in indicators):
+                    report('looks', zid, 'a departure indicator needs its own numbered gatehouse of at least 8 by 3')
+                indicators.add(image)
             for line in service.windows:
                 if (not line or not line.isprintable() or sum(map(display_width, line)) > 68
                         or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):

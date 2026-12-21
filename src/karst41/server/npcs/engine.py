@@ -14,6 +14,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.items import make_item
 from karst41.server.loop import TickContext
 from karst41.server.npcs.behaviours import Route, patrol, route_toward, step_toward
+from karst41.server.npcs.outings import Outings
 from karst41.server.npcs.spawn import Spawners
 from karst41.server.npcs.templates import (
     DORMANT_SECONDS, EVALUATION_TICKS, FLEE_FRACTION, HEAT_SECONDS, MISSION_LEASH,
@@ -46,6 +47,7 @@ class Npcs:
         self.content, self.sim = combat.content, combat.sim
         self.game.npcs = self
         self.spawners = Spawners(self.world, deepcopy(state), self.game.sessions.origin)
+        self.outings = Outings()
         self.dormant: dict[str, float] = {}
         self.provocations: dict[tuple[str, str, str], float] = {}
         # S44: zone -> player -> expiry of the keeper's stored answer. A
@@ -677,6 +679,7 @@ class Npcs:
             # unassigned escorts or move them while their worker is away.
             return
         if target and state in ("hunt", "flee"):
+            self.outings.rounds.pop(actor.id, None)
             if self.shared_crowd(actor) and not self.hostile(actor, target):
                 # One declared crowd shares its deadline, independent of
                 # each member's five-tick evaluation phase.
@@ -707,9 +710,11 @@ class Npcs:
         if self.event_motion(actor, zone, tick, avoid):
             return
         if actor.behaviour.get("posted"):
-            # #319 (Row 1b): a resident holds its post. Its template's ordinary
-            # behaviours don't run, so holding costs no movement work or RNG;
-            # one moved off (a flight, a shove) walks back. Errands are step 5.
+            if actor.behaviour.get("outings"):
+                self.outings.step(actor, zone, tick, avoid, self.reach_holders)
+                return
+            # #319: without authored errands, hold a post without work
+            # or random draws, and walk back after a shove or flight.
             home = tuple(actor.behaviour["home"])
             if actor.position != home:
                 route_toward(actor, zone, home, tick, self.routes.setdefault(actor.id, Route()), avoid)
@@ -797,6 +802,7 @@ class Npcs:
                 self.menus.discard(sid)
                 self.sim.external_views.pop(sid, None)
         if ctx.tick % EVALUATION_TICKS == 0:
+            self.outings.prune(self.world.actors)
             self.routes = {aid: route for aid, route in self.routes.items()
                            if (actor := self.world.actors.get(aid)) and actor.behaviour.get("state") == "hunt"}
             self.patrol_routes = {aid: route for aid, route in self.patrol_routes.items() if aid in self.world.actors}

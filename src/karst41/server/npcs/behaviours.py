@@ -173,7 +173,7 @@ def search(actor: Actor, zone: ZoneInstance, goal: Tile, avoid: set[Tile] | None
 
 
 def route_toward(actor: Actor, zone: ZoneInstance, target: Tile, tick: int, route: Route,
-                 avoid: set[Tile] | None = None) -> bool:
+                 avoid: set[Tile] | None = None, *, slide: bool = True) -> bool:
     """One ordinary move along a bounded shortest path (#187).
 
     Movement, cooldown and collision stay the ordinary rules (`move`).
@@ -198,6 +198,8 @@ def route_toward(actor: Actor, zone: ZoneInstance, target: Tile, tick: int, rout
             route.searches += 1
             route.retry = ROUTE_RETRY_MOVES
         if not route.path:
+            if not slide:  # A short errand waits or gives up instead of skirting the block.
+                return False
             moved = step_toward(actor, zone, target, tick, avoid=avoid)
             route.retry -= moved
             return moved

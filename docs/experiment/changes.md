@@ -326,3 +326,31 @@ draw a marking on a ground-only cell. A far sign carries its own letters
 on black without a wall. Plain ground stays subdued in memory, and on
 ANSI the broken pattern keeps a seam beside every wall. These are
 intentional changes to the earlier P6 dimming and floor rules.
+
+## Gatehouses and inhabited streets
+
+Central gains five solid station fronts, ticket windows, a kitchen and
+columns. The porter now turns at (23,8) to clear the new glass. Number
+and countdown use the very same public service as the passenger board,
+including an interlock hold. A clock disappears with the wall that
+carries it. No door opens on the three sealed lines. The gatehouse
+reference joins the proposed look data. Validation checks sign,
+indicator and facade footprints, and tests walk both platforms.
+
+From the Plaza end of Block Street, five apartments and shops project
+three cells past the old wall. Behind them the switchbank and fruit
+stall interrupt two empty stretches. Seven neighbours occupy four
+different parts of the street. The laundry hand will mend a sleeve,
+if asked, and recognises the stitch later. This grants no item or
+mechanical advantage. The same kind of remembered answer powers
+the lost glove at Central.
+
+Three customers of the Halo and the laundry hand use Game §5.5 errands.
+Each can leave their spot, walk to another fixture, pause, return and
+settle again. Public moments follow positions. Stopped walks for
+conversation, an occupied seat and a crowded counter are simulation
+events. The proposed first hold and blocked-route timings are marked
+in §5.5. The door never moves a figure on its own. No street swaps,
+unknown encounters or changes to ownership. These experiments require
+approval of the collision plan, posts, moving budget, optional
+conversation and content fields before adoption.

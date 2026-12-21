@@ -26,6 +26,41 @@
       85,
       11,
       "elevation-rent"
+    ],
+    [
+      8,
+      8,
+      "veranda"
+    ],
+    [
+      27,
+      8,
+      "steam-pipes"
+    ],
+    [
+      46,
+      8,
+      "shirts"
+    ],
+    [
+      65,
+      8,
+      "stair-letter"
+    ],
+    [
+      84,
+      8,
+      "old-wood"
+    ],
+    [
+      45,
+      32,
+      "switchbank"
+    ],
+    [
+      87,
+      32,
+      "apples"
     ]
   ],
   "theme": "core-street",
@@ -125,9 +160,9 @@
     {
       "at": [
         8,
-        10
+        7
       ],
-      "text": " BALCONIES ",
+      "text": "  BALCONIES  ",
       "role": "thing_sign_pink"
     },
     {
@@ -141,9 +176,9 @@
     {
       "at": [
         27,
-        10
+        7
       ],
-      "text": " HEAT OUT ",
+      "text": "   HEAT OUT  ",
       "role": "thing_sign_blue"
     },
     {
@@ -157,9 +192,9 @@
     {
       "at": [
         46,
-        10
+        7
       ],
-      "text": " LAUNDRY ",
+      "text": "   LAUNDRY   ",
       "role": "thing_sign_orange"
     },
     {
@@ -173,7 +208,7 @@
     {
       "at": [
         65,
-        10
+        7
       ],
       "text": " STAIRWELL C ",
       "role": "thing_sign_amber"
@@ -189,9 +224,9 @@
     {
       "at": [
         84,
-        10
+        7
       ],
-      "text": " RENT ",
+      "text": "     RENT    ",
       "role": "thing_sign_street"
     },
     {
@@ -225,17 +260,25 @@
       ],
       "text": " VAT ROW ",
       "role": "thing_sign_sablier"
+    },
+    {
+      "at": [
+        87,
+        31
+      ],
+      "text": "FRESH FOOD",
+      "role": "thing_sign_green"
+    },
+    {
+      "at": [
+        45,
+        31
+      ],
+      "text": " POWER  ",
+      "role": "thing_sign_cyan"
     }
   ],
   "marks": [
-    {
-      "at": [
-        9,
-        8
-      ],
-      "text": "┌┴┬┴┐  ═┬┬═",
-      "role": "window_cool"
-    },
     {
       "at": [
         15,
@@ -273,14 +316,6 @@
       ],
       "text": "[]",
       "role": "seat"
-    },
-    {
-      "at": [
-        28,
-        8
-      ],
-      "text": "┌┬┬┐  └┬┬┬┘",
-      "role": "fibre"
     },
     {
       "at": [
@@ -322,14 +357,6 @@
     },
     {
       "at": [
-        47,
-        8
-      ],
-      "text": "┬┴┬┴┬┴┬┴┬┴┬",
-      "role": "window_cool"
-    },
-    {
-      "at": [
         53,
         26
       ],
@@ -367,14 +394,6 @@
       "role": "seat"
     },
     {
-      "at": [
-        66,
-        8
-      ],
-      "text": "┌┴┬┴┐  ═┬┬═",
-      "role": "fibre"
-    },
-    {
       "line": [
         [
           79,
@@ -403,14 +422,6 @@
       ],
       "text": "[]",
       "role": "seat"
-    },
-    {
-      "at": [
-        85,
-        8
-      ],
-      "text": "┬┬┬┬┬  ┬┬┬┬",
-      "role": "window_cool"
     },
     {
       "at": [
@@ -479,7 +490,7 @@
     {
       "at": [
         11,
-        6
+        5
       ],
       "text": "──  ──  ──   ──  ──",
       "role": "road"
@@ -487,14 +498,14 @@
     {
       "at": [
         84,
-        6
+        5
       ],
       "text": "──  ──  ──  ──  ── →",
       "role": "road"
     },
     {
       "at": [
-        94,
+        98,
         8
       ],
       "text": "RENT →",
@@ -518,27 +529,11 @@
     },
     {
       "at": [
-        46,
-        31
-      ],
-      "text": "POWER",
-      "role": "window_cool"
-    },
-    {
-      "at": [
         54,
         30
       ],
       "text": "╞═══╧══╛",
       "role": "stool"
-    },
-    {
-      "at": [
-        87,
-        31
-      ],
-      "text": "FRESH FOOD",
-      "role": "brass"
     },
     {
       "at": [
@@ -619,9 +614,35 @@
       ],
       "text": "╚═══╝",
       "role": "seat"
+    },
+    {
+      "at": [
+        53,
+        5
+      ],
+      "text": "═╤══╤═",
+      "role": "brass"
+    },
+    {
+      "at": [
+        38,
+        5
+      ],
+      "text": "╘════╛",
+      "role": "window_cool"
     }
   ],
   "observations": [
+    {
+      "rect": [
+        41,
+        5,
+        18,
+        2
+      ],
+      "text": "Steam from the press settles on your face.",
+      "night": "In a lit window someone is still ironing."
+    },
     {
       "rect": [
         101,
@@ -744,13 +765,54 @@
     }
   },
   "ways": [
-    [72, 24, "Stairwell C", "The parcel hatch under the fourth block. Come round to the south side. A chair stands by the latch."],
-    [103, 10, "Letting office", "East end of the main road. Deposits, keys and notices. The last of those come by drone."],
-    [96, 29, "Grocer", "Behind the office. Baskets chained to the rail. The potatoes come loose."],
-    [74, 24, "Lobby", "Mailboxes and a concierge, one door over from the hatch."],
-    [45, 2, "Meridian Plaza", "Cross the square for the Neon Stair. At the foot of it, take the long street to the Halo."],
-    [8, 2, "Tram to the Hub", "The cars pass so close the kitchen spoons ring. Board at the west end."],
-    [79, 2, "Vat Row", "You can smell the steriliser from the steps."]
+    [
+      72,
+      24,
+      "Stairwell C",
+      "The parcel hatch under the fourth block. Come round to the south side. A chair stands by the latch."
+    ],
+    [
+      103,
+      10,
+      "Letting office",
+      "East end of the main road. Deposits, keys and notices. The last of those come by drone."
+    ],
+    [
+      96,
+      29,
+      "Grocer",
+      "Behind the office. Baskets chained to the rail. The potatoes come loose."
+    ],
+    [
+      74,
+      24,
+      "Lobby",
+      "Mailboxes and a concierge, one door over from the hatch."
+    ],
+    [
+      45,
+      2,
+      "Meridian Plaza",
+      "Cross the square for the Neon Stair. At the foot of it, take the long street to the Halo."
+    ],
+    [
+      8,
+      2,
+      "Tram to the Hub",
+      "The cars pass so close the kitchen spoons ring. Board at the west end."
+    ],
+    [
+      79,
+      2,
+      "Vat Row",
+      "You can smell the steriliser from the steps."
+    ],
+    [
+      49,
+      6,
+      "Laundry",
+      "A line of yellow stitches. The laundry hand works between the press and the steps by C."
+    ]
   ],
   "people": {
     "Block resident": {
@@ -805,6 +867,32 @@
       ],
       "night": "Haskell tilts an ear to the lift motor.",
       "face": "face-stairwell-c-haskell"
+    },
+    "Laundry hand": {
+      "detail": "A small sleeve of its own for each needle. Three stitches in yellow.",
+      "moments": [
+        "Thread snaps against a tooth.",
+        "A pair of work shirts goes over one shoulder."
+      ],
+      "night": "A needle shines under the balcony lamps.",
+      "face": "face-mender",
+      "stops": [
+        [
+          56,
+          6,
+          "A hand shakes the folds out of a kid's shirt."
+        ],
+        [
+          62,
+          8,
+          "Two hands reach down for a bundle of towels."
+        ],
+        [
+          41,
+          6,
+          "You see the odd socks go into a bowl."
+        ]
+      ]
     }
   }
 }

@@ -431,14 +431,14 @@
     {
       "id": "resident",
       "npc": "npc-resident",
-      "count": 7,
+      "count": 2,
       "respawn_seconds": 60,
       "condition": "always",
       "region": {
         "x": 5,
-        "y": 3,
-        "w": 22,
-        "h": 2
+        "y": 2,
+        "w": 23,
+        "h": 4
       }
     },
     {
@@ -513,7 +513,86 @@
           "seated": true
         }
       ]
+    },
+    {
+      "id": "residents-plaza",
+      "npc": "npc-resident",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 35,
+        "y": 1,
+        "w": 16,
+        "h": 5
+      }
+    },
+    {
+      "id": "residents-eat",
+      "npc": "npc-resident",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 85,
+        "y": 27,
+        "w": 11,
+        "h": 4
+      }
+    },
+    {
+      "id": "residents-vat",
+      "npc": "npc-resident",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 71,
+        "y": 1,
+        "w": 16,
+        "h": 4
+      }
+    },
+    {
+      "id": "line",
+      "npc": "npc-mender",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            49,
+            6
+          ],
+          "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            56,
+            6
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            62,
+            8
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            41,
+            6
+          ],
+          "kind": "table"
+        }
+      ]
     }
   ],
-  "sector": "lat-terraces"
+  "sector": "lat-terraces",
+  "moving_budget": 1
 }

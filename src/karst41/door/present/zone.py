@@ -689,6 +689,8 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     plan = street.frame(buffer, body, layout.viewport, paint)
     walk = layout if plan.area == layout.viewport else replace(layout, viewport=plan.area)
     terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    if body.get('timetable'):
+        street.departures(buffer, body, plan, paint)
     people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
     street.labels(buffer, body, plan, paint)
     street.footsteps(buffer, body, plan, paint)

@@ -84,20 +84,54 @@
     "Kestrel crew": {
       "detail": "The thumb that would punch your ticket is stained blue.",
       "moments": [
-        "A Kestrel thumb rolls a cap round the table.",
-        "A shift badge goes face down beside a glass."
+        "A Kestrel thumb rolls the bill of a cap.",
+        "A shift badge lies face down on a palm."
       ],
       "night": "A Kestrel coat hangs open at the throat.",
-      "face": "face-halo-kestrel-crew"
+      "face": "face-halo-kestrel-crew",
+      "stops": [
+        [
+          22,
+          8,
+          "A blue thumb slides a chit along the counter."
+        ],
+        [
+          11,
+          10,
+          "A Kestrel cap tilts to listen at the door."
+        ],
+        [
+          15,
+          13,
+          "A Kestrel sleeve wipes a table clean."
+        ]
+      ]
     },
     "Clause regular": {
       "detail": "Forty little marks on the band. You could do that to yours.",
       "moments": [
-        "The regular adds salt to the wet ring on the bar.",
+        "A thumb rubs salt off a glass.",
         "You see a strip of wristband under a cuff."
       ],
       "night": "The regular rubs the day's mark with a thumb.",
-      "face": "face-halo-clause-regular"
+      "face": "face-halo-clause-regular",
+      "stops": [
+        [
+          27,
+          8,
+          "You hear salt rattle in a little glass jar."
+        ],
+        [
+          11,
+          9,
+          "A cuff rolls down as the street comes in."
+        ],
+        [
+          20,
+          13,
+          "A finger counts old scratches in the wood."
+        ]
+      ]
     },
     "Unmoored runner": {
       "detail": "Cable ends, a bent spoon and an empty socket by one ear.",
@@ -106,7 +140,24 @@
         "You hear a plug tap against a wedding ring."
       ],
       "night": "The runner tucks a spare lead inside a boot.",
-      "face": "face-halo-unmoored-runner"
+      "face": "face-halo-unmoored-runner",
+      "stops": [
+        [
+          30,
+          8,
+          "A runner tests a loose lead on the brass."
+        ],
+        [
+          10,
+          11,
+          "You see one eye in the crack of the door."
+        ],
+        [
+          25,
+          13,
+          "You hear a plug tap twice under the table."
+        ]
+      ]
     },
     "Vesper": {
       "detail": "You have to look twice to see the tiny jack at her temple.",

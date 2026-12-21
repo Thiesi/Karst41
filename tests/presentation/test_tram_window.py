@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from karst41.content.loader import ContentTree, load_content
+from karst41.content.place_validation import validate_places
 from karst41.door.cells import CellBuffer
 from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
@@ -140,3 +141,63 @@ def test_crew_follow_their_own_signal_even_when_both_gates_are_busy(content_tree
     assert (porter.position, collector.position) == ((22, 15), (40, 18))
     approach(bell + 41)
     assert porter.position == (12, 6)
+
+
+@pytest.mark.parametrize('size', [(80, 24), (120, 36), (132, 50)])
+@pytest.mark.parametrize('tier', ['16', '256', 'truecolor'])
+def test_public_indicator_and_board_show_the_same_car(
+        content_tree: ContentTree, size: tuple[int, int], tier: str) -> None:
+    caller = Caller(content_tree, *size, tier, HUB, presentation=True, start=(24, 14))
+    display = caller.display
+    for row in display.body['timetable']:
+        assert row['gatehouse']
+        remaining = str(row['seconds']) + 's'
+        text = f" {row['gate']} {remaining:>4} "
+        assert text in display.previous.screen_text()
+    caller.key('e', 0.1)
+    caller.tick(0.1)
+    hold(caller.game, caller.avatar.travel.departure)
+    caller.tick(0.2)
+    assert caller.draw(0.2) is not None
+    assert ' 2 HOLD ' in display.previous.screen_text()
+    assert ' 3 HOLD ' not in display.previous.screen_text()
+    # The indicator cannot establish an unknown building.
+    display.body['looks'] = {**display.body['looks'], 'facades': []}
+    display.dirty = True
+    assert caller.draw(0.45) is not None
+    assert ' 2 HOLD ' not in display.previous.screen_text()
+    assert display.body['timetable'][0]['held']
+
+
+def test_gatehouses_are_stone_and_every_stop_connects_by_the_aprons(content_tree: ContentTree) -> None:
+    zone = content_tree.zones[HUB]
+    look = content_tree.looks[HUB]
+    entry = (18, 28)
+    reachable = {entry}
+    queue = [entry]
+    for x, y in queue:
+        for at in [(x-1, y), (x+1, y), (x, y-1), (x, y+1)]:
+            if at not in reachable and zone.tile_at(at) == 'floor':
+                reachable.add(at)
+                queue.append(at)
+    for x, y, image in look.facades:
+        picture = content_tree.pictures[image]
+        assert all(zone.tile_at((x+i, y+j)) == 'wall'
+                   for j in range(len(picture.rows)//2) for i in range(len(picture.rows[0])))
+    for profile in look.people.values():
+        assert all((x, y) in reachable for x, y, _ in profile.stops)
+    for x, y, *_ in look.ways:
+        assert any(p in reachable for p in [(x-1, y), (x+1, y), (x, y-1), (x, y+1)])
+
+
+def test_an_indicator_cannot_steal_a_sign_or_share_a_gate(content_tree: ContentTree) -> None:
+    look = content_tree.looks[HUB]
+    services = dict(look.services)
+    services['to-clinics'] = replace(services['to-clinics'], gatehouse='shed-brass')
+    sign = replace(look.signs[0], at=(18, 9), text='OPEN')
+    broken = replace(look, services=services, signs=(sign,))
+    tree = replace(content_tree, looks={**content_tree.looks, HUB: broken})
+    errors: list[str] = []
+    validate_places(tree, lambda _, __, message: errors.append(message))
+    assert any('without overlap' in s for s in errors)
+    assert any('its own numbered gatehouse' in s for s in errors)

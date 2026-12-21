@@ -12,6 +12,9 @@ from karst41.door.palette import Color
 from karst41.door.present.pictures import Pictures, colour, pair
 from karst41.layout import Rect
 
+# Try the intended mark, then nearby columns from the inside out.
+NUDGES = (0, *(n for d in range(1, 10) for n in (-d, d)))
+
 
 def light(cell: Cell) -> tuple[Color, Color] | None:
     fg, bg = cell.style.fg, cell.style.bg
@@ -73,6 +76,18 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
     vp = body['viewport']
     w = vp['w']
     slots = list(enumerate(anchors[:2 if area.width < 72 else 4]))
+    # Project the handful of signs using Pictures.draw's centred cut.
+    # A sign should neither tattoo a face nor disappear behind a head.
+    source = book.sources[scene]
+    small = bool(source.small) and area.height < len(source.rows) // 2 - 2
+    rows = source.small if small else source.rows
+    letters = source.small_lettering if small else source.lettering
+    width, height = len(rows[0]), len(rows) // 2
+    left = area.x + max(0, area.width-width) // 2 - max(0, width-area.width) // 2
+    top = area.y + max(0, area.height-height) // 2 - max(0, height-area.height) // 2
+    signs = [(left+x, left+x+len(text), top+y) for x, y, text, *_ in letters
+             if left+x < area.right and left+x+len(text) > area.x]
+    taken: list[int] = []
     for actor in body['actors']:
         if not slots:
             break
@@ -84,6 +99,20 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
         slot = min(slots, key=lambda a: abs(a[1] - across))
         slots.remove(slot)
         index, anchor = slot
-        # A small shift follows actual steps. Never animate an idle population.
-        x = area.x + anchor * (area.width - 1) // 100 + (actor['x'] % 5 - 2) // 2
-        silhouette(buf, book, area, shape(actor, index), x, anchor > 50, night)
+        name = shape(actor, index)
+        figure = book.sources.get(name)
+        if not figure:
+            continue
+        mask = figure.small if area.height < 10 and figure.small else figure.rows
+        brow = area.bottom - len(mask) // 2
+        preferred = area.x + anchor * (area.width - 1) // 100
+        for offset in NUDGES:
+            centre = preferred + offset
+            if (area.x + 2 <= centre < area.right - 2
+                    and all(abs(centre - other) >= 9 for other in taken)
+                    and all(y < brow or centre + 4 < a or centre - 4 >= b for a, b, y in signs)):
+                taken.append(centre)
+                # A small shift follows actual steps. Never animate an idle population.
+                x = centre + (actor['x'] % 5 - 2) // 2
+                silhouette(buf, book, area, name, x, anchor > 50, night)
+                break

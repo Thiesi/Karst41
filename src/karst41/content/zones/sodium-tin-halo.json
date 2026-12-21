@@ -167,6 +167,29 @@
           ],
           "seated": true
         }
+      ],
+      "visits": [
+        {
+          "tile": [
+            22,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            11,
+            10
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            15,
+            13
+          ],
+          "kind": "table"
+        }
       ]
     },
     {
@@ -183,6 +206,29 @@
           ],
           "seated": true
         }
+      ],
+      "visits": [
+        {
+          "tile": [
+            27,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            11,
+            9
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            20,
+            13
+          ],
+          "kind": "table"
+        }
       ]
     },
     {
@@ -198,6 +244,29 @@
             13
           ],
           "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            30,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            10,
+            11
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            25,
+            13
+          ],
+          "kind": "table"
         }
       ]
     },
@@ -228,5 +297,6 @@
       }
     }
   ],
-  "sector": "lat-sodium-row"
+  "sector": "lat-sodium-row",
+  "moving_budget": 1
 }

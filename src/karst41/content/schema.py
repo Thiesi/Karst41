@@ -122,6 +122,7 @@ class Service:
 
     windows: tuple[str, str, str]
     platform: str = ""
+    gatehouse: str = ""
 
 
 @dataclass(frozen=True)
@@ -307,14 +308,20 @@ class Pocket(Region):
 class Post:
     """#319 (Row 1b, from the round-4 demo): a resident's authored place.
 
-    Holding only: each post is one person's home, where they spawn and stay.
-    `seated` marks a seat inside a bar or at the court; the drawn weapon's
-    shy step (Row step 3) and the swaps (step 5) read it. Errand posts and
-    hold times come with step 5.
+    Each post is a possible home. A short errand leaves the home
+    claimed. A seat has a shorter hold than a standing place (§5.5).
     """
 
     tile: Tile
     seated: bool = False
+
+
+@dataclass(frozen=True)
+class Visit:
+    """A temporary stop, never a spawn point (§5.5)."""
+
+    tile: Tile
+    kind: Literal["counter", "doorway", "table"]
 
 
 @dataclass(frozen=True)
@@ -328,6 +335,7 @@ class Spawner:
     condition: str | None = None
     poses_as: str | None = None
     posts: tuple[Post, ...] = ()
+    visits: tuple[Visit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -425,6 +433,7 @@ class ZoneMeta:
     sector: str | None = None
     charted: bool = False
     public: tuple[Region, ...] = ()
+    moving_budget: int = 0
     schema: int = CONTENT_SCHEMA
     truce: str | None = None  # Game design 5.5/7.3: contested-zone keeper.
 

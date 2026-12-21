@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "mender",
+  "name": "Laundry hand",
+  "title": "Laundry under the balconies",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "stitch",
+      "text": "Turn over. There. See the three little bars? That's how I know mine, when everything comes back white.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "step",
+      "text": "Fourth block from the tram. Take the gap beside the big C, all the way south. Mrs. Oduya keeps an eye on the parcel hatch.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "names",
+      "text": "I do. The vats send a number in every collar. You bring me a name, I'll put it in where it won't rub.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "line",
+      "text": "Nobody takes mine. You want your shirt back, you leave the big towels out. Someone always wants a big towel.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "stays",
+      "text": "Still there. Good. They make up a bed in your size. Never a shirt.",
+      "when": [
+        "told mender stitch"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Your cuff's gone already. Come here. I've got this bit of yellow thread.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Give me a minute. There's a name in this hem. I want to get it right.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Hold out a sleeve",
+      "hotkey": "t",
+      "ref": "stitch",
+      "asks": "Go on. Mind the wrist.",
+      "when": [
+        "not_told mender stitch"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Where is Stairwell C?",
+      "hotkey": "s",
+      "ref": "step",
+      "asks": "Stair C. Which side of the block?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who puts names in the hems?",
+      "hotkey": "n",
+      "ref": "names",
+      "asks": "The writing on that shirt. Who does that?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Nobody takes the washing?",
+      "hotkey": "l",
+      "ref": "line",
+      "asks": "A whole street of clean washing. Does it stay up?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Hold the other end. Yes, you.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

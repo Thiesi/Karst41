@@ -46,7 +46,7 @@
         3,
         14
       ],
-      "theme": "sodium-lamp"
+      "theme": "sodium-door-orange"
     },
     {
       "rect": [
@@ -99,41 +99,49 @@
       ],
       "text": " MERIDIAN PLAZA ",
       "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        3,
+        12
+      ],
+      "text": "   MARKET   ",
+      "role": "thing_sign_street"
+    },
+    {
+      "at": [
+        18,
+        12
+      ],
+      "text": " CLINIC ROW ",
+      "role": "thing_sign_cyan"
+    },
+    {
+      "at": [
+        33,
+        12
+      ],
+      "text": "BLOCK STREET",
+      "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        48,
+        12
+      ],
+      "text": "   CHAPEL   ",
+      "role": "thing_sign_street"
+    },
+    {
+      "at": [
+        63,
+        12
+      ],
+      "text": "    SINK    ",
+      "role": "thing_sign_street"
     }
   ],
   "marks": [
-    {
-      "at": [
-        3,
-        9
-      ],
-      "text": "╔══════════╗",
-      "role": "road"
-    },
-    {
-      "at": [
-        3,
-        10
-      ],
-      "text": "   MARKET   ",
-      "role": "brass"
-    },
-    {
-      "at": [
-        3,
-        11
-      ],
-      "text": "╚═╤══════╤═╝",
-      "role": "road"
-    },
-    {
-      "at": [
-        5,
-        12
-      ],
-      "text": "  │ 1 │",
-      "role": "brass"
-    },
     {
       "at": [
         5,
@@ -152,10 +160,10 @@
     },
     {
       "at": [
-        6,
+        5,
         16
       ],
-      "text": " SEALED",
+      "text": "1 SEALED",
       "role": "brass"
     },
     {
@@ -168,43 +176,11 @@
     },
     {
       "at": [
-        18,
-        9
-      ],
-      "text": "╔══════════╗",
-      "role": "road"
-    },
-    {
-      "at": [
-        18,
-        10
-      ],
-      "text": " CLINIC ROW ",
-      "role": "letter"
-    },
-    {
-      "at": [
-        18,
-        11
-      ],
-      "text": "╚═╤══════╤═╝",
-      "role": "road"
-    },
-    {
-      "at": [
-        20,
-        12
-      ],
-      "text": "  │ 2 │",
-      "role": "brass"
-    },
-    {
-      "at": [
         20,
         14
       ],
       "text": "═══╡",
-      "role": "guide"
+      "role": "guide_blue"
     },
     {
       "at": [
@@ -212,7 +188,7 @@
         14
       ],
       "text": "╞═══",
-      "role": "guide"
+      "role": "guide_blue"
     },
     {
       "at": [
@@ -220,7 +196,7 @@
         16
       ],
       "text": " ↑  ↑  ",
-      "role": "guide"
+      "role": "guide_blue"
     },
     {
       "at": [
@@ -228,7 +204,7 @@
         17
       ],
       "text": "─ ─ ─ ─ ─ ─ ",
-      "role": "guide"
+      "role": "guide_blue"
     },
     {
       "at": [
@@ -237,38 +213,6 @@
       ],
       "text": "└┬┴┬┘ └┬┴┬┘",
       "role": "seat"
-    },
-    {
-      "at": [
-        33,
-        9
-      ],
-      "text": "╔══════════╗",
-      "role": "road"
-    },
-    {
-      "at": [
-        33,
-        10
-      ],
-      "text": "BLOCK STREET",
-      "role": "letter"
-    },
-    {
-      "at": [
-        33,
-        11
-      ],
-      "text": "╚═╤══════╤═╝",
-      "role": "road"
-    },
-    {
-      "at": [
-        35,
-        12
-      ],
-      "text": "  │ 3 │",
-      "role": "brass"
     },
     {
       "at": [
@@ -312,38 +256,6 @@
     },
     {
       "at": [
-        48,
-        9
-      ],
-      "text": "╔══════════╗",
-      "role": "road"
-    },
-    {
-      "at": [
-        48,
-        10
-      ],
-      "text": "   CHAPEL   ",
-      "role": "brass"
-    },
-    {
-      "at": [
-        48,
-        11
-      ],
-      "text": "╚═╤══════╤═╝",
-      "role": "road"
-    },
-    {
-      "at": [
-        50,
-        12
-      ],
-      "text": "  │ 4 │",
-      "role": "brass"
-    },
-    {
-      "at": [
         50,
         14
       ],
@@ -360,10 +272,10 @@
     },
     {
       "at": [
-        51,
+        50,
         16
       ],
-      "text": " SEALED",
+      "text": "4 SEALED",
       "role": "brass"
     },
     {
@@ -373,38 +285,6 @@
       ],
       "text": "─ ─ ─ ─ ─ ─ ",
       "role": "road"
-    },
-    {
-      "at": [
-        63,
-        9
-      ],
-      "text": "╔══════════╗",
-      "role": "road"
-    },
-    {
-      "at": [
-        63,
-        10
-      ],
-      "text": "    SINK    ",
-      "role": "brass"
-    },
-    {
-      "at": [
-        63,
-        11
-      ],
-      "text": "╚═╤══════╤═╝",
-      "role": "road"
-    },
-    {
-      "at": [
-        65,
-        12
-      ],
-      "text": "  │ 5 │",
-      "role": "brass"
     },
     {
       "at": [
@@ -424,10 +304,10 @@
     },
     {
       "at": [
-        66,
+        65,
         16
       ],
-      "text": " SEALED",
+      "text": "5 SEALED",
       "role": "brass"
     },
     {
@@ -542,7 +422,7 @@
     },
     {
       "at": [
-        8,
+        10,
         27
       ],
       "text": "PLAZA →",
@@ -551,7 +431,7 @@
     {
       "at": [
         52,
-        24
+        22
       ],
       "text": "1 4 5   NO SERVICE",
       "role": "brass"
@@ -562,6 +442,118 @@
         21
       ],
       "text": "TICKETS ↑",
+      "role": "brass"
+    },
+    {
+      "at": [
+        3,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        29,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        44,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        67,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        37,
+        25
+      ],
+      "text": "┌┬┬┬┬┐",
+      "role": "brass"
+    },
+    {
+      "at": [
+        37,
+        26
+      ],
+      "text": "╘╧╧╧╧╛",
+      "role": "brass"
+    },
+    {
+      "at": [
+        20,
+        27
+      ],
+      "text": "─  ─  ─  ─",
+      "role": "platform"
+    },
+    {
+      "at": [
+        62,
+        7
+      ],
+      "text": "┬─┬─┬─┬  ┬─┬─┬",
+      "role": "seat"
+    },
+    {
+      "at": [
+        23,
+        15
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        25,
+        15
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        23,
+        18
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        25,
+        18
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        38,
+        18
+      ],
+      "text": "│",
+      "role": "brass"
+    },
+    {
+      "at": [
+        40,
+        18
+      ],
+      "text": "│",
       "role": "brass"
     }
   ],
@@ -659,7 +651,8 @@
         "Hot brakes. The last of the noodle steam slides past the glass.",
         "A strip of paint comes off on your sleeve. Four colours under it.",
         "All that white light. Your wrist still knows the weight of the tag."
-      ]
+      ],
+      "gatehouse": "shed-glass"
     },
     "to-terraces-blocks": {
       "platform": "3",
@@ -667,17 +660,53 @@
         "The shed lets go of the car one iron rib at a time.",
         "Six bowls on a sill. A kitchen small enough to pass in a blink.",
         "In the window your face has a thousand other windows for a body."
-      ]
+      ],
+      "gatehouse": "shed-brass"
     }
   },
   "ways": [
-    [24, 14, "2 / Clinic Row", "For the clinics. White stripes on the floor, space by the doors for stretchers."],
-    [39, 14, "3 / Block Street", "Home to the Terraces. The brass rail is smooth where the school bags drag over it."],
-    [8, 4, "Ticket office", "Fares behind the glass. Refunds in a smaller hand on the back of each ticket."],
-    [38, 4, "Kestrel desk", "Work for the people who set the clocks. The badge in the photograph hangs perfectly straight."],
-    [67, 4, "Noodle counter", "A row of hooks under the counter for bags. Every one has a number stamped into it."],
-    [23, 4, "Public terminal", "A jack on the concourse. Put the city under your fingertips."],
-    [18, 27, "Meridian Plaza", "The broad steps out. Cross the square for the Neon Stair and Sodium Row."]
+    [
+      24,
+      14,
+      "2 / Clinic Row",
+      "For the clinics. White stripes on the floor, space by the doors for stretchers."
+    ],
+    [
+      39,
+      14,
+      "3 / Block Street",
+      "Home to the Terraces. The brass rail is smooth where the school bags drag over it."
+    ],
+    [
+      8,
+      4,
+      "Ticket office",
+      "Fares behind the glass. Refunds in a smaller hand on the back of each ticket."
+    ],
+    [
+      38,
+      4,
+      "Kestrel desk",
+      "Work for the people who set the clocks. The badge in the photograph hangs perfectly straight."
+    ],
+    [
+      67,
+      4,
+      "Noodle counter",
+      "A row of hooks under the counter for bags. Every one has a number stamped into it."
+    ],
+    [
+      23,
+      4,
+      "Public terminal",
+      "A jack on the concourse. Put the city under your fingertips."
+    ],
+    [
+      18,
+      27,
+      "Meridian Plaza",
+      "The broad steps out. Cross the square for the Neon Stair and Sodium Row."
+    ]
   ],
   "people": {
     "Kestrel porter": {
@@ -700,7 +729,7 @@
         ],
         [
           23,
-          9,
+          8,
           "The porter tests the strap on the cold box."
         ],
         [
@@ -787,5 +816,67 @@
       "night": "A blue flame shows through a ring of bowls.",
       "face": "face-stall"
     }
-  }
+  },
+  "facades": [
+    [
+      3,
+      9,
+      "shed-shut"
+    ],
+    [
+      18,
+      9,
+      "shed-glass"
+    ],
+    [
+      33,
+      9,
+      "shed-brass"
+    ],
+    [
+      48,
+      9,
+      "shed-shut"
+    ],
+    [
+      63,
+      9,
+      "shed-shut"
+    ],
+    [
+      4,
+      24,
+      "shed-column"
+    ],
+    [
+      30,
+      24,
+      "shed-column"
+    ],
+    [
+      45,
+      24,
+      "shed-column"
+    ],
+    [
+      68,
+      24,
+      "shed-column"
+    ],
+    [
+      4,
+      2,
+      "shed-glass-office"
+    ],
+    [
+      33,
+      2,
+      "shed-glass-office"
+    ],
+    [
+      61,
+      2,
+      "shed-kitchen"
+    ]
+  ]
 }

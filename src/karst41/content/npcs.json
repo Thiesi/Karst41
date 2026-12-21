@@ -1477,7 +1477,7 @@
               ],
               [
                 23,
-                9
+                8
               ],
               [
                 22,
@@ -1573,6 +1573,26 @@
       ],
       "xp": 0,
       "dialogue": "stall"
+    },
+    {
+      "id": "npc-mender",
+      "name": "Laundry hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "mender"
     }
   ]
 }

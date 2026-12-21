@@ -208,6 +208,31 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
             break
 
 
+def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
+    """Set each indicator into the centre of its own public gatehouse.
+
+    The server supplies the passenger's actual board. A departure time
+    grants no access to the face of a building outside this view.
+    """
+    services = {t['gatehouse']: t for t in body.get('timetable', ()) if t.get('gatehouse')}
+    if not services or not body.get('street'):
+        return
+    vp = body['viewport']
+    for x, y, image in (body.get('looks') or {}).get('facades', ()):
+        if image not in services or not (pic := paint.pictures.sources.get(image)):
+            continue
+        sx = plan.origin[0] + (x - vp['x']) * plan.pitch
+        sx += (len(pic.rows[0]) * plan.pitch - 8) // 2
+        sy = plan.origin[1] + y - vp['y'] + len(pic.rows) // 4
+        if not (plan.area.x <= sx and sx + 8 <= plan.area.right and plan.area.y <= sy < plan.area.bottom):
+            continue
+        row = services[image]
+        notice = 'HOLD' if row['held'] else str(row['seconds']) + 's'
+        text = f" {row['gate']} {notice:>4} "
+        if len(text) == 8 and text.isascii() and text.isprintable():
+            buffer.put(sx, sy, text, paint('log_danger' if row['held'] else 'log_place', 'ground_black'))
+
+
 def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
     """Label people and destinations beside them, on otherwise bare ground.
 

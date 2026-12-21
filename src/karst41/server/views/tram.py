@@ -36,6 +36,8 @@ def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
                        'gate': service.platform if service else '',
                        'seconds': max(0, ceil(trip.departure - now)),
                        'held': trip.departure == holds.deadlines.get((zone, ex.id), (None,))[0]})
+        if service and service.gatehouse:
+            result[-1]['gatehouse'] = service.gatehouse
     return result
 
 
