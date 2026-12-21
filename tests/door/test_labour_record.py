@@ -9,7 +9,7 @@ from karst41.server.players import Player
 from karst41.server.progression_views import character_sheet, skill_menu
 from karst41.server.rules import character
 from karst41.server.skills import LINE_GROUP, USE_RULES
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
 

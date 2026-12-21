@@ -9,7 +9,7 @@ from karst41.content.loader import ContentTree, load_content
 from karst41.content.validate import validate
 from karst41.server.players import Player
 from tests.character_helpers import place
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 from tests.test_dialogue_runtime import press
 

@@ -9,7 +9,7 @@ from karst41.server.combat import reprint
 from karst41.server.contracts.panels import Panel
 from karst41.server.rules import combat as rules
 from tests.combat.test_engine import body, duel  # noqa: F401
-from tests.combat.test_sight import play, runner, street  # noqa: F401
+from tests.combat.test_firing_view import play, runner, street  # noqa: F401
 
 
 @pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])

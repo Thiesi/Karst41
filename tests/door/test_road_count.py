@@ -6,7 +6,7 @@ import pytest
 
 from karst41.content.loader import ContentTree, load_content
 from tests.character_helpers import place
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
 RADIO = "sodium-tin-halo", (31, 14)

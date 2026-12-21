@@ -11,7 +11,7 @@ from karst41.content.validate import validate
 from karst41.server.clock import TICK_HZ
 from karst41.server.npcs.outings import AT_STOP, GIVE_UP, SEAT, STANDING, weight
 from karst41.server.world.actors import Actor
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
 

@@ -12,7 +12,7 @@ from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
 from karst41.server.views.by_street import GLANCE
 from karst41.server.views.zone_view import Perception, build
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
 

@@ -7,7 +7,7 @@ import pytest
 from karst41.content.loader import ContentTree, load_content
 from karst41.server.commerce import CommerceMenu
 from karst41.server.items import CONSUMABLE_SECONDS, protection
-from tests.combat.test_sight import play
+from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
 
