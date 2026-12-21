@@ -568,7 +568,15 @@ class Dialogue:
                 # The public speaker picks the image. Never send the face of
                 # an actor using a cover, even to someone who knows the name.
                 portrait = 'face-' + talker.id
-        title = label+(' - '+talker.title if talker.title else '')
+        subtitle = talker.title
+        if talker.terminal and not screen.contact.lattice and actor is None:
+            # A public, wired voice at a fixture. No actor, whereabouts
+            # or recruitment privilege is implied by the receiver.
+            if 'face-' + talker.id in self.content.pictures:
+                portrait = 'face-' + talker.id
+            if talker.faction and (player := self.game.players.get(session.player_id)):
+                subtitle += f'   Standing {player.standing.get(talker.faction, 0):+d}'
+        title = label+(' - '+subtitle if subtitle else '')
         hint = ('Choose an action; move' if offers else 'Move') + ' or Esc/B leaves'
         body = menu(title, [], 0, screen.line,
                     'Choose an action  Esc/B leaves' if screen.contact.lattice else hint)

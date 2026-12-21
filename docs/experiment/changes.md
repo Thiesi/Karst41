@@ -448,3 +448,15 @@ At Central the glove on its hook gives way to two little handprints
 in the steam. Both routes through the conversation are tested.
 The Halo has a second point of view across three screens at Vesper's
 end of the bar.
+
+### The count on the road
+
+A stage intercom and a field radio on the Ferrymen's table at the Halo
+are two ends of another optional exchange. Try both orders. You can
+take a request or find the record on your own. No pay, credits or
+item transfer. The singer's line belongs to the existing road rules.
+The radio uses real standing and gives the rules for joining. It is
+a way to speak to someone on the road, with the usual proximity,
+dialogue and saved reply checks. Recruitment stays with Wake Hall
+and placed recruiters. See game design §7 and entities §1.11. Two
+new illustrations of the instruments stand in for the distant voices.

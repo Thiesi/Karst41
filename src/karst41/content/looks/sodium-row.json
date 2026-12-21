@@ -73,17 +73,103 @@
     "Somebody laughs too loud in a doorway behind you."
   ],
   "observations": [
-    {"rect": [1, 8, 12, 8], "text": "A strip of brass in the road says NOBODY DRAWS.", "night": "The first door spills blue light across your boots."},
-    {"rect": [1, 2, 20, 6], "text": "The upstairs clock has no minute hand."},
-    {"rect": [21, 2, 16, 8], "text": "There are spare boots on hooks above the seats."},
-    {"rect": [20, 18, 14, 4], "text": "You feel the bass in the loose screws of the stage."},
-    {"rect": [35, 2, 18, 9], "text": "One note holds so long it seems to come from you."},
-    {"rect": [42, 17, 18, 5], "text": "A thumb has worn the corners off the high cards."},
-    {"rect": [61, 8, 10, 6], "text": "You can count the shifts in the cuts on the post."},
-    {"rect": [73, 1, 25, 8], "text": "Two letters are out. Both are R."},
-    {"rect": [81, 9, 10, 5], "text": "The light over the Halo is a ring of welded cans."},
-    {"rect": [1, 23, 89, 3], "text": "In the alley you can hear the glasses being washed."},
-    {"text": "The bars have separate doors and the same drain.", "night": "Streetlight floats in a skin of oil."}
+    {
+      "rect": [
+        1,
+        8,
+        12,
+        8
+      ],
+      "text": "A strip of brass in the road says NOBODY DRAWS.",
+      "night": "The first door spills blue light across your boots."
+    },
+    {
+      "rect": [
+        1,
+        2,
+        20,
+        6
+      ],
+      "text": "The upstairs clock has no minute hand."
+    },
+    {
+      "rect": [
+        21,
+        2,
+        16,
+        8
+      ],
+      "text": "There are spare boots on hooks above the seats."
+    },
+    {
+      "rect": [
+        20,
+        18,
+        14,
+        4
+      ],
+      "text": "You feel the bass in the loose screws of the stage.",
+      "picture": "scene-mike",
+      "night": "A lone earphone hangs from the sound desk."
+    },
+    {
+      "rect": [
+        35,
+        2,
+        18,
+        9
+      ],
+      "text": "One note holds so long it seems to come from you."
+    },
+    {
+      "rect": [
+        42,
+        17,
+        18,
+        5
+      ],
+      "text": "A thumb has worn the corners off the high cards."
+    },
+    {
+      "rect": [
+        61,
+        8,
+        10,
+        6
+      ],
+      "text": "You can count the shifts in the cuts on the post."
+    },
+    {
+      "rect": [
+        73,
+        1,
+        25,
+        8
+      ],
+      "text": "Two letters are out. Both are R."
+    },
+    {
+      "rect": [
+        81,
+        9,
+        10,
+        5
+      ],
+      "text": "The light over the Halo is a ring of welded cans."
+    },
+    {
+      "rect": [
+        1,
+        23,
+        89,
+        3
+      ],
+      "text": "In the alley you can hear the glasses being washed."
+    },
+    {
+      "text": "The bars have separate doors and the same drain.",
+      "night": "Streetlight floats in a skin of oil."
+    }
   ],
   "labels": {
     "row-public-1": "Public",
@@ -98,7 +184,7 @@
   },
   "ways": [
     [90, 12, "The Tin Halo", "Follow the lit cans to the east door. Drinks and paid work. Keep your weapon down."],
-    [26, 21, "Stage", "Under the sign gantry. The same hand chalks the running order on both sides of the curtain."],
+    [26, 21, "Stage", "Under the sign gantry. E takes the earpiece at the intercom. A brass button for the old songs."],
     [52, 19, "Card table", "The short leg rests on a stack of old tram tickets. Watch a hand."],
     [40, 16, "Public terminal", "Midway along the strip. A length of clean cloth hangs from the jack."],
     [60, 21, "Night pharmacy", "Three prices in the window. The ink has run on two."],

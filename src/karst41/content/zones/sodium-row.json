@@ -192,7 +192,8 @@
       "kind": "light",
       "essential": false,
       "params": {
-        "name": "Row stage"
+        "name": "Row stage",
+        "dialogue": "sound-check"
       }
     },
     {

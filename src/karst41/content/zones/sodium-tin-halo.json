@@ -96,6 +96,7 @@
       "essential": false,
       "params": {
         "name": "Ferrymen liaison",
+        "dialogue": "field-set",
         "inspect_verb": "look at"
       }
     },
