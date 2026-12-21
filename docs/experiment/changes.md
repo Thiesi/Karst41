@@ -1495,3 +1495,28 @@ walking scenes on the new server match the old actor trace, HP, inputs
 and successful movement exactly. Eight even keep the old emitted frame
 hash, despite the new full view body. A delta need not repeat static
 information. The 38 foundation and S43 output tests passed.
+
+### Stopping while a city is loading
+
+A real first copy and validation on this Windows host could take longer
+than the two seconds allowed by the existing SIGTERM regression. It failed
+on the original branch too. A larger art library only makes the problem
+worse. Cancelling during preparation now stops at a file or phase boundary
+and cleans up only our unpublished staging tree. Once publication starts,
+finish the swap and version write. Don't roll back a published world.
+Create each parent directory once during the copy.
+
+Until publication, a cancelled start uses the session-only Core, the same
+credentials, stop latch, writer pump and ordered close as an ordinary
+shutdown. No listener, world reconciliation, heap freeze, tick or character
+saves. Its status has no content hash. After the swap the normal world path
+still handles a latched request. No new signal handlers, partial admissions,
+migration policy, copy bypass or change to the shutdown deadline.
+
+The original two-second test passed unmodified (0.32 s call here).
+Two new checks interrupt the second file of an upgrade and request stop
+after rebuilding the world. Check the old version, local text, secret,
+writer close, retry and release of the lease. Lifecycle, review regressions,
+S47 live writer and heap checks had 30 passes and one platform skip.
+This measures response to cancellation. The three-second start budget
+still needs its own measurement.
