@@ -1394,3 +1394,32 @@ The price, personal receipt, presentations and introductory records
 passed 69 checks. A separate set on work boards and keymaps
 produced 74 passes and four old HUD hint comparisons. See the
 final verification for the later disposition of screen baselines.
+
+### Through the square
+
+On the way to a mark, sign or person, > changes your pace. Esc
+stops you. Normal movement, an action or opening help still takes
+over. This is a new binding on both keymaps, replacing the earlier
+experiment's any-key promise. You can spend stamina to shorten
+an uneventful trip, at the risk of leaving a drone behind or coming
+into a fight winded. It is your choice on each walk. The first
+step you can't afford drops you to a walk. Your regained stamina
+stays yours until you ask again. No simultaneous run across a
+door, activation, saved preference or movement time change. This
+uses game §§3.1 and 5.2 including the water, shock, modifiers,
+load and obstruction rules. Still at most one guided step per
+published tick even with Sprint Legs.
+
+In a deterministic comparison on a new Hardline with live residents,
+the four walks after leaving the Hall, ending beside Vesper, took
+44.6 seconds of movement. Asking for a sprint once per walk made
+that 34.8 seconds. That excludes the time between walks. Both
+reached the same four stops at 80 by 24, 120 by 36 and 132 by 50.
+The tests also cover the water in the Plaza fountain and stopping
+on a hit, a disconnect or a local key, at both speeds.
+
+Both choices at a fork stay on the key line at all sizes. A latch
+you can work with your hands used to say "hack" on the large
+display. The vi test now reads the actual keymap in the welcome.
+It checks both times and the objective in the new composition and
+retains the old rendering's own reference.

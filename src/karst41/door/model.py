@@ -350,9 +350,11 @@ class Display:
         """The job has its own line. Keep what E and J will do in sight."""
         width = self.layout.hint.width
         objective = body['objective']
-        # The wide NOW panel already gives both routes and their prices.
-        # At smaller sizes a way replaces only the key it actually owns.
-        ways = chrome.objective_parts(objective)['ways'] if street.job_line(body, self.layout) else []
+        # At a fork keep both prices on the key row. The verb on
+        # shared hardware can describe one method as if it were the other.
+        choices = len(objective.get('approach') or ()) > 1
+        ways = (chrome.objective_parts(objective)['ways']
+                if choices or street.job_line(body, self.layout) else [])
         locked = {way.split(' ', 1)[0].upper() for way in ways}
         context = [(p, name) for p, name in context
                    if not set(p.split(' ', 1)[0].upper().split('/')) & locked]
@@ -750,8 +752,17 @@ class Display:
                   and (shown.get('kit') or {}).get('mode') == 'unit'):
                 hint = '? help  ↑↓ choose drone  T sends it to your current target'
             elif zone_hint and shown.get("walking"):
-                title = truncate(str(shown["walking"]["title"]), self.layout.hint.width - 32)
-                hint = f"Walking / {title}    Any key stops"
+                walk = shown["walking"]
+                moving, controls = "Walking", "Esc stops"
+                if pace := walk.get("pace"):
+                    if walk.get("running"):
+                        moving = "Running"
+                        controls = f"{shown['me']['sta']:g} stamina   {pace} walk   Esc stops"
+                    else:
+                        controls = f"{pace} run (uses stamina)   Esc stops"
+                room = self.layout.hint.width - display_width(moving + controls) - 6
+                title = truncate(str(walk["title"]), max(0, room))
+                hint = f"{moving} / {title}   {controls}"
             elif zone_hint and self.observing:
                 hint = self._observe_hint(shown)
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):

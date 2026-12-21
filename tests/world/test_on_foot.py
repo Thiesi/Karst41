@@ -108,7 +108,7 @@ def test_menu_through_the_real_door_then_walk_then_take_the_stairs(city: Content
     reader.go('enter')
     assert reader.avatar.walking
     reader.advance()
-    assert 'Any key stops' in reader.screen()
+    assert 'Esc stops' in reader.screen() and '> run' in reader.screen()
     assert reader.display.body['walking']['trail']
     previous = reader.actor.position
     deadline = reader.actor.cooldowns["move"]
@@ -150,13 +150,74 @@ def test_job_mark_goes_round_the_block_and_stops_before_the_hatch(city: ContentT
     assert not reader.avatar.travel
 
 
+@pytest.mark.parametrize("map_id", ["arrows", "vi"])
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_3_1_5_2_change_pace_only_on_the_current_walk(
+    city: ContentTree, map_id: str, size: tuple[int, int],
+) -> None:
+    r = Reader(city, start=(50, 21), size=size, errand=True)
+    r.session.keymap_id = r.display.selected_keymap = map_id
+    here, full = r.actor.position, r.actor.stamina
+    r.go(">")
+    assert r.actor.position == here and not r.avatar.walking
+    r.go(".")
+    assert r.avatar.walking and not r.avatar.walking.running
+    assert "> run (uses stamina)" in r.screen()
+    r.go(">")
+    assert r.actor.last_sprint_tick == r.game.clock.now_tick()
+    assert r.actor.cooldowns["move"] == r.actor.last_sprint_tick + 1
+    assert r.actor.stamina == full - 2
+    r.advance()
+    assert r.actor.stamina == full - 4
+    page = r.screen()  # Allow the door's 10 Hz paint interval.
+    assert "Running / " in page and "> walk   Esc stops" in page
+    r.go(">")
+    assert r.actor.stamina == full - 3
+    assert r.actor.cooldowns["move"] == r.game.clock.now_tick() + 2
+    assert not r.avatar.walking.running
+    r.go("escape")
+    assert not r.avatar.walking
+    r.go(".")
+    assert r.avatar.walking and not r.avatar.walking.running
+
+
+def test_3_1_5_2_tiring_drops_to_a_walk_and_never_uses_the_door(city: ContentTree) -> None:
+    r = Reader(city, errand=True)
+    r.advance((".", ">"))
+    assert r.avatar.walking and r.avatar.walking.running
+    r.actor.stamina = 2
+    r.advance()
+    assert r.actor.stamina == 0
+    now = r.game.clock.now_tick()
+    # The first diagonal is through the Plaza fountain. Even a sprint
+    # here costs two ticks. The second step is back on dry stone.
+    assert r.actor.position == (48, 22)
+    assert r.actor.cooldowns["move"] == now + 2
+    r.advance()
+    assert r.actor.position == (48, 22) and r.actor.stamina == 1
+    r.advance()
+    assert not r.avatar.walking.running and r.actor.stamina == 2
+    assert r.actor.position == (49, 23)
+    assert r.actor.cooldowns["move"] == now + 4
+    for _ in range(90):
+        r.advance()
+        if not r.avatar.walking:
+            break
+    assert r.actor.last_sprint_tick == now
+    assert not r.avatar.walking and r.actor.zone == 'core-plaza'
+    assert r.display.body['focus']['label'] == 'Sodium Row'
+    assert not r.avatar.travel
+
+
+@pytest.mark.parametrize('running', [False, True])
 @pytest.mark.parametrize("interrupt", ["escape", ".", "?", "ctrl-p", "ctrl-x", "=", "i", "hit", "disconnect"])
-def test_walking_yields_before_another_step(city: ContentTree, interrupt: str) -> None:
+def test_walking_yields_before_another_step(city: ContentTree, interrupt: str, running: bool) -> None:
     r = Reader(city, errand=True)
     r.go('.')
     assert r.avatar.walking
-    r.advance()
+    r.advance(('>',) if running else ())
     assert r.actor.position != (47, 21)
+    assert r.avatar.walking.running == running
     here = r.actor.position
     if interrupt == "hit":
         r.actor.health -= 1

@@ -113,9 +113,11 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         if walk:
             second.append(f'While you look, {walk} walks over. People can move on.')
     if walk:
-        second.extend([f'{walk} walks to your mark. Press any key to stop. Use {e} when you arrive.',
+        second.extend([f'{walk} walks to your mark. Esc stops. Use {e} when you arrive.',
                        f'If two things are in reach, {walk} gives the mark priority.',
                        f'Without a mark, {walk} lists places on this street.'])
+    if walk and (pace := key('walk_pace')):
+        second.append(f'On the way, {pace} runs until you tire. Press it again to walk.')
     if foot.get('map'):
         second.append(f"{foot['map']} then W lists places even during a job. Enter walks.")
     if not signed:

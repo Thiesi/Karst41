@@ -216,6 +216,10 @@
     "walk_route": {
       "context": "zone",
       "label": "walk to the mark or pick a local sign"
+    },
+    "walk_pace": {
+      "context": "zone",
+      "label": "run or walk on your current route"
     }
   },
   "keymaps": [
@@ -402,6 +406,9 @@
         ],
         "walk_route": [
           "."
+        ],
+        "walk_pace": [
+          ">"
         ]
       }
     },
@@ -575,6 +582,9 @@
         ],
         "walk_route": [
           "."
+        ],
+        "walk_pace": [
+          ">"
         ]
       }
     }

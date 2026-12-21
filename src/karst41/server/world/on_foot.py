@@ -41,6 +41,7 @@ class Walk:
     started: int = 0
     landings: tuple[Tile, ...] = ()
     person: str = ''
+    running: bool = False
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -65,7 +66,7 @@ def wayfinding(name: str, signs: tuple[Sign, ...], position: Tile, cursor: int) 
             ('East ' if dx > 0 else 'West ') + str(abs(dx)) if dx else '',
             ('South ' if dy > 0 else 'North ') + str(abs(dy)) if dy else '') if s)
         rows.append({'id': 'sign-' + str(i), 'cells': [label, course or 'Here']})
-    detail = signs[cursor][3] + '\n\nYou walk there. Any key breaks your stride.'
+    detail = signs[cursor][3] + '\n\nYou walk there. Esc stops you before the next step.'
     result = menu('ON FOOT / ' + name, rows, cursor, detail,
                   'Up/Down reads  Enter walks  Esc/B returns', 'walk')
     result['columns'] = ['Sign', 'Direction']
@@ -104,7 +105,7 @@ def directory(zone: ZoneInstance, view: Perception, signs: tuple[Sign, ...],
                         "note": signs[body["cursor"]][3]}
         body["actions"].extend({"key": str((i+1) % 10), "label": "read"} for i in range(len(signs)))
         until = "1-9/0" if len(signs) == 10 else f"1-{len(signs)}"
-        body["hint"] = f"Up/Down or {until}  Enter walks  Any key stops  Esc/B back"
+        body["hint"] = f"Up/Down or {until}  Esc/B back  Enter walks  Esc stops the walk"
     return body
 
 

@@ -334,6 +334,15 @@ class ZoneSimulation:
         outcome = self.walk(session, avatar, frame, action, key, tick, interaction)
         self.voice_input(session, outcome, tick)
 
+    def change_pace(self, session: Session) -> bool:
+        """One stretch on the route already chosen. No standing preference."""
+        avatar = self.avatars.get(session.user_id)
+        if not avatar or avatar.actor.id != session.player_id or not avatar.walking:
+            return False
+        avatar.walking.running = not avatar.walking.running
+        self.published.pop(session.id, None)
+        return True
+
     def stop_walking(self, session: Session) -> bool:
         avatar = self.avatars.get(session.user_id)
         if avatar and avatar.walking and avatar.actor.id == session.player_id:
@@ -460,10 +469,16 @@ class ZoneSimulation:
         zone = self.world.zones[walk.zone]
         step = on_foot.next_step(zone, avatar.perception, actor, walk, body)
         if (not step or step[0] not in actor.visible or zone.tiles[zone.tile_id(step[0])].hazard
-                or zone.safety_at(step[0]) == 'open' or not move(actor, zone, step[1], tick)):
+                or zone.safety_at(step[0]) == 'open'
+                or not move(actor, zone, step[1], tick, sprint=walk.running)):
             self.stop_walking(session)
             self.log(session, "No clear path from here. Pick your next step.")
             return
+        # Game §§3.1, 5.2. Movement already spent the actual cost or
+        # took an ordinary step. Don't spend freshly recovered stamina
+        # on another sprint unless asked.
+        if walk.running and actor.last_sprint_tick != tick:
+            walk.running = False
         self.approach(session, avatar, zone)
         self.voice_input(session, "moved", tick)
         walk.here = actor.position
@@ -547,6 +562,8 @@ class ZoneSimulation:
         if walk := avatar.walking:
             body["walking"] = {"title": walk.title,
                                "trail": [list(tile) for tile, _ in walk.steps[:7]]}
+            if pace := keymap.bindings.get("walk_pace"):
+                body["walking"].update(pace=key_name(pace[0]), running=walk.running)
 
     def walk(self, session: Session, avatar: Any, frame: Frame, action: str, key: str, tick: int,
              interaction: Interaction | None) -> str:

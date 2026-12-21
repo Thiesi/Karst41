@@ -417,6 +417,8 @@ class Core:
         action = key_action(self.keymap, session, frame)
         street = self.characters.sim if self.characters else self.simulation
         if street and session.role == 'caller':
+            if action == 'walk_pace' and street.change_pace(session):
+                return
             stopped = street.stop_walking(session)
             if action == 'walk_stop' or stopped and action == 'walk_route':
                 return
