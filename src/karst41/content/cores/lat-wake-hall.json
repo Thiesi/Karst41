@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-wake-hall",
+  "seal": "wire-hand",
   "name": "Wake Hall",
   "owner": "sablier",
   "owner_kind": "faction",

@@ -680,7 +680,9 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 details += hint
         for index, (text, role) in enumerate(details[:free]):
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
-    job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
+    job_word = render_side(buffer, body, layout, palette, cells,
+                           job_label(body, marked, item if item_hidden else None),
+                           places_shown=bool(boxes and places_fit(body, boxes, glyphs)))
     transition = body.get("transition")
     if transition and field is None:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
@@ -694,7 +696,8 @@ def heading(name: str, width: int) -> Row:
 
 
 def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
-                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None) -> bool:
+                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None,
+                *, places_shown: bool = False) -> bool:
     """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM.
     `marked_label` (#350 4f, from `job_label`): JOB's second row reads
     `<label>  marked` in place of the cost; None keeps it as today. True
@@ -814,7 +817,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         job = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight')]
     job_head = [(action, 'ui_highlight')] if objective else []  # JOB at one row: today's cut label.
     job_wrap: list[Row] = []
-    if job and (cost or marked_label is not None) and display_width(action) > side_w:
+    if job and (cost.strip() or marked_label is not None) and display_width(action) > side_w:
         # #316 stumble (b3) (presentation lead 7499961374): where the panel
         # has a free row, the action wraps at whole words to two rows before
         # JOB's second row; with none, today's ladder and its cut stay.
@@ -909,6 +912,16 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     status = status or last_resort()
     if level == 0 and job_wrap and len(wide := build(0, wrap=True)) == len(status)+1 <= height:
         status = wide  # Only a free row: the rig keeps its form.
+    # The job and the rig have first use of these rows. On the plans
+    # too small for *all* the place lines, show this room's public one
+    # if it fits whole. Never add a caption to a Liar's unverified map.
+    if (level == 0 and illustrated and not room_rows and not phone and not body.get('observation_label')
+            and len(status)+2 <= height):
+        label = [(body.get("label", ""), "text")]
+        note = wrapped(room.get("place", ""), side_w)
+        if not places_shown and len(status)+2+len(note) <= height:
+            label += [(line, "muted") for line in note]
+        status += section('ROOM', label)
     for index, (text, role) in enumerate(status[:height]):
         # S48e (presentation lead): a side-panel row too wide for the panel
         # is cut at a whole word, as terminal UI 6 cuts names (#261).

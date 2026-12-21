@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-tin-halo",
+  "seal": "wire-tab",
   "name": "Tin Halo",
   "owner": "vesper",
   "owner_kind": "npc",

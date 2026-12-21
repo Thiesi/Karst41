@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-civic-ledger",
+  "seal": "wire-slip",
   "name": "Civic Ledger",
   "owner": "civic",
   "owner_kind": "institution",

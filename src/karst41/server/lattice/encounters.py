@@ -1316,7 +1316,8 @@ class Encounters:
                      {"id": "risk:"+core_id, "cells": ["Enter with NPC risk", "BLACK ICE may injure body"]}]
                     if core_id else []) + [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]}]
         room = instance.graph.room(presence.room)
-        rows = self.contract_rows(presence)+[{"id": "ice:"+i.id, "cells": [i.template.name, f"{display_number(i.integrity)} integrity", i.phase]}
+        rows = self.contract_rows(presence)+[{"id": "ice:"+i.id, "cells": [i.template.name,
+                 f"{display_number(i.integrity)} integrity", "spent" if i.spent else i.phase]}
                 for i in self.defenders(presence)]
         for ice in self.defenders(presence):
             if ice.template.class_ == "liar" and instance.id not in presence.verified_maps:
@@ -1523,8 +1524,11 @@ class Encounters:
             mine = any(pid == presence.player_id for _, pid in plan)
             if ice.shots >= shots:
                 rate = float(params.get('surviving_trace_per_second', 0))
-                intent = (f"done firing, now +{display_number(rate)} trace a second until broken"
-                          if rate else "spent. No more shots")
+                if ice.spent:
+                    intent = "spent. No more shots"
+                    fears = "Pick still breaks it. Or leave it alone."
+                else:
+                    intent = f"done firing, now +{display_number(rate)} trace a second until broken"
             elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
@@ -1536,7 +1540,7 @@ class Encounters:
             # Use the same gate as move() and data_barrier(). B remains
             # available and a key can open the gate for just one caller.
             closed = ice.blocks(self.clock.now_utc().timestamp()) and ice.id not in presence.opened
-            intent = "blocks passage. B retreats" if closed else "gate open"
+            intent = "blocks passage. Retreat open" if closed else "gate open"
         elif kind == "liar" and core not in presence.verified_maps:
             intent = "one thing in this room isn't real"
         return {"intent": intent, "fears": fears, "short": short}
@@ -1682,7 +1686,7 @@ class Encounters:
             body["presences"] = [{**row, "cell": self.lat.presences[row["id"].removesuffix(":presence")].room}
                 for row in body["presences"]]
             body["room"] = [{"id": ice.id, "name": ice.template.name, "role": ice.template.role,
-                "trigger": ice.template.trigger, "phase": ice.phase, "integrity": ice.integrity,
+                "trigger": ice.template.trigger, "phase": "spent" if ice.spent else ice.phase, "integrity": ice.integrity,
                 "maximum": ice.maximum, "target": ice.target, "counter": ice.template.counter_label,
                 "damage": ice.attack, "meat": ice.meat_damage,
                 "black_ice": (instance.id, ice.id) in presence.surveyed_black,
@@ -1716,7 +1720,9 @@ class Encounters:
                         row["phase"] = f"{phase} {remaining/TICK_HZ:.1f}s"
             room = graph.room(presence.room)
             if graph.spec.training:
+                wires = self.defenders(presence)
                 body["wire_lesson"] = {
+                    "spent": bool(wires) and all(guard.spent for guard in wires),
                     "select": self.keys(presence, "{target_next}"),
                     "open": self.keys(presence, "{interact}"),
                     "naming": self.game.unread(player.id),
@@ -1798,12 +1804,29 @@ class Encounters:
             result = menu(title, rows, screen.cursor, detail,
                           self.lat.jack_key(session)+" escape  Esc/B returns without acting")
             result.update(me=body['me'], scope=body['scope'], sector=body['sector'],
+                          body_safety=body['body_safety'],
                           black_risk=body.get('black_risk', False), jack_key=self.lat.jack_key(session).lower())
             if screen.kind == "room":
                 if not rows:
                     result['actions'] = []
                 if instance and not presence.descent:
                     self.reading(result, body, room, control, stats, presence)
+            if not result.get("reading"):
+                # The seal belongs to the public contact. Never derive it
+                # from defenders, unread data, the owner or a hidden link.
+                at = next((r["id"][6:] for r in rows if r["id"].startswith("enter:")), None)
+                spec = instance.graph.spec if instance else self.content.cores.get(at)
+                alarms = []
+                if instance:
+                    for guard in body['room']['ice']:
+                        if guard['intent']:
+                            alarms.append([guard['name'], guard['intent']])
+                result["circuit"] = {
+                    "label": body["label"], "seal": getattr(spec, "seal", ""),
+                    "page": screen.kind, "theme": body.get("theme", ""),
+                    "alarms": alarms, "stats": stats,
+                    "body": body['body_zone'], "safety": body['body_safety'],
+                }
             return "menu", result
         return "lattice", body
 

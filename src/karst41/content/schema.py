@@ -667,6 +667,8 @@ class Core:
     affiliation: str | None = None
     trace_policy: Literal["civic", "corporate", "black", "street", "none"] | None = None
     entry: str | None = None
+    seal: str = ""
+    """A public picture on the cabinet, with no facts about its rooms."""
     floor_plan: bool = False
     """#350 4c: the rooms' authored positions mirror a real place, so the door
     may draw them as its floor plan. An opt-in, never inferred from size."""

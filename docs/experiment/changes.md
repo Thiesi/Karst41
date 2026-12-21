@@ -1196,3 +1196,85 @@ speaker, object, person or destination. Labels and verbs include
 boarding and the state of doors already in sight. No original pin
 or historical approval was overwritten. All changes remain subject
 to review.
+
+### Read it at the door
+
+At the terminal floor I kept losing the address just as I got
+within range of the person who could help me. Keep one short job
+line on the seam between the floor and the log. It takes the
+objective out of the side panel on short screens or when that
+space goes to a crew, fight or train. It follows the active stage,
+including quantities. On tall screens the side panel can keep it.
+The key row names the next act and the binding that really works
+here. Go that last step with the walk key if you need to. It stops
+offering that step once you are on the mark.
+
+Keep Vesper's name in the spare space beside her when the counter
+or a wall gets in the way. The street guide's first page gives
+the incidentals their meanings, including the protection of a
+Pocket, the hardware and the speech marks. The next page shows
+how to find a door, ride, speak and check your way back. The
+complete binding list follows. This replaces the old help order.
+
+### The city looks back
+
+Civic has your picture. At the Meridian jacks the plate on the
+Warden desk shows the name and the seconds left on the caller's
+own heat. It can only come up with the live hardware in view. The
+status, the personal record and the street share one server clock.
+Only the caller sees their own countdown, even beside another runner.
+No new records, pursuit rule, location reports or changes of duration.
+
+Heat alone no longer takes the place of the street or keeps you
+from checking a sign. Actual danger does. Keep the threat words
+up even on another page. The registry warning inside the
+Ledger, the face above the fountain and the slip printed at the
+chair should read as different parts of the same visit.
+
+### Holding fire
+
+Toll's companion looked like a fourth enemy in the fight. Bright
+hostile tools, bearings and a sight on the open floor distinguish
+them now. The combat panel has room for a full name. Even a small
+terminal can still lead with the actual trigger. Only an aimed
+shot leaves a hit or miss on the sight, only until the current
+weapon cycle ends. The ordinary log still has each result.
+
+When the target goes, a held trigger falls silent during combat.
+It cannot turn on the next machine or a bystander. Table-driven
+partial receipts give the first and second confirmed falls each
+a line of their own. No delay in a fight. A refused write has no
+such effect. The finishing notice and combat rules stay intact.
+Grades two through four get their own notices. The grade
+five promise and the ninety days remain separate.
+
+### Read it with one hand on the glass
+
+The practice sheet, the cabinet latch, the Halo and the Ledger have
+four public contact marks. Any core may name such a seal. The marks
+can appear on entry and inspection, separately from any real data
+or control states. No character need have entered the core before.
+Rework the hand at the terminal floor and keep the compact drawing
+on a tall narrow screen. Try opening the file from under the wire
+as well as breaking it.
+
+Carry the caller's location, safety and the current alarm through
+selection. Keep the shot, damage, phase and selection in the choice
+check. Like a latch nearing reset, the two Tripwire countdowns can
+tick in transit. Both formats are anchored to their entire lines.
+The test delays a choice through part of a volley, sees a cast
+interrupted, recovers and copies the sheet. No new terms of
+consent. Selecting the second entrance still takes an explicit
+choice. The plain route still refuses dangerous feedback.
+
+Two corrections to the earlier #350 wording need sign-off before
+adoption. A zero-trace practice wire is spent after its last hit.
+The Turnstile can refuse you the way forward or access to a source,
+but the route back stays open. It knows if you used a key. The
+ordinary wire that adds ten trace points a second remains dangerous.
+The three-frame transition runs up or down the divider. This
+replaces an empty return grid and an entry caption which could
+cover the caller. The real street and the real numbers are in
+place on the first frame back. This changes presentation and
+publication during those ticks, with the same escape channel,
+interruptions, subscriptions and disposition of the physical body.

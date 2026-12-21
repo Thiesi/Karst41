@@ -91,6 +91,8 @@ def contact(body: View) -> tuple[str, str, str]:
                     "After naming, Q then J reads it." if lesson["naming"] else "Q then J reads it upstairs.")
         return ("ON FILE", lesson["open"]+"    Read the sheet here", "B takes you back upstairs.")
     if room['ice']:
+        if lesson.get('spent'):
+            return ("SPENT", lesson['open']+"    Open the room", "Choose the file, then Enter.")
         if not target:
             return ("LIVE WIRE", lesson['select']+"  Select the Tripwire", "Only your link takes damage.")
         pick = next((r for r in me['rig'] if r.get('program') == 'prg_pick'), None)
@@ -104,15 +106,16 @@ def practice(buf: CellBuffer, rect: Rect, paint: Paint, body: View) -> None:
     palette = paint.palette
     width = 38 if rect.width >= 79 and rect.height >= 16 else 18
     left = rect.x + (rect.width-width)//10
-    hand = Rect(left, rect.y, width, rect.height)
+    height = min(9, rect.height) if width == 18 else rect.height
+    hand = Rect(left, rect.y+(rect.height-height)//2, width, height)
     if not paint.pictures.draw(buf, 'wire-hand', hand):
         # A newer server can omit an oversized illustration set.
         for j in range(1, hand.height-1):
             glyph = "╔"+"═"*(width-6)+"╗" if j == 1 else "╚"+"═"*(width-6)+"╝" if j == hand.height-2 else (
                 "║"+"░"*(width-6)+"║")
-            buf.put(left+2, rect.y+j, glyph, palette.style("wire_sea", bg=DARK))
+            buf.put(left+2, hand.y+j, glyph, palette.style("wire_sea", bg=DARK))
     state, command, note = contact(body)
-    live = bool(body['room']['ice'])
+    live = bool(body['room']['ice']) and not body['wire_lesson'].get('spent')
     accent = 'wire_red' if live else 'wire_sea'
     if live:
         y = rect.y+rect.height//2
@@ -442,6 +445,120 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                     buf.put(x0, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
             if cap-len(lines) >= 2:
                 buf.put(x+2, y+h-2, '░'*inner, palette.style('wire_trace', bg=fill))
+
+
+def transcript(lines: list[str], width: int) -> list[str]:
+    """Respect the spaces between a printed field and its answer.
+    Give short, capitalised marginal notes their own line.
+    """
+    page: list[str] = []
+    for line in lines:
+        label, gap, rest = line.partition('   ')
+        if gap and label.isupper():
+            page.extend(['', label])
+            page.extend(wire.wrapped(rest, width))
+            page.append('')
+        elif line.isupper() and display_width(line)+4 <= width:
+            page.extend(['', '  '+line+'  ', ''])
+        else:
+            page.extend(wire.wrapped(line, width))
+    return page
+
+
+def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
+    """Inspect an actual contact without losing its face or the clock.
+    No art has priority over the full cost, risk or choice. Long records
+    and unusually crowded controls keep the scrollable common menu.
+    """
+    info = body['circuit']
+    palette = paint.palette
+    rows, selected = body.get('rows', []), body.get('cursor', 0)
+    if not isinstance(selected, int) or not 0 <= selected < len(rows):
+        return False
+    page = info['page']
+    read = page in ('record', 'evidence')
+    rig = page in ('rig', 'binding')
+    width = min(rect.width-4, 114)
+    left = rect.x+(rect.width-width)//2
+    right = left+width
+    title = str(body['title']) if read else str(info['label']).upper()
+    place = 'BODY   ' + info['body'] + '   ' + info['safety'].upper()
+    stats = info['stats'].replace("  INT ", "  INTEG ", 1)
+    consequence = body['me'].get('trace_next') or ''
+    if (display_width(title+place)+2 > width or display_width(stats+consequence)+2 > width
+            or width < 50 or DARK not in palette.roles):
+        return False
+    labels = ['  '.join(map(str, r['cells'])) for r in rows]
+    help_line = 'Esc/B   Back' if read else 'Enter   Select     Esc/B   Back'
+    if len(labels) > 1 and not read:
+        help_line = '↑↓   Choose   ' + help_line
+    alert = [name+'    '+action for name, action in info['alarms']]
+    if body.get('black_risk'):
+        alert.insert(0, 'BLACK ICE / BODY RISK')
+    # The first line is shown separately. Keep every detail and row of
+    # a normal dialog. A short document can be read whole as one page.
+    detail = str(body['detail']).removeprefix(info['stats']).strip()
+    size = 38 if width >= 92 and rect.height >= 23 else 20
+    candidates = [size, 20, 0] if info['seal'] and not rig else [0]
+    for w in dict.fromkeys(candidates):
+        if w and not paint.pictures.get(info['seal'], 9 if w == 20 else 18):
+            continue
+        x = left+w+3 if w else left
+        col = right-x
+        if w == 0 and col > 82:
+            col = 82
+            x = left+(width-col)//2
+        if not read and any(display_width(item)+2 > col for item in labels):
+            continue
+        caption = [] if read else wire.wrapped(detail, col)
+        prose = transcript(labels, col) if read else labels
+        warnings = [line for item in alert for line in wire.wrapped(item, col)]
+        if (display_width(help_line) > col or any(display_width(s) > col for s in (*caption, *prose, *warnings))):
+            continue
+        gap = int(bool(warnings)) + int(bool(caption))
+        needed = len(prose) + len(warnings) + gap + len(caption) + 2
+        if needed <= rect.height-3:
+            break
+    else:
+        return False
+    ink = light(info, palette)
+    alert_choice = rows[selected]['id'].startswith(('risk:', 'descend'))
+    y = rect.y+max(0, (rect.height - max(needed, 18 if w == 38 else 9) - 5)//2)
+    buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
+    buf.put(left, y, title, palette.style(CURRENT, bg=DARK))
+    buf.put(right-display_width(place), y, place, palette.style('warning' if body.get('black_risk') else ink, bg=DARK))
+    buf.put(left, y+1, stats, palette.style('text', bg=DARK))
+    buf.put(right-display_width(consequence), y+1, consequence, palette.style('warning', bg=DARK))
+    y += 3
+    spare = rect.bottom-y-needed
+    if w:
+        height = 18 if w == 38 else 9
+        top = min(y+max(0, (needed-height)//2), rect.bottom-height)
+        paint.pictures.draw(buf, info['seal'], Rect(left, top, w, height))
+    y += min(4, spare//3)
+    for line in warnings:
+        buf.put(x, y, line, palette.style('warning', bg=DARK))
+        y += 1
+    y += int(bool(warnings))
+    for i, line in enumerate(prose):
+        chosen = i == selected and not read
+        if not read:
+            line = ('> ' if chosen else '  ') + line
+        tone = ('warning' if alert_choice else CURRENT) if chosen else 'text'
+        if chosen:
+            line += ' '*(col-display_width(line))
+        if read and line.isupper():
+            tone = 'paper_light'
+            chosen = line.startswith('  ')
+        buf.put(x, y, line, palette.style(tone, bg=DARK, reverse=chosen))
+        y += 1
+    if caption:
+        y += 1
+        for line in caption:
+            buf.put(x, y, line, palette.style('warning' if alert_choice else 'paper_light', bg=DARK))
+            y += 1
+    buf.put(x, y+1, help_line, palette.style(CURRENT, bg=DARK))
+    return True
 
 
 def reading(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:

@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-stairwell-c",
+  "seal": "wire-relay",
   "name": "Stairwell C cabinet",
   "owner": "kestrel",
   "owner_kind": "faction",

@@ -41,6 +41,10 @@ CHOICE_EXCLUDED_KEYS = frozenset({
 CHOICE_COUNTDOWNS = tuple(re.compile(pattern, re.MULTILINE) for pattern in (
     r'Deadline: \d+ s',                    # Contract card; expiry is re-checked when the server acts.
     r'Field window: \d+ s remaining',      # Contract stage window, the same.
+    # A Tripwire clock beside a room choice. Keep which shot of how
+    # many, the damage, the runner it will hit and any phase change.
+    r'^alarm in \d+\.\d s, (?P<keep>then \d+(?:\.\d+)? to you)$',
+    r'^(?P<keep>firing: hit \d+ of \d+) in \d+\.\d s$',
     r'NPC restoration in \d+ s',           # Service node in fault.
     r'Reservation: \d+ s',                 # Service node under repair.
     r'Expiry: \d+ s',                      # Allocated service node.

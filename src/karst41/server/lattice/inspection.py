@@ -23,8 +23,8 @@ def direction(row: View | None, room: View, blocked_by: str) -> str:
         return ("BLACK ICE can injure your body, even on safe ground. "
                 "Enter accepts this NPC risk. It gives other players no new rights.")
     if key.startswith('enter:'):
-        return ("Ordinary entry. If the link needs permission for BLACK ICE to hurt "
-                "your body, it refuses this route. You can back out.")
+        return ("Try this first. If BLACK ICE needs permission to hurt your body, "
+                "the link will refuse. You can back out.")
     if key.startswith(('read:', 'evidence:')):
         return "Read your record here. No new lift."
     if key.startswith('lift:'):
@@ -38,8 +38,9 @@ def direction(row: View | None, room: View, blocked_by: str) -> str:
         if blocked_by:
             return blocked_by+" blocks this file. Touching it can wake the defender. Target it first."
         if source:
-            cost = f"+{source['trace_cost']:g} base trace" if source['trace_cost'] else 'no trace'
-            return f"Enter starts a {source['cast_seconds']:g}s lift, {cost} on start. Hold still. Esc cancels."
+            cost = f"+{source['trace_cost']:g} base trace on start" if source['trace_cost'] else 'no trace'
+            verb = 'copies the file' if source['kind'] == 'text' else 'starts the lift'
+            return f"Enter {verb}. Hold still for {source['cast_seconds']:g}s, {cost}. Esc cancels."
     if key == "survey":
         return ("Listen here. Try a hold during sampling once you have recorded a signal."
                 if room else "Listen for hidden links to the next cells. Hold still during the survey.")

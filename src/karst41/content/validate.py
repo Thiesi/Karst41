@@ -1085,6 +1085,8 @@ class _Validator:
     def _check_rooms(self, core: s.Core) -> None:
         owner = ("cores", core.id)
         rooms = {r.id: r for r in core.rooms}
+        if core.seal:
+            self.ref("pictures", core.seal, owner, "seal")
         if len(rooms) != len(core.rooms):
             self.report(*owner, "room ids are not unique", "rooms")
         if core.training and len(core.rooms) != 1:

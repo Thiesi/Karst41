@@ -273,6 +273,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         pass
     elif kind == 'menu' and body.get('reading') and network.reading(buffer, body, layout.full_text_area, paint):
         pass
+    elif kind == 'menu' and body.get('circuit') and network.console(buffer, body, layout.full_text_area, paint):
+        pass
     elif kind == 'menu' and body.get('papers') and papers.render(buffer, body, layout, paint):
         pass
     elif kind == 'menu' and body.get('kit') and kit.inspect(buffer, body, layout, paint):
