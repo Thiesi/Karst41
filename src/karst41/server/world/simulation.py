@@ -80,6 +80,7 @@ class ZoneSimulation:
         self.arrivals: dict[str, on_foot.Walk] = {}
         self.overlays: dict[str, object] = {}
         self.external_views: dict[str, tuple[str, dict[str, Any]]] = {}
+        self.return_frame: Callable[[Session, int], int] | None = None
         self.departures = DepartureHolds()
         self.quilts = Quilts(world.content)
         self.locked_exits: set[tuple[str, str]] = set()  # S15-owned control state.
@@ -759,17 +760,20 @@ class ZoneSimulation:
             told = self.told_provider(session)
             quilts = self.quilts.totals.get(zone.id)
             heat = self.heat_provider(session, now)
+            returning = self.return_frame(session, ctx.tick) if self.return_frame else 0
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
                      services, bool(avatar.travel), by_street.period(ctx.tick, zone.id),
                      self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
-                     quilts, told, heat, self.speech_provider(session))
+                     quilts, told, heat, returning, self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
                 continue
             scouted,scouted_actors = self.scout_provider(session)
             body = build(avatar.actor, zone, avatar.perception, self.world.content,
                          session.caps["width"], session.caps["height"], local, night, ctx.tick,
                          scouted, scouted_actors, self.cover_relation_provider, told, quilts, heat=heat)
+            if returning and avatar.actor.stance == "normal":
+                body["transition"] = {"direction": "out", "frame": returning}
             body["me"].update(self.me_provider(session))
             body["me"].update(self.place_context(avatar.actor))
             if self.target_provider:

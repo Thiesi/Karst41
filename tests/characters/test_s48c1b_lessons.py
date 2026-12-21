@@ -308,6 +308,19 @@ def lift_record(game: HeadlessServer, client, presence) -> None:
     game.step(2)
 
 
+def test_6_1_the_spent_training_wire_does_not_claim_to_raise_trace(game: HeadlessServer) -> None:
+    client = game.connect()
+    game.step(2)
+    place(game, client, HALL, (34, 15))
+    act(game, client, Frame("key", {"k": "j", "t": 0}))
+    game.step(60)
+    lat = game.core.lattice
+    view = lat.sim.external_views[client.session.id][1]
+    wire, = view["room"]["ice"]
+    assert wire["name"] == "Training Tripwire" and wire["intent"] == "spent. No more shots"
+    assert view["me"]["trace"] == 0
+
+
 def test_the_terminal_lesson_enters_its_core_lifts_the_record_and_brings_it_back(game: HeadlessServer) -> None:
     client = game.connect()
     game.step(2)

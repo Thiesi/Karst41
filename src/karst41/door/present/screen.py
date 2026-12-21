@@ -300,6 +300,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
                       [('IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
                       [(truncate(handle, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
+    if kind in ('lattice', 'zone') and not flash and body.get('transition'):
+        network.pulse(buffer, layout.divider, paint, body['transition'])
     if kind == 'lattice' and (song := (body.get('event') or {}).get('song')):
         chrome.song(buffer, layout, paint, song)
     chrome.log(buffer, layout, paint, logs, now, danger_release, whole=whole, quoted=quoted)

@@ -66,7 +66,16 @@ def test_design_6_1_two_runners_body_subscription_and_public_loan(runners):
     intent(game, a, "lat.jack_out")
     assert a.session.player_id not in lattice.presences and actor(game, a).stance == "normal"
     assert a.session.subscribed == "core-plaza" and actor(game, a).position == original
+    # The return animation must never leave the player acting on a
+    # blank field with fictional integrity, even for the first frame.
+    assert a.session.id not in lattice.sim.external_views
+    back = lattice.sim.views[a.session.id].previous
+    assert back["kind"] == "zone"
+    assert back["body"]["me"]["zone"] == "core-plaza"
+    assert back["body"]["transition"]["direction"] == "out"
+    assert "transition" not in lattice.view(b.session, lattice.presences[b.session.player_id])
     game.step(3)
+    assert "transition" not in lattice.sim.views[a.session.id].previous["body"]
     assert a.session.id not in lattice.sim.external_views
 
 

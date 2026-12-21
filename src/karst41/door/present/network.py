@@ -65,6 +65,20 @@ def strip(buf: CellBuffer, rect: Rect, palette: Palette, active: str, bottom: bo
                 buf.put(x, y, ' ░', palette.style('wire_trace', bg=DARK))
 
 
+def pulse(buf: CellBuffer, line: Rect, paint: Paint, transition: View) -> None:
+    """Three contacts running along the seam. Never cover the caller's
+    location, warnings or log. The sky and map stay live during return.
+    """
+    down = transition['direction'] == 'in'
+    tip = transition['frame'] * (line.height-1) // 3
+    for i, (sign, ink) in enumerate(zip('█▓▒░', (CURRENT, 'wire_sea', 'wire_sea', 'wire_trace'))):
+        n = tip-i
+        if 0 <= n < line.height:
+            y = line.y+n if down else line.bottom-1-n
+            if buf.cells[y][line.x].glyph == '│':
+                buf.put(line.x, y, sign, paint.palette.style(ink, bg=DARK))
+
+
 def contact(body: View) -> tuple[str, str, str]:
     """The next key depends on what the runner has actually selected."""
     room, me, lesson = body["room"], body["me"], body["wire_lesson"]

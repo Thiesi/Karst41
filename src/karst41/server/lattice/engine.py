@@ -46,6 +46,7 @@ class Lattice:
         self.sources = Sources(self.game.sessions.origin, state.get("lattice", {}), self.clock.now_tick())
         self.presences: dict[str, Presence] = {}
         self.transitions: dict[str, tuple[str, int]] = {}
+        self.sim.return_frame = self.return_frame
         self.events: set[str] = set()  # S24 installs active event credentials.
         self.crew_of: Callable[[str], str | None] = lambda pid: None  # S22.
         self.social_overlay: Callable[[Session], bool] = lambda session: False
@@ -746,20 +747,15 @@ class Lattice:
         for sid, (kind, start) in tuple(self.transitions.items()):
             if kind != "out":
                 continue
-            session = self.game.sessions.active.get(sid)
-            if not session or session.closed or ctx.tick-start >= TRANSITION_FRAMES:
+            if ctx.tick-start >= TRANSITION_FRAMES or sid not in self.game.sessions.active:
                 self.transitions.pop(sid, None)
-                overlay = self.sim.external_views.get(sid)
-                if overlay and overlay[0] == "lattice":
-                    self.sim.external_views.pop(sid, None)
-                continue
-            actor = self.sim.avatars[session.user_id].actor
-            if actor.stance in ("down", "dead"):
-                self.transitions.pop(sid)
-                continue
-            self.sim.external_views[sid] = "lattice", {"title": "RETURNING", "cells": [], "edges": [],
-                "me": {}, "presences": [], "transition": {"direction": "out", "frame": ctx.tick-start+1},
-                "hint": "Your body is already back. The street continues."}
+
+    def return_frame(self, session: Session, tick: int) -> int:
+        """Only paint on a real street. No overlay with invented body
+        readings between release and the caller's first usable view.
+        """
+        state = self.transitions.get(session.id)
+        return tick-state[1]+1 if state and state[0] == "out" and 0 <= tick-state[1] < TRANSITION_FRAMES else 0
 
     def disconnect(self, session: Session) -> bool:
         presence = self.presences.get(session.player_id)

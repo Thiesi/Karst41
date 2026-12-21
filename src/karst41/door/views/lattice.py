@@ -682,9 +682,9 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
     job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
     transition = body.get("transition")
-    if transition:
+    if transition and field is None:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
-        buffer.put(area.x+1, area.y, truncate(text, area.width-2), palette.style("title"))
+        buffer.put(area.x+1, layout.separator.y, truncate(text, area.width-2), palette.style("title"))
     return not marked or job_word or legend or (marked_group is not None and not item_hidden)
 
 

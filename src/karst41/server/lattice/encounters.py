@@ -47,10 +47,10 @@ LIFT_TRACE = 10  # World Lattice 7.
 FORCED_SHOCK = 100  # Game 6.1.
 KEY_WINDOW_SECONDS = 10  # Game 17.2, Locksmith.
 DISTRICT_HUNTER_TIER = 3  # Game 6.7: baseline hunter outside a tiered core.
-# #350 4d (owner-approved step 4 text, #316 7311610949 §2): what each ICE fears
+# #350 4d (#316 7311610949 §2), with explicit retreat: what each ICE fears
 # and its 80x24 short form. Other ICE keep their content counter_label.
 ICE_TEXT = {"tripwire": ("Any attack hurts it. Break it to stop it.", "wire on the door"),
-            "turnstile": ("Break it, or open it with a key.", "way out barred"),
+            "turnstile": ("Break it, or open it with a key.", "passage gate"),
             "liar": ("Compass shows the real map. Breaking it removes the fake.", "one thing is fake")}
 # #350 4d (owner decision #350 7343032578): the next trace threshold's
 # consequence, at most 21 cells, keyed like the crossing log in trace().
@@ -1499,7 +1499,7 @@ class Encounters:
 
     def ice_intent(self, ice: Ice, presence: Presence, core: str, tick: int) -> dict[str, str | None]:
         """#350 4d: what this ICE is doing to this runner now, in the approved
-        words, what it fears and its 80x24 short form. A state with no approved
+        words with gate and spent-wire corrections. A state with no applicable
         text is None: the door shows the short form alone (TL ruling 2)."""
         kind = ice.template.class_
         if kind not in ICE_TEXT:
@@ -1522,7 +1522,9 @@ class Encounters:
             plan = ice.volley_plan(present, tick)
             mine = any(pid == presence.player_id for _, pid in plan)
             if ice.shots >= shots:
-                intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
+                rate = float(params.get('surviving_trace_per_second', 0))
+                intent = (f"done firing, now +{display_number(rate)} trace a second until broken"
+                          if rate else "spent. No more shots")
             elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
@@ -1530,8 +1532,11 @@ class Encounters:
                 # warning to end, not next_attack (#358, re-check 7354634870).
                 at = plan[0][0] if plan else ice.next_attack
                 intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, at-tick)/TICK_HZ:.1f} s"
-        elif kind == "turnstile" and ice.blocks(self.clock.now_utc().timestamp()):
-            intent = "holding the exit"
+        elif kind == "turnstile":
+            # Use the same gate as move() and data_barrier(). B remains
+            # available and a key can open the gate for just one caller.
+            closed = ice.blocks(self.clock.now_utc().timestamp()) and ice.id not in presence.opened
+            intent = "blocks passage. B retreats" if closed else "gate open"
         elif kind == "liar" and core not in presence.verified_maps:
             intent = "one thing in this room isn't real"
         return {"intent": intent, "fears": fears, "short": short}
