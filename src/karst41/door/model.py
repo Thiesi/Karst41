@@ -703,6 +703,9 @@ class Display:
                     escape = back + '  ' + escape
                 hint = chrome.focus_hint(self.toast[0], self.layout.hint.width, [],
                                          fit_all=True, primary=True, escape=escape)
+            elif (shown_kind == 'menu' and not primary and self.local is None
+                  and (shown.get('kit') or {}).get('mode') == 'unit'):
+                hint = '? help  ↑↓ choose drone  T sends it to your current target'
             elif zone_hint and shown.get("walking"):
                 title = truncate(str(shown["walking"]["title"]), self.layout.hint.width - 32)
                 hint = f"Walking / {title}    Any key stops"

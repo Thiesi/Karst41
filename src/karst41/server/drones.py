@@ -2,6 +2,7 @@
 
 from karst41.server.interaction import Interaction
 from copy import deepcopy
+from math import ceil
 from typing import Any, TYPE_CHECKING
 
 from karst41.server.clock import TICK_HZ
@@ -519,6 +520,28 @@ class Drones:
         self.commerce.settle(player,{key:deepcopy(getattr(draft,key)) for key in
             ("progress","skills","attributes")},self.commerce.items,self.commerce.caches,self.commerce.serial,committed)
 
+    def link(self, player: Player, iid: str, drone: Actor | None) -> str:
+        """The owner's link, never a body position or an unseen target."""
+        if not drone:
+            if iid in self.records(player):
+                return "Waiting for room to deploy."
+            if len(self.records(player)) >= self.slots(player):
+                return "No free control slot."
+            return "Packed. Deploy on a free square beside you."
+        if self.connected(drone):
+            return "In use. A runner holds the cable."
+        if not self.in_range(player, drone):
+            return ("Out of range. It will try to catch up." if drone.behaviour.get("mode") == "follow"
+                    else "Out of range. Move closer to give orders.")
+        delay = ceil((drone.cooldowns.get("combat", 0) - self.game.clock.now_tick()) / TICK_HZ)
+        if delay > 0:
+            return f"In range. Recall in {delay}s if it stays quiet."
+        if drone.behaviour.get("mode") == "hold":
+            return "In range. Stays here if you leave."
+        if drone.behaviour.get("mode") == "follow":
+            return "In range. Walks with you. No sprint."
+        return "In range. Under orders."
+
     def view(self, session: Session) -> dict[str, Any]:
         player = self.game.players[session.player_id]
         ids = [iid for iid in player.inventory if self.game.content.items[self.commerce.items[iid].template].drone]
@@ -531,10 +554,12 @@ class Drones:
             template = self.game.content.items[item.template]
             actor = self.actors.get(iid)
             health = actor.health if actor else item.health if item.health is not None else template.drone.health
-            status = str(actor.behaviour["mode"]) if actor else "packed"
+            status = (str(actor.behaviour["mode"]) if actor else
+                      "waiting" if iid in self.records(player) else "packed")
             rows.append({"id":iid,"cells":[template.name,status,f"{health}/{template.drone.health}"]})
         cursor = min(self.menus[session.id],max(0,len(rows)-1))
         detail = f"Drone slots {len(self.records(player))}/{self.slots(player)}. Select a unit. Idle mode toggles earn no skill."
+        card = None
         if rows:
             item = self.commerce.items[rows[cursor]["id"]]
             template = self.game.content.items[item.template]
@@ -545,17 +570,36 @@ class Drones:
             actor = self.actors.get(rows[cursor]["id"])
             body = self.body(player)
             target = self.world.actors.get(body.target) if body else None
-            if actor and template.drone.attack and target:
+            order = ""
+            if actor and template.drone.attack and target and self.game.combat.visible(body, target):
                 if not self.game.combat.legal(actor,target):
                     status = "protected; no attack"
                 else:
                     marked = self.game.combat.would_mark(body, target, indirect=True)
                     status = "order marks you for 15 minutes" if marked else "order gives a two-second warning"
-                detail = f"Target {presentation.name(target, body, self.game.content)}: {status}.\n"+detail
+                order = f"Target {presentation.name(target, body, self.game.content)}: {status}."
+                detail = order + "\n" + detail
+            link = self.link(player, item.id, actor)
+            detail = link + "\n" + detail
+            unit = template.drone
+            mode, health = rows[cursor]["cells"][1:]
+            # A fitted tool can have a different magnitude from its stock label.
+            quality = quality_detail(template, item.quality).splitlines()
+            tool = unit.tool
+            if len(quality) > 1 and item.quality != 1:
+                tool = "Stock: " + tool + "\nFitted: " + "    ".join(quality[1:])
+            card = {"mode": "unit", "name": template.name, "art": template.illustration,
+                    "summary": f"Drone slots {len(self.records(player))}/{self.slots(player)}    /    {template.maker or 'Controls'}",
+                    "offer": f"Hull {health}    {mode.capitalize()}",
+                    "limit": f"Control range {unit.control_range}    {quality[0]}",
+                    "feed": link, "facts": tool.replace(";", "."),
+                    "note": order or "Recall keeps its health. Hold leaves it behind when you go.",
+                    "handling": template.handling}
         else:
             rows = [{"id":"none","cells":["You carry no drone."]}]
         details = "\n".join(line for paragraph in detail.split("\n") for line in wrapped(paragraph,52))
         return {**menu("DRONES",rows,cursor,details,"U deploy  R recall  F follow  H hold  T current target  Esc/B returns"),
+                **({"kit": card} if card else {}),
                 "actions":[{"key":key,"label":label} for key,label in
                     (("u","deploy"),("r","recall"),("f","follow"),("h","hold"),("t","target"))]}
 

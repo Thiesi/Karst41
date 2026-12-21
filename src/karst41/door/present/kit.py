@@ -11,7 +11,11 @@ from karst41.layout import Layout, Rect
 def listing(mode: str, item: dict[str, Any], width: int) -> str:
     fields = list(map(str, item['cells']))
     name = fields[0]
-    if mode in ('slots', 'equipment'):
+    if mode == 'unit':
+        tail = fields[1] + ' ' + fields[2]
+    elif mode == 'bank':
+        tail = fields[1] if fields[1].isdigit() else ''
+    elif mode in ('slots', 'equipment'):
         tail = fields[1]
     elif mode in ('buy', 'sell'):
         price = fields[2]

@@ -2813,6 +2813,8 @@
     },
     {
       "id": "drn_ostrom_eye",
+      "illustration": "item-ostrom",
+      "handling": "Wipe the lens. One blue fingerprint hangs in the air a moment longer.",
       "name": "Ostrom Eye",
       "class": "drone",
       "tier": 1,
@@ -2838,6 +2840,8 @@
     },
     {
       "id": "drn_halvard_sentry",
+      "illustration": "item-sentry",
+      "handling": "Three red dots. A strip of felt under the tracks to save the lobby floor.",
       "name": "Halvard Sentry",
       "class": "drone",
       "tier": 2,
@@ -2868,6 +2872,8 @@
     },
     {
       "id": "drn_sable_stinger",
+      "illustration": "item-stinger",
+      "handling": "A bead of acid clings to the needle. The scabbard is thicker than your thumb.",
       "name": "Sable Works Stinger",
       "class": "drone",
       "tier": 2,
@@ -2902,6 +2908,8 @@
     },
     {
       "id": "drn_sablier_medic",
+      "illustration": "item-medic",
+      "handling": "A warm bag on hooks. A pulse in the line where your hand rests.",
       "name": "Sablier Medic",
       "class": "drone",
       "tier": 2,
@@ -2928,6 +2936,8 @@
     },
     {
       "id": "drn_ow_relay",
+      "illustration": "item-relay",
+      "handling": "You have to turn the plug to get it past a tooth mark in the socket.",
       "name": "Old Works Relay",
       "class": "drone",
       "tier": 3,
@@ -2953,6 +2963,8 @@
     },
     {
       "id": "drn_halvard_hound",
+      "illustration": "item-hound",
+      "handling": "A collar of linked steel. Someone has pinned a bell under the tongue.",
       "name": "Halvard Hound",
       "class": "drone",
       "tier": 3,
@@ -2984,6 +2996,8 @@
     },
     {
       "id": "drn_ferry_lifter",
+      "illustration": "item-lifter",
+      "handling": "At full reach the fork still clears the toes of the smallest boots.",
       "name": "Ferry-make Lifter",
       "class": "drone",
       "tier": 3,

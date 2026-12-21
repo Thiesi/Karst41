@@ -177,7 +177,8 @@ def test_buy_sell_bank_and_no_success_before_commit(game) -> None:
 
 def test_two_sessions_cannot_pick_up_same_cache_and_expiry_300_seconds(game) -> None:
     a,b=caller(game),caller(game,2)
-    place(game,a,"core-plaza",(20,20)); place(game,b,"core-plaza",(21,20))
+    # The two paving stones immediately north of the new west building.
+    place(game,a,"core-plaza",(20,19)); place(game,b,"core-plaza",(21,19))
     iid=carried(game,a,"con_sablier_patch")
     execute(game,a,"inv.drop",item=iid)
     cache_id=next(iter(game.core.commerce.caches))

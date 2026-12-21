@@ -1108,3 +1108,18 @@ the NPCs' bounded route search if the way is blocked. No sprint,
 recall, skill, attack, scout or control-range concession. A command
 to hold, an order to reach an objective and the rules for crossing
 from one street to another haven't changed.
+
+### Things you trust to come back
+
+The controller in O uses the same item drawings as the bag and the
+shop. Eight models now have distinct silhouettes. See condition,
+deployment, link, control radius and tool on one card. The link calls
+out a connected Relay and the remaining combat wait on recall. It
+does not name someone else's runner or report a remote position.
+
+At a branch the sliding tray accompanies both balances, the amount
+available to move in the selected direction and the outstanding clone
+debt. Both prompts name the direction again. The confirmation names
+the actual amount moved and the balances. Impound and market
+collection have their own instructions. No change to a transaction
+amount, risk, range, charge or ownership rule.

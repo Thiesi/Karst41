@@ -284,7 +284,8 @@ class Commerce:
             if self.nearby(session, target).spec.kind != "bank":
                 raise ValueError("Choose a bank branch.")
             bank.transfer(draft, args.get("amount"), name == "bank.deposit")
-            message = f"Bank balance: {draft.chits_bank}. Hand: {draft.chits_hand}."
+            verb = "Deposited" if name == "bank.deposit" else "Withdrew"
+            message = f"{verb} {args['amount']}. Bank balance: {draft.chits_bank}. Hand: {draft.chits_hand}."
         elif name == "inv.equip": inventory.equip(draft, iid, args.get("slot", ""))
         elif name == "inv.unequip": inventory.unequip(draft, args.get("slot", ""))
         elif name == "inv.secure": inventory.secure(draft, iid)
@@ -594,7 +595,8 @@ class Commerce:
         self.prompt_serial += 1
         token = f"item:{session.id}:{self.prompt_serial}"
         self.prompts[session.id] = {"id": token, "name": name, "args": args}
-        session.send(Frame("prompt", {"id": token, "kind": "line", "label": "Chits" if name.startswith("bank.") else "Quantity", "max_len": 10}))
+        label = {"bank.withdraw": "Withdraw chits", "bank.deposit": "Deposit chits"}.get(name, "Quantity")
+        session.send(Frame("prompt", {"id": token, "kind": "line", "label": label, "max_len": 10}))
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if not self.ready(session) or session.pending_prompts.get('chat'):
@@ -693,7 +695,8 @@ class Commerce:
                 return
             self.propose(session, "vendor.reserve" if action == "r" and not screen.sell else "vendor.sell" if screen.sell else "vendor.buy", {"target": screen.target, "item": row})
         elif screen.kind == "bank":
-            self.prompt(session, "bank.withdraw" if row == "withdraw" else "bank.deposit", {"target": screen.target})
+            if row in ("withdraw", "deposit") and action == "enter":
+                self.prompt(session, "bank." + row, {"target": screen.target})
         elif screen.kind == "cache": self.propose(session, "inv.pickup", {"target": screen.target, "item": row})
         elif screen.kind == "equipment":
             if action == "enter": self.propose(session, "inv.unequip", {"slot": row})
@@ -832,7 +835,10 @@ class Commerce:
                     detail += "\nInstall or remove at a clinic. Open its counter and press C."
                     if template.implant.effects.get("surge_inspect") and self.game.progression.surge_preview(player) is None:
                         detail += "\nNo effect yet: Surge forecasts are not available."
-        if card is not None:
+        if screen.kind == "bank":
+            card = bank.statement(player, rows[screen.cursor]["id"])
+            actions.insert(0, {"key": "enter", "label": "select"})
+        elif card is not None:
             card["facts"] = detail.partition("\n")[2] if screen.kind in ("vendor", "inventory", "cache") else detail
         return {**menu(title, rows, screen.cursor, detail, "Esc/B returns"), "actions": actions,
                 **({"kit": card} if card is not None else {}), "page": 2 if screen.sell else 1}
