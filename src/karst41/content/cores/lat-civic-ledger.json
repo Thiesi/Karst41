@@ -24,6 +24,7 @@
     {
       "id": "r-entry",
       "label": "Public index",
+      "drawing": "under-print",
       "pos": [
         0,
         0
@@ -42,6 +43,7 @@
     {
       "id": "r-foyer",
       "label": "Registry foyer",
+      "drawing": "under-line",
       "pos": [
         1,
         0
@@ -63,6 +65,7 @@
     {
       "id": "r-records",
       "label": "Ration records",
+      "drawing": "under-ration",
       "exhibit": "halo-tally",
       "pos": [
         2,
@@ -102,6 +105,7 @@
     {
       "id": "r-cache",
       "label": "Service credit",
+      "drawing": "under-credit",
       "pos": [
         3,
         0
@@ -126,6 +130,7 @@
     {
       "id": "r-hall-panel",
       "label": "Hall panel",
+      "drawing": "under-brass",
       "pos": [
         0,
         1

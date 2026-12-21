@@ -903,13 +903,22 @@ class Encounters:
                 self.activate(ice, presence, "data")
         if data.scope == 'shared':
             self.game.crews.check_data(player.id, self.lat.sources.unit_id(key, generation))
-        multiplier = float(self.content.programs["prg_ledger"].effect.params["lift_multiplier"]) if "prg_ledger" in presence.rig else 1
-        presence.procedure = Procedure("lift", target, self.clock.now_tick()+ticks(LIFT_SECONDS*multiplier),
+        duration, cost = self.lift_quote(presence, player)
+        presence.procedure = Procedure("lift", target, self.clock.now_tick()+ticks(duration),
                                       self.location(presence)[0], self.hit_serial(presence), generation, key)
-        cost = trace_gain(LIFT_TRACE, presence.effects, self.clock.now_tick(),
-            multiplier=self.game.progression.modifiers(player).multiplier("trace_multiplier")) if self.policy(presence) != "none" else 0
         self.trace(presence, LIFT_TRACE)
-        self.log(presence, f"Lifting {data.label or data.id}: {LIFT_SECONDS*multiplier:g}s, {cost:g} trace on start.")
+        self.log(presence, f"Lifting {data.label or data.id}: {duration:g}s, {cost:g} trace on start.")
+
+    def lift_quote(self, presence: Presence, player: Player) -> tuple[float, float]:
+        """One price for the file, the inspection and the start receipt.
+        Temporary effects count only while they last. Requote on action.
+        """
+        ledger = self.content.programs["prg_ledger"] if "prg_ledger" in presence.rig else None
+        duration = LIFT_SECONDS * (float(ledger.effect.params["lift_multiplier"]) if ledger else 1)
+        if self.policy(presence) == "none":
+            return duration, 0
+        multiplier = self.game.progression.modifiers(player).multiplier("trace_multiplier")
+        return duration, trace_gain(LIFT_TRACE, presence.effects, self.clock.now_tick(), multiplier=multiplier)
 
     def lift(self, presence: Presence, procedure: Procedure) -> None:
         instance = self.core(presence)
@@ -1718,6 +1727,13 @@ class Encounters:
                     if ice.template.class_ == "chorister" and not ice.provoked:
                         phase, remaining = ice.signal_phase(tick)
                         row["phase"] = f"{phase} {remaining/TICK_HZ:.1f}s"
+            # Like the public place line, the shape of the room is visible
+            # from the plan. No file seals, switches, private cores or Silt.
+            if (body["floor_plan"] and not presence.descent and graph.spec.owner_kind != "private"
+                    and not body.get("observation_label")):
+                for cell in body["cells"]:
+                    if drawing := graph.room(cell["id"]).drawing:
+                        cell["drawing"] = drawing
             room = graph.room(presence.room)
             if graph.spec.training:
                 wires = self.defenders(presence)
@@ -1728,6 +1744,8 @@ class Encounters:
                     "naming": self.game.unread(player.id),
                 }
             data_rows = []
+            if room.data:
+                duration, cost = self.lift_quote(presence, player)
             for data in room.data:
                 key = self.source(presence, data)
                 source = self.lat.sources.refresh(key, data, tick)
@@ -1748,7 +1766,7 @@ class Encounters:
                     "available": source.available and not recorded,
                     "recorded": recorded, "scope": data.scope,
                     "requires_contract": data.scope == "mission" and not self.mission_of(player.id, data.id),
-                    "cast_seconds": LIFT_SECONDS*(float(self.content.programs["prg_ledger"].effect.params["lift_multiplier"]) if "prg_ledger" in presence.rig else 1),
+                    "cast_seconds": duration, "trace_now": cost,
                     "trace_cost": 0 if self.policy(presence) == "none" else LIFT_TRACE})
             body["room"] = {"id": room.id, "label": room.label, "place": self.place_line(room, graph.spec), "ice": body["room"], "data": data_rows,
                 "controls": [{"id": c.id, "label": c.label, "action": c.action,

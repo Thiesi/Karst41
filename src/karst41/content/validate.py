@@ -1137,6 +1137,13 @@ class _Validator:
                     self.report(*owner, f"{label}: patrol cannot jump a room link", room.id)
             for asset in room.lore:
                 self.ref("text", asset, owner, f"{label}: lore", room.id)
+            if room.drawing:
+                self.ref('pictures', room.drawing, owner, f"{label}: drawing")
+                if not core.floor_plan or core.owner_kind == 'private' or room.descent or core.training:
+                    self.report(*owner, f"{label}: a room drawing needs a public floor plan")
+                picture = self.t.pictures.get(room.drawing)
+                if picture and (picture.lettering or picture.small_lettering or picture.cutout or picture.foreground):
+                    self.report(*owner, f"{label}: use an unlettered drawing without figures")
             if room.insert:
                 self.ref('pictures', room.insert, owner, f"{label}: notice")
                 if not core.floor_plan or len(room.lore) != 2 or room.data or room.controls or room.descent:

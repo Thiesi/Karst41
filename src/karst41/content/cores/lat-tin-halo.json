@@ -24,6 +24,7 @@
     {
       "id": "entry",
       "label": "Front door",
+      "drawing": "under-threshold",
       "pos": [
         0,
         1
@@ -44,6 +45,7 @@
     {
       "id": "room-1",
       "label": "The Board",
+      "drawing": "under-board",
       "pos": [
         0,
         0
@@ -64,6 +66,7 @@
     {
       "id": "room-2",
       "label": "Back bar",
+      "drawing": "under-backbar",
       "pos": [
         1,
         1
@@ -92,6 +95,7 @@
     {
       "id": "room-3",
       "label": "Back room",
+      "drawing": "under-backroom",
       "pos": [
         1,
         0

@@ -96,6 +96,10 @@ def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: A
     intent(game, client, 'lat.enter', core='lat-civic-ledger')
     index = view(game, client, p)
     drawn(content, index, ('Read the notice', 'Registry foyer', 'Hall panel'))
+    assert {c['drawing'] for c in index['body']['cells']} == {
+        'under-print', 'under-line', 'under-ration', 'under-credit', 'under-brass'}
+    assert 'personhood-records' not in str(index)
+    assert 'ice_turnstile' not in str(index)
     assert 'nothing wrong with the hand' not in str(index)
     intent(game, client, 'interact')
     sheet = view(game, client, p)
@@ -122,18 +126,54 @@ def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: A
     drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Civic Hall Annex', 'Turnstile', 'Q then J'))
 
 
+def test_the_bar_under_the_bar_gives_a_live_price_not_the_page(content: Any) -> None:
+    game = HeadlessServer(content, character_state={})
+    client = game.connect()
+    create(game, client, archetype=0, card='none')
+    place(game, client, 'sodium-tin-halo', (10, 14))
+    p = jack(game, client)
+    p.cell = 'lat-sodium-row-c03'
+    intent(game, client, 'lat.enter', core='lat-tin-halo')
+    entrance = view(game, client, p)
+    assert [c['drawing'] for c in entrance['body']['cells']] == [
+        'under-threshold', 'under-board', 'under-backbar', 'under-backroom']
+    assert 'halo-contract-archive' not in str(entrance) and 'core-credit' not in str(entrance)
+    room(game, client, 'room-2')
+    shelf = view(game, client, p)
+    assert 'A different thumb' not in str(shelf)
+    drawn(content, shelf, ('Lift 3s  +10 trace', 'Contract archive', '@ BACK BAR'))
+    p.effects.install(content.programs['prg_nobody'], game.clock.now_tick())
+    quiet = view(game, client, p)
+    assert quiet['body']['cells'] == shelf['body']['cells']
+    drawn(content, quiet, ('Lift 3s  +0 trace', 'Contract archive'))
+    intent(game, client, 'interact')
+    menu = view(game, client, p)['body']
+    assert '+0 trace now (base 10)' in ' '.join(menu['detail'].split())
+    intent(game, client, 'menu_select', row=menu['rows'][0]['id'])
+    assert any('3s, 0 trace on start.' in row['text'] and 'Lifting Contract' in row['text']
+               for row in client.session.log_ring)
+    game.step(p.procedure.until-game.clock.now_tick())
+    game.commit_commerce()
+    game.step(2)
+    copy = view(game, client, p)
+    drawn(content, copy, ('Already taken', 'Contract archive'))
+    assert copy['body']['cells'] == shelf['body']['cells']
+
+
 def test_reject_a_private_insert_cross_room_exhibit_and_misleading_cutaway(repo_root: Path) -> None:
     tree = load_content(repo_root/'src/karst41/content')
     cabinet = tree.cores["lat-stairwell-c"]
     r, wire, service = cabinet.rooms
+    r = replace(r, drawing='under-print')
     wire = replace(wire, cutaway=replace(wire.cutaway, open_picture=r.cutaway.open_picture,
                                          open_caption=r.cutaway.open_caption))
     tree.cores[cabinet.id] = replace(cabinet, rooms=(r, wire, service))
     ledger = tree.cores["lat-civic-ledger"]
     first = ledger.rooms[0]
     tree.cores[ledger.id] = replace(ledger, rooms=(
-        replace(first, insert='scene-not-here', exhibit='halo-tally', lore=first.lore[:1]), *ledger.rooms[1:]))
+        replace(first, insert='scene-not-here', exhibit='halo-tally', lore=first.lore[:1],
+                drawing='scene-imprint'), *ledger.rooms[1:]))
     errors = " ".join(map(str, validate(tree)))
     for issue in ("needs a public floor plan", "scene-not-here", "acquired in the same room",
-                  "need an open control"):
+                  "need an open control", "a room drawing needs a public floor plan", "unlettered drawing"):
         assert issue in errors, errors

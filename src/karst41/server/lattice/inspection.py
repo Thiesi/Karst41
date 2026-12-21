@@ -39,6 +39,8 @@ def direction(row: View | None, room: View, blocked_by: str) -> str:
             return blocked_by+" blocks this file. Touching it can wake the defender. Target it first."
         if source:
             cost = f"+{source['trace_cost']:g} base trace on start" if source['trace_cost'] else 'no trace'
+            if 'trace_now' in source and source['trace_now'] != source['trace_cost']:
+                cost = f"+{source['trace_now']:g} trace now (base {source['trace_cost']:g})"
             verb = 'copies the file' if source['kind'] == 'text' else 'starts the lift'
             return f"Enter {verb}. Hold still for {source['cast_seconds']:g}s, {cost}. Esc cancels."
     if key == "survey":

@@ -274,14 +274,19 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
     if not rows or len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
         return
     y = space.y+(space.height-len(rows))//2
-    if y > space.y:
+    spare = space.height - len(rows)
+    if (paint and room and not room.get('ice') and spare >= 2 and (drawing := cell.get('drawing'))
+            and paint.pictures.draw(buf, drawing, Rect(x, space.y, w, spare))):
+        y = space.y+spare
+        x += (w-max(display_width(s) for s, _ in rows))//2
+    elif y > space.y:
         buf.put(x, y-1, '▀'*min(11, w), palette.style(light(body, palette), bg=DARK))
     for j, (s, role) in enumerate(rows):
         buf.put(x, y+j, s, palette.style(role, bg=DARK))
 
 
 def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
-             palette: Palette, marked: set[Any]) -> bool:
+             palette: Palette, marked: set[Any], paint: Paint | None = None) -> bool:
     cells, me = body['cells'], body['me']
     room = body.get('room') is not None
     positions, dx, dy = grid(cells, rect, room)
@@ -387,10 +392,26 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
         before = max(y for _, y in positions.values() if y != hi)
         bottom = min(hi+2, rect.bottom)
         free = Rect(end, before+2, rect.right-end-1, bottom-before-2)
-        key(buf, body, free, palette, glyphs)
+        key(buf, body, free, palette, glyphs, paint)
     route = [at for at in wire.travel_path(body, positions, None) if at not in occupied]
     wire.render_travel(buf, body, route, glyphs, palette)
     return True
+
+
+def lift_label(body: View) -> str:
+    """Only for a single exposed file. Risk and a choice need inspection."""
+    room = body['room']
+    if (len(room.get('data', ())) != 1 or room.get('ice') or room.get('controls')
+            or body.get('black_risk') or body.get('observation_label') or body.get('sweep_warnings')
+            or body['me'].get('move_ticks') or body['me'].get('cast')):
+        return ''
+    source = room['data'][0]
+    if source.get('recorded'):
+        return 'Already taken'
+    if (not source.get('available') or source.get('requires_contract')
+            or 'trace_now' not in source or 'cast_seconds' not in source):
+        return ''
+    return f"Lift {source['cast_seconds']:g}s  +{source['trace_now']:g} trace"
 
 
 def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
@@ -433,7 +454,8 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             buf.put(x, y+i, '▌', rim)
             buf.put(x+w-1, y+i, '▐', rim)
         title = ('@ ' if active else '') + name.upper()
-        buf.put(x+1, y, centered(title, w-2), palette.style(fg, bg=fill, reverse=active))
+        letter = CURRENT if palette.tier == '16' else fg
+        buf.put(x+1, y, centered(title, w-2), palette.style(letter, bg=fill, reverse=active))
         if peer := presence(body, cid):
             buf.put(x+w-2, y, '♦', palette.style(peer, bg=fill))
         # As in the original plan, all the places have to fit. Otherwise
@@ -443,6 +465,12 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                  if show else [])
         if active:
             lines += wire.contents(body['room'], glyphs)
+            if lines and (quote := lift_label(body)):
+                text, role = lines[-1]
+                if display_width(text+quote)+2 <= inner:
+                    lines[-1] = (text+'  '+quote, role)
+                elif len(lines) < cap and display_width(quote) <= inner:
+                    lines.append((quote, 'paper_light'))
         if len(lines) > cap:
             text, role = lines[cap-1]
             rest = f"  +{len(lines)-cap}"
@@ -450,9 +478,16 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                              else [(f"+{len(lines)-cap+1}", 'warning')])
         for i, (text, role) in enumerate(lines):
             buf.put(x+2, y+1+i, truncate(text, inner), palette.style(role, bg=fill))
-        if (active and (illustration := body['room'].get('insert')) and cap-len(lines) >= 2
+        # Static fittings belong to the disclosed floor, never to the
+        # files in it. The words, company and the alarm always fit first.
+        free = Rect(x+2, y+1+len(lines), inner, cap-len(lines))
+        if (free.height >= 2 and (drawing := cell.get('drawing'))
+                and not (body.get('event') or {}).get('song')
+                and paint.pictures.draw(buf, drawing, free)):
+            continue
+        if (active and (illustration := body['room'].get('insert')) and free.height >= 2
                 and inner >= 18 and rect.right-x0 < 54
-                and paint.pictures.draw(buf, illustration, Rect(x+2, y+1+len(lines), inner, cap-len(lines)))):
+                and paint.pictures.draw(buf, illustration, free)):
             continue
         if cap > len(lines):
             # Physical contacts in the printed circuit, independent of state.
@@ -663,5 +698,5 @@ class Field:
         elif boxes and isinstance(body.get('room'), dict):
             panels(buf, body, rect, glyphs, self.paint, marked, boxes)
         else:
-            return district(buf, body, rect, glyphs, palette, marked)
+            return district(buf, body, rect, glyphs, palette, marked, self.paint)
         return True

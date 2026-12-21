@@ -1,6 +1,7 @@
 """#350 4c: the Tin Halo core as the bar's floor plan.
 
-The owner approved the room labels and place lines (#316 7311610949). The
+The experiment keeps the owner's room labels (#316 7311610949) and
+changes all four place lines. Upstream adoption needs new approval. The
 technical lead's rulings: the room positions swap so the core mirrors the bar;
 a place line is logged as "<label>. <line>" on arrival (and for the entry room
 at core entry); a box shows its whole place line where it fits (132x50), else
@@ -23,10 +24,10 @@ from tests.fake_terminal import FakeTerminal
 from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).parents[2]
-ROOMS = {'entry': ('Front door', (0, 1), "The bar's door, down here. Everyone who comes in passes it."),
-         'room-1': ('The Board', (0, 0), "The work board from underneath. Tonight's jobs, by price."),
-         'room-2': ('Back bar', (1, 1), 'Behind the counter, where the cabinet hums. Her old contracts are kept here.'),
-         'room-3': ('Back room', (1, 0), 'What Vesper keeps closest, and the latch on her back room door.')}
+ROOMS = {'entry': ('Front door', (0, 1), "You hear glass on wood. A wheel turns in the door."),
+         'room-1': ('The Board', (0, 0), "You read prices backwards through the board."),
+         'room-2': ('Back bar', (1, 1), 'Through the grain of the bar, you see old signatures.'),
+         'room-3': ('Back room', (1, 0), "You see thumb marks on Vesper's side of the latch.")}
 
 
 @pytest.fixture(scope='module')
@@ -89,19 +90,19 @@ def test_only_the_tin_halo_and_the_civic_ledger_opt_into_the_floor_plan(halo):
 def test_the_entry_room_line_follows_core_entry_and_each_arrival_logs_its_line(halo):
     content, game, caller, lat, presence, logs = halo
     assert logs[-2:] == ['You enter Tin Halo. B returns along the entry; J starts escape.',
-                         "Front door. The bar's door, down here. Everyone who comes in passes it."]
+                         "Front door. You hear glass on wood. A wheel turns in the door."]
     game.frames_for(caller)
     presence.room = 'entry'
     presence.room_destination, presence.move_until = 'room-1', game.clock.now_tick()
     game.step(2)
     arrived = [line.get('text') for f in game.frames_for(caller) if f.type == 'log' for line in f.data.get('lines', [])]
-    assert "The Board. The work board from underneath. Tonight's jobs, by price." in arrived
+    assert "The Board. You read prices backwards through the board." in arrived
     # The Back room holds the Liar: its box title may read "SUSPECT: …", but the
     # arrival line and the caption keep the true name (technical lead, #353).
     presence.room_destination, presence.move_until = 'room-3', game.clock.now_tick()
     game.step(2)
     arrived = [line.get('text') for f in game.frames_for(caller) if f.type == 'log' for line in f.data.get('lines', [])]
-    assert 'Back room. What Vesper keeps closest, and the latch on her back room door.' in arrived
+    assert "Back room. You see thumb marks on Vesper's side of the latch." in arrived
     body = lat.encounters.view(caller.session, presence, lat.view(caller.session, presence))[1]
     assert body['label'].startswith('SUSPECT: ')
     assert next(c for c in body['cells'] if c['id'] == 'room-3')['label'] == 'Back room'

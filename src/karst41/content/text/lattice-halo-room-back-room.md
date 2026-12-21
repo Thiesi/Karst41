@@ -1,1 +1,1 @@
-What Vesper keeps closest, and the latch on her back room door.
+You see thumb marks on Vesper's side of the latch.

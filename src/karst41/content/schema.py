@@ -649,6 +649,8 @@ class Room:
     cutaway: Cutaway | None = None
     insert: str = ""
     """Picture for a public second lore sheet in a floor plan."""
+    drawing: str = ""
+    """The room on a public plan. No occupants, contents or live state."""
 
 
 @dataclass(frozen=True)

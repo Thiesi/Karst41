@@ -1,1 +1,1 @@
-Behind the counter, where the cabinet hums. Her old contracts are kept here.
+Through the grain of the bar, you see old signatures.
