@@ -33,6 +33,23 @@
       "required": true
     },
     {
+      "id": "practice",
+      "text": "I can't give you the last one. Make it up. Try it on your friend at the Quarter Tone. Third bar up the Row.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "pitch",
+      "text": "Put the cup to your ear. A low note makes the paper shake. Then a high one. Take those two to the Quarter Tone. You choose the third.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "tape",
       "text": "Water first. Then the wounded. Then the load. The drum stops. A small voice, close to the microphone. Again, Mum.",
       "when": [],
@@ -153,6 +170,19 @@
       "when": [
         "event_active choir-surge",
         "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "p",
+      "label": "The low note on the wire",
+      "ref": "pitch",
+      "asks": "Can you give me a note I can carry?",
+      "when": [
+        "told row-choir-listener back",
+        "not_told sound-check pitch",
+        "not_told sound-check hum",
+        "not_marked"
       ]
     }
   ],

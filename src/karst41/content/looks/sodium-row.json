@@ -178,6 +178,34 @@
         15,
         7
       ],
+      "picture": "scene-answer-low",
+      "text": "You catch yourself going round again.",
+      "after_tell": [
+        "row-choir-listener",
+        "low"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-answer-high",
+      "text": "You hold it high until your breath runs out.",
+      "after_tell": [
+        "row-choir-listener",
+        "high"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
       "picture": "scene-tone",
       "text": "One note holds so long it seems to come from you.",
       "night": "The key with the chipped tooth stays down."

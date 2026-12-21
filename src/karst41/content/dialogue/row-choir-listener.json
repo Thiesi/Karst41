@@ -48,6 +48,53 @@
       "required": true
     },
     {
+      "id": "play",
+      "text": "You've got two notes. Go on. Finish it.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-low",
+      "text": "I caught myself humming your tune on the tram. The schoolkids know it now.",
+      "when": [
+        "told row-choir-listener low",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-high",
+      "text": "I've been trying your tune on the cups. It makes the spoons dance.",
+      "when": [
+        "told row-choir-listener high",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "two-notes",
+      "text": "She straightens your card on the table. Two dots. One low and one high. A third tap of the pen. Your turn.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "low",
+      "text": "The note settles right back where it started. She goes round again with you. By the fifth time you've forgotten whose breath is whose.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "high",
+      "text": "You stay up there as long as you can. The sound goes on after you run out of breath. She opens one side of her mouth. 'Me,' she says. 'This time.'",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "ink",
       "text": "You kept it rolled up. You can try it against the wall too. Some nights the whole room is a throat.",
       "when": [
@@ -112,7 +159,7 @@
     },
     {
       "id": "back-ask",
-      "text": "I spent the first year trying to get past mine. There's a cup on a wire at the stage. Ask for the low note. Come back and try it with me.",
+      "text": "I spent a year trying to get past mine. Ask for the low note on the wire at the stage. Bring it here. The one in a glass costs money.",
       "when": [],
       "required": true
     },
@@ -192,7 +239,7 @@
       "kind": "tell",
       "hotkey": "i",
       "label": "Show my Ninefold Choir card",
-      "asks": "Does it count if I heard nothing?",
+      "asks": "I heard something. Mostly me.",
       "ref": "back",
       "when": [
         "card choir",
@@ -209,8 +256,62 @@
       "ref": "back-ask",
       "when": [
         "told row-choir-listener back",
-        "not_marked"
+        "not_marked",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
       ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "p",
+      "label": "Try the two notes",
+      "ref": "two-notes",
+      "asks": "Low. Then high.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "invite": "She taps a pen on the table."
+    },
+    {
+      "kind": "tell",
+      "hotkey": "d",
+      "label": "Come back down",
+      "ref": "low",
+      "asks": "Low again.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "follow": "two-notes",
+      "keepsake": {
+        "title": "Going round again",
+        "picture": "scene-answer-low",
+        "caption": "A strip off the back of your card. Two notes from the stage and one from you. She draws an arrow back to the start."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "h",
+      "label": "Hold it high",
+      "ref": "high",
+      "asks": "High. Stay up here.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "follow": "two-notes",
+      "keepsake": {
+        "title": "Out of breath",
+        "picture": "scene-answer-high",
+        "caption": "Two notes off the wire and one of your own. She puts your name underneath. The paper curls as soon as she lifts the pen."
+      }
     }
   ],
   "barks": [

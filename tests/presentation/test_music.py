@@ -121,6 +121,51 @@ def test_keep_a_note_and_come_back_after_the_surge(
     assert r.display.body['street']['scene'] == picture
 
 
+@pytest.mark.parametrize("size,key,note", [((80, 24), "h", "high"), ((132, 50), "d", "low")])
+def test_the_card_teaches_a_different_song_on_an_ordinary_night(
+        city: ContentTree, size: tuple[int, int], key: str, note: str) -> None:
+    r = street(city, size, (39, 10))
+    r.player.progress['introduction'] = 'choir'
+    r.game.core.dialogue.forget(r.session)
+    before = r.player.chits_hand, r.player.xp
+    press(r, 'e')
+    press(r, 'i')
+    # The portrait stays at the left of the second line when the
+    # speaker wraps after "low" at 132 columns.
+    reply = press(r, 'r')
+    assert "low" in reply and "note on the wire" in reply
+    assert "low note on the wire" in r.display.body["detail"]
+    press(r, 'escape')
+    place(r.game, r.client, 'sodium-row', (26, 21))
+    settle(r)
+    choices = press(r, 'e')
+    assert "low note on the wire" in choices and 'Learn the note' not in choices
+    assert "choose the third" in " ".join(press(r, 'p').split())
+    press(r, 'escape')
+    place(r.game, r.client, 'sodium-row', (39, 10))
+    settle(r)
+    press(r, 'e')
+    press(r, 'p')
+    assert {a['key'] for a in r.display.body['actions']} == {'d', 'h'}
+    press(r, 'escape')  # Just playing the first two commits no third note.
+    assert r.player.progress['told']['row-choir-listener'] == ['back']
+    press(r, 'e')
+    press(r, 'p')
+    assert 'Q then J' in press(r, key)
+    assert r.display.body['keepsake']['picture'] == 'scene-answer-'+note
+    assert not {'p', 'h', 'd', 'r'}.intersection(a['key'] for a in r.display.body['actions'])
+    record = Player.from_record(r.player.record())
+    assert record.progress['told']['sound-check'] == ['pitch']
+    assert record.progress['told']['row-choir-listener'] == ['back', note]
+    assert (record.chits_hand, record.xp) == before
+    press(r, 'escape')
+    place(r.game, r.client, 'sodium-row', (26, 21))
+    start_surge(r)
+    assert 'Learn the note' in press(r, 'e')
+    press(r, 'l')
+    assert r.player.progress['told']['sound-check'] == ['hum', 'pitch']
+
+
 def test_the_same_lesson_can_be_heard_on_the_public_stage_line(city: ContentTree) -> None:
     r = street(city, start=(40, 16))
     start_surge(r)
