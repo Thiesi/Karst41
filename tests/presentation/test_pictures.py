@@ -177,3 +177,29 @@ def test_full_size_plates_and_total_scanline_limit() -> None:
     extra = {"extra": replace(book["long-0"], id="extra")}
     assert album(book | extra) == {}
     assert from_wire(album(book) | album(extra)) == book
+
+
+def test_shared_inks_preserve_literal_colours_and_reject_broken_references() -> None:
+    from karst41.picture import INK_COUNT, SWATCHES, album
+
+    originals = {f'sheet-{n}': replace(SAMPLE, id=f'sheet-{n}') for n in range(10)}
+    packet = json.loads(json.dumps(album(originals)))
+    assert 'swatches' in packet['$'] and 'indexed' in packet['sheet-0']
+    assert from_wire(packet) == originals
+    rest = {k: v for k, v in originals.items() if k != 'sheet-0'}
+    other = album({'sample': SAMPLE})
+    for table in (None, '', 'F', 'g'*9, '0'*9*(SWATCHES+1), ['0'*9]):
+        packet_bad = {**packet, '$': {'swatches': table}, **other}
+        assert from_wire(packet_bad) == {'sample': SAMPLE}
+    assert from_wire({k: v for k, v in packet.items() if k != '$'}) == {}
+    sample = packet['sheet-0']
+    for value in (None, '', 'a000', ('a000', 0), ('a000',), ('a000', '', ''), ('a000b001c002', 'aZZZ'),
+                  ('a000b001c002', 'bFFF'), ('a000b001c002', 'q001'), ('a000b001c002', 'b000b001'),
+                  ('a000b001c002', 'b00'), ('a000b001c002', '界000'), ('a000b001c002', 'b000'*(INK_COUNT+1))):
+        assert from_wire(packet | {'sheet-0': sample | {'indexed': value}}) == rest
+    for extra in ({'inks': {}}, {'night': 'a000000000'}):
+        assert from_wire(packet | {'sheet-0': sample | extra}) == rest
+    # Malformed literal fields are still tested as literal fields.
+    for bad in ("", "b0e810101", "b0e81010111", "b0e8101011"*2, "b0e8101011"*96,
+                "b0e810101Z", "界0e8101011", "\x1b0e8101011", "f0e8101011"):
+        assert not from_wire({'sample': other['sample'] | {'night': bad}})

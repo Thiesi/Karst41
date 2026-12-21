@@ -1019,3 +1019,20 @@ and the experimental disposition of #392 need owner review.
   phrases broke across a line at 80 columns. Clinic advice now
   leads with the patch. The invitation to sew leads with the fact
   that everyone sees the pattern.
+
+### Shared swatches
+
+With the first dozen new foreground figures in the worktree the
+welcome had only 3,254 bytes to spare. The same 335 colour values
+occurred 4,802 times. The loaded world now shares a table when
+that saves space. Three hex digits address at most 4,096 colours,
+each with its own ANSI index, xterm index and exact RGB string.
+The same welcome came down from 258,890 to 234,707 bytes. These
+are measurements with 290 drawings part way through the work.
+
+The header uses a key outside the picture slug alphabet. No change
+to the frame or scanline limits, drawing sizes, allowed characters
+or fallback to a plain plan. The door reads the earlier experimental
+formats too. A malformed reference invalidates its own drawing.
+The full welcome must still decode to the exact shipped pictures.
+This is experimental wire format work for architecture §5 review.

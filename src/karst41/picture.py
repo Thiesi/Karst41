@@ -95,6 +95,50 @@ def _entry(raw: object, *fields: type) -> tuple[Any, ...]:
 # index and literal RRGGBB. Fixed width preserves even mixed-case RGB.
 INK_WIDTH = 10
 INK_COUNT = 95  # Printable ASCII including space.
+SWATCHES = 4096  # Three hex digits. '$' is outside the picture slug alphabet.
+Ink = tuple[int, int, str]
+
+
+def _swatches(pictures: dict[str, Picture]) -> dict[Ink, int]:
+    table: dict[Ink, int] = {}
+    count = 0
+    for pic in pictures.values():
+        for inks in (pic.inks, pic.night):
+            count += len(inks)
+            for ink in inks.values():
+                table.setdefault(ink, len(table))
+                if len(table) > SWATCHES:
+                    return {}
+    # Six fewer characters per reference, nine per distinct colour.
+    return table if count * 6 > len(table) * 9 + 32 + 6 * len(pictures) else {}
+
+
+def _reference(inks: dict[str, Ink], palette: dict[Ink, int]) -> str:
+    return ''.join(f'{key}{palette[ink]:03x}' for key, ink in inks.items())
+
+
+def _colours(header: object) -> tuple[Ink, ...]:
+    value = header.get('swatches') if isinstance(header, dict) else None
+    if (not isinstance(value, str) or not 1 <= len(value) <= SWATCHES * 9
+            or len(value) % 9 or not re.fullmatch('[a-fA-F0-9]+', value)):
+        return ()
+    return tuple((int(value[i], 16), int(value[i+1:i+3], 16), '#' + value[i+3:i+9])
+                 for i in range(0, len(value), 9))
+
+
+def _indexed(raw: str, table: tuple[Ink, ...]) -> dict[str, Ink]:
+    if len(raw) > INK_COUNT * 4 or len(raw) % 4:
+        raise ValueError
+    inks = {}
+    for i in range(0, len(raw), 4):
+        row = raw[i:i+4]
+        if row[0] in inks or not re.fullmatch(r"[ -~][a-fA-F0-9]{3}", row):
+            raise ValueError
+        index = int(row[1:], 16)
+        if index >= len(table):
+            raise ValueError
+        inks[row[0]] = table[index]
+    return inks
 
 
 def _record(inks: dict[str, tuple[int, int, str]]) -> str:
@@ -132,16 +176,22 @@ ALBUM_BYTES = 512 * 1024  # uncompressed ink keys across the whole welcome
 def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
     """One public album per loaded world, shared across logins."""
     left = ALBUM_BYTES
-    result = {}
+    result: dict[str, dict[str, Any]] = {}
+    palette = _swatches(pictures)
+    if palette:
+        result['$'] = {'swatches': ''.join(f'{ansi:x}{index:02x}{rgb[1:]}' for ansi, index, rgb in palette)}
     for name, picture in pictures.items():
         raw = ("\n".join(picture.rows) + "\n\n" + "\n".join(picture.small)).encode("ascii")
         left -= len(raw)
         if left < 0:
             return {}  # Oversized replacement art never prevents login.
-        fields = {k: v for k, v in vars(picture).items() if v and k not in ("rows", "small")}
-        fields["inks"] = _record(picture.inks)
-        if picture.night:
-            fields["night"] = _record(picture.night)
+        fields = {k: v for k, v in vars(picture).items() if v and k not in ("rows", "small", "inks", "night")}
+        if palette:
+            fields['indexed'] = (_reference(picture.inks, palette), _reference(picture.night, palette))
+        else:
+            fields["inks"] = _record(picture.inks)
+            if picture.night:
+                fields["night"] = _record(picture.night)
         fields["scan"] = b64encode(zlib.compress(raw, 4)).decode("ascii")
         result[name] = fields
     return result
@@ -165,6 +215,7 @@ def from_wire(raw: object) -> dict[str, Picture]:
     if not isinstance(raw, dict):
         return result
     left = ALBUM_BYTES
+    table = _colours(raw.get('$'))
     for name, value in raw.items():
         if not isinstance(name, str) or not isinstance(value, dict) or value.get("id") != name:
             continue
@@ -179,7 +230,14 @@ def from_wire(raw: object) -> dict[str, Picture]:
                 compact = tuple(small.split("\n")) if small else ()
             else:  # Older experimental servers supply plain rows.
                 rows, compact = _array(value.get("rows")), _array(value.get("small", ()))
-            item = Picture(name, _inks(value.get("inks")), rows, compact, _inks(value.get("night", {})),
+            if 'indexed' in value:
+                if 'inks' in value or 'night' in value:
+                    continue
+                main_inks, dark_inks = _entry(value['indexed'], str, str)
+                inks, night = _indexed(main_inks, table), _indexed(dark_inks, table)
+            else:
+                inks, night = _inks(value.get("inks")), _inks(value.get("night", {}))
+            item = Picture(name, inks, rows, compact, night,
                            _labels(value.get("lettering", ())), _labels(value.get("small_lettering", ())),
                            _array(value.get("foreground", ())), value.get("cutout", ""), value.get("schema"))
         except (ValueError, zlib.error):
