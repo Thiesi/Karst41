@@ -88,6 +88,17 @@ def permitted(exit: Exit, access: dict[str, Any]) -> bool:
     return False
 
 
+def close_waybills(progress: dict[str, Any], destination: str) -> bool:
+    """A signed line is spent when the consignment reaches the named street."""
+    notes = progress.get('freight', {})
+    changed = False
+    for leg, note in notes.items():
+        if note.get('to') == destination and note.get('departed'):
+            notes[leg] = {}
+            changed = True
+    return changed
+
+
 def complete_paid_pass(progress: dict[str, Any], destination: str) -> bool:
     """Consume only the bound ticket for a journey that actually arrived."""
     trip = progress.get('paid_trip')

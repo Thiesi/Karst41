@@ -13,10 +13,13 @@ from karst41.server.event_forecasts import remember
 from karst41.server.factions import perk
 from karst41.server.items import ItemInstance
 from karst41.server.loop import TickContext
+from karst41.server.manifest import INBOUND, Manifest
+from karst41.content.schema import Exit
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
 from karst41.server.wake import menu
 
+CUSTOMS = 'WARDENS  /  CURFEW'
 PAGE_ROWS = 12  # Same bounded menu pages as S23 / architecture 5.4.
 
 
@@ -27,12 +30,100 @@ class Panel:
     cursor: int = 0
     selected: str = ''
     held: bool = False
+    freight: Manifest | None = None
+    before_form: int = -1
 
 
 class Views:
     def __init__(self, owner: Any) -> None:
         self.owner = owner
         self.menus: dict[str, Panel] = {}
+
+    def verb(self, session: Session, exit: Exit) -> str:
+        """A door which will refuse passage does not say 'go to'."""
+        plan, form = self.owner.inbound(session, exit)
+        if not plan:
+            return ''
+        if not form:
+            return 'check gate to'
+        return 'show papers for' if form.filed(self.owner.game.players[session.player_id]) else 'request entry to'
+
+    def grille(self, session: Session, body: dict[str, Any]) -> None:
+        """Only for the same public exit already in the caller's E focus."""
+        owner = self.owner
+        focus = body.get('focus')
+        street = body.get('street')
+        if not focus or not street or focus['id'] not in body.get('escape', {}).get('routes', ()):
+            return
+        avatar = owner.sim.avatars.get(session.user_id)
+        if not avatar or avatar.travel:
+            return
+        exit = next((e for e in owner.content.zones[avatar.zone].meta.exits
+                     if not e.hidden and e.id == focus['id']), None)
+        if not exit:
+            return
+        plan, form = owner.inbound(session, exit)
+        if not plan:
+            return
+        if form:
+            line = ('Your name is on the slip. One entry.' if form.filed(owner.game.players[session.player_id])
+                    else 'The clerk points to a line marked FREIGHT.')
+        elif exit.kind == 'tram':
+            line = 'No passengers. Try the Plaza gate on foot.'
+        else:
+            line = 'Gate shut until '+owner.cell(plan.ends_at)+' UTC.'
+        street.update(scene='scene-checkpoint', glance=line)
+
+    def checkpoint(self, session: Session, exit: Exit, reason: str) -> None:
+        """Only attempting the actual crossing can offer a form."""
+        owner = self.owner
+        if reason == INBOUND and (form := owner.inbound(session, exit)[1]):
+            self.menus[session.id] = Panel(owner.clock.now_tick(), freight=form,
+                                           before_form=session.view_revision)
+        else:
+            owner.sim.log(session, reason)
+
+    def verify(self, session: Session, form: Manifest) -> bool:
+        owner = self.owner
+        avatar = owner.sim.avatars.get(session.user_id)
+        return bool(avatar and not avatar.travel and avatar.zone == form.source
+                    and form.exit in owner.world.zones[form.source].template.meta.exits
+                    and max(abs(a - b) for a, b in zip(avatar.actor.position, form.exit.tile)) <= 1
+                    and (form.source, form.exit.id) not in owner.sim.locked_exits
+                    and owner.sim.travel_refusal(session, form.exit) == INBOUND
+                    and owner.inbound(session, form.exit)[1] == form)
+
+    def paper(self, session: Session, form: Manifest) -> dict[str, Any]:
+        text = ('"No passengers. I can put you down as Sablier property."\n'
+                'One entry here for this leg. No fee. It stays on your record.\n'
+                f'You can wait. Curfew lifts at {form.ends} UTC.')
+        body = menu(CUSTOMS, [], 0, text, 'F signs  Esc/B leaves the form blank')
+        body.update(kind='talker', actions=[{'key': 'f', 'label': 'Sign as freight'}],
+                    still={'picture': 'scene-manifest', 'title': 'Cargo   /   '+form.task,
+                           'reader': self.owner.game.players[session.player_id].name})
+        return body
+
+    def sign(self, session: Session, panel: Panel, form: Manifest) -> None:
+        owner = self.owner
+        player = owner.game.players[session.player_id]
+        if not self.verify(session, form):
+            self.close(session)
+            return
+        progress = deepcopy(player.progress)
+        progress.setdefault('freight', {})[form.leg] = form.route()
+
+        def committed(success: bool) -> None:
+            if success:
+                if self.menus.get(session.id) is panel:
+                    self.close(session)
+                if session.player_id == player.id and not session.closed:
+                    owner.sim.log(session, 'Filed as freight. The pen is still warm. Use the same gate to enter.')
+            elif not session.closed:
+                owner.commerce.toast(session, 'No stamp. The form did not save.')
+
+        if not owner.commerce.settle(player, {'progress': progress}, owner.commerce.items,
+                                     owner.commerce.caches, owner.commerce.serial, committed):
+            raise ValueError('The stamp is busy. The form can wait.')
 
     def chart(self, pid: str) -> bool:
         player = self.owner.game.players[pid]
@@ -42,7 +133,10 @@ class Views:
             for iid in player.inventory)
 
     def access(self, session: Session, panel: Panel) -> None:
-        if panel.chart:
+        if form := panel.freight:
+            if not self.verify(session, form):
+                raise ValueError('The checkpoint has changed. Check the gate again.')
+        elif panel.chart:
             if not self.owner.commerce.ready(session) or not self.chart(session.player_id):
                 raise ValueError('Keep the chart with your body to read it.')
         else:
@@ -149,6 +243,8 @@ class Views:
         return True
 
     def body(self, session: Session, panel: Panel) -> dict[str, Any]:
+        if panel.freight:
+            return self.paper(session, panel.freight)
         if panel.held:
             return self.held_body(session, panel)
         owner = self.owner
@@ -276,6 +372,15 @@ class Views:
                 return True
             self.access(session, panel)
             args = frame.data.get('args', {})
+            if form := panel.freight:
+                # A repeating combat key is never a signature. Only the
+                # displayed F on this actual form can file a waybill.
+                rev = frame.data.get('expected_revision')
+                if (name == 'menu_select' and args.get('key') == 'f' and args.get('row') == ''
+                        and type(rev) is int and rev > panel.before_form and session.fresh(rev)
+                        and session.menus.get(rev) == ('menu', CUSTOMS)):
+                    self.sign(session, panel, form)
+                return True
             if name == 'menu_cursor' and not panel.selected:
                 delta = args.get('delta', 0)
                 if type(delta) is int:
@@ -318,6 +423,8 @@ class Views:
                 'warning': warning, 'remaining': remaining, 'summary': summary,
                 'scope': [owner.place(place) for place in plan.where]})
         body['event'] = {'plans': summaries} if summaries else None
+        if summaries and 'viewport' in body:
+            self.grille(session, body)
 
     def tick(self, ctx: TickContext) -> None:
         for sid, panel in tuple(self.menus.items()):

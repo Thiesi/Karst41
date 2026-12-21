@@ -2686,7 +2686,7 @@ class _Validator:
                         self.report(*owner, 'a street invitation needs a short question for a person')
                     if not offer.when or any(cond.partition(' ')[0] not in (
                             'finished_contract', 'completed_contract', 'contract_stage',
-                            'wrote', 'told', 'not_told', 'copied') for cond in offer.when):
+                            'wrote', 'told', 'not_told', 'copied', 'shipped') for cond in offer.when):
                         self.report(*owner, 'a street invitation needs personal, committed conditions')
                     if offer.picture:
                         self.ref('pictures', offer.picture, owner, 'picture')

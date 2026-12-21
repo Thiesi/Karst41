@@ -919,3 +919,50 @@ label and posts all five services, with street directions and car
 windows. No activation in the game. Ninety tests passed across the
 glass, the cast, the posted walks and the commissioned draft,
 including two successive generations of the city.
+
+### Under the goods column
+
+**An experimental rule for owner review.** Game §§3.4, 5.6 and 12,
+the gazetteer's bearings, architecture §5.5 and entities §1.11. The
+shipped ten streets leave only one route into Sodium Row. Every
+trip to or from the first jobs runs through the Core. A live Curfew
+can block an introduction for a real hour. The pass is sold at a
+standing and price a new caller cannot count on.
+
+The ordinary restriction stays active. On the way to meet Vesper
+and on the four signed commissions the player now has a decision
+at an inbound street gate. Leave, wait until the posted time, or
+have your name put under GOODS. This is free, stays on your labour
+record, and changes no date, standing, pay, heat, grade or reward.
+An actual Warden pass has priority. No gate is unlocked. Nobody
+else can use your papers. **The trade-off is real.** Once admitted
+you can use the Core like any other entrant. You may spend that
+one crossing doing something else. Review that concession and the
+effect on demand for the full-price pass before adopting it.
+
+* One introduction under the actual living errand flag and one
+  outward and return entry per freight-enabled job, per character.
+  The current target or payable return must really take that
+  street. An unpaid passenger on somebody else's roster gets no
+  return. The signature is for one specific street. It never works
+  on trams, hidden, paid or credentialled routes. Reviewed story
+  commissions are marked explicitly in content.
+* The panel opens on the ordinary refused crossing. It takes F
+  on that actual menu. No raw key held over from a fight, no
+  presentation-only approval. A successful write leaves you here.
+  The gate tests again on use. A live mark, Warden heat, the end
+  of the lease or a change of destination can make the line useless.
+  Never a way past a shutter or a combat restriction.
+* An unused form survives reconnecting and the end of a Curfew for
+  the same route and job leg. Only a restricted departure stamps it.
+  The matching arrival spends it, even after an interrupted journey.
+  P shows the totals. A spent form gives the private `shipped` fact
+  that Dolf can hear about from you at the counter. He borrows
+  Vesper's stamp. Both halves, carrying your name, go in Q then J.
+  At 80 columns both this and his question about your last job
+  can fit together. An illustrated reply can use the two empty
+  rows inside the border to hold every question and Esc/B.
+* Separate from that rule, the future S21 relay fixture now has
+  two distinct short names to meet the 18-cell diagram contract.
+  Vesper's Ledger reply is accounted for in the six-line order
+  check. Neither the six lines nor their selection priority moved.

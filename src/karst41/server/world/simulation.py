@@ -1,7 +1,7 @@
 """Session-to-world adapter for the deterministic S03 tick loop."""
 
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 from collections.abc import Callable, Mapping, Sequence
 
@@ -93,6 +93,9 @@ class ZoneSimulation:
         self.hides_focus: Callable[[Avatar, Any], bool] = lambda avatar, obj: False
         self.fare_menu: Callable[[Session, Any], bool] = lambda session, exit: False
         self.travel_refusal: Callable[[Session, Exit], str | None] = lambda session, exit: None
+        self.on_board: Callable[[Session, Exit], None] = lambda s, e: None
+        self.gate_verb: Callable[[Session, Exit], str] = lambda s, e: ''
+        self.refusal_notice: Callable[[Session, Exit, str], None] = lambda s, e, text: self.log(s, text)
         self.pvp_provider: Callable[[Actor], bool] = lambda actor: bool(
             actor.zone in self.world.zones and self.world.zones[actor.zone].safety_at(actor.position) == "open")
 
@@ -222,7 +225,10 @@ class ZoneSimulation:
         if (session.role != 'caller' or avatar is None or avatar.travel or session.id in self.maps
                 or not (interact(frame) or key_action(self.keymap, session, frame) == 'interact')):
             return Interaction()
-        return self.interaction_target(avatar)
+        choice = self.interaction_target(avatar)
+        if choice.focus and isinstance(choice.value, Exit) and (verb := self.gate_verb(session, choice.value)):
+            return replace(choice, focus=replace(choice.focus, verb=verb))
+        return choice
 
     def interact(self, session: Session, avatar: Avatar, tick: int, *, street: bool = False, choice: Interaction | None = None) -> None:
         zone = self.world.zones[avatar.zone]
@@ -237,10 +243,11 @@ class ZoneSimulation:
             elif not permitted(ex, self.access_provider(session)):
                 self.log(session, ex.locked_text or "You do not meet this exit's requirement.")
             elif reason := self.travel_refusal(session, ex):
-                self.log(session, reason)
+                self.refusal_notice(session, ex, reason)
             elif self.fare_menu(session, ex):
                 pass
             else:
+                self.on_board(session, ex)
                 avatar.travel = schedule(ex, self.clock.now_utc().timestamp())
                 self.reset_view(session, avatar)
                 self.transition(session, avatar, self.clock.now_utc().timestamp(), tick)

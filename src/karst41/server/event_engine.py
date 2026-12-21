@@ -17,6 +17,8 @@ from karst41.server.event_effects import beneficial
 from karst41.server.events import Plan, Scheduler, Transition
 from karst41.server.factions import EventOffer, perk
 from karst41.server.loop import TickContext
+from karst41.server.manifest import INBOUND, Manifest, waybill
+from karst41.server.world.exits import close_waybills
 from karst41.server.players import Player
 from karst41.server.items import ItemInstance
 from karst41.server.protocol import Frame
@@ -123,6 +125,18 @@ class Events:
             plan.template == eid or plan.id == eid for plan in self.active())
         previous = self.sim.travel_refusal
         self.sim.travel_refusal = lambda session, exit: previous(session, exit) or self.travel_refusal(session, exit)
+        self.sim.refusal_notice = self.views.checkpoint
+        self.sim.gate_verb = self.views.verb
+        self.sim.on_board = self.dispatch
+        arrival = self.sim.arrival_hook
+        def arrived(session: Session, avatar: Any) -> None:
+            player = self.game.players.get(session.player_id)
+            if player and close_waybills(player.progress, avatar.zone):
+                self.game.touch(player.id)
+                self.game.snapshot(player, avatar)
+                self.game.queue('save', session.user_id, player, immediate=True)
+            arrival(session, avatar)
+        self.sim.arrival_hook = arrived
         ability = self.core.combat.ability_effect
         def effect(player: Player, hymn: HymnTemplate) -> dict[str, Any]:
             base = ability(player, hymn)
@@ -150,11 +164,25 @@ class Events:
             return kind, document
         self.lat.encounters.view = network_view
 
-    def travel_refusal(self, session: Session, exit: Exit) -> str | None:
+    def dispatch(self, session: Session, exit: Exit) -> None:
+        """A street was accepted. Spend only a slip actually used on it.
+
+        Waiting for the gate to open or using a paid pass instead must
+        not be remembered as a freight crossing. The mark travels with
+        the usual travel record if a full arrival cell delays entry.
+        """
+        player = self.game.players.get(session.player_id)
+        if player and player.progress.get('freight') and exit.kind == 'street':
+            barrier, form = self.inbound(session, exit)
+            if barrier and form and form.filed(player):
+                player.progress['freight'][form.leg]['departed'] = True
+
+    def inbound(self, session: Session, exit: Exit) -> tuple[Plan | None, Manifest | None]:
+        """The actual pass has priority. No contract can admit a Marked body."""
         avatar = self.sim.avatars.get(session.user_id)
         player = self.game.players.get(session.player_id)
         if not avatar or not player:
-            return None
+            return None, None
         for plan, effect in self.each('entry_restriction'):
             if exit.target_zone not in plan.where or avatar.zone in plan.where:
                 continue
@@ -167,7 +195,17 @@ class Events:
                       and self.commerce.items[iid].owner == player.id]
             if not marked and any(self.effects.pass_valid(item, now) for item in passes):
                 continue
-            return 'Curfew restricts inbound Core entry. Outward routes and other public shelters remain open.'
+            return plan, None if marked else waybill(self, session, exit, plan.id, self.cell(plan.ends_at))
+        return None, None
+
+    def travel_refusal(self, session: Session, exit: Exit) -> str | None:
+        avatar = self.sim.avatars.get(session.user_id)
+        player = self.game.players.get(session.player_id)
+        if not avatar or not player:
+            return None
+        barrier, form = self.inbound(session, exit)
+        if barrier and not (form and form.filed(player)):
+            return INBOUND
         for plan, effect in self.each('route_hold'):
             if f'{avatar.zone}/{exit.id}' in effect.exits_closed:
                 return 'The event holds this optional route. Follow the other public exit.'
@@ -409,6 +447,10 @@ class Events:
 
     def refresh(self) -> None:
         active = {plan.template for plan in self.active()}
+        if active != self.lat.events:
+            # Even a quiet, stationary street should get the news. Leave
+            # the delta base, ongoing walks and menu revisions intact.
+            self.sim.published.clear()
         self.lat.events = active
         self.core.npcs.spawners.enabled_events = active
         self.effects.refresh()

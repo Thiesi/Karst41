@@ -93,8 +93,9 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
                renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
-def close_up(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
     """A receiver, or a print whose back can be read in the private journal."""
+    area = layout.full_text_area
     item = body.get('keepsake') or body['still']
     offered = body.get('kind') == 'talker'
     if not offered and (not body.get('rows') or body.get('pages') != 1):
@@ -125,6 +126,11 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint)
         # A street view may crop one row of sky. The print needs the
         # whole frame, including the owner's name on the lower margin.
         image = paint.pictures.get(item['picture'], 6)
+    if image and image.height - 1 > room:
+        # Keep every question and the leave row with the signed paper.
+        # The top and bottom padding are still inside the world viewport.
+        area = Rect(area.x, layout.viewport.y, area.width, layout.viewport.height)
+        room = area.height - need - 1
     if not image or image.height - 1 > room:
         return False
     h = image.height - 1
@@ -225,7 +231,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'lattice':
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
     elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))
-          and close_up(buffer, body, layout.full_text_area, paint)):
+          and close_up(buffer, body, layout, paint)):
         pass
     elif (kind == 'menu' and body.get('kind') == 'talker'
           and conversation(buffer, body, layout.full_text_area, paint)):

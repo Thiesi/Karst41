@@ -1334,6 +1334,8 @@ class Signing:
     desk: str
     where: str
     line: str
+    freight: bool = False
+    """The signed waybill can sponsor freight on its own public street route."""
 
 
 @dataclass(frozen=True)
@@ -1463,6 +1465,7 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "is_wake": (),
     "hurt": (),
     "reprinted": (),
+    "shipped": (),
     "standing_below": ("FACTION", "N"),
     "standing_at_least": ("FACTION", "N"),
     "member_of": ("FACTION",),

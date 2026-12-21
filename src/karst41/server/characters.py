@@ -22,7 +22,7 @@ from karst41.server.views.delta import ViewStore
 from karst41.server.wake import MENU_STAGES, Wake, card_rows, cards, menu, wrapped
 from karst41.server.world.registry import World
 from karst41.server.world.simulation import Avatar, ZoneSimulation
-from karst41.server.world.exits import Travel, complete_paid_pass
+from karst41.server.world.exits import Travel, close_waybills, complete_paid_pass
 from karst41.server.world.safety import safety_at
 from karst41.content.schema import Exit, Requirement
 
@@ -134,6 +134,7 @@ class Characters:
         player.tile = tuple(travel["exit"]["target_tile"])
         player.progress.pop("travel")
         complete_paid_pass(player.progress, player.zone)
+        close_waybills(player.progress, player.zone)
         player.progress["offline_at"] = datetime.fromtimestamp(travel["arrival"], timezone.utc).isoformat()
         if not self.protected(player):
             remaining = rules.SLEEPER_SECONDS - (now - travel["arrival"])

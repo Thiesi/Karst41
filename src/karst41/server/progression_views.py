@@ -110,6 +110,11 @@ def character_sheet(player: Player, content: ContentTree,
         Row("identity", "Personhood", "Granted" if player.legal_at else "Under lease", f"Elapsed lease: {lease_days}/90 days.\nSignatory: {player.xp}/1500 XP, grade 5. Rent and join.\nPvP grade protection is separate from personhood."),
         Row("hand", "Hand chits", str(player.chits_hand), "Carried chits pay ordinary counters and surgery."),
         Row("bank", "Bank chits", str(player.chits_bank), "Banked chits remain separate from carried money.")]
+    if notes := player.progress.get("freight"):
+        used = sum(not slip for slip in notes.values())
+        rows.insert(1, Row("freight", "Filed as freight", str(len(notes)),
+                           f"Crossings on file  {used}   Awaiting entry  {len(notes) - used}\n"
+                           "You check the box marked GOODS.\nIt contains your name."))
     gear_evasion = sum(content.items[items[iid].template].armour.evasion
         for iid in set(player.equipment.values()) if iid in items
         and content.items[items[iid].template].armour)

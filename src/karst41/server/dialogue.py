@@ -58,6 +58,7 @@ class Facts:
     """#350 4e: core -> when anyone's latest run of it ended, only within the recent window."""
     hurt: bool = False
     reprinted: bool = False
+    shipped: bool = False
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
 
@@ -81,6 +82,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.grade < int(args[0]) if name == 'grade_below' else facts.grade >= int(args[0])
     if name == 'hurt':
         return facts.hurt
+    if name == 'shipped':
+        return facts.shipped
     if name == 'reprinted':
         return facts.reprinted
     if name == 'is_wake':

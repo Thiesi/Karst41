@@ -167,6 +167,7 @@ class Dialogue:
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
             copies=frozenset(copies(player, self.content)),
+            shipped=any(not note for note in player.progress.get('freight', {}).values()),
             hurt=self.hurt(session), reprinted=bool(player.progress.get('last_decant')),
             inscriptions=dict(player.progress.get('inscriptions', {})),
             told=dict(player.progress.get('told', {})),

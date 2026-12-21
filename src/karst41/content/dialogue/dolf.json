@@ -56,6 +56,12 @@
       "required": true
     },
     {
+      "id": "delivery",
+      "text": "Me too. They left the bottom blank. Vesper, lend us your stamp? Sign here. Now you've taken delivery of yourself. Both halves are yours.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Row's neutral. I'm the reason it stays that way when Sable's not looking.",
       "when": [],
@@ -109,6 +115,23 @@
       "ref": "ask-owner",
       "asks": "Did she hire you?",
       "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "I came through as freight",
+      "hotkey": "t",
+      "ref": "delivery",
+      "invite": "Show Dolf your freight slip.",
+      "asks": "There was a curfew. They put me down as freight.",
+      "when": [
+        "shipped",
+        "not_told dolf delivery"
+      ],
+      "keepsake": {
+        "title": "In good order",
+        "picture": "scene-receipt",
+        "caption": "Your name in brown ink. Your name in blue. The wet ring on the bar takes a third copy."
+      }
     }
   ],
   "barks": []

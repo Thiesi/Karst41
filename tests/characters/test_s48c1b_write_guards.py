@@ -54,6 +54,7 @@ SAVES = {
     "progression_engine.py::ProgressionEngine.grade5_notice",
     "progression_engine.py::ProgressionEngine.hostile_contact",
     "progression_engine.py::ProgressionEngine.sync_actor",
+    "event_engine.py::Events.bind.arrived",  # Entering with a signed freight note.
     "relay_passages.py::Passages.__init__.arrived",
     "relay_passages.py::Passages.begin",
 }
@@ -83,6 +84,7 @@ SETTLES = {
     "event_engine.py::Events.write",
     "event_forecast.py::Forecasts.sell",  # #316, her forecast sale: guard 2 via Commerce.settle.
     "event_views.py::Views.save",
+    "event_views.py::Views.sign",  # Only on foot, after reading the decant record.
     "faction_engine.py::Factions.propose",
     "faction_engine.py::Factions.reserve_stock",
     "faction_engine.py::Factions.service",
