@@ -32,7 +32,8 @@ HELD_RECORDS |= {'s19-sab-s1-1-retrieval', 's19-sab-s1-2-provenance', 's19-sab-s
                  's19-sab-s1-4-batch'}
 HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-wake-hall).
 STATION = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
-           'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector'}
+           'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
+           'stall': 'npc-hub-noodles'}
 ORDERLIES = 'sablier-orderly'  # S48c3c-2: O1 to O3, in the same bundle, bound to the orderly template.
 
 
@@ -113,7 +114,7 @@ def test_game_9_1_vesper_acknowledges_the_paid_first_job_before_generic_status(
 
 def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast: ContentTree) -> None:
     kinds = {'FACTION':'factions', 'CONTRACT':'contracts', 'ITEM':'items', 'EVENT':'events',
-             'EVIDENCE':'evidence', 'SERVICE':'services'}
+             'EVIDENCE':'evidence', 'SERVICE':'services', 'TALKER':'dialogue'}
     offers = {'contract':'contracts', 'vendor':'vendors', 'recruit':'factions', 'travel':'zones',
               'forecast':'vendors'}  # #316: the vendor whose price rules apply.
     for talker in cast.dialogue.values():
@@ -121,10 +122,12 @@ def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast
         for condition in [c for line in talker.lines for c in line.when] + [c for offer in talker.offers for c in offer.when]:
             name, *args = condition.split()
             for kind, arg in zip(DIALOGUE_CONDITIONS[name], args, strict=True):
+                if kind == 'REPLY':
+                    assert arg in {o.ref for o in cast.dialogue[args[0]].offers if o.kind == "tell"}
                 if kind in kinds:
                     assert arg in getattr(cast, kinds[kind]), (talker.id, condition)
         for offer in talker.offers:
-            if offer.kind == 'ask':  # Entities 1.11 (S44): the talker's own answer line.
+            if offer.kind in ('ask', 'tell'):  # Entities 1.11 (S44): the talker's own answer line.
                 assert offer.ref in {line.id for line in talker.lines[:-1]}, (talker.id, offer)
                 continue
             if offer.kind == 'read':  # S48c2: text assets <ref>-1, -2, ...

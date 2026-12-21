@@ -150,6 +150,7 @@ class Dialogue:
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed,
             inscriptions=dict(player.progress.get('inscriptions', {})),
+            told=dict(player.progress.get('told', {})),
             evidence=frozenset(contracts.state.journal.get(player.id, ())), receipts=receipts,
             services={sid: node.state for sid, node in contracts.state.services.nodes.items()},
             season_stage=season.stage, chronicle=dict(season.choices or {}),
@@ -716,6 +717,8 @@ class Dialogue:
             self.core.factions.input(session, Frame('intent', {
                 'name': 'faction.open', 'args': {'target': target}}), self.clock.now_tick())
             self.core.factions.menus[session.id].cursor = factions.index(offer.ref)
+        elif offer.kind == 'tell':
+            self.tell(session, offer)
         elif offer.kind == 'ask':
             # Entities 1.11 (S44): the question as the caller's speech, the
             # answer as the talker's, which replaces the page line. Grants nothing.
@@ -738,6 +741,49 @@ class Dialogue:
                 raise ValueError('Stand beside that route before choosing travel.')
             self.close(session)
             self.sim.interact(session, avatar, self.clock.now_tick(), choice=choice)
+
+    def tell(self, session: Session, offer: Offer) -> None:
+        """Exchange a personal detail. Never give an item or grant a job.
+
+        Both the option and reach belong to the session. A save completes
+        the exchange even if someone walks away in the meantime. It can
+        never replace another conversation on screen.
+        """
+        screen = self.menus[session.id]
+        contact = self.contact(session, screen.contact.target)
+        if not contact or contact.talker != screen.contact.talker:
+            raise ValueError('Catch up to them first.')
+        talker = self.content.dialogue[contact.talker]
+        answer = next(line.text for line in talker.lines if line.id == offer.ref)
+        player = self.game.players[session.player_id]
+
+        def spoken(success: bool) -> None:
+            if session.closed or session.player_id != player.id:
+                return
+            if not success:
+                self.commerce.toast(session, 'The words fail you. Try again.')
+                return
+            if self.menus.get(session.id) is screen:
+                session.emit(f'{player.name}: {offer.asks}', kind='speech', channel='zone',
+                             role='chan_zone', at=self.clock.now_utc().isoformat(),
+                             speaker=player.name, speaker_role='caller')
+                self.reply(session, answer)
+
+        progress = deepcopy(player.progress)
+        told = progress.get('told', {})
+        if offer.ref in told.get(talker.id, ()):
+            spoken(True)
+            return
+        # The installed replies bound the size of the personal record.
+        replies = set(told.get(talker.id, ())) | {offer.ref}
+        told[talker.id] = sorted(replies)
+        progress['told'] = {
+            tid: sorted(set(refs) & {o.ref for o in node.offers if o.kind == 'tell'})
+            for tid, refs in told.items() if (node := self.content.dialogue.get(tid))
+        }
+        if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
+                                     self.commerce.caches, self.commerce.serial, spoken):
+            raise ValueError('Let the current transfer settle before talking.')
 
     def reply(self, session: Session, text: str) -> None:
         """The talker's answer to an offer: it replaces the page line and is spoken."""

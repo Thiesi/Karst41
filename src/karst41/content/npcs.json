@@ -1551,6 +1551,28 @@
       ],
       "xp": 0,
       "dialogue": "hub-collector"
+    },
+    {
+      "id": "npc-hub-noodles",
+      "name": "Noodle cook",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "stall"
     }
   ]
 }

@@ -1404,6 +1404,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "contract_stage": ("CONTRACT", "N"),
     "completed_contract": ("CONTRACT",),
     "wrote": ("CONTRACT", "INSCRIPTION"),
+    "told": ("TALKER", "REPLY"),
+    "not_told": ("TALKER", "REPLY"),
     "has_item": ("ITEM",),
     "season_stage": ("STAGE",),
     "chronicle_choice": ("N", "OPTION"),
@@ -1437,10 +1439,11 @@ BALANCES = ("CUST", "TEN", "EVEN")
 SERVICE_STATES = ("normal", "fault", "repairing", "allocated")
 ARCHETYPES = ("hardline", "ghost", "cantor", "operator")
 
-OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "read", "forecast"]
+OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "tell", "read", "forecast"]
 """`read` (S48c2): `ref` names text assets `<ref>-1`, `<ref>-2`, ...; they open as text pages.
 `forecast` (#316, 7386824397): a priced read of the city's next event, sold on
-the talk page; `ref` names the vendor whose price rules apply."""
+the talk page; `ref` names the vendor whose price rules apply.
+`tell` records a chosen exchange in personal progress under (talker, ref)."""
 
 FORECAST_LINES = ("forecast-plan", "forecast-quiet", "forecast-held")
 """#316: a forecast seller's sale lines, in this order: a plan is committed,

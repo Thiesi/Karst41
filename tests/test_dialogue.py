@@ -31,6 +31,8 @@ CONDITION_CASES = (
      Facts(completed=frozenset({'delivery'}), inscriptions={'delivery': 'debt'})),
     ('wrote delivery witness', Facts(completed=frozenset({'delivery'}), inscriptions={'delivery': 'witness'}),
      Facts(inscriptions={'delivery': 'witness'})),
+    ('told cook glove', Facts(told={'cook': ('glove',)}), Facts(told={'cook': ('ticket',)})),
+    ('not_told cook glove', Facts(), Facts(told={'cook': ('glove',)})),
     ('has_item power', Facts(items=frozenset({'power'})), Facts()),
     ('season_stage finale_done', Facts(season_stage='finale_done'), Facts()),
     ('chronicle_choice 1 seal', Facts(chronicle={1: 'seal'}), Facts(chronicle={1: 'open'})),

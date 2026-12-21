@@ -298,6 +298,17 @@
         "w": 10,
         "h": 8
       }
+    },
+    {
+      "id": "hub-noodles",
+      "npc": "npc-hub-noodles",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        67,
+        4
+      ]
     }
   ],
   "sector": "lat-core"

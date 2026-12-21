@@ -293,3 +293,20 @@ The 213,097 byte welcome on the reference call with 103 illustrations
 leaves 49,047 bytes of local frame space. The door draws the visible
 part for the terminal. The test for a late confirmation now checks
 the actual hatch line, the reading time and the following notice.
+
+## A shift number
+
+The noodle counter now has a cook. You can learn something the fare
+collector needs or come to the counter because somebody sent you.
+The key that tells the collector is yours to press. The two people
+have something else to say next time. The later FINAL line keeps its
+priority. Nobody receives an item, a job, a chit or standing.
+
+Unlike the existing read-only `ask`, the proposed `tell` offer remembers
+a fact. It stores a reference to the selected reply under the speaker
+in the character's existing progress. A new exchange uses commerce
+settlement, with no line on a failed write or a later menu. The
+validated `told` and `not_told` conditions can refer only to these
+exchanges. This proposes a small addition to Entities §1.11 and
+a piece of personal fiction under Game §13.4. The cook, like any
+other speaker, has to be present for you to have the conversation.

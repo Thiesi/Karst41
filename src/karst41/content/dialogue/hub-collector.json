@@ -7,10 +7,44 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "glove",
+      "text": "Her mum's. Got the shift number sewn into it. I've done the cars. Could you try the noodle counter, past the clocks?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "hook",
+      "text": "Sixty-three. That's her mum. Give me a moment on the line. She says thank you twice. Once for each hand.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "fine",
+      "text": "Lost property goes back to the bearer. Lost cargo goes back to the sender. Think about that before you get in the box.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "final",
       "text": "They print FINAL in red ink so people like you and me know when to stop reading. Keep reading.",
       "when": [
         "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "after",
+      "text": "You know what she did? Put her hands up to the window so I could see all ten fingers.",
+      "when": [
+        "told hub-collector hook"
+      ],
+      "required": true
+    },
+    {
+      "id": "known",
+      "text": "Left hand. Grey. A shift number sewn into the thumb. You seen it?",
+      "when": [
+        "told stall sixty-three"
       ],
       "required": true
     },
@@ -23,18 +57,6 @@
       "required": true
     },
     {
-      "id": "glove",
-      "text": "Her mum's. Got the shift number sewn into it. I told her the cars come back. We'll look in every one.",
-      "when": [],
-      "required": true
-    },
-    {
-      "id": "fine",
-      "text": "Lost property goes back to the bearer. Lost cargo goes back to the sender. Think about that before you get in the box.",
-      "when": [],
-      "required": true
-    },
-    {
       "id": "again",
       "text": "Try the rule on the back of a ticket. It's worth the price of the ride.",
       "when": [],
@@ -43,12 +65,25 @@
   ],
   "offers": [
     {
+      "kind": "tell",
+      "label": "Tell them where the glove is",
+      "hotkey": "t",
+      "ref": "hook",
+      "asks": "Left hand. Sixty-three. It's drying under the noodle counter.",
+      "when": [
+        "told stall sixty-three",
+        "not_told hub-collector hook"
+      ]
+    },
+    {
       "kind": "ask",
       "label": "The glove?",
       "hotkey": "g",
       "ref": "glove",
       "asks": "The glove?",
-      "when": []
+      "when": [
+        "not_told hub-collector hook"
+      ]
     },
     {
       "kind": "ask",

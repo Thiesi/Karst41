@@ -38,6 +38,7 @@ class Facts:
     contracts: Mapping[str, int] = field(default_factory=dict)
     completed: frozenset[str] = frozenset()
     inscriptions: Mapping[str, str] = field(default_factory=dict)
+    told: Mapping[str, Collection[str]] = field(default_factory=dict)
     evidence: frozenset[str] = frozenset()
     receipts: frozenset[str] = frozenset()
     services: Mapping[str, str] = field(default_factory=dict)
@@ -91,6 +92,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.contracts.get(args[0]) == int(args[1])
     if name == 'completed_contract':
         return args[0] in facts.completed
+    if name in ('told', 'not_told'):
+        return (args[1] in facts.told.get(args[0], ())) == (name == 'told')
     if name == 'wrote':
         return args[0] in facts.completed and facts.inscriptions.get(args[0]) == args[1]
     if name == 'has_item':
@@ -143,7 +146,7 @@ def matches(conditions: tuple[str, ...], talker: Talker | None, facts: Facts) ->
 
 def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
     """First eligible line, with optional opposing voice weighting only."""
-    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    answers = {offer.ref for offer in talker.offers if offer.kind in ('ask', 'tell')}
     if any(offer.kind == 'forecast' for offer in talker.offers):
         answers |= set(FORECAST_LINES)  # #316: her sale lines answer the offer only.
     for line in talker.lines:
@@ -167,7 +170,7 @@ def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
     were heard (terminal UI 2.4 item 5: "a line you haven't heard from them
     yet").
     """
-    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    answers = {offer.ref for offer in talker.offers if offer.kind in ('ask', 'tell')}
     if any(offer.kind == 'forecast' for offer in talker.offers):
         answers |= set(FORECAST_LINES)
     return next((line for line in talker.lines

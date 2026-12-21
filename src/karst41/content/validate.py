@@ -2045,6 +2045,11 @@ class _Validator:
                 self.ref("factions", arg, owner, label, name)
             elif kind == "CONTRACT":
                 self.ref("contracts", arg, owner, label, name)
+            elif kind == "TALKER":
+                self.ref("dialogue", arg, owner, label, name)
+            elif kind == "REPLY" and (speaker := self.t.dialogue.get(args[0])):
+                if arg not in {o.ref for o in speaker.offers if o.kind == "tell"}:
+                    self.report(*owner, f"{label}: {args[0]} has no tell reply {arg!r}", name)
             elif kind == "INSCRIPTION" and (job := self.t.contracts.get(args[0])):
                 if arg not in {i.id for i in job.inscriptions}:
                     self.report(*owner, f"{label}: {args[0]} has no inscription {arg!r}", name)
@@ -2522,7 +2527,7 @@ class _Validator:
                     self.condition(cond, owner, f"line {ln.id}")
             # S48c3c-2: an ask's answer is never picked by ordinary selection,
             # so it cannot be one of a counting talker's visit lines.
-            answers = {offer.ref for offer in node.offers if offer.kind == 'ask'}
+            answers = {offer.ref for offer in node.offers if offer.kind in ('ask', 'tell')}
             if any(offer.kind == 'forecast' for offer in node.offers):
                 answers |= set(s.FORECAST_LINES)
             for ln in node.lines:
@@ -2551,7 +2556,7 @@ class _Validator:
                         or offer.hotkey.lower() == 'b'):
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
-                if offer.kind == 'ask' or offer.asks:
+                if offer.kind in ('ask', 'tell') or offer.asks:
                     self.check_ask(node, offer, owner)
                     for cond in offer.when:
                         self.condition(cond, owner, f"offer {offer.label!r}")
@@ -2585,8 +2590,8 @@ class _Validator:
     def check_ask(self, node: s.DialogueNode, offer: s.Offer, owner: tuple[str, str]) -> None:
         """Entities 1.11 (S44): an ask names its question and its own answer line."""
         where = f"offer {offer.label!r}"
-        if offer.kind != 'ask':
-            self.report(*owner, f"{where}: only an ask offer carries a question")
+        if offer.kind not in ('ask', 'tell'):
+            self.report(*owner, f"{where}: only an ask or tell offer carries a question")
             return
         if not offer.asks or len(offer.asks) > DIALOGUE_LINE_MAX:
             self.report(*owner, f"{where}: the question must contain 1..{DIALOGUE_LINE_MAX} characters")
