@@ -11,19 +11,19 @@
       "id": "grade-2",
       "grade": 2,
       "title": "Unsettled",
-      "promotion": "Your record grows. You reach grade 2."
+      "promotion": "Three points to spend. Open your record, then skills."
     },
     {
       "id": "grade-3",
       "grade": 3,
       "title": "Neighbour",
-      "promotion": "Your record grows. You reach grade 3."
+      "promotion": "Someone has added a line for your address."
     },
     {
       "id": "grade-4",
       "grade": 4,
       "title": "Leaseholder",
-      "promotion": "Your record grows. You reach grade 4."
+      "promotion": "Your name goes in the ledger in ink. Three points to spend."
     },
     {
       "id": "grade-5",

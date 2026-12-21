@@ -654,7 +654,9 @@ class Contracts:
         if effect.get('_completions_joined'):
             return
         effect['_completions_joined'] = True
-        before = {iid: (job.state, job.index) for iid, job in self.state.engine.instances.items()}
+        before = {iid: (job.state, job.index, sum(job.stages[job.index].counts.values())
+                        if job.state == 'active' and 0 <= job.index < len(job.stages) else 0)
+                  for iid, job in self.state.engine.instances.items()}
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
@@ -667,7 +669,7 @@ class Contracts:
                 if not success:
                     return
                 for instance in self.state.engine.instances.values():
-                    if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
+                    if instance.state == 'complete' and before.get(instance.id, (None, 0, 0))[0] not in (None, 'complete'):
                         for pid in sorted({p.player for p in instance.roster}):
                             if any(job is instance for job in self.turnin_jobs(pid)):
                                 self.log(pid, COMPLETED, confirmation=True)
@@ -677,7 +679,7 @@ class Contracts:
                 self.paced.update(pacing)
         effect['callback'] = committed
 
-    def completion_lines(self, before: dict[str, tuple[str, int]], pacing: dict[str, Session]) -> None:
+    def completion_lines(self, before: dict[str, tuple[str, int, int]], pacing: dict[str, Session]) -> None:
         """#316 G1: each stage this commit completed logs its `receipt_line` to
         every participant. Its `speech` (as its NPC) goes only to the player
         who completed it, before the receipt, and paces what follows for that
@@ -696,11 +698,24 @@ class Contracts:
         (`paced.intercept`): this commit is the reply to their key, one
         commit late (#381, technical lead's ruling B). Crewmates keep theirs."""
         for instance in self.state.engine.instances.values():
-            state, index = before.get(instance.id, (None, 0))
+            state, index, already = before.get(instance.id, (None, 0, 0))
             if state != 'active' or instance.state not in ('active', 'complete'):
                 continue
             done = instance.stages[index:] if instance.state == 'complete' else instance.stages[index:instance.index]
             actor = self.acted_by.pop(instance.id, None)
+            if not done and instance.index == index and 0 <= index < len(instance.stages) and actor:
+                # A partial receipt is for the caller who did it. Never
+                # pace a fight. A refused write, reset or duplicate fact
+                # cannot advance this count. The final line still uses
+                # the ordinary completion receipt.
+                template = self.content.contracts.get(instance.template)
+                progress = instance.stages[index]
+                lines = template.tallies.get(progress.stage.id, ()) if template else ()
+                count = sum(progress.counts.values())
+                if (already < count <= len(lines) and len(lines) + 1 == len(progress.targets)
+                        and actor not in instance.withdrawn and (session := self.game.combat.session(actor))):
+                    session.emit(lines[count - 1], kind='place', channel='zone', role='chan_zone',
+                                 at=self.clock.now_utc().isoformat(), receipt=True)
             for progress in done:
                 stage = progress.stage
                 if not stage.speech and not stage.receipt_line:

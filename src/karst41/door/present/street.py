@@ -339,6 +339,46 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
             buffer.put(sx, sy, text, paint('log_danger' if row['held'] else 'log_place', 'ground_black'))
 
 
+def sight(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
+    """Frame the selected shape on the ground, including when a job mark
+    is drawn over it. Only use unoccupied visible floor. No line through
+    a wall, estimate of hit chance or movement on the caller's behalf.
+    """
+    target = body.get('target')
+    if not target or not body.get('aim'):
+        return
+    actor = next((a for a in body['actors'] if a['id'] == target['id']), None)
+    if not actor:
+        return
+    vp = body['viewport']
+    ox, oy = plan.origin
+    left, top, right, bottom = plan.bounds(vp)
+    sx = ox + (actor['x'] - vp['x']) * plan.pitch
+    sy = oy + actor['y'] - vp['y']
+    if not (left <= sx <= right and top <= sy <= bottom):
+        return
+    taken = marks.occupied(body)
+    taken.update(marks.mark_tiles(body))
+    taken.update(tuple(p) for h in body.get('hazards', ()) for p in h.get('tiles', ()))
+    ground = marks.ground_glyphs(body)
+    style = paint('log_danger' if target.get('relation') == 'hostile' else 'key_text', bold=True)
+    for dx, dy, point in [(-1, 0, '>'), (1, 0, '<'), (0, -1, 'v'), (0, 1, '^')]:
+        x, y = actor['x']+dx, actor['y']+dy
+        px, py = sx + dx * plan.pitch, sy + dy
+        if plan.pitch == 2 and dx:
+            # The right-hand tick is already on the spare half-cell.
+            if dx == 1:
+                continue
+            px += 1
+        if not (left <= px <= right and top <= py <= bottom) or (x, y) in taken:
+            continue
+        i = body['tiles'][y-vp['y']][x-vp['x']]
+        if i >= 0 and buffer.cells[py][px].glyph in ground:
+            tile = body['legend'][i]
+            if tile.get('plain', tile['id'] == 'floor'):
+                buffer.put(px, py, point, style)
+
+
 def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
     """Label people and destinations beside them, on otherwise bare ground.
 

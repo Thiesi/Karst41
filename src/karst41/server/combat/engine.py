@@ -364,8 +364,14 @@ class Combat:
                 patch,
                 "Esc clear" if target else "", key("target_prev", "all") if fighting else "",
                 key("weapon_cycle", "weapon"), key("abilities", "abilities"), key("help", "help")]
+        note = actor.behaviour.get("last_shot")
+        result = ""
+        if (target and cycle and isinstance(note, tuple)
+                and note[:2] == (target["id"], actor.cooldowns.get("weapon"))):
+            result = note[2]
         return {"action": tip or use, "keys": "  ".join(filter(None, cues)),
-                "rounds": "" if ammo is None else str(ammo)}
+                "rounds": "" if ammo is None else str(ammo),
+                **({"outcome": result} if result else {})}
 
     @staticmethod
     def reach(weapon: WeaponBlock) -> float:
@@ -484,6 +490,11 @@ class Combat:
             # can have. Typematic F must not bury the outcome of the lesson.
             if (not requested and not actor.target and self.game.unread(pid)
                     and player.progress.get("wake_combat") in ("done", "skipped")):
+                return
+            # The fight already shows the next-target key. Typematic
+            # fire over a lost target must not bury the last outcome or
+            # pick a new body for the caller (including via the queue).
+            if tick < actor.cooldowns.get("combat", 0):
                 return
             self.log(actor,"Select a visible target with Tab."); return
         if not self.legal(actor,target):
@@ -618,6 +629,14 @@ class Combat:
         hit = roll < chance
         viewer = self.world.actors.get(source.owner or '', source) if source.behaviour.get('player_drone') else source
         label = presentation.name(target, viewer, self.content)
+        if source.kind == "player" and source.target == target.id:
+            # One ephemeral result per trigger. A burst which lands a
+            # hit keeps it. Do not copy the roll or enemy timers into
+            # the display. This expires with our own weapon cycle.
+            deadline = source.cooldowns.get("weapon", 0)
+            last = source.behaviour.get("last_shot")
+            landed = hit or last == (target.id, deadline, "Hit")
+            source.behaviour["last_shot"] = (target.id, deadline, "Hit" if landed else "Miss")
         self.log(source,f"{'Hit' if hit else 'Miss'}: {label}." + (f" Roll {roll:.1f}, hit {chance:.1f}%, cover {self.cover(source,target)}." if source.id in self.verbose else ""), about=target)
         if not hit: return
         amount = rules.damage(weapon.damage*quality,skill,self.armour(target,weapon.damage_type),weapon.melee)

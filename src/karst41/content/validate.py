@@ -1885,6 +1885,15 @@ class _Validator:
                 for line in getattr(con, field):
                     if not line.strip() or not line.isascii() or not line.isprintable():
                         self.report(*owner, f"{field}: use printable, nonempty ASCII paragraphs")
+            for stage_id, lines in con.tallies.items():
+                stage = next((s for s in con.stages if s.id == stage_id), None)
+                if (not stage or not con.story or con.approaches or stage.quantity <= 1
+                        or len(lines) != stage.quantity - 1):
+                    self.report(*owner, f"tallies {stage_id}: one line per intermediate story count")
+                for line in lines:
+                    if (not line.strip() or line.strip() != line or not line.isascii()
+                            or not line.isprintable() or len(line) > 68):
+                        self.report(*owner, f"tallies {stage_id}: expected a short printable line")
             for stage_id, lead in con.leads.items():
                 look = self.t.looks.get(lead.zone)
                 if (not any(s.id == stage_id for s in stages) or not look

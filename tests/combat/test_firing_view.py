@@ -44,6 +44,8 @@ def test_5_3_sight_follows_real_keys_and_shot_deadlines(street: ContentTree, w: 
     assert "Tab threats" in play(c)
     picked = play(c, "tab", 2)
     assert "TARGET" in picked and "←1" in picked and "F raise weapon" in picked
+    assert "Maintenance drone" in picked
+    assert picked.splitlines()[-2].strip('│║ ').startswith('F raise weapon')
     assert "1 patch" in picked and "Esc clear" in picked and "Shift-Tab all" in picked
     assert "τ" in picked
     assert {a["glyph_id"] for a in c.display.body["actors"] if a["id"].startswith("drone")} == {"actor-drone"}
@@ -53,7 +55,9 @@ def test_5_3_sight_follows_real_keys_and_shot_deadlines(street: ContentTree, w: 
     assert "F fire" in play(c)
     assert "Ready in" in play(c, "f", 3)
     assert c.display.body["aim"]["rounds"] == "49"
+    assert c.display.body["aim"]["outcome"] in ("Hit", "Miss")
     play(c, "escape", 2)
+    assert "outcome" not in c.display.body["aim"]
     assert c.avatar.actor.target is None and not c.display.body.get("target")
 
 
@@ -70,6 +74,18 @@ def test_5_3_forward_threats_previous_anyone(street: ContentTree) -> None:
     assert c.avatar.actor.target is None
     play(c, "shift-tab", 2)
     assert "Ivey" in c.display.body["target"]["name"] and c.display.body["target"]["relation"] == "neutral"
+
+
+def test_5_3_a_held_trigger_does_not_drown_out_the_outcome(street: ContentTree) -> None:
+    c = runner(street)
+    play(c, 'tab', 2)
+    first = c.avatar.actor.target
+    c.game.core.world.leave(c.game.core.world.actors[first])
+    for _ in range(6):
+        result = play(c, 'f', 2)
+        assert not c.avatar.actor.target
+        assert 'Tab threats' in result and c.display.body['aim']['rounds'] == '50'
+    assert all('Select a visible target' not in row['text'] for row in c.client.session.log_ring)
 
 
 def test_5_3_pending_commit_does_not_redirect_a_shot(street: ContentTree) -> None:

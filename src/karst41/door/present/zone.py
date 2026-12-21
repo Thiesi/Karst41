@@ -269,6 +269,10 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
         if places:
             theme = places.theme((entry['x'], entry['y']))
             style = paint.on_theme(role, theme, bold=True, reverse=self or relation.get(entry['id']) == '!', jacked=jacked)
+        if (body.get('aim') and not jacked and relation.get(entry['id']) == '!'
+                and entry.get('glyph_id') == 'actor-drone'):
+            # A hostile tool and a caller's Mule share the same shape.
+            style = paint('log_danger', 'ground_black', reverse=True, bold=True)
         if entry['id'] == body.get('_observe'):
             style = paint('paper_light', reverse=True, bold=True)
         if entry['id'] == target:
@@ -561,7 +565,7 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     if target:
         tag = TAGS.get({"hostile": "!", "allied": "+"}.get(target.get("relation", ""), "~"), "neutral")
         if active and y < limit:
-            names.append((x + 1, y, str(target["name"]), TARGET_NAME_CELLS,
+            names.append((x + 1, y, str(target["name"]), w - 2 if aiming else TARGET_NAME_CELLS,
                           paint(target.get("name_role", "panel_text"), bold=True), "name"))
             y += 1
         if y < limit:
@@ -585,6 +589,7 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     if nearby and y < limit - 2:
         section("NEARBY")
         actors = {a['id']: a for a in body.get('actors', [])}
+        here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
         for entry in nearby:
             if y >= limit:
                 break
@@ -593,6 +598,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             hostile = entry.get("relation") == "!"
             jacked = entry.get('jacked', False)
             style = paint(entry.get('role', 'npc_neutral'), bold=True, reverse=hostile and not jacked)
+            if aiming and hostile and actor.get('glyph_id') == 'actor-drone':
+                style = paint('log_danger', 'ground_black', reverse=True, bold=True)
             if jacked:
                 style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
             buffer.put(x + 1, y, glyph, style)
@@ -606,7 +613,14 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             relation = entry.get('relation', '~')
             relation = relation if relation in TAGS else '~'
             suffix = (' jacked' if jacked else '') + ' ' + relation
-            budget = w - 4 - len(suffix)  # 16 cells beside ` ~`.
+            if (aiming and hostile and here and not jacked and actor.get('glyph_id') == 'actor-drone'):
+                # Only a vector between two public cells. Neither the
+                # machine's serial nor its state belongs in this list.
+                dx, dy = actor['x'] - here['x'], actor['y'] - here['y']
+                vector = street.bearing(dx, dy)
+                if display_width(vector) <= 8:
+                    suffix = '  ' + vector + suffix
+            budget = w - 4 - display_width(suffix)  # 16 cells beside ` ~`.
             names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
                           paint("log_danger" if hostile else "panel_text"), "name"))
             suffixes[y] = suffix
@@ -628,7 +642,13 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             section("IN HAND" + (" / " + truncate(rounds, 4) + " left" if rounds else ""), "key_text")
             line(me["weapon"], "panel_text")
         if y < limit:
-            buffer.put(x + 1, limit - 1, truncate(aiming["action"], w - 1), paint("log_danger", bold=True))
+            action = aiming["action"]
+            if (outcome := aiming.get("outcome")) and display_width(outcome + '  ' + action) < w:
+                style = paint('log_reward' if outcome == 'Hit' else 'panel_text', bold=True)
+                buffer.put(x + 1, limit - 1, outcome, style)
+                buffer.put(x + 3 + display_width(outcome), limit - 1, action, paint("log_danger", bold=True))
+            else:
+                buffer.put(x + 1, limit - 1, truncate(action, w - 1), paint("log_danger", bold=True))
     elif live:
         street.below(buffer, body, layout, paint, y, limit)
     if heat := street.heat_time(me):
@@ -694,6 +714,7 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     if body.get('timetable'):
         street.departures(buffer, body, plan, paint)
     people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    street.sight(buffer, body, plan, paint)
     street.labels(buffer, body, plan, paint)
     street.footsteps(buffer, body, plan, paint)
     objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)

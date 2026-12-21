@@ -757,7 +757,8 @@ class Display:
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
             elif zone_hint and shown.get("aim"):
-                hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [], fit_all=True)
+                hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [],
+                                         fit_all=True, add_help=False)
             elif zone_hint and objective and objective.get('compact_hint') and shown.get('street'):
                 hint = self._job_controls(shown, context)
             elif (shown_kind == 'lattice' and self.local is None and not primary and 'hint' in shown

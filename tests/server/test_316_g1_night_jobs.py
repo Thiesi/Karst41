@@ -252,12 +252,23 @@ def test_g1_the_third_drone_down_logs_its_receipt(content):
     drones = sorted((a for a in game.core.world.actors.values() if a.behaviour.get('mission') == iid), key=lambda a: a.id)
     assert len(drones) == 3
     before = len(client.session.log_ring)
+    first, second = content.contracts[DRONES].tallies['clear']
+    # Nothing has counted if the kill failed to stick.
+    drones[0].health = 0
+    game.core.npcs.died(me, drones[0])
+    assert not owner.state.engine.instances[iid].stages[0].counts
+    game.commit_commerce(error=True)
+    assert (first, 'place') not in log(client)[before:]
+    assert not owner.state.engine.instances[iid].stages[0].counts
     for index, drone in enumerate(drones):
         drone.health = 0
         game.core.npcs.died(me, drone)
         game.commit_commerce()
         if index < 2:
             assert RECEIPTS[DRONES] not in [text for text, _ in log(client)[before:]]
+            assert log(client)[before:].count((first, 'place')) == 1
+            assert log(client)[before:].count((second, 'place')) == index
+            assert not client.session.pace
     wait_out_the_pace(game, client)
     assert owner.state.engine.instances[iid].state == 'complete'
     lines = log(client)[before:]

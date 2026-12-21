@@ -1390,6 +1390,8 @@ class ContractTemplate:
     """Public drawing of the work, safe to show before acceptance."""
     inscriptions: tuple[Inscription, ...] = ()
     signing: Signing | None = None
+    tallies: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    """Short lines for the intervening counts of a multi-target story stage."""
 
 
 @dataclass(frozen=True)

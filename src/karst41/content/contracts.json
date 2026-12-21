@@ -270,6 +270,12 @@
     },
     {
       "id": "vesper-night-drones",
+      "tallies": {
+        "clear": [
+          "One drone down. Its little stamp keeps hitting the road.",
+          "Two down. A strip of paper winds round a broken wheel."
+        ]
+      },
       "signing": {
         "zone": "sodium-tin-halo",
         "desk": "vesper",
