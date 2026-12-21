@@ -86,8 +86,8 @@
     {"at": [81, 20], "text": "[]", "role": "stool"},
     {"at": [81, 13], "text": "[]", "role": "seat"},
     {"at": [91, 26], "text": "└──┘", "role": "stool"},
-    {"at": [60, 7], "text": "C ↓", "role": "guide"},
-    {"at": [79, 7], "text": "↓ C", "role": "guide"},
+    {"at": [62, 7], "text": "↓", "role": "guide"},
+    {"at": [79, 7], "text": "↓", "role": "guide"},
     {"at": [39, 4], "text": "← TRAM", "role": "guide_blue"},
     {"at": [54, 4], "text": "STAIR C ↓", "role": "guide"},
     {"at": [67, 4], "text": "VAT ROW ↑", "role": "chalk"},
@@ -195,13 +195,13 @@
     {
       "rect": [84, 1, 35, 26],
       "when": ["finished_contract vesper-night-drones", "not_told ivey copy"],
-      "text": "Who keeps her rent book? The letting office.",
+      "text": "Mrs. Oduya's rent book. Try the letting office.",
       "picture": "scene-final"
     },
     {
       "rect": [40, 1, 44, 9],
       "when": ["finished_contract vesper-night-drones", "not_told ivey copy"],
-      "text": "Ivey at the letting office has her rent book."
+      "text": "Ivey has Mrs. Oduya's rent book at the office."
     },
     {
       "rect": [40, 1, 44, 9],

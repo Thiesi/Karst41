@@ -40,6 +40,7 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     object. A sign names the public fixture, never its current state.
     """
     caption, picture = '', ''
+    personal = False
     threads: tuple[int, ...] = ()
     for sight in look.observations:
         if not applies(sight, here, told, remembers):
@@ -61,12 +62,14 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
                 continue
             threads = quilts[sight.quilt]
         caption = sight.night if night and sight.night else sight.text
+        personal = bool(sight.after_tell)
         picture = sight.picture
         break
     labels = [[*ex.tile, look.labels[ex.id]] for ex in zone.meta.exits
               if not ex.hidden and ex.id in exits and ex.id in look.labels]
     labels.extend([o['x'], o['y'], look.labels[o['id']]] for o in objects if o['id'] in look.labels)
     return {'night': night, 'line': caption, 'labels': labels,
+            **({'personal': True} if personal else {}),
             **({'scene': picture} if picture else {}), **({'stitches': list(threads)} if threads else {})}
 
 

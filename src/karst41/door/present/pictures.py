@@ -58,28 +58,64 @@ def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer
     return buf
 
 
+# Composition guides for the 32 by 34 people in the street album.
+# Keep the eye line (12/13), mouth and both outside edges of a three-
+# quarter profile. Straight decimation can erase the eyes entirely.
+HEADS = (
+    ((1, 3, 5, 6, 8, 9, 10, 12, 14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 28, 30),
+     (1, 3, 5, 7, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 26, 28)),
+    ((1, 3, 5, 6, 8, 9, 11, 13, 14, 16, 17, 19, 21, 23, 24, 26, 28, 30),
+     (1, 4, 6, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20, 22, 25)),
+    ((1, 3, 5, 6, 8, 10, 11, 13, 14, 16, 18, 20, 22, 24, 26, 29),
+     (1, 5, 8, 9, 11, 12, 13, 16, 18, 20, 21, 24)),
+)
+
+
 class Pictures:
     """Bounded per-door cache of public art. It contains no caller or view state."""
 
     def __init__(self, tier: str, sources: Mapping[str, Picture] | None = None) -> None:
         self.tier = tier
         self.sources = sources if sources is not None else {}
-        self._cache: OrderedDict[tuple[str, bool, bool], CellBuffer] = OrderedDict()
+        self._cache: OrderedDict[tuple[str, int, bool], CellBuffer] = OrderedDict()
 
     def get(self, name: str, height: int, night: bool = False) -> CellBuffer | None:
         pic = self.sources.get(name)
         if not pic or height < 1:
             return None
         small = bool(pic.small) and height < len(pic.rows) // 2 - 2
-        key = name, small, bool(pic.night) and night
+        return self._get(pic, int(small), bool(pic.night) and night)
+
+    def _get(self, pic: Picture, cut: int, night: bool) -> CellBuffer:
+        key = pic.id, cut, night
         if key in self._cache:
             self._cache.move_to_end(key)
         else:
+            if cut >= 2:
+                cols, lines = HEADS[cut - 2]
+                rows = tuple(''.join(pic.rows[y][x] for x in cols) for y in lines)
+                pic = Picture(pic.id, pic.inks, rows)
             # At most eight 160 × 40 illustrations per caller (architecture §11).
             if len(self._cache) >= 8:
                 self._cache.popitem(last=False)
-            self._cache[key] = compose(pic, self.tier, small, night)
+            self._cache[key] = compose(pic, self.tier, cut == 1, night)
         return self._cache[key]
+
+    def portrait(self, buf: CellBuffer, name: str, area: Rect) -> bool:
+        """A street thumbnail. Keep the full drawing for the conversation."""
+        pic = self.sources.get(name)
+        if not pic or not name.startswith('face-'):
+            return False
+        if (len(pic.rows), len(pic.rows[0])) != (34, 32) or pic.small or pic.lettering:
+            return bool(self.whole(name, area.width, area.height)) and self.draw(buf, name, area)
+        for cut, (cols, lines) in enumerate(HEADS, 2):
+            w, h = len(cols), len(lines) // 2
+            if w <= area.width and h <= area.height:
+                card = self._get(pic, cut, False)
+                x, y = area.x + (area.width - w) // 2, area.y + (area.height - h) // 2
+                buf.blit(card, 0, 0, x, y, w, h)
+                return True
+        return False
 
     def whole(self, name: str, width: int, height: int) -> Rect | None:
         """Fit a full plate, including on narrow, tall terminals.

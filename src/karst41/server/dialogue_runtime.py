@@ -966,9 +966,16 @@ class Dialogue:
                      at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
         return self.spoken_id(session, before)
 
+    def inspection(self, contact: Contact, talker: DialogueNode) -> bool:
+        """A voice at an intercom can speak. A handprint or cloth cannot."""
+        if contact.lattice:
+            return False
+        obj = self.world.zones[contact.zone].objects.get(contact.target)
+        return bool(talker.stitches or obj and obj.spec.kind == 'fixture')
+
     def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
               asked: str = '', topic: str = '') -> None:
-        """The talker's answer to an offer: it replaces the page line and is spoken."""
+        """The talker's answer to an offer: it replaces the page line and enters the log."""
         screen = self.menus.get(session.id)
         if screen is None:
             return
@@ -979,6 +986,8 @@ class Dialogue:
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None and not screen.contact.lattice:
             self.sim.speak(session, actor, text)
+        elif self.inspection(screen.contact, talker):
+            self.sim.log(session, text)
         else:
             channel = 'lat' if screen.contact.lattice else 'zone'
             session.emit(talker.name+': '+text, kind='speech', channel=channel, role='chan_'+channel,
@@ -1008,8 +1017,7 @@ class Dialogue:
         actor = self.world.zones[contact.zone].actors.get(contact.target)
         viewer = self.sim.avatars[session.user_id].actor
         label = presentation.name(actor, viewer, self.content) if actor else talker.name
-        obj = self.world.zones[contact.zone].objects.get(contact.target)
-        verb = 'inspect' if talker.stitches or obj and obj.spec.kind == 'fixture' else 'talk to'
+        verb = 'inspect' if self.inspection(contact, talker) else 'talk to'
         return Interaction(Focus(contact.target, label, verb), contact,
                            None if contact.lattice else contact.tile,
                            actor.id if actor else None, kind='dialogue')

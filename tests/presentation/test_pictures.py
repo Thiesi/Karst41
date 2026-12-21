@@ -38,6 +38,26 @@ def test_art_4_at_two_distances_including_ansi_bright_foregrounds(tier: str) -> 
         assert all(cell.glyph in " ▀▄█OK" for row in drawing.cells for cell in row)
 
 
+@pytest.mark.parametrize("tier", ("16", "256", "truecolor"))
+def test_short_portraits_keep_the_eyes_and_the_reserved_corner(tier: str) -> None:
+    people = {f"face-{i}": Picture(f"face-{i}", INKS, ("a"*32,)*13 + ("b"*32,) + ("a"*32,)*20)
+              for i in range(10)}
+    book = Pictures(tier, people)
+    for name in people:
+        for h in (6, 8, 10):
+            canvas = CellBuffer(21, h + 1)
+            assert book.portrait(canvas, name, Rect(0, 0, 20, h))
+            assert any(cell.glyph in "▀▄" for row in canvas.cells for cell in row)
+            assert canvas.screen_text().splitlines()[-1].strip() == ""
+            if tier == "16":
+                assert all(cell.style.bg < 8 for row in canvas.cells for cell in row)
+        assert not book.portrait(canvas, name, Rect(0, 0, 20, 5))
+        assert not book.portrait(canvas, name, Rect(0, 0, 15, 10))
+        original = book.get(name, 17)
+        assert original and original.width == 32 and original.height == 18
+        assert len(book._cache) <= 8
+
+
 def test_art_4_rejects_bad_scanlines_inks_and_text() -> None:
     for picture in (
         replace(SAMPLE, rows=()), replace(SAMPLE, rows=("aa",)),

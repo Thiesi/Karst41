@@ -830,10 +830,16 @@
       "lines": ["{move} walk", "↓ Cards    → Desk", "{interact} at a vat   B back"]
     },
     {
+      "region": {"x": 11, "y": 4, "w": 1, "h": 3},
+      "when": ["unnamed"],
+      "heading": "AT THE DESK",
+      "lines": ["{interact} look in drawer", "→ Doctor at the end", "↓ Cards  /  RANGE →"]
+    },
+    {
       "region": {"x": 11, "y": 0, "w": 9, "h": 8},
       "when": ["unnamed"],
       "heading": "AT THE DESK",
-      "lines": ["{interact} near her  B back", "↓ Cards  /  RANGE →", "Follow the gold line"]
+      "lines": ["{interact} at her elbow", "↓ Cards  /  RANGE →", "Follow the gold line"]
     },
     {
       "region": {"x": 0, "y": 0, "w": 20, "h": 13},

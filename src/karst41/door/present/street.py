@@ -85,7 +85,7 @@ def study(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
         return ''
     left = area.x + (area.width - w - width - gap) // 2
     picture = Rect(left, area.y, w, area.height)
-    if not data['face'] or not paint.pictures.draw(buf, data['face'], picture):
+    if not data['face'] or not paint.pictures.portrait(buf, data['face'], picture):
         paint.pictures.draw(buf, body['me']['zone'], picture, bool(body['street'].get('night')))
     x = left + w + gap
     top = area.y + (area.height - len(detail) - 2 - gap_y) // 2
@@ -161,7 +161,7 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))
             buffer.put(area.x + (area.width - display_width(words)) // 2, line, words,
-                       paint('log_place', 'ground_black'))
+                       paint('paper_light' if street.get('personal') else 'log_place', 'ground_black'))
             area = Rect(area.x, line + 1, area.width, area.height - h - 1)
     # A fitting axis stays absolutely still. A cut into a tall viewport
     # follows the caller without ever looking outside the disclosed cells.
@@ -308,9 +308,9 @@ def glimpse(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
                 break
         rule(buf, layout, paint, top, name, 'log_speaker')
         top += 1
-        height = min(12, limit - top - len(lines) - 1)
-        if height >= 4 and data.get('face'):
-            if paint.pictures.draw(buf, data['face'], Rect(x, top, w, height)):
+        height = min(10, limit - top - len(lines) - 1)
+        if height >= 8 and data.get('face'):
+            if paint.pictures.portrait(buf, data['face'], Rect(x, top, w, height)):
                 top += height
         for index, line in enumerate(lines):
             buf.put(x, top + index, line, paint('panel_text'))

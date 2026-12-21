@@ -53,6 +53,8 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     assert display.body["still"]["picture"] == "scene-grip"
     assert {"h", "v", "o", "t"} == {a["key"] for a in display.body["actions"]}
     assert "Two pulses." in close and "Hold on" in close
+    rail = next(line for line in display.logs if 'Two pulses.' in line.get('text', ''))
+    assert rail['kind'] == 'system' and not rail.get('speaker') and 'Gurney rail:' not in rail['text']
     press(game, caller, "t")
     assert "LEASE OF LABOUR" in read()
     press(game, caller, "v")
@@ -125,6 +127,8 @@ def test_4_the_other_side_of_the_bed_needs_beas_lesson_and_a_commit(ward: Conten
     assert "grip" in key(r, "c")
     key(r, "escape")
     assert r.display.body["street"]["scene"] == "scene-next-hand"
+    assert r.display.body["street"]["personal"]
+    assert not any(line.get("speaker") == "Gurney rail" for line in r.display.logs)
     assert Player.from_record(r.player.record()).progress["told"]["bedside"] == ["steady"]
     key(r, "q")
     assert "The other side of the bed" in key(r, "j")

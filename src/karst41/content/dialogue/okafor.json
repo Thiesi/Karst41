@@ -17,7 +17,7 @@
     },
     {
       "id": "hand-under",
-      "text": "Wash up to the elbow. That's right. When they come out, they're slippery as fish.",
+      "text": "Wash up to the elbow. That's right. Back to the bed beside the vats. They're slippery as fish.",
       "when": [
         "told okafor ask-copy"
       ],
@@ -122,7 +122,7 @@
     },
     {
       "id": "ask-copy",
-      "text": "Under the head, just here. Spread your fingers. You'll feel them try to turn towards the sound of you. That's when you say your name.",
+      "text": "Back to the rail by the vats. Hand under the head. Spread your fingers. When they turn towards the sound of you, say your name.",
       "when": [],
       "required": true
     },
@@ -208,6 +208,19 @@
     },
     {
       "kind": "tell",
+      "label": "Show her what you wrote",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "invite": "Show Okafor the line you wrote.",
+      "picture": "scene-spares",
+      "asks": "I'll be there for the next one.",
+      "when": [
+        "wrote vesper-night-drones witness",
+        "not_told okafor ask-copy"
+      ]
+    },
+    {
+      "kind": "tell",
       "label": "The drawer marked SPARES",
       "hotkey": "d",
       "ref": "ask-drawer",
@@ -221,19 +234,6 @@
         "not_told okafor leave-water",
         "not_told okafor leave-light",
         "not_told okafor leave-carbon"
-      ]
-    },
-    {
-      "kind": "tell",
-      "label": "Show her what you wrote",
-      "hotkey": "m",
-      "ref": "ask-copy",
-      "invite": "Show Okafor the line you wrote.",
-      "picture": "scene-spares",
-      "asks": "I'll be there for the next one.",
-      "when": [
-        "wrote vesper-night-drones witness",
-        "not_told okafor ask-copy"
       ]
     },
     {
