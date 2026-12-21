@@ -3,6 +3,10 @@
   "id": "core-plaza",
   "map_cell": [1, 2],
   "map_note": "A white fork in the pavement. Follow the sound of the fountain.",
+  "song": [
+    "The loudspeakers find the same low note.",
+    "The fountain grille sings under your heels."
+  ],
   "theme": "core-street",
   "regions": [
     {"theme": "core-lane", "rect": [1, 1, 88, 3]},

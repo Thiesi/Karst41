@@ -3,6 +3,10 @@
   "id": "core-tram-hub",
   "map_cell": [1, 1],
   "map_note": "Two bells working in the old freight shed. Three gates shuttered.",
+  "song": [
+    "Under the bells you hear one long note.",
+    "The rail hums all the way to the clinics."
+  ],
   "theme": "core-street",
   "regions": [
     {

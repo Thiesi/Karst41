@@ -415,7 +415,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 if (not text or not text.isprintable() or sum(map(display_width, text)) > 53 or '—' in text
                         or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
                     report('looks', zid, 'street observations need 1 to 53 safe cells in the city voice')
-        for line in look.ambient:
+        if look.song and (len(look.song) != 2 or any(
+                not line.strip() or not line.isprintable() or sum(map(display_width, line)) > 43
+                for line in look.song)):
+            report('looks', zid, 'Choir Surge takes two lines of up to 43 cells')
+        for line in (*look.ambient, *look.song):
             if (not line or len(line) > 200 or '—' in line or any(unicodedata.category(ch).startswith('C') for ch in line)
                     or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):
                 report('looks', zid, 'ambient violates voice rules (safe text, 200 characters, no em-dash or banned terms)')

@@ -32,9 +32,23 @@ def light(body: View, palette: Palette) -> str:
     return theme if theme.startswith("wire_") and theme in palette.roles else "guide_blue"
 
 
-def strip(buf: CellBuffer, rect: Rect, palette: Palette, active: str, bottom: bool = False) -> None:
+def strip(buf: CellBuffer, rect: Rect, palette: Palette, active: str, bottom: bool = False,
+          song: View | None = None) -> None:
     """Cut ends of ribbon cable. Confined to spare rows outside the diagram."""
     if rect.height <= 0:
+        return
+    if song:
+        # The severed ends find the same note. Two inversions of a
+        # standing wave. No contacts or live wires in this part of the cut.
+        for i in range(rect.width):
+            k = (i+song['beat']*3) % 30
+            depth = min(k, 30-k) * (rect.height-1) // 15
+            y = rect.bottom-1-depth if bottom else rect.y+depth
+            ink = ('wire_rose' if k < 2 else CURRENT if 14 <= k <= 16 else 'wire_shell')
+            buf.put(rect.x+i, y, '▀' if bottom else '▄', palette.style(ink, bg=DARK))
+            tip = (rect.bottom-1 if bottom else rect.y)+(-1 if bottom else 1)*(rect.height-1-depth)
+            if y != tip:
+                buf.put(rect.x+i, tip, '▄' if bottom else '▀', palette.style('wire_trace', bg=DARK))
         return
     for i in range(0, rect.width-1, 3):
         length = 1 + ((i*11 + i*i//7 + (7 if bottom else 0)) % rect.height)
@@ -257,10 +271,11 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
     ink = light(body, palette)
     buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
     lo, hi = min(y for _, y in positions.values()), max(y for _, y in positions.values())
+    song = (body.get('event') or {}).get('song')
     if lo-rect.y >= 3:
-        strip(buf, Rect(rect.x, rect.y, rect.width, lo-rect.y-2), palette, ink)
+        strip(buf, Rect(rect.x, rect.y, rect.width, lo-rect.y-2), palette, ink, song=song)
     if rect.bottom-hi >= 4:
-        strip(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3), palette, ink, True)
+        strip(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3), palette, ink, True, song)
     occupied: set[tuple[int, int]] = set()
     for edge in body.get('edges', ()):
         if edge['a'] not in positions or edge['b'] not in positions:
@@ -405,7 +420,10 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             for k in range(1, max(2, inner//3)):
                 height = 1 + (k*7+int(cell['x'])*3+int(cell['y'])) % (cap-len(lines))
                 x0 = x+2+k*3-2
-                buf.put(x0, y+h-1-height, '▄', palette.style('wire_trace', bg=fill))
+                colour = 'wire_trace'
+                if song := (body.get('event') or {}).get('song'):
+                    colour = 'wire_rose' if (k+song['beat']) % 4 < 2 else CURRENT
+                buf.put(x0, y+h-1-height, '▄', palette.style(colour, bg=fill))
                 for i in range(1, height):
                     buf.put(x0, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
             if cap-len(lines) >= 2:
@@ -469,7 +487,8 @@ def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], pain
         return False
     free = (top.height-12)//2
     if free > 0:
-        strip(buf, Rect(top.x, top.y, top.width, free), paint.palette, light(body, paint.palette))
+        strip(buf, Rect(top.x, top.y, top.width, free), paint.palette, light(body, paint.palette),
+              song=(body.get('event') or {}).get('song'))
     return True
 
 

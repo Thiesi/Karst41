@@ -6,6 +6,10 @@
     0
   ],
   "map_note": "Five doors, one lobby. Ask the concierge about the mail.",
+  "song": [
+    "The hum goes up the lift shaft.",
+    "Each mail slot takes a different note."
+  ],
   "theme": "core-street",
   "regions": [
     {"rect": [1, 1, 32, 5], "theme": "core-lane"},

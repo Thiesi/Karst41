@@ -268,5 +268,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
                       [('IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
                       [(truncate(handle, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
+    if kind in ('zone', 'lattice') and (song := (body.get('event') or {}).get('song')):
+        chrome.song(buffer, layout, paint, song)
     chrome.log(buffer, layout, paint, logs, now, danger_release)
     chrome.hints(buffer, layout, paint, hint, toast[1] if toast and not notice_in_header else 'key_text')

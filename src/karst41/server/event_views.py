@@ -8,6 +8,8 @@ from typing import Any
 
 from karst41.server.clock import TICK_HZ
 from karst41.server.events import Plan
+from karst41.server.rules.events import SURGE_MAGNITUDE
+from karst41.server.views.by_street import period
 from karst41.server.event_forecast import QUIET, QUIET_NAME, soon
 from karst41.server.event_forecasts import remember
 from karst41.server.factions import perk
@@ -409,6 +411,29 @@ class Views:
             self.owner.commerce.toast(session, str(exc))
         return True
 
+    def song(self, session: Session, body: dict[str, Any]) -> dict[str, Any]:
+        """One shared note in the Lattice. What it shakes depends on the street.
+        Use the street's existing observation clock, never a new heartbeat.
+        """
+        owner = self.owner
+        zone = body.get('me', {}).get('zone', '') if 'viewport' in body else ''
+        look = owner.content.looks.get(zone)
+        beat = period(owner.clock.now_tick(), zone) % 3
+        player = owner.game.players.get(session.player_id)
+        told = player.progress.get('told', {}) if player else {}
+        if look and look.song and beat != 2:
+            line = look.song[beat]
+        elif not zone and beat != 2:
+            line = ("One note. Every cell. All at once." if not beat else
+                    f"Cantor hymns give {SURGE_MAGNITUDE-1:.0%} more aid.")
+        elif 'hum' not in told.get('sound-check', ()):
+            line = "Catch it at the stage on Sodium Row."
+        elif 'glass' not in told.get('row-choir-listener', ()):
+            line = "Hum it to a listener at the Quarter Tone."
+        else:
+            line = "Now you can pick out the other note."
+        return {'beat': beat, 'line': line}
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         owner = self.owner
         plans = [plan for plan in owner.scheduler.reserved()
@@ -423,6 +448,8 @@ class Views:
                 'warning': warning, 'remaining': remaining, 'summary': summary,
                 'scope': [owner.place(place) for place in plan.where]})
         body['event'] = {'plans': summaries} if summaries else None
+        if summaries and any(p.template == 'choir-surge' for p, _ in owner.each('ability_magnitude')):
+            body['event']['song'] = self.song(session, body)
         if summaries and 'viewport' in body:
             self.grille(session, body)
 

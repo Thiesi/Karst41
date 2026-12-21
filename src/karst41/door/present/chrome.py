@@ -47,6 +47,27 @@ def frame(buffer: CellBuffer, layout: Layout, paint: Paint, safety: str, *,
         buffer.put(divider.x, sep.y, '┴', style)
 
 
+def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any]) -> None:
+    """Let the instrument cross the street. Preserve the divider junction,
+    every sight line and the two ends of the safety frame.
+    """
+    y = layout.separator.y
+    rose = paint('wire_rose', 'wire_depth')
+    pearl = paint('wire_pearl', 'wire_depth')
+    gold = paint('wire_amber', 'wire_depth')
+    shape = '──▄█▀▀─▄▄█▀─'
+    phase = song['beat'] * 3
+    for area, words in ((layout.viewport, song['line']), (layout.side, 'CHOIR SURGE')):
+        text = ' ' + truncate(words, area.width-8) + ' '
+        gap = (area.width - display_width(text)) // 2
+        buffer.put(area.x+gap, y, text, pearl if area == layout.viewport else gold)
+        for i in range(area.width-gap-display_width(text)):
+            j = (i+phase) % len(shape)
+            if i < gap:
+                buffer.put(area.x+i, y, shape[j], rose if j < 6 else pearl)
+            buffer.put(area.right-i-1, y, shape[j], rose if j < 6 else pearl)
+
+
 def header(buffer: CellBuffer, layout: Layout, paint: Paint, left: list[tuple[str, str]],
            right: list[tuple[str, str]], *, notice: tuple[str, str, float] | None = None) -> None:
     """Terminal UI 2 (S48c3b, #261): drop whole low-priority segments, then

@@ -8,6 +8,31 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "match",
+      "text": "Still have that note? A Choir listener at the Quarter Tone will know what to do. Third bar up the Row.",
+      "when": [
+        "told sound-check hum",
+        "not_told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "sung",
+      "text": "Did it make a pattern? You can hear it all over the city but the glasses only do that at the Quarter Tone.",
+      "when": [
+        "told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "loud",
+      "text": "Wait. I've cut the amp. Hear how the loose strings sing to each other? You could take that with you.",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
       "id": "tape",
       "text": "Water first. Then the wounded. Then the load. The drum stops. A small voice, close to the microphone. Again, Mum.",
       "when": [],
@@ -62,11 +87,9 @@
       "required": true
     },
     {
-      "id": "surge",
-      "text": "Hear that? The amp is off. A Choir Surge and the loose strings sing to each other. Keep your ear against the cup.",
-      "when": [
-        "event_active choir-surge"
-      ],
+      "id": "hum",
+      "text": "Open your mouth a little. Yes. Close it. Good. You can hum it now. Take it to a Choir listener at the Quarter Tone. Third bar on the Row.",
+      "when": [],
       "required": true
     },
     {
@@ -120,6 +143,17 @@
       "ref": "room",
       "asks": "Where's the rest of the band?",
       "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Learn the note in the strings",
+      "hotkey": "l",
+      "ref": "hum",
+      "asks": "Show me how to keep it.",
+      "when": [
+        "event_active choir-surge",
+        "not_told sound-check hum"
+      ]
     }
   ],
   "barks": []

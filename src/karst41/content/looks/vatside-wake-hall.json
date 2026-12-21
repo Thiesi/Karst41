@@ -4,6 +4,10 @@
   "facades": [[21,1,"elevation-pulse"]],
   "map_cell": [0, 0],
   "map_note": "The band on your wrist still has the number of the table.",
+  "song": [
+    "You hear a new note in your teeth.",
+    "The note is in the wires under the beds."
+  ],
   "theme": "vat-interior",
   "signs": [
     {"at": [2, 0], "text": " DECANT ", "role": "thing_sign_sablier"},

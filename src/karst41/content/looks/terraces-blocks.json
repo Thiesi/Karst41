@@ -29,6 +29,10 @@
     1
   ],
   "map_note": "Hang two sheets between the blocks and you have a spare room.",
+  "song": [
+    "The wet sheets take the edge off the hum.",
+    "Behind a window a child sings along."
+  ],
   "theme": "core-street",
   "regions": [
     {"rect": [21, 10, 6, 15], "theme": "sodium-alley"},

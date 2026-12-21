@@ -3,6 +3,10 @@
   "id": "vatside-clinics",
   "map_cell": [0, 1],
   "map_note": "Everyone in the queue is holding a part of themselves.",
+  "song": [
+    "The steel in a trolley hums.",
+    "A rattle of glass in a locked fridge."
+  ],
   "theme": "vat-street",
   "regions": [
     {"theme": "vat-boulevard", "rect": [1, 1, 78, 4]},

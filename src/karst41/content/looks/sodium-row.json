@@ -6,6 +6,10 @@
     3
   ],
   "map_note": "Six bars on the same circuit. Listen for the gap between songs.",
+  "song": [
+    "The shutters shake. You feel it in a tooth.",
+    "One tune gets into all six bars."
+  ],
   "theme": "sodium-street",
   "regions": [
     {"theme": "sodium-alley", "rect": [6, 24, 84, 2]},
@@ -138,6 +142,34 @@
       "text": "You feel the bass in the loose screws of the stage.",
       "picture": "scene-mike",
       "night": "A lone earphone hangs from the sound desk."
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-duet",
+      "text": "Two rings touch at the lip of your glass.",
+      "after_tell": [
+        "row-choir-listener",
+        "together"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-solo",
+      "text": "You look for a crack in the empty glass.",
+      "after_tell": [
+        "row-choir-listener",
+        "alone"
+      ]
     },
     {
       "rect": [
@@ -364,8 +396,17 @@
       12,
       "Meridian Plaza",
       "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."
+    ],
+    [
+      39,
+      9,
+      "The Quarter Tone",
+      "Third bar. The Choir gathers at the door. If you have a tune to try, bring it from the stage."
     ]
   ],
+  "landings": {
+    "The Quarter Tone": [[39, 10], [40, 10]]
+  },
   "people": {
     "Sable enforcer": {
       "detail": "The red of the coat has bled into the shirt at the collar.",

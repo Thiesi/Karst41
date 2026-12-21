@@ -172,6 +172,8 @@ class Look:
     glint_role: str | None = None
     names: dict[str, str] = field(default_factory=dict)
     ambient: tuple[str, ...] = ()
+    song: tuple[str, ...] = ()
+    """What resonates here during a committed Choir Surge, in pairs."""
     observations: tuple[Observation, ...] = ()
     labels: dict[str, str] = field(default_factory=dict)
     facades: tuple[tuple[int, int, str], ...] = ()

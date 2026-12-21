@@ -966,3 +966,28 @@ effect on demand for the full-price pass before adopting it.
   two distinct short names to meet the 18-cell diagram contract.
   Vesper's Ledger reply is accounted for in the six-line order
   check. Neither the six lines nor their selection priority moved.
+
+### The third note
+
+Game §12, bible §10, arcs *Choir Surge*, UI §2.5. When I heard
+the bell on my second walk there was a name and a countdown. A
+sound that reaches the entire Lattice ought to make it a different
+place for those fifteen real minutes.
+
+* During the committed effect, a moving band between log and map
+  joins the city to the wire. The cut ends in the Lattice find the
+  same frequency. Both leave the diagram and all the alert space
+  free. The server uses the ordinary twelve-second street clock.
+  No client timers, extra ticks or sound support. What a caller hears
+  depends on the street. The signal follows the existing effect
+  window, including warning, cancellation and natural expiry.
+* E then L at the stage on Sodium Row, or on its public Lattice line,
+  teaches a note only while it's sounding. A listener at the third
+  bar will take it from there, even after the event. Two glasses,
+  a choice, a drawing on a beer mat and two versions of what you
+  remember there. No one explains where the note comes from.
+  Q then J keeps your own copy. The Quarter Tone is the 63rd
+  reachable stop in the printed street directories.
+* The event's likelihood, timing, ICE, Cantor effects and other
+  benefits stay put. It is an optional encounter. None of the four
+  commissions or the other stories requires a Surge.

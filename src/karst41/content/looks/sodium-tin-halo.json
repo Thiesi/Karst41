@@ -3,6 +3,10 @@
   "id": "sodium-tin-halo",
   "map_cell": [2, 3],
   "map_note": "Tin cans above the bar. Each one used to hold a meal.",
+  "song": [
+    "All the tin above you sings at once.",
+    "A ripple holds in the beer."
+  ],
   "theme": "sodium-street",
   "regions": [
     {"rect": [8, 5, 6, 12], "theme": "sodium-alley"},

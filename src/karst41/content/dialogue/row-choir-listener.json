@@ -8,6 +8,46 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "two",
+      "text": "You can take the low part today. I remember yours.",
+      "when": [
+        "told row-choir-listener together"
+      ],
+      "required": true
+    },
+    {
+      "id": "one",
+      "text": "I tried again after you went. Put a crack in the empty one.",
+      "when": [
+        "told row-choir-listener alone"
+      ],
+      "required": true
+    },
+    {
+      "id": "choice",
+      "text": "Shall I sing with you? Tap the glass when you're ready.",
+      "when": [
+        "told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "quiet",
+      "text": "You've got a note caught in your teeth. Let it out a little.",
+      "when": [
+        "told sound-check hum"
+      ],
+      "required": true
+    },
+    {
+      "id": "hear",
+      "text": "Someone at the sound desk knows how to hold that note. Take the cup at the stage. Hurry, while it's loud.",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
       "id": "cantor",
       "text": "You hear it too, don't you. Sit. The music's kept low so we can.",
       "when": [
@@ -38,6 +78,24 @@
       "required": false
     },
     {
+      "id": "glass",
+      "text": "She sets two glasses on the table. Pours a finger of water into yours. Shall I sing with you? Or would you like to try alone?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "together",
+      "text": "She fills hers. A note above yours turns the water to lace. You run out of breath together. For a moment you hear a third.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "alone",
+      "text": "She folds both hands over her mouth. Your glass goes still. The empty one sings the whole thing back. A little lower.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Keep your voice down, please. Not for us.",
       "when": [
@@ -62,6 +120,52 @@
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "tell",
+      "label": "Hum what the strings taught you",
+      "hotkey": "s",
+      "ref": "glass",
+      "asks": "I picked this up at the stage.",
+      "when": [
+        "told sound-check hum",
+        "not_told row-choir-listener glass"
+      ],
+      "invite": "Give the listener the note."
+    },
+    {
+      "kind": "tell",
+      "label": "Ask her to join in",
+      "hotkey": "t",
+      "ref": "together",
+      "asks": "Sing the other part.",
+      "when": [
+        "told row-choir-listener glass",
+        "not_told row-choir-listener together",
+        "not_told row-choir-listener alone"
+      ],
+      "keepsake": {
+        "title": "Two voices",
+        "picture": "scene-duet",
+        "caption": "She draws the pattern in biro on a beer mat. You hold it up to the light and turn it until the rings touch."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Take it alone",
+      "hotkey": "l",
+      "ref": "alone",
+      "asks": "Just me. Please.",
+      "when": [
+        "told row-choir-listener glass",
+        "not_told row-choir-listener together",
+        "not_told row-choir-listener alone"
+      ],
+      "keepsake": {
+        "title": "One voice",
+        "picture": "scene-solo",
+        "caption": "Two rings on a beer mat. One wet. One in silver ink. She presses your hand shut around it."
+      }
     }
   ],
   "barks": [

@@ -6,6 +6,10 @@
     0
   ],
   "map_note": "Amber tanks in ranks. Some of them have a face against the glass.",
+  "song": [
+    "The thin glass sings above the pumps.",
+    "The keys on the trolley buzz in sympathy."
+  ],
   "theme": "vat-street",
   "regions": [
     {"rect": [8, 10, 18, 12], "theme": "vat-yard"},

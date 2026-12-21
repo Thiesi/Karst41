@@ -50,7 +50,7 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
                 assert on_foot.distance(steps[-1][0], (x, y)) == 1
             assert all(p in public for p, _ in steps)
             assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
-    assert signs >= 62 and not blocked, blocked
+    assert signs >= 63 and not blocked, blocked
 
 
 class Reader:
@@ -236,7 +236,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
         "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Sunny Achterberg",
                           "Noodle cook", "Public terminal (Hub west)", "Meridian Plaza"),
         "sodium-row": ("The Tin Halo", "Stage intercom", "Row card table", "Public terminal (Row 2)",
-                       "Mira Solenne", "Old Works shutter", "Meridian Plaza"),
+                       "Mira Solenne", "Old Works shutter", "Meridian Plaza", "Choir listener"),
         "sodium-tin-halo": ("Vesper", "Halo contract board", "Dolf", "Tin Halo hardware",
                             "Halo market board", "Ferrymen radio", "Sodium Row"),
         "terraces-blocks": ("Stairwell C loan terminal", "Superintendent Rasa Ivey", "Corner grocer",
