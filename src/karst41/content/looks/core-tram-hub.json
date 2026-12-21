@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "core-tram-hub",
+  "map_cell": [1, 1],
+  "map_note": "Two bells working in the old freight shed. Three gates shuttered.",
   "theme": "core-street",
   "regions": [
     {

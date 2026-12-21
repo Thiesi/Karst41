@@ -2,6 +2,8 @@
   "schema": 1,
   "id": "vatside-wake-hall",
   "facades": [[21,1,"elevation-pulse"]],
+  "map_cell": [0, 0],
+  "map_note": "The band on your wrist still has the number of the table.",
   "theme": "vat-interior",
   "signs": [
     {"at": [2, 0], "text": " DECANT ", "role": "thing_sign_sablier"},

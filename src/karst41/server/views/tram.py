@@ -64,7 +64,9 @@ def office(tree: ContentTree, zone: str, holds: DepartureHolds, now: float, nigh
     for index, row in enumerate(printed['rows']):
         row['id'] = 'gate-' + str(index)
         train = listed[index]
-        row['cells'][1] = ('Held ' if train['held'] else '') + str(train['seconds']) + 's'
+        # S48e's existing named countdown form. A ticking second
+        # preserves Enter in flight. A change to Held is a new choice.
+        row['cells'][1] = ('Held  ' if train['held'] else '') + str(train['seconds']) + 's remaining'
     ex = next(e for e in tree.zones[zone].meta.exits
               if e.kind == 'tram' and e.id in tree.looks[zone].services and e.tile == signposts[cursor][:2])
     image = tree.looks[zone].services[ex.id].apron

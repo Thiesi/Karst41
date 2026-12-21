@@ -20,7 +20,7 @@ from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.registry import World
 from karst41.server.world.exits import DepartureHolds, Travel, permitted, schedule
-from karst41.server.world.city import overview, page_lines
+from karst41.server.world.city import connections, first_sign, itinerary, overview, page_lines, stops
 from karst41.server.wake import wrapped
 from karst41.content.schema import Exit
 
@@ -72,6 +72,9 @@ class ZoneSimulation:
         self.voice_input: Callable[[Session, str, int], None] = lambda session, outcome, tick: None
         self.maps: dict[str, tuple[int, int | None]] = {}
         self.map_opened: dict[str, int] = {}
+        # A bookmark reselects a destination on M. It never advances
+        # the walk and never takes the job's movement key.
+        self.bookmarks: dict[str, str] = {}
         self.overlays: dict[str, object] = {}
         self.external_views: dict[str, tuple[str, dict[str, Any]]] = {}
         self.departures = DepartureHolds()
@@ -168,6 +171,8 @@ class ZoneSimulation:
             self.world.zones[target].activate(session.id, tick)
             avatar.travel = None
             self.reset_view(session, avatar)
+            if self.bookmarks.get(session.id) == target:
+                self.bookmarks.pop(session.id)
             self.arrival_hook(session, avatar)
             self.log(session, "You arrive at " + self.world.zones[target].template.meta.name + ".")
             self.discover(session, avatar)
@@ -290,6 +295,7 @@ class ZoneSimulation:
         self.published.pop(session.id, None)
         self.maps.pop(session.id, None)
         self.map_opened.pop(session.id, None)
+        self.bookmarks.pop(session.id, None)
         self.overlays.pop(session.id, None)
         avatar = self.avatars.get(session.user_id)
         if session.role != "caller" or avatar is None or avatar.actor.id != session.player_id:
@@ -440,22 +446,37 @@ class ZoneSimulation:
             self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), page)
         elif (action == "menu_select" and 0 <= cursor < len(signs)
               and args.get("row") == f"{prefix}{cursor}" and session.fresh(frame.data.get("expected_revision"))):
-            x, y, label, _ = signs[cursor]
-            self.maps.pop(session.id)
-            self.map_opened.pop(session.id, None)
-            self.reset_view(session, avatar)
-            actor = avatar.actor
-            look = self.world.content.looks[avatar.zone]
-            # Only a posted sign may pick a side of the counter. A
-            # personal destination appended by the server never does.
-            places = look.landings.get(label, ()) if cursor < len(look.ways) else ()
-            walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False,
-                                landings=places)
-            if on_foot.at_goal(walk):
-                self.log(session, "You are already beside it.")
-            else:
-                walk.started = self.clock.now_tick()
-                avatar.walking = walk
+            self.bookmarks.pop(session.id, None)
+            self.start_walk(session, avatar, signs[cursor])
+
+    def start_walk(self, session: Session, avatar: Avatar, sign: on_foot.Sign) -> None:
+        x, y, label, _ = sign
+        self.maps.pop(session.id)
+        self.map_opened.pop(session.id, None)
+        self.reset_view(session, avatar)
+        actor = avatar.actor
+        look = self.world.content.looks[avatar.zone]
+        # Only a posted sign may pick a side of the counter.
+        places = look.landings.get(label, ()) if sign in look.ways else ()
+        walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False,
+                            landings=places)
+        if on_foot.at_goal(walk):
+            self.log(session, "You are already beside it.")
+        else:
+            walk.started = self.clock.now_tick()
+            avatar.walking = walk
+
+    def first_leg(self, session: Session, avatar: Avatar, frame: Frame, cursor: int) -> None:
+        """Rebuild from the caller's visits. Never accept a path or a tile."""
+        content = self.world.content
+        known = stops(content, avatar.zone, avatar.seen_zones)
+        if (not 0 <= cursor < len(known) or frame.data.get("args", {}).get("row") != known[cursor]
+                or not session.fresh(frame.data.get("expected_revision"))):
+            return
+        path = itinerary(connections(content, known), avatar.zone, known[cursor])
+        if sign := first_sign(content, avatar.zone, path):
+            self.bookmarks[session.id] = path[-1]
+            self.start_walk(session, avatar, sign)
 
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
         if not body.get("street") or avatar.travel:
@@ -502,9 +523,14 @@ class ZoneSimulation:
             elif (action == "menu_select" and frame.data.get("args", {}).get("key") == "w"
                   and self.ways(avatar.zone) and session.fresh(frame.data.get("expected_revision"))):
                 self.maps[session.id] = (0, ON_FOOT)
+            elif action == "menu_select" and page is None and frame.data.get("args", {}).get("key") == "g":
+                self.first_leg(session, avatar, frame, cursor)
             elif action == "menu_cursor":
-                rows = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])["rows"]
-                self.maps[session.id] = (max(0, min(len(rows)-1, cursor + frame.data.get("args", {}).get("delta", 0))), None)
+                count = len(stops(self.world.content, avatar.zone, avatar.seen_zones))
+                delta = frame.data.get("args", {}).get("delta", 0)
+                if type(delta) is int:
+                    end = cursor + delta
+                    self.maps[session.id] = (end % count if abs(delta) == 1 else max(0, min(count-1, end)), None)
             elif action == "menu_select":
                 self.maps[session.id] = (cursor, 0)
             elif page is not None and key:
@@ -516,7 +542,9 @@ class ZoneSimulation:
         elif action == "walk_route":
             self.follow(session, avatar)
         elif action == "map" or key in ("m", "M"):
-            self.maps[session.id] = (0, None)
+            known = stops(self.world.content, avatar.zone, avatar.seen_zones)
+            selected = self.bookmarks.get(session.id, avatar.zone)
+            self.maps[session.id] = (known.index(selected if selected in known else avatar.zone), None)
             self.map_opened[session.id] = tick
         elif action == "interact" or key in ("e", "E"):
             self.interact(session, avatar, tick, choice=interaction)
@@ -640,9 +668,6 @@ class ZoneSimulation:
                         self.maps[session.id] = cursor, page
                     overlay = on_foot.wayfinding(name, ways, avatar.actor.position, cursor)
                 elif page is None:
-                    if self.ways(avatar.zone):
-                        body["actions"].append({"key": "w", "label": "local walks"})
-                        body["hint"] = "Up/Down selects  Enter reads  W local walks  Esc/B returns"
                     kind, overlay = "menu", body
                 else:
                     text_page = screen_layout(session.caps["width"], session.caps["height"]).city

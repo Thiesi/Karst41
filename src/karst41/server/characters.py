@@ -512,6 +512,7 @@ class Characters:
 
     def disconnect(self, session: Session, avatar_override: Avatar | None = None) -> None:
         self.sim.stop_walking(session)
+        self.sim.bookmarks.pop(session.id, None)
         if session.role == "caller" and session.player_id:
             self.end_drone_lesson(session.player_id)
         wake = self.wakes.pop(session.id, None)

@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "sodium-row",
+  "map_cell": [1, 3],
+  "map_note": "Six bars on the same circuit. Listen for the gap between songs.",
   "theme": "sodium-street",
   "regions": [
     {"theme": "sodium-alley", "rect": [6, 24, 84, 2]},

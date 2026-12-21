@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "core-plaza",
+  "map_cell": [1, 2],
+  "map_note": "A white fork in the pavement. Follow the sound of the fountain.",
   "theme": "core-street",
   "regions": [
     {"theme": "core-lane", "rect": [1, 1, 88, 3]},

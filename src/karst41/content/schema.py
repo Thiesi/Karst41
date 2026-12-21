@@ -173,6 +173,10 @@ class Look:
     ways: tuple[tuple[int, int, str, str], ...] = ()
     """Fixed entries in a public street directory, never live reports."""
 
+    map_cell: Tile | None = None
+    """Column and row on the personal connection diagram, never a game tile."""
+    map_note: str = ""
+    """One line from the street, read back after visiting."""
     landings: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
     """Which side of a posted counter to stand on for service."""
     people: dict[str, Bystander] = field(default_factory=dict)

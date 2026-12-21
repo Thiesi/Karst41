@@ -288,3 +288,26 @@ def test_two_dials_use_their_own_departures(content_tree: ContentTree, size: tup
     rows = r.screen().splitlines()
     width = size[0] - 25  # Keep the second appearance, in the sidebar, out of this check.
     assert any(first in row[:width//2] and second in row[width//2:width] for row in rows[:13])
+
+
+def test_a_second_can_tick_under_enter_but_a_new_hold_changes_the_terms(content_tree: ContentTree) -> None:
+    from karst41.server.protocol import Frame
+    from karst41.server.sessions import choice_state
+
+    r = Reader(content_tree, HUB, (8, 5))
+    r.go("e")
+
+    def selection() -> str:
+        assert r.display.body.get("tickets")
+        state = choice_state(Frame("view", {"kind": "menu", "body": r.display.body}))
+        assert state
+        return state
+
+    old, rev = selection(), r.display.revision
+    for _ in range(TICK_HZ + 1):
+        r.advance()
+    assert r.display.revision > rev and old == selection()
+    now = r.game.clock.now_utc().timestamp()
+    hold(r.game, 90 * (int(now) // 90 + 1))
+    r.advance()
+    assert old != selection()

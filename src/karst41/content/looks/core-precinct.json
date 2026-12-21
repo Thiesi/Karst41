@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "core-precinct",
+  "map_cell": [0, 3],
+  "map_note": "You hear the key turn before you see a face.",
   "theme": "core-street",
   "regions": [
     {"rect": [1, 1, 48, 4], "theme": "core-lane"},

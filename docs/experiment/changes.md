@@ -714,3 +714,39 @@ person behind a card rack and the use of the public address on
 adoption. A future Season 2 settlement that cuts that voice must
 also suppress or replace these calls. No such result is assumed
 or enacted in the current world.
+
+### A map drawn by walking
+
+M now opens a personal diagram of the streets. First there's only
+Wake Hall. The lines fill in between places the caller has actually
+visited. The door draws the server's links on a grid specified in
+the looks. In more space the sheet includes a public postcard of
+the selected place, with no present-day bodies, sightings or
+activity. The header's safety word always describes where you are.
+The lower caption describes the selected stop.
+
+Up and Down select in reading order. Enter still opens the long page.
+On the old map the visited filter applied only to the selection
+list. The district list still named every place in the district
+and all public exits even led to unvisited names. Both lists now
+honour architecture §5.5.4. The number and kind of public exits
+stay. Street signs and things you've been told may still name
+other places. Hidden exits never enter either drawing.
+
+G on a connected destination walks to the first public sign on
+the chosen line. Routes minimise crossings, then tram rides.
+They give directions without checking remote locks, intervening
+hazards, times, occupants or surveillance. Only reciprocal links
+without an entry requirement or relay are considered. At every
+crossing settle the next move in person, then M G for the next
+leg. A destination set with G remains selected until arrival,
+another local walk or the end of the session. It takes no steps
+on its own. The job key remains independent. No one can send in
+a route or an arbitrary tile. The same interruption rules apply.
+A growing city will need additional diagrams. If a visited place
+lacks a cell, the regular list remains available.
+
+Also adjusted the live seconds at the ticket desk to use the
+existing named countdown form. An Enter in transit that chooses
+the same platform survives the tick. A new signal hold still
+changes the choice.

@@ -63,6 +63,8 @@
       "apples"
     ]
   ],
+  "map_cell": [2, 1],
+  "map_note": "Hang two sheets between the blocks and you have a spare room.",
   "theme": "core-street",
   "regions": [
     {

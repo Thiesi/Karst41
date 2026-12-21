@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "terraces-lobby",
+  "map_cell": [2, 0],
+  "map_note": "Two sets of keys under the mat. Upstairs and downstairs.",
   "theme": "core-street",
   "regions": [
     {"rect": [1, 1, 32, 5], "theme": "core-lane"},

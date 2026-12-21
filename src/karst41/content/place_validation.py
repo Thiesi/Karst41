@@ -107,8 +107,19 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         if theme.ground_bg is not None and theme.wall_bg is not None:
             contrast(theme_over(DEFAULT_THEME, theme), 'themes', tid)
 
+    stations: set[s.Tile] = set()
     for zid, look in tree.looks.items():
         zone = tree.zones.get(zid)
+        if look.map_cell is not None:
+            col, row = look.map_cell
+            if look.map_cell in stations or not (0 <= col <= 2 and 0 <= row <= 3):
+                report('looks', zid, 'city map stop needs its own cell on the three by four diagram')
+            stations.add(look.map_cell)
+            if (not look.map_note or not look.map_note.isascii() or not look.map_note.isprintable()
+                    or len(look.map_note) > 72 or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', look.map_note, re.I)):
+                report('looks', zid, 'a stop needs one short city map note in the city voice')
+            if zone and sum(map(display_width, zone.meta.name)) > 18:
+                report('looks', zid, 'city map name is too long for the smallest diagram')
         if zone is None:
             report('looks', zid, 'look zone does not exist')
             continue

@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "id": "vatside-clinics",
+  "map_cell": [0, 1],
+  "map_note": "Everyone in the queue is holding a part of themselves.",
   "theme": "vat-street",
   "regions": [
     {"theme": "vat-boulevard", "rect": [1, 1, 78, 4]},
