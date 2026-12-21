@@ -161,10 +161,13 @@ def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool
     if here:
         return centered('@ YOU' if width >= 5 else '@', width)
     name = str(cell.get("badge") or cell.get('label', ''))
-    if display_width(name) > width-1:
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
         name = str(cell.get("stamp") or '')
     if display_width(name) > width-1:
         name = ''
+    if cell.get('dial'):
+        icon = cell['dial'] if display_width(cell['dial']) == 1 else '+'
+        return centered(icon+':'+name, width)
     gap = ' ' if display_width(name)+2 <= width else ''
     return centered(icon+gap+name, width)
 
@@ -217,6 +220,9 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
             rows.append(("E   Inspect the room", CURRENT))
         if room.get('ice') and not me.get('target'):
             rows.append(("Tab   Target a defender", "warning"))
+    elif phone := body.get('handset'):
+        rows = [(phone['title'] or cell['label'], 'paper_light'),
+                ("You hear a receiver click.", "text")]
     elif cell.get('kind') == 'core_entrance':
         rows = [(str(cell.get('label')), 'text'),
                 ('Link offline' if cell.get('offline') else 'E   Inspect entrance', CURRENT)]
@@ -277,6 +283,8 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
         fixed = cid in marked and not here
         peer = presence(body, cid)
         fg = wire.owner_role(cell.get('owner'), palette) if core else ink
+        if cell.get('dial'):
+            fg = 'paper_light'
         if cell.get('offline'):
             fg = 'muted'
         width = min(dx-(2 if dx >= 8 else 1), 24 if room else 10)

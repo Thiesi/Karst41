@@ -40,7 +40,7 @@
       "related_objective": "vesper-night-ledger",
       "related_stage": "audit",
       "question": "Which bowl did Vesper get?",
-      "next_action": "Show Vesper what you saw. Leave the file where it is."
+      "next_action": "Take the two lines to Vesper. For the clerk, go one link down from the Ledger entrance to the Civic Hall Annex."
     },
     {
       "id": "stairwell-c-latch-record",

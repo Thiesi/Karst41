@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "stair-bell",
+  "name": "Stair telephone",
+  "title": "Block A",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "hatch",
+      "text": "Right twice, down once to Stair C. Enter the cabinet. There's a switch just inside. You'll need permission.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "thread",
+      "text": "If it's got a bit of cotton round it, that's us. Wire ties cost money. My sister does her buttons too tight.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "notice",
+      "text": "A machine writes your name wrong, you lose the room. One writes it twice, you owe two rents. I've got a book full of them.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "quiet",
+      "text": "I've been looking at the clock. It's the first time I can hear it losing a second.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper",
+      "text": "Someone is up there with a bag. She won't go downstairs without her good coat. Can you do something about that noise?",
+      "when": [
+        "has_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Block A. If it's the hatch again you need C. They call here because the bell up there hasn't worked since my boy was small.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "ring",
+      "text": "Keep the bell pressed in. If you let it go I can hear the landing on B.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Where is the latch?",
+      "hotkey": "c",
+      "ref": "hatch",
+      "asks": "Where can I see the inside of that lock?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who mends the wires?",
+      "hotkey": "h",
+      "ref": "thread",
+      "asks": "Why is there a button on that joint?",
+      "when": [
+        "has_evidence stairwell-c-latch-record"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "The paper in the street",
+      "hotkey": "r",
+      "ref": "notice",
+      "asks": "Where do the notices come from?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

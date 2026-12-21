@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "plaza-operator",
+  "name": "Exchange operator",
+  "title": "Plaza Exchange",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "line",
+      "text": "One step down from the Ledger entrance to speak to a clerk. Inside for the book. It's the foyer, then Records. Keep moving.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "places",
+      "text": "Take an uplink and use it. Your feet stay where you left them. Want both ends of you on the same street? Take the tram.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "two",
+      "text": "One is the board, the other is your own plug. A man told me he heard three. I still listen for it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "help",
+      "text": "The wire takes the first knock. That bar is how much wire you've got left. Don't give a core permission to come up the lead.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "Use the Sodium Row uplink. The back bar is over to the right. To talk to Vesper you'll need your boots.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "return",
+      "text": "Still hearing the two clicks? That second one is your own plug. I keep having to tell myself that.",
+      "when": [
+        "told ration-clerk dinner"
+      ],
+      "required": true
+    },
+    {
+      "id": "after",
+      "text": "You want the split shift again? One down from the Ledger. Let it ring. Takes a while with those gloves.",
+      "when": [
+        "told ration-clerk nick"
+      ],
+      "required": true
+    },
+    {
+      "id": "chit",
+      "text": "Calls about a ration go to the Annex. Find the Civic Ledger entrance and go one step down instead of going in.",
+      "when": [
+        "has_evidence halo-tally"
+      ],
+      "required": true
+    },
+    {
+      "id": "busy",
+      "text": "A voice keeps asking for a line under the city. I can hear it through every plug. Which one have you got?",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
+      "id": "begin",
+      "text": "Plaza Exchange. You get two clicks when I pick up. Do you hear two?",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "fall",
+      "text": "You can tell me a district. You can tell me a name. I do better with a district.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Where are the rations?",
+      "hotkey": "r",
+      "ref": "line",
+      "asks": "Who do I ask about rations?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How do I cross town?",
+      "hotkey": "u",
+      "ref": "places",
+      "asks": "Can I get to another district from here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Two clicks?",
+      "hotkey": "c",
+      "ref": "two",
+      "asks": "I hear the second one. What's the first?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What can hurt me?",
+      "hotkey": "h",
+      "ref": "help",
+      "asks": "What can happen to me down here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Looking for the Halo",
+      "hotkey": "s",
+      "ref": "home",
+      "asks": "I need the Tin Halo.",
+      "when": []
+    }
+  ],
+  "barks": []
+}

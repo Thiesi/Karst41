@@ -100,6 +100,8 @@ class Contracts:
             kind, document = lattice_view(session, presence, body)
             if kind == 'lattice':
                 self.decorate(session, document)
+                if self.dialogue:
+                    self.dialogue.lines_on_map(session, presence, document)
             return kind, document
         self.lat.encounters.view = network_view
         self.board_tiles: list[tuple[str, str, tuple[int, int]]] | None = None  # #364: contract boards, for the turn-in route.

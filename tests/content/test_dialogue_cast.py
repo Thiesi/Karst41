@@ -52,9 +52,21 @@ HALO_COPIES = {'halo-clause-regular', 'halo-kestrel-crew', 'halo-unmoored-runner
 STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
+# The only two additional street intercoms and the public telephone cells.
+WIRED = {('sodium-row', 'row-stage'): 'sound-check',
+         ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
+PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',
+          'lat-sodium-row-c10': 'sound-check', 'lat-vatside-c09': 'ward-line',
+          'lat-terraces-c01': 'stair-bell'}
+
+
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:
     held_cast = (FIXED | MINOR | RECRUITERS | {'machine-mind-encounter'}) - HALL
-    assert set(cast.dialogue) == held_cast | HALL | WORKERS.keys() | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C | {'row-street-regular', 'row-enforcer', ORDERLIES}
+    wired = set(WIRED.values()) | set(PHONES.values())
+    assert set(cast.dialogue) == (held_cast | HALL | WORKERS.keys() | ROW_RESIDENTS | HALO_COPIES
+                                  | STAIRWELL_C | wired | {'row-street-regular', 'row-enforcer', ORDERLIES})
+    assert all(cast.active('dialogue', voice) and cast.dialogue[voice].terminal
+               and not cast.dialogue[voice].machine_mind for voice in wired)
     assert validate(cast) == []
     assert set(cast.bundles['s27-cast'].members['dialogue']) == held_cast - HUB
     assert set(cast.bundles['s48-hub-cast'].members['dialogue']) == HUB
@@ -66,7 +78,8 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
     for voice, placement in WORKERS.items():
         assert cast.active('dialogue', voice)
         assert cast.npcs[placement].dialogue == voice
-    assert not any(obj.params.get('dialogue') for zone in cast.zones.values() for obj in zone.meta.objects)
+    assert {(zone.meta.id, obj.id): obj.params['dialogue'] for zone in cast.zones.values()
+            for obj in zone.meta.objects if obj.params.get('dialogue')} == WIRED
     assert not any(npc.dialogue in held_cast - HUB for npc in cast.npcs.values())
     assert {npc.id for npc in cast.npcs.values() if npc.dialogue} == {
         *WORKERS.values(), 'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
@@ -74,7 +87,8 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
         'npc-cast-okafor', 'npc-cast-vantongeren', 'npc-sablier-orderly',
         *(f'npc-{did}' for did in ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C),
         *(f'npc-cast-{did}' for did in HUB - {'vesper', 'lindgren'})}
-    assert not any(cell.dialogue for sector in cast.sectors.values() for cell in sector.cells)
+    assert {cell.id: cell.dialogue for sector in cast.sectors.values()
+            for cell in sector.cells if cell.dialogue} == PHONES
 
 
 @pytest.mark.parametrize('slug', sorted(FIXED))
@@ -157,7 +171,8 @@ def test_game_13_4_source_reactions_require_each_viewers_actual_record(cast: Con
 
 
 def test_game_13_4_terminal_and_encounter_records_keep_distinct_delivery(cast: ContentTree) -> None:
-    assert {did for did, talker in cast.dialogue.items() if talker.terminal} == {'dispatcher', 'ninety-nine'}
+    assert {did for did, talker in cast.dialogue.items() if talker.terminal} == (
+        {'dispatcher', 'ninety-nine'} | set(PHONES.values()) | set(WIRED.values()))
     assert all(line.text.endswith('//99') for line in cast.dialogue['ninety-nine'].lines)
     encounter = cast.dialogue['machine-mind-encounter']
     assert encounter.machine_mind and not encounter.offers and not encounter.barks

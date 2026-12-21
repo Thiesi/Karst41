@@ -213,7 +213,7 @@ def test_only_the_runner_who_files_the_line_gets_the_counterfoil(content):
     assert other.instance == p.instance and other.room == p.room == 'r-records'
     assert owner.state.engine.instances[iid].state == 'complete'
     text = ['TIN HALO     CHIT      ISSUE', '14.06        00416     1 BOWL',
-            '14.07        00416     1 BOWL']
+            '14.07        00416     1 BOWL', 'Queries  /  Civic Hall Annex']
     seen = document(reader, p)
     assert seen['exhibit'] == text
     assert 'exhibit' not in document(second, other)

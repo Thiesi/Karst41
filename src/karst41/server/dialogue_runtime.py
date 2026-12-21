@@ -112,8 +112,8 @@ class Dialogue:
         if self.game.unread(session.player_id):
             # Questions share the read-only path. No 'tell', recruitment,
             # exchange, paid forecast or other write before registration.
-            offers = [offer for offer in offers if offer.kind in ('read', 'ask')]
-        elif (screen := self.menus.get(session.id)) and not screen.contact.lattice:
+            return [offer for offer in offers if offer.kind in ('read', 'ask')]
+        if (screen := self.menus.get(session.id)) and not screen.contact.lattice:
             # At a crowded bar, E can find a regular before the bar itself.
             # The order key returns to a visible counter in the caller's own
             # reach. The regular has no goods and grants no extra distance.
@@ -254,21 +254,42 @@ class Dialogue:
                     found.append(Contact(did, actor.id, zone.id, actor.position))
         return found
 
+    def receiver(self, cell: Any) -> DialogueNode | None:
+        """A street call box, never a new address for a private core."""
+        if cell.core_id or cell.uplink or not cell.dialogue:
+            return None
+        voice = self.content.dialogue.get(cell.dialogue)
+        return (voice if voice and voice.terminal and not voice.machine_mind
+                and self.content.active('dialogue', voice.id) else None)
+
+    def lines_on_map(self, session: Session, presence: Any, body: dict[str, Any]) -> None:
+        """Label known public connections. Only the occupied one gives a voice."""
+        lat = self.core.lattice
+        if (presence.instance or presence.core or presence.descent
+                or lat.presences.get(session.player_id) is not presence):
+            return
+        cells = lat.sectors.cells[presence.sector]
+        key = lat.encounters.keys(presence, "{interact}")
+        for item in body.get('cells', ()):
+            if (cell := cells.get(item['id'])) and (voice := self.receiver(cell)):
+                item['dial'] = key
+                if cell.id == presence.cell and not presence.destination and not presence.escape:
+                    body['handset'] = {'key': key, 'name': voice.name, 'title': voice.title}
+                    body['hint'] = lat.encounters.keys(presence,
+                        "{interact} call  {jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig")
+
     def contact(self, session: Session, target: str = '') -> Contact | None:
         if not isinstance(target, str):
             raise ValueError('Choose a nearby talker.')
         presence = self.core.lattice.presences.get(session.player_id)
         if presence is not None:
-            if presence.core:
+            if presence.core or presence.instance or presence.descent or presence.destination or presence.escape:
                 return None
             cell = self.core.lattice.sectors.cells[presence.sector][presence.cell]
-            did = cell.dialogue
             cid = 'cell:'+presence.sector+':'+cell.id
-            if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
-                    and self.content.active('dialogue', did)
-                    and (not target or target == cid)):
+            if (not target or target == cid) and (voice := self.receiver(cell)):
                 actor = self.sim.avatars[session.user_id].actor
-                return Contact(did, cid, actor.zone, actor.position, True)
+                return Contact(voice.id, cid, actor.zone, actor.position, True)
             return None
         if not self.commerce.present(session):  # An unread body may talk (S48c2); its writes are held.
             return None
@@ -615,6 +636,8 @@ class Dialogue:
         screen = self.menus[session.id]
         talker = self.content.dialogue[screen.contact.talker]
         offers = self.offers(session, talker)
+        if screen.contact.lattice:
+            offers = [offer for offer in offers if offer.kind in ('read', 'ask', 'tell')]
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         label = talker.name
         portrait = ''
@@ -629,12 +652,12 @@ class Dialogue:
                 # an actor using a cover, even to someone who knows the name.
                 portrait = 'face-' + talker.id
         subtitle = talker.title
-        if talker.terminal and not screen.contact.lattice and actor is None:
+        if talker.terminal and actor is None:
             # A public, wired voice at a fixture. No actor, whereabouts
             # or recruitment privilege is implied by the receiver.
             if 'face-' + talker.id in self.content.pictures:
                 portrait = 'face-' + talker.id
-            if talker.faction and (player := self.game.players.get(session.player_id)):
+            if not screen.contact.lattice and talker.faction and (player := self.game.players.get(session.player_id)):
                 subtitle += f'   Standing {player.standing.get(talker.faction, 0):+d}'
         title = label+(' - '+subtitle if subtitle else '')
         hint = ('Choose an action; move' if offers else 'Move') + ' or Esc/B leaves'
@@ -744,7 +767,7 @@ class Dialogue:
             self.reading[session.id] = offer.ref, 1, 0
             self.read_page(session)
             return
-        if self.menus[session.id].contact.lattice:
+        if self.menus[session.id].contact.lattice and offer.kind not in ('ask', 'tell'):
             raise ValueError('Return to the physical counter to use this service.')
         if offer.kind == 'contract':
             template = self.content.contracts[offer.ref]
@@ -807,8 +830,7 @@ class Dialogue:
             talker = self.content.dialogue[screen.contact.talker]
             answer = next(line.text for line in talker.lines if line.id == offer.ref)
             player = self.game.players[session.player_id]
-            session.emit(f'{player.name}: {offer.asks}', kind='speech', channel='zone', role='chan_zone',
-                         at=self.clock.now_utc().isoformat(), speaker=player.name, speaker_role='caller')
+            self.ask(session, screen, offer, player.name)
             self.reply(session, answer)
         elif offer.kind == 'forecast':
             # #316 (7386824397): her priced read; the page stays open with her line.
@@ -845,9 +867,7 @@ class Dialogue:
                 self.commerce.toast(session, 'The words fail you. Try again.')
                 return
             if self.menus.get(session.id) is screen:
-                session.emit(f'{player.name}: {offer.asks}', kind='speech', channel='zone',
-                             role='chan_zone', at=self.clock.now_utc().isoformat(),
-                             speaker=player.name, speaker_role='caller')
+                self.ask(session, screen, offer, player.name)
                 self.reply(session, answer)
 
         progress = deepcopy(player.progress)
@@ -866,6 +886,11 @@ class Dialogue:
                                      self.commerce.caches, self.commerce.serial, spoken):
             raise ValueError('Let the current transfer settle before talking.')
 
+    def ask(self, session: Session, screen: TalkerMenu, offer: Offer, name: str) -> None:
+        channel = 'lat' if screen.contact.lattice else 'zone'
+        session.emit(f'{name}: {offer.asks}', kind='speech', channel=channel, role='chan_'+channel,
+                     at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
+
     def reply(self, session: Session, text: str) -> None:
         """The talker's answer to an offer: it replaces the page line and is spoken."""
         screen = self.menus.get(session.id)
@@ -877,7 +902,8 @@ class Dialogue:
         if actor is not None:
             self.sim.speak(session, actor, text)
         else:
-            session.emit(talker.name+': '+text, kind='speech', channel='zone', role='chan_zone',
+            channel = 'lat' if screen.contact.lattice else 'zone'
+            session.emit(talker.name+': '+text, kind='speech', channel=channel, role='chan_'+channel,
                          at=self.clock.now_utc().isoformat(), speaker=talker.name, speaker_role='service')
         self.publish(session)
 

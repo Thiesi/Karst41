@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "ration-clerk",
+  "name": "Ration clerk",
+  "title": "Civic Hall Annex",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "nick",
+      "text": "That's my thumb. I lean on the key if the split hurts. Oh, I'm sorry. Would you ask her something for me? Did she get to eat?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "dinner",
+      "text": "She said that? Hang on. I'm putting the screen down. Spoon on the bottom. I got the last carrot. First time today I can use both hands.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "queue",
+      "text": "Fourteen steps from the front to the bend. After that I can't bear to look.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "witness",
+      "text": "Get someone from the ward to sign. A fresh hand can look like a patch of white silk. Come back in a week and see the rivers.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "why",
+      "text": "Hot water. Disinfectant. One thumb for every safe bowl. Mine.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "meal",
+      "text": "Hear that? Spoon on the bottom. I got the last carrot.",
+      "when": [
+        "told ration-clerk dinner"
+      ],
+      "required": true
+    },
+    {
+      "id": "waiting",
+      "text": "I'd like to know. Did she eat? The woman over in the Halo.",
+      "when": [
+        "told ration-clerk nick"
+      ],
+      "required": true
+    },
+    {
+      "id": "night",
+      "text": "I get forty minutes between shifts. The clock starts on the way to the sink. Make it a short one.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "work",
+      "text": "Tell me the number on the chit. The number at the top. I need the number before I can find the price.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Read him the two lines",
+      "hotkey": "p",
+      "ref": "nick",
+      "asks": "Chit four one six at the Tin Halo. Two bowls in a minute.",
+      "when": [
+        "has_evidence halo-tally",
+        "not_told ration-clerk nick"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Pass on her answer",
+      "hotkey": "d",
+      "ref": "dinner",
+      "asks": "She ate. She wants to know if you did.",
+      "when": [
+        "told vesper ate",
+        "not_told ration-clerk dinner"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How long is the queue?",
+      "hotkey": "q",
+      "ref": "queue",
+      "asks": "How many people left in your line?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "No print yet",
+      "hotkey": "n",
+      "ref": "witness",
+      "asks": "What if the print won't take?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why does your thumb split?",
+      "hotkey": "w",
+      "ref": "why",
+      "asks": "What do you do at the sink?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

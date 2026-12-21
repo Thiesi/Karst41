@@ -305,6 +305,12 @@
       "required": true
     },
     {
+      "id": "ate",
+      "text": "I eat every night. If you get him again, ask when he last sat down to his own. Make him do it before you hang up.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Back, sweetheart. The tablet's had a day. Look before you choose.",
       "when": [],
@@ -370,6 +376,18 @@
       "asks": "I saw your old books. Why all the letters to the same nurse?",
       "when": [
         "copied lat-tin-halo halo-contract-archive"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "The clerk had a question",
+      "hotkey": "a",
+      "ref": "ate",
+      "invite": "Pass on the clerk's question.",
+      "asks": "The man on the split shift wants to know if you ate.",
+      "when": [
+        "told ration-clerk nick",
+        "not_told vesper ate"
       ]
     }
   ],

@@ -22,7 +22,8 @@
       ],
       "badge": "Super",
       "stamp": "A",
-      "label": "Block A Super"
+      "label": "Block A Super",
+      "dialogue": "stair-bell"
     },
     {
       "id": "lat-terraces-c02",
@@ -143,8 +144,9 @@
         "lat-terraces-c07",
         "lat-terraces-c16"
       ],
-      "badge": "R08",
-      "label": "Signal rack 08"
+      "badge": "Tanks",
+      "label": "Roof tanks",
+      "stamp": "Tank"
     },
     {
       "id": "lat-terraces-c09",
@@ -158,8 +160,9 @@
         "lat-terraces-c01",
         "lat-terraces-c17"
       ],
-      "badge": "R09",
-      "label": "Signal rack 09"
+      "badge": "BlockB",
+      "label": "Block B Super",
+      "stamp": "B"
     },
     {
       "id": "lat-terraces-c10",
@@ -174,8 +177,9 @@
         "lat-terraces-c02",
         "lat-terraces-c18"
       ],
-      "badge": "R10",
-      "label": "Signal rack 10"
+      "badge": "Buzzers",
+      "label": "Bells and buzzers",
+      "stamp": "Bell"
     },
     {
       "id": "lat-terraces-c11",
@@ -209,8 +213,9 @@
         "lat-terraces-c04",
         "lat-terraces-c20"
       ],
-      "badge": "R12",
-      "label": "Signal rack 12"
+      "badge": "Postbox",
+      "label": "Parcel relay",
+      "stamp": "Mail"
     },
     {
       "id": "lat-terraces-c13",
@@ -225,8 +230,8 @@
         "lat-terraces-c05",
         "lat-terraces-c21"
       ],
-      "badge": "R13",
-      "label": "Signal rack 13"
+      "badge": "Feed",
+      "label": "Outpost Feed"
     },
     {
       "id": "lat-terraces-c14",
@@ -241,8 +246,9 @@
         "lat-terraces-c06",
         "lat-terraces-c22"
       ],
-      "badge": "R14",
-      "label": "Signal rack 14"
+      "badge": "Rents",
+      "label": "Month end",
+      "stamp": "Dues"
     },
     {
       "id": "lat-terraces-c15",
@@ -257,8 +263,9 @@
         "lat-terraces-c07",
         "lat-terraces-c23"
       ],
-      "badge": "R15",
-      "label": "Signal rack 15"
+      "badge": "Lamps",
+      "label": "Street lamps",
+      "stamp": "Lamp"
     },
     {
       "id": "lat-terraces-c16",
@@ -272,8 +279,9 @@
         "lat-terraces-c08",
         "lat-terraces-c24"
       ],
-      "badge": "R16",
-      "label": "Signal rack 16"
+      "badge": "Steps",
+      "label": "Service stair",
+      "stamp": "Back"
     },
     {
       "id": "lat-terraces-c17",
@@ -287,8 +295,8 @@
         "lat-terraces-c09",
         "lat-terraces-c25"
       ],
-      "badge": "R17",
-      "label": "Signal rack 17"
+      "badge": "Wash",
+      "label": "Laundry tokens"
     },
     {
       "id": "lat-terraces-c18",
@@ -303,8 +311,9 @@
         "lat-terraces-c10",
         "lat-terraces-c26"
       ],
-      "badge": "R18",
-      "label": "Signal rack 18"
+      "badge": "Water",
+      "label": "Pump return",
+      "stamp": "Hose"
     },
     {
       "id": "lat-terraces-c19",
@@ -319,8 +328,8 @@
         "lat-terraces-c11",
         "lat-terraces-c27"
       ],
-      "badge": "R19",
-      "label": "Signal rack 19"
+      "badge": "Heat",
+      "label": "Heating line"
     },
     {
       "id": "lat-terraces-c20",
@@ -335,8 +344,9 @@
         "lat-terraces-c12",
         "lat-terraces-c28"
       ],
-      "badge": "R20",
-      "label": "Signal rack 20"
+      "badge": "Doors",
+      "label": "Roll of doors",
+      "stamp": "Door"
     },
     {
       "id": "lat-terraces-c21",
@@ -407,9 +417,10 @@
         "lat-terraces-c16",
         "lat-terraces-c32"
       ],
-      "badge": "R24",
-      "label": "Signal rack 24",
-      "requirement": "program:key:2"
+      "badge": "Docket",
+      "label": "Inspection docket",
+      "requirement": "program:key:2",
+      "stamp": "Test"
     },
     {
       "id": "lat-terraces-c25",
@@ -423,9 +434,10 @@
         "lat-terraces-c17",
         "lat-terraces-c33"
       ],
-      "badge": "R25",
-      "label": "Signal rack 25",
-      "requirement": "program:key:2"
+      "badge": "Valve",
+      "label": "Utility shutoff",
+      "requirement": "program:key:2",
+      "stamp": "Stop"
     },
     {
       "id": "lat-terraces-c26",
@@ -440,9 +452,10 @@
         "lat-terraces-c18",
         "lat-terraces-c34"
       ],
-      "badge": "R26",
-      "label": "Signal rack 26",
-      "requirement": "program:key:2"
+      "badge": "Cameras",
+      "label": "Camera sockets",
+      "requirement": "program:key:2",
+      "stamp": "Eyes"
     },
     {
       "id": "lat-terraces-c27",
@@ -457,9 +470,10 @@
         "lat-terraces-c19",
         "lat-terraces-c35"
       ],
-      "badge": "R27",
-      "label": "Signal rack 27",
-      "requirement": "program:key:2"
+      "badge": "Pouch",
+      "label": "Internal mail",
+      "requirement": "program:key:2",
+      "stamp": "Post"
     },
     {
       "id": "lat-terraces-c28",
@@ -474,9 +488,10 @@
         "lat-terraces-c20",
         "lat-terraces-c36"
       ],
-      "badge": "R28",
-      "label": "Signal rack 28",
-      "requirement": "program:key:2"
+      "badge": "Slips",
+      "label": "Letting slips",
+      "requirement": "program:key:2",
+      "stamp": "Slip"
     },
     {
       "id": "lat-terraces-c29",
@@ -490,9 +505,10 @@
         "lat-terraces-c30",
         "lat-terraces-c21"
       ],
-      "badge": "R29",
-      "label": "Signal rack 29",
-      "requirement": "program:key:2"
+      "badge": "Meters",
+      "label": "Meter book",
+      "requirement": "program:key:2",
+      "stamp": "Read"
     },
     {
       "id": "lat-terraces-c30",
@@ -506,9 +522,10 @@
         "lat-terraces-c31",
         "lat-terraces-c22"
       ],
-      "badge": "R30",
-      "label": "Signal rack 30",
-      "requirement": "program:key:2"
+      "badge": "Locks",
+      "label": "Lock index",
+      "requirement": "program:key:2",
+      "stamp": "Lock"
     },
     {
       "id": "lat-terraces-c31",
@@ -522,9 +539,10 @@
         "lat-terraces-c32",
         "lat-terraces-c23"
       ],
-      "badge": "R31",
-      "label": "Signal rack 31",
-      "requirement": "program:key:2"
+      "badge": "Master",
+      "label": "Master cut",
+      "requirement": "program:key:2",
+      "stamp": "Cut"
     },
     {
       "id": "lat-terraces-c32",
@@ -554,8 +572,9 @@
         "lat-terraces-c34",
         "lat-terraces-c25"
       ],
-      "badge": "R33",
-      "label": "Signal rack 33"
+      "badge": "Silent",
+      "label": "Abandoned line",
+      "stamp": "Dead"
     },
     {
       "id": "lat-terraces-c34",
@@ -569,8 +588,9 @@
         "lat-terraces-c35",
         "lat-terraces-c26"
       ],
-      "badge": "R34",
-      "label": "Signal rack 34"
+      "badge": "Arrears",
+      "label": "Bad debt",
+      "stamp": "Debt"
     },
     {
       "id": "lat-terraces-c35",
@@ -584,8 +604,9 @@
         "lat-terraces-c36",
         "lat-terraces-c27"
       ],
-      "badge": "R35",
-      "label": "Signal rack 35"
+      "badge": "Button",
+      "label": "Spare buzzer",
+      "stamp": "Push"
     },
     {
       "id": "lat-terraces-c36",
@@ -598,8 +619,9 @@
         "lat-terraces-c35",
         "lat-terraces-c28"
       ],
-      "badge": "R36",
-      "label": "Signal rack 36"
+      "badge": "Vacant",
+      "label": "Leave no address",
+      "stamp": "Gone"
     }
   ],
   "trace_policy": "civic"

@@ -585,3 +585,26 @@ replacement of the generic menu guidance. An early compact capture
 revealed that a bright paper background fell back to black on ANSI 16.
 Use reverse video for the quote and the filed slip. Replay tests check
 ink against paper in the real output at all three colour tiers.
+
+### One link down
+
+The public grid was a run of numbered relays. Its dimensions, links,
+uplinks, hidden cells, time costs and locks stay put. Names now track
+the work taking place upstairs in the Core, Vatside and the Terraces.
+At five ordinary public cells a handset symbol gives the caller's
+interact key. You can ring the exchange, the ward, a doorbell, the
+stage on Sodium Row and the ration clerk. His number is on the slip.
+No handset in transit or inside a core. A known link gives its key.
+Only reaching it gives a name and a conversation.
+
+The unclaimed bowl leads out of the system, over to Vesper and back if
+you choose. She gets to ask a question of her own. This is a private
+errand that pays in what you learn. It neither hands in the Ledger job
+nor asks you to steal the full register. The personal journal opens
+one question. Successful tell writes unlock the answers on both
+sides. A neighbour standing on the same connection gets none of them.
+
+Approve the new terminal voices, labels, wire fields and Vesper's
+eighth option before adoption. The wire takes reading and conversation
+only. Guessed service, board and recruitment keys still have to pass
+the physical check. Carrier and answer use the caller's Lattice log.

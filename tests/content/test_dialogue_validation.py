@@ -8,6 +8,7 @@ import pytest
 from karst41.content.loader import ContentTree
 from karst41.content.schema import Bark, DialogueLine, Offer
 from karst41.content.validate import validate
+from tests.content.test_dialogue_cast import cast
 from tests.test_dialogue_runtime import content
 
 
@@ -29,10 +30,12 @@ def test_game_13_4_invalid_talker_fails_validation_before_runtime(
     assert any(message in problem.message for problem in validate(tree))
 
 
-def test_game_13_4_clinic_vendor_is_a_valid_service_reference(content: ContentTree) -> None:
-    tree = deepcopy(content)
+def test_game_13_4_clinic_vendor_is_a_valid_service_reference(cast: ContentTree) -> None:
+    # Preserve the clerk's cross-reference to Vesper's answer.
+    tree = deepcopy(cast)
     tree.dialogue['vesper'] = replace(tree.dialogue['vesper'],
-        offers=(Offer('service', 'Surgery', 's', 'sablier-clinic'),))
+        offers=tuple(Offer('service', 'Surgery', 's', 'sablier-clinic') if o.kind == 'vendor' else o
+                     for o in tree.dialogue['vesper'].offers))
     # S48e: the Halo has no clinic counter, so the talker-reach check reports
     # the offer as never usable; this test is about the reference alone.
     assert [p for p in validate(tree) if 'no counter in this zone is bound to it' not in p.message] == []

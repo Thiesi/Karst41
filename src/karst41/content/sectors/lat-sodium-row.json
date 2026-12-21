@@ -170,8 +170,9 @@
         "lat-sodium-row-c18"
       ],
       "badge": "Stage",
-      "stamp": "Feed",
-      "label": "Stage Feed"
+      "stamp": "Amp",
+      "label": "Stage Feed",
+      "dialogue": "sound-check"
     },
     {
       "id": "lat-sodium-row-c11",

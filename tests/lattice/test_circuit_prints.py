@@ -119,7 +119,7 @@ def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: A
     record = {'asset': 'lattice-halo-tally', 'location': {'core': p.core, 'room': p.room}}
     game.core.contracts.state.journal[p.player_id] = {'halo-tally': record}
     intent(game, client, 'menu_close')
-    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Turnstile', 'Q then J'))
+    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Civic Hall Annex', 'Turnstile', 'Q then J'))
 
 
 def test_reject_a_private_insert_cross_room_exhibit_and_misleading_cutaway(repo_root: Path) -> None:

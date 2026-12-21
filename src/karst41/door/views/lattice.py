@@ -824,6 +824,10 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     illustrated = isinstance(room, dict) and (room.get('cutaway') or room.get('insert') or body.get('exhibit'))
     room_rows = [(str(body.get("label", "")), "text")] if room is not None and not illustrated else []
 
+    phone = body.get('handset')
+    if phone and not room_rows:
+        room_rows = [(phone['key']+'  '+phone['name'], 'paper_light')]
+
     def section(name: str, rows: list[Row]) -> list[Row]:
         return [heading(name, side_w), *rows] if rows else []
 
@@ -857,11 +861,11 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 7:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
-                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated else [('nobody', 'muted')]))]
+                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated or phone else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
             head += shared if level >= 8 else section('NOW', shared)
-        tail = [*section('JOB', job_rows), *(section('ROOM', room_rows) if level < 1 else [])]
+        tail = [*section('JOB', job_rows), *(section('CALL' if phone else 'ROOM', room_rows) if level < 1 else [])]
         available = height-len(head)-len(tail)-1
         rig = next((lines for lines in (rig_lines(1), rig_lines(2)) if len(lines) <= available), None)
         if rig is None:

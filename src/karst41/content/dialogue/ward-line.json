@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "ward-line",
+  "name": "Ward telephone",
+  "title": "Wake Hall",
+  "faction": "sablier",
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "call",
+      "text": "Usually the ward itself. We ring the phone and hold it up. See who follows the sound. We get a lot of wrong numbers after that.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "old",
+      "text": "A number, till you told us. They keep trying a machine for that bit. It gets the name right. It never waits long enough.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "day",
+      "text": "Ninety days from the first decant. Grade five gets you a signature for some things. It doesn't bring day ninety any closer.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "shut",
+      "text": "We put the receiver on the desk at times like this. Last time one of the new ones started to hum along.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "seen",
+      "text": "It's usually the left hand. If you're looking at the old sheet, we take your right one to write on.",
+      "when": [
+        "copied lat-wake-hall decant-record"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Hello? Give me a moment. We keep this phone on a very short lead. You have to bend to hear it.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "known",
+      "text": "The line's clear. There's a hand on the glass. Say what you need.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Who calls this number?",
+      "hotkey": "n",
+      "ref": "call",
+      "asks": "Who needs a phone in a ward?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What was I called?",
+      "hotkey": "w",
+      "ref": "old",
+      "asks": "What name did I have on the way in?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How long is the lease?",
+      "hotkey": "p",
+      "ref": "day",
+      "asks": "Can I work off the lease?",
+      "when": [
+        "is_wake"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "A voice in the line",
+      "hotkey": "s",
+      "ref": "shut",
+      "asks": "Can you hear singing?",
+      "when": [
+        "event_active choir-surge"
+      ]
+    }
+  ],
+  "barks": []
+}

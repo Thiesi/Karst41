@@ -21,8 +21,9 @@
         "lat-core-c09"
       ],
       "badge": "Plaza",
-      "stamp": "Exch",
-      "label": "Plaza Exchange"
+      "stamp": "Ex",
+      "label": "Plaza Exchange",
+      "dialogue": "plaza-operator"
     },
     {
       "id": "lat-core-c02",
@@ -310,8 +311,9 @@
         "lat-core-c08",
         "lat-core-c24"
       ],
-      "badge": "R16",
-      "label": "Signal rack 16"
+      "badge": "Chits",
+      "label": "Branch clearing",
+      "stamp": "Cash"
     },
     {
       "id": "lat-core-c17",
@@ -325,8 +327,8 @@
         "lat-core-c09",
         "lat-core-c25"
       ],
-      "badge": "R17",
-      "label": "Signal rack 17"
+      "badge": "Late",
+      "label": "Night counter"
     },
     {
       "id": "lat-core-c18",
@@ -341,8 +343,8 @@
         "lat-core-c10",
         "lat-core-c26"
       ],
-      "badge": "R18",
-      "label": "Signal rack 18"
+      "badge": "Lost",
+      "label": "Lost property"
     },
     {
       "id": "lat-core-c19",
@@ -357,8 +359,9 @@
         "lat-core-c11",
         "lat-core-c27"
       ],
-      "badge": "R19",
-      "label": "Signal rack 19"
+      "badge": "Screen",
+      "label": "Plaza screen",
+      "stamp": "Face"
     },
     {
       "id": "lat-core-c20",
@@ -373,8 +376,9 @@
         "lat-core-c12",
         "lat-core-c28"
       ],
-      "badge": "R20",
-      "label": "Signal rack 20"
+      "badge": "Watch",
+      "label": "Precinct Frontage",
+      "stamp": "Beat"
     },
     {
       "id": "lat-core-c21",
@@ -389,8 +393,9 @@
         "lat-core-c13",
         "lat-core-c29"
       ],
-      "badge": "R21",
-      "label": "Signal rack 21"
+      "badge": "Depart",
+      "label": "Tram Signal Bus",
+      "stamp": "Time"
     },
     {
       "id": "lat-core-c22",
@@ -405,8 +410,10 @@
         "lat-core-c14",
         "lat-core-c30"
       ],
-      "badge": "R22",
-      "label": "Signal rack 22"
+      "badge": "Annex",
+      "label": "Civic Hall Annex",
+      "stamp": "Ann",
+      "dialogue": "ration-clerk"
     },
     {
       "id": "lat-core-c23",
@@ -421,8 +428,9 @@
         "lat-core-c15",
         "lat-core-c31"
       ],
-      "badge": "R23",
-      "label": "Signal rack 23"
+      "badge": "Vault",
+      "label": "Bank Vestibule",
+      "stamp": "Safe"
     },
     {
       "id": "lat-core-c24",
@@ -436,8 +444,9 @@
         "lat-core-c16",
         "lat-core-c32"
       ],
-      "badge": "R24",
-      "label": "Signal rack 24"
+      "badge": "Tills",
+      "label": "Cash drawers",
+      "stamp": "Till"
     },
     {
       "id": "lat-core-c25",
@@ -451,8 +460,9 @@
         "lat-core-c17",
         "lat-core-c33"
       ],
-      "badge": "R25",
-      "label": "Signal rack 25"
+      "badge": "Leases",
+      "label": "Missing leases",
+      "stamp": "Deed"
     },
     {
       "id": "lat-core-c26",
@@ -467,8 +477,9 @@
         "lat-core-c18",
         "lat-core-c34"
       ],
-      "badge": "R26",
-      "label": "Signal rack 26"
+      "badge": "Slips",
+      "label": "Queue slips",
+      "stamp": "Stub"
     },
     {
       "id": "lat-core-c27",
@@ -483,8 +494,8 @@
         "lat-core-c19",
         "lat-core-c35"
       ],
-      "badge": "R27",
-      "label": "Signal rack 27"
+      "badge": "Pump",
+      "label": "Fountain pump"
     },
     {
       "id": "lat-core-c28",
@@ -499,8 +510,9 @@
         "lat-core-c20",
         "lat-core-c36"
       ],
-      "badge": "R28",
-      "label": "Signal rack 28"
+      "badge": "Signs",
+      "label": "Signatures",
+      "stamp": "Sign"
     },
     {
       "id": "lat-core-c29",
@@ -534,8 +546,8 @@
         "lat-core-c22",
         "lat-core-c38"
       ],
-      "badge": "Annex",
-      "stamp": "Desk",
+      "badge": "A-wire",
+      "stamp": "A-LK",
       "label": "Annex security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -588,9 +600,10 @@
         "lat-core-c34",
         "lat-core-c25"
       ],
-      "badge": "R33",
-      "label": "Signal rack 33",
-      "requirement": "program:key:2"
+      "badge": "Stock",
+      "label": "Emergency issue",
+      "requirement": "program:key:2",
+      "stamp": "Food"
     },
     {
       "id": "lat-core-c34",
@@ -604,9 +617,10 @@
         "lat-core-c35",
         "lat-core-c26"
       ],
-      "badge": "R34",
-      "label": "Signal rack 34",
-      "requirement": "program:key:2"
+      "badge": "Seals",
+      "label": "Court seals",
+      "requirement": "program:key:2",
+      "stamp": "Seal"
     },
     {
       "id": "lat-core-c35",
@@ -620,9 +634,10 @@
         "lat-core-c36",
         "lat-core-c27"
       ],
-      "badge": "R35",
-      "label": "Signal rack 35",
-      "requirement": "program:key:2"
+      "badge": "Alarm",
+      "label": "Quiet alarms",
+      "requirement": "program:key:2",
+      "stamp": "Bell"
     },
     {
       "id": "lat-core-c36",
@@ -654,8 +669,8 @@
         "lat-core-c38",
         "lat-core-c29"
       ],
-      "badge": "R37",
-      "label": "Signal rack 37"
+      "badge": "Lens",
+      "label": "Blind camera"
     },
     {
       "id": "lat-core-c38",
@@ -669,8 +684,9 @@
         "lat-core-c39",
         "lat-core-c30"
       ],
-      "badge": "R38",
-      "label": "Signal rack 38"
+      "badge": "Before",
+      "label": "Previous claims",
+      "stamp": "Past"
     },
     {
       "id": "lat-core-c39",
@@ -684,8 +700,9 @@
         "lat-core-c40",
         "lat-core-c31"
       ],
-      "badge": "R39",
-      "label": "Signal rack 39"
+      "badge": "Mirror",
+      "label": "Mirror docket",
+      "stamp": "Copy"
     },
     {
       "id": "lat-core-c40",
@@ -698,8 +715,9 @@
         "lat-core-c39",
         "lat-core-c32"
       ],
-      "badge": "R40",
-      "label": "Signal rack 40"
+      "badge": "Return",
+      "label": "Returned names",
+      "stamp": "Back"
     }
   ],
   "trace_policy": "civic"
