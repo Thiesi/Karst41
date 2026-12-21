@@ -94,6 +94,7 @@ class ZoneSimulation:
         self.hides_focus: Callable[[Avatar, Any], bool] = lambda avatar, obj: False
         self.fare_menu: Callable[[Session, Any], bool] = lambda session, exit: False
         self.travel_refusal: Callable[[Session, Exit], str | None] = lambda session, exit: None
+        self.yield_to_owner: Callable[[Actor, Actor, int], bool] | None = None
         self.on_board: Callable[[Session, Exit], None] = lambda s, e: None
         self.gate_verb: Callable[[Session, Exit], str] = lambda s, e: ''
         self.refusal_notice: Callable[[Session, Exit, str], None] = lambda s, e, text: self.log(s, text)
@@ -602,7 +603,8 @@ class ZoneSimulation:
                 actor = avatar.actor
                 if actor.zone in self.world.zones:
                     zone = self.world.zones[actor.zone]
-                    if move(actor, zone, vector, tick, action == "sprint"):
+                    if move(actor, zone, vector, tick, action == "sprint",
+                            yield_to_owner=self.yield_to_owner):
                         self.arrivals.pop(session.id, None)
                         self.interact(session, avatar, tick, street=True)
                         if avatar.actor.zone == zone.id:

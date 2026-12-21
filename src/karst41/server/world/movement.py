@@ -1,5 +1,8 @@
 """Game 5.2 movement and 3.1 stamina on the authoritative tick budget."""
 
+from collections.abc import Callable
+
+from karst41.content.schema import Tile
 from karst41.server.world.actors import Actor, mission_pair
 from karst41.server.world.zone import ZoneInstance
 from karst41.server.rules.combat import action_seconds, cooldown_deadline, TICK_SECONDS
@@ -16,24 +19,54 @@ def direction(name: str) -> tuple[int, int] | None:
             "down_left": (-1, 1), "down_right": (1, 1)}.get(name)
 
 
+def bearing(here: Tile, there: Tile) -> str:
+    """One of the eight ordinary directions. Empty on the same square."""
+    x, y = there[0] - here[0], there[1] - here[1]
+    across = ("left" if x < 0 else "right") if x else ""
+    along = ("up" if y < 0 else "down") if y else ""
+    return "_".join(part for part in (along, across) if part)
+
+
+def blocks(actor: Actor, other: Actor, at: Tile) -> bool:
+    return (other.id != actor.id and other.position == at and mission_pair(actor, other)
+            and not (other.behaviour.get("training") and other.owner != actor.id))
+
+
 def move(actor: Actor, zone: ZoneInstance, name: str, tick: int, sprint: bool = False,
-         forced: bool = False) -> bool:
+         forced: bool = False, *, yield_to_owner: Callable[[Actor, Actor, int], bool] | None = None) -> bool:
     vector = direction(name)
     if vector is None or actor.stance in ("down", "dead", "sleeper", "jacked") or tick < max(actor.cooldowns.get("move", 0),actor.cooldowns.get("knockdown",0)):
         return False
     target = actor.x + vector[0], actor.y + vector[1]
     if forced and (not zone.allows_hostile(actor.position) or not zone.allows_hostile(target)):
         return False
-    blocks = lambda a: a.id != actor.id and a.position == target and mission_pair(actor, a) and not (a.behaviour.get("training") and a.owner != actor.id)
-    if not zone.can_enter(actor, target) or any(blocks(a) for a in zone.actors.values()):
+    if not zone.can_enter(actor, target):
         return False
+    partner = None
+    for other in zone.actors.values():
+        if not blocks(actor, other, target):
+            continue
+        if (partner or forced or not yield_to_owner or not yield_to_owner(actor, other, tick)
+                or tick < max(other.cooldowns.get("move", 0), other.cooldowns.get("knockdown", 0))
+                or not zone.can_enter(other, actor.position)
+                or any(a is not actor and blocks(other, a, actor.position) for a in zone.actors.values())):
+            return False
+        partner = other
     # A diagonal cannot bypass a closed corner or another player's body.
     if vector[0] and vector[1]:
         for side in ((actor.x + vector[0], actor.y), (actor.x, actor.y + vector[1])):
-            if not zone.can_enter(actor, side) or any(a.id != actor.id and a.position == side
-                    and mission_pair(actor, a) and not (a.behaviour.get('training') and a.owner != actor.id)
-                    for a in zone.actors.values()):
-                return False
+            for walker in (actor, partner) if partner else (actor,):
+                if (not zone.can_enter(walker, side)
+                        or any(blocks(walker, a, side) for a in zone.actors.values())):
+                    return False
+    # Both legal before either moves. The drone walks on its own budget.
+    if partner:
+        _advance(partner, zone, bearing(target, actor.position), actor.position, tick, False)
+    _advance(actor, zone, name, target, tick, sprint)
+    return True
+
+
+def _advance(actor: Actor, zone: ZoneInstance, name: str, target: Tile, tick: int, sprint: bool) -> None:
     stamina_multiplier = min((float(e.get("stamina_multiplier",1)) for e in actor.effects),default=1)
     cost = SPRINT_COST*stamina_multiplier*actor.modifiers.get("stamina_cost_multiplier", 1)
     sprint = sprint and actor.stamina >= cost
@@ -58,7 +91,6 @@ def move(actor: Actor, zone: ZoneInstance, name: str, tick: int, sprint: bool = 
         actor.stamina = int(value) if value % 1 == 0 else value
         actor.last_sprint_tick = tick
     zone.revision += 1
-    return True
 
 
 def regenerate(actor: Actor, elapsed: int, tick: int) -> bool:

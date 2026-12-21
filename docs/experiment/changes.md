@@ -1088,3 +1088,23 @@ stamp so you do not have to reconcile two clocks. At the lobby, the
 directory points to the closest of five public doors. Interchangeable
 entrances must be individually listed and validated against one
 unrestricted room and landing. The single return stays on the west end.
+
+### Walk with me
+
+Game §§5.2 and 5.3, for adoption review. The Kestrel Mule is easy to
+like until you have to turn round. Trial change for following units.
+In a quiet stretch of the same safety class, a deliberate step back
+into your own following unit lets it step into the space you vacate.
+Both steps must be legal. Neither crosses a corner, skips a body,
+ignores a private threshold or rides a movement cooldown. No giving
+way on hazardous tiles, in open ground, while fighting, on hold,
+during an order change or on a live cable. The unit spends its
+own time at a walk. This does not move somebody else's drone.
+
+The old greedy four-way follow lost ground against a controller
+walking a long diagonal at the same speed. Take the controller's last
+square if you can. Otherwise take an ordinary eight-way step, with
+the NPCs' bounded route search if the way is blocked. No sprint,
+recall, skill, attack, scout or control-range concession. A command
+to hold, an order to reach an objective and the rules for crossing
+from one street to another haven't changed.

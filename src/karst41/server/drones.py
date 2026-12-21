@@ -6,7 +6,8 @@ from typing import Any, TYPE_CHECKING
 
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
-from karst41.server.npcs.behaviours import step_toward
+from karst41.server.npcs.behaviours import Route, route_toward, step_toward
+from karst41.server.world.movement import bearing, move
 from karst41.server.players import Player
 from karst41.server.drugs import detox_until
 from karst41.server.protocol import Frame
@@ -38,6 +39,8 @@ class Drones:
         self.pending_attacks: set[str] = set()
         self.pending_tools: set[str] = set()
         self.sim.scout_provider = self.scout
+        self.sim.yield_to_owner = self.yield_to_owner
+        self.detours: dict[str, Route] = {}
         self.lattice = progression.lattice
         if self.lattice:
             self.lattice.mobile_terminal = self.mobile_terminal
@@ -429,6 +432,44 @@ class Drones:
             self.progression.record_use(player.id,Use("drone_command","drones",f"medic:{iid}:{self.game.clock.now_utc().isoformat()}",
                 True,changed=True))
 
+    def yield_to_owner(self, body: Actor, drone: Actor, tick: int) -> bool:
+        """Only on a voluntary physical step, with two quiet bodies."""
+        if (not drone.behaviour.get("player_drone") or drone.owner != body.id
+                or drone.behaviour.get("mode") != "follow" or self.connected(drone)
+                or drone.behaviour.get("item") in self.pending
+                or self.controller_body(drone, acting=True) is not body
+                or any(a.stance != "normal" or a.behaviour.get("channel")
+                       or tick < a.cooldowns.get("combat", 0) for a in (drone, body))):
+            return False
+        zone = self.world.zones[body.zone]
+        safety = zone.safety_at(body.position)
+        return bool(safety != "open" and zone.safety_at(drone.position) == safety and
+                    not any(zone.tiles[zone.tile_id(a.position)].hazard for a in (drone, body)))
+
+    def follow(self, iid: str, drone: Actor, body: Actor, tick: int) -> None:
+        """Take the same corner as the controller, at ordinary walking speed.
+
+        A long diagonal used to separate a walking pair by a cell every
+        other tick. If a body cuts in or the controller sprints ahead,
+        use the ordinary bounded neighbourhood search to get round a wall.
+        """
+        previous = drone.behaviour.get("heel")
+        drone.behaviour["heel"] = body.position
+        if distance(body.position, drone.position) <= 1.5:
+            self.detours.pop(iid, None)
+            return
+        if tick < drone.cooldowns.get("move", 0):
+            return
+        zone = self.world.zones[drone.zone]
+        if (isinstance(previous, tuple) and previous != drone.position
+                and distance(previous, drone.position) <= 1.5
+                and move(drone, zone, bearing(drone.position, previous), tick)):
+            self.detours.pop(iid, None)
+            return
+        if iid not in self.detours and move(drone, zone, bearing(drone.position, body.position), tick):
+            return
+        route_toward(drone, zone, body.position, tick, self.detours.setdefault(iid, Route()))
+
     def relocate_follow(self, player: Player, iid: str, actor: Actor, body: Actor) -> None:
         if self.commerce.pending or iid in self.pending or body.zone is None:
             return
@@ -449,6 +490,8 @@ class Drones:
                 except ValueError:
                     return  # Retry next tick; never duplicate an occupied body.
                 actor.target = None
+                actor.behaviour.pop("heel", None)
+                self.detours.pop(iid, None)
                 self.progression.sync_actor(player)
         self.commerce.settle(player,{"progress":progress},items,self.commerce.caches,self.commerce.serial,committed)
 
@@ -609,8 +652,11 @@ class Drones:
                 if body and body.zone and body.zone != actor.zone and actor.behaviour.get("mode") == "follow":
                     self.relocate_follow(player,iid,actor,body)
                     continue
-                if body and body.zone == actor.zone and actor.behaviour.get("mode") == "follow" and distance(body.position,actor.position) > 1.5:
-                    step_toward(actor,self.world.zones[actor.zone],body.position,tick)
+                if body and body.zone == actor.zone and actor.behaviour.get("mode") == "follow":
+                    self.follow(iid, actor, body, tick)
+                else:
+                    actor.behaviour.pop("heel", None)
+                    self.detours.pop(iid, None)
                 self.attack(player,iid,actor,tick)
                 self.objective(player,iid,actor,tick)
                 self.tool(player,iid,actor,tick)
@@ -622,6 +668,8 @@ class Drones:
         for iid,actor in tuple(self.actors.items()):
             if actor.owner not in self.game.players or iid not in self.commerce.items:
                 self.world.leave(actor); self.actors.pop(iid,None)
+        for iid in self.detours.keys() - self.actors.keys():
+            self.detours.pop(iid)
         for sid in tuple(self.menus):
             session = self.game.sessions.active.get(sid)
             if session is None or session.closed or not self.commerce.ready(session):
