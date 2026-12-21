@@ -35,7 +35,8 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
         # The first entrance, a disclosed street, not the invisible city behind it.
         entry = next(ex.tile for ex in zone.template.meta.exits if ex.tile in public and not ex.hidden)
         for x, y, label, _ in look.ways:
-            walk = on_foot.Walk(name, entry, 100, label, ((x, y),), False)
+            walk = on_foot.Walk(name, entry, 100, label, ((x, y),), False,
+                                landings=look.landings.get(label, ()))
             signs += 1
             if on_foot.at_goal(walk):
                 continue
@@ -43,7 +44,10 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
             if not steps:
                 blocked.append((name, label))
                 continue
-            assert on_foot.distance(steps[-1][0], (x, y)) == 1
+            if walk.landings:
+                assert steps[-1][0] in walk.landings
+            else:
+                assert on_foot.distance(steps[-1][0], (x, y)) == 1
             assert all(p in public for p, _ in steps)
             assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
     assert signs >= 54 and not blocked, blocked
@@ -217,3 +221,98 @@ def test_same_input_batch_help_no_lost_stop_and_no_client_coordinates(city: Cont
     assert on_foot.interrupted(dict(r.display.body, nearby=[{'relation': '!'}]))
     assert on_foot.interrupted(dict(r.display.body, hazards=[{}]))
     assert not on_foot.interrupted(dict(r.display.body, nearby=[{'relation': '~'}]))
+
+
+def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: ContentTree) -> None:
+    """Every printed sign has a usable E (or J) at the end of a real walk.
+
+    Exercise the last step, as well as geometry, with moving residents.
+    """
+    services = {
+        "core-plaza": ("Sodium Row", "Block Street", "Public terminal (Plaza 4)", "Central Tram Hub",
+                       "Kestrel bank", "Warden Precinct", "Ostrom Showroom", "Clinic Row"),
+        "core-precinct": ("Warden contract handler", "Warden Quartermaster", "Bounty desk",
+                          "Sablier Clinic", "Meridian Plaza"),
+        "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Kestrel recruiter",
+                          "Noodle cook", "Public terminal (Hub west)", "Meridian Plaza"),
+        "sodium-row": ("The Tin Halo", "Stage intercom", "Row card table", "Public terminal (Row 2)",
+                       "Mira Solenne", "Old Works shutter", "Meridian Plaza"),
+        "sodium-tin-halo": ("Vesper", "Halo contract board", "Dolf", "Tin Halo hardware",
+                            "Halo market board", "Ferrymen radio", "Sodium Row"),
+        "terraces-blocks": ("Stairwell C loan terminal", "Superintendent Rasa Ivey", "Corner grocer",
+                            "Residence Lobby", "Meridian Plaza", "Central Tram Hub", "Vat Row",
+                            ("Laundry hand", "Laundry press")),
+        "terraces-lobby": ("Lobby concierge", "Lobby mailboxes", "Public terminal (Lobby)", "Block Street"),
+        "vatside-clinics": ("Meridian Plaza", "Clinic door", "Clinic door", "Central Tram Hub", "Vat Row",
+                            "Wake Hall"),
+        "vatside-vat-row": ("Block Street", "Vat technicians", "Black clinic", "Clinic Row"),
+    }
+    r = Reader(city, residents=True)
+    r.player.progress.update(opening={"hints": [], "done": True}, hints_seen=["shift-runs", "read-back"])
+    assert services.keys() == {name for name, look in city.looks.items() if look.ways}
+    for name in sorted(services):
+        zone = city.zones[name]
+        entry = next(ex.tile for ex in zone.meta.exits if ex.tile in public_tiles(zone) and not ex.hidden)
+        for i, (sign, want) in enumerate(zip(city.looks[name].ways, services[name], strict=True)):
+            x, y, label, _ = sign
+            place(r.game, r.client, name, entry)
+            r.advance()
+            r.go("m")
+            r.go("w")
+            for _ in range(i):
+                r.go("down")
+            r.go("enter")
+            for _ in range(400):
+                if not r.avatar.walking:
+                    break
+                r.advance()
+            assert r.actor.zone == name and not r.avatar.travel and not r.avatar.walking
+            assert on_foot.distance(r.actor.position, (x, y)) <= 1, (name, label)
+            body = r.display.body
+            found = {(body.get(key) or {}).get("label") for key in ("focus", "jack_focus")}
+            assert found.intersection(want if isinstance(want, tuple) else (want,)), (name, label, found)
+            if want == "Clinic door":
+                assert body["focus"]["verb"] == "close"
+
+
+def test_an_open_door_needs_sight_and_a_legal_path(city: ContentTree) -> None:
+    r = Reader(city, "terraces-blocks", (71, 25))
+    zone = r.game.core.world.zones["terraces-blocks"]
+    shelf, door = (72, 23), (72, 24)
+    walk = on_foot.Walk(zone.id, r.actor.position, r.actor.health, "Shelf", (shelf,), True)
+    # From the jack, cutting the corner through a solid wall isn't allowed.
+    # The only legal last step crosses visible hardware, then the open hatch.
+    perception = r.avatar.perception
+    assert not on_foot.path(zone, perception, walk, set())
+    assert zone.set_door("stairwell-c-parcel-hatch", True)
+    assert not on_foot.path(zone, perception, walk, set())  # Not yet on the caller's screen.
+    def objective(session: Any, body: dict[str, Any]) -> None:
+        body["objective"] = {"next_action": "Take the parcel", "marks": [list(shelf)]}
+    r.manager.sim.crew_view = objective
+    r.session.needs_full_view = True
+    r.advance()
+    assert r.display.body["street"]["scene"] == "scene-bolt"
+    r.go(".")
+    first = r.actor.position
+    steps = []
+    for _ in range(10):
+        r.advance()
+        if first != r.actor.position:
+            first = r.actor.position
+            steps.append(first)
+        if not r.avatar.walking:
+            break
+    assert steps == [(72, 25), door]
+    assert not r.avatar.walking and zone.objects["stairwell-c-parcel-hatch"].open
+
+
+def test_a_shopper_can_leave_the_clinic_on_foot(city: ContentTree) -> None:
+    r = Reader(city, "vatside-clinics", (11, 8), errand=True)
+    r.go(".")
+    assert r.avatar.walking
+    for _ in range(250):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    assert not r.avatar.travel and r.actor.zone == "vatside-clinics"
+    assert r.display.body["focus"]["label"] == "Meridian Plaza"

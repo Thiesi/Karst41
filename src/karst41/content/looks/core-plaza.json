@@ -112,7 +112,7 @@
     {"text": "The civic clocks agree down to the second.", "night": "The Ring hangs in pieces above the fountain."}
   ],
   "labels": {
-    "plaza-general-vendor": "Supplies",
+    "plaza-general-vendor": "Ostrom",
     "warden-recruiter": "Wardens",
     "civic-notice-board": "Civic",
     "civic-descent": "Descent",
@@ -126,6 +126,7 @@
     "to-tram-hub": "Tram Hub",
     "to-terraces-blocks": "Block Street"
   },
+  "landings": {"Kestrel bank": [[9, 5]]},
   "ways": [
     [62, 37, "Sodium Row", "Take the Neon Stair down. The Tin Halo is at the far end of the Row."],
     [86, 37, "Block Street", "The Terraces. Stairs, babies, registered mail. Look for the number beside each door."],
@@ -133,7 +134,7 @@
     [3, 37, "Central Tram Hub", "Kestrel runs both cars and accounts. Two services through the south doors."],
     [9, 5, "Kestrel bank", "They set the coin slot at eye level. You see the teller through a piece of glass the size of your hand."],
     [33, 37, "Warden precinct", "Approach the desk with empty hands. A different rate for every kind of trouble."],
-    [76, 5, "Supplies", "Open counter under the arcade. The paper bags come from the print shop at the Ledger."],
+    [76, 5, "Ostrom showroom", "Laser weapons, a drone and energy cells. A faint smell of burnt paper under the arcade."],
     [87, 2, "Clinic Row", "Sablier keeps the lights on down there. Wake Hall takes the end of the street."]
   ],
   "people": {

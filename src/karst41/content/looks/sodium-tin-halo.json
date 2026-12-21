@@ -136,6 +136,7 @@
     "halo-cabinet-hardware": "Cabinet",
     "halo-back-room": "Back room"
   },
+  "landings": {"Dolf's bar": [[23, 7], [24, 7], [25, 7]]},
   "ways": [
     [34, 10, "Vesper's end", "Far end of the bar. The owner deals in errands as well as drinks."],
     [9, 6, "Work board", "Pinned under glass beside the entrance. A job that needs paying for comes back to a board."],

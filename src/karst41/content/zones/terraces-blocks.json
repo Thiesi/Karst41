@@ -140,6 +140,17 @@
       }
     },
     {
+      "id": "laundry-press",
+      "tile": [49, 5],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Laundry press",
+        "inspect_verb": "look at",
+        "look": "A slip under the iron. BACK WHEN THE TOWELS ARE UP. TRY THE LINE BY C. A yellow stitch holds it down."
+      }
+    },
+    {
       "id": "corner-grocer",
       "tile": [
         96,

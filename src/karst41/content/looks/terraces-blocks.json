@@ -777,10 +777,14 @@
       ]
     }
   },
+  "landings": {
+    "Stairwell C": [[71, 25]],
+    "Letting office": [[102, 9], [102, 10], [103, 10]]
+  },
   "ways": [
     [
-      72,
-      24,
+      71,
+      25,
       "Stairwell C",
       "The parcel hatch under the fourth block. Come round to the south side. A chair stands by the latch."
     ],
@@ -797,10 +801,10 @@
       "Behind the office. Baskets chained to the rail. The potatoes come loose."
     ],
     [
-      74,
+      17,
       24,
       "Lobby",
-      "Mailboxes and a concierge, one door over from the hatch."
+      "The western entrance. Mailboxes, a concierge and old marks where the lift used to stop."
     ],
     [
       45,
@@ -822,7 +826,7 @@
     ],
     [
       49,
-      6,
+      5,
       "Laundry",
       "A line of yellow stitches. The laundry hand works between the press and the steps by C."
     ]

@@ -460,3 +460,23 @@ a way to speak to someone on the road, with the usual proximity,
 dialogue and saved reply checks. Recruitment stays with Wake Hall
 and placed recruiters. See game design §7 and entities §1.11. Two
 new illustrations of the instruments stand in for the distant voices.
+
+### The last step
+
+Checking the end of each printed walk with residents active found five
+approaches to hardware instead of the promised service. The bank
+requires standing at its window. At the Halo you need to be on Dolf's
+side of the bar. The directory can now give a small set of adjacent,
+public standing places. These cannot reveal a hidden object or exit,
+nor do they override interaction priority. The lobby walk goes to the
+western door, where you will actually come out. The mender's press now
+explains where she goes when she's out. The showroom promises lasers.
+
+Automatic walks can cross walkable shop fittings, and use doors seen
+open. They never press a key at a door. The default E prompt says
+open or close for ordinary doors in sight. A walk towards a worker
+stops if they leave the place where you saw them. Tested the 56
+directory walks with moving residents. The arrival test checks the
+actual E or J target, not just its distance. Separate checks cover
+a walk out of surgery and both steps through the open hatch, including
+the refusal before that opening is visible.

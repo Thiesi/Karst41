@@ -164,6 +164,9 @@ class Look:
     services: dict[str, Service] = field(default_factory=dict)
     ways: tuple[tuple[int, int, str, str], ...] = ()
     """Fixed entries in a public street directory, never live reports."""
+
+    landings: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
+    """Which side of a posted counter to stand on for service."""
     people: dict[str, Bystander] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 

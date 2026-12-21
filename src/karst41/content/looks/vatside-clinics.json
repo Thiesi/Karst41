@@ -547,7 +547,7 @@
         21,
         8
       ],
-      "text": "There are two prices. One if you can wait."
+      "text": "One bill for the part. Another to put it in."
     },
     {
       "rect": [
@@ -641,8 +641,8 @@
     }
   },
   "ways": [
-    [77, 2, "Meridian Plaza", "Follow the white arrows uphill. The stair down to Sodium Row starts on the far side of the square."],
-    [12, 12, "Main clinic", "The call bell has two cords. One reaches a hand on a stretcher."],
+    [77, 2, "Meridian Plaza", "Follow the signs uphill. The stair down to Sodium Row starts on the far side of the square."],
+    [12, 12, "Main clinic", "Step through the door. The bank is straight ahead. Go two left for surgery and supplies."],
     [47, 12, "Pharmacy arcade", "Follow the green cross. The little slips pinned under it ask for blood by type."],
     [3, 31, "Tram to the Hub", "The covered platform smells of bleach. Central Tram Hub connects to Block Street."],
     [78, 30, "Vat Row", "Where the clinics grow the next body. They leave the freight gate wide enough for a tank."],

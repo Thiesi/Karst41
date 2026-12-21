@@ -201,6 +201,23 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         if len(set(way[2] for way in look.ways)) != len(look.ways):
             report('looks', zid, 'a directory must distinguish its destinations')
 
+        destinations_by_name = {label: (x, y) for x, y, label, _ in look.ways}
+        exits = {ex.tile for ex in zone.meta.exits}
+        for label, places in look.landings.items():
+            anchor = destinations_by_name.get(label)
+            if not anchor or not places or len(places) != len(set(places)):
+                report('looks', zid, 'a stop needs a directory entry and distinct standing places')
+                continue
+            for at in places:
+                tile = tile_type(at)
+                # A posted counter can be its own standing place. The
+                # chart still withholds its class. No second object or
+                # exit can be used to disclose a different destination.
+                if (at not in public or at in exits or at in ground_only and at != anchor or not tile
+                        or not tile.passable or tile.hazard or tile.interaction not in (None, 'vendor', 'terminal')
+                        or max(abs(at[0] - anchor[0]), abs(at[1] - anchor[1])) > 1):
+                    report('looks', zid, f'{label} needs safe public standing room by the sign')
+
         lettering: set[s.Tile] = set()
         for sign in look.signs:
             good_role = role_ok(sign.role, 'looks', zid)

@@ -194,7 +194,14 @@ class ZoneSimulation:
                 obj = objects[0]
                 if self.hides_focus(avatar, obj):
                     return Interaction(None, obj, obj.spec.tile)
-                verb = 'use' if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter') else 'inspect'
+                verb = 'inspect'
+                if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter'):
+                    verb = 'use'
+                    # Don't invite players to shut the clinic on
+                    # themselves. Never infer a door state out of sight.
+                    if (obj.spec.tile in actor.visible and not obj.spec.params.get('unavailable_target')
+                            and not obj.spec.params.get('locked')):
+                        verb = 'close' if obj.open else 'open'
                 return object_interaction(obj, verb)
         return Interaction()
 
@@ -356,7 +363,8 @@ class ZoneSimulation:
         actor = avatar.actor
         if seen not in actor.visible:
             return
-        walk = on_foot.Walk(avatar.zone, actor.position, actor.health, person["name"], (seen,), False)
+        walk = on_foot.Walk(avatar.zone, actor.position, actor.health, person["name"], (seen,), False,
+                            person=target)
         if not on_foot.at_goal(walk):
             walk.started = self.clock.now_tick()
             avatar.walking = walk
@@ -385,6 +393,15 @@ class ZoneSimulation:
         if on_foot.interrupted(body) or (walk.following and tuple(mark_tiles(body)) != walk.goals):
             self.stop_walking(session)
             return
+        if walk.person:
+            # Do not silently substitute another worker. Stay with the
+            # original sighting, never pursue a moving or unseen actor.
+            present = body.get("street", {}).get("people", {})
+            if walk.person not in present or not any(
+                    a["id"] == walk.person and (a["x"], a["y"]) in walk.goals for a in body["actors"]):
+                self.stop_walking(session)
+                self.log(session, f"{walk.title} has moved on. Look around again.")
+                return
         if tick < actor.cooldowns.get("move", 0):
             return
         zone = self.world.zones[walk.zone]
@@ -414,7 +431,12 @@ class ZoneSimulation:
             self.map_opened.pop(session.id, None)
             self.reset_view(session, avatar)
             actor = avatar.actor
-            walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False)
+            look = self.world.content.looks[avatar.zone]
+            # Only a posted sign may pick a side of the counter. A
+            # personal destination appended by the server never does.
+            places = look.landings.get(label, ()) if cursor < len(look.ways) else ()
+            walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False,
+                                landings=places)
             if on_foot.at_goal(walk):
                 self.log(session, "You are already beside it.")
             else:

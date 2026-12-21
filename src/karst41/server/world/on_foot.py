@@ -38,6 +38,8 @@ class Walk:
     steps: tuple[Step, ...] = ()
     detours: int = 0
     started: int = 0
+    landings: tuple[Tile, ...] = ()
+    person: str = ''
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -54,7 +56,7 @@ def wayfinding(name: str, signs: tuple[Sign, ...], position: Tile, cursor: int) 
             ('East ' if dx > 0 else 'West ') + str(abs(dx)) if dx else '',
             ('South ' if dy > 0 else 'North ') + str(abs(dy)) if dy else '') if s)
         rows.append({'id': 'sign-' + str(i), 'cells': [label, course or 'Here']})
-    detail = signs[cursor][3] + '\n\nYou stop beside it. Any key breaks your stride.'
+    detail = signs[cursor][3] + '\n\nYou walk there. Any key breaks your stride.'
     result = menu('ON FOOT / ' + name, rows, cursor, detail,
                   'Up/Down reads  Enter walks  Esc/B returns', 'walk')
     result['columns'] = ['Sign', 'Direction']
@@ -79,12 +81,14 @@ def interrupted(body: dict[str, Any]) -> bool:
 
 
 def at_goal(walk: Walk) -> bool:
+    if walk.landings:
+        return walk.here in walk.landings
     return any(distance(walk.here, t) <= 1 for t in walk.goals)
 
 
 def path(zone: ZoneInstance, perception: Perception, walk: Walk,
-         occupied: set[Tile]) -> tuple[Step, ...]:
-    """Deterministic A* to *beside* a mark. Never plan through an exit.
+         occupied: set[Tile], opened: frozenset[Tile] = frozenset()) -> tuple[Step, ...]:
+    """Deterministic A* to a public stop or beside a mark. Never cross an exit.
 
     Unknown and withheld tiles are absent. A ground-only tile is ordinary
     floor until seen, whatever it actually contains. No shortcut through
@@ -105,11 +109,16 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
                     return True
                 tid = zone.template.tile_at(tile)
             kind = zone.tiles.get(tid) if tid else None
-            available[tile] = bool(kind and kind.passable and not kind.hazard and not kind.interaction)
+            # No E or J on the way. Ordinary shop floors, terminals and
+            # hardware are walkable. A door requires a positive, current
+            # sighting. The next step still has to pass live collision.
+            available[tile] = bool(kind and not kind.hazard and
+                                   (tile in opened or kind.passable and kind.interaction in
+                                    (None, 'vendor', 'terminal', 'hardware', 'light')))
         return available[tile]
 
     def remaining(tile: Tile) -> int:
-        return min(distance(tile, t) for t in walk.goals)
+        return min(distance(tile, t) for t in (walk.landings or walk.goals))
 
     start = walk.here
     costs = {start: 0}
@@ -122,7 +131,7 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
         _, negative, _, here = heappop(queue)
         if costs[here] != -negative:
             continue
-        if remaining(here) <= 1:
+        if remaining(here) <= (0 if walk.landings else 1):
             steps = []
             while here != start:
                 before, direction = previous[here]
@@ -147,8 +156,14 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
               walk: Walk, body: dict[str, Any]) -> Step | None:
     """Adjust to pedestrians in sight. Collision still belongs to move()."""
     occupied = {(a['x'], a['y']) for a in body['actors'] if a['id'] != actor.id}
-    occupied.update((a['x'], a['y']) for a in body['objects'] if a['kind'] in (
-        'gate', 'door', 'apartment_door', 'shutter'))
+    opened = set()
+    for entry in body['objects']:
+        if entry['kind'] in ('gate', 'door', 'apartment_door', 'shutter'):
+            tile = entry['x'], entry['y']
+            if entry['state']['open'] is True and tile in actor.visible:
+                opened.add(tile)
+            else:
+                occupied.add(tile)
     if walk.steps:
         nx, ny = walk.steps[0][0]
         if (occupied.isdisjoint(((nx, ny), (nx, actor.y), (actor.x, ny)))
@@ -157,5 +172,5 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
         walk.detours += 1
         if walk.detours > 6:
             return None
-    walk.steps = path(zone, perception, walk, occupied)
+    walk.steps = path(zone, perception, walk, occupied, frozenset(opened))
     return walk.steps[0] if walk.steps else None
