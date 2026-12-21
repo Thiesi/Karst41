@@ -54,7 +54,7 @@ def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(conten
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))
     game.commit_commerce()
     assert job().state == 'complete'
-    assert card(game, caller, iid)[0] == "Next: return to Vesper's board."
+    assert card(game, caller, iid)[0] == "Next: Collect from Vesper at the Tin Halo."
 
 
 def test_a_labelled_stage_leaves_its_item_to_the_label_and_an_unlabelled_one_names_it(content):

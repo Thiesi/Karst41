@@ -480,3 +480,20 @@ directory walks with moving residents. The arrival test checks the
 actual E or J target, not just its distance. Separate checks cover
 a walk out of surgery and both steps through the open hatch, including
 the refusal before that opening is visible.
+
+## A signature at the bar
+
+Each of the four commissions now names a preferred counter. Vesper's
+slip shows who signs, what can go wrong and how much the work pays.
+A solo caller still sees that the job is closed to others. A crew
+still sees individual consent and contribution terms. Esc drops an
+unsigned solo proposal or backs out of collection. Y uses the same
+server transaction as before. No change to rates or standing.
+
+The walk back leads to the end of the bar where the second job can
+begin. It used to stop at the public board. The board offered a key
+to start work that the broker distance check would then refuse.
+That check stays in place. The board gives directions, shows terms
+and still pays out. This amends #364's nearest board rule for the four
+commissions only. The new guidance, signatures and spoken lines need
+owner and editorial review before adoption.

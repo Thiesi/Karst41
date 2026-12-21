@@ -1293,6 +1293,15 @@ class Inscription:
 
 
 @dataclass(frozen=True)
+class Signing:
+    """The giver's preferred public counter and words when signing alone."""
+    zone: str
+    desk: str
+    where: str
+    line: str
+
+
+@dataclass(frozen=True)
 class ContractTemplate:
     id: str
     giver: str = field(metadata=_key("faction"))
@@ -1332,6 +1341,7 @@ class ContractTemplate:
     illustration: str = ""
     """Public drawing of the work, safe to show before acceptance."""
     inscriptions: tuple[Inscription, ...] = ()
+    signing: Signing | None = None
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""A signed copy at the work board. The server has already paid the reader."""
+"""A slip to sign or submit, and a personal copy after settlement."""
 
 from typing import Any
 
@@ -15,7 +15,8 @@ def label(buffer: CellBuffer, x: int, y: int, width: int, text: str, role: str, 
 def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
     """An object on the bar with a signed slip. Retain the normal paged
     contract layout whenever any word, key or payment would be lost."""
-    ticket = body.get('receipt')
+    pending = body.get('signature')
+    ticket = pending or body.get('receipt')
     if not ticket or body.get('pages') != 1 or not body.get('rows'):
         return False
     name = str(body.get('illustration', ''))
@@ -25,8 +26,9 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     width = min(58, area.width - gap - art)
     if not picture or width < 32 or area.height < picture.height - 1:
         return False
-    title = str(body['rows'][0]['cells'][-1])
-    payee = 'PAID   /   '+str(ticket['name'])
+    title = str(pending['job'] if pending else body['rows'][0]['cells'][-1])
+    payee = (('SIGN' if pending['verb'] == 'start' else 'COLLECT')+'   /   '+str(pending['worker'])
+             if pending else 'PAID   /   '+str(ticket['name']))
     if max(display_width(title), display_width(payee)) > width:
         return False
     chunks = [wrap_text(p, width) for p in ticket['paragraphs']]
@@ -39,18 +41,19 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     x = left + art + gap
     top = area.y + (area.height - height) // 2
     paint.pictures.draw(buffer, name, Rect(left, area.y, art, area.height))
-    label(buffer, x, top, width, payee, 'log_reward', paint)
+    label(buffer, x, top, width, payee, 'panel_label' if pending else 'log_reward', paint)
     label(buffer, x, top+1, width, title, 'paper_light', paint)
     y = top + 3
     for i, lines in enumerate(chunks):
         role = 'log_reward' if i == len(chunks)-1 else (
             'log_speech' if lines and lines[0].startswith('"') else 'panel_text')
         for line in lines:
-            label(buffer, x, y, width, line, role, paint)
+            # Keep each faction and its standing together until the very last wrap.
+            label(buffer, x, y, width, line.replace('\xa0', ' '), role, paint)
             y += 1
         if spaces:
             y += 1
-    keys = key_row(body.get('actions', []), 'leave', width)
+    keys = key_row(body.get('actions', []), 'cancel' if pending else 'leave', width)
     label(buffer, x, top+height-1, width, keys, 'key_text', paint)
     return True
 

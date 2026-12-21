@@ -279,3 +279,65 @@ def test_13_4_no_early_memories_or_private_sources(tree: ContentTree) -> None:
                      dialogue={**tree.dialogue, node.id: replace(node, offers=(bad, *node.offers[1:]))})
     errors = str(validate(broken))
     assert "one-time exchange" in errors and "no permanent text" in errors
+
+
+def test_signature_needs_broker_and_can_be_refused_at_either_end(tree: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(tree)
+    owner.state.engine.completed[pid].clear()
+    session, panels = client.session, owner.panels
+    session.caps.update(width=80, height=24)
+    palette = Palette(asdict(tree.palette), '16')
+    paint = Paint(palette)
+    paint.pictures.sources = tree.pictures
+
+    def key(name: str) -> None:
+        assert panels.input(session, Frame('key', {'k': name}), 3)
+
+    def shown() -> str:
+        b = panels.body(session, panels.menus[session.id])
+        buf = CellBuffer(80, 24, palette.style())
+        render(buf, compute(80, 24), paint, 'menu', b, [], b['hint'], 0., handle='Via界')
+        return buf.screen_text()
+
+    def public() -> None:
+        place(game, client, 'sodium-tin-halo', (9, 7))
+        panels.menus[session.id] = Panel(1, 'halo-contract-board', 'vesper')
+
+    for slug in JOBS:
+        public()
+        board = panels.body(session, panels.menus[session.id])
+        assert 'far end of the bar' in ' '.join(board['detail'].split())
+        assert not {a['key'] for a in board['actions']} & {'a', 'c'}
+        key('a')
+        assert not owner.proposals
+        key('escape')
+        place(game, client, 'sodium-tin-halo', (34, 11))
+        panels.menus[session.id] = Panel(1, 'vesper', 'vesper')
+        key('a')
+        paper = shown()
+        assert 'SIGN' in paper and 'y sign' in paper and 'Esc/B cancel' in paper
+        assert 'No one can join later.' in ' '.join(paper.split())
+        if slug == JOBS[0]:
+            assert '+5 with every faction' in paper
+        key('escape')
+        assert not owner.proposals and not game.commit_commerce()
+        key('a')
+        key('y')
+        assert game.commit_commerce()
+        key('escape')
+        iid, job = next((i, j) for i, j in owner.state.engine.instances.items() if j.template == slug)
+        job.state, job.index = 'complete', len(job.stages)
+        job.contributions.add(pid)
+        public()
+        actor = owner.game.combat.actor(owner.game.players[pid])
+        assert owner.turnin_guide(job, actor).marks == ((34, 10),)
+        key('t')
+        assert 'y turn in' in shown() and 'COLLECT' in shown()
+        key('b')
+        assert not job.paid and not game.commit_commerce()
+        key('t')
+        key('y')
+        assert game.commit_commerce()
+        assert pid in owner.state.engine.instances[iid].paid
+        assert 'PAID' in shown()
+        key('escape')

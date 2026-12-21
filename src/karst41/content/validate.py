@@ -1792,6 +1792,14 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            if signing := con.signing:
+                counter = self.object_at(signing.zone, signing.desk)
+                if (not con.story or con.service or con.approaches or not con.pitch
+                        or not counter or counter.params.get('contract_handler') != con.giver):
+                    self.report(*owner, "a signing needs a direct story commission and its giver's counter")
+                if not all(line.strip() and line.isascii() and line.isprintable() and len(line) <= limit
+                           for line, limit in ((signing.where, 38), (signing.line, 125))):
+                    self.report(*owner, "a signing needs short printable directions and a spoken line")
             if con.inscriptions:
                 if not con.afterword or len(con.inscriptions) > 8:
                     self.report(*owner, "inscriptions need an afterword and at most eight choices")

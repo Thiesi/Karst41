@@ -553,12 +553,21 @@ class Contracts:
         text, 7395432426): only boards in places the turn-in text names, the
         Tin Halo's or the giver's own for an ordinary job, the giver's own only
         for a story or service job (`takes_turnin` still decides the counter).
+        For ordinary work, the route chooses in order.
         (1) The nearest such board in the holder's zone; (2) else the zone of
         the first place the text names, with no tile; (3) else no route, the
         text row only."""
         from karst41.server.guidance import Guide, guide
         if actor is None or not actor.zone:
             return Guide()
+        # A signed commission takes you to the giver, where the next
+        # paper can be issued. The public board can still settle it.
+        job = self.content.contracts.get(instance.template)
+        if job and (signing := job.signing):
+            zone = self.world.zones.get(signing.zone)
+            desk = zone.objects.get(signing.desk) if zone else None
+            if desk and desk.spec.params.get('contract_handler') == instance.giver:
+                return guide(self.world, actor, signing.zone, desk.spec.tile)
         here = self.turnin_boards(instance, actor.zone)
         if here:
             x, y = actor.position
