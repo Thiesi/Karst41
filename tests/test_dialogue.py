@@ -26,6 +26,7 @@ CONDITION_CASES = (
     ('hurt', Facts(hurt=True), Facts()),
     ('reprinted', Facts(reprinted=True), Facts()),
     ('shipped', Facts(shipped=True), Facts()),
+    ('card choir', Facts(card='choir'), Facts(faction='choir', card='sablier')),
     ('not_marked', Facts(), Facts(marked=True)),
     ('has_contract delivery', Facts(contracts={'delivery': 0}), Facts()),
     ('contract_stage delivery 0', Facts(contracts={'delivery': 0}), Facts(contracts={'delivery': 1})),

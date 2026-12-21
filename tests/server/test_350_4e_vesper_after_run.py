@@ -468,8 +468,8 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
                    'night-in-hand-envelope-0', 'night-in-hand-envelope-1', 'night-in-hand-ledger-0',
                    'night-in-hand-drones-0',
                    'first-card', 'first', 'after-run-anyone',
-                   'paper-due', 'letter-due', 'ration-due', 'drones-due',
-                   'own-copy', 'paper-coat', 'paper-ration',
+                   'paper-due', 'letter-due', 'ration-break', 'ration-due', 'drones-due',
+                   'own-copy', 'warm', 'paper-coat', 'paper-ration',
                    # #316 batch 3a: the two hook lines (one approved text) sit directly before first-done.
                    'first-done-hook', 'first-done-hook-forecast', 'first-done', 'wake', 'finale',
                    # #316: her Forecast offer's three sale lines, which ordinary selection never picks.

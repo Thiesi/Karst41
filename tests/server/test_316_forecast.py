@@ -149,8 +149,15 @@ def test_the_halo_runner_keeps_read_it_first_and_asks_carry_the_forecast(content
     job, answered in the owner's wording (7425953356); `forecast-read` (#369 7408065403,
     ruling 7408115660) stays first, then the second-visit greeting pair."""
     runner = content.dialogue[RUNNER]
-    assert [(line.id, line.when) for line in runner.lines if line.id not in ('ask-forecast', 'ask-compass')] == [  # G4 adds ask-compass.
-        ('forecast-read', ('got_forecast',)), ('greeting', ('visits_below 1',)), ('greeting-again', ())]
+    assert [(line.id, line.when) for line in runner.lines] == [
+        ('forecast-read', ('got_forecast',)),
+        ('ink', ('told halo-unmoored-runner back', 'not_marked')),
+        ('ask-forecast', ()), ('ask-compass', ()), ('back', ()), ('back-ask', ()),
+        ('greeting', ('visits_below 1',)), ('greeting-again', ())]
+    from karst41.server.dialogue import Facts, evaluate
+    from random import Random
+    facts = Facts(got_forecast=True, told={RUNNER: ('back',)})
+    assert evaluate(runner, facts, Random(7)).id == 'forecast-read'
     assert runner.lines[0].text == "Read it? Then you know more than most of this bar. Don't tell them."
     offer = next(offer for offer in runner.offers if offer.ref == 'ask-forecast')
     assert offer.kind == 'ask' and offer.asks == 'Where does Vesper keep her forecast?'

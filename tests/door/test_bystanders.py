@@ -104,7 +104,10 @@ def test_5_4_no_second_sight_or_unmasking(places: ContentTree) -> None:
     data = view(1)["street"]["people"]
     assert data[person.id]['figure'] == data[local.id]['figure'] == 'figure-hood'
     assert peer.id not in data and person.id in data and data[person.id]["talk"]
-    assert "Warden" not in str(data[person.id]) and not data[person.id]["face"]
+    # A shared portrait of a rain hood. No uniform or personal portrait,
+    # even when the actor underneath it would have one in another zone.
+    assert "Warden" not in str(data[person.id])
+    assert data[person.id]["face"] == data[local.id]["face"] == "face-row-rain"
     world.enter(person, zone.id, world.free_tile(zone.id, (89, 3)))
     assert person.id not in view(2)["street"]["people"]
     scouted = view(2, True)

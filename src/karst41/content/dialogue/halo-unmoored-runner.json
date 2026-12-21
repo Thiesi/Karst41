@@ -8,19 +8,19 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "forecast-read",
+      "text": "Read it? Then you know more than most of this bar. Don't tell them.",
+      "when": [
+        "got_forecast"
+      ],
+      "required": true
+    },
+    {
       "id": "ink",
       "text": "There's a hole in the back of mine too. Through it I can see one little bit of sky.",
       "when": [
         "told halo-unmoored-runner back",
         "not_marked"
-      ],
-      "required": true
-    },
-    {
-      "id": "forecast-read",
-      "text": "Read it? Then you know more than most of this bar. Don't tell them.",
-      "when": [
-        "got_forecast"
       ],
       "required": true
     },
