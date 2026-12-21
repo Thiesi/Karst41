@@ -91,6 +91,18 @@ def study(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
     return data['line']
 
 
+def lease_row(me: dict[str, Any]) -> str:
+    """Terminal UI 2.4: `on the roll`, then `sig n/90` at grade 5, then `day n/90`.
+
+    Day n counts from 1 on the day of decant; grades never fall, so `sig`
+    never reverts to `day`.
+    """
+    if me.get('legal_at'):
+        return 'on the roll'
+    day = min(90, int(me.get('lease_days', 0)) + 1)
+    return f"{'sig' if (me.get('grade') or 0) >= 5 else 'day'} {day}/90"
+
+
 def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> Plan:
     vp, street = body['viewport'], body.get('street')
     pitch = 2 if street and vp['w'] * 2 <= area.width else 1
@@ -108,7 +120,10 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
             illustration = Rect(area.x, area.y, area.width, h)
             line_text = study(buffer, body, illustration, paint, me) if body.get('_observe') else ''
             if not line_text:
-                paint.pictures.draw(buffer, name, illustration, night)
+                record = body['me']
+                fields = {'{name}': record.get('name', ''), '{lease}': lease_row(record),
+                          '{grade}': 'G' + str(record.get('grade', '')), '{clock}': record.get('clock', '')}
+                paint.pictures.draw(buffer, name, illustration, night, fields=fields)
                 foreground(buffer, paint.pictures, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
             words = truncate(line_text, area.width - 2)

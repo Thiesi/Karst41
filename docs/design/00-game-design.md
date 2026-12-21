@@ -683,8 +683,13 @@ keeps one slot until the return is complete, including time at the
 destination. After five seconds without a move on a blocked route,
 release the slot and try to get home again five seconds later.
 A deliberate pause for a caller does not count towards this timeout.
-The first streets to opt in are Block Street and the Tin Halo. This
-trial covers errands only, with no exchanges of home posts.
+Block Street and the Tin Halo opt in with one slot apiece. Meridian
+Plaza has two slots, one for the petitioner and one for the fountain
+hand. These are errands only, with no exchanges of home posts.
+Unarmed workers with patrols and a voice also pause for a caller in
+reach, with the same activity, conversation and doorway rules. Exclude
+drones, contract targets and reserved tiles. Their rounds resume on
+the current timetable once clear. A tram never waits for a conversation.
 
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols

@@ -2639,6 +2639,21 @@ class _Validator:
                         or offer.hotkey.lower() == 'b'):
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
+                if item := offer.keepsake:
+                    pic = self.t.pictures.get(item.picture)
+                    if (offer.kind != 'tell' or node.machine_mind
+                            or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())
+                            or sum(o.ref == offer.ref for o in node.offers) != 1):
+                        self.report(*owner, 'a keepsake needs a unique personal reply from a public speaker')
+                    if (not pic or not item.picture.startswith('scene-') or not pic.small
+                            or pic.foreground or pic.cutout
+                            or any('{' in tag and tag.rstrip() != '{name}'
+                                   for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering))):
+                        self.report(*owner, 'a keepsake needs a static scene in both sizes')
+                    for value, maximum in ((item.title, 30), (item.caption, 144)):
+                        if (not value.strip() or not value.isprintable() or text_width(value) > maximum
+                                or '—' in value or re.search(r'\b(cyberpunk|hacker|cyberspace)\b', value, re.I)):
+                            self.report(*owner, 'a keepsake needs a short title and caption in the city voice')
                 if offer.invite or offer.picture:
                     if (not offer.invite.strip() or len(offer.invite) > 39
                             or not offer.invite.isascii() or not offer.invite.isprintable()

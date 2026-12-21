@@ -85,6 +85,11 @@
       "label": "Pass on her answer",
       "hotkey": "d",
       "ref": "dinner",
+      "keepsake": {
+        "title": "The split shift",
+        "picture": "scene-thumb",
+        "caption": "You see the white nick in the print a third time. There's a note from the man at the sink. He took the time to write it sitting down."
+      },
       "asks": "She ate. She wants to know if you did.",
       "when": [
         "told vesper ate",

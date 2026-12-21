@@ -1511,6 +1511,14 @@ class DialogueLine:
 
 
 @dataclass(frozen=True)
+class Keepsake:
+    """A private impression of a completed exchange. It has no item value."""
+    title: str
+    picture: str
+    caption: str
+
+
+@dataclass(frozen=True)
 class Offer:
     kind: OfferKind
     label: str
@@ -1523,6 +1531,7 @@ class Offer:
     # A question the speaker can draw attention to on the street.
     invite: str = ""
     picture: str = ""
+    keepsake: Keepsake | None = None
 
 
 @dataclass(frozen=True)

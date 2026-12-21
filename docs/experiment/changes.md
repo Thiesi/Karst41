@@ -608,3 +608,36 @@ Approve the new terminal voices, labels, wire fields and Vesper's
 eighth option before adoption. The wire takes reading and conversation
 only. Guessed service, board and recruitment keys still have to pass
 the physical check. Carrier and answer use the caller's Lattice log.
+
+### Two cameras in Meridian Plaza
+
+One reads you as a name on a lease. Its display, the bank sign and
+the municipal clock get their lettering from the fields already on
+your own screen. Nineteen years without a death on the square.
+Forty years on the same water. The Warden and Civic wings, bank,
+Exchange, stair and arcades are solid. Eleven new pieces of masonry
+change the footprint. The two sets of stripes go round them. All
+exits, counters, water and doors stay in place.
+
+The other camera needs your permission. A street photographer offers
+you two views, both from behind. You take a print home. The fountain
+hand can recognise where you stood. In a separate story, finishing
+the exchange with the ration clerk leaves the counterfoil with a
+message in his hand. Both the encounter and Q then J show the print,
+including on the smallest terminal. The clerk and photographer cannot
+read anything else on the page. A successful answer supplies the
+existing private conversation flag. There's no image of a caller, no
+capture or record of a real identity, no new save format and no sale.
+
+The sweeper has a route. The petitioner and fountain hand leave
+their posts on the same machinery as the mender on Block Street.
+Meeting the sweeper and the fare collector exposed a problem with
+asking a moving person a second question. Game §5.5 now lets these
+workers stop for the same short conversation as their neighbours.
+The clock and the cars go on without them.
+
+Review the new ground against any existing saves before adoption.
+This branch uses new worlds only. Approve the new city voices, errand
+slots, pause rule, indexed printed answers, optional picture fields,
+map and artwork. On the experimental content the initial frame now
+uses 195,118 of 262,144 bytes with 166 public drawings.

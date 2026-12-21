@@ -9,6 +9,10 @@ from typing import Any
 from karst41.version import CONTENT_SCHEMA
 
 
+# Exact, fixed-width fields in public street illustrations. No expressions.
+DISPLAYS = frozenset(("{name}", "{lease}", "{clock}", "{grade}"))
+
+
 @dataclass(frozen=True)
 class Picture:
     """Public terminal illustration. Two indexed scanlines make one cell.
@@ -63,6 +67,8 @@ def problems_with(picture: Picture) -> list[str]:
         if set("".join(rows)) - picture.inks.keys():
             problems.append("unknown ink in drawing")
         for x, y, text, fg, bg in lettering:
+            if ("{" in text or "}" in text) and text.rstrip() not in DISPLAYS:
+                problems.append("unknown public display field")
             if (not text or not text.isascii() or not text.isprintable()
                     or x < 0 or x + len(text) > width or not 0 <= y < len(rows) // 2
                     or fg not in picture.inks or bg not in picture.inks):

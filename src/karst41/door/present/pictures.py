@@ -3,8 +3,8 @@
 from collections import OrderedDict
 from collections.abc import Mapping
 
-from karst41.picture import Picture
-from karst41.door.cells import CellBuffer
+from karst41.picture import DISPLAYS, Picture
+from karst41.door.cells import CellBuffer, truncate
 from karst41.door.palette import Color, Style
 from karst41.layout import Rect
 
@@ -52,6 +52,8 @@ def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer
         back = colours[bg]
         if tier == "16" and isinstance(back, int):
             back %= 8
+        if text.rstrip() in DISPLAYS:
+            text = ' ' * len(text)
         buf.put(x, y, text, Style(colours[fg], back, tier=tier))
     return buf
 
@@ -79,13 +81,24 @@ class Pictures:
             self._cache[key] = compose(pic, self.tier, small, night)
         return self._cache[key]
 
-    def draw(self, buf: CellBuffer, name: str, area: Rect, night: bool = False) -> bool:
+    def draw(self, buf: CellBuffer, name: str, area: Rect, night: bool = False, *,
+             fields: Mapping[str, str] | None = None) -> bool:
         """Center, never stretch. A short window keeps the horizon and clips the edges."""
         card = self.get(name, area.height, night)
         if not card:
             return False
         width, height = min(area.width, card.width), min(area.height, card.height - 1)
-        buf.blit(card, (card.width - width) // 2, (card.height - 1 - height) // 2,
-                 area.x + (area.width - width) // 2, area.y + (area.height - height) // 2,
-                 width, height)
+        x0, y0 = (card.width - width) // 2, (card.height - 1 - height) // 2
+        left, top = area.x + (area.width - width) // 2, area.y + (area.height - height) // 2
+        buf.blit(card, x0, y0, left, top, width, height)
+        if fields:
+            # Write only on the caller's final buffer. Never interpolate a
+            # name into a shared card or let it spill over the glass.
+            pic = self.sources[name]
+            small = bool(pic.small) and area.height < len(pic.rows) // 2 - 2
+            for x, y, label, *_ in pic.small_lettering if small else pic.lettering:
+                key = label.rstrip()
+                if (key in DISPLAYS and fields.get(key) and x0 <= x and x + len(label) <= x0 + width
+                        and y0 <= y < y0 + height):
+                    buf.put(left+x-x0, top+y-y0, truncate(fields[key], len(label)), card.cells[y][x].style)
         return True

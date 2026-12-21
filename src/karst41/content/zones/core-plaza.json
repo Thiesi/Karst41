@@ -471,7 +471,108 @@
         "w": 1,
         "h": 1
       }
+    },
+    {
+      "id": "photographer",
+      "npc": "npc-photographer",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        66,
+        35
+      ]
+    },
+    {
+      "id": "fountain",
+      "npc": "npc-fountain",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            54,
+            18
+          ],
+          "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            52,
+            14
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            50,
+            22
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            48,
+            25
+          ],
+          "kind": "table"
+        }
+      ]
+    },
+    {
+      "id": "petitioner",
+      "npc": "npc-petitioner",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            78,
+            27
+          ],
+          "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            75,
+            30
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            80,
+            24
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            81,
+            28
+          ],
+          "kind": "table"
+        }
+      ]
+    },
+    {
+      "id": "cleaner",
+      "npc": "npc-cleaner",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        82,
+        11
+      ]
     }
   ],
-  "sector": "lat-core"
+  "sector": "lat-core",
+  "moving_budget": 2
 }

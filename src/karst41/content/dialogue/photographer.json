@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "photographer",
+  "name": "Street photographer",
+  "title": "Meridian Plaza",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "water",
+      "text": "Look at the water. Hold. There. See that tiny line of gold across your shoulders? You have the Ring all to yourself.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "stair",
+      "text": "Down there it's all signs. Up here it's all rules. There you are between the two of them. Hold it by the edge.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "cost",
+      "text": "I charge people coming up. I can afford a plate for someone on the way down.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "poles",
+      "text": "Civic. They keep the first one they take. I make one you might want to keep yourself.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "negative",
+      "text": "One plate. You can lick it if you're worried. Well. Give it a minute first.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Because you'll want to know what you were looking at. It changes too.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "water-back",
+      "text": "You faced the water. In a year you'll know where you stood, right down to the flags. I never can.",
+      "when": [
+        "told photographer water"
+      ],
+      "required": true
+    },
+    {
+      "id": "stairs-back",
+      "text": "I can always pick you out on the Stair. That coat. Lift your collar a bit. That's it.",
+      "when": [
+        "told photographer stair"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Hold still. Sorry. That's how the ones on the poles do it. Would you like a photograph? One plate left. You pick the view.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "light",
+      "text": "The light's right. I can put your back to the glass for you. One print. Yours.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "One print, by the fountain",
+      "hotkey": "w",
+      "ref": "water",
+      "asks": "By the water, please. From behind.",
+      "when": [
+        "not_told photographer water",
+        "not_told photographer stair"
+      ],
+      "keepsake": {
+        "title": "At the water",
+        "picture": "scene-portrait-water",
+        "caption": "You have your back to the camera. You can see the fine spray in the air. Above you the broken stones make a single line."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "One print, looking down",
+      "hotkey": "s",
+      "ref": "stair",
+      "asks": "Put me at the top of the Neon Stair.",
+      "when": [
+        "not_told photographer water",
+        "not_told photographer stair"
+      ],
+      "keepsake": {
+        "title": "Between two lights",
+        "picture": "scene-portrait-row",
+        "caption": "The light above you comes from a camera. The light below comes from a bar. You stand with one heel over the edge."
+      }
+    },
+    {
+      "kind": "ask",
+      "label": "How much?",
+      "hotkey": "c",
+      "ref": "cost",
+      "asks": "What do you charge?",
+      "when": [
+        "not_told photographer water",
+        "not_told photographer stair"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "The ones on the poles?",
+      "hotkey": "p",
+      "ref": "poles",
+      "asks": "Who gets the picture on the big screen?",
+      "when": [
+        "not_told photographer water",
+        "not_told photographer stair"
+      ],
+      "invite": "Ask who gets the picture on the pole."
+    },
+    {
+      "kind": "ask",
+      "label": "Do you keep a copy?",
+      "hotkey": "n",
+      "ref": "negative",
+      "asks": "What about the negative?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why from behind?",
+      "hotkey": "a",
+      "ref": "again",
+      "asks": "Why from behind?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Pictures. Mind the last step.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

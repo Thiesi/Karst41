@@ -14,7 +14,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.items import make_item
 from karst41.server.loop import TickContext
 from karst41.server.npcs.behaviours import Route, patrol, route_toward, step_toward
-from karst41.server.npcs.outings import Outings
+from karst41.server.npcs.outings import Outings, at_threshold
 from karst41.server.npcs.spawn import Spawners
 from karst41.server.npcs.templates import (
     DORMANT_SECONDS, EVALUATION_TICKS, FLEE_FRACTION, HEAT_SECONDS, MISSION_LEASH,
@@ -736,6 +736,13 @@ class Npcs:
                 actor.behaviour["pause"] = tick + zone.rng.randint(*WANDER_PAUSE_TICKS)
                 return
             if behaviour.kind == "patrol":
+                # Game §5.5. Let a passer-by catch an unarmed worker.
+                # A timetable carries on while they are speaking. When
+                # released, they go straight to the currently due stop.
+                if (template.dialogue and not template.weapon and not template.drone
+                        and not actor.behaviour.get("contract_target") and actor.position not in avoid
+                        and not at_threshold(actor, zone) and self.reach_holders(actor, zone, tick)):
+                    return
                 points = params.get("waypoints", [])
                 if platform := params.get("platform"):
                     second = self.sim.departures.duty_second((zone.id, platform), self.combat.now())

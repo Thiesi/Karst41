@@ -93,6 +93,55 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
                renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
+def keepsake(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """Hand the print across. Its back can also be read in the private journal."""
+    item = body['keepsake']
+    offered = body.get('kind') == 'talker'
+    if not offered and (not body.get('rows') or body.get('pages') != 1):
+        return False
+    width = min(area.width - 4, 76)
+    x = area.x + (area.width - width) // 2
+    actions = body.get('actions', ())
+    if offered:
+        title = item['title'] + '   /   Kept in your journal   Q then J'
+        need = len(wrap_text(body['detail'], width)) + len(actions) + 2
+        if any(display_width(a['label']) + 7 > width for a in actions):
+            return False
+    else:
+        n, count = body['cursor'] + 1, len(body['rows'])
+        title = f"{item['title']}   /   {n} of {count}"
+        note = wrap_text(item['caption'], width)
+        keys = ('↑↓ pages   ' if count > 1 else '') + key_row(actions, 'leave', 1000)
+        if display_width(keys) > width:
+            return False
+        need = len(note) + 2
+    if display_width(title) > width:
+        return False
+    room = area.height - need - 1
+    image = paint.pictures.get(item['picture'], min(12, room))
+    if image and image.height - 1 > room:
+        # A street view may crop one row of sky. The print needs the
+        # whole frame, including the owner's name on the lower margin.
+        image = paint.pictures.get(item['picture'], 6)
+    if not image or image.height - 1 > room:
+        return False
+    h = image.height - 1
+    spare = room - h
+    y = area.y + spare // 3
+    paint.pictures.draw(buffer, item['picture'], Rect(area.x, y, area.width, h),
+                        fields={'{name}': item['reader']})
+    y += h + int(spare >= 2)
+    buffer.put(x, y, title, paint('paper_light', bold=True))
+    y += 1 + int(spare >= 3)
+    if offered:
+        talker(buffer, body, Rect(x, y, width, need), paint)
+    else:
+        for i, line in enumerate(note, y):
+            buffer.put(x, i, line, paint('panel_text'))
+        buffer.put(x, y+need-1, keys, paint('key_text'))
+    return True
+
+
 def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
     """Bring a speaker close, with every word, choice and exit intact.
 
@@ -166,6 +215,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
+    elif kind == 'menu' and body.get('keepsake') and keepsake(buffer, body, layout.full_text_area, paint):
+        pass
     elif (kind == 'menu' and body.get('kind') == 'talker'
           and conversation(buffer, body, layout.full_text_area, paint)):
         pass

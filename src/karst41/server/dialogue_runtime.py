@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any
 import zlib
 
-from karst41.content.schema import DialogueNode, Exit, Offer
+from karst41.content.schema import DialogueNode, Exit, Keepsake, Offer
 from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
@@ -50,6 +50,7 @@ class TalkerMenu:
     caller_zone: str
     caller_tile: tuple[int, int]
     hit_serial: int
+    printout: Keepsake | None = None
 
 
 NO_MARKS: frozenset[str] = frozenset()
@@ -666,6 +667,9 @@ class Dialogue:
         body['kind'] = 'talker'
         if portrait:
             body['portrait'] = portrait
+        if screen.printout and (reader := self.game.players.get(session.player_id)):
+            body['keepsake'] = {'picture': screen.printout.picture, 'title': screen.printout.title,
+                               'reader': reader.name}
         body['walk_away'] = not screen.contact.lattice
         body['actions'] = [{'key': offer.hotkey.lower(), 'label': self.offer_label(session, offer)}
                            for offer in offers]
@@ -868,7 +872,7 @@ class Dialogue:
                 return
             if self.menus.get(session.id) is screen:
                 self.ask(session, screen, offer, player.name)
-                self.reply(session, answer)
+                self.reply(session, answer, offer.keepsake)
 
         progress = deepcopy(player.progress)
         told = progress.get('told', {})
@@ -891,13 +895,13 @@ class Dialogue:
         session.emit(f'{name}: {offer.asks}', kind='speech', channel=channel, role='chan_'+channel,
                      at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
 
-    def reply(self, session: Session, text: str) -> None:
+    def reply(self, session: Session, text: str, printout: Keepsake | None = None) -> None:
         """The talker's answer to an offer: it replaces the page line and is spoken."""
         screen = self.menus.get(session.id)
         if screen is None:
             return
         talker = self.content.dialogue[screen.contact.talker]
-        screen.line = text
+        screen.line, screen.printout = text, printout
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None:
             self.sim.speak(session, actor, text)

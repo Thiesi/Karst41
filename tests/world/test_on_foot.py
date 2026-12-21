@@ -50,7 +50,7 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
                 assert on_foot.distance(steps[-1][0], (x, y)) == 1
             assert all(p in public for p, _ in steps)
             assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
-    assert signs >= 54 and not blocked, blocked
+    assert signs >= 57 and not blocked, blocked
 
 
 class Reader:
@@ -230,7 +230,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
     """
     services = {
         "core-plaza": ("Sodium Row", "Block Street", "Public terminal (Plaza 4)", "Central Tram Hub",
-                       "Kestrel bank", "Warden Precinct", "Ostrom Showroom", "Clinic Row"),
+                       "Kestrel bank", "Warden Precinct", "Ostrom Showroom", "Clinic Row", "Street photographer"),
         "core-precinct": ("Warden contract handler", "Warden Quartermaster", "Bounty desk",
                           "Sablier Clinic", "Meridian Plaza"),
         "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Kestrel recruiter",

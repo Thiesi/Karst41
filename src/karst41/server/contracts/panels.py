@@ -8,7 +8,7 @@ import textwrap
 from types import SimpleNamespace
 from typing import Any
 
-from karst41.content.schema import ContractTemplate, Inscription
+from karst41.content.schema import ContractTemplate, Inscription, Keepsake
 from karst41.hints import keymap_named, resolve_keys
 from karst41.layout import compute as screen_layout
 from karst41.server.contracts.engine import Instance, Payment, target_key
@@ -197,6 +197,18 @@ class Panels:
         board = self.board_of(instance.giver)
         return 'return to '+(board if instance.story or instance.service else 'the Tin Halo or '+board)
 
+    def keepsakes(self, pid: str) -> dict[str, Keepsake]:
+        """Only this reader's saved replies can put a print in the book."""
+        items: dict[str, Keepsake] = {}
+        content = self.owner.content
+        for voice, replies in self.game.players[pid].progress.get('told', {}).items():
+            speaker = content.dialogue.get(voice)
+            if speaker and content.active('dialogue', voice):
+                for offer in speaker.offers:
+                    if offer.keepsake and offer.ref in replies:
+                        items['print:'+voice+':'+offer.ref] = offer.keepsake
+        return items
+
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
         owner, pid = self.owner, session.player_id
         if panel.tab == 'journal':
@@ -204,6 +216,8 @@ class Panels:
                     for eid, record in owner.state.journal.get(pid, {}).items()]
             rows.extend({'id': key, 'cells': ['Copy   ' + copy.name]}
                         for key, copy in copies(self.game.players[pid], owner.content).items())
+            rows.extend({'id': key, 'cells': ['Print   ' + item.title]}
+                        for key, item in self.keepsakes(pid).items())
             if self.game.players[pid].progress.get('last_decant'):
                 rows.append({'id': 'receipt:decant', 'cells': ['Sablier   Last decant']})
             if owner.effects.patrols(pid):
@@ -267,6 +281,8 @@ class Panels:
             if obj.spec.params.get('trade_counter') and not panel.confirmation:
                 actions.append({'key': 'v', 'label': 'trade'})
         if panel.tab == 'journal':
+            if selected.startswith('print:') and (item := self.keepsakes(pid).get(selected)):
+                return [item.title, item.caption], actions
             if selected.startswith('copy:'):
                 page = copies(self.game.players[pid], owner.content).get(selected)
                 if page:
@@ -661,6 +677,10 @@ class Panels:
             body['title'] = 'YOUR SIGNATURE' if signature['verb'] == 'start' else 'COLLECT'
         if job and job.illustration:
             body['illustration'] = job.illustration
+        if (panel.tab == 'journal' and selected.startswith('print:') and not panel.confirmation
+                and (item := self.keepsakes(session.player_id).get(selected))):
+            body['keepsake'] = {'picture': item.picture, 'title': item.title, 'caption': item.caption,
+                               'reader': self.game.players[session.player_id].name}
         if settled:
             body['receipt'] = {'name': self.game.players[session.player_id].name,
                                'paragraphs': [*job.afterword, detail[-1]]}

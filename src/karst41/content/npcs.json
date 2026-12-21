@@ -118,7 +118,8 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "plaza-resident"
     },
     {
       "id": "npc-courier",
@@ -1593,6 +1594,127 @@
       ],
       "xp": 0,
       "dialogue": "mender"
+    },
+    {
+      "id": "npc-photographer",
+      "name": "Street photographer",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "photographer"
+    },
+    {
+      "id": "npc-fountain",
+      "name": "Fountain hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "fountain"
+    },
+    {
+      "id": "npc-petitioner",
+      "name": "Petitioner",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "petitioner"
+    },
+    {
+      "id": "npc-cleaner",
+      "name": "Street sweeper",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                85,
+                12
+              ],
+              [
+                86,
+                19
+              ],
+              [
+                83,
+                27
+              ],
+              [
+                73,
+                31
+              ],
+              [
+                79,
+                31
+              ],
+              [
+                86,
+                21
+              ],
+              [
+                85,
+                11
+              ],
+              [
+                74,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "cleaner"
     }
   ]
 }

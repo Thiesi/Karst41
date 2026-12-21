@@ -33,7 +33,9 @@ HELD_RECORDS |= {'s19-sab-s1-1-retrieval', 's19-sab-s1-2-provenance', 's19-sab-s
 HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-wake-hall).
 WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
            'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
-           'stall': 'npc-hub-noodles', 'mender': 'npc-mender'}
+           'stall': 'npc-hub-noodles', 'mender': 'npc-mender',
+           'photographer': 'npc-photographer', 'fountain': 'npc-fountain',
+           'cleaner': 'npc-cleaner', 'petitioner': 'npc-petitioner', 'plaza-resident': 'npc-civilian'}
 ORDERLIES = 'sablier-orderly'  # S48c3c-2: O1 to O3, in the same bundle, bound to the orderly template.
 
 

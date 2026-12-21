@@ -22,6 +22,13 @@ AT_STOP = (5, 20)
 GIVE_UP = 5 * TICK_HZ
 
 
+def at_threshold(actor: Actor, zone: ZoneInstance) -> bool:
+    """The door and its approaches (game §5.5) must stay clear."""
+    x, y = actor.position
+    return any(at in zone.doors for at in
+               ((x, y), (x-1, y), (x+1, y), (x, y-1), (x, y+1)))
+
+
 def weight(kind: str) -> int:
     return {'counter': 50, 'doorway': 30, 'table': 20}[kind]
 
@@ -111,10 +118,7 @@ class Outings:
 
         # An active caller or a conversation can keep someone close. A
         # resident crossing a door still has to clear the threshold.
-        x, y = actor.position
-        threshold = any(at in zone.doors for at in
-                        ((x, y), (x-1, y), (x+1, y), (x, y-1), (x, y+1)))
-        if not threshold and in_reach(actor, zone, tick):
+        if not at_threshold(actor, zone) and in_reach(actor, zone, tick):
             current.blocked_at = None
             return
         if current.goal is None:

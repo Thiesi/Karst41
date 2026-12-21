@@ -15,6 +15,7 @@ from karst41.door import marks
 from karst41.door.layout import Layout
 from karst41.door.palette import Style
 from karst41.door.present import chrome, street
+from karst41.door.present.street import lease_row
 from karst41.door.present.places import for_frame
 from karst41.door.present.paint import Paint
 from karst41.place import CHARTED_GROUND
@@ -448,18 +449,6 @@ def fit_here(text: str, width: int) -> str:
     """
     shape, _, label = clean_text(text).partition(' ')
     return shape + ' ' + here_label(label, max(0, width - display_width(shape) - 1))
-
-
-def lease_row(me: dict[str, Any]) -> str:
-    """Terminal UI 2.4: `on the roll`, then `sig n/90` at grade 5, then `day n/90`.
-
-    Day n counts from 1 on the day of decant; grades never fall, so `sig`
-    never reverts to `day`.
-    """
-    if me.get('legal_at'):
-        return 'on the roll'
-    day = min(90, int(me.get('lease_days', 0)) + 1)
-    return f"{'sig' if (me.get('grade') or 0) >= 5 else 'day'} {day}/90"
 
 
 def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> None:

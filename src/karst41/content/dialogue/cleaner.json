@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "cleaner",
+  "name": "Street sweeper",
+  "title": "East arcade",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "safe",
+      "text": "Nineteen years since anyone died on this square. Says the Marshal. Last winter he had me move a line two paces.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "line",
+      "text": "There. Right where you came in. You can see both lines when the paving's wet.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "stair",
+      "text": "Follow the pink stripe south to the Neon Stair. At the bottom, keep right all the way to the Halo. Mind the bar tabs.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tram",
+      "text": "Southwest corner by the Warden desk. Clinic Row takes the blue stripe. For the blocks, the other one.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "surge",
+      "text": "Feel that? The bristles are lifting off the ground. Get away from the terminals.",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
+      "id": "one",
+      "text": "Pick a foot. Other one. Now look down. That white stripe used to run all the way to the Spire.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "two",
+      "text": "Soft side of the brush for glass, hard side for gum. Turn it round for the steps.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Safe here?",
+      "hotkey": "c",
+      "ref": "safe",
+      "asks": "Safe here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Which line?",
+      "hotkey": "n",
+      "ref": "line",
+      "asks": "Show me the line.",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Which way to the Row?",
+      "hotkey": "s",
+      "ref": "stair",
+      "asks": "I'm looking for the Tin Halo.",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where are the trams?",
+      "hotkey": "r",
+      "ref": "tram",
+      "asks": "Can I get a tram?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Other foot, please.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

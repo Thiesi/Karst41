@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "plaza-resident",
+  "name": "Plaza resident",
+  "title": "The Core",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "day",
+      "text": "Get your mark in the book first. Take work. When they'll honour your signature, go up to the Terraces.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "street",
+      "text": "Watch people pose for the woman with the camera. Other side of the square from the clinic, above the pink stair.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "alone",
+      "text": "The pipes. You want to start worrying when you can't hear them.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "clock",
+      "text": "They've set all the clocks alike again. There used to be a fast one. You knew where to meet.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "film",
+      "text": "A print from the Stair. I kept mine in a book so long it came off on the page.",
+      "when": [
+        "told photographer stair"
+      ],
+      "required": true
+    },
+    {
+      "id": "pane",
+      "text": "Stand on the seam right here. Fourth floor, left window. See the laundry? That's how you know somebody lives up there.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "How do you get a place?",
+      "hotkey": "j",
+      "ref": "day",
+      "asks": "How did you get a place?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What do you do for fun?",
+      "hotkey": "n",
+      "ref": "street",
+      "asks": "What do you do for fun?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "The noise?",
+      "hotkey": "t",
+      "ref": "alone",
+      "asks": "What makes that noise?",
+      "when": []
+    }
+  ],
+  "barks": []
+}
