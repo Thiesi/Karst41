@@ -126,6 +126,13 @@ def test_objective_recorded_is_marked_on_a_real_stage(job_game):
     game.frames_for(client)
     owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
     game.commit_commerce()
+    line = 'No fault, says the service slip. A foil strip of pills glints through the grille.'
+    from karst41.server.paced import reading_ticks
+    first = game.frames_for(client)
+    assert any(msg['text'] == line and msg['kind'] == 'place'
+               for f in first if f.type == 'log' for msg in f.data['lines'])
+    assert not any(f.type == 'toast' and f.data['text'] == 'Objective recorded.' for f in first)
+    game.step(reading_ticks(line) + 1)
     recorded = [t for t in toasts(game, client) if t['text'] == 'Objective recorded.']
     assert recorded and all(t.get('kind') == 'confirmation' for t in recorded)
 

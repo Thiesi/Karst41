@@ -138,7 +138,9 @@ def test_arch_5_4_zone_lattice_menu_and_legacy_shapes(runners, width, height):
     intent(game, client, 'menu_close')
     presence = jack(game, client)
     view = game.core.lattice.view(client.session, presence)
-    assert view['theme'] == game.core.lattice.sectors.records[presence.sector].district
+    sector = game.core.lattice.sectors.records[presence.sector]
+    assert view['theme'] == sector.theme == 'wire_blue'
+    assert view['title'] == sector.district.upper() + ' / LATTICE'
     assert view['me']['district'] == zone.template.meta.district and not view['me']['pvp']
     assert all('owner' in cell and 'tier' in cell for cell in view['cells'] if cell['core'])
     assert all(edge['label'] for edge in view['edges'])

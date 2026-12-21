@@ -23,6 +23,8 @@ def display_for(info: Any, game: Any, size: tuple[int, int]) -> Any:
     display = Display(replace(info, width=size[0], height=size[1], color_depth='16'))
     display.receive(Frame('welcome', {'keymap': asdict(game.core.loop.content.keymaps),
         'palette': asdict(game.core.loop.content.palette)}), 0)
+    # A full protocol view can be a terminal diff. A caller keeps one screen.
+    display.test_terminal = FakeTerminal(*size)
     return display
 
 
@@ -31,7 +33,7 @@ def render(display: Any, body: dict[str, Any], kind: str, size: tuple[int, int],
     frame = Frame('view', {'rev': rev, 'kind': kind, 'body': body})
     encode(frame)
     display.receive(frame, now)
-    terminal = FakeTerminal(*size)
+    terminal = display.test_terminal
     terminal.write(display.render(now)[0])
     assert terminal.cell(size[0]-1, size[1]-1) == ' '
     return terminal.screen_text()

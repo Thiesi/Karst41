@@ -12,7 +12,7 @@ from karst41.door import chrome as shared_chrome
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.model import Display
 from karst41.door.palette import Palette
-from karst41.door.present import chrome, screen, zone
+from karst41.door.present import chrome, screen, street, zone
 from karst41.door.present.context import Context
 from karst41.door.present.paint import Paint, BAND_STEP, light_distance
 from karst41.layout import compute
@@ -374,10 +374,13 @@ def test_ui_2_small_wake_hall_centres_the_zone(content):
     model.render(1)
     area, vp = model.layout.viewport, body['viewport']
     assert vp['w'] < area.width and vp['h'] < area.height
-    ox,oy = zone.origin(body,model.layout)
-    assert (ox-area.x,oy-area.y) == ((area.width-vp['w'])//2,(area.height-vp['h'])//2)
+    plan = street.frame(CellBuffer(width, height), body, area, model.paint)
+    ox, oy = plan.origin
+    assert plan.pitch == 2  # A full Hall still fits in the floor, now in square tiles.
+    assert (ox-plan.area.x, oy-plan.area.y) == (
+        (plan.area.width-vp['w']*2)//2, (plan.area.height-vp['h'])//2)
     me = next(a for a in body['actors'] if a['role']=='player_self')
-    assert model.previous.cells[oy+me['y']-vp['y']][ox+me['x']-vp['x']].glyph == '@'
+    assert model.previous.cells[oy+me['y']-vp['y']][ox+(me['x']-vp['x'])*2].glyph == '@'
 
 
 @pytest.mark.parametrize('size', SIZES)

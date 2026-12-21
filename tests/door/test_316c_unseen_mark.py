@@ -89,7 +89,10 @@ def test_a_mark_on_unseen_ground_draws_its_glyph_in_the_mark_style(renderer, siz
     marked, origin, palette = draw(body, size, renderer)
     plain, _, _ = draw(bare(body), size, renderer)
     x, y = at(body, origin, HATCH)
-    assert plain.cells[y][x].glyph == ' '
+    # The chart gives the presentation door only floor at this address.
+    # No shape (including the static door) is known without the job.
+    assert body['charted'][HATCH[1]-vp['y']][HATCH[0]-vp['x']] == -3
+    assert plain.cells[y][x].glyph == ('·' if renderer == 'present' else ' ')
     mark = palette.style('objective_mark_fg', bg='objective_mark')
     assert marked.cells[y][x].glyph == '+' and marked.cells[y][x].style.bg == mark.bg
     assert marked.cells[y][x].style.fg == mark.fg
