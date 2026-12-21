@@ -1793,6 +1793,34 @@
       ],
       "xp": 0,
       "dialogue": "linen"
+    },
+    {
+      "id": "npc-row-roll",
+      "name": "Night clerk",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "idle",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "row-roll",
+      "loot": [
+        {
+          "item": "con_kestrel_ration",
+          "chance": 1,
+          "count": 1
+        }
+      ]
     }
   ]
 }

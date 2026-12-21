@@ -764,6 +764,11 @@ actor (the Dispatcher, Ninety-Nine). (personae)
 
 **"the lid"** — street term for the Blacksite seal. (found texts)
 
+**Till roll, the** — the imaginary tram map drawn in shifts by the two
+clerks at the Halo's door. Somewhere Warm, Two Clean Shirts and A Little
+More Sleep. The listener names the terminus Same Shift or A Day Off.
+(Sodium Row, experimental encounters)
+
 **Tin Halo, the** — Vesper's bar on Sodium Row; the contract broker's
 office. (bible §8.2)
 

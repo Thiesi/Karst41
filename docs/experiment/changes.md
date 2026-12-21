@@ -797,3 +797,25 @@ already disclosed light or display can select an outage illustration.
 Two street witnesses, a runner, commit and the full 30-second reset
 are checked in `tests/lattice/test_house_lights.py`. The sign grid is
 a different control. It does not publish player messages in this build.
+
+### Six doors and a seventh line on paper
+
+The five street bars keep their doors, prices, posted crowds and
+different loyalties. Each now has a view from inside. Clock and
+glass, depot mugs and boots, an upright, a ninety-day slate, a
+severed plug. The court, shutter and forty-year-old cans have their
+own views. The drawings on solid public walls stop before the alley,
+the shutter approach and the door. The chalk at the Clause is a
+choice. Only that reader sees their own name and live lease on return.
+
+Both people outside the Halo used to draw on the same talker. Keep
+the posts, population, rules and clear lane of #340. Give nights a
+voice of her own. A curious passer-by can hear both halves of a story
+in either order and choose a terminus for a tram the two clerks draw
+on the back of their till roll. Each gets a different answer. The
+ticket is a private paper in Q, J. There is no fare or route change.
+The tout speaks through a grille. Convoy sales remain unbuilt. Sable
+describes watch on draw and pursuit on attack as in game §5.5.
+These are experimental variations on the previously approved Row
+dialogue and posts. `test_two_shifts.py` checks both orders, choices,
+a second caller in the same lane and the name at the Clause.

@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "row-booth",
+  "name": "Row ticket tout",
+  "title": "At the Neon Stair",
+  "terminal": true,
+  "faction": null,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "red",
+      "text": "Red ink. No business.",
+      "when": [
+        "marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "found",
+      "text": "You got those two talking? I once took the pair of them all the way to Central on the same tram. Back to back.",
+      "when": [
+        "told row-halo-doorstep join"
+      ],
+      "required": true
+    },
+    {
+      "id": "matched",
+      "text": "I was going to charge them for the ink. I suppose I'll have to give them a present.",
+      "when": [
+        "told row-roll join"
+      ],
+      "required": true
+    },
+    {
+      "id": "intro",
+      "text": "Passage, guide, ride? Nothing leaving now. Just the walk up the Row. Best trip in Karst. I can put two on it for nothing.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "fare",
+      "text": "Out to the Scour? I haven't a seat. Back up the Stair for the trams. Only the Block Street and Clinic Row lines are running from Central.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "walk",
+      "text": "Five bars above you. Through a lit doorway, up to the counter. Talk to whoever's holding the place up. See how far your face gets you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "late",
+      "text": "Two clerks have been drawing a tram on the back of their till roll for years. Both waiting under the cans at the Halo. Both too polite to ask.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "job",
+      "text": "Straight to your right. Tin Halo. Go in and ask Vesper at the far end of the bar. She'll want to know what you can do.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "peace",
+      "text": "Nobody draws. Sable watches your hands. Put it away before you get to the pit. Shoot and you're in trouble all the way to the door.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Two on the late shift? No? You on your own again?",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "hotkey": "f",
+      "label": "Where can I get a ride?",
+      "asks": "Where can I get a ride?",
+      "ref": "fare",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "Best trip in Karst?",
+      "asks": "Best trip in Karst?",
+      "ref": "walk",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "p",
+      "label": "Who are the pair?",
+      "asks": "Who are the pair?",
+      "ref": "late",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "j",
+      "label": "Where can I find work?",
+      "asks": "Where can I find work?",
+      "ref": "job",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "h",
+      "label": "What does the brass say?",
+      "asks": "What does the brass say?",
+      "ref": "peace",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
+  "barks": []
+}

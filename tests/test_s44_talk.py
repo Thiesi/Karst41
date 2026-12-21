@@ -15,8 +15,9 @@ from tests.character_helpers import place
 from tests.test_dialogue_runtime import content, open_talker, press, setup  # noqa: F401 (fixture)
 
 END = "The Halo. Vesper. Work if you want it, a price on it either way. Everybody ends up there."
-PEACE = ("Nobody draws. Somebody does, we come for them, whoever they are. They pay. "
-         "A few think they're quicker than us. Fewer are.")
+# §5.5 distinguishes a watch on a draw from the hunt after an attack.
+PEACE = ("Nobody draws. Somebody does, we follow their hands. "
+         "If they use it we come for them, whoever they are.")
 
 
 def row(content, template, aid):

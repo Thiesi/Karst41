@@ -1,7 +1,10 @@
 {
   "schema": 1,
   "id": "sodium-row",
-  "map_cell": [1, 3],
+  "map_cell": [
+    1,
+    3
+  ],
   "map_note": "Six bars on the same circuit. Listen for the gap between songs.",
   "theme": "sodium-street",
   "regions": [
@@ -78,30 +81,34 @@
     {
       "rect": [
         1,
-        8,
-        12,
-        8
+        9,
+        13,
+        7
       ],
       "text": "A strip of brass in the road says NOBODY DRAWS.",
       "night": "The first door spills blue light across your boots."
     },
     {
       "rect": [
-        1,
+        5,
         2,
-        20,
-        6
+        16,
+        7
       ],
-      "text": "The upstairs clock has no minute hand."
+      "picture": "scene-crystal",
+      "text": "The clock has one hand. Painted on.",
+      "night": "The cut glass throws blue stars on your coat."
     },
     {
       "rect": [
         21,
         2,
         16,
-        8
+        7
       ],
-      "text": "There are spare boots on hooks above the seats."
+      "picture": "scene-long-shift",
+      "text": "There are spare boots on hooks above the seats.",
+      "night": "You can smell the hot rubber in the soles."
     },
     {
       "rect": [
@@ -127,48 +134,90 @@
     },
     {
       "rect": [
-        35,
+        38,
         2,
-        18,
-        9
+        15,
+        7
       ],
-      "text": "One note holds so long it seems to come from you."
+      "picture": "scene-tone",
+      "text": "One note holds so long it seems to come from you.",
+      "night": "The key with the chipped tooth stays down."
     },
     {
       "rect": [
-        42,
+        55,
+        3,
+        6,
+        6
+      ],
+      "picture": "scene-slate-name",
+      "text": "Somebody has gone over your name to keep it clear.",
+      "after_tell": [
+        "row-clause-regular",
+        "chalk"
+      ]
+    },
+    {
+      "rect": [
+        55,
+        3,
+        6,
+        6
+      ],
+      "picture": "scene-slate",
+      "text": "You can count the days in the dust on the ledge."
+    },
+    {
+      "rect": [
+        44,
         17,
-        18,
+        15,
         5
       ],
-      "text": "A thumb has worn the corners off the high cards."
+      "picture": "scene-ace",
+      "text": "A thumb has worn the corners off the high cards.",
+      "night": "You spot a second pack under the table."
     },
     {
       "rect": [
-        61,
-        8,
-        10,
-        6
+        58,
+        9,
+        11,
+        5
       ],
       "text": "You can count the shifts in the cuts on the post."
     },
     {
       "rect": [
-        73,
+        70,
         1,
-        25,
+        16,
         8
       ],
-      "text": "Two letters are out. Both are R."
+      "picture": "scene-solder",
+      "text": "Two letters are out. Both are R.",
+      "night": "A jack in a drawer. One end is still warm."
     },
     {
       "rect": [
-        81,
+        87,
+        2,
+        12,
+        7
+      ],
+      "picture": "scene-shutter",
+      "text": "An arrow points straight into the shutter."
+    },
+    {
+      "rect": [
+        79,
         9,
-        10,
+        12,
         5
       ],
-      "text": "The light over the Halo is a ring of welded cans."
+      "picture": "scene-lit-cans",
+      "text": "The light over the Halo is a ring of welded cans.",
+      "night": "The only light on the Row that never goes out."
     },
     {
       "rect": [
@@ -193,16 +242,56 @@
     "row-ticket-tout": "Tickets",
     "row-card-table": "Cards",
     "to-core-plaza": "Plaza",
-    "to-sodium-tin-halo": "Halo"
+    "to-sodium-tin-halo": "Halo",
+    "row-bar-1": "Glass",
+    "row-bar-2": "Bar",
+    "row-bar-3": "Bar",
+    "row-bar-4": "Bar",
+    "row-bar-5": "Bar"
   },
   "ways": [
-    [90, 12, "The Tin Halo", "Follow the lit cans to the east door. Drinks and paid work. Keep your weapon down."],
-    [26, 21, "Stage", "Under the sign gantry. E takes the earpiece at the intercom. A brass button for the old songs."],
-    [52, 19, "Card table", "The short leg rests on a stack of old tram tickets. Watch a hand."],
-    [40, 16, "Public terminal", "Midway along the strip. A length of clean cloth hangs from the jack."],
-    [60, 21, "Night pharmacy", "Three prices in the window. The ink has run on two."],
-    [96, 2, "Old Works shutter", "The road ends at the shutter. Someone has left a fresh tag on it."],
-    [1, 12, "Meridian Plaza", "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."]
+    [
+      90,
+      12,
+      "The Tin Halo",
+      "Follow the lit cans to the east door. Drinks and paid work. Keep your weapon down."
+    ],
+    [
+      26,
+      21,
+      "Stage",
+      "Under the sign gantry. E takes the earpiece at the intercom. A brass button for the old songs."
+    ],
+    [
+      52,
+      19,
+      "Card table",
+      "The short leg rests on a stack of old tram tickets. Watch a hand."
+    ],
+    [
+      40,
+      16,
+      "Public terminal",
+      "Midway along the strip. A length of clean cloth hangs from the jack."
+    ],
+    [
+      60,
+      21,
+      "Night pharmacy",
+      "Three prices in the window. The ink has run on two."
+    ],
+    [
+      96,
+      2,
+      "Old Works shutter",
+      "The road ends at the shutter. Someone has left a fresh tag on it."
+    ],
+    [
+      1,
+      12,
+      "Meridian Plaza",
+      "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."
+    ]
   ],
   "people": {
     "Sable enforcer": {
@@ -295,7 +384,7 @@
       "face": "face-row-card-player"
     },
     "Doorstep regular": {
-      "detail": "Standing at an angle to the door. Easy to see both ways.",
+      "detail": "A watch on a cord. A drawing of a little tram on one sleeve.",
       "moments": [
         "The regular by the Halo checks the street again.",
         "You see a watch lifted to an ear."
@@ -311,6 +400,30 @@
       ],
       "night": "The lookout leans into the shutter's warm breath.",
       "face": "face-row-unmoored-lookout"
+    },
+    "Night clerk": {
+      "detail": "A twist of paper in her hair. Ink stains on the bridge of her nose.",
+      "moments": [
+        "The night clerk folds a strip of till roll.",
+        "You see pencil marks on a pair of cuffs."
+      ],
+      "night": "The clerk rubs a red mark off her glasses.",
+      "face": "face-row-roll"
     }
-  }
+  },
+  "facades": [
+    [1, 3, "row-ice"],
+    [1, 5, "row-louvre"],
+    [20, 5, "row-lights"],
+    [45, 5, "row-baffle"],
+    [60, 5, "row-tally"],
+    [53, 2, "row-stack"],
+    [83, 6, "row-bench"],
+    [91, 8, "row-stern"],
+    [0, 17, "row-bricks"],
+    [35, 17, "row-backstage"],
+    [74, 14, "row-tin"],
+    [64, 17, "row-under"],
+    [81, 17, "row-vents"]
+  ]
 }

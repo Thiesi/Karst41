@@ -48,15 +48,16 @@ def cast() -> ContentTree:
 # #319 (Row 1b): the eight round-3 sets the Row's residents speak, live with their spawners.
 ROW_RESIDENTS = {'row-halvard-offduty', 'row-sablier-offduty', 'row-kestrel-crew', 'row-choir-listener',
                  'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep',
-                 'row-unmoored-lookout'}  # #316 G3: the lookout at the shutter, live with his spawner.
+                 'row-roll', 'row-unmoored-lookout'}  # #316 G3: the lookout at the shutter, live with his spawner.
 # #335 (step 2b): the Halo's copies of three of them, replacing the generic Halo regulars.
 HALO_COPIES = {'halo-clause-regular', 'halo-kestrel-crew', 'halo-unmoored-runner'}
 # #345 (3b): Stairwell C's residents, the owner-approved text (#345 7296871451).
 STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
-# The only two additional street intercoms and the public telephone cells.
+# The street intercoms and the public telephone cells.
 WIRED = {('sodium-row', 'row-stage'): 'sound-check',
+         ('sodium-row', 'row-ticket-tout'): 'row-booth',
          ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
 PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',
           'lat-sodium-row-c10': 'sound-check', 'lat-vatside-c09': 'ward-line',

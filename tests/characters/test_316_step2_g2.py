@@ -47,7 +47,7 @@ ASKS = {
         ('ask-cost', 'Ask what it costs', 'What happens if I draw?', ('not_marked',), "Fire on this street and we come, and the Halo shuts its door. Fire at another runner and you're Marked a quarter hour. Nobody here works you till it's gone."),
     ],
     'row-halo-doorstep': [
-        ('ask-waiting', "Ask who they're waiting for", 'Who are you waiting for?', ('not_marked',), "Someone who said they'd meet me at the Halo. That was a while back. If they come, I'll go in."),
+        ('ask-waiting', "Ask who they're waiting for", 'Who are you waiting for?', ('not_marked', 'not_told row-halo-doorstep join', 'not_told row-roll join'), "Someone who said they'd meet me at the Halo. That was a while back. If they come, I'll go in."),
     ],
     'row-halvard-offduty': [
         ('ask-why', 'Ask why they drink here', 'Why come down here?', ('not_marked',), "Upstairs, everything's logged. Down here they only log the tab."),

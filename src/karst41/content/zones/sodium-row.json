@@ -180,7 +180,7 @@
       "essential": false,
       "params": {
         "name": "Row ticket tout",
-        "inspect_verb": "look at"
+        "dialogue": "row-booth"
       }
     },
     {
@@ -690,7 +690,7 @@
     },
     {
       "id": "halo-doorstep-2",
-      "npc": "npc-row-halo-doorstep",
+      "npc": "npc-row-roll",
       "count": 1,
       "respawn_seconds": 60,
       "condition": "always",

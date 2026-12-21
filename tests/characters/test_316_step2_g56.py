@@ -68,8 +68,10 @@ def test_e_beside_the_shelf_logs_what_you_see(game: HeadlessServer) -> None:
 
 
 def test_any_other_object_still_logs_its_name(game: HeadlessServer) -> None:
-    """The fallback is unchanged for everything without a `look`: the Row's ticket tout."""
-    tout = obj(game, 'sodium-row', 'row-ticket-tout').spec
+    """Take the contact off the ticket booth. Its old fallback must still work."""
+    booth = obj(game, 'sodium-row', 'row-ticket-tout')
+    assert booth.spec.params.get('dialogue') == 'row-booth'
+    tout = booth.spec = replace(booth.spec, params={'name': 'Row ticket tout', 'inspect_verb': 'look at'})
     assert 'look' not in tout.params
     caller = None
     for dx, dy in ((1, 0), (0, 1), (0, -1), (1, 1), (1, -1)):
