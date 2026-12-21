@@ -1822,6 +1822,28 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "npc-grocer",
+      "name": "Corner grocer",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "grocer"
     }
   ]
 }

@@ -103,9 +103,10 @@ def test_8_trade_program_lists_its_cost_and_use(row: ContentTree) -> None:
 
 @pytest.mark.parametrize("zone,spot,order,item,price,energy,shock", [
     ("sodium-tin-halo", (24, 5), "Order a drink", "con_halo_sour", 12, 10, -10),
+    ("terraces-blocks", (95, 30), "Order a slice", "con_block_apple", 6, 10, 0),
     ("core-tram-hub", (67, 5), "Order a bowl", "con_hub_noodles", 10, 20, 0),
 ])
-def test_17_1_sit_down_to_a_house_sour_or_noodles(
+def test_17_1_order_pay_and_eat_at_a_neighbourhood_counter(
         row: ContentTree, zone: str, spot: tuple[int, int], order: str,
         item: str, price: int, energy: int, shock: int) -> None:
     c = Caller(row, 80, 24, "16", zone, presentation=True, start=spot)

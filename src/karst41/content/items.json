@@ -4081,6 +4081,29 @@
         "kind": "none",
         "key": ""
       }
+    },
+    {
+      "id": "con_block_apple",
+      "illustration": "item-apple",
+      "handling": "A twist of newsprint. A ragged hole where the pip was.",
+      "serve": "eat",
+      "name": "Apple slice",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0,
+      "base_price": 6,
+      "description": "stamina +10",
+      "maker": "Corner grocer",
+      "consumable": {
+        "effects": {
+          "stamina": 10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
     }
   ]
 }

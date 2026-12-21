@@ -862,3 +862,23 @@ leaving while it saves, a restart in reverse roster order, deletion
 and the validator's boundary between a private speaker and a board.
 The authority for any future variation is the explicit stitch list,
 never a name guessed from a reply.
+
+### Between the clothes lines
+
+Turn in under the numbered tram trestle. The three yellow stitches
+replace a batch label at the press after the mending. Under the
+balconies the Ring crosses a sliver of sky at night. Five front
+doors carry identical lettering. You can see the empty bowls and
+flowers from outside. The dividing wall at the parcel hatch still
+hides its contents. New walls stand on the perimeter and behind the
+utility court, clear of the encounter around Ivey. Both walking
+routes to the hatch and the withdrawal to the vat need to stay open.
+
+Marsh has questions at his post. The grocer serves one slice of
+apple at six chits, ten stamina and the shared food cooldown, with
+no extra effect for its peel. That part of the conversation is free.
+The terminal price, inventory and use controls share the existing
+shop and kit system. Review the new actor and one extra physical
+counter, including up to another 2,000 chits of resale capacity
+each UTC hour, before accepting the catalogue additions in game
+§17.1. No cross-zone activation of the S25 bundle.

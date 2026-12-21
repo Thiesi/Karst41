@@ -1266,6 +1266,20 @@
       "faction": null,
       "zone": "core-tram-hub",
       "object_id": "hub-noodle-counter"
+    },
+    {
+      "id": "terraces-fruit",
+      "name": "Corner grocer",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_block_apple",
+          "purchase_line": "The paper starts going clear where the juice runs out."
+        }
+      ],
+      "faction": null,
+      "zone": "terraces-blocks",
+      "object_id": "corner-grocer"
     }
   ]
 }

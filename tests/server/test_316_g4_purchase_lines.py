@@ -45,17 +45,18 @@ def expected() -> dict[tuple[str, str], tuple[str | None, str]]:
     rows.update({(bar, 'con_kestrel_ration'): (None, RATION) for bar in BARS})
     rows.update({key: value for key, value in SPOKEN.items()})
     rows['halo-drinks', 'con_halo_sour'] = None, "A shaving of real peel. The curl clings to the bottom of the cup."
+    rows['terraces-fruit', 'con_block_apple'] = None, "The paper starts going clear where the juice runs out."
     rows['hub-bowls', 'con_hub_noodles'] = None, "There is a dent in the rim for your thumb. Steam softens the ticket under it."
     for vid in ('sablier-clinic', 'sablier-pharmacy'):
         rows.update({(vid, item): (None, line) for item, line in CLINIC.items()})
     return rows
 
 
-def test_g4_the_fourteen_purchase_lines_are_the_approved_texts_on_their_rows_and_nowhere_else(content):
+def test_g4_the_fifteen_purchase_lines_are_the_approved_texts_on_their_rows_and_nowhere_else(content):
     lines = {(vid, entry.item): (entry.purchase_by, entry.purchase_line)
              for vid, vendor in content.vendors.items() for entry in vendor.stock if entry.purchase_line}
     assert lines == expected()
-    assert len({line for _, line in lines.values()}) == 14
+    assert len({line for _, line in lines.values()}) == 15
 
 
 def test_g4_the_halo_runner_answers_what_compass_is_for(content):

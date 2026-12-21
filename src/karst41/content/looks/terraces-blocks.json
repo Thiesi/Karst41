@@ -2,646 +2,164 @@
   "schema": 1,
   "id": "terraces-blocks",
   "facades": [
-    [
-      9,
-      11,
-      "elevation-balconies"
-    ],
-    [
-      28,
-      11,
-      "elevation-heat"
-    ],
-    [
-      47,
-      11,
-      "elevation-wash"
-    ],
-    [
-      66,
-      11,
-      "elevation-c"
-    ],
-    [
-      85,
-      11,
-      "elevation-rent"
-    ],
-    [
-      8,
-      8,
-      "veranda"
-    ],
-    [
-      27,
-      8,
-      "steam-pipes"
-    ],
-    [
-      46,
-      8,
-      "shirts"
-    ],
-    [
-      65,
-      8,
-      "stair-letter"
-    ],
-    [
-      84,
-      8,
-      "old-wood"
-    ],
-    [
-      45,
-      32,
-      "switchbank"
-    ],
-    [
-      87,
-      32,
-      "apples"
-    ]
+    [9, 11, "elevation-balconies"],
+    [28, 11, "elevation-heat"],
+    [47, 11, "elevation-wash"],
+    [66, 11, "elevation-c"],
+    [85, 11, "elevation-rent"],
+    [8, 8, "veranda"],
+    [27, 8, "steam-pipes"],
+    [46, 8, "shirts"],
+    [65, 8, "stair-letter"],
+    [84, 8, "old-wood"],
+    [45, 32, "switchbank"],
+    [87, 32, "apples"],
+    [5, 34, "block-sheets"],
+    [30, 34, "block-pans"],
+    [58, 34, "block-conduit"],
+    [99, 35, "block-bars"],
+    [112, 11, "block-tally"],
+    [106, 17, "block-tally-sacks"],
+    [107, 23, "block-lockers"],
+    [1, 9, "block-rail"],
+    [2, 20, "block-wet"]
   ],
-  "map_cell": [2, 1],
+  "map_cell": [
+    2,
+    1
+  ],
   "map_note": "Hang two sheets between the blocks and you have a spare room.",
   "theme": "core-street",
   "regions": [
-    {
-      "rect": [
-        21,
-        10,
-        6,
-        15
-      ],
-      "theme": "sodium-alley"
-    },
-    {
-      "rect": [
-        11,
-        25,
-        9,
-        3
-      ],
-      "theme": "sodium-door-chalk"
-    },
-    {
-      "rect": [
-        40,
-        10,
-        6,
-        15
-      ],
-      "theme": "sodium-alley"
-    },
-    {
-      "rect": [
-        30,
-        25,
-        9,
-        3
-      ],
-      "theme": "sodium-door-chalk"
-    },
-    {
-      "rect": [
-        59,
-        10,
-        6,
-        15
-      ],
-      "theme": "sodium-alley"
-    },
-    {
-      "rect": [
-        49,
-        25,
-        9,
-        3
-      ],
-      "theme": "sodium-door-chalk"
-    },
-    {
-      "rect": [
-        78,
-        10,
-        6,
-        15
-      ],
-      "theme": "sodium-alley"
-    },
-    {
-      "rect": [
-        68,
-        25,
-        9,
-        3
-      ],
-      "theme": "sodium-lamp"
-    },
-    {
-      "rect": [
-        97,
-        10,
-        5,
-        15
-      ],
-      "theme": "sodium-alley"
-    },
-    {
-      "rect": [
-        87,
-        25,
-        9,
-        3
-      ],
-      "theme": "sodium-door-chalk"
-    }
+    {"rect": [21, 10, 6, 15], "theme": "sodium-alley"},
+    {"rect": [11, 25, 9, 3], "theme": "sodium-door-chalk"},
+    {"rect": [40, 10, 6, 15], "theme": "sodium-alley"},
+    {"rect": [30, 25, 9, 3], "theme": "sodium-door-chalk"},
+    {"rect": [59, 10, 6, 15], "theme": "sodium-alley"},
+    {"rect": [49, 25, 9, 3], "theme": "sodium-door-chalk"},
+    {"rect": [78, 10, 6, 15], "theme": "sodium-alley"},
+    {"rect": [68, 25, 9, 3], "theme": "sodium-lamp"},
+    {"rect": [97, 10, 5, 15], "theme": "sodium-alley"},
+    {"rect": [87, 25, 9, 3], "theme": "sodium-door-chalk"},
+    {"rect": [3, 27, 40, 9], "theme": "sodium-alley"},
+    {"rect": [81, 27, 18, 8], "theme": "sodium-door-chalk"},
+    {"rect": [99, 28, 18, 6], "theme": "sodium-door-blue"},
+    {"rect": [1, 1, 16, 5], "theme": "sodium-door-blue"},
+    {"rect": [102, 8, 7, 5], "theme": "sodium-lamp"}
   ],
   "signs": [
-    {
-      "at": [
-        8,
-        7
-      ],
-      "text": "  BALCONIES  ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        8,
-        24
-      ],
-      "text": " LOBBY ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        27,
-        7
-      ],
-      "text": "   HEAT OUT  ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        27,
-        24
-      ],
-      "text": " LOBBY ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        46,
-        7
-      ],
-      "text": "   LAUNDRY   ",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        46,
-        24
-      ],
-      "text": " LOBBY ",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        65,
-        7
-      ],
-      "text": " STAIRWELL C ",
-      "role": "thing_sign_amber"
-    },
-    {
-      "at": [
-        65,
-        24
-      ],
-      "text": "HATCH",
-      "role": "thing_sign_amber"
-    },
-    {
-      "at": [
-        84,
-        7
-      ],
-      "text": "     RENT    ",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        84,
-        24
-      ],
-      "text": " LOBBY ",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        4,
-        0
-      ],
-      "text": " TRAM HUB ",
-      "role": "thing_sign_cyan"
-    },
-    {
-      "at": [
-        38,
-        0
-      ],
-      "text": " MERIDIAN PLAZA ",
-      "role": "thing_sign_amber"
-    },
-    {
-      "at": [
-        74,
-        0
-      ],
-      "text": " VAT ROW ",
-      "role": "thing_sign_sablier"
-    },
-    {
-      "at": [
-        87,
-        31
-      ],
-      "text": "FRESH FOOD",
-      "role": "thing_sign_green"
-    },
-    {
-      "at": [
-        45,
-        31
-      ],
-      "text": " POWER  ",
-      "role": "thing_sign_cyan"
-    }
+    {"at": [8, 7], "text": "  BALCONIES  ", "role": "thing_sign_pink"},
+    {"at": [8, 24], "text": " LOBBY ", "role": "thing_sign_pink"},
+    {"at": [27, 7], "text": "   HEAT OUT  ", "role": "thing_sign_blue"},
+    {"at": [27, 24], "text": " LOBBY ", "role": "thing_sign_blue"},
+    {"at": [46, 7], "text": "   LAUNDRY   ", "role": "thing_sign_orange"},
+    {"at": [46, 24], "text": " LOBBY ", "role": "thing_sign_orange"},
+    {"at": [65, 7], "text": " STAIRWELL C ", "role": "thing_sign_amber"},
+    {"at": [65, 24], "text": "HATCH", "role": "thing_sign_amber"},
+    {"at": [84, 7], "text": "     RENT    ", "role": "thing_sign_street"},
+    {"at": [84, 24], "text": " LOBBY ", "role": "thing_sign_street"},
+    {"at": [4, 0], "text": " TRAM HUB ", "role": "thing_sign_cyan"},
+    {"at": [38, 0], "text": " MERIDIAN PLAZA ", "role": "thing_sign_amber"},
+    {"at": [74, 0], "text": " VAT ROW ", "role": "thing_sign_sablier"},
+    {"at": [87, 31], "text": "FRESH FOOD", "role": "thing_sign_green"},
+    {"at": [45, 31], "text": " POWER  ", "role": "thing_sign_cyan"}
   ],
   "marks": [
-    {
-      "at": [
-        15,
-        26
-      ],
-      "text": "└──┘",
-      "role": "stool"
-    },
-    {
-      "line": [
-        [
-          22,
-          11
-        ],
-        [
-          22,
-          23
-        ]
-      ],
-      "glyph": "│",
-      "role": "road"
-    },
-    {
-      "at": [
-        24,
-        20
-      ],
-      "text": "[]",
-      "role": "stool"
-    },
-    {
-      "at": [
-        24,
-        13
-      ],
-      "text": "[]",
-      "role": "seat"
-    },
-    {
-      "at": [
-        34,
-        26
-      ],
-      "text": "└──┘",
-      "role": "stool"
-    },
-    {
-      "line": [
-        [
-          41,
-          11
-        ],
-        [
-          41,
-          23
-        ]
-      ],
-      "glyph": "│",
-      "role": "road"
-    },
-    {
-      "at": [
-        43,
-        20
-      ],
-      "text": "[]",
-      "role": "stool"
-    },
-    {
-      "at": [
-        43,
-        13
-      ],
-      "text": "[]",
-      "role": "seat"
-    },
-    {
-      "at": [
-        53,
-        26
-      ],
-      "text": "└──┘",
-      "role": "stool"
-    },
-    {
-      "line": [
-        [
-          60,
-          11
-        ],
-        [
-          60,
-          23
-        ]
-      ],
-      "glyph": "│",
-      "role": "road"
-    },
-    {
-      "at": [
-        62,
-        20
-      ],
-      "text": "[]",
-      "role": "stool"
-    },
-    {
-      "at": [
-        62,
-        13
-      ],
-      "text": "[]",
-      "role": "seat"
-    },
-    {
-      "line": [
-        [
-          79,
-          11
-        ],
-        [
-          79,
-          23
-        ]
-      ],
-      "glyph": "│",
-      "role": "road"
-    },
-    {
-      "at": [
-        81,
-        20
-      ],
-      "text": "[]",
-      "role": "stool"
-    },
-    {
-      "at": [
-        81,
-        13
-      ],
-      "text": "[]",
-      "role": "seat"
-    },
-    {
-      "at": [
-        91,
-        26
-      ],
-      "text": "└──┘",
-      "role": "stool"
-    },
-    {
-      "at": [
-        60,
-        7
-      ],
-      "text": "C ↓",
-      "role": "guide"
-    },
-    {
-      "at": [
-        79,
-        7
-      ],
-      "text": "↓ C",
-      "role": "guide"
-    },
-    {
-      "at": [
-        39,
-        4
-      ],
-      "text": "← TRAM",
-      "role": "guide_blue"
-    },
-    {
-      "at": [
-        54,
-        4
-      ],
-      "text": "STAIR C ↓",
-      "role": "guide"
-    },
-    {
-      "at": [
-        67,
-        4
-      ],
-      "text": "VAT ROW ↑",
-      "role": "chalk"
-    },
-    {
-      "at": [
-        81,
-        4
-      ],
-      "text": "LETTING OFFICE →",
-      "role": "chalk"
-    },
-    {
-      "at": [
-        5,
-        4
-      ],
-      "text": "PLAZA →",
-      "role": "letter"
-    },
-    {
-      "at": [
-        11,
-        5
-      ],
-      "text": "──  ──  ──   ──  ──",
-      "role": "road"
-    },
-    {
-      "at": [
-        84,
-        5
-      ],
-      "text": "──  ──  ──  ──  ── →",
-      "role": "road"
-    },
-    {
-      "at": [
-        98,
-        8
-      ],
-      "text": "RENT →",
-      "role": "letter"
-    },
-    {
-      "at": [
-        100,
-        12
-      ],
-      "text": "╘═══╤═══╛",
-      "role": "rope"
-    },
-    {
-      "at": [
-        109,
-        7
-      ],
-      "text": "LEASES",
-      "role": "brass"
-    },
-    {
-      "at": [
-        54,
-        30
-      ],
-      "text": "╞═══╧══╛",
-      "role": "stool"
-    },
-    {
-      "at": [
-        95,
-        28
-      ],
-      "text": "╤╤╤",
-      "role": "seat"
-    },
-    {
-      "at": [
-        98,
-        32
-      ],
-      "text": "WARDENS →",
-      "role": "road"
-    },
-    {
-      "at": [
-        61,
-        28
-      ],
-      "text": "STAIR C ↑",
-      "role": "guide"
-    },
-    {
-      "at": [
-        70,
-        27
-      ],
-      "text": "PARCEL",
-      "role": "brass"
-    },
-    {
-      "at": [
-        9,
-        33
-      ],
-      "text": "──┬──┬──┬──┬──┬──",
-      "role": "stool"
-    },
-    {
-      "at": [
-        23,
-        30
-      ],
-      "text": "○  ○",
-      "role": "road"
-    },
-    {
-      "at": [
-        30,
-        32
-      ],
-      "text": "└─┘",
-      "role": "seat"
-    },
-    {
-      "at": [
-        38,
-        30
-      ],
-      "text": "○  ○",
-      "role": "road"
-    },
-    {
-      "at": [
-        76,
-        31
-      ],
-      "text": "╔═══╗",
-      "role": "seat"
-    },
-    {
-      "at": [
-        76,
-        32
-      ],
-      "text": "╚═══╝",
-      "role": "seat"
-    },
-    {
-      "at": [
-        53,
-        5
-      ],
-      "text": "═╤══╤═",
-      "role": "brass"
-    },
-    {
-      "at": [
-        38,
-        5
-      ],
-      "text": "╘════╛",
-      "role": "window_cool"
-    }
+    {"at": [15, 26], "text": "└──┘", "role": "stool"},
+    {"line": [[22, 11], [22, 23]], "glyph": "│", "role": "road"},
+    {"at": [24, 20], "text": "[]", "role": "stool"},
+    {"at": [24, 13], "text": "[]", "role": "seat"},
+    {"at": [34, 26], "text": "└──┘", "role": "stool"},
+    {"line": [[41, 11], [41, 23]], "glyph": "│", "role": "road"},
+    {"at": [43, 20], "text": "[]", "role": "stool"},
+    {"at": [43, 13], "text": "[]", "role": "seat"},
+    {"at": [53, 26], "text": "└──┘", "role": "stool"},
+    {"line": [[60, 11], [60, 23]], "glyph": "│", "role": "road"},
+    {"at": [62, 20], "text": "[]", "role": "stool"},
+    {"at": [62, 13], "text": "[]", "role": "seat"},
+    {"line": [[79, 11], [79, 23]], "glyph": "│", "role": "road"},
+    {"at": [81, 20], "text": "[]", "role": "stool"},
+    {"at": [81, 13], "text": "[]", "role": "seat"},
+    {"at": [91, 26], "text": "└──┘", "role": "stool"},
+    {"at": [60, 7], "text": "C ↓", "role": "guide"},
+    {"at": [79, 7], "text": "↓ C", "role": "guide"},
+    {"at": [39, 4], "text": "← TRAM", "role": "guide_blue"},
+    {"at": [54, 4], "text": "STAIR C ↓", "role": "guide"},
+    {"at": [67, 4], "text": "VAT ROW ↑", "role": "chalk"},
+    {"at": [81, 4], "text": "LETTING OFFICE →", "role": "chalk"},
+    {"at": [5, 4], "text": "PLAZA →", "role": "letter"},
+    {"at": [11, 5], "text": "──  ──  ──   ──  ──", "role": "road"},
+    {"at": [84, 5], "text": "──  ──  ──  ──  ── →", "role": "road"},
+    {"at": [98, 8], "text": "RENT →", "role": "letter"},
+    {"at": [100, 12], "text": "╘═══╤═══╛", "role": "rope"},
+    {"at": [109, 7], "text": "LEASES", "role": "brass"},
+    {"at": [54, 30], "text": "╞═══╧══╛", "role": "stool"},
+    {"at": [95, 28], "text": "╤╤╤", "role": "seat"},
+    {"at": [98, 32], "text": "WARDENS →", "role": "road"},
+    {"at": [61, 28], "text": "STAIR C ↑", "role": "guide"},
+    {"at": [70, 27], "text": "PARCEL", "role": "brass"},
+    {"at": [23, 30], "text": "○  ○", "role": "road"},
+    {"at": [30, 32], "text": "└─┘", "role": "seat"},
+    {"at": [38, 30], "text": "○  ○", "role": "road"},
+    {"at": [53, 5], "text": "═╤══╤═", "role": "brass"},
+    {"at": [38, 5], "text": "╘════╛", "role": "window_cool"},
+    {"at": [1, 7], "text": "↑ HUB", "role": "window_cool"},
+    {"at": [24, 27], "text": "← LOBBY", "role": "letter"},
+    {"at": [12, 30], "text": "─╥────╥────╥──", "role": "seat"},
+    {"at": [41, 28], "text": "↓ PANS", "role": "brass"},
+    {"at": [12, 32], "text": "○──○──○", "role": "seat"},
+    {"at": [23, 32], "text": "┐└", "role": "window_cool"},
+    {"at": [29, 31], "text": "┌─┐", "role": "seat"},
+    {"at": [66, 33], "text": "═╤══╤══", "role": "window_cool"},
+    {"at": [84, 26], "text": "← STAIR C", "role": "letter"},
+    {"at": [67, 30], "text": "↑ JACK", "role": "window_cool"},
+    {"at": [105, 15], "text": "──┤", "role": "seat"},
+    {"at": [109, 28], "text": "RADIO", "role": "window_cool"},
+    {"at": [106, 32], "text": "OUTPOST", "role": "letter"},
+    {"at": [50, 27], "text": "← LOBBY", "role": "letter"},
+    {"at": [111, 4], "text": "← VAT", "role": "window_cool"},
+    {"at": [7, 26], "text": "1", "role": "brass"},
+    {"at": [24, 16], "text": "↓", "role": "window_cool"},
+    {"at": [24, 11], "text": "│", "role": "road"},
+    {"at": [24, 18], "text": "│", "role": "road"},
+    {"at": [43, 16], "text": "↓", "role": "window_cool"},
+    {"at": [43, 11], "text": "│", "role": "road"},
+    {"at": [43, 18], "text": "│", "role": "road"},
+    {"at": [61, 15], "text": "↓ C", "role": "letter"},
+    {"at": [62, 11], "text": "│", "role": "road"},
+    {"at": [62, 18], "text": "│", "role": "road"},
+    {"at": [80, 15], "text": "↓ C", "role": "letter"},
+    {"at": [81, 11], "text": "│", "role": "road"},
+    {"at": [81, 18], "text": "│", "role": "road"},
+    {"at": [12, 25], "text": "→", "role": "window_cool"},
+    {"at": [31, 25], "text": "→", "role": "window_cool"},
+    {"at": [50, 25], "text": "→", "role": "window_cool"},
+    {"at": [69, 25], "text": "→", "role": "window_cool"},
+    {"at": [88, 25], "text": "→", "role": "window_cool"}
   ],
   "observations": [
     {
       "rect": [
-        41,
+        40,
         5,
-        18,
+        19,
         2
       ],
+      "picture": "scene-stitch",
+      "text": "Three yellow stitches where the number was.",
+      "after_tell": [
+        "mender",
+        "stitch"
+      ]
+    },
+    {
+      "rect": [
+        40,
+        5,
+        19,
+        2
+      ],
+      "picture": "scene-press",
       "text": "Steam from the press settles on your face.",
       "night": "In a lit window someone is still ironing."
     },
@@ -650,11 +168,11 @@
         101,
         6,
         18,
-        12
+        11
       ],
+      "picture": "scene-final",
       "text": "Each brass letter slot has a red FINAL stamp.",
-      "night": "You see the office light under three shutters.",
-      "picture": "scene-final"
+      "night": "You see the office light under three shutters."
     },
     {
       "rect": [
@@ -663,6 +181,7 @@
         16,
         6
       ],
+      "picture": "scene-trestle",
       "text": "The tram rail hums through your boot soles."
     },
     {
@@ -701,9 +220,9 @@
         13,
         8
       ],
-      "open_door": "stairwell-c-parcel-hatch",
       "picture": "scene-bolt",
-      "text": "A slit of yellow light falls across your shoes."
+      "text": "A slit of yellow light falls across your shoes.",
+      "open_door": "stairwell-c-parcel-hatch"
     },
     {
       "rect": [
@@ -712,8 +231,8 @@
         13,
         8
       ],
-      "text": "Three thumbprints in the grime beside the hatch.",
-      "picture": "scene-slot"
+      "picture": "scene-slot",
+      "text": "Three thumbprints in the grime beside the hatch."
     },
     {
       "rect": [
@@ -722,7 +241,65 @@
         6,
         15
       ],
-      "text": "It is cooler here. A drainpipe carries voices."
+      "picture": "scene-gap",
+      "text": "It is cooler here. A drainpipe carries voices.",
+      "night": "The Ring breaks into chips of light overhead."
+    },
+    {
+      "rect": [
+        78,
+        10,
+        6,
+        15
+      ],
+      "picture": "scene-gap",
+      "text": "You see two hands over the edge of a balcony.",
+      "night": "A skirt on a line catches a spark of Ring-light."
+    },
+    {
+      "rect": [
+        88,
+        27,
+        14,
+        9
+      ],
+      "picture": "scene-grocer",
+      "text": "You smell apples under the striped awning.",
+      "night": "You watch the pips drop into a tin."
+    },
+    {
+      "rect": [
+        1,
+        10,
+        100,
+        14
+      ],
+      "picture": "scene-gap",
+      "text": "The air smells of rain on a hot iron.",
+      "night": "You see more of the Ring in a puddle."
+    },
+    {
+      "rect": [
+        90,
+        27,
+        10,
+        5
+      ],
+      "picture": "scene-grocer",
+      "text": "You lift your wrist. Sharp skin, burnt sugar.",
+      "after_tell": [
+        "grocer",
+        "peel"
+      ]
+    },
+    {
+      "rect": [
+        103,
+        27,
+        15,
+        9
+      ],
+      "text": "A cup of tea balances on the outpost sill."
     },
     {
       "rect": [
@@ -735,21 +312,23 @@
     },
     {
       "rect": [
-        88,
-        27,
-        14,
-        9
+        3,
+        24,
+        94,
+        5
       ],
-      "text": "The grocer sells apples by the slice."
+      "picture": "scene-five",
+      "text": "You see two empty bowls and a pot of flowers.",
+      "night": "The day shift leaves a light on for the night."
     },
     {
       "rect": [
-        103,
-        27,
-        15,
+        2,
+        30,
+        44,
         9
       ],
-      "text": "A cup of tea balances on the outpost sill."
+      "text": "You hear a ladle strike the bottom of a pan."
     },
     {
       "text": "You smell soap and old cooking oil.",
@@ -795,12 +374,63 @@
           "Six for dinner tonight. Bring a bowl if you have one. Come anyway."
         ]
       ],
-      "address": "Central. You have done the hard part. Mind the gap."
+      "address": "Central. You have done the hard part. Mind the gap.",
+      "platform": "3"
     }
   },
   "landings": {
-    "Stairwell C": [[71, 25]],
-    "Letting office": [[102, 9], [102, 10], [103, 10]]
+    "Stairwell C": [
+      [
+        71,
+        25
+      ]
+    ],
+    "Letting office": [
+      [
+        102,
+        9
+      ],
+      [
+        102,
+        10
+      ],
+      [
+        103,
+        10
+      ]
+    ],
+    "Warden outpost": [
+      [
+        109,
+        29
+      ],
+      [
+        107,
+        29
+      ]
+    ],
+    "Grocer": [
+      [
+        96,
+        29
+      ],
+      [
+        96,
+        30
+      ],
+      [
+        95,
+        30
+      ],
+      [
+        95,
+        28
+      ],
+      [
+        96,
+        28
+      ]
+    ]
   },
   "ways": [
     [
@@ -819,13 +449,13 @@
       96,
       29,
       "Grocer",
-      "Behind the office. Baskets chained to the rail. The potatoes come loose."
+      "Behind the fifth block. Apple by the piece. You can ask for the peel."
     ],
     [
       17,
       24,
       "Lobby",
-      "The western entrance. Mailboxes, a concierge and old marks where the lift used to stop."
+      "All five entrances lead to one desk. Come out under the first block. Put a square on the quilt under the mailboxes."
     ],
     [
       45,
@@ -850,6 +480,12 @@
       5,
       "Laundry",
       "A line of yellow stitches. The laundry hand works between the press and the steps by C."
+    ],
+    [
+      108,
+      30,
+      "Warden outpost",
+      "Behind the last block, past the grocer. A Warden on the radio."
     ]
   ],
   "people": {
@@ -932,6 +568,15 @@
           "You see the odd socks go into a bowl."
         ]
       ]
+    },
+    "Corner grocer": {
+      "face": "face-grocer",
+      "detail": "You see only one bare thumb. The other wears a steel cap.",
+      "moments": [
+        "A red curl of peel falls across the knife.",
+        "You hear the edge of the knife hit the board."
+      ],
+      "night": "The grocer holds a slice up to the light."
     }
   }
 }

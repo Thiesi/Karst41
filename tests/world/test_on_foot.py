@@ -50,7 +50,7 @@ def test_every_posted_sign_has_a_route_from_the_street_without_omniscience(city:
                 assert on_foot.distance(steps[-1][0], (x, y)) == 1
             assert all(p in public for p, _ in steps)
             assert all(p not in {e.tile for e in zone.template.meta.exits} for p, _ in steps)
-    assert signs >= 60 and not blocked, blocked
+    assert signs >= 61 and not blocked, blocked
 
 
 class Reader:
@@ -241,7 +241,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                             "Halo market board", "Ferrymen radio", "Sodium Row"),
         "terraces-blocks": ("Stairwell C loan terminal", "Superintendent Rasa Ivey", "Corner grocer",
                             "Residence Lobby", "Meridian Plaza", "Central Tram Hub", "Vat Row",
-                            ("Laundry hand", "Laundry press")),
+                            ("Laundry hand", "Laundry press"), "Warden Constable Teo Marsh"),
         "terraces-lobby": ("Lobby concierge", "Mailbox quilt", "Public terminal (Lobby)", "Lobby lift",
                             "Block Street"),
         "vatside-clinics": ("Meridian Plaza", "Clinic door", "Clinic door", "Central Tram Hub", "Vat Row",

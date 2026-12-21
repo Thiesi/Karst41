@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "grocer",
+  "name": "Corner grocer",
+  "title": "Behind the fifth block",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "peel",
+      "text": "Here. Twist it over your wrist like that. Smell it? When you can smell it again with your hand down by your side, it's ready for the pot.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Save the sweet water. Boil it twice. Third time you get nothing but the taste of the pipes.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "seed",
+      "text": "I've seen one. They carry it past every four years on a trolley. Wire holds the branches up.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ring",
+      "text": "Water. Rent on the water. Salt from the hands of the man who picks it. Mind you get the salt.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "familiar",
+      "text": "You know what to do with the ends. I save this bit for you. It's where the sun would have been.",
+      "when": [
+        "told grocer peel"
+      ],
+      "required": true
+    },
+    {
+      "id": "result",
+      "text": "The little ones have come down for the first time in weeks. I don't think they knew the doors would open.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "new",
+      "text": "Watch the blade. Six little boats in an apple. You can have the one with the leaf.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "market",
+      "text": "Come under the awning. The light in the street makes everything look cheaper.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "vendor",
+      "ref": "terraces-fruit",
+      "label": "Order a slice",
+      "hotkey": "o",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Ends free?",
+      "hotkey": "p",
+      "ref": "peel",
+      "asks": "You let me have the peel?",
+      "when": [
+        "not_told grocer peel"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How do I make the tea?",
+      "hotkey": "t",
+      "ref": "tea",
+      "asks": "How long do I boil it?",
+      "when": [
+        "told grocer peel"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Are there trees?",
+      "hotkey": "s",
+      "ref": "seed",
+      "asks": "Are there trees?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What's in the fruit?",
+      "hotkey": "r",
+      "ref": "ring",
+      "asks": "What's in the fruit?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Apple by the piece. I'll put the leaf in.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

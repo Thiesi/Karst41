@@ -5,14 +5,54 @@
   "district": "The Terraces",
   "charted": true,
   "public": [
-    [0,0,120,21],
-    [0,21,9,3],
-    [0,24,120,16],
-    [20,21,8,3],
-    [39,21,8,3],
-    [58,21,8,3],
-    [77,21,8,3],
-    [96,21,24,3]
+    [
+      0,
+      0,
+      120,
+      21
+    ],
+    [
+      0,
+      21,
+      9,
+      3
+    ],
+    [
+      0,
+      24,
+      120,
+      16
+    ],
+    [
+      20,
+      21,
+      8,
+      3
+    ],
+    [
+      39,
+      21,
+      8,
+      3
+    ],
+    [
+      58,
+      21,
+      8,
+      3
+    ],
+    [
+      77,
+      21,
+      8,
+      3
+    ],
+    [
+      96,
+      21,
+      24,
+      3
+    ]
   ],
   "safety": "contested",
   "sight_radius": 11,
@@ -141,7 +181,10 @@
     },
     {
       "id": "laundry-press",
-      "tile": [49, 5],
+      "tile": [
+        49,
+        5
+      ],
       "kind": "fixture",
       "essential": false,
       "params": {
@@ -160,7 +203,8 @@
       "essential": false,
       "params": {
         "name": "Corner grocer",
-        "inspect_verb": "look at"
+        "vendor": "terraces-fruit",
+        "order": "Order a slice"
       }
     },
     {
@@ -601,6 +645,17 @@
           ],
           "kind": "table"
         }
+      ]
+    },
+    {
+      "id": "grocer",
+      "npc": "npc-grocer",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        95,
+        29
       ]
     }
   ],
