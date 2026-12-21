@@ -68,5 +68,43 @@
     "wake-outfitter": "Template",
     "to-clinics": "Clinic Row",
     "wake-door": "Clinic Row"
+  },
+  "people": {
+    "Dr. Ilse Vantongeren": {
+      "detail": "The band on her wrist is an older cut than yours. Same clasp.",
+      "moments": [
+        "Vantongeren signs in the box marked WITNESS.",
+        "The doctor warms a steel tip between two fingers."
+      ],
+      "night": "The doctor lifts her glasses. Red rims.",
+      "face": "face-vantongeren"
+    },
+    "Nurse Bea Okafor": {
+      "detail": "A clean towel over one arm. The other arm is for people to lean on.",
+      "moments": [
+        "Okafor counts under her breath. Your steps.",
+        "You see Okafor practise a name before she says it."
+      ],
+      "night": "Okafor cups the light so it misses your eyes.",
+      "face": "face-okafor"
+    },
+    "Sablier orderly": {
+      "detail": "Black wheels leave a faint line up each white trouser leg.",
+      "moments": [
+        "An orderly coaxes a bubble out of a clear tube.",
+        "You catch the warm milk smell of fresh rubber."
+      ],
+      "night": "An orderly puts a cloth over a bright dial.",
+      "face": "face-sablier-orderly"
+    },
+    "Wake Outfitter": {
+      "detail": "Rings of coverall sizes climb a tattooed arm.",
+      "moments": [
+        "A pair of issue boots land heel to heel.",
+        "You hear a box of live rounds shake."
+      ],
+      "night": "The last few sizes go under a lamp.",
+      "face": "face-outfitter"
+    }
   }
 }

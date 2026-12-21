@@ -743,5 +743,60 @@
     [45, 2, "Meridian Plaza", "Cross the square for the Neon Stair. At the foot of it, take the long street to the Halo."],
     [8, 2, "Tram to the Hub", "The cars pass so close the kitchen spoons ring. Board at the west end."],
     [79, 2, "Vat Row", "You can smell the steriliser from the steps."]
-  ]
+  ],
+  "people": {
+    "Block resident": {
+      "detail": "A meal tin wrapped in yesterday's rent sheet.",
+      "moments": [
+        "A resident shifts a hot tin from hand to hand.",
+        "Someone tests a key against a thumbnail."
+      ],
+      "night": "You hear a spoon against an empty tin."
+    },
+    "Superintendent Rasa Ivey": {
+      "detail": "At her belt a ring of brass keys. You count only two with teeth.",
+      "moments": [
+        "Ivey tests the weight of a key in her palm.",
+        "Ivey signs a stack of envelopes in one go."
+      ],
+      "night": "Ivey turns her desk light on a faded address.",
+      "face": "face-ivey"
+    },
+    "Warden Constable Teo Marsh": {
+      "detail": "You can see both sides of the sandwich through the paper.",
+      "moments": [
+        "Marsh tucks the radio under his chin.",
+        "The radio crackles. Marsh takes another bite."
+      ],
+      "night": "Marsh drains a cup and checks the street.",
+      "face": "face-marsh"
+    },
+    "Mrs. Oduya": {
+      "detail": "A shopping net mended with little twists of silver paper.",
+      "moments": [
+        "Mrs. Oduya folds the net small in her fist.",
+        "Mrs. Oduya works a knot loose with a key."
+      ],
+      "night": "You hear Mrs. Oduya's keys ring together.",
+      "face": "face-stairwell-c-oduya"
+    },
+    "Pell": {
+      "detail": "Little curls of brass. You find them in the creases of Pell's palms.",
+      "moments": [
+        "Pell leans close to the service wall.",
+        "You see Pell smooth out a numbered ticket."
+      ],
+      "night": "Pell catches the lift light on a screwdriver.",
+      "face": "face-stairwell-c-pell"
+    },
+    "Haskell": {
+      "detail": "You see a count going on, finger to finger, one hand to the other.",
+      "moments": [
+        "Haskell loses count. Back to one.",
+        "Haskell follows a cable with one finger."
+      ],
+      "night": "Haskell tilts an ear to the lift motor.",
+      "face": "face-stairwell-c-haskell"
+    }
+  }
 }

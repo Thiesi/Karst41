@@ -70,5 +70,61 @@
     [9, 14, "Market", "Offers from other callers, across from the work board."],
     [31, 14, "Ferrymen's table", "A seat with a view of both doors. A little roll of maps under the bench."],
     [7, 10, "Sodium Row", "The only way out onto the street. The Neon Stair is at the other end."]
-  ]
+  ],
+  "people": {
+    "Halo bouncer": {
+      "detail": "A padded coat. Someone has mended the lining with green thread.",
+      "moments": [
+        "The bouncer keeps one shoe against the door.",
+        "You catch the bouncer watching your hands."
+      ],
+      "night": "The bouncer counts heads again.",
+      "face": "face-bouncer"
+    },
+    "Kestrel crew": {
+      "detail": "The thumb that would punch your ticket is stained blue.",
+      "moments": [
+        "A Kestrel thumb rolls a cap round the table.",
+        "A shift badge goes face down beside a glass."
+      ],
+      "night": "A Kestrel coat hangs open at the throat.",
+      "face": "face-halo-kestrel-crew"
+    },
+    "Clause regular": {
+      "detail": "Forty little marks on the band. You could do that to yours.",
+      "moments": [
+        "The regular adds salt to the wet ring on the bar.",
+        "You see a strip of wristband under a cuff."
+      ],
+      "night": "The regular rubs the day's mark with a thumb.",
+      "face": "face-halo-clause-regular"
+    },
+    "Unmoored runner": {
+      "detail": "Cable ends, a bent spoon and an empty socket by one ear.",
+      "moments": [
+        "The runner coils a lead around two fingers.",
+        "You hear a plug tap against a wedding ring."
+      ],
+      "night": "The runner tucks a spare lead inside a boot.",
+      "face": "face-halo-unmoored-runner"
+    },
+    "Vesper": {
+      "detail": "You have to look twice to see the tiny jack at her temple.",
+      "moments": [
+        "Vesper watches the door in her black screen.",
+        "A finger moves. Vesper's drink stays where it is."
+      ],
+      "night": "The ring lights Vesper's eyes from below.",
+      "face": "face-vesper"
+    },
+    "Dolf": {
+      "detail": "One hand could close around your head. It holds a glass by the rim.",
+      "moments": [
+        "Dolf rinses a glass. Then he rinses it again.",
+        "You see Dolf catch a drip on the back of a hand."
+      ],
+      "night": "Dolf holds a clean glass up to the dead sign.",
+      "face": "face-dolf"
+    }
+  }
 }

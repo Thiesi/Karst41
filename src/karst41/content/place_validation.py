@@ -282,6 +282,25 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 if (not line or not line.isprintable() or sum(map(display_width, line)) > 68
                         or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):
                     report('looks', zid, 'a tram window needs 1 to 68 safe cells in the city voice')
+        if look.people:
+            names = {name for npc in tree.npcs.values() for name in (npc.name, npc.cover_name) if name}
+            for name, person in look.people.items():
+                if name not in names or not 1 <= len(person.moments) <= 6:
+                    report('looks', zid, 'a bystander needs a public name and one to six moments')
+                if person.face and (not person.face.startswith('face-') or person.face not in tree.pictures):
+                    report('looks', zid, 'a bystander portrait must be a public face')
+                stops = set()
+                for x, y, _ in person.stops:
+                    if not (0 <= x < zone.width and 0 <= y < zone.height) or (x, y) in stops:
+                        report('looks', zid, 'a bystander needs distinct stops inside the map')
+                    stops.add((x, y))
+                lines = [*person.moments, *(line for _, _, line in person.stops)]
+                if person.night:
+                    lines.append(person.night)
+                for text, limit in [(person.detail, 74), *((sight, 53) for sight in lines)]:
+                    if (not text.strip() or not text.isprintable() or sum(map(display_width, text)) > limit
+                            or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
+                        report('looks', zid, f'a bystander line needs 1 to {limit} safe cells in the city voice')
         for i, observation in enumerate(look.observations):
             if observation.rect:
                 x, y, w, h = observation.rect

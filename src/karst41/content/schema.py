@@ -125,6 +125,17 @@ class Service:
 
 
 @dataclass(frozen=True)
+class Bystander:
+    """A public appearance, shared by every NPC with this presented name."""
+
+    detail: str
+    moments: tuple[str, ...]
+    night: str = ""
+    stops: tuple[tuple[int, int, str], ...] = ()
+    face: str = ""
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -144,6 +155,7 @@ class Look:
     services: dict[str, Service] = field(default_factory=dict)
     ways: tuple[tuple[int, int, str, str], ...] = ()
     """Fixed entries in a public street directory, never live reports."""
+    people: dict[str, Bystander] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 
 

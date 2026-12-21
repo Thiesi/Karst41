@@ -12,7 +12,7 @@ def title(motd: str = "") -> dict[str, Any]:
 def first_run() -> dict[str, Any]:
     return {"title": "WHAT THIS IS", "lines": [
         "You wake in Karst with a lease and no memories.",
-        "Ninety days end the lease. Paid work can end it sooner.",
+        "Ninety days end the lease. Grade five lets you sign before then.",
         "Other callers move through the same streets in real time.", "",
         "Fix a pump. Sell the record. Open a route for someone else.",
         "Street hardware and the Lattice control the same city.",
@@ -51,6 +51,19 @@ def key_name(key: str) -> str:
     return KEY_NAMES.get(key, key)
 
 
+def bound_key(keymap: dict[str, Any], keymap_id: str, action: str) -> str:
+    table = next((t for t in keymap.get('keymaps', []) if t.get('id') == keymap_id), {})
+    keys = table.get('bindings', {}).get(action) or []
+    if not keys:
+        return ''
+    key = keys[0]
+    # A letter bound in both cases reads as the capital, like the hint
+    # row (`F fire`). A case-sensitive one (vi `k`, `K`) keeps its case.
+    if len(key) == 1 and key.lower() in keys and key.upper() in keys:
+        return key.upper()
+    return key_name(key)
+
+
 def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id: str,
                 width: int, rows: int, lease: str = '') -> tuple[list[str], list[str]]:
     """Help's first page in a zone (terminal UI 10): keys, then the legend.
@@ -59,18 +72,9 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
     and, when the legend overflowed, the full legend for page 2. Page 1
     never scrolls: it keeps the nearest shapes and ends with `+n more`.
     """
-    table = next((t for t in keymap.get('keymaps', []) if t.get('id') == keymap_id), {})
-    bindings, labels = table.get('bindings', {}), keymap.get('actions', {})
+    labels = keymap.get('actions', {})
     def first(action: str) -> str:
-        keys = bindings.get(action) or []
-        if not keys:
-            return ''
-        key = keys[0]
-        # A letter bound in both cases reads as the capital, like the hint
-        # row (`F fire`); a case-sensitive one (vi `k`, `K`) keeps its case.
-        if len(key) == 1 and key.lower() in keys and key.upper() in keys:
-            return key.upper()
-        return key_name(key)
+        return bound_key(keymap, keymap_id, action)
     groups = []
     walk = ''.join(first(a) for a in ('move_up', 'move_down', 'move_left', 'move_right'))
     if walk:

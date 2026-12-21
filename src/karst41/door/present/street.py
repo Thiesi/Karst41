@@ -6,6 +6,7 @@ from typing import Any
 from karst41.door import marks
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present.paint import Paint
+from karst41.door.fit import wrap_text
 from karst41.door.present.crowd import foreground
 from karst41.layout import Layout, Rect
 
@@ -42,6 +43,54 @@ def tactical(body: dict[str, Any]) -> bool:
                 or any(n.get('relation') == '!' for n in body.get('nearby', ())))
 
 
+def choices(body: dict[str, Any]) -> list[str]:
+    """The order on the glass. Only current, directly visible people."""
+    people = body.get('street', {}).get('people')
+    if not people or body.get('boarding') or tactical(body):
+        return []
+    return [n['id'] for n in body.get('nearby', ()) if n['id'] in people]
+
+
+def study(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
+          me: dict[str, Any]) -> str:
+    """Hold the street level and its exits in place. Replace the sky only."""
+    subject = body.get('_observe')
+    data = body['street'].get('people', {}).get(subject)
+    if not data:
+        return ''
+    other = next((a for a in body['actors'] if a['id'] == subject), None)
+    npc = next((a for a in body['nearby'] if a['id'] == subject), None)
+    if not other or not npc:
+        return ''
+    order = choices(body)
+    if subject not in order:
+        return ''
+    direction = bearing(other['x'] - me['x'], other['y'] - me['y'])
+    course = f"{order.index(subject) + 1} / {len(order)}    {direction}"
+    if npc.get('speech'):
+        course += '    News'
+    title = clean_text(npc['name'])
+    wide = area.width >= 76
+    w = min(32 if wide else 21, area.width - max(30, display_width(title)) - 4)
+    gap = 3 if wide else 2
+    width = min(area.width - w - gap - 1, 60)
+    detail = wrap_text(data['detail'], width)
+    gap_y = 1 if len(detail) + 3 <= area.height else 0
+    if len(detail) + 2 > area.height:
+        return ''
+    left = area.x + (area.width - w - width - gap) // 2
+    picture = Rect(left, area.y, w, area.height)
+    if not data['face'] or not paint.pictures.draw(buf, data['face'], picture):
+        paint.pictures.draw(buf, body['me']['zone'], picture, bool(body['street'].get('night')))
+    x = left + w + gap
+    top = area.y + (area.height - len(detail) - 2 - gap_y) // 2
+    buf.put(x, top, truncate(title, width), paint('paper_light', bold=True))
+    buf.put(x, top + 1, truncate(course, width), paint('key_text'))
+    for i, line in enumerate(detail, top + 2 + gap_y):
+        buf.put(x, i, line, paint('panel_text'))
+    return data['line']
+
+
 def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> Plan:
     vp, street = body['viewport'], body.get('street')
     pitch = 2 if street and vp['w'] * 2 <= area.width else 1
@@ -55,9 +104,12 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
         if card:
             h = min(area.height - 11, card.height - 1)
             illustration = Rect(area.x, area.y, area.width, h)
-            paint.pictures.draw(buffer, name, illustration, night)
-            foreground(buffer, paint.pictures, name, body, illustration, night)
-            words = truncate(str(street.get('line', '')), area.width - 2)
+            line_text = study(buffer, body, illustration, paint, me) if body.get('_observe') else ''
+            if not line_text:
+                paint.pictures.draw(buffer, name, illustration, night)
+                foreground(buffer, paint.pictures, name, body, illustration, night)
+                line_text = street.get('glance') or street.get('line', '')
+            words = truncate(line_text, area.width - 2)
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))
             buffer.put(area.x + (area.width - display_width(words)) // 2, line, words,
@@ -113,8 +165,13 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         return
     keys = []
     if foot := body.get('on_foot'):
-        keys.append('[' + foot['key'] + ']' + (' walk' if foot['mark'] else ' walks'))
-    if body.get('_plan_key', True):
+        keys.append('[' + foot['key'] + ']' + (' walk' if foot['mark'] else ' places'))
+    if body.get('_observe_key') and choices(body):
+        keys.append('[,] look')
+        if limit - top >= 2 and body.get('_plan_key', True):
+            limit -= 1
+            buf.put(x, limit, '[=] street' if body.get('_plan_only') else '[=] plan', paint('key_text'))
+    elif body.get('_plan_key', True):
         keys.append('[=] street' if body.get('_plan_only') else '[=] plan')
     if keys:
         limit -= 1

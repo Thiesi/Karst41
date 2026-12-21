@@ -678,5 +678,105 @@
     [68, 4, "Noodle counter", "A row of hooks under the counter for bags. Every one has a number stamped into it."],
     [23, 4, "Public terminal", "A jack on the concourse. Put the city under your fingertips."],
     [18, 27, "Meridian Plaza", "The broad steps out. Cross the square for the Neon Stair and Sodium Row."]
-  ]
+  ],
+  "people": {
+    "Kestrel porter": {
+      "detail": "An insulated box. You can see the outline of frost through the gloves.",
+      "moments": [
+        "The porter keeps the red label facing out.",
+        "The cold box knocks against a blue knee."
+      ],
+      "night": "The porter's breath smokes over the lid.",
+      "stops": [
+        [
+          16,
+          25,
+          "The porter checks the seal by the Plaza stairs."
+        ],
+        [
+          12,
+          6,
+          "The porter gets a stamp on the collection slip."
+        ],
+        [
+          23,
+          9,
+          "The porter tests the strap on the cold box."
+        ],
+        [
+          22,
+          15,
+          "A red label goes up beside the Clinic Row sign."
+        ]
+      ],
+      "face": "face-hub-porter"
+    },
+    "Fare collector": {
+      "detail": "You see a list on the far side of the punch. All kinds of lost things.",
+      "moments": [
+        "The collector checks the floor between the shoes.",
+        "The punch opens and closes on air."
+      ],
+      "night": "The collector coaxes a hand lamp into life.",
+      "stops": [
+        [
+          40,
+          18,
+          "The collector looks under the platform seats."
+        ],
+        [
+          21,
+          25,
+          "A punch clips the corner off a day pass."
+        ],
+        [
+          43,
+          6,
+          "The collector adds a line to the lost list."
+        ],
+        [
+          41,
+          15,
+          "The collector checks the gap beside the track."
+        ]
+      ],
+      "face": "face-hub-collector"
+    },
+    "Warden responder": {
+      "detail": "The badge says response. The boots have dust on the toes.",
+      "moments": [
+        "A Warden untangles a radio lead.",
+        "A patrol cap turns slowly towards the bell."
+      ],
+      "night": "A Warden rubs the glass of a watch.",
+      "face": "face-patrol"
+    },
+    "Kestrel clerk": {
+      "detail": "A steel comb for tickets. A bone one in a top pocket.",
+      "moments": [
+        "You hear the rasp of six tickets fanning out.",
+        "A clerk winds a little clock with a key."
+      ],
+      "night": "A clerk changes the nib on a red pen.",
+      "face": "face-hub-clerk"
+    },
+    "Commuter": {
+      "detail": "You see the shape of another pair of shoes in the bag.",
+      "moments": [
+        "A hand goes to a pocket. The ticket is there.",
+        "A traveller digs out a pair of dry socks."
+      ],
+      "night": "Someone with a blue ticket shivers.",
+      "face": "face-hub-shift"
+    },
+    "Sunny Achterberg": {
+      "detail": "A blue badge that hangs perfectly straight, even at a run.",
+      "moments": [
+        "Achterberg points out a route with two fingers.",
+        "You hear a firm tap on a hiring form."
+      ],
+      "night": "Achterberg lifts a pen and studies the timetable.",
+      "face": "face-achterberg"
+    }
+  }
 }

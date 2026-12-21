@@ -55,5 +55,15 @@
     [10, 15, "Mailboxes", "The names change more often than the keys."],
     [28, 12, "Public terminal", "Jack in by the leases. The keys have little paper hoods over them."],
     [2, 2, "Block Street", "Back out to the hatch and the letting office."]
-  ]
+  ],
+  "people": {
+    "Block resident": {
+      "detail": "A folded paper turned address out, ready to try the slots.",
+      "moments": [
+        "A resident sorts small brass keys by touch.",
+        "You hear a long breath through a paper mask."
+      ],
+      "night": "Someone holds a bill up to the lift light."
+    }
+  }
 }

@@ -11,7 +11,7 @@ from karst41.door import chrome
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.layout import compute
 from karst41.door.palette import Palette, resolve_tier
-from karst41.door.screens import SessionWarnings, first_run, help_pages, lease_line, this_screen, title
+from karst41.door.screens import SessionWarnings, bound_key, first_run, help_pages, lease_line, this_screen, title
 from karst41.door.views import LinePrompt, Renderer, render_menu, render_text
 from karst41.door.views.zone import render_zone
 from karst41.door.views.lattice import render_lattice
@@ -23,6 +23,7 @@ from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
+from karst41.door.present import street
 from karst41.door.present.chrome import NOTICE_SECONDS, PROTECT_SECONDS
 from karst41.server.protocol import Frame, VIEW_KINDS
 
@@ -37,6 +38,7 @@ class Display:
         self.palette = Palette({}, resolve_tier(info.color_depth))
         self.presentation = presentation
         self.plan_only = False
+        self.observing: str | None = None
         self.paint = Paint(self.palette)
         self.context = Context()
         self.body_safety: str | None = None
@@ -104,9 +106,11 @@ class Display:
     def receive(self, frame: Frame, now: float) -> list[Frame]:
         self.danger_release()  # Keep the outgoing zone view's stamp (#253).
         old_hit = self.body.get("me",{}).get("hit_serial")
+        old_zone = self.body.get("me", {}).get("zone")
         data = frame.data
         result: list[Frame] = []
         if frame.type == "welcome":
+            self.observing = None
             self.connected = True
             self.release_seen = None  # #253: a new connection starts with no stamp; the server re-sends.
             self.live_lines, self.log_whole, self.missed_sent = set(), set(), False
@@ -197,6 +201,10 @@ class Display:
         new_hit = self.body.get("me",{}).get("hit_serial")
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
+        if self.observing and (self.kind != 'zone' or frame.type in ('bye', 'prompt')
+                               or old_zone != self.body.get('me', {}).get('zone')
+                               or self.observing not in street.choices(self.body)):
+            self.observing = None
         # The last body's safety and threat facts; both renderers' page
         # headers read them (#316 batch 2b). A Wake that reports a safety is
         # the record opening over the body standing in the hall
@@ -288,9 +296,86 @@ class Display:
         if self.presentation and shown.get('street') and self._plan_key():
             rest.extend(['', '= switches between the street and a full-height floor plan.',
                          'In danger the plan opens to its full height.'])
+        if self.presentation and self.kind == 'zone' and shown.get("street") and self._observe_key():
+            rest.extend([', looks at people in sight. Left and Right choose.',
+                         'Walk over with the walk key. E speaks to them in reach.'])
         if rest:
             rest += [''] * (-len(rest) % rows)  # The full legend, then the existing pages on a fresh page.
         return page + rest
+
+    def _exploration(self, body: dict[str, Any], hint: str) -> str:
+        """Replace only the generic weapon list on a quiet, illustrated street.
+
+        A live timer, objective or extra instruction stays in place. Local
+        keys use the same collision checks as the actual control.
+        """
+        weapons = 'Tab target  F fire  X weapon  1-5 quick  V abilities  '
+        if weapons not in hint or not body.get('street') or street.tactical(body):
+            return hint
+        moving = ''.join(bound_key(self.keymap, self.selected_keymap, f'move_{direction}')
+                         for direction in ('up', 'down', 'left', 'right'))
+        groups = [moving + ' walk'] if moving else []
+        if foot := body.get('on_foot'):
+            groups.append(foot['key'] + (' to mark' if foot['mark'] else ' places'))
+        if self._observe_key() and street.choices(body):
+            groups.append(', people')
+        for action, word in (('contracts', 'jobs'), ('inventory', 'kit'), ('map', 'map'),
+                             ('character', 'record'), ('leave', 'leave')):
+            if key := bound_key(self.keymap, self.selected_keymap, action):
+                groups.append(key + ' ' + word)
+        quiet = '  '.join(groups)
+        return hint.replace(weapons, '').replace('I inventory', quiet)
+
+    def _observe_key(self) -> bool:
+        return not any(',' in keys for mapping in self.keymap.get('keymaps', ())
+                       if mapping['id'] == self.selected_keymap
+                       for keys in mapping.get('bindings', {}).values())
+
+    def _observe(self, key: str) -> list[Frame] | None:
+        """A look is local. Approach and dialogue still go through the server."""
+        if self.kind != "zone" or not self.presentation:
+            return None
+        if key == ',' and self._observe_key():
+            people = street.choices(self.body)
+            if people:
+                index = people.index(self.observing) + 1 if self.observing in people else 0
+                self.observing = people[index % len(people)]
+                return []
+        if not self.observing:
+            return None
+        if key in ('escape', 'b', 'B'):
+            self.observing = None
+            return []
+        if key in ('left', 'right'):
+            people = street.choices(self.body)
+            if self.observing in people:
+                index = people.index(self.observing)
+                self.observing = people[(index + (1 if key == 'right' else -1)) % len(people)]
+            return []
+        person = self.body.get('street', {}).get('people', {}).get(self.observing)
+        if person:
+            if key in ('e', 'E', 'enter'):
+                if not person['talk'] or not person['beside']:
+                    return []
+                target, self.observing = self.observing, None
+                return [Frame('intent', {'name': 'talk', 'args': {'target': target}})]
+            if (self.body.get('on_foot') and any(
+                    key in m.get('bindings', {}).get('walk_route', ())
+                    for m in self.keymap.get('keymaps', ()) if m['id'] == self.selected_keymap)):
+                if person['beside']:
+                    return []
+                return [Frame('intent', {'name': 'walk_near', 'args': {'target': self.observing}})]
+        self.observing = None  # Ordinary movement and other commands take over.
+        return None
+
+    def _observe_hint(self, body: dict[str, Any]) -> str:
+        person = body['street']['people'][self.observing]
+        action = ''
+        if person['beside']:
+            action = 'E talk  ' if person['talk'] else 'Within reach  '
+        elif foot := body.get('on_foot'):
+            action = foot['key'] + ' walk over  '
+        return action + ', next  Left/Right choose  Esc/B street'
 
     def _plan_key(self) -> bool:
         """Leave remapped server keys, including operator additions, alone."""
@@ -355,6 +440,10 @@ class Display:
                 pages = max(1, (len(self.local_lines) + count - 1) // count)
                 self.local_page = max(0, min(pages - 1, self.local_page + (1 if key in ("pagedown", "pgdn") else -1)))
             return []
+        if self.connected and (self.observing or key == ","):
+            watched = self._observe(key)
+            if watched is not None:
+                return watched
         if key == "?":
             self.open_help()
             return []  # S03 has no help subsystem; use the specified local fallback.
@@ -593,6 +682,8 @@ class Display:
             elif zone_hint and shown.get("walking"):
                 title = truncate(str(shown["walking"]["title"]), self.layout.hint.width - 32)
                 hint = f"Walking / {title}    Any key stops"
+            elif zone_hint and self.observing:
+                hint = self._observe_hint(shown)
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
             elif zone_hint and shown.get("aim"):
@@ -604,6 +695,8 @@ class Display:
                 # row at 132x50 too; the side panel has no objective section.
                 hint = row
             else:
+                if zone_hint:
+                    hint = self._exploration(shown, hint)
                 hint = chrome.focus_hint(hint, self.layout.hint.width, context, objective,
                                          fit_all=True, primary=primary, objective_in_panel=self.layout.wide)
         header = "" if self.kind == "zone" and self.local is None else self._legacy_page_header()
@@ -626,7 +719,10 @@ class Display:
                     body = {**body, '_draft': self.prompt.text}
                 if kind == 'zone':
                     if body.get('street'):
-                        body = {**body, '_plan_only': self.plan_only, '_plan_key': self._plan_key()}
+                        body = {**body, '_plan_only': self.plan_only and not self.observing,
+                                '_plan_key': self._plan_key(),
+                                '_observe_key': self.kind == 'zone' and self._observe_key(),
+                                '_observe': self.observing}
                     self.context.choose(body, now)
                 self._present(buffer, kind, body, hint, now)
             elif kind in self.renderers:

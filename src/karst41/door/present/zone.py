@@ -265,6 +265,8 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
         if places:
             theme = places.theme((entry['x'], entry['y']))
             style = paint.on_theme(role, theme, bold=True, reverse=self or relation.get(entry['id']) == '!', jacked=jacked)
+        if entry['id'] == body.get('_observe'):
+            style = paint('paper_light', reverse=True, bold=True)
         if entry['id'] == target:
             if body.get('aim') and not jacked:
                 style = paint('log_danger' if relation.get(target) == '!' else 'key_text',
@@ -359,6 +361,7 @@ def screen_legend(body: dict[str, Any]) -> list[tuple[str, str]]:
     authored = (body.get('looks') or {}).get('names', {})
     covers = {'cover-1': ('░', 'light cover'), 'cover-2': ('▒', 'cover'), 'cover-3': ('▓', 'heavy cover')}
     marks = {(mark['at'][0] + i, mark['at'][1]): ch for mark in (body.get('looks') or {}).get('marks', [])
+             if mark.get('role', 'paint') == 'paint'
              for i, ch in enumerate(mark.get('text', ''))}
     line_glyphs: set[str] = set()
     line_near = 1e9
@@ -593,6 +596,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if jacked:
                 style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
             buffer.put(x + 1, y, glyph, style)
+            if entry['id'] == body.get('_observe'):
+                buffer.put(x + 2, y, '>', paint('paper_light', bold=True))
             if aiming and target and entry['id'] == target.get('id'):
                 buffer.put(x + 2, y, '>', paint('key_text', bold=True))
             if entry.get('speech'):

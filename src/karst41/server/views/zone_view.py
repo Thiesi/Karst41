@@ -15,7 +15,7 @@ from karst41.server.world.safety import safety_at
 from karst41.server.clock import TICK_HZ
 from karst41.server.npcs.templates import relation
 from karst41.server.views import presentation
-from karst41.server.views import looks
+from karst41.server.views import by_street, looks
 from karst41.content.places import ground_only_tiles, public_tiles, wall, water, plain
 from karst41.place import CHARTED_GROUND
 
@@ -109,13 +109,17 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         perception.tiles, perception.memory, perception.grid_key = tiles, memory, grid_key
         perception.grid_revision += 1
     actors = []
+    direct: set[str] = set()
     for other in sorted(zone.actors.values(), key=lambda a: a.id):
         if not private_visible(actor, other):
             continue
         if other.behaviour.get("training") and other.owner != actor.id:
             continue
-        if other is not actor and other.id not in (scouted_actors or ()) and not sees_actor(actor, other, body_visible, radius):
-            continue
+        if other is not actor:
+            if sees_actor(actor, other, body_visible, radius):
+                direct.add(other.id)
+            elif other.id not in (scouted_actors or ()):
+                continue
         entry = {"id": other.id, "x": other.x, "y": other.y,
                  "glyph": glyphs.get("actor-jacked" if other.stance == "jacked" else "actor-self" if other is actor else "actor-drone" if other.kind == "drone" else "actor-npc" if other.kind == "npc" else "actor-player", "@"),
                  "role": "player_self" if other is actor else "npc_"+(other.faction or "neutral") if other.kind != "player" else "player_hostile" if other.marked else content.factions[other.faction].colour if other.faction in content.factions else "player_neutral", "stance": other.stance}
@@ -237,6 +241,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         if zone.id in content.pictures:
             result['street'] = looks.street(content.looks[zone.id], zone.template, actor.position,
                                             night, objects, escapes)
+            by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)
         # Add class metadata only for the new place layer. The old no-look
         # legend and switch-off rendering retain their bytes.
         result['legend'] = [{**entry, 'wall': wall(content.tiles[entry['id']]),

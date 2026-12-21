@@ -86,5 +86,25 @@
     [44, 28, "Technicians", "The shift desk under the big fans. If you have a question about a body, bring the number."],
     [76, 25, "Back clinic", "A second sign hangs edge on to the street. You have to stand under it to read it."],
     [2, 2, "Clinic Row", "The way to Wake Hall and Meridian Plaza."]
-  ]
+  ],
+  "people": {
+    "Sablier security": {
+      "detail": "A visor like a second tank, right down to the little bubbles.",
+      "moments": [
+        "You see a tank reflected in a visor.",
+        "A guard fingers a red pull cord."
+      ],
+      "night": "A white glove passes between the tank lights.",
+      "face": "face-security"
+    },
+    "Sablier orderly": {
+      "detail": "Plastic sleeves crimped tight around narrow wrists.",
+      "moments": [
+        "You see a name lift off the glass on a wet pad.",
+        "An orderly coaxes a bubble out of a clear tube."
+      ],
+      "night": "An orderly reads a gauge by hand light.",
+      "face": "face-sablier-orderly"
+    }
+  }
 }

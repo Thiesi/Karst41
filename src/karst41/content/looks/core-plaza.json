@@ -135,5 +135,59 @@
     [33, 37, "Warden precinct", "Approach the desk with empty hands. A different rate for every kind of trouble."],
     [76, 5, "Supplies", "Open counter under the arcade. The paper bags come from the print shop at the Ledger."],
     [87, 2, "Clinic Row", "Sablier keeps the lights on down there. Wake Hall takes the end of the street."]
-  ]
+  ],
+  "people": {
+    "Warden patrol": {
+      "detail": "You see a line of brass buttons reflected under the boots.",
+      "moments": [
+        "You hear a Warden repeat a street number.",
+        "A patrol light travels up the polished stone."
+      ],
+      "night": "A Warden's visor doubles the lights.",
+      "face": "face-patrol"
+    },
+    "Plaza resident": {
+      "detail": "Good shoes up here. You look down at your own.",
+      "moments": [
+        "Someone steps over a seam in the marble.",
+        "A resident puts away a neatly folded map."
+      ],
+      "night": "Only the soles of the good shoes light up."
+    },
+    "Courier drone": {
+      "detail": "A red bag under a cage of fans. Six signatures on the seal.",
+      "moments": [
+        "You feel air come off the courier's fans.",
+        "The courier's bag swings on its hook."
+      ],
+      "night": "You see two red lights through the fan cage."
+    },
+    "Ostrom Showroom": {
+      "detail": "You can see your reflection a fraction late in the clerk's lenses.",
+      "moments": [
+        "A showroom clerk lifts a lens against the light.",
+        "The clerk breathes on a strip of glass."
+      ],
+      "night": "A clerk winds in the awning by hand.",
+      "face": "face-showroom"
+    },
+    "Sergeant Ama Quaye": {
+      "detail": "The cap is too small. You see the line it leaves across the brow.",
+      "moments": [
+        "Quaye checks a signature on a folded card.",
+        "A thumb rubs brass bright on Quaye's badge."
+      ],
+      "night": "Quaye holds a card up to the nearest lamp.",
+      "face": "face-quaye"
+    },
+    "Yusuf Ranke": {
+      "detail": "A ruined jack sits in his shirt pocket, pointed end down.",
+      "moments": [
+        "You see Ranke check the fuse on his lead.",
+        "Ranke wipes a free hand on his trouser leg."
+      ],
+      "night": "The glow from a jack runs along Ranke's scars.",
+      "face": "face-ranke"
+    }
+  }
 }

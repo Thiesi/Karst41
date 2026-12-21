@@ -104,5 +104,114 @@
     [60, 21, "Night pharmacy", "Three prices in the window. The ink has run on two."],
     [96, 2, "Old Works shutter", "The road ends at the shutter. Someone has left a fresh tag on it."],
     [1, 12, "Meridian Plaza", "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."]
-  ]
+  ],
+  "people": {
+    "Sable enforcer": {
+      "detail": "The red of the coat has bled into the shirt at the collar.",
+      "moments": [
+        "A red sleeve rises. A hand signals easy.",
+        "An enforcer pretends to study a drinks list."
+      ],
+      "night": "An enforcer tilts a mirror towards the street.",
+      "face": "face-row-enforcer"
+    },
+    "Sodium regular": {
+      "detail": "You lose sight of the face in the glare. A local by the shoes.",
+      "moments": [
+        "Someone tips water off the brim of a hat.",
+        "A regular hums three bars. The wrong three."
+      ],
+      "night": "A regular turns up a wet collar."
+    },
+    "Mira Solenne": {
+      "detail": "The packets are colour coded. So are her nails.",
+      "moments": [
+        "Solenne lays out the pinks with her little finger.",
+        "You see Solenne move a chit from tray to cuff."
+      ],
+      "night": "Solenne checks the blue against a white tooth.",
+      "face": "face-solenne"
+    },
+    "Halvard staff": {
+      "detail": "An office badge tucked away. The outline shows through the silk.",
+      "moments": [
+        "You see a lens cloud over at Upstairs.",
+        "A good sleeve soaks up a drop of amber."
+      ],
+      "night": "In the glow you can read the weave of a shirt.",
+      "face": "face-row-halvard-offduty"
+    },
+    "Sablier staff": {
+      "detail": "You see white rubber soles under a civilian coat.",
+      "moments": [
+        "A finger shakes against the rim of a glass.",
+        "Somebody with clinic hands asks for ice."
+      ],
+      "night": "A white cuff slides out under the coat.",
+      "face": "face-row-sablier-offduty"
+    },
+    "Kestrel crew": {
+      "detail": "Thick sleeves with the last stop sewn into the cuff.",
+      "moments": [
+        "You hear a shift whistle played on a bottle.",
+        "A blue thumb checks the time against the street."
+      ],
+      "night": "A steel buckle catches the last of the day.",
+      "face": "face-row-kestrel-crew"
+    },
+    "Choir listener": {
+      "detail": "An old implant under the jaw. It shifts when you speak.",
+      "moments": [
+        "A listener counts a beat you can't hear.",
+        "You see two fingers press an implant into place."
+      ],
+      "night": "A listener holds still against the bass.",
+      "face": "face-row-choir-listener"
+    },
+    "Clause regular": {
+      "detail": "You catch the square of clean skin where a band used to be.",
+      "moments": [
+        "A clean wrist turns in the Clause light.",
+        "You hear a lease clause recited like a song."
+      ],
+      "night": "Someone crosses out a line on a paper napkin.",
+      "face": "face-row-clause-regular"
+    },
+    "Unmoored runner": {
+      "detail": "A braid of cable in a boot top. The plug is wrapped in paper.",
+      "moments": [
+        "A runner levers open a spent cell.",
+        "You catch a little flash of solder."
+      ],
+      "night": "A runner eats a ration in three bites.",
+      "face": "face-row-unmoored-runner"
+    },
+    "Card player": {
+      "detail": "You see the white edge of a second pack under the table.",
+      "moments": [
+        "A player squares a stack of greasy chits.",
+        "One hand deals. You lose track of the other."
+      ],
+      "night": "A dealer turns the cards towards a working light.",
+      "face": "face-row-card-player"
+    },
+    "Doorstep regular": {
+      "detail": "Standing at an angle to the door. Easy to see both ways.",
+      "moments": [
+        "The regular by the Halo checks the street again.",
+        "You see a watch lifted to an ear."
+      ],
+      "night": "A regular shifts closer to the Halo's light.",
+      "face": "face-row-halo-doorstep"
+    },
+    "Unmoored lookout": {
+      "detail": "One shoulder of the coat is rubbed shiny by the shutter.",
+      "moments": [
+        "You see a signal pass through the slats.",
+        "A knuckle taps once on the street shutter."
+      ],
+      "night": "The lookout leans into the shutter's warm breath.",
+      "face": "face-row-unmoored-lookout"
+    }
+  }
 }

@@ -267,3 +267,29 @@ point and the actual use gains on the current UTC day. The grade
 points you can spend stay separate. Examples are content. They do
 not drive growth. No new benefit, spending path or persistence rule
 is involved. This proposes a replacement for the UI §4 record layout.
+
+## Behind a name
+
+A comma picks out a person on the street. Left and Right choose.
+The walk key walks towards the spot where you saw them. It stops
+within a step as before. If you have company, E or Enter addresses
+that person. You can leave the close view with B or Esc. Time keeps
+moving. A fight puts the plan first.
+
+Thirty-five new portraits join the six principals. The 53 profiles
+across the opening streets use sight, place, time of day and current
+platform duties. They're observations of someone's appearance or work.
+They never move a body, create goods or start a conversation. There
+is no observation for a player, a camera feed or a distant NPC.
+Everyone with the same public name in a place has the same profile.
+In particular, a local and someone going under cover as one get the
+same lines and no identifying portrait. No position after the last
+sighting is used to calculate a path.
+
+The close view and the quiet street controls propose changes to UI §§2,
+10 and 11. Keys yield to bindings. Ordinary speech uses the existing
+contact checks. The legend distinguishes route paint from furniture.
+The 213,097 byte welcome on the reference call with 103 illustrations
+leaves 49,047 bytes of local frame space. The door draws the visible
+part for the terminal. The test for a late confirmation now checks
+the actual hatch line, the reading time and the following notice.

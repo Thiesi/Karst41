@@ -15,7 +15,7 @@ from karst41 import truce_text
 from karst41.server.sessions import Session, Sessions
 from karst41.server.views.delta import ViewStore
 from karst41.server.views.zone_view import Perception, build
-from karst41.server.views import presentation, tram
+from karst41.server.views import by_street, presentation, tram
 from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.registry import World
@@ -335,6 +335,32 @@ class ZoneSimulation:
             avatar.walking = walk
             self.published.pop(session.id, None)
 
+    def toward(self, session: Session, avatar: Avatar, target: object) -> None:
+        """Walk to the place where you saw someone. Never track a person.
+
+        Take the coordinate from the actual published street. A stale
+        request can neither follow someone out of sight nor talk or
+        interact. No look, profile, contact list or faction grants reach.
+        """
+        body = self.street_body(session)
+        if (not isinstance(target, str) or not body or body["me"]["zone"] != avatar.zone
+                or session.id in self.external_views or on_foot.interrupted(body)
+                or not body.get("on_foot") or target not in body["street"].get("people", {})):
+            return
+        entry = next((a for a in body["actors"] if a["id"] == target), None)
+        person = next((n for n in body["nearby"] if n["id"] == target), None)
+        if entry is None or person is None:
+            return
+        seen = entry["x"], entry["y"]
+        actor = avatar.actor
+        if seen not in actor.visible:
+            return
+        walk = on_foot.Walk(avatar.zone, actor.position, actor.health, person["name"], (seen,), False)
+        if not on_foot.at_goal(walk):
+            walk.started = self.clock.now_tick()
+            avatar.walking = walk
+            self.published.pop(session.id, None)
+
     def advance_walk(self, session: Session, avatar: Avatar, tick: int) -> None:
         walk, actor = avatar.walking, avatar.actor
         if not walk:
@@ -445,7 +471,9 @@ class ZoneSimulation:
                 delta = -1 if key in ("pageup", "pgup", "up") else 1
                 self.maps[session.id] = (cursor, max(0, page + delta))
             return "other"
-        if action == "walk_route":
+        if action == "walk_near":
+            self.toward(session, avatar, frame.data.get("args", {}).get("target"))
+        elif action == "walk_route":
             self.follow(session, avatar)
         elif action == "map" or key in ("m", "M"):
             self.maps[session.id] = (0, None)
@@ -600,7 +628,7 @@ class ZoneSimulation:
             focus, jack_focus = (None, None) if avatar.travel else self.interaction_provider(session)
             services = tram.board(self.world.content, avatar.zone, self.departures, now, avatar.travel)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
-                     services, bool(avatar.travel),
+                     services, bool(avatar.travel), by_street.period(ctx.tick, zone.id),
                      self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
                      self.speech_provider(session))
