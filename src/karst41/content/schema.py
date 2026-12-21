@@ -799,6 +799,16 @@ class CharacterStart:
 
 
 @dataclass(frozen=True)
+class Introduction:
+    """The back of a card. Directions to a public post, never a live position."""
+    speaker: str
+    reply: str
+    address: str
+    invitation: str
+    ink: str
+
+
+@dataclass(frozen=True)
 class WakeCard:
     id: str
     name: str
@@ -806,6 +816,7 @@ class WakeCard:
     pitch_short: str = ""  # Required by the validator (entities 1.20, #242).
     faction: str | None = None
     schema: int = CONTENT_SCHEMA
+    introduction: Introduction | None = None
 
 
 # --- items (section 1.7) ---------------------------------------------------
@@ -1481,6 +1492,7 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "hurt": (),
     "reprinted": (),
     "shipped": (),
+    "card": ("CARD",),
     "standing_below": ("FACTION", "N"),
     "standing_at_least": ("FACTION", "N"),
     "member_of": ("FACTION",),

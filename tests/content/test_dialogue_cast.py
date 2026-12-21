@@ -137,7 +137,7 @@ def test_game_9_1_vesper_acknowledges_the_paid_first_job_before_generic_status(
 
 def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast: ContentTree) -> None:
     kinds = {'FACTION':'factions', 'CONTRACT':'contracts', 'ITEM':'items', 'EVENT':'events',
-             'EVIDENCE':'evidence', 'SERVICE':'services', 'TALKER':'dialogue'}
+             'EVIDENCE':'evidence', 'SERVICE':'services', 'TALKER':'dialogue', 'CARD':'wake_cards'}
     offers = {'contract':'contracts', 'vendor':'vendors', 'recruit':'factions', 'travel':'zones',
               'forecast':'vendors'}  # #316: the vendor whose price rules apply.
     for talker in cast.dialogue.values():

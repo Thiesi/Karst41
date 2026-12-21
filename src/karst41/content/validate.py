@@ -1527,6 +1527,16 @@ class _Validator:
                 self.report("wake_cards", cid, "pitch must fit the 132x50 card detail area")
             if card.faction:
                 self.ref("factions", card.faction, ("wake_cards", cid), "recruiter faction")
+            if intro := card.introduction:
+                voice = self.t.dialogue.get(intro.speaker)
+                if (not voice or voice.faction != (card.faction or cid) or voice.machine_mind
+                        or not any(o.kind == "tell" and not o.follow and o.ref == intro.reply
+                                   and f"card {cid}" in o.when for o in voice.offers)):
+                    self.report("wake_cards", cid, "the card needs a personal reply from its issuer")
+                for text, limit in ((intro.address, 25), (intro.invitation, 96), (intro.ink, 96)):
+                    if (not text.strip() or not text.isascii() or not text.isprintable()
+                            or len(text) > limit or len(wrap_text(text, 52)) > 2):
+                        self.report("wake_cards", cid, "expected a short address and two lines per note")
 
     def check_hymns(self) -> None:
         for hid, hymn in self.each("hymns"):
@@ -2155,6 +2165,8 @@ class _Validator:
                 self.ref("contracts", arg, owner, label, name)
             elif kind == "TALKER":
                 self.ref("dialogue", arg, owner, label, name)
+            elif kind == "CARD":
+                self.ref("wake_cards", arg, owner, label, name)
             elif kind == "REPLY" and (speaker := self.t.dialogue.get(args[0])):
                 if arg not in {o.ref for o in speaker.offers if o.kind == "tell"}:
                     self.report(*owner, f"{label}: {args[0]} has no tell reply {arg!r}", name)
@@ -2723,7 +2735,8 @@ class _Validator:
                         self.report(*owner, 'a street invitation needs a short question for a person')
                     if not offer.when or any(cond.partition(' ')[0] not in (
                             'finished_contract', 'completed_contract', 'contract_stage',
-                            'wrote', 'told', 'not_told', 'copied', 'shipped') for cond in offer.when):
+                            'wrote', 'told', 'not_told', 'copied', 'shipped', 'card',
+                            'not_marked') for cond in offer.when):
                         self.report(*owner, 'a street invitation needs personal, committed conditions')
                     if offer.picture:
                         self.ref('pictures', offer.picture, owner, 'picture')

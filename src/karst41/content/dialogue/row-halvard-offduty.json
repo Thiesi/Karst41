@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "row-halvard-offduty",
-  "name": "Halvard staff, off duty",
+  "name": "Halvard staff",
   "faction": "halvard",
-  "title": "Upstairs regular",
+  "title": "Off duty at Upstairs",
   "terminal": false,
   "machine_mind": false,
   "lines": [
@@ -20,6 +20,15 @@
       "text": "Truce, friend. I drink here so I don't have to see you anywhere else.",
       "when": [
         "enemy_of_me"
+      ],
+      "required": true
+    },
+    {
+      "id": "ink",
+      "text": "You still doing that trick with the window? I like it better at night. Even the Spire has to light up one room at a time.",
+      "when": [
+        "told row-halvard-offduty back",
+        "not_marked"
       ],
       "required": true
     },
@@ -49,6 +58,18 @@
       "required": false
     },
     {
+      "id": "back",
+      "text": "That's the Spire on your card. Hold it up against the window. Higher. See? You can blot out the whole thing with one finger. I do it on the tram.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "My first post was the seal. Nothing to see. Six of us at the gauge, breathing so quietly we could hear each other swallow. So much for the view.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Best glass on the Row and the shortest walk home. You pay for both.",
       "when": [],
@@ -63,6 +84,30 @@
       "ref": "ask-why",
       "asks": "Why come down here?",
       "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Halvard-Ostrom card",
+      "asks": "Vael said I could have the view.",
+      "ref": "back",
+      "when": [
+        "card halvard",
+        "not_told row-halvard-offduty back",
+        "not_marked"
+      ],
+      "invite": "The shape of the Spire on your card."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "And the lights under the ground?",
+      "asks": "What do you see when you look down?",
+      "ref": "back-ask",
+      "when": [
+        "told row-halvard-offduty back",
         "not_marked"
       ]
     }

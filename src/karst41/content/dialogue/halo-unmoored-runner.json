@@ -8,6 +8,15 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "ink",
+      "text": "There's a hole in the back of mine too. Through it I can see one little bit of sky.",
+      "when": [
+        "told halo-unmoored-runner back",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "forecast-read",
       "text": "Read it? Then you know more than most of this bar. Don't tell them.",
       "when": [
@@ -26,6 +35,18 @@
       "text": "Shows you a core as it is. Some rooms lie. Vesper's does. She sells the Compass too. She thinks that's funny.",
       "when": [],
       "required": false
+    },
+    {
+      "id": "back",
+      "text": "See the space after clause nine? Witness. You can just make out the press of a pen. I put a hole in it there. Now look up through it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "Just a knot in the paper. If you want to hear a dead witness, try the crowd in Spare Parts. Ask about the shutter when you've got a wage behind you.",
+      "when": [],
+      "required": true
     },
     {
       "id": "greeting",
@@ -61,6 +82,30 @@
       "ref": "ask-compass",
       "asks": "What's Compass for?",
       "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Unmoored card",
+      "asks": "You pulled my lease. What did you find?",
+      "ref": "back",
+      "when": [
+        "card unmoored",
+        "not_told halo-unmoored-runner back",
+        "not_marked"
+      ],
+      "invite": "A pin glints between two fingers."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "Who witnessed it?",
+      "asks": "Whose handwriting is that?",
+      "ref": "back-ask",
+      "when": [
+        "told halo-unmoored-runner back",
         "not_marked"
       ]
     }

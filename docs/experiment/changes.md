@@ -1310,3 +1310,31 @@ Ledger receipt true on both routes. The laundry hand explains her
 signal even to someone who has already sewn a square. Let the
 technician recognise the trace without suggesting the experiment
 the caller might just have finished.
+
+### On the back of the card
+
+The rack tells the caller where to try. The address, current
+standing and invitation sit under Card on the character record (P).
+Show it with E then I at a posted contact, once. The seal is the
+one you saw in the Hall. The paper shows the trace of the encounter.
+Someone with an Unmoored card can now look at the pinhole for
+themselves. The drink on Vance's word is a cap of tea, served there
+and then. It confers no effect or saleable item.
+
+Use eight people or radios a low-grade character can reach. Some of
+the original recruiters still have no post in this part of Karst.
+Don't claim a person is at a location through a sign. The physical
+invitation needs direct sight and ordinary conversation reach. Where
+the Mark closes a question it also closes the invitation. The
+Ferrymen's number is on the radio menu. Membership, standing, price
+and service rules remain separate.
+
+These are proposed additions to entities §§1.11 and 1.20. An
+optional introduction names a speaker in the issuer's faction,
+a private reply, an address and two notes. Add the choice to the
+signing player's progress on the same save as the standing. A later
+choice at the rack uses the ordinary settlement with the identity
+update. The once-per-account limit stays on the account. Neither
+standing nor an old account's card proves that the current
+character took it. On a pre-experiment save there's no new
+introduction for a previously taken card.

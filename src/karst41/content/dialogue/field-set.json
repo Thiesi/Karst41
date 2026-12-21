@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "ink",
+      "text": "Where's your card? You might have to find it in the dark. Yes, I can hear you patting your pockets. We all do it.",
+      "when": [
+        "told field-set back"
+      ],
+      "required": true
+    },
+    {
       "id": "count",
       "text": "My mother sang the road count. My copy cuts out on the word load. The stage west along the Row has the rest. Tell me how it ends?",
       "when": [],
@@ -78,6 +86,12 @@
       "required": true
     },
     {
+      "id": "back",
+      "text": "That's a good number. Try writing these down over it. One, water. Two, wounded. Three, load. Pocket it where you can reach it with either hand.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "first",
       "text": "You're through to the Landing. A little sand in the switch, that's all. Give it a tap. Can you get a record played?",
       "when": [],
@@ -132,6 +146,17 @@
       "ref": "war",
       "asks": "What falls out there?",
       "when": []
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Read out my Ferrymen card",
+      "asks": "Kettle's card. It says zero, zero, six.",
+      "ref": "back",
+      "when": [
+        "card ferrymen",
+        "not_told field-set back"
+      ]
     }
   ],
   "barks": []

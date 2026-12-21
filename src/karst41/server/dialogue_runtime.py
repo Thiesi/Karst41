@@ -56,7 +56,7 @@ class TalkerMenu:
     topic: str = ''
 
 
-StreetKey = tuple[str, int, int, bool]
+StreetKey = tuple[str, int, int, bool, bool]
 
 
 NO_MARKS: frozenset[str] = frozenset()
@@ -182,6 +182,7 @@ class Dialogue:
             contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
             copies=frozenset(copies(player, self.content)),
             shipped=any(not note for note in player.progress.get('freight', {}).values()),
+            card=player.progress.get('introduction', ''),
             hurt=self.hurt(session), reprinted=bool(player.progress.get('last_decant')),
             inscriptions=dict(player.progress.get('inscriptions', {})),
             told=dict(player.progress.get('told', {})),
@@ -477,7 +478,10 @@ class Dialogue:
     def street_key(self, session: Session) -> StreetKey:
         # Different sessions' minutes roll over on different ticks.
         minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
-        return session.player_id, self.game.facts_revision.get(session.player_id, 0), minute, self.hurt(session)
+        marked = self.game.players[session.player_id].marked_until
+        under_mark = bool(marked and datetime.fromisoformat(marked) > self.clock.now_utc())
+        return (session.player_id, self.game.facts_revision.get(session.player_id, 0), minute,
+                self.hurt(session), under_mark)
 
     def street_read(self, session: Session, key: StreetKey) -> Facts:
         """One snapshot for the speech marks and the highlighted question.
@@ -561,6 +565,7 @@ class Dialogue:
                       and (o.kind == 'ask' or not self.game.unread(session.player_id))
                       and not any((c.startswith('wrote ') and not progress.get('inscriptions'))
                                   or (c.startswith('copied ') and not progress.get('lattice_records'))
+                                  or (c.startswith('card ') and not progress.get('introduction'))
                                   for c in o.when)]
         if not candidates:
             return

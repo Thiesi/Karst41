@@ -128,6 +128,7 @@ def test_a_card_counts_when_it_is_taken_at_the_table(game: HeadlessServer) -> No
     player = manager.players[client.session.player_id]
     selected = game.core.loop.content.wake_cards[first]
     assert player.standing == {selected.faction or first: rules.CARD_STANDING}
+    assert player.progress["introduction"] == first
 
 
 def take_first_card_at_table(game: HeadlessServer, client) -> str:
@@ -148,11 +149,13 @@ def test_a_card_can_be_taken_once_after_the_record_by_an_ordinary_save(game: Hea
     first = take_first_card_at_table(game, client)
     effect = next(e for e in game.core.commerce.outbox if e.get("player_id") == player.id)
     assert effect["identity"]["wake_card"] == first  # Committed with the standing, not before.
+    assert "introduction" not in player.progress
     game.commit_commerce()
     game.step()
     selected = game.core.loop.content.wake_cards[first]
     assert player.standing == {selected.faction or first: rules.CARD_STANDING}
     assert manager.card_taken("1")
+    assert player.progress["introduction"] == first
     # A second card is refused: the table gives its ordinary recruiter answer.
     act(game, client, ESC)
     act(game, client, E)
@@ -175,6 +178,7 @@ def test_a_returning_identity_keeps_its_card_after_deletion(game: HeadlessServer
     assert client.session.id not in manager.screens  # No card table for this identity again.
     create(game, client, name="Again", card="kestrel")
     assert not manager.players[client.session.player_id].standing
+    assert "introduction" not in manager.players[client.session.player_id].progress
 
 
 def test_a_restart_keeps_none_taken_apart_from_a_pre_s48_identity(game: HeadlessServer) -> None:

@@ -376,7 +376,10 @@ class Characters:
                 self.sim.log(session, f"{selected.name} card. Your standing with them is now {standing[key]:+d}."
                              if ok else "The card stays on the table. Try again.")
 
-        if not commerce.settle(player, {"standing": standing}, commerce.items, commerce.caches,
+        # The account owns the limit. Only the player who took the card
+        # can present it. Another character may have comparable standing.
+        progress = {**player.progress, "introduction": card}
+        if not commerce.settle(player, {"standing": standing, "progress": progress}, commerce.items, commerce.caches,
                                commerce.serial, settled, identity):
             raise ValueError("Let the current transfer settle before taking a card.")
 
@@ -650,6 +653,8 @@ class Characters:
         start = self.content.starts[player.archetype]
         items = grant_starter_kit(player, start, self.content.items, serial)
         player.progress = {"points": 0, "known_programs": list(start.programs), "known_hymns": list(start.hymns), "memory": {}}
+        if card and card != "none":
+            player.progress["introduction"] = card
         # Read mid-fight (S48c1b, technical lead): the drone goes inert, the
         # pistol reels back, and "skipped" is held and applied at creation.
         drone = next((a for a in self.world.actors.values() if a.owner == player.id and a.behaviour.get("training")), None)

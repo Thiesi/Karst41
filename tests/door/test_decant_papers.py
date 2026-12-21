@@ -83,6 +83,7 @@ def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: 
         page = terminal.screen_text()
         assert "One card. No oath." in page and "Standing at least +10." in page
         assert card.name in page and "Ask about joining" in page and "Take no card" in page
+        assert card.introduction and card.introduction.address in page and "P reads it" in page
         rect = model.layout.menu.detail
         detail = " ".join(row[rect.x:rect.right] for row in page.splitlines()[rect.y:rect.bottom])
         assert " ".join(body["detail"].split()) == " ".join(detail.split())

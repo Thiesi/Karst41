@@ -50,7 +50,8 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
     right = left + a + gap
     b = width - a - gap
     art = paint.pictures.get(data.get('art', ''), height - 2)
-    draw = art and art.height <= height - 2 and b >= 44 + art.width + 2
+    card = data['mode'] == 'introduction'
+    draw = art and not card and art.height <= height - 2 and b >= 44 + art.width + 2
     chart = 'daily' in data and b >= 78 and height >= 7 + len(rows)
     if chart:
         b -= 34
@@ -71,11 +72,15 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
         add(fact, 'panel_text')
     if 'selection' in data:
         gap_line()
-        label = '   '.join(rows[cur]['cells'])
-        add(label, 'log_reward')
-        add(data['selection'], 'panel_label')
+        if card:
+            add(data['selection'], 'log_reward')
+        else:
+            label = '   '.join(rows[cur]['cells'])
+            add(label, 'log_reward')
+            add(data['selection'], 'panel_label')
     if data['note']:
-        gap_line()
+        if not card:
+            gap_line()
         add(data['note'], 'log_speech')
     # Condense the form from the top. Keep the break before the note.
     while len(text) > height - 2 and ('', 'panel_rule') in text:
@@ -100,9 +105,18 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
     elif draw:
         paint.pictures.draw(buf, data['art'], Rect(left + width - art.width, top + 1, art.width, height - 2))
     y = top + 1 + min(3, (height - 2 - len(text)) // 2)
+    if card:
+        right += (width - (right - left) - b) // 2
+        spare = height - 2 - len(text)
+        if art and art.width <= b and spare >= art.height - 1:
+            h = art.height - 1
+            y = top + 1 + (spare - h) // 3
+            if paint.pictures.draw(buf, data['art'], Rect(right, y, b, h)):
+                y += h + int(spare > h)
     for i, (line, role) in enumerate(text, y):
         if line:
-            buf.put(right, i, line, paint(role, bold=role == 'paper_light'))
+            x = right + (b - display_width(line))//2 if card else right
+            buf.put(x, i, line, paint(role, bold=role == 'paper_light'))
     keys = key_row(body['actions'], body.get('back', 'back'), width)
     buf.put(left + (width - display_width(keys)) // 2, bottom, keys, paint('key_text'))
     return True

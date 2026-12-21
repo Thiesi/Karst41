@@ -79,11 +79,14 @@ def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool 
                 f"Enter {verb}  Esc/B put the cards down", verb, "put the cards down")
     if cursor < len(deck):
         issuer = card.faction or card.id
+        if card.introduction:
+            body['hint'] += '  P reads it after naming'
         # The standing is a floor (Game 4), not an additive award.
         body['recruiter'] = {
             'seal': 'seal-'+issuer,
             'text': f'Standing at least +{rules.CARD_STANDING}.',
             'note': 'One card. No oath.',
+            **({'address': card.introduction.address} if card.introduction else {}),
         }
     return body
 

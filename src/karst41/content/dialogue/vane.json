@@ -16,6 +16,14 @@
       "required": true
     },
     {
+      "id": "ink",
+      "text": "Have you worn through the red yet? I keep both halves of mine in a little sleeve. See? You can hardly tell.",
+      "when": [
+        "told vane back"
+      ],
+      "required": true
+    },
+    {
       "id": "first",
       "text": "Sablier made you. Sablier can make you better. Card's on the desk.",
       "when": [
@@ -75,6 +83,18 @@
       "required": true
     },
     {
+      "id": "back",
+      "text": "May I? Fold the card in half. Here, where the red starts. You're on the books on both sides. Run your thumb down the fold every morning. It will go.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "She said she'd show you if you joined us. I can tell you one thing for free. There's no photograph in it. We never know quite what you'll look like.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Sablier made you. That doesn't mean a card chooses your work. Read it yourself.",
       "when": [],
@@ -114,6 +134,28 @@
       "asks": "I filed for a missing memory. How long do I wait?",
       "when": [
         "told complaints missing"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Sablier card",
+      "asks": "Your doctor said I could see my file.",
+      "ref": "back",
+      "when": [
+        "card sablier",
+        "not_told vane back"
+      ],
+      "invite": "Vane has the same card. Folded in two."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "f",
+      "label": "Will you show me the file?",
+      "asks": "Do I get to see it?",
+      "ref": "back-ask",
+      "when": [
+        "told vane back"
       ]
     }
   ],

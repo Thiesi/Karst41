@@ -59,6 +59,7 @@ class Facts:
     hurt: bool = False
     reprinted: bool = False
     shipped: bool = False
+    card: str = ""
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
 
@@ -84,6 +85,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.hurt
     if name == 'shipped':
         return facts.shipped
+    if name == 'card':
+        return facts.card == args[0]
     if name == 'reprinted':
         return facts.reprinted
     if name == 'is_wake':

@@ -6,56 +6,112 @@
       "name": "Halvard-Ostrom",
       "pitch": "faction-halvard-pitch",
       "pitch_short": "faction-halvard-pitch-short",
-      "faction": "halvard"
+      "faction": "halvard",
+      "introduction": {
+        "speaker": "row-halvard-offduty",
+        "reply": "back",
+        "address": "Upstairs / Sodium Row",
+        "invitation": "First bar on your left from the Stair. Look for Halvard staff by the glass.",
+        "ink": "The corners line up. Behind the towers in the window you can see a second city of lights."
+      }
     },
     {
       "id": "sablier",
       "name": "Sablier",
       "pitch": "faction-sablier-pitch",
       "pitch_short": "faction-sablier-pitch-short",
-      "faction": "sablier"
+      "faction": "sablier",
+      "introduction": {
+        "speaker": "vane",
+        "reply": "back",
+        "address": "Clinic Row / Vane",
+        "invitation": "Find Kasimir Vane outside, halfway along Clinic Row. Ask where your file ends.",
+        "ink": "A red fold, right through the company name. On one side you count days. On the other, years."
+      }
     },
     {
       "id": "kestrel",
       "name": "Kestrel",
       "pitch": "faction-kestrel-pitch",
       "pitch_short": "faction-kestrel-pitch-short",
-      "faction": "kestrel"
+      "faction": "kestrel",
+      "introduction": {
+        "speaker": "achterberg",
+        "reply": "back",
+        "address": "Central / Kestrel desk",
+        "invitation": "Find Sunny at Central Tram Hub. North of the tracks at the Kestrel desk.",
+        "ink": "Three short lines, a long one and a little circle. The last mark is the cook with the hot tin."
+      }
     },
     {
       "id": "wardens",
       "name": "Wardens",
       "pitch": "faction-wardens-pitch",
       "pitch_short": "faction-wardens-pitch-short",
-      "faction": "wardens"
+      "faction": "wardens",
+      "introduction": {
+        "speaker": "quaye",
+        "reply": "back",
+        "address": "Meridian Plaza / Quaye",
+        "invitation": "Find Sergeant Quaye on the paving west of the precinct. Ask about the lamp.",
+        "ink": "Six strokes in pencil. On the last one the point breaks. One patrol to cover six calls."
+      }
     },
     {
       "id": "choir",
       "name": "Ninefold Choir",
       "pitch": "faction-choir-pitch",
       "pitch_short": "faction-choir-pitch-short",
-      "faction": "choir"
+      "faction": "choir",
+      "introduction": {
+        "speaker": "row-choir-listener",
+        "reply": "back",
+        "address": "Quarter Tone / Sodium Row",
+        "invitation": "Third bar on the Row. Find a listener at the door. Bring the card up to your ear.",
+        "ink": "A thumbnail crease. Put the paper to your ear. A little sea of voices with yours on top."
+      }
     },
     {
       "id": "red-sable",
       "name": "Red Sable",
       "pitch": "faction-red-sable-pitch",
       "pitch_short": "faction-red-sable-pitch-short",
-      "faction": "sable"
+      "faction": "sable",
+      "introduction": {
+        "speaker": "row-enforcer",
+        "reply": "back",
+        "address": "Halfway down Sodium Row",
+        "invitation": "Look for an enforcer on Sodium Row, by the third bar. Ask about the drink Vance promised.",
+        "ink": "A wet ring. In the middle, in a very small hand, the word PAID. Nothing comes out of your pay."
+      }
     },
     {
       "id": "unmoored",
       "name": "Unmoored",
       "pitch": "faction-unmoored-pitch",
       "pitch_short": "faction-unmoored-pitch-short",
-      "faction": "unmoored"
+      "faction": "unmoored",
+      "introduction": {
+        "speaker": "halo-unmoored-runner",
+        "reply": "back",
+        "address": "Tin Halo / runner",
+        "invitation": "Find the Unmoored runner in the Tin Halo. Try the far end of the bar or the radio.",
+        "ink": "Clause nine. A space for the name of the witness. You hold it up to the light and see a pinhole."
+      }
     },
     {
       "id": "ferrymen",
       "name": "Ferrymen",
       "pitch": "faction-ferrymen-pitch",
       "pitch_short": "faction-ferrymen-pitch-short",
-      "faction": "ferrymen"
+      "faction": "ferrymen",
+      "introduction": {
+        "speaker": "field-set",
+        "reply": "back",
+        "address": "Tin Halo / Ferrymen",
+        "invitation": "Find the Ferrymen's table in the Halo. Call on the field radio. Read out the little numbers.",
+        "ink": "You copy a road count onto the card. One for water. Two for the wounded. Three for the load."
+      }
     }
   ]
 }

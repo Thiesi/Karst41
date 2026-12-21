@@ -76,7 +76,11 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         if contracts:
             slips.illustration(buffer, body, listing, len(rows), paint)
     paragraph = 'panel_text'
-    for index, line in enumerate(fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)):
+    lines = fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)
+    first_line = shape.detail.y
+    if layout.wide and body.get('recruiter'):
+        first_line += max(0, (shape.detail.height - max(13, len(lines))) // 2)
+    for index, line in enumerate(lines):
         if contracts:
             if line.startswith('"'):
                 paragraph = 'log_speech'
@@ -87,7 +91,7 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
             role = 'log_reward'
         elif line.startswith(('Commit ', 'Next:', 'Requires:', 'Action:', 'Cost:', 'Route:', 'Deadline:')):
             role = 'paper_light'
-        buffer.put(shape.detail.x, shape.detail.y + index, line, paint(role))
+        buffer.put(shape.detail.x, first_line + index, line, paint(role))
     renderer = slips.keys if contracts else key_row
     buffer.put(shape.actions.x, shape.actions.y,
                renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))

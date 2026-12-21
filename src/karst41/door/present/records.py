@@ -18,18 +18,30 @@ def issuer(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> R
     text = str(card['text'])
     seal = str(card['seal'])
     art = paint.pictures.get(seal, 6)
-    plate = max(22, display_width(text), display_width(note))
+    address = str(card.get('address', ''))
+    plate = max(22, display_width(text), display_width(note), display_width(address))
     labels = [display_width('  '.join(map(str, row.get('cells', [])))) for row in body['rows']]
     left = min(26, area.width - plate - 2)
     if max(labels, default=0) > left or area.height < 8:
         return area
+    # The rail over this desk survives into the moment of choosing.
+    # Preserve the entire pitch and all the rows in the rack.
+    if area.height >= max(18, len(labels)+8) and area.width >= 50:
+        pad = (area.height - max(18, len(labels)+8)) // 3
+        picture = Rect(area.x, area.y+pad, area.width, 6)
+        if paint.pictures.draw(buf, 'scene-rack', picture):
+            area = Rect(area.x, picture.bottom+1, area.width, area.bottom-picture.bottom-1)
     x = area.x + left + (area.width - left - plate) // 2
-    y = area.y + (area.height - 8) // 2
+    height = 9 if address and area.height >= 9 else 8
+    offset = max(0, (area.height - max(height, len(labels))) // 3)
+    y = area.y + offset
     if art and art.width <= plate and art.height - 1 <= 6:
         paint.pictures.draw(buf, seal, Rect(x, y, plate, 6))
     buf.put(x, y + 6, text, paint('log_reward'))
     buf.put(x, y + 7, note, paint('panel_text'))
-    return Rect(area.x, area.y, left, area.height)
+    if height == 9:
+        buf.put(x, y + 8, address, paint('paper_light'))
+    return Rect(area.x, y, left, area.bottom - y)
 
 
 def record(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:

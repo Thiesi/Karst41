@@ -110,6 +110,14 @@ def character_sheet(player: Player, content: ContentTree,
         Row("identity", "Personhood", "Granted" if player.legal_at else "Under lease", f"Elapsed lease: {lease_days}/90 days.\nSignatory: {player.xp}/1500 XP, grade 5. Rent and join.\nPvP grade protection is separate from personhood."),
         Row("hand", "Hand chits", str(player.chits_hand), "Carried chits pay ordinary counters and surgery."),
         Row("bank", "Bank chits", str(player.chits_bank), "Banked chits remain separate from carried money.")]
+    card = content.wake_cards.get(player.progress.get("introduction", ""))
+    if card and (intro := card.introduction):
+        met = intro.reply in player.progress.get("told", {}).get(intro.speaker, ())
+        fid = card.faction or card.id
+        address = f"{intro.address}  /  Standing {player.standing.get(fid, 0):+d}"
+        message = "On the back" if met else "Show this card"
+        rows.insert(1, Row("card", "Card", card.name,
+                           f"{address}\n{message}\n{intro.ink if met else intro.invitation}"))
     if notes := player.progress.get("freight"):
         used = sum(not slip for slip in notes.values())
         rows.insert(1, Row("freight", "Filed as freight", str(len(notes)),
@@ -195,5 +203,10 @@ def character_sheet(player: Player, content: ContentTree,
         "art": "record-" + player.archetype, "note": tip.body.strip() if tip else "",
         "selection": chosen.detail,
     }
+    if chosen.id == "card" and card and card.introduction:
+        # Keep the ordinary row and detail intact as a fallback. The seal
+        # and the inscription get the space of the lease while it is open.
+        body["papers"].update(mode="introduction", caption=card.name, facts=[address],
+                              art="seal-" + fid, selection=message, note=intro.ink if met else intro.invitation)
     body["hint"] = "S skills  Esc/B returns"
     return body
