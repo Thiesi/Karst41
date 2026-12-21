@@ -117,6 +117,9 @@ class Observation:
     picture: str = ""
     """A public reverse angle on the architecture, never the occupants."""
 
+    open_door: str = ""
+    """Require a door that the current view discloses as open."""
+
 
 @dataclass(frozen=True)
 class Service:

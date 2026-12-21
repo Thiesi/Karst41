@@ -98,6 +98,20 @@ def test_observation_discloses_only_here_and_visible_destinations() -> None:
     assert view(closer, zone_stub, (6, 2), True, [], []) == {'line': 'Cold', 'night': True, 'labels': []}
 
 
+def test_the_slot_is_lit_only_when_the_view_has_the_open_door() -> None:
+    from types import SimpleNamespace
+    zone = SimpleNamespace(meta=SimpleNamespace(exits=[]))
+    look = Look('sky', 'sky', observations=(
+        Observation('Light', rect=(2, 1, 4, 2), picture='scene-lit', open_door='slot'),
+        Observation('Metal', picture='scene-wall')))
+    opened = {'id': 'slot', 'state': {'open': True}}
+    assert view(look, zone, (2, 2), False, [opened], []) == {
+        'line': 'Light', 'night': False, 'labels': [], 'scene': 'scene-lit'}
+    for objects in ([], [dict(opened, id='other')], [dict(opened, state={'open': False, 'enabled': True})]):
+        assert view(look, zone, (2, 2), False, objects, [])['scene'] == 'scene-wall'
+    assert view(look, zone, (1, 2), False, [opened], [])['scene'] == 'scene-wall'
+
+
 @pytest.mark.parametrize('size', ((80, 24), (132, 50)))
 def test_a_portrait_yields_to_long_speech_or_a_full_action_list(size: tuple[int, int]) -> None:
     buf = CellBuffer(*size)

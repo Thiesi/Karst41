@@ -417,3 +417,9 @@ receives the selected public artwork name with the street view. Both
 the space the player can walk and the source of the crowd stay the
 same. Checked the three transitions and the six early questions,
 including arrival at the rack before and after taking a card.
+
+At Stair C the grille lights from within when the actual local
+door is open in this view. This applies to either route and any
+observer with sight. It does not expose a contract, a parcel,
+the identity of the worker or a timer. The letting office has
+a permanent red stamp and a stack of notices under the press.

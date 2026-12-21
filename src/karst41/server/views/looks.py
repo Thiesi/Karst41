@@ -22,6 +22,9 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
             x, y, w, h = sight.rect
             if not (x <= here[0] < x + w and y <= here[1] < y + h):
                 continue
+        if sight.open_door and not any(
+                o['id'] == sight.open_door and o['state']['open'] is True for o in objects):
+            continue
         caption = sight.night if night and sight.night else sight.text
         picture = sight.picture
         break

@@ -651,7 +651,8 @@
         12
       ],
       "text": "Each brass letter slot has a red FINAL stamp.",
-      "night": "You see the office light under three shutters."
+      "night": "You see the office light under three shutters.",
+      "picture": "scene-final"
     },
     {
       "rect": [
@@ -694,11 +695,23 @@
     {
       "rect": [
         66,
-        24,
+        21,
         13,
-        5
+        8
       ],
-      "text": "Three thumbprints in the grime beside the hatch."
+      "open_door": "stairwell-c-parcel-hatch",
+      "picture": "scene-bolt",
+      "text": "A slit of yellow light falls across your shoes."
+    },
+    {
+      "rect": [
+        66,
+        21,
+        13,
+        8
+      ],
+      "text": "Three thumbprints in the grime beside the hatch.",
+      "picture": "scene-slot"
     },
     {
       "rect": [
