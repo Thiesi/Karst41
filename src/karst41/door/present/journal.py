@@ -42,7 +42,7 @@ def reading(kind: str, sheet: dict[str, Any], width: int) -> list[tuple[str, str
     rows = []
     for i, line in enumerate(lines):
         role = 'panel_text'
-        if (kind == 'Copy' and not i) or line.startswith(('Where:', 'Publication:', 'At the time:')):
+        if (kind == 'Copy' and not i) or line.startswith(('Where:', 'Publication:', 'At the time:', 'You wondered:')):
             role = 'panel_label'
         elif line.startswith(('Open question:', 'Filed   /')) or line.isupper():
             role = 'paper_light'

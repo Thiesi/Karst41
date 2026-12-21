@@ -36,4 +36,4 @@ def test_a_decant_after_a_row_death_clears_the_truce_hint():
         shown = model.toast[0] if model.toast else ''
         assert shown not in texts and not texts & {entry[0] for entry in model.notice_queue}, (kind, shown)
         hint = screens[kind].splitlines()[-2]
-        assert 'Sable comes' not in hint and 'No Halo' not in hint, (kind, hint)
+        assert all(t not in hint for t in ('Sable comes', 'No Halo', 'An attack calls', 'No Tin Halo')), (kind, hint)

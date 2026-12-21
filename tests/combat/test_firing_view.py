@@ -61,6 +61,17 @@ def test_5_3_sight_follows_real_keys_and_shot_deadlines(street: ContentTree, w: 
     assert c.avatar.actor.target is None and not c.display.body.get("target")
 
 
+def test_5_3_a_baton_does_not_fire(street: ContentTree) -> None:
+    c = runner(street)
+    player = c.game.core.characters.players[c.avatar.actor.id]
+    player.progress["weapon_slot"] = "melee"
+    assert c.game.core.combat.weapon(player)[1].melee
+    play(c, "tab", 2)
+    play(c, "f", 2)
+    assert any(f"You can strike in {rules.WARNING_SECONDS}s." in message["text"] for message in c.display.logs)
+    assert "F strike" in play(c, ticks=20)
+
+
 def test_5_3_forward_threats_previous_anyone(street: ContentTree) -> None:
     c = runner(street)
     first = set()

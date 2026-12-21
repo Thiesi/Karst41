@@ -118,6 +118,16 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
         if line:
             x = right + (b - display_width(line))//2 if card else right
             buf.put(x, i, line, paint(role, bold=role == 'paper_light'))
-    keys = key_row(body['actions'], body.get('back', 'back'), width)
-    buf.put(left + (width - display_width(keys)) // 2, bottom, keys, paint('key_text'))
+    if 'points' in data and [a['key'] for a in body['actions']] == ['s', 'd']:
+        # Keep deletion available, away from ordinary progression.
+        skill, retire = body['actions']
+        n = data['points']
+        extra = f" ({n} point{'s' if n != 1 else ''} to spend)" if n else ""
+        keys = key_row([{**skill, 'label': skill['label'] + extra}], body.get('back', 'back'), width - 24)
+        buf.put(left, bottom, keys, paint('key_text'))
+        secondary = retire['key'] + ' ' + retire['label']
+        buf.put(left + width - display_width(secondary), bottom, secondary, paint('panel_label'))
+    else:
+        keys = key_row(body['actions'], body.get('back', 'back'), width)
+        buf.put(left + (width - display_width(keys)) // 2, bottom, keys, paint('key_text'))
     return True

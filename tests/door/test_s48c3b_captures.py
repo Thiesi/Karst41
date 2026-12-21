@@ -100,10 +100,10 @@ def test_row_3_header_zone_with_a_truce_notice(info, repo_root, request, width, 
         # A live danger line declares the threat, so the notice takes the header (UI 2.5).
         from karst41.server.protocol import Frame
         model.receive(Frame('log', {'lines': [{'kind': 'danger', 'text': 'Sable is coming for you.'}]}), now)
-        model._notice('Fire here and Sable comes. No Halo.', 'log_danger', 8, now)
+        model._notice('An attack calls Sable. No Tin Halo.', 'log_danger', 8, now)
     terminal = shoot(game, client, info, width, height, tier, threatened)
     pin(request, 'header', terminal, width, height, tier)
-    assert 'Fire here and Sable comes.' in terminal.screen_text().splitlines()[0]
+    assert 'An attack calls Sable. No Tin Halo.' in terminal.screen_text().splitlines()[0]
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)

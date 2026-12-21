@@ -56,6 +56,24 @@ def test_only_listed_public_services_are_on_the_board(content_tree: ContentTree)
     assert board(private, HUB, holds, 88, None) == []
 
 
+def test_platform_three_keeps_its_row_across_the_last_ten_seconds(content_tree: ContentTree) -> None:
+    r = Reader(content_tree, 'terraces-blocks', (103, 11))
+    remaining = r.display.body["timetable"][0]["seconds"]
+    rows = []
+    for seconds in (10, 9, 1):
+        r.game.clock.advance((remaining - seconds) * TICK_HZ - 1)
+        r.advance()
+        service = r.display.body["timetable"][0]
+        assert service["stop"] == "Central Tram Hub" and service["gate"] == "3"
+        assert service["seconds"] == seconds
+        text = r.screen().splitlines()
+        at = next(i for i, row in enumerate(text) if "3 Tram Hub" in row)
+        assert f"{seconds}s" in text[at]
+        rows.append(at)
+        remaining = seconds
+    assert len(set(rows)) == 1
+
+
 @pytest.mark.parametrize('size', [(80, 24), (132, 50)])
 def test_a_hold_follows_the_passenger_and_does_not_obscure_the_station(content_tree: ContentTree, size: tuple[int, int]) -> None:
     caller = Caller(content_tree, *size, '256', HUB, presentation=True, start=(24, 14))

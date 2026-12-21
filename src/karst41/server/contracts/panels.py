@@ -340,7 +340,8 @@ class Panels:
             status = self.filed(pid, row)
             return [*(['Filed   /   '+status] if status else []),
                     f"Observed: {row['observation']}", f"Source says: {row['source']}: {row['claim']}",
-                    f"Open question: {row['question'] or 'No further question recorded.'}",
+                    ("You wondered: " if status else "Open question: ")
+                    + (row['question'] or 'No further question recorded.'),
                     *(['At the time: '+step] if status and step else []),
                     *([] if status else [f"Next action: {step or 'Check the current contract objective.'}"]),
                     *(['Where: '+place] if place else []),

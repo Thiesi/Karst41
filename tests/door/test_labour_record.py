@@ -6,7 +6,7 @@ import pytest
 
 from karst41.content.loader import ContentTree, load_content
 from karst41.server.players import Player
-from karst41.server.progression_views import character_sheet, skill_menu
+from karst41.server.progression_views import bar, character_sheet, skill_menu
 from karst41.server.rules import character
 from karst41.server.skills import LINE_GROUP, USE_RULES
 from tests.combat.test_firing_view import play
@@ -25,6 +25,8 @@ def test_3_4_two_clocks_and_each_line_of_practice(ward: ContentTree, w: int, h: 
     file = play(c, "p", 2)
     assert "0/90 days elapsed" in file and "0/1500 XP" in file
     assert "delete character" in file and "s skills" in file
+    footer = next(row for row in file.splitlines() if "delete character" in row)
+    assert footer.index("s skills") < footer.index("Esc/B back") < footer.index("d delete character")
     assert "Grade 1" in file and "300 to next grade" in file
     assert "Labour lease" in file and "+30 standing" in file
     for i, line in enumerate(LINE_GROUP):
@@ -48,8 +50,11 @@ def test_3_4_two_clocks_and_each_line_of_practice(ward: ContentTree, w: int, h: 
 
 def test_3_4_signature_before_day_ninety_and_day_ninety_without_a_grade(ward: ContentTree) -> None:
     p = Player("p", "node", "user", "Barge", "Barge", "cantor", "2026-01-01T00:00:00+00:00")
+    assert len({bar(v) for v in (0, .1, 1, 5, 10, 99.9, 100)}) == 7
+    assert {len(bar(v)) for v in range(101)} == {12}
     p.update_progression(1500)
     sheet = character_sheet(p, ward, {}, 0, 3)["papers"]
+    assert sheet["points"] == 12
     assert "Labour lease" in sheet["caption"] and "3/90" in sheet["facts"][0]
     assert "Registered" in sheet["facts"][1]
     p.grade, p.xp = 1, 0

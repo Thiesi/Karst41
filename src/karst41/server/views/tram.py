@@ -36,6 +36,9 @@ def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
                        'gate': service.platform if service else '',
                        'seconds': max(0, ceil(trip.departure - now)),
                        'held': trip.departure == holds.deadlines.get((zone, ex.id), (None,))[0]})
+        if (service and service.platform and look and (short := look.labels.get(ex.id))
+                and len(short) < len(result[-1]['stop'])):
+            result[-1]['short'] = short
         if service and service.gatehouse:
             result[-1]['gatehouse'] = service.gatehouse
         if riding:

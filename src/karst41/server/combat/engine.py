@@ -353,7 +353,7 @@ class Combat:
         elif wait == -1:
             tip = key("fire", "raise weapon")
         elif wait == -2:
-            tip = key("fire", "aim/fire")
+            tip = key("fire", "ready/strike" if weapon.melee else "aim/fire")
         else:
             tip = key("fire", "strike" if weapon.melee else "fire")
         patch = ""
@@ -377,14 +377,16 @@ class Combat:
     def reach(weapon: WeaponBlock) -> float:
         return 1.5 if weapon.melee else weapon.range
 
-    def warn(self, source: Actor, target: Actor, tick: int) -> bool:
+    def warn(self, source: Actor, target: Actor, tick: int, *, action: str = "fire") -> bool:
         self.reveal(source, target)
         key = source.id, target.id
         private_training = source.behaviour.get("training") or target.behaviour.get("training")
         if key not in self.warnings or (not private_training and tick-self.warnings[key] > rules.ticks(rules.COMBAT_SECONDS)
                 and tick>=max(source.cooldowns.get("combat",0),target.cooldowns.get("combat",0))):
             self.warnings[key] = tick
-            self.log(source, "You raise your weapon. Fire again after two seconds; the target can move to safety.", True, about=target)
+            ready = "You take a breath." if action == "cast" else "You raise your weapon."
+            self.log(source, f"{ready} You can {action} in {rules.WARNING_SECONDS}s. "
+                     "The target can still get clear.", True, about=target)
             self.log(target, source.name + " raises a weapon at you. Move to cover or safety.", True, about=source)
             return False
         return tick >= self.warnings[key] + rules.ticks(rules.WARNING_SECONDS)
@@ -509,7 +511,8 @@ class Combat:
         if distance > range_ or not line_of_sight(self.world.zones[actor.zone],actor.position,target.position):
             self.log(actor,"Out of range or line of sight."); return
         targets = self.weapon_targets(actor,target,weapon)
-        warned = [self.warn(actor,other,tick) for other in targets]
+        warned = [self.warn(actor, other, tick, action="strike" if weapon.melee else "fire")
+                  for other in targets]
         if not all(warned): return
         if weapon.melee and actor.stamina < weapon.stamina: self.log(actor,"You need stamina."); return
         training = item.id.startswith("training:")
@@ -1022,7 +1025,7 @@ class Combat:
                 self.refused_hook(actor, target)
                 raise ValueError("Choose an unprotected visible target.")
             if rules.distance(actor.position,target.position)>rules.ABILITY_RANGE: raise ValueError("Out of ability range.")
-            if not self.warn(actor,target,tick): return
+            if not self.warn(actor, target, tick, action="cast"): return
             self.mark(actor,target)
         self.casts[player.id] = {"ability":aid,"until":tick+rules.ticks(rules.action_seconds(ability.cast_seconds*actor.modifiers.get("cantor_cast_multiplier", 1),actor.shock)),
             "tile":actor.position,"zone":actor.zone,"target":target.id,"last_hit":actor.cooldowns.get("last_hit")}

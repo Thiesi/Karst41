@@ -330,7 +330,8 @@ class ProgressionEngine:
                     mods = self.modifiers(player)
                     actor.health_max = mods.health_max(player)
                     actor.stamina_max = character.stamina_max(mods.attribute(player, "nerve"), mods.attribute(player, "frame"))
-                self.commerce.toast(session, f"{line.title()} rises by {amount:g}. One grade point spent.")
+                left = draft.progress["points"]
+                self.commerce.toast(session, f"{line.title()} +{amount:g}. {left} point{'s' if left != 1 else ''} left.")
                 self.game.dirty_screens.add(session.id)
             elif not session.closed:
                 self.commerce.toast(session, "The skill did not settle. Your grade point remains.")

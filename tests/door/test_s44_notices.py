@@ -18,9 +18,9 @@ from tests.harness import HeadlessServer
 from tests.presentation.snapshots import assert_golden
 
 # Canon text, word for word (terminal UI 2.1); numbers from the constants.
-ARRIVAL = "Fire: {} comes, no Halo. At a player: Marked {}m, no work."
-AT_PLAYER = "Fire: Marked {}m. No Halo, no work."
-AT_NPC = "Fire here and {} comes. No Halo."
+ARRIVAL = "An attack calls {}. No Halo. Against a player, Marked {}m and no work."
+AT_PLAYER = "Marked for {}m. No Halo. No work."
+AT_NPC = "An attack calls {}. No Tin Halo."
 
 
 def toasts(frames):
@@ -122,7 +122,7 @@ def test_s44_every_shipped_keeper_name_fits_the_price_lines(repo_root):
 
 def test_s44_header_cuts_with_ascii_dots(info):
     from karst41.door.cells import truncate
-    assert truncate(AT_NPC.format("Sable"), 20) == "Fire here and Sab..."
+    assert truncate(AT_NPC.format("Sable"), 20) == "An attack calls S..."
 
 
 def hunted_screen(repo_root, info, width, height, tier, presentation):

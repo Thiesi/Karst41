@@ -40,8 +40,12 @@ def build(title: str, rows: list[Row], cursor: int,
 
 
 def bar(value: float) -> str:
-    filled = max(0, min(10, int(value//10)))
-    return "["+"#"*filled+"."*(10-filled)+"]"
+    """One block per ten. Show the first fraction earned on an empty line."""
+    value = max(0.0, min(100.0, value))
+    full = int(value // 10)
+    fraction = value - 10 * full
+    last = "▌" if fraction >= 5 else "▒" if fraction >= 1 else "░" if fraction else ""
+    return "[" + ("█" * full + last).ljust(10, "·") + "]"
 
 
 def skill_menu(player: Player, content: ContentTree, cursor: int, now: float) -> dict[str, Any]:
@@ -131,7 +135,8 @@ def character_sheet(player: Player, content: ContentTree,
     gear_evasion = sum(content.items[items[iid].template].armour.evasion
         for iid in set(player.equipment.values()) if iid in items
         and content.items[items[iid].template].armour)
-    rows.append(Row("evasion", "Evasion", f"{mods.attribute(player, 'nerve')/3+mods.bonus('evasion')+gear_evasion:g}",
+    evasion = mods.attribute(player, 'nerve') / 3 + mods.bonus('evasion') + gear_evasion
+    rows.append(Row("evasion", "Evasion", f"{evasion:.1f}".removesuffix(".0"),
                     "Nerve / 3 plus equipment.\nCover is separate and is not counted twice."))
     base = character.attributes(player.archetype)
     for name, permanent in player.attributes.items():
@@ -201,12 +206,12 @@ def character_sheet(player: Player, content: ContentTree,
     body["papers"] = {
         "mode": "body", "heading": handle, "caption": caption, "facts": facts,
         "art": "record-" + player.archetype, "note": tip.body.strip() if tip else "",
-        "selection": chosen.detail,
+        "selection": chosen.detail, "points": player.progress.get("points", 0),
     }
     if chosen.id == "card" and card and card.introduction:
         # Keep the ordinary row and detail intact as a fallback. The seal
         # and the inscription get the space of the lease while it is open.
         body["papers"].update(mode="introduction", caption=card.name, facts=[address],
                               art="seal-" + fid, selection=message, note=intro.ink if met else intro.invitation)
-    body["hint"] = "S skills  Esc/B returns"
+    body["hint"] = "Up/Down reads the record. Points buy skills. Practice earns them too."
     return body

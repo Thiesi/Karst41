@@ -521,6 +521,10 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             seconds = str(service["seconds"]) + 's'
             stop = str(service["stop"])
             prefix = service["gate"] + ' ' if service.get('gate') else ''
+            # Keep one line even when 9 seconds becomes 89. Use the
+            # same short form as the sign, never abbreviate mid-word.
+            if service.get('short') and display_width(prefix + stop) + 5 > w:
+                stop = service['short']
             if display_width(prefix + stop) + len(seconds) + 2 > w:
                 line(prefix + stop, "panel_strong")
                 line(("held  " if service.get("held") else "") + seconds, "log_place")

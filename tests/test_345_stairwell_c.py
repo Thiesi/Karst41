@@ -161,6 +161,8 @@ def test_old_instructions_do_not_send_you_back_to_the_latch():
         assert lines[0] == 'Filed   /   ' + status
         assert 'At the time: ' + STEP.format(E='E', J='J') in lines
         assert not any(line.startswith('Next action:') for line in lines)
+        assert any(line.startswith('You wondered:') for line in lines)
+        assert not any(line.startswith('Open question:') for line in lines)
 
     filed('Earlier step')
     job.state = 'complete'
