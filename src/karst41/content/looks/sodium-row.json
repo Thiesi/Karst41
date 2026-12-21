@@ -32,7 +32,7 @@
   "marks": [
     {"at": [2, 10], "text": "← NEON STAIR", "role": "paint"},
     {"at": [5, 14], "text": "TIN HALO →", "role": "paint"},
-    {"at": [10, 12], "text": "NOBODY DRAWS", "role": "paint"},
+    {"at": [17, 15], "text": "NOBODY DRAWS", "role": "paint"},
     {"at": [30, 14], "text": "TIN HALO →", "role": "paint"},
     {"at": [55, 14], "text": "TIN HALO →", "role": "paint"},
     {"at": [58, 10], "text": "||||/ ||||/ ||||/ ||", "role": "paint"},

@@ -162,10 +162,11 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             if index < 0 and index != CHARTED_GROUND:
                 if places:
                     # #318 far sign: the server sent only the lettering, so
-                    # it is drawn as remembered text on black, never a wall.
+                    # it is drawn as text on black, never a wall.
                     sign = places.signs.get((vp['x'] + x, vp['y'] + y))
                     if sign is not None:
-                        target.put(sx, oy+y, sign[0].ljust(pitch), paint.known(paint(sign[1], 'ground_black')))
+                        ink = paint(sign[1], 'ground_black')
+                        target.put(sx, oy+y, sign[0].ljust(pitch), ink if places.illustrated else paint.known(ink))
                     else:
                         target.put(sx, oy+y, ' ' * pitch, paint.palette.style())
                 continue

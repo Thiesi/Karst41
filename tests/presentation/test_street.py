@@ -152,3 +152,45 @@ def test_a_public_elevation_can_only_dress_a_disclosed_wall() -> None:
     zone.terrain(buf, body, layout, paint)
     x, y = zone.origin(body, layout)
     assert buf.cells[y+1][x+2].glyph == ' '
+
+
+@pytest.mark.parametrize('tier', ('16', '256', 'truecolor'))
+def test_public_words_survive_the_edge_of_sight_without_illuminating_the_wall(tier: str) -> None:
+    def ink(ansi: int, cube: int, rgb: str) -> dict[str, dict[str, int | str]]:
+        return {key: {'default': value} for key, value in
+                [('16', ansi), ('256', cube), ('truecolor', rgb)]}
+
+    paint = Paint(Palette({'roles': {
+        'letter': ink(7, 253, '#cddce2'), 'floor': ink(8, 237, '#374151'),
+        'ground_black': ink(0, 16, '#000000'), 'guide': ink(11, 221, '#ffd559'),
+    }}, tier))
+    body = scene()
+    body.update(
+        looks={'theme': {}, 'marks': [{'at': [11, 6], 'text': 'STAIR', 'role': 'letter'}],
+               'signs': [{'at': [11, 5], 'text': 'PLAZA', 'role': 'guide'}]},
+        legend=[{'id': 'floor', 'plain': True}, {'id': 'wall', 'wall': True}],
+        charted=[[-1, -1, 1, 1, 1, 1, -1] + [1]*29] + [[0]*36 for _ in range(16)],
+    )
+    body['looks']['marks'].extend([
+        {'at': [41, 8], 'text': 'PRINT SHOP', 'role': 'letter'},
+        {'at': [5, 9], 'text': 'STAIR B', 'role': 'letter'},
+        {'at': [42, 10], 'text': '──────', 'role': 'letter'},
+    ])
+    body['tiles'][0][:7] = [-1, -1, -1, 1, 1, 1, -1]
+    body['tiles'][1][1:4] = [-1, -1, -1]
+    buf = CellBuffer(80, 24)
+    zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
+    for y, text, role in [(1, 'PLAZA', 'guide'), (2, 'STAIR', 'letter')]:
+        line = buf.cells[y][2:7]
+        assert ''.join(c.glyph for c in line) == text
+        assert {c.style.fg for c in line} == {paint(role).fg}
+    assert buf.cells[1][1].glyph == buf.cells[1][7].glyph == ' '
+    assert 'PRINT' not in buf.screen_text() and buf.cells[5][2].glyph != 'B'
+    assert buf.cells[6][36].glyph == '─'  # The edge cuts geometry normally.
+    # A withheld cell still cannot carry lettering.
+    body['charted'][1][2] = zone.CHARTED_GROUND
+    zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
+    assert buf.cells[2][3].glyph != 'T'
+    del body['street']
+    zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
+    assert buf.cells[1][2].style == paint.known(paint('guide', 'ground_black'))

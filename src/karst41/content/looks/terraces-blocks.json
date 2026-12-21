@@ -457,7 +457,15 @@
         67,
         4
       ],
-      "text": "VAT ROW ↑     LETTING OFFICE →",
+      "text": "VAT ROW ↑",
+      "role": "chalk"
+    },
+    {
+      "at": [
+        81,
+        4
+      ],
+      "text": "LETTING OFFICE →",
       "role": "chalk"
     },
     {

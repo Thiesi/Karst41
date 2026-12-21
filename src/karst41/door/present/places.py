@@ -18,6 +18,7 @@ class Places:
     look: dict[str, Any]
     viewport: dict[str, int]
     night: bool = False
+    illustrated: bool = False
 
     def __post_init__(self) -> None:
         # Protocol updates may mutate the caller's viewport dictionary.
@@ -47,10 +48,24 @@ class Places:
                     if previous not in merged:
                         merged[previous] = theme_over(previous, theme)
                     self.grounds[at] = merged[previous], centre
-        self.signs = {(sign['at'][0] + i, sign['at'][1]): (ch, sign['role'])
-                      for sign in self.look.get('signs', []) for i, ch in enumerate(sign['text'])}
-        self.marks = {(mark['at'][0] + i, mark['at'][1]): (ch, mark['role'])
-                      for mark in self.look.get('marks', []) for i, ch in enumerate(mark['text'])}
+        # A name cut down to a couple of letters against the edge of
+        # the viewport reads like another symbol. Only ink whole words.
+        self.signs: dict[tuple[int, int], tuple[str, str]] = {}
+        self.marks: dict[tuple[int, int], tuple[str, str]] = {}
+        self.words: set[tuple[int, int]] = set()
+        left = self.viewport['x'] if self.illustrated else 0
+        for field, dest in (('signs', self.signs), ('marks', self.marks)):
+            for mark in self.look.get(field, []):
+                x, y = mark['at']
+                text = mark['text']
+                word = self.illustrated and any(c.isalnum() for c in text)
+                if word and (x + len(text) - len(text.lstrip()) < left
+                             or x + len(text.rstrip()) > left + self.viewport['w']):
+                    continue
+                for i, ch in enumerate(text):
+                    dest[x+i, y] = ch, mark['role']
+                    if word and field == 'marks':
+                        self.words.add((x+i, y))
         self.facades: dict[tuple[int, int], Cell] = {}
         self.glints = {tuple(at) for at in self.look.get('glints', [])}
         self.cells: dict[tuple[tuple[int, int], str, bool, bool, bool], tuple[str, Style]] = {}
@@ -86,7 +101,12 @@ class Places:
         key = at, entry.get('id', ''), roof, beside_wall, live
         if key not in self.cells:
             glyph, style = self._cell(paint, entry, at, roof=roof, beside_wall=beside_wall)
-            self.cells[key] = glyph, style if live else paint.known(style)
+            sign = self.illustrated and entry.get('wall') and not roof and at in self.signs
+            word = (at in self.words and entry.get('plain') and not entry.get('ground_only'))
+            if not (live or sign):
+                dim = paint.known(style)
+                style = Style(style.fg, dim.bg, style.attrs, style.tier) if word else dim
+            self.cells[key] = glyph, style
         return self.cells[key]
 
     def _cell(self, paint: Paint, entry: dict[str, Any], at: tuple[int, int], *,
@@ -97,11 +117,13 @@ class Places:
                 return ' ', paint(theme.wall_fg, 'ground_black')
             if at in self.signs:
                 ch, role = self.signs[at]
-                return ch, paint(role, 'ground_black' if paint.tier == '16' else theme.wall_bg)
+                return ch, paint(role, 'ground_black' if self.illustrated or paint.tier == '16' else theme.wall_bg)
             return ('█', paint(theme.wall_fg)) if paint.tier == '16' else (' ', paint(theme.wall_fg, theme.wall_bg))
         if entry.get('plain'):
             if paint.tier == '16':
-                glyph = '·'
+                # Keep the seam at the wall. Elsewhere a broken weave
+                # gives ANSI furniture enough negative space to stand out.
+                glyph = ' ' if self.illustrated and stable(*at) % 3 == 0 else '·'
                 style = paint('floor')  # UI 2.2 ANSI floor: grey on black.
             else:
                 index = stable(*at) if theme.pattern == 'grain' else int(max(abs(at[0] - centre[0]) / 2, abs(at[1] - centre[1])))
@@ -111,6 +133,8 @@ class Places:
                 glyph = '·'
             if at in self.marks and not entry.get('ground_only'):
                 glyph, role = self.marks[at]
+                if at in self.words and role in ('paint', 'road', 'fibre'):
+                    role = 'chalk'
                 style = paint(role, 'ground_black' if paint.tier == '16' else theme.ground_bg)
             if glyph == ' ' and beside_wall:
                 glyph = '·'  # A painted space cannot erase the wall/floor distinction.
@@ -135,11 +159,13 @@ def for_frame(paint: Paint, body: dict[str, Any]) -> Places | None:
         return None
     saved = getattr(paint, 'place_cache', None)
     night = bool((body.get('street') or {}).get('night'))
+    illustrated = bool(body.get('street'))
     # The legend's current tile names don't change the floor beneath
     # the caller. A newly visible name must not rebuild a whole street.
     paintable = look if 'names' not in look else {k: v for k, v in look.items() if k != 'names'}
-    if saved is None or saved.look != paintable or saved.viewport != body['viewport'] or saved.night != night:
-        saved = Places(paintable, body['viewport'], night)
+    if (saved is None or saved.look != paintable or saved.viewport != body['viewport']
+            or saved.night != night or saved.illustrated != illustrated):
+        saved = Places(paintable, body['viewport'], night, illustrated)
         saved.load_walls(paint)
         paint.place_cache = saved
     return saved

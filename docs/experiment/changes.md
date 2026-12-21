@@ -310,3 +310,19 @@ validated `told` and `not_told` conditions can refer only to these
 exchanges. This proposes a small addition to Entities §1.11 and
 a piece of personal fiction under Game §13.4. The cook, like any
 other speaker, has to be present for you to have the conversation.
+
+## Small windows and signs
+
+The 80-column window gets a separate six-row composition of the vats,
+the Row, the Halo, the Hub, the Plaza and the balconies. In particular
+the bronze front and paired headlamps replace a strip of yellow pixels
+at Central. Drawings stay at the same native resolution. Figures still
+come from disclosed actors and yield to lettering.
+
+On illustrated streets public shop signs and pavement words keep one
+ink across the edge of sight. A cut at the horizontal edge still shows
+rails and lines, but waits for a complete word. The client can never
+draw a marking on a ground-only cell. A far sign carries its own letters
+on black without a wall. Plain ground stays subdued in memory, and on
+ANSI the broken pattern keeps a seam beside every wall. These are
+intentional changes to the earlier P6 dimming and floor rules.
