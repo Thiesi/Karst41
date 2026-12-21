@@ -365,6 +365,9 @@ class Dialogue:
         self.menus[session.id] = TalkerMenu(contact, text, tick, caller.zone,
                                           caller.position, int(caller.behaviour.get('hit_serial', 0)))
         self.reply(session, text)
+        # A refused or failed introduction, or walking away during
+        # the write, is not a meeting. Only a page can end the errand.
+        self.game.lesson(self.game.players[session.player_id], "talk_opened", contact.talker)
         return True
 
     def undo_meeting(self, player: Any, talker: str, *, forget: bool = True, visits: int | None = None,
@@ -409,8 +412,6 @@ class Dialogue:
                 raise ValueError(reason)
         talker = self.content.dialogue[contact.talker]
         player = self.game.players.get(session.player_id)
-        if player is not None:
-            self.game.lesson(player, "talk_opened", talker.id)
         facts = self.facts(session, talker)
         chosen = evaluate(talker, facts, self.world.zones[contact.zone].rng)
         line = chosen.text

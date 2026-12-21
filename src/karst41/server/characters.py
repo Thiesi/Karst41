@@ -421,6 +421,8 @@ class Characters:
         self._place(session, player)
         self.wakes.pop(session.id, None)
         self.screens.pop(session.id, None)
+        from karst41.server.script import reconcile_meeting
+        reconcile_meeting(player.progress)
         player.progress.pop("offline_at", None)
         player.update_personhood(self.identity(session.user_id), self.clock.now_utc())
         self.queue("save", session.user_id, player, immediate=True)

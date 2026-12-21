@@ -86,6 +86,18 @@ def fresh() -> dict[str, Any]:
             "beat_tick": None, "steps": 0, "pos": None, "read": False, "done": False, "seen": []}
 
 
+def reconcile_meeting(progress: dict[str, Any]) -> None:
+    """A saved introduction outlives a stale copy of the runner (#220 beat 10).
+
+    Older records can hold an unfinished opening even after Vesper's
+    page. A settlement copied the record while the runner kept speaking.
+    """
+    if "vesper" in progress.get("met_talkers", ()):
+        progress.pop("errand", None)
+        if state := progress.get("opening"):
+            state["done"], state["queue"] = True, []
+
+
 # The opening follow-up (#316, technical lead's ruling 4): a prompt is stale,
 # and skipped rather than spoken, once its action is done. A line armed by the
 # key's trigger is stale once the value's trigger has fired: "Read me the
@@ -229,6 +241,10 @@ class Opening:
                         if x.player_id == player.id and not x.closed and x.id in self.states), None)
         if session is not None:
             self.push(session, key, value)
+        # Leave the hall and sign off and the runner ends. The card
+        # still has to clear when her page opens on the next visit.
+        if key == "talk_opened" and value == "vesper" and player.progress.pop("errand", None):
+            self.game.queue("save", player.bbs_user_id, player, immediate=True)
 
     def push(self, session: Session, name: str, value: Any = True) -> None:
         state = self.states.get(session.id)
@@ -244,7 +260,9 @@ class Opening:
             self.finish(state)
             player = self.game.players.get(session.player_id)
             if player is not None:
-                player.progress.pop("errand", None)  # The errand clears on Vesper's page (#220 beat 10).
+                # Commerce can have replaced progress since start().
+                # tick() retires this state before disconnect can save it.
+                player.progress["opening"] = state
         if name == "kit_issued":
             player = self.game.players.get(session.player_id)
             if player is not None:
