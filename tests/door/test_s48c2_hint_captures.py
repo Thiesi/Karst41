@@ -28,7 +28,10 @@ GOLDEN = Path("tests/presentation/golden/s48c2-hint")
 HINT = "Arrow keys walk. Follow the line on the floor."
 # Frame 3: beside Vantongeren, the hall's longest E label (talk to Dr. Ilse
 # Vantongeren) with the longest hint: at 80x24 the context takes its short form.
-FRAMES = (("1_no_context", (6, 5)), ("2_e_context", (19, 14)), ("3_worst", (14, 7)))
+# There is an E action beside the bed now. Keep the first view as
+# well as the no-context control two steps from it.
+FRAMES = (("1_no_context", (4, 6)), ("2_e_context", (19, 14)), ("3_worst", (14, 7)),
+          ("5_rail", (6, 5)))
 
 
 @pytest.mark.parametrize("width,height", [(80, 24), (132, 50)])
@@ -55,6 +58,10 @@ def test_s48c2_lesson_hint_row_captures(info: DoorInfo, repo_root: Path, width: 
         assert "Ctrl-X" not in hint_row and "? help" in hint_row
         if name == "3_worst" and width == 80:
             assert "E talk to Vantongeren  ? help" in hint_row   # The short form: the last whole word.
+        if name == "5_rail":
+            assert "E inspect Gurney rail  ? help" in hint_row
+        if name == "1_no_context":
+            assert "E inspect" not in hint_row
         check(repo_root, request, f"s48c2_hint_{name}_{width}x{height}_{tier}", terminal, tier)
         if name == "1_no_context":
             # Frame 4: the walk key is used once; the full key-help row comes back.

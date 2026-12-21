@@ -323,7 +323,8 @@ def test_an_unread_body_talks_to_vantongeren_and_hears_it_again(game: HeadlessSe
     act(game, client, Frame("key", {"k": "e", "t": 0}))
     view = manager.sim.external_views[client.session.id]
     assert view[0] == "menu" and view[1]["kind"] == "talker"
-    assert view[1]["detail"].startswith("Open your eyes slowly.")
+    assert view[1]["detail"].startswith("You're a Wake. Sablier grew you here.")
+    assert "ninety days are leased" in view[1]["detail"]
     assert [a["label"] for a in view[1]["actions"]] == [
         "Hear it again", "Ask about Vesper", "Why ninety days?", "Who names us?",
         "What happened to my memories?", "Which card would you take?"]
