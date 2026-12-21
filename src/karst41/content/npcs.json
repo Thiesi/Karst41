@@ -480,6 +480,7 @@
     },
     {
       "id": "npc-resident",
+      "dialogue": "resident",
       "name": "Block resident",
       "faction": null,
       "grade": 1,

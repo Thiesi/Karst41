@@ -37,6 +37,8 @@ class Characters:
         self.identities = deepcopy(state.get("identities", {}))
         self.serial, self.cap = state.get("serial", 0), max(1, int(state.get("cap") or 1))
         self.sim = ZoneSimulation(world, sessions, clock, "vatside-wake-hall", keymap)
+        for player in self.players.values():
+            self.sim.quilts.restore(player.progress.get('told', {}))
         self.sim.me_provider = self.me
         self.sim.access_provider = self.access
         # S48 (#220 beat 7): an unread body cannot leave the hall; the street
@@ -735,7 +737,9 @@ class Characters:
         elif action == "delete":
             self.deleting.discard(effect["player"]["id"])
             if not error:
-                self.players.pop(effect["player"]["id"], None)
+                former = self.players.pop(effect["player"]["id"], None)
+                if former:
+                    self.sim.quilts.restore(former.progress.get('told', {}), -1)
                 for iid in [key for key, item in self.items.items() if item.owner == effect["player"]["id"]]:
                     self.items.pop(iid)
                     self.item_templates.pop(iid, None)

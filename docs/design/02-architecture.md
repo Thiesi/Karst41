@@ -658,6 +658,11 @@ only from what this caller may know. For presentation that means:
   interior or in an instanced zone. The validator checks this. The
   server sends it only when its tile is known to the caller; otherwise
   the door chooses a viewpoint from tiles in the view.
+- **Quilt (experiment).** A visible stitch board can carry the three
+  aggregate counts from game §13.4 in `street.stitches`. Withhold the
+  counts unless the corresponding object appears in this view and a
+  local observation selects the cloth. Never send anyone else's reply
+  record, name, or order of arrival with the counts.
 - **City Map.** Only districts and zones the caller has visited are
   named.
 - **Client memory.** The door may keep what views have sent this caller

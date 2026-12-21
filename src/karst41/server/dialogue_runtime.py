@@ -872,7 +872,9 @@ class Dialogue:
         answer = next(line.text for line in talker.lines if line.id == offer.ref)
         player = self.game.players[session.player_id]
 
-        def spoken(success: bool) -> None:
+        def spoken(success: bool, *, already: bool = False) -> None:
+            if success and not already and talker.stitches:
+                self.sim.quilts.stitch(talker.id, offer.ref)
             if session.closed or session.player_id != player.id:
                 return
             if not success:
@@ -885,7 +887,7 @@ class Dialogue:
         progress = deepcopy(player.progress)
         told = progress.get('told', {})
         if offer.ref in told.get(talker.id, ()):
-            spoken(True)
+            spoken(True, already=True)
             return
         # The installed replies bound the size of the personal record.
         replies = set(told.get(talker.id, ())) | {offer.ref}
@@ -941,7 +943,8 @@ class Dialogue:
         actor = self.world.zones[contact.zone].actors.get(contact.target)
         viewer = self.sim.avatars[session.user_id].actor
         label = presentation.name(actor, viewer, self.content) if actor else talker.name
-        return Interaction(Focus(contact.target, label, 'talk to'), contact,
+        verb = 'inspect' if talker.stitches else 'talk to'
+        return Interaction(Focus(contact.target, label, verb), contact,
                            None if contact.lattice else contact.tile,
                            actor.id if actor else None, kind='dialogue')
 

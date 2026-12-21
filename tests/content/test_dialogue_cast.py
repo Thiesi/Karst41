@@ -33,7 +33,7 @@ HELD_RECORDS |= {'s19-sab-s1-1-retrieval', 's19-sab-s1-2-provenance', 's19-sab-s
 HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-wake-hall).
 WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
            'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
-           'stall': 'npc-hub-noodles', 'mender': 'npc-mender',
+           'stall': 'npc-hub-noodles', 'mender': 'npc-mender', 'resident': 'npc-resident',
            'complaints': 'npc-complaints', 'linen': 'npc-linen', 'patient': 'npc-patient',
            'photographer': 'npc-photographer', 'fountain': 'npc-fountain',
            'cleaner': 'npc-cleaner', 'petitioner': 'npc-petitioner', 'plaza-resident': 'npc-civilian'}
@@ -56,7 +56,9 @@ STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
 # The street intercoms and the public telephone cells.
-WIRED = {('sodium-row', 'row-stage'): 'sound-check',
+WIRED = {('terraces-lobby', 'lobby-concierge'): 'concierge',
+         ('terraces-lobby', 'lobby-mailboxes'): 'mailbox-quilt',
+         ('sodium-row', 'row-stage'): 'sound-check',
          ('sodium-row', 'row-ticket-tout'): 'row-booth',
          ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
 PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',

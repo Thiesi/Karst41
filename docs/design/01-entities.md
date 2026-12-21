@@ -604,7 +604,16 @@ unskippable fallback. Required instructions, costs, warnings and clues
 must use `required: true`. Machine-mind records retain both voice tags;
 their lines never resolve the identity question.
 
-Offers are `kind (contract, vendor, service, recruit, travel, ask, read,
+**Experimental branch.** A `tell` is a question with a durable reply.
+Record only the speaker and reply keys in the character's
+`progress.told`. Optionally, a terminal names three explicit
+`stitches` in row order. Exactly these three tell offers must each
+require all three replies to be absent. An observation can refer to
+the board by local object ID (`quilt`). See game §13.4 and architecture
+§5.5.4. Other experimental offer fields and their uses are recorded
+in [the change log](../experiment/changes.md).
+
+Offers are `kind (contract, vendor, service, recruit, travel, ask, tell, read,
 forecast), label, hotkey, ref, when[]`, and `asks` for an ask. A **read**
 offer (S48c2) opens the text assets `<ref>-1`, `<ref>-2`, ... as pages. A
 **forecast** offer (#316) sells the city's next event read at the price the

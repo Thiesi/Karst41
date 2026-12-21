@@ -32,6 +32,31 @@
       "required": true
     },
     {
+      "id": "gold",
+      "text": "Your third bar's crooked too. My mother had one of those. You could find her in a whole wall of washing.",
+      "when": [
+        "told mailbox-quilt wait",
+        "told mender stitch"
+      ],
+      "required": true
+    },
+    {
+      "id": "blue",
+      "text": "I put blue on the school bags. You want a child to know their way back even if they can't read.",
+      "when": [
+        "told mailbox-quilt safe"
+      ],
+      "required": true
+    },
+    {
+      "id": "amber",
+      "text": "I see you've put a light on for us. Leave yours on. Some of them come in very late.",
+      "when": [
+        "told mailbox-quilt home"
+      ],
+      "required": true
+    },
+    {
       "id": "stays",
       "text": "Still there. Good. They make up a bed in your size. Never a shirt.",
       "when": [
@@ -45,6 +70,12 @@
       "when": [
         "first_meeting"
       ],
+      "required": true
+    },
+    {
+      "id": "hem",
+      "text": "Wait for me. I leave the shirt out. If you like, sew a square of your own on the quilt in the lobby. Just under the mailboxes.",
+      "when": [],
       "required": true
     },
     {
@@ -88,6 +119,16 @@
       "ref": "line",
       "asks": "A whole street of clean washing. Does it stay up?",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Three yellow bars?",
+      "hotkey": "q",
+      "ref": "hem",
+      "asks": "Do those little bars mean anything?",
+      "when": [
+        "told mender stitch"
+      ]
     }
   ],
   "barks": [

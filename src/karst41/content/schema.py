@@ -126,6 +126,9 @@ class Observation:
     after_tell: tuple[str, str] | None = None
     """A detail remembered after an exchange with a named speaker."""
 
+    quilt: str = ""
+    """A visible local object with three public rows of stitching."""
+
 
 @dataclass(frozen=True)
 class Service:
@@ -1573,6 +1576,8 @@ class DialogueNode:
     machine_mind: bool = False
     """Scripted machine-mind encounters need a line in each voice."""
     schema: int = CONTENT_SCHEMA
+    stitches: tuple[str, ...] = ()
+    """An opt-in cloth. Only these three replies contribute to public totals."""
 
 
 # --- scripts: the opening's beats (S48c2, #220 section 4) -------------------

@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "mailbox-quilt",
+  "name": "Mailbox quilt",
+  "title": "Over the mailboxes",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "wait",
+      "text": "You stitch three bars side by side. The last comes out crooked. You leave it that way.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "safe",
+      "text": "The thread pulls tight. A tram running out on the blue line, turning, coming back.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "You make a little square of light. For someone walking up the steps in the dark.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "your-gold",
+      "text": "The three yellow bars lean a little to the right. You can pick yours out by touch.",
+      "when": [
+        "told mailbox-quilt wait"
+      ],
+      "required": true
+    },
+    {
+      "id": "your-blue",
+      "text": "Your tram stripe runs up and down under the light. The seam holds.",
+      "when": [
+        "told mailbox-quilt safe"
+      ],
+      "required": true
+    },
+    {
+      "id": "your-red",
+      "text": "You can cover your window with a thumb. When you take it away, the light comes back.",
+      "when": [
+        "told mailbox-quilt home"
+      ],
+      "required": true
+    },
+    {
+      "id": "instructions",
+      "text": "You can sew one square here, for good. Everyone sees the pattern. No names. Three needles hang by their threads.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Yellow bars. Wait for me.",
+      "hotkey": "w",
+      "ref": "wait",
+      "asks": "Wait for me.",
+      "when": [
+        "not_told mailbox-quilt wait",
+        "not_told mailbox-quilt safe",
+        "not_told mailbox-quilt home"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Blue stripe. Come back safe.",
+      "hotkey": "s",
+      "ref": "safe",
+      "asks": "Come back safe.",
+      "when": [
+        "not_told mailbox-quilt wait",
+        "not_told mailbox-quilt safe",
+        "not_told mailbox-quilt home"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Lit window. I'm home.",
+      "hotkey": "h",
+      "ref": "home",
+      "asks": "I'm home.",
+      "when": [
+        "not_told mailbox-quilt wait",
+        "not_told mailbox-quilt safe",
+        "not_told mailbox-quilt home"
+      ]
+    }
+  ],
+  "barks": [],
+  "stitches": [
+    "wait",
+    "safe",
+    "home"
+  ]
+}

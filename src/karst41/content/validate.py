@@ -2643,6 +2643,16 @@ class _Validator:
                 for tag in ("CUST", "TEN"):
                     if tag not in tags:
                         self.report(*owner, f"a machine-mind talker needs a {tag} line")
+            if node.stitches:
+                # The only public exchange. No ordinary teller can opt in by
+                # accident, and each record contributes to at most one row.
+                choices = [o for o in node.offers if o.kind == "tell"]
+                gates = {f"not_told {did} {ref}" for ref in node.stitches}
+                if (not node.terminal or node.machine_mind or len(node.stitches) != 3
+                        or len(gates) != 3 or len(choices) != 3
+                        or {o.ref for o in choices} != set(node.stitches)
+                        or any(not gates.issubset(o.when) for o in choices)):
+                    self.report(*owner, "a public quilt needs three mutually exclusive terminal replies")
             if len(node.offers) > TALK_OFFERS_MAX:
                 self.report(*owner, f"{len(node.offers)} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
             hotkeys: set[str] = set()

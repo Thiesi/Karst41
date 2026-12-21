@@ -128,6 +128,13 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                 record = body['me']
                 fields = {'{name}': record.get('name', ''), '{lease}': lease_row(record),
                           '{grade}': 'G' + str(record.get('grade', '')), '{clock}': record.get('clock', '')}
+                for i, count in enumerate(street.get('stitches', ())):
+                    # Six samples along each hem. The number beside them
+                    # still changes when every space is full.
+                    thread = ('║║║', '▀▄▀', '▌█▐')[i]
+                    marks = ' '.join(thread if j < count else ' · ' for j in range(6))
+                    total = str(count) if count <= 99999 else '99999+'
+                    fields[f'{{hem-{i+1}}}'] = f'{marks} {total:>6}'
                 for train in body.get('timetable', ()):
                     # The assigned platform stays the same even if this caller
                     # is boarding the second service, now first on the board.

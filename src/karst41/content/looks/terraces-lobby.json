@@ -1,8 +1,11 @@
 {
   "schema": 1,
   "id": "terraces-lobby",
-  "map_cell": [2, 0],
-  "map_note": "Two sets of keys under the mat. Upstairs and downstairs.",
+  "map_cell": [
+    2,
+    0
+  ],
+  "map_note": "Five doors, one lobby. Ask the concierge about the mail.",
   "theme": "core-street",
   "regions": [
     {"rect": [1, 1, 32, 5], "theme": "core-lane"},
@@ -13,53 +16,219 @@
   ],
   "signs": [
     {"at": [1, 0], "text": " STREET ", "role": "thing_sign_amber"},
-    {"at": [12, 0], "text": " RECEPTION ", "role": "thing_sign_blue"},
+    {"at": [25, 0], "text": " PARCELS ", "role": "thing_sign_blue"},
     {"at": [25, 23], "text": " RESIDENTS ", "role": "thing_sign_amber"}
   ],
   "marks": [
     {"at": [9, 3], "text": "╔══════════╗", "role": "brass"},
     {"at": [9, 4], "text": "╚═══", "role": "seat"},
     {"at": [14, 4], "text": "═════╝", "role": "seat"},
-    {"at": [10, 7], "text": "╔══╤══╗", "role": "chalk"},
-    {"at": [10, 8], "text": "║  ", "role": "road"},
-    {"at": [16, 8], "text": "║", "role": "road"},
     {"at": [10, 9], "text": "╚══╧══╝", "role": "chalk"},
-    {"at": [11, 10], "text": "1 2 3", "role": "letter"},
-    {"at": [6, 13], "text": "╔╤╤╤╤╤╤╤╗", "role": "brass"},
-    {"at": [6, 14], "text": "╟┼┼┼┼┼┼┼╢", "role": "brass"},
-    {"at": [6, 15], "text": "╚╧╧╧", "role": "brass"},
-    {"at": [11, 15], "text": "╧╧╧╝", "role": "brass"},
-    {"at": [24, 10], "text": "TENANCY", "role": "window_cool"},
     {"at": [3, 18], "text": "╤═════╤═════╤═════╤═════╤═════╤", "role": "road"},
     {"at": [5, 20], "text": "└─┘", "role": "seat"},
     {"at": [11, 20], "text": "└─┘", "role": "seat"},
     {"at": [17, 20], "text": "└─┘", "role": "seat"},
     {"at": [23, 20], "text": "└─┘", "role": "seat"},
-    {"at": [29, 20], "text": "└─┘", "role": "seat"}
+    {"at": [29, 20], "text": "└─┘", "role": "seat"},
+    {"at": [3, 5], "text": "1 ←", "role": "letter"},
+    {"at": [24, 7], "text": "PARCELS ↑", "role": "letter"},
+    {"at": [20, 8], "text": "→ JACK", "role": "window_cool"},
+    {"at": [4, 10], "text": "↓ QUILT", "role": "brass"},
+    {"at": [12, 10], "text": "15 17", "role": "letter"},
+    {"at": [25, 12], "text": "──┘", "role": "window_cool"},
+    {"at": [29, 12], "text": "└──", "role": "window_cool"},
+    {"at": [26, 15], "text": "FREE", "role": "seat"},
+    {"at": [26, 16], "text": "POTS", "role": "seat"},
+    {"at": [3, 17], "text": "╔═══════════╗", "role": "seat"}
   ],
   "observations": [
-    {"rect": [1, 1, 7, 5], "text": "A pair of wet shoes waits on a square of newsprint."},
-    {"rect": [1, 5, 16, 5], "text": "The lift hums past the last number on the dial."},
-    {"rect": [1, 11, 17, 7], "text": "You can tell which boxes get touched every day."},
-    {"rect": [24, 9, 10, 7], "text": "The terminal keys spell RENT in clean plastic."},
-    {"rect": [1, 18, 38, 5], "text": "Five locks. A line of little teeth marks in the key."},
-    {"text": "The smell of soup gets into the lift cables.", "night": "You hear someone tune a radio through the wall."}
+    {
+      "rect": [
+        8,
+        1,
+        13,
+        5
+      ],
+      "picture": "scene-ledge",
+      "text": "The brass bell has a dent the size of your thumb."
+    },
+    {
+      "rect": [
+        6,
+        6,
+        14,
+        5
+      ],
+      "picture": "scene-cage",
+      "open_door": "lobby-lift",
+      "text": "The cage is here. A blank key takes your thumbprint."
+    },
+    {
+      "rect": [
+        6,
+        6,
+        14,
+        5
+      ],
+      "text": "The grille shuts. You hear cloth brush past."
+    },
+    {
+      "rect": [
+        2,
+        10,
+        16,
+        8
+      ],
+      "picture": "scene-quilt",
+      "quilt": "lobby-mailboxes",
+      "text": "The last yellow bar pulls a little to the right.",
+      "after_tell": [
+        "mailbox-quilt",
+        "wait"
+      ]
+    },
+    {
+      "rect": [
+        2,
+        10,
+        16,
+        8
+      ],
+      "picture": "scene-quilt",
+      "quilt": "lobby-mailboxes",
+      "text": "A blue line runs through it. You put it there.",
+      "after_tell": [
+        "mailbox-quilt",
+        "safe"
+      ]
+    },
+    {
+      "rect": [
+        2,
+        10,
+        16,
+        8
+      ],
+      "picture": "scene-quilt",
+      "quilt": "lobby-mailboxes",
+      "text": "One small window. You know who left the light on.",
+      "after_tell": [
+        "mailbox-quilt",
+        "home"
+      ]
+    },
+    {
+      "rect": [
+        2,
+        10,
+        16,
+        8
+      ],
+      "picture": "scene-quilt",
+      "quilt": "lobby-mailboxes",
+      "text": "A needle for every colour. You can sew here."
+    },
+    {
+      "rect": [
+        2,
+        11,
+        16,
+        7
+      ],
+      "text": "The tin smell of the mail back home. Back where?"
+    },
+    {
+      "rect": [
+        1,
+        1,
+        8,
+        6
+      ],
+      "text": "Five front doors. The mat says wipe both feet."
+    },
+    {
+      "rect": [
+        24,
+        9,
+        10,
+        6
+      ],
+      "text": "The jack is warm. A slip reads NO LETTINGS."
+    },
+    {
+      "rect": [
+        21,
+        1,
+        17,
+        6
+      ],
+      "text": "Packets of tea sit on top of a stack of notices."
+    },
+    {
+      "rect": [
+        30,
+        14,
+        9,
+        4
+      ],
+      "text": "A chipped cup has a new shoot in it."
+    },
+    {
+      "rect": [
+        1,
+        18,
+        38,
+        5
+      ],
+      "text": "Five brass slots. No keys on offer here."
+    },
+    {
+      "text": "A cough from the ceiling. Someone laughs below.",
+      "night": "You hear someone tune a radio through the wall."
+    }
   ],
   "labels": {
-    "lobby-mailboxes": "Mailboxes",
+    "lobby-mailboxes": "Quilt",
     "lobby-concierge": "Concierge",
-    "lobby-public-terminal": "Letting",
+    "lobby-public-terminal": "Public jack",
     "lobby-lift": "Lift",
     "to-blocks": "Street"
   },
   "ways": [
-    [13, 4, "Concierge", "The ledge has a hollow the size of a forearm. Stand here to ask."],
-    [10, 15, "Mailboxes", "The names change more often than the keys."],
-    [28, 12, "Public terminal", "Jack in by the leases. The keys have little paper hoods over them."],
-    [2, 2, "Block Street", "Back out to the hatch and the letting office."]
+    [
+      13,
+      4,
+      "Concierge",
+      "The ledge has a hollow the size of a forearm. Ask about callers or vacancies."
+    ],
+    [
+      10,
+      15,
+      "Mailbox quilt",
+      "Take a needle. Leave a square for the next person."
+    ],
+    [
+      28,
+      12,
+      "Public terminal",
+      "A jack under the parcel shelves. The letting list is closed."
+    ],
+    [
+      13,
+      8,
+      "Lift",
+      "A brass cage in the middle of the lobby. The gate works. Only the mail goes up."
+    ],
+    [
+      2,
+      2,
+      "Block Street",
+      "All five entrances lead in here. You come out under the first block, by the tram end of the street."
+    ]
   ],
   "people": {
     "Block resident": {
+      "face": "face-resident",
       "detail": "A folded paper turned address out, ready to try the slots.",
       "moments": [
         "A resident sorts small brass keys by touch.",
@@ -67,5 +236,62 @@
       ],
       "night": "Someone holds a bill up to the lift light."
     }
+  },
+  "facades": [
+    [9, 1, "lobby-hooks"],
+    [22, 2, "lobby-parcels"],
+    [9, 6, "lobby-cage"],
+    [9, 8, "lobby-left"],
+    [14, 8, "lobby-right"],
+    [4, 12, "lobby-slots"],
+    [5, 15, "lobby-stripes"],
+    [11, 15, "lobby-squares"],
+    [23, 9, "lobby-let"],
+    [18, 13, "lobby-bench"],
+    [32, 14, "lobby-pots"]
+  ],
+  "landings": {
+    "Concierge": [
+      [
+        13,
+        4
+      ],
+      [
+        12,
+        4
+      ],
+      [
+        14,
+        4
+      ]
+    ],
+    "Mailbox quilt": [
+      [
+        10,
+        16
+      ],
+      [
+        9,
+        16
+      ],
+      [
+        11,
+        16
+      ]
+    ],
+    "Lift": [
+      [
+        13,
+        9
+      ],
+      [
+        12,
+        9
+      ],
+      [
+        14,
+        9
+      ]
+    ]
   }
 }

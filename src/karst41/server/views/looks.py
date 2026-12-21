@@ -11,13 +11,15 @@ from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, them
 
 def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
            objects: list[dict[str, Any]], exits: list[str],
-           told: Mapping[str, Sequence[str]] | None = None) -> dict[str, Any]:
+           told: Mapping[str, Sequence[str]] | None = None,
+           quilts: Mapping[str, tuple[int, ...]] | None = None) -> dict[str, Any]:
     """Only the current observation and signs for already visible fixtures.
 
     Never send the list of vantage points or the position of an unseen
     object. A sign names the public fixture, never its current state.
     """
     caption, picture = '', ''
+    threads: tuple[int, ...] = ()
     for sight in look.observations:
         if sight.rect is not None:
             x, y, w, h = sight.rect
@@ -33,13 +35,19 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
         if sight.disabled and not any(
                 o['id'] == sight.disabled and o['state'].get('enabled') is False for o in objects):
             continue
+        if sight.quilt:
+            if (not quilts or sight.quilt not in quilts
+                    or not any(o['id'] == sight.quilt for o in objects)):
+                continue
+            threads = quilts[sight.quilt]
         caption = sight.night if night and sight.night else sight.text
         picture = sight.picture
         break
     labels = [[*ex.tile, look.labels[ex.id]] for ex in zone.meta.exits
               if not ex.hidden and ex.id in exits and ex.id in look.labels]
     labels.extend([o['x'], o['y'], look.labels[o['id']]] for o in objects if o['id'] in look.labels)
-    return {'night': night, 'line': caption, 'labels': labels, **({'scene': picture} if picture else {})}
+    return {'night': night, 'line': caption, 'labels': labels,
+            **({'scene': picture} if picture else {}), **({'stitches': list(threads)} if threads else {})}
 
 
 def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int]:

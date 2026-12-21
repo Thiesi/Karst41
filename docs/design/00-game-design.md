@@ -2532,6 +2532,13 @@ within six tiles, defaults to a 90-second per-talker interval, and stays
 silent while anyone is interacting. Authored bark intervals may differ.
 Talking never pauses the world or changes the location's safety rules.
 
+**Local experiment only, pending adoption.** One optional public
+square per character on the lobby quilt. Wait for me, come back safe
+or I'm home. The permanent choice is made at the needles, announced
+as public before selection. Count only occupied squares of saved
+characters. Their deletion takes the squares with them. No names,
+items, charges, effects on tenancy or effect on the season.
+
 ### 13.5 Population switches
 
 A node has a handful of players (pillar 6). Systems built for a crowd

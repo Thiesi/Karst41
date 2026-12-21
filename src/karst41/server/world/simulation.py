@@ -18,6 +18,7 @@ from karst41.server.views.zone_view import Perception, build
 from karst41.server.views import by_street, presentation, tram
 from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
+from karst41.server.world.quilts import Quilts
 from karst41.server.world.registry import World
 from karst41.server.world.exits import DepartureHolds, Travel, permitted, schedule
 from karst41.server.world.city import connections, first_sign, itinerary, overview, page_lines, stops
@@ -78,6 +79,7 @@ class ZoneSimulation:
         self.overlays: dict[str, object] = {}
         self.external_views: dict[str, tuple[str, dict[str, Any]]] = {}
         self.departures = DepartureHolds()
+        self.quilts = Quilts(world.content)
         self.locked_exits: set[tuple[str, str]] = set()  # S15-owned control state.
         self.arrival_hook: Callable[[Session, Avatar], None] = lambda session, avatar: None
         self.scout_provider: Callable[[Session], tuple[set[tuple[int,int]],set[str]]] = lambda session:(set(),set())
@@ -708,17 +710,18 @@ class ZoneSimulation:
             # Like inventory, durable dialogue replaces the player's record
             # on commit. Only the matching observation goes over the wire.
             told = self.told_provider(session)
+            quilts = self.quilts.totals.get(zone.id)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
                      services, bool(avatar.travel), by_street.period(ctx.tick, zone.id),
                      self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
-                     told, self.speech_provider(session))
+                     quilts, told, self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
                 continue
             scouted,scouted_actors = self.scout_provider(session)
             body = build(avatar.actor, zone, avatar.perception, self.world.content,
                          session.caps["width"], session.caps["height"], local, night, ctx.tick,
-                         scouted,scouted_actors, self.cover_relation_provider, told)
+                         scouted,scouted_actors, self.cover_relation_provider, told, quilts)
             body["me"].update(self.me_provider(session))
             body["me"].update(self.place_context(avatar.actor))
             if self.target_provider:

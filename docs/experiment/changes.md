@@ -825,3 +825,40 @@ toward the post with the tally marks and comes to rest under the
 lit cans. The back passage has a different horizon. Public directional
 arrows use the same legibility rule as text over ordinary public floor.
 A mark cannot carry a direction into an unknown cell.
+
+### What someone else did while you were out
+
+For adoption review, game §13.4, entities §1.11, architecture §5.5.4.
+All five entrances lead to the same lobby. The letterboxes have a
+public quilt. Leave a single stitch for the next person passing
+through. The three coloured rows carry a sample of the first six
+marks and a total (shown as 99999+ beyond five digits). No names.
+One saved character, one square. The player can leave before touching
+a needle. The public mark lasts as long as that character does.
+
+No new store, input text, timed activity feed or scan of other
+people's records per view. Rebuild once from saved choices, update
+after successful writes, withdraw on successful character deletion.
+On the wire only three integers, only while the board is visible in
+its authored scene. Other uses of `tell` remain private. Someone next
+to you could still infer which square you added from the change.
+The laundry hand's three yellow bars, the crooked last stitch,
+the return greeting at the desk and the coat at the hatch connect
+the pieces without requiring Vesper's job. The concierge answers
+a question about a caller using your own history with the laundry,
+never a log of other players.
+
+There are now solid shelves, a bell desk, gate, letterboxes and
+jack in the shared lobby. The five old doors remain off the letting
+list. None of the live anchors supplies S18's private vestibule and
+housing geometry. The future handoff in S25 still calls for at least
+24 tested premises. No rents, keys, vacant flats, new routes or
+access to a missing floor are sold here. The street exit still comes
+out under the first block. The walk in each direction names it.
+
+`tests/presentation/test_mailbox.py` checks the three personal
+responses in four layouts, a second reader during a rejected write,
+leaving while it saves, a restart in reverse roster order, deletion
+and the validator's boundary between a private speaker and a board.
+The authority for any future variation is the explicit stitch list,
+never a name guessed from a reply.

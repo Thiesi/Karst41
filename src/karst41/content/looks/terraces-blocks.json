@@ -854,6 +854,7 @@
   ],
   "people": {
     "Block resident": {
+      "face": "face-resident",
       "detail": "A meal tin wrapped in yesterday's rent sheet.",
       "moments": [
         "A resident shifts a hot tin from hand to hand.",
