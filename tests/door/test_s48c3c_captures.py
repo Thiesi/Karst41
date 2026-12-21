@@ -17,7 +17,9 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import load_content
+from karst41.door.cells import CellBuffer
 from karst41.door.model import Display
+from karst41.door.present import street
 from karst41.server.clock import TICK_HZ
 from tests.character_helpers import create, place
 from tests.fake_terminal import FakeTerminal
@@ -56,9 +58,16 @@ def wake(repo_root: Path, width: int, height: int):
     return game, client
 
 
-def map_rows(terminal: FakeTerminal, model: Display) -> list[str]:
-    area = model.layout.viewport
-    return [row[area.x:area.right] for row in terminal.screen_text().splitlines()[area.y:area.bottom]]
+def tiles(terminal: FakeTerminal, model: Display, x: int, y: int, length: int = 1) -> str:
+    """Read the actual terminal cells across a world row at either map pitch."""
+    layout, vp = model.layout, model.body['viewport']
+    plan = street.frame(CellBuffer(layout.width, layout.height),
+                        {**model.body, '_plan_only': model.plan_only}, layout.viewport, model.paint)
+    ox, oy = plan.origin
+    sx, sy = ox + (x - vp['x']) * plan.pitch, oy + y - vp['y']
+    end = sx + (length - 1) * plan.pitch
+    assert plan.area.x <= sx <= end < plan.area.right and plan.area.y <= sy < plan.area.bottom
+    return terminal.screen_text().splitlines()[sy][sx:end+1:plan.pitch]
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -68,14 +77,20 @@ def test_the_gurney_frame(info, repo_root, request, width, height, tier):
     pin(request, 'gurney', terminal, width, height, tier)
     text = terminal.screen_text()
     assert 'DECANT' in text and '0 ch     day 1/90' in text and 'No. ' in text
-    assert '│' in '\n'.join(map_rows(terminal, model))  # The line starts beside the gurney.
+    assert ''.join(tiles(terminal, model, 7, y) for y in range(5, 10)) == '↓║║║↓'
     # S48c3c-2 (presentation lead's condition): the first room is charted, so
     # from the gurney the line runs on to the corridor door with no gap. The
     # door cell is charted ground (5.5.5: its class is learned by walking).
     body = model.body
     vx, vy = body['viewport']['x'], body['viewport']['y']
     assert all(body['charted'][14 - vy][x - vx] != -1 for x in range(7, 21))
-    assert any('└' + '─' * 12 in row for row in map_rows(terminal, model))
+    # At the floor the drawing leaves ten walking rows. Ask for the full
+    # plan without moving a single tile, drawing the diff over the first view.
+    if height == 24:
+        now = game.core.clock.now_tick() / TICK_HZ + 1
+        assert model.key('=', now) == [] and model.plan_only
+        terminal.write(model.render(now + .11)[0])
+    assert tiles(terminal, model, 7, 14, 13) == '╚═══→════→══→'
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -84,7 +99,7 @@ def test_the_line_meets_the_corridor_door_from_both_sides(info, repo_root, reque
     place(game, client, HALL, (18, 13))
     terminal, model = frame(game, client, info, width, height, tier)
     pin(request, 'corridor_door', terminal, width, height, tier)
-    assert any('─+─' in row for row in map_rows(terminal, model))  # No gap either side of the door.
+    assert tiles(terminal, model, 19, 14, 3) == '→+═'  # No gap either side of the door.
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -95,7 +110,7 @@ def test_the_first_frame_after_the_corridor_door(info, repo_root, request, width
     pin(request, 'after_door', terminal, width, height, tier)
     # Sight reaches 10 cells: the line goes on east from the door, but its
     # turn at (37,14) is 17 cells further and not yet in view.
-    assert any('+──' in row for row in map_rows(terminal, model))
+    assert tiles(terminal, model, 20, 14, 4) == '+══→'
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -104,9 +119,10 @@ def test_the_east_room_shows_the_turn_the_signs_and_the_way_out(info, repo_root,
     place(game, client, HALL, (30, 15))
     terminal, model = frame(game, client, info, width, height, tier)
     pin(request, 'east_room', terminal, width, height, tier)
-    rows = '\n'.join(map_rows(terminal, model))
-    for seen in ('┐', 'RANGE', 'ISSUE', 'CLINIC ROW →'):
-        assert seen in rows, seen
+    assert tiles(terminal, model, 37, 14) == '╗'
+    assert tiles(terminal, model, 23, 11, 5) == 'RANGE'
+    assert tiles(terminal, model, 32, 11, 5) == 'ISSUE'
+    assert tiles(terminal, model, 24, 17, 12) == 'CLINIC ROW →'
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -158,7 +174,7 @@ def test_the_orderlies_fallback_talk_page(info, repo_root, request):
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
-@pytest.mark.parametrize(('zone', 'tile', 'mark'), [('vatside-clinics', (3, 3), 'MERIDIAN PLAZA →'),
+@pytest.mark.parametrize(('zone', 'tile', 'mark'), [('vatside-clinics', (3, 3), 'EAST TO MERIDIAN PLAZA'),
                                                     ('core-plaza', (87, 3), '← NEON STAIR'),
                                                     ('core-plaza', (58, 7), 'NEON STAIR ↓')])
 def test_the_street_marks(info, repo_root, request, width, height, tier, zone, tile, mark):
@@ -167,9 +183,10 @@ def test_the_street_marks(info, repo_root, request, width, height, tier, zone, t
     create(game, client, card='none')
     place(game, client, zone, game.core.world.free_tile(zone, tile))
     terminal, model = frame(game, client, info, width, height, tier)
-    name = {'MERIDIAN PLAZA →': 'clinics_mark', '← NEON STAIR': 'plaza_fingerpost', 'NEON STAIR ↓': 'plaza_turn'}[mark]
+    name = {'EAST TO MERIDIAN PLAZA': 'clinics_mark', '← NEON STAIR': 'plaza_fingerpost', 'NEON STAIR ↓': 'plaza_turn'}[mark]
     pin(request, name, terminal, width, height, tier)
-    assert mark in '\n'.join(map_rows(terminal, model))
+    x, y = {'clinics_mark': (25, 0), 'plaza_fingerpost': (70, 3), 'plaza_turn': (56, 8)}[name]
+    assert tiles(terminal, model, x, y, len(mark)) == mark
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)
@@ -179,7 +196,6 @@ def test_the_street_marks(info, repo_root, request, width, height, tier, zone, t
 def test_a_way_out_is_drawn(info, repo_root, request, width, height, tier, zone, stand, door, name):
     # Terminal UI 2.2 (#265): the street door is `»` once seen; the corridor
     # door and every door into a place stay `+`.
-    from karst41.door.present.zone import origin
     content = load_content(repo_root/'src/karst41/content')
     game = HeadlessServer(content, character_state={})
     client = game.connect(width=width, height=height)
@@ -191,6 +207,4 @@ def test_a_way_out_is_drawn(info, repo_root, request, width, height, tier, zone,
     place(game, client, zone, game.core.world.free_tile(zone, stand))
     terminal, model = frame(game, client, info, width, height, tier)
     pin(request, name, terminal, width, height, tier)
-    body = model.body
-    ox, oy = origin(body, model.layout)
-    assert terminal.screen_text().splitlines()[oy + door[1] - body['viewport']['y']][ox + door[0] - body['viewport']['x']] == '»'
+    assert tiles(terminal, model, *door) == '»'

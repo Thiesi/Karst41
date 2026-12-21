@@ -81,6 +81,7 @@
       "face": "face-lindgren"
     },
     "Sablier Clinic": {
+      "face": "face-clinic-counter",
       "figures": ["figure-smock"],
       "detail": "A little roll of gauze serves as a pen rest.",
       "moments": [

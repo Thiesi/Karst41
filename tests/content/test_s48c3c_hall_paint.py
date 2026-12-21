@@ -56,12 +56,23 @@ def test_signs_and_paint_words_sit_where_the_proposal_draws_them(tree):
     assert any((m.at, m.text) == ((32, 13), '╘═╧═╛') for m in look.marks)
 
 
-@pytest.mark.parametrize(('zone', 'at', 'text'), [('vatside-clinics', (3, 3), 'MERIDIAN PLAZA →'),
-                                                  ('core-plaza', (75, 3), '← NEON STAIR'),
+@pytest.mark.parametrize(('zone', 'at', 'text'), [('vatside-clinics', (6, 3), '→'),
+                                                  ('vatside-clinics', (12, 3), '→'),
+                                                  ('vatside-clinics', (18, 3), '→'),
+                                                  ('core-plaza', (70, 3), '← NEON STAIR'),
                                                   ('core-plaza', (56, 8), 'NEON STAIR ↓')])
 def test_the_street_marks_point_the_way(tree, zone, at, text):
     assert any(m.at == at and m.text == text for m in tree.looks[zone].marks)
     assert all(tree.zones[zone].grid[at[1]][at[0] + i] == 'floor' for i in range(len(text)))
+
+
+def test_the_clinic_queue_cannot_break_the_name_of_the_square(tree):
+    from karst41.server.views.looks import far_signs
+
+    zone = tree.zones['vatside-clinics']
+    look = tree.looks[zone.id]
+    public = {look.signs[i].text.strip() for i in far_signs(tree, zone, look)}
+    assert {'COMPLAINTS', 'EAST TO MERIDIAN PLAZA', 'CLONE INSURANCE: RENEW TODAY'} <= public
 
 
 def test_no_street_mark_covers_an_arrival_tile(tree):
@@ -69,7 +80,7 @@ def test_no_street_mark_covers_an_arrival_tile(tree):
     # fingerpost, beside the Clinic Row arrival (87,3), never on it.
     plaza = tree.looks['core-plaza']
     post = next(m for m in plaza.marks if m.text == '← NEON STAIR')
-    assert post.at == (75, 3) and next(m for m in plaza.marks if m.text == 'CLINIC ROW →').at == (75, 2)
+    assert post.at == (70, 3) and next(m for m in plaza.marks if m.text == 'CLINIC ROW →').at == (70, 2)
     arrivals = {(e.target_zone, e.target_tile) for zone in tree.zones.values() for e in zone.meta.exits}
     for zid in ('core-plaza', 'vatside-clinics', 'vatside-wake-hall'):
         tiles = {tile for target, tile in arrivals if target == zid}

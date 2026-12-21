@@ -39,8 +39,9 @@
   ],
   "signs": [
     {"at": [1, 0], "text": " WAKE HALL ", "role": "thing_sign_cyan"},
-    {"at": [22, 0], "text": " CLONE INSURANCE: RENEW TODAY ", "role": "thing_sign_cyan"},
-    {"at": [61, 0], "text": " MERIDIAN PLAZA ", "role": "thing_sign_street"},
+    {"at": [12, 0], "text": " COMPLAINTS ", "role": "thing_sign_sablier"},
+    {"at": [24, 0], "text": " EAST TO MERIDIAN PLAZA ", "role": "thing_sign_street"},
+    {"at": [48, 0], "text": " CLONE INSURANCE: RENEW TODAY ", "role": "thing_sign_cyan"},
     {"at": [5, 5], "text": " SABLIER CLINIC ", "role": "thing_sign_sablier"},
     {"at": [40, 5], "text": " SABLIER PHARMACY ", "role": "thing_sign_sablier"},
     {"at": [65, 5], "text": " MEMBERS ", "role": "thing_sign_sablier"},
@@ -69,9 +70,10 @@
     {"at": [29, 19], "text": "─ ─ ─", "role": "window_cool"},
     {"at": [37, 20], "text": "╡", "role": "window_cool"},
     {"at": [70, 30], "text": "══════", "role": "window_cool"},
-    {"at": [3, 3], "text": "MERIDIAN PLAZA →", "role": "guide_blue"},
+    {"at": [6, 3], "text": "→", "role": "guide_blue"},
+    {"at": [12, 3], "text": "→", "role": "guide_blue"},
+    {"at": [18, 3], "text": "→", "role": "guide_blue"},
     {"at": [4, 1], "text": "╘══════╛", "role": "window_cool"},
-    {"at": [14, 1], "text": "COMPLAINTS", "role": "window_cool"},
     {"at": [22, 3], "text": "↓ SHOP ENTRANCES", "role": "guide_blue"},
     {"at": [40, 3], "text": "← WAKE HALL", "role": "window_cool"},
     {"at": [54, 3], "text": "PLAZA →", "role": "guide_blue"},
@@ -391,6 +393,7 @@
       "face": "face-patrol"
     },
     "Sablier Clinic": {
+      "face": "face-clinic-counter",
       "figures": [
         "figure-smock"
       ],

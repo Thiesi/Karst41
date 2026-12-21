@@ -251,3 +251,91 @@ def test_public_words_survive_the_edge_of_sight_without_illuminating_the_wall(ti
     del body['street']
     zone.terrain(buf, body, compute(80, 24), paint, (1, 1))
     assert buf.cells[1][2].style == paint.known(paint('guide', 'ground_black'))
+
+
+def crowd_on_the_corner() -> dict[str, Any]:
+    body = scene()
+    body['_observe_key'] = True
+    body['nearby'] = [{'id': i, 'name': 'Regular', 'relation': '~', 'role': 'npc_neutral',
+                       'class': 'civilian'} for i in 'abcd']
+    body['actors'].extend({'id': i, 'x': x, 'y': 15, 'role': 'npc_neutral', 'glyph_id': 'actor-npc'}
+                          for i, x in zip('abcd', (19, 20, 21, 22)))
+    # The fourth figure is another caller with the same name.
+    body['street']['people'] = {i: {'line': line, 'face': 'face-doc'} for i, line in
+                                zip('abc', ('A spoon taps.', 'A knot slips.', 'A coat drips.'))}
+    return body
+
+
+def test_the_count_saves_space_without_losing_a_person_or_a_warning() -> None:
+    body = crowd_on_the_corner()
+
+    def rows(**changes: Any) -> list[tuple[str, int]]:
+        return [(n['id'], count) for n, count in street.passers(body | changes)]
+
+    whole = [(i, 1) for i in 'abcd']
+    single = [('a', 2), ('b', 1), ('d', 1)]
+    assert rows() == [('a', 3), ('d', 1)]
+    assert street.choices(body) == list('abc')
+    assert rows(focus={'id': 'b'}) == single
+    for changes in ({'_observe': 'b'}, {'hazards': [{}]}, {'target': {'id': 'a'}}):
+        assert rows(**changes) == whole
+    for flags in ({'speech': True}, {'class': 'service'}, {'relation': '+'}, {'jacked': True},
+                  {'role': 'npc_kestrel'}):
+        changed = list(body['nearby'])
+        changed[1] = changed[1] | flags
+        assert rows(nearby=changed) == single
+    body['nearby'][2]['relation'] = '!'
+    assert rows() == whole
+
+
+def test_a_passing_portrait_points_to_the_specific_visible_person_in_a_group() -> None:
+    body = crowd_on_the_corner()
+    paint = brush()
+    layout = compute(120, 36)
+
+    def column(limit: int = 20, **changes: Any) -> str:
+        buf = CellBuffer(120, 36)
+        street.below(buf, body | changes, layout, paint, 1, limit)
+        return '\n'.join(row[layout.side.x:layout.side.right] for row in buf.screen_text().splitlines())
+
+    reading = column()
+    assert 'Regular →1 ↑2' in reading and 'A spoon taps.' in reading and '▀' in reading
+    assert '[=] plan' in reading and '[,] look' in reading and 'Gate' in reading
+    preferred = column(focus={'id': 'b'})
+    assert 'A knot slips.' in preferred and 'Regular →2 ↑2' in preferred
+    assert 'A spoon taps.' not in preferred
+    assert 'A spoon taps.' not in column(street=body['street'] | {'glance': 'A spoon taps.'})
+    assert 'A spoon taps.' not in column(actors=body['actors'][:1])
+    for changed in ({'_observe': 'b'}, {'_plan_only': True}, {'walking': True}, {'boarding': True},
+                    {'hazards': [{}]}, {'_observe_key': False}):
+        assert 'A spoon taps.' not in column(**changed)
+    tight = column(7)
+    assert 'A spoon taps.' not in tight and '[,] look' in tight and '[=] plan' in tight
+
+
+@pytest.mark.parametrize('size', ((80, 24), (132, 50)))
+def test_the_callers_feet_give_way_to_people_fog_paint_and_objectives(size: tuple[int, int]) -> None:
+    body = scene()
+
+    def step() -> str:
+        buf = CellBuffer(*size)
+        layout = compute(*size)
+        paint = brush()
+        plan = street.frame(buf, body, layout.viewport, paint)
+        zone.render(buf, body, layout, paint)
+        row = buf.screen_text().splitlines()[plan.origin[1] + 12]
+        x = plan.origin[0] + 8 * plan.pitch
+        return row[x-1:x+2]
+
+    assert step() == '╘@╛'
+    body['actors'].append({'id': 'other', 'x': 17, 'y': 17, 'glyph_id': 'actor-npc'})
+    assert '╛' not in step()
+    body['actors'].pop()
+    body['tiles'][12][7] = -1
+    assert '╛' not in step()
+    body['tiles'][12][7] = 0
+    body['lesson']['marks'].append([17, 17, '+'])
+    assert '╛' not in step()
+    body['lesson']['marks'].pop()
+    body['looks'] = {'theme': {}, 'marks': [{'at': [17, 17], 'text': '↓', 'role': 'guide'}]}
+    assert '╛' not in step()

@@ -1537,3 +1537,37 @@ The large 256-colour cold crossing in the Plaza went from 180 to
 client budget needs independent evaluation. 183 street, stream,
 cell, palette, typography, picture and rule checks passed, including
 a new case with a wide glyph straddling a skipped span.
+
+### Find a face in the crowd
+
+A ward capture showed the start of the line after the ward
+door had gone missing. It was a long single text mark. The server
+correctly withheld it until you could see the other end. Use actual
+stretches of line and separate arrows east of the door. Keep that
+rule for text. The 80 by 24 drawing shows you the first five steps.
+The full plan (`=`) shows the bend from the gurney. Screen tests
+now read the actual tiles at both widths, including each exit shape.
+
+A patient turned the name of the square into a rebus. Put the city
+directions and Complaints above the clinic queue. They are public
+wall signs under the existing disclosure rule. A row of arrows now
+carries the direction underfoot. Move both arms of the fingerpost
+away from the landing in Meridian Plaza.
+
+Give the caller a pair of white feet on clear ground. Don't land
+on a person, a painted arrow or a marked cell. Where there is space
+under the actions and bearings, take a second look at someone nearby.
+Show a moment of their business with a close crop of the face or
+object and, where it fits, their position. There is room for a hat
+brim on the Row, a pair of shoes on the marble, the red courier bag
+and the Sablier counter. The separate `,` view still works for each
+individual. Idle civilians with identical public labels can share
+one count. Never do this for a caller, news, danger, focus or during
+inspection. No change to sight, death or scout rules.
+
+The three sizes here are 80 by 24, 120 by 36 and 132 by 50. Reviewed
+the clinic from both ends, plus the Plaza, Halo, Row, Block Street and
+Central. 45 ward, signage and adjacent-object checks passed. The S43
+replay kept all 20 actor traces, inputs and move counts. Refresh only
+the affected view digests in three zones. The connection welcome still
+fits the original bound (255,373 bytes with 322 drawings).

@@ -247,6 +247,76 @@ def delivery(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                 paint('key_text', 'ground_black', bold=True))
 
 
+def passers(body: dict[str, Any]) -> list[tuple[dict[str, Any], int]]:
+    """Fold only publicly identical, quiet civilians, never callers.
+
+    Looking, talking, news and threats need individual rows. Each
+    person still has their own position, silhouette and observation.
+    """
+    nearby = body.get('nearby', ())
+    people = body.get('street', {}).get('people')
+    if not people or body.get('_observe') or tactical(body):
+        return [(n, 1) for n in nearby]
+    focus = (body.get('focus') or {}).get('id')
+    entries: list[tuple[dict[str, Any], int]] = []
+    first: dict[tuple[str, str], int] = {}
+    for n in nearby:
+        if (n['id'] in people and n.get('class') == 'civilian' and n.get('relation') == '~'
+                and not n.get('speech') and not n.get('jacked') and n['id'] != focus):
+            key = n['name'], n.get('role', '')
+            if key in first:
+                i = first[key]
+                example, count = entries[i]
+                if count < 9:
+                    entries[i] = example, count + 1
+                    continue
+            first[key] = len(entries)
+        entries.append((n, 1))
+    return entries
+
+
+def glimpse(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
+            top: int, limit: int) -> None:
+    """Let one person catch your eye. Never displace a route or action."""
+    if (limit - top < 4 or body.get('_observe') or body.get('walking') or body.get('boarding')
+            or body.get('_plan_only') or not body.get('_observe_key')):
+        return
+    from karst41.door.present.chrome import rule
+    street = body['street']
+    faces = street.get('people', {})
+    actors = {a['id']: a for a in body['actors']}
+    me = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
+    if not me or not faces:
+        return
+    focus = (body.get('focus') or {}).get('id')
+    x, w = layout.side.x + 1, layout.side.width - 2
+    for other in sorted(body.get('nearby', ()), key=lambda n: n['id'] != focus):
+        data = faces.get(other['id'])
+        actor = actors.get(other['id'])
+        if not data or not actor or data['line'] == street.get('glance'):
+            continue
+        name = clean_text(other['name'])
+        if display_width(name) > w - 1:
+            continue
+        lines = wrap_text(data['line'], w)
+        if top + len(lines) + 2 > limit:
+            continue
+        offset = bearing(actor['x'] - me['x'], actor['y'] - me['y'])
+        for suffix in (offset, offset.replace(' ', '')):
+            if display_width(name) + 1 + display_width(suffix) <= w - 1:
+                name += ' ' + suffix
+                break
+        rule(buf, layout, paint, top, name, 'log_speaker')
+        top += 1
+        height = min(12, limit - top - len(lines) - 1)
+        if height >= 4 and data.get('face'):
+            if paint.pictures.draw(buf, data['face'], Rect(x, top, w, height)):
+                top += height
+        for index, line in enumerate(lines):
+            buf.put(x, top + index, line, paint('panel_text'))
+        return
+
+
 def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
           top: int, limit: int) -> None:
     """Use spare rows only, below protected threat, crew and action information."""
@@ -312,6 +382,7 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         top += 1
         if top >= limit:
             break
+    glimpse(buf, body, layout, paint, top, limit)
 
 
 def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
@@ -393,10 +464,6 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
     ox, oy = plan.origin
     step = plan.pitch
     occupied = marks.occupied(body)
-    # A name next to @ can look like the caller's handle. Leave a gutter.
-    for a in body['actors']:
-        if a.get('role') == 'player_self':
-            occupied.update(((a['x'] - 1, a['y']), (a['x'] + 1, a['y'])))
     pins = marks.placements(marks.mark_tiles(body), vp, plan.origin, bounds, pitch=step)
     keep = {(sx, sy) for sx, sy, _ in pins}
     arrows = {(sx, sy) for sx, sy, direction in pins if direction}
@@ -412,6 +479,21 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         return (at not in occupied and body['tiles'][y][x] in floor
                 and not (step == 2 and (ox + x * 2, sy) in keep))
 
+    # Give the eye a wider mark to find than the single live @. Both
+    # feet must be on bare visible ground, clear of text and objectives.
+    me = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
+    if me:
+        mx, my = me['x'], me['y']
+        px, py = ox + (mx - vp['x']) * step, oy + my - vp['y']
+        if (left < px < right and top <= py <= bottom and buffer.cells[py][px].glyph == '@'
+                and free(px - 1, py) and (px, py) not in keep
+                and (free(px + 1, py) if step == 1 else
+                     free(px - 2, py) and buffer.cells[py][px + 1].glyph in ground)):
+            ink = paint('key_text', bold=True)
+            buffer.put(px - 1, py, '╘', ink)
+            buffer.put(px + 1, py, '╛', ink)
+        # A name next to @ can look like the caller's handle.
+        occupied.update(((mx - 1, my), (mx + 1, my)))
     taken: set[tuple[int, int]] = set()
     budget = min(9, plan.area.height // 2 + 1)
 

@@ -151,12 +151,14 @@ def test_nearby_collision_changes_as_rows_are_drawn_or_hidden(info, repo_root, r
     okafor = next(a for a in zone.actors.values() if a.name == 'Mr. Kim Vantongeren')
     vantongeren = next(a for a in zone.actors.values() if a.name == 'Dr. Ilse Vantongeren')
     others = [a for a in zone.actors.values() if a.kind == 'npc' and a not in (okafor, vantongeren)]
-    filler, rest = others[0], others[1:]
+    filler, extra, *rest = others
+    extra.name = 'Porter'
     near(game, client, HALL, (14, 8))
     me = world.actors[client.session.player_id]
-    # Nearest first: the filler, then Vantongeren, then the renamed Okafor;
+    # Nearest first: two bystanders, then Vantongeren, then the renamed Okafor;
     # everyone else stands out of sight.
     world.enter(filler, HALL, world.free_tile(HALL, (15, 8)))
+    world.enter(extra, HALL, world.free_tile(HALL, (12, 8)))
     world.enter(vantongeren, HALL, world.free_tile(HALL, (14, 10)))
     world.enter(okafor, HALL, world.free_tile(HALL, (16, 11)))
     for index, other in enumerate(rest):
@@ -164,12 +166,13 @@ def test_nearby_collision_changes_as_rows_are_drawn_or_hidden(info, repo_root, r
     shown = {}
     for case in ('drawn', 'hidden'):
         if case == 'hidden':
-            me.target = filler.id  # TARGET's rows leave NEARBY two rows.
+            me.target = filler.id  # TARGET's rows leave NEARBY three rows.
         terminal = shoot(game, client, info, 80, 24, '256')
         pin(request, f'collision_{case}', terminal, 80, 24, '256')
         side = compute_side(80, 24)
         shown[case] = '\n'.join(row[side:] for row in terminal.screen_text().splitlines())
     assert 'Dr. Ilse...' in shown['drawn'] and 'Mr. Kim...' in shown['drawn']
+    assert 'Porter' in shown['hidden']
     assert 'Mr. Kim' not in shown['hidden'] and '☻ Vantongeren ~' in shown['hidden']
 
 

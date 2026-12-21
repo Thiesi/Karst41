@@ -419,6 +419,7 @@
       "face": "face-row-enforcer"
     },
     "Sodium regular": {
+      "face": "face-row-rain",
       "figures": ["figure-hood"],
       "detail": "You lose sight of the face in the glare. A local by the shoes.",
       "moments": [

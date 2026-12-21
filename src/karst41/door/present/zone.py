@@ -598,7 +598,7 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         section("NEARBY")
         actors = {a['id']: a for a in body.get('actors', [])}
         here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
-        for entry in nearby:
+        for entry, count in street.passers(body):
             if y >= limit:
                 break
             actor = actors.get(entry['id'], {})
@@ -611,6 +611,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if jacked:
                 style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
             buffer.put(x + 1, y, glyph, style)
+            if count > 1:
+                buffer.put(x, y, str(count), paint('key_text', bold=True))
             if entry['id'] == body.get('_observe'):
                 buffer.put(x + 2, y, '>', paint('paper_light', bold=True))
             if aiming and target and entry['id'] == target.get('id'):

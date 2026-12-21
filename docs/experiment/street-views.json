@@ -2,12 +2,12 @@
   "core-plaza": {
     "reason": "Public buildings around the fountain, crossing workers and the photographer.",
     "idle": {
-      "frame_sha256": "c2ef6c72493540b77388bf7a59a3a1fc9fcf4d22cad3f640388e19fc8eb8310d",
-      "body_sha256": "0ea40e1490e8358a5b029fc672f7b7de8252b23615a49b638f8b3e6d1e9bced6"
+      "frame_sha256": "4d34a1fda7aa5a97cd621eb9ccbb714ad16081414b96ae5ada827ca29ade49b3",
+      "body_sha256": "b1e54dad7a0d3f5c3c17c41f646b37210f2550de019ef759d4e641c0367c7c94"
     },
     "walk": {
-      "frame_sha256": "76ad45489359a18ed4237468098def25676511a63add844a02d88c08e8ad250c",
-      "body_sha256": "9fb35bee3429d8efd9665c04cd0b366bdbbe15a5c7344bdc3eda09cd8b635e16"
+      "frame_sha256": "7659d200b3d0d5390c7a4d7428a4c253191dabe5064d7abab53f1142f3930cd0",
+      "body_sha256": "11754f154eb3e4b62a77cdc36c2142ad739ab4854a1687d628d978a014059f0e"
     }
   },
   "core-precinct": {
@@ -16,8 +16,8 @@
       "body_sha256": "e498b36e823fb0d0b3a3b4a313812fa07334fbaef66a82d3e7235970b0a2b6a7"
     },
     "walk": {
-      "frame_sha256": "3c140701aded7ce7e4c7b185ed156a222c1d853b16b29013de77233a1409674a",
-      "body_sha256": "2415276d1c10367a4aaa9bf14746aa941698cc6ce31a1560028679d8dfa5b213"
+      "frame_sha256": "37cb4bad86ab053f5d9579238cb95ff79b0101c6c80375c8be051676e891ec07",
+      "body_sha256": "8cf8b4c7d3f3dd18a5db6a08b04d71ec12702dc638b2a6d9f875ab254896023f"
     }
   },
   "core-tram-hub": {
@@ -75,11 +75,11 @@
     "reason": "Canopies, linen run, pharmacy and the complaint counter.",
     "idle": {
       "frame_sha256": "a66357f54eca2ecdcaa5780e3631367b110ea3f4872560ef7d3c9786638aee97",
-      "body_sha256": "4ddc608789fd46c1a1be978ec9fdff2226a3f113bb0e292f860624e1ffda58de"
+      "body_sha256": "fa6e33d4249ed088098086fb5a1b5c5649ed06dd725421083990777960d6d987"
     },
     "walk": {
       "frame_sha256": "71d463f1721fef93dd961ce093f0a9715b5ab24d8859c45915c08d867f9b3cf1",
-      "body_sha256": "aa2dde541dcfeb5fe11a25c123f0ed18f6ee44176187ac3d8245772452fea8ac"
+      "body_sha256": "92f71974eb9c8d307235ec7f1b48854aa3e38b20a9f65903948d1d36c83c93fc"
     }
   },
   "vatside-vat-row": {
