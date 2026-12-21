@@ -142,3 +142,51 @@ def test_fake_row_stale_revision_and_unvisited_name_cannot_start_a_walk() -> Non
                                       "args": {"row": row, "key": "g", "x": 1, "y": 2}}))
         r.advance()
         assert not r.avatar.walking and r.display.kind == "menu"
+
+
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_a_number_finds_a_street_sign_but_does_not_take_a_step(size: tuple[int, int]) -> None:
+    r = Reader(CITY, PLAZA, (66, 36), size=size)
+    r.go("m")
+    r.go("w")
+    here = r.actor.position
+    for key in ("1", "9", "2", "4"):
+        r.go(key)
+        r.advance()
+        body = r.display.body
+        assert body["cursor"] == int(key)-1
+        assert body["plan"]["here"] == list(here)
+        text = r.screen()
+        assert "STREET SIGNS" in text and "@ here" in text and "Esc/B" in text
+        assert text.count("@") >= 2  # One in the key, one on the plan.
+        lines = text.splitlines()
+        top = next(i+1 for i, line in enumerate(lines) if "STREET SIGNS" in line)
+        edge = lines[top-1].index("@ here")
+        end = next(i for i, line in enumerate(lines) if i >= top and body["plan"]["note"][:16] in line)
+        pins = "".join(line[edge:] for line in lines[top:end])
+        assert pins.count("@") == 1
+        assert sorted(ch for ch in pins if ch.isdigit()) == list("123456789")
+        prose = " ".join(line[1:-1] for line in lines[end:])
+        assert body["plan"]["note"] in " ".join(prose.split())
+        assert not r.avatar.walking and r.actor.position == here
+    r.go("enter")
+    assert r.avatar.walking and r.avatar.walking.title == "Central Tram Hub"
+
+
+def test_sign_plans_are_static_public_ground_only() -> None:
+    from karst41.server.world.on_foot import public_plan
+
+    r = Reader(CITY, BLOCK, (71, 25))
+    zone, view = r.game.core.world.zones[BLOCK], r.avatar.perception
+    before = public_plan(view, zone)
+    assert before and set("".join(before)) <= set(".#~ ")
+    for y, row in enumerate(before):
+        for x, ink in enumerate(row):
+            if (x, y) not in view.public:
+                assert ink == " "
+            if (x, y) in view.ground_only:
+                assert ink == "."
+    assert zone.set_door("stairwell-c-parcel-hatch", True)
+    view.directory = ()  # Even a new sheet cannot tell whether the latch is open.
+    assert public_plan(view, zone) == before
+    assert public_plan(view, r.game.core.world.zones[HUB]) == ()

@@ -3,7 +3,9 @@
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.fit import wrap_text
 from karst41.door.present.paint import Paint
+from karst41.door.present.pictures import pair
 from karst41.layout import Rect
 
 
@@ -110,4 +112,92 @@ def diagram(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> 
             center(y+3, 'W  Find somewhere to walk on this street', 'log_place')
         else:
             center(y+3, 'Each place you visit leaves a mark here.', 'log_place')
+    return True
+
+
+def street_plan(buf: CellBuffer, box: Rect, data: dict[str, Any], cursor: int, paint: Paint) -> None:
+    """A reduction of public ink. No routing, obstacles or live tiles inferred."""
+    block = data['block']
+    width, height = len(block[0]), len(block)
+    w, h = box.width, box.height * 2
+    inks = {k: paint(v).fg for k, v in ((' ', 'ground_black'), ('#', 'panel_rule'),
+                                        ('~', 'water'), ('.', 'ground_core_lane'))}
+
+    def sample(i: int, j: int) -> str:
+        # Keep thin outlines when two or three street cells make up
+        # one dot. Every subcolumn stays inside the same public sheet.
+        x0, y0 = i * width // w, j * height // h
+        x1 = max(x0 + 1, (i+1) * width // w)
+        y1 = max(y0 + 1, (j+1) * height // h)
+        pixels = ''.join(block[y][x0:x1] for y in range(y0, y1))
+        if '#' in pixels:
+            return '#'
+        if '~' in pixels:
+            return '~'
+        return '.' if '.' in pixels else ' '
+
+    colours = {(a, b): pair(inks[a], inks[b], paint.tier) for a in inks for b in inks}
+    for y in range(0, h, 2):
+        for x in range(w):
+            glyph, pen = colours[sample(x, y), sample(x, y+1)]
+            buf.put(box.x+x, box.y+y//2, glyph, pen)
+
+    def pin(point: list[int]) -> tuple[int, int]:
+        x, y = point
+        return box.x + (2*x+1)*w//(2*width), box.y + (2*y+1)*box.height//(2*height)
+
+    # A number is an index, not an assurance of a passable step.
+    # Keep @ at the precise location and offer the nearest free space
+    # to each number, starting with the selected one. At most ten pins.
+    here = pin(data['here'])
+    used = {here}
+    for i, point in sorted(enumerate(data['points']), key=lambda pair: pair[0] != cursor):
+        cx, cy = pin(point)
+        if (cx, cy) in used:
+            near = ((x, y) for y in range(max(box.y, cy-3), min(box.bottom, cy+4))
+                    for x in range(max(box.x, cx-3), min(box.right, cx+4)) if (x, y) not in used)
+            cx, cy = min(near, key=lambda p: (p[0]-cx)**2 + 3*(p[1]-cy)**2)
+        used.add((cx, cy))
+        role = 'log_place' if i == cursor else 'key_text' if i % 2 else 'panel_text'
+        buf.put(cx, cy, str((i+1) % 10), paint(role, 'ground_black', bold=True, reverse=i == cursor))
+    buf.put(*here, '@', paint('panel_strong', 'ground_black', reverse=True))
+
+
+def local(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> bool:
+    data = body['plan']
+    rows, cursor = body['rows'], body['cursor']
+    width = min(area.width, 110)
+    x = area.x + (area.width - width)//2
+    labels = max(28, max(display_width(r['cells'][0]) for r in rows) + 6)
+    note = wrap_text(data['note'], width-2)
+    height = area.height - len(note) - 3
+    if height < len(rows) or width-labels < 34:
+        return False
+    # More vertical space gives the street a skyline above its plan.
+    y = area.y
+    spare = height - max(11, len(rows)) - 1
+    name = data['zone']
+    if spare >= 6 and (card := paint.pictures.get(name, spare)):
+        size = min(spare, card.height-1)
+        paint.pictures.draw(buf, name, Rect(x, y, width, size))
+        height -= size + 1
+        y += size + 1
+    pad = max(0, (height-18)//2)
+    y += pad
+    height -= 2*pad
+    buf.put(x, y, '   STREET SIGNS', paint('panel_label'))
+    buf.put(x+labels, y, '@ here', paint('panel_label'))
+    direction = rows[cursor]['cells'][1]
+    buf.put(x+width-display_width(direction), y, direction, paint('log_place'))
+    y += 1
+    first = y + (height-len(rows))//2
+    for i, row in enumerate(rows):
+        label = f"  {(i+1)%10}  {row['cells'][0]}"
+        label += ' '*(labels-1-display_width(label))
+        selected = cursor == i
+        buf.put(x, first+i, label, paint('log_place' if selected else 'panel_text', reverse=selected))
+    street_plan(buf, Rect(x+labels, y, width-labels, height), data, cursor, paint)
+    y += height + 1
+    for i, line in enumerate(note):
+        buf.put(x+(width-display_width(line))//2, y+i, line, paint('panel_strong'))
     return True

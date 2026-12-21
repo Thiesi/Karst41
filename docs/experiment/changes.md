@@ -750,3 +750,28 @@ Also adjusted the live seconds at the ticket desk to use the
 existing named countdown form. An Enter in transit that chooses
 the same platform survives the tick. A new signal hold still
 changes the choice.
+
+### Street pocket guide
+
+W on the map or the full stop away from a job opens that street's
+directory. Each of the nine public boards shows a numbered plan.
+Read with a number or Up and Down. Enter is still the decision to
+walk. The printed direction is a bearing, not step instructions.
+At 80 by 24 it sits above a two-colour drawing of the ground, with
+space left for your own description and all of the street names. On
+taller terminals the place itself appears over the plan.
+
+This is a new presentation of the public chart in architecture
+§5.5.5, including the part outside a small viewport. The server
+reduces that chart to ground, solid outline, water and blank. Its
+ground-only cells stay anonymous. No visit memory, live tile,
+occupant, state behind a door, hidden exit or temporary hazard can
+change the paper. Signs and your own position are separate. A
+personal recovery destination can still appear only on your copy.
+Your position and the selected number take precedence when the
+scale puts multiple pins on one cell. The full directory with its
+usual controls remains available without the chart or past ten pins.
+
+Review the map and directory controls, the reduction of more than
+one viewport at once, and the ten new drawing positions and notes
+before adoption. No change to public regions or sight.

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from heapq import heappop, heappush
 from typing import Any
 
+from karst41.content.places import wall, water
 from karst41.content.schema import Tile
 from karst41.hints import mark_tiles
 from karst41.server.views.zone_view import Perception
@@ -62,6 +63,41 @@ def wayfinding(name: str, signs: tuple[Sign, ...], position: Tile, cursor: int) 
     result['columns'] = ['Sign', 'Direction']
     result['directory'] = True
     return result
+
+
+def public_plan(view: Perception, zone: ZoneInstance) -> tuple[str, ...]:
+    """A reduction of the base chart. No live tiles, doors, hazards or memory."""
+    if view.public_template is not zone.template or not view.public:
+        return ()
+    if not view.directory:
+        hidden = {ex.tile for ex in zone.template.meta.exits if ex.hidden}
+
+        def sample(at: Tile, name: str) -> str:
+            if at not in view.public or at in hidden:
+                return " "
+            if at in view.ground_only:
+                return "."
+            tile = zone.tiles[name]
+            return "#" if wall(tile) else "~" if water(tile) else "."
+
+        view.directory = tuple("".join(sample((x, y), name) for x, name in enumerate(row))
+                               for y, row in enumerate(zone.template.grid))
+    return view.directory
+
+
+def directory(zone: ZoneInstance, view: Perception, signs: tuple[Sign, ...],
+              position: Tile, cursor: int) -> dict[str, Any]:
+    """The numbers point to signs. Enter remains the only walk action."""
+    body = wayfinding(zone.template.meta.name, signs, position, cursor)
+    plan = public_plan(view, zone)
+    if plan and len(signs) <= 10:
+        body["plan"] = {"zone": zone.id, "block": list(plan), "here": list(position),
+                        "points": [[x, y] for x, y, _, _ in signs],
+                        "note": signs[body["cursor"]][3]}
+        body["actions"].extend({"key": str((i+1) % 10), "label": "read"} for i in range(len(signs)))
+        until = "1-9/0" if len(signs) == 10 else f"1-{len(signs)}"
+        body["hint"] = f"Up/Down or {until}  Enter walks  Any key stops  Esc/B back"
+    return body
 
 
 def marked_walk(actor: Actor, body: dict[str, Any]) -> Walk | None:

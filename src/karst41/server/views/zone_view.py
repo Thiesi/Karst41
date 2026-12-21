@@ -38,6 +38,7 @@ class Perception:
     ground_only: set[Tile] = field(default_factory=set)
     chart_key: tuple[object, ...] | None = None
     charted: list[list[int]] = field(default_factory=list)
+    directory: tuple[str, ...] = ()  # Static, reduced public-ground sheet for the local directory.
     look_key: tuple[object, ...] | None = None
     looks: dict[str, Any] | None = None
     far_for: tuple[object, object] | None = None  # The (template, look) `far` was decided for (#318).
@@ -187,6 +188,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
         result["outs"] = outs  # Only when there is one, so no other view's body changes.
     if perception.public_template is not zone.template:
         perception.public_template = zone.template
+        perception.directory = ()
         perception.public = public_tiles(zone.template)
         perception.ground_only = ground_only_tiles(zone.template, content.tiles, perception.public)
         perception.chart_key = None

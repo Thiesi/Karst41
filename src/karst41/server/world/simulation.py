@@ -446,6 +446,13 @@ class ZoneSimulation:
             self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), page)
         elif (action == "menu_select" and 0 <= cursor < len(signs)
               and args.get("row") == f"{prefix}{cursor}" and session.fresh(frame.data.get("expected_revision"))):
+            key = args.get("key", "enter")
+            if key != "enter":
+                if not office and type(key) is str and len(key) == 1 and key in "1234567890":
+                    selected = (int(key) - 1) % 10
+                    if selected < len(signs) <= 10:
+                        self.maps[session.id] = (selected, page)
+                return
             self.bookmarks.pop(session.id, None)
             self.start_walk(session, avatar, signs[cursor])
 
@@ -662,11 +669,11 @@ class ZoneSimulation:
                                                         now, night, avatar.actor.position, cursor)
                 elif page == ON_FOOT and (ways := self.ways(avatar.zone, session)):
                     kind = "menu"
-                    name = self.world.content.zones[avatar.zone].meta.name
                     if cursor >= len(ways):  # A personal note has expired.
                         cursor = len(ways) - 1
                         self.maps[session.id] = cursor, page
-                    overlay = on_foot.wayfinding(name, ways, avatar.actor.position, cursor)
+                    overlay = on_foot.directory(self.world.zones[avatar.zone], avatar.perception,
+                                                ways, avatar.actor.position, cursor)
                 elif page is None:
                     kind, overlay = "menu", body
                 else:

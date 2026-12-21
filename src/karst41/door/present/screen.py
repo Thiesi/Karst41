@@ -211,6 +211,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif (kind == 'menu' and body.get('record')
           and records.record(buffer, body, layout.full_text_area, paint)):
         pass
+    elif kind == 'menu' and body.get('directory') and body.get('plan') and atlas.local(
+            buffer, layout.full_text_area, body, paint):
+        pass
     elif kind == 'menu' and body.get('chart') and atlas.diagram(buffer, layout.full_text_area, body, paint):
         pass
     elif kind == 'menu' and body.get('tickets') and tram.office(buffer, layout.full_text_area, body, paint):
