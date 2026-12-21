@@ -156,8 +156,10 @@ def test_ui_2_5_declared_rewards_identical_kinds_and_ten_second_protection():
     reward = chrome.digest([line('reward', 'You gain 5 XP.', 0), line('reward', 'You gain 10 XP.', 2)])
     assert [(r.kind, r.shown) for r in reward] == [('reward', '15 XP')]
     mixed = chrome.digest([line('danger', 'Move now.', 0), line('system', 'Move now.', 1),
-                           line('danger', 'Move now.', 2), line('danger', 'Keep moving.', 3)])
-    assert [(r.kind, r.shown) for r in mixed] == [('danger', 'Move now. (x2)'), ('system', 'Move now.'), ('danger', 'Keep moving.')]
+                           line('danger', 'Move now.', 2), line('danger', 'Move now.', 3),
+                           line('danger', 'Keep moving.', 4)])
+    assert [(r.kind, r.shown) for r in mixed] == [
+        ('danger', 'Move now.'), ('system', 'Move now.'), ('danger', 'Move now. (x2)'), ('danger', 'Keep moving.')]
     lines = [line('danger', 'Move now.', 0), line('combat', 'A drone fires.', 1)]
     lines += [line('system', f'Message {i}', i + 2, arrived=1) for i in range(12)]
     visible = chrome.visible_rows(lines, 78, 3, 9.9)

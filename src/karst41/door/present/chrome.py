@@ -202,18 +202,21 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
         text, at = clean_text(str(line.get('text', ''))), seconds(line)
         who, role = str(line.get('speaker', '')), str(line.get('speaker_role', 'log_speaker'))
         arrived = float(line.get('_arrived', -1e30))
-        same = next((entry for entry in reversed(out)
-                     if at is not None and entry.at is not None and 0 <= at - entry.at <= COALESCE_SECONDS
-                     and (entry.kind, entry.text, entry.speaker, entry.speaker_role) == (kind, text, who, role)), None)
-        if same:
-            same.count += 1
-            same.lines.extend(_seq(line))
-            same.at, same.arrived = at, arrived
+        # #392. A repeat belongs here, never before a later conversation,
+        # job receipt or shot. Scripted beats always have their own row.
+        prev = out[-1] if out else None
+        script = str(line.get('script') or '')
+        receipt = bool(line.get('receipt')) and kind == 'place'
+        if (prev and not script and not prev.script and at is not None and prev.at is not None
+                and 0 <= at - prev.at <= COALESCE_SECONDS
+                and (prev.kind, prev.text, prev.speaker, prev.speaker_role, prev.receipt)
+                == (kind, text, who, role, receipt)):
+            prev.count += 1
+            prev.lines.extend(_seq(line))
+            prev.at, prev.arrived = at, arrived
             continue
         match = re.fullmatch(r'You gain (\d+) XP\.?', text) if kind == 'reward' else None
         xp = int(match[1]) if match else None
-        prev = out[-1] if out else None
-        script = str(line.get('script') or '')
         if prev and kind == prev.kind == 'reward' and not script and not prev.script and at is not None and prev.at is not None and 0 <= at - prev.at <= REWARD_SECONDS:
             if xp is not None and prev.xp is not None:
                 prev.xp = prev.xp * prev.count + xp
@@ -225,7 +228,7 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             prev.lines.extend(_seq(line))
             continue
         out.append(LogEntry(str(kind), text, at, arrived, who, role, xp=xp, script=script, lines=_seq(line),
-                            receipt=bool(line.get('receipt')) and kind == 'place'))
+                            receipt=receipt))
     return out
 
 
@@ -238,7 +241,8 @@ def _text(entry: LogEntry) -> str:
 
 def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
                  now: float, release: float | None = None,
-                 whole: set[int] | None = None, pad: list[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
+                 whole: set[int] | None = None, pad: list[int] | None = None, *,
+                 quoted: set[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
     """P12 rule 5 (#202): whole entries; the newest always shows.
 
     Bounded work (technical review 6808753030): at most the newest
@@ -266,6 +270,13 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         if protected_line(lines[start]):
             found.add((lines[start].get('kind'), lines[start].get('text')))
     entries = digest(lines[start:])
+    if quoted:
+        # Keep the boundary between entries, even if a conversation
+        # separating them has its own space upstairs. No holes in history.
+        if whole is not None:
+            whole.update(quoted)
+        entries = [e for e in entries if not (
+            e.kind == 'speech' and e.count == len(e.lines) == 1 and e.lines[0] in quoted)]
     wrapped: dict[int, list[str]] = {}
 
     def rows_of(index: int) -> list[str]:
@@ -307,10 +318,11 @@ def released(at: float | None, release: float | None) -> bool:
 
 
 def log(buffer: CellBuffer, layout: Layout, paint: Paint, lines: list[dict[str, Any]], now: float,
-        release: float | None = None) -> None:
+        release: float | None = None, *, whole: set[int] | None = None,
+        quoted: set[int] | None = None) -> None:
     area = layout.log
     pad: list[int] = []
-    rows = visible_rows(lines, area.width, area.height, now, release, pad=pad)
+    rows = visible_rows(lines, area.width, area.height, now, release, whole=whole, pad=pad, quoted=quoted)
     for index, (entry, text, first) in enumerate(rows):
         # #256: rows the stop rule leaves blank go above, so the newest line
         # sits on the bottom row next to the hint row.

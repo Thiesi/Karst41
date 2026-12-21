@@ -4,7 +4,7 @@ import textwrap
 from dataclasses import replace
 from typing import Any
 
-from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
 from karst41.door.present import atlas, chrome, kit, papers, records, slips, tram, zone
@@ -150,7 +150,18 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
     return True
 
 
-def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+def spoken(lines: list[dict[str, Any]], token: str, *, caller: bool) -> dict[str, Any] | None:
+    """Only this particular delivery. Never select by words or a handle."""
+    if not token:
+        return None
+    return next((line for line in reversed(lines)
+                 if line.get('id') == token and line.get('kind') == 'speech'
+                 and (line.get('speaker_role') == 'caller') == caller
+                 and not line.get('script') and type(line.get('_seq')) is int), None)
+
+
+def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
+                 question: dict[str, Any] | None = None, quoted: set[int] | None = None) -> bool:
     """Bring a speaker close, with every word, choice and exit intact.
 
     Use the whole page if necessary. No truncation to buy space for a face.
@@ -179,10 +190,20 @@ def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pa
     pic = Rect(left, area.y, art, area.height)
     paint.pictures.draw(buffer, name, pic)
     x = left + art + gap
-    top = area.y + (area.height - need - 3) // 2
+    spare = area.height - need - 3
+    lead = wrap_text(clean_text(question['text']), width) if question else []
+    if question and quoted is not None and lead and len(lead)+1 <= spare:
+        spare -= len(lead)+1
+        quoted.add(question['_seq'])
+    else:
+        lead = []
+    top = area.y + spare // 2
     buffer.put(x, top, speaker, paint('paper_light', bold=True))
     buffer.put(x, top + 1, trade, paint('panel_label'))
-    talker(buffer, body, Rect(x, top + 3, width, need), paint)
+    for i, line in enumerate(lead):
+        buffer.put(x, top + 3 + i, line, paint('wire_pearl'))
+    answer = top + 3 + len(lead) + int(bool(lead))
+    talker(buffer, body, Rect(x, answer, width, need), paint)
     return True
 
 
@@ -190,7 +211,10 @@ def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -
     """P12: the line across the whole page, then one action per row."""
     for index, row in enumerate(talk_rows(str(body.get('detail', '')), body.get('actions', []), area.width, area.height)):
         if row.key:
-            buffer.put(area.x, area.y + index, row.key, paint('key_text', bold=True))
+            key = row.key
+            if (body.get('portrait') or body.get('still')) and len(key.strip()) == 1 and key.isascii():
+                key = f'[{key.strip().upper()}]'.ljust(len(key))
+            buffer.put(area.x, area.y + index, key, paint('key_text', bold=True))
             buffer.put(area.x + display_width(row.key), area.y + index, row.label, paint('panel_text'))
         else:
             buffer.put(area.x, area.y + index, row.text, paint('log_speech'))
@@ -200,7 +224,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
            logs: list[dict[str, Any]], hint: str, now: float, *, flash: bool = False,
            toast: tuple[str, str, float] | None = None, handle: str = '',
            body_safety: str | None = None, notice_in_header: bool = False,
-           danger_release: float | None = None, facts: dict[str, Any] | None = None) -> None:
+           danger_release: float | None = None, facts: dict[str, Any] | None = None,
+           whole: set[int] | None = None) -> None:
     """Compose all kinds, including nested Wake and talker menus.
 
     `facts` are the threat facts of the body's last zone view (`truce`,
@@ -209,6 +234,10 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     word = safety(body, body_safety)
     chrome.frame(buffer, layout, paint, word, side=kind in ('zone', 'lattice'), flash=flash)
     header_notice = toast if notice_in_header else None
+    quoted: set[int] = set()
+    speaker = kind == 'menu' and body.get('kind') == 'talker'
+    answer = spoken(logs, body.get('said', ''), caller=False) if speaker else None
+    question = spoken(logs, body.get('asked', ''), caller=True) if answer else None
     if kind == 'zone':
         zone.render(buffer, body, layout, paint, notice=header_notice)
     elif kind == 'dead' and records.reprint(buffer, body, layout.full_text_area, paint):
@@ -232,10 +261,11 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
     elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))
           and close_up(buffer, body, layout, paint)):
-        pass
-    elif (kind == 'menu' and body.get('kind') == 'talker'
-          and conversation(buffer, body, layout.full_text_area, paint)):
-        pass
+        if answer:
+            quoted.add(answer['_seq'])
+    elif speaker and conversation(buffer, body, layout.full_text_area, paint, question, quoted):
+        if answer:
+            quoted.add(answer['_seq'])
     elif (kind == 'menu' and body.get('kind') == 'contracts'
           and slips.receipt(buffer, body, layout.full_text_area, paint)):
         pass
@@ -270,5 +300,5 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
     if kind in ('zone', 'lattice') and (song := (body.get('event') or {}).get('song')):
         chrome.song(buffer, layout, paint, song)
-    chrome.log(buffer, layout, paint, logs, now, danger_release)
+    chrome.log(buffer, layout, paint, logs, now, danger_release, whole=whole, quoted=quoted)
     chrome.hints(buffer, layout, paint, hint, toast[1] if toast and not notice_in_header else 'key_text')

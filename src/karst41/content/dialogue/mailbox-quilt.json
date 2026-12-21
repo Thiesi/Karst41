@@ -51,7 +51,7 @@
     },
     {
       "id": "instructions",
-      "text": "You can sew one square here, for good. Everyone sees the pattern. No names. Three needles hang by their threads.",
+      "text": "Everyone sees the pattern. No names. You can sew one square here, for good. Three needles hang by their threads.",
       "when": [],
       "required": true
     }

@@ -991,3 +991,31 @@ place for those fifteen real minutes.
 * The event's likelihood, timing, ICE, Cantor effects and other
   benefits stay put. It is an optional encounter. None of the four
   commissions or the other stories requires a Surge.
+
+### One conversation
+
+On a small terminal a reply filled the portrait panel and filled
+the log again, hiding what you had asked. UI §§2.5 and 3, S48c3b
+and the experimental disposition of #392 need owner review.
+
+* A portrait can now hold your own words above the answer. The
+  transcript remains intact, including Ctrl-P, replay and the older
+  renderer. A line printed whole on the portrait or keepsake takes
+  no extra space in the strip below. The server supplies optional
+  `asked` and `said` log ids for this exchange. No matching by words
+  or handle. There is no assumption about the delivery of paced
+  speech. With no room or no id the line stays in the ordinary log.
+  Only a complete rendering counts for the read-back hint. Actions
+  in close-up are capitalised and bracketed. No key change.
+* The visible log still preserves the order of whole entries under
+  its existing protections. A repeat within ten seconds now joins
+  **only the last entry**, never one before intervening speech.
+  Okafor's objective record can no longer jump back above her reply
+  to join Vesper's. Consecutive repeats still count. A script beat
+  remains distinct even when the words match, and a receipt cannot
+  merge with an unprotected place line.
+* The tests had been getting credit for a couple of phrases from
+  that second copy in the log. On the right of a portrait the same
+  phrases broke across a line at 80 columns. Clinic advice now
+  leads with the patch. The invitation to sew leads with the fact
+  that everyone sees the pattern.

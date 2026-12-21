@@ -60,7 +60,7 @@
     },
     {
       "id": "dressing",
-      "text": "You can tell me about it after you use that patch. Look in your kit. Get the paper off the back first.",
+      "text": "First you use that patch. Look in your kit. Take the paper off the back. Then tell me where it hurts.",
       "when": [
         "hurt",
         "has_item con_sablier_patch"

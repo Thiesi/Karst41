@@ -51,6 +51,8 @@ class TalkerMenu:
     caller_tile: tuple[int, int]
     hit_serial: int
     printout: Keepsake | None = None
+    said: str = ''
+    asked: str = ''
 
 
 StreetKey = tuple[str, int, int, bool]
@@ -335,17 +337,7 @@ class Dialogue:
         caller = self.sim.avatars[session.user_id].actor
         self.menus[session.id] = TalkerMenu(contact, text, tick, caller.zone,
                                           caller.position, int(caller.behaviour.get('hit_serial', 0)))
-        talker = self.content.dialogue[contact.talker]
-        actor = self.world.zones[contact.zone].actors.get(contact.target)
-        if actor is not None and not contact.lattice:
-            self.sim.speak(session, actor, text)
-        else:
-            session.emit(talker.name+': '+text, kind='speech',
-                         channel='lat' if contact.lattice else 'zone',
-                         role='chan_lat' if contact.lattice else 'chan_zone',
-                         at=self.clock.now_utc().isoformat(),
-                         speaker=talker.name, speaker_role='service')
-        self.publish(session)
+        self.reply(session, text)
         return True
 
     def undo_meeting(self, player: Any, talker: str, *, forget: bool = True, visits: int | None = None,
@@ -674,6 +666,10 @@ class Dialogue:
         body = menu(title, [], 0, screen.line,
                     'Choose an action  Esc/B leaves' if screen.contact.lattice else hint)
         body['kind'] = 'talker'
+        if screen.said:
+            body['said'] = screen.said
+            if screen.asked:
+                body['asked'] = screen.asked
         if portrait:
             body['portrait'] = portrait
         if screen.printout and (reader := self.game.players.get(session.player_id)):
@@ -850,8 +846,8 @@ class Dialogue:
             talker = self.content.dialogue[screen.contact.talker]
             answer = next(line.text for line in talker.lines if line.id == offer.ref)
             player = self.game.players[session.player_id]
-            self.ask(session, screen, offer, player.name)
-            self.reply(session, answer)
+            asked = self.ask(session, screen, offer, player.name)
+            self.reply(session, answer, asked=asked)
         elif offer.kind == 'forecast':
             # #316 (7386824397): her priced read; the page stays open with her line.
             talker = self.content.dialogue[self.menus[session.id].contact.talker]
@@ -889,8 +885,8 @@ class Dialogue:
                 self.commerce.toast(session, 'The words fail you. Try again.')
                 return
             if self.menus.get(session.id) is screen:
-                self.ask(session, screen, offer, player.name)
-                self.reply(session, answer, offer.keepsake)
+                asked = self.ask(session, screen, offer, player.name)
+                self.reply(session, answer, offer.keepsake, asked=asked)
 
         progress = deepcopy(player.progress)
         told = progress.get('told', {})
@@ -908,25 +904,37 @@ class Dialogue:
                                      self.commerce.caches, self.commerce.serial, spoken):
             raise ValueError('Let the current transfer settle before talking.')
 
-    def ask(self, session: Session, screen: TalkerMenu, offer: Offer, name: str) -> None:
+    @staticmethod
+    def spoken_id(session: Session, before: int) -> str:
+        # Only a delivered line can appear above the log in the conversation.
+        # Paced speech may still be in the queue, without a line id.
+        if session.log_serial > before and session.log_ring:
+            return session.log_ring[-1]['id']
+        return ''
+
+    def ask(self, session: Session, screen: TalkerMenu, offer: Offer, name: str) -> str:
+        before = session.log_serial
         channel = 'lat' if screen.contact.lattice else 'zone'
         session.emit(f'{name}: {offer.asks}', kind='speech', channel=channel, role='chan_'+channel,
                      at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
+        return self.spoken_id(session, before)
 
-    def reply(self, session: Session, text: str, printout: Keepsake | None = None) -> None:
+    def reply(self, session: Session, text: str, printout: Keepsake | None = None, *, asked: str = '') -> None:
         """The talker's answer to an offer: it replaces the page line and is spoken."""
         screen = self.menus.get(session.id)
         if screen is None:
             return
         talker = self.content.dialogue[screen.contact.talker]
         screen.line, screen.printout = text, printout
+        before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
-        if actor is not None:
+        if actor is not None and not screen.contact.lattice:
             self.sim.speak(session, actor, text)
         else:
             channel = 'lat' if screen.contact.lattice else 'zone'
             session.emit(talker.name+': '+text, kind='speech', channel=channel, role='chan_'+channel,
                          at=self.clock.now_utc().isoformat(), speaker=talker.name, speaker_role='service')
+        screen.asked, screen.said = asked, self.spoken_id(session, before)
         self.publish(session)
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:

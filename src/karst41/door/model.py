@@ -758,7 +758,7 @@ class Display:
             chrome.render_effects(buffer, self.layout, self.palette, self.toast, flashed)
         if flashed:
             self.hit_flash = False
-        self._check_missed(now)
+        self._check_missed()
         output = buffer.diff(None if self.force_full else self.previous)
         output += chrome.cursor(self.layout, hint, bool(self.prompt and not self.confirm_exit))
         self.previous = buffer
@@ -767,11 +767,11 @@ class Display:
         self.dirty = flashed
         return output, Frame("ack", {"rev": self.revision}) if self.connected else None
 
-    def _check_missed(self, now: float) -> None:
+    def _check_missed(self) -> None:
         """After a render: did a live spoken line miss being drawn whole?
 
-        It reruns the log selection the renderer just used, and only while
-        some live spoken line is still waiting to be drawn whole.
+        Presentation records the exact lines while painting, including a
+        conversation above the log. Legacy still needs a second selection.
         """
         if self.missed_sent or not self.connected or not self.live_lines:
             return
@@ -780,12 +780,9 @@ class Display:
         self.log_whole &= current
         if not self.live_lines - self.log_whole:
             return
-        area, lines = self.layout.log, list(self.logs)
-        if self.presentation:
-            present_chrome.visible_rows(lines, area.width, area.height, now, self.danger_release(),
-                                        whole=self.log_whole)
-        else:
-            chrome.default_log_rows(lines, area.width, area.height, whole=self.log_whole)
+        if not self.presentation:
+            area = self.layout.log
+            chrome.default_log_rows(list(self.logs), area.width, area.height, whole=self.log_whole)
         if self.live_lines - self.log_whole:
             self.missed_sent = True
             self.outbox.append(Frame("intent", {"name": "log_missed", "args": {}}))
@@ -821,4 +818,5 @@ class Display:
         presentation_screen.render(buffer, self.layout, self.paint, kind, body, list(self.logs), hint, now,
                                    flash=self.hit_flash, toast=self.toast, handle=self.info.handle,
                                    body_safety=self.body_safety, notice_in_header=self.notice_header,
-                                   danger_release=self.danger_release(), facts=self.header_facts)
+                                   danger_release=self.danger_release(), facts=self.header_facts,
+                                   whole=self.log_whole if self.live_lines and not self.missed_sent else None)
