@@ -204,6 +204,37 @@
       "zone": "spire-mezzanine"
     },
     {
+      "id": "sablier-pharmacy",
+      "name": "Sablier Pharmacy",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_sablier_patch",
+          "purchase_line": "Press it where it hurts. It does the rest."
+        },
+        {
+          "item": "con_sablier_trauma_kit"
+        },
+        {
+          "item": "con_sablier_neutraliser"
+        },
+        {
+          "item": "con_sablier_pickup"
+        },
+        {
+          "item": "drug_sablier_focus",
+          "purchase_line": "Steadier aim for a while. Shakier after."
+        },
+        {
+          "item": "drug_sablier_calm",
+          "purchase_line": "The shakes go twice as fast. Then they linger."
+        }
+      ],
+      "faction": "sablier",
+      "zone": "vatside-clinics",
+      "object_id": "clinic-pharmacy"
+    },
+    {
       "id": "sablier-clinic",
       "name": "Sablier Clinic",
       "clinic": "sablier",

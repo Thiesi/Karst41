@@ -34,6 +34,7 @@ HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-w
 WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
            'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
            'stall': 'npc-hub-noodles', 'mender': 'npc-mender',
+           'complaints': 'npc-complaints', 'linen': 'npc-linen', 'patient': 'npc-patient',
            'photographer': 'npc-photographer', 'fountain': 'npc-fountain',
            'cleaner': 'npc-cleaner', 'petitioner': 'npc-petitioner', 'plaza-resident': 'npc-civilian'}
 ORDERLIES = 'sablier-orderly'  # S48c3c-2: O1 to O3, in the same bundle, bound to the orderly template.

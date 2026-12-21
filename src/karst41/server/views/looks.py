@@ -95,6 +95,16 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
             if (x + w > vx and y + h > vy and x < vx + vw and y < vy + vh
                     and all(dressed(at) for at in s.Region(x, y, w, h).tiles())):
                 result.setdefault('facades', []).append([x, y, image])
+        # A canopy is an exterior on the already public outline of a
+        # shop. Seeing even one cell inside lifts it, including on recall.
+        for x, y, image in look.canopies:
+            picture = content.pictures.get(image)
+            if not picture:
+                continue
+            w, h = len(picture.rows[0]), len(picture.rows) // 2
+            if (x + w > vx and y + h > vy and x < vx + vw and y < vy + vh
+                    and not any(whole_known(at) for at in s.Region(x, y, w, h).tiles())):
+                result.setdefault('canopies', []).append([x, y, image])
     for region in look.regions:
         cells = region_tiles(region)
         theme = themes[region.theme]

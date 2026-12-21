@@ -197,11 +197,13 @@ class ZoneSimulation:
                 verb = 'inspect'
                 if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter'):
                     verb = 'use'
-                    # Don't invite players to shut the clinic on
-                    # themselves. Never infer a door state out of sight.
+                    # The street's always-open counters have a notice
+                    # instead of a latch. Never infer door state out of sight.
                     if (obj.spec.tile in actor.visible and not obj.spec.params.get('unavailable_target')
                             and not obj.spec.params.get('locked')):
                         verb = 'close' if obj.open else 'open'
+                        if obj.open and obj.spec.params.get('placard'):
+                            verb = 'read'
                 return object_interaction(obj, verb)
         return Interaction()
 
@@ -242,7 +244,11 @@ class ZoneSimulation:
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter") and obj.spec.params.get("locked") and not obj.open:
                 self.log(session, "The door is locked. Its core controls the latch.")
             elif obj.spec.kind in ("door", "apartment_door", "gate", "shutter"):
-                zone.set_door(obj.spec.id, not obj.open)
+                if obj.open and (notice := obj.spec.params.get("placard")):
+                    if obj.spec.tile in avatar.actor.visible:
+                        self.log(session, str(notice))
+                elif not zone.set_door(obj.spec.id, not obj.open):
+                    self.log(session, "The door won't move.")
             elif not self.use_object(session, avatar, obj):  # #316 G7: a table scene, when it takes E.
                 # #316 step 2 (G6): a fixture's `look` is what you see; anything else logs its name.
                 self.log(session, str(obj.spec.params.get("look") or obj.spec.params.get("name", obj.spec.id)))

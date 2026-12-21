@@ -53,6 +53,9 @@ class TalkerMenu:
     printout: Keepsake | None = None
 
 
+StreetKey = tuple[str, int, int, bool]
+
+
 NO_MARKS: frozenset[str] = frozenset()
 """#316 batch 3b: no NEARBY talker carries the speech mark."""
 
@@ -75,7 +78,7 @@ class Dialogue:
         # last seen in NEARBY, and (key, marked talkers) for the last compute.
         self.speech_present: dict[str, frozenset[str]] = {}
         self.speech: dict[str, tuple[tuple[Any, ...], frozenset[str]]] = {}
-        self.street_facts: dict[str, tuple[tuple[str, int, int], Facts]] = {}
+        self.street_facts: dict[str, tuple[StreetKey, Facts]] = {}
         # P8: the one ambient emitter (architecture 5.5.3).
         self.ambience = Ambience(self.world, self.content, self.sim, self.clock,
                                  threatened=self.threatened, talking=self.talking,
@@ -134,6 +137,10 @@ class Dialogue:
                     break
         return offers
 
+    def hurt(self, session: Session) -> bool:
+        avatar = self.sim.avatars.get(session.user_id)
+        return bool(avatar and avatar.actor.health < avatar.actor.health_max)
+
     def facts(self, session: Session, talker: DialogueNode | None) -> Facts:
         """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
@@ -160,6 +167,7 @@ class Dialogue:
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
             copies=frozenset(copies(player, self.content)),
+            hurt=self.hurt(session), reprinted=bool(player.progress.get('last_decant')),
             inscriptions=dict(player.progress.get('inscriptions', {})),
             told=dict(player.progress.get('told', {})),
             evidence=frozenset(contracts.state.journal.get(player.id, ())), receipts=receipts,
@@ -447,12 +455,12 @@ class Dialogue:
                                      self.commerce.caches, self.commerce.serial, committed):
             raise ValueError('Let the current transfer settle before talking.')
 
-    def street_key(self, session: Session) -> tuple[str, int, int]:
+    def street_key(self, session: Session) -> StreetKey:
         # Different sessions' minutes roll over on different ticks.
         minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
-        return session.player_id, self.game.facts_revision.get(session.player_id, 0), minute
+        return session.player_id, self.game.facts_revision.get(session.player_id, 0), minute, self.hurt(session)
 
-    def street_read(self, session: Session, key: tuple[str, int, int]) -> Facts:
+    def street_read(self, session: Session, key: StreetKey) -> Facts:
         """One snapshot for the speech marks and the highlighted question.
         Never used to decide an action. Opening and dispatch read afresh.
         """
@@ -467,7 +475,7 @@ class Dialogue:
 
         `present` is the heard talkers in NEARBY; None reuses the last set.
         Recomputed only when the caller's facts revision, the minute (marks,
-        events and recent runs expire with time) or `present` changes, never
+        events and recent runs expire with time), injury flag or `present` changes, never
         per publish (technical lead's constraint i).
         """
         player = self.game.players.get(session.player_id)

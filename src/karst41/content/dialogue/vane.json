@@ -51,12 +51,71 @@
       "required": true
     },
     {
+      "id": "legal-paper",
+      "text": "It's the one part we can't issue. In ninety days the Civic office will put it in a different book. You needn't join us.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "premiums",
+      "text": "It says that to everyone. Including me. We've taken it down twice and somebody always puts it back.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "drugs",
+      "text": "Yes. Here you pay before you get them. Up on Block Street they slide through a slot. Somebody has to do the sliding.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "white",
+      "text": "The white form? I designed it. Before, we had people staying in the queue all night. We couldn't get them to go.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Sablier made you. That doesn't mean a card chooses your work. Read it yourself.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Who owns the lease?",
+      "hotkey": "l",
+      "ref": "legal-paper",
+      "asks": "Is the name on the band mine?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Do I owe you a premium?",
+      "hotkey": "p",
+      "ref": "premiums",
+      "asks": "That voice says I owe you money.",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who fills the little boxes?",
+      "hotkey": "d",
+      "ref": "drugs",
+      "asks": "Are these your pills?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How long for a memory?",
+      "hotkey": "w",
+      "ref": "white",
+      "asks": "I filed for a missing memory. How long do I wait?",
+      "when": [
+        "told complaints missing"
+      ]
+    }
+  ],
   "barks": []
 }

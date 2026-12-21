@@ -67,6 +67,7 @@ class Places:
                     if word and field == 'marks':
                         self.words.add((x+i, y))
         self.facades: dict[tuple[int, int], Cell] = {}
+        self.canopies: dict[tuple[int, int], Cell] = {}
         self.glints = {tuple(at) for at in self.look.get('glints', [])}
         self.cells: dict[tuple[tuple[int, int], str, bool, bool, bool], tuple[str, Style]] = {}
         self.terrain_buffer: CellBuffer | None = None
@@ -81,11 +82,12 @@ class Places:
         self.terrain_near_walls: set[tuple[int, int]] = set()
 
     def load_walls(self, paint: Paint) -> None:
-        for x, y, image in self.look.get('facades', []):
-            facade = paint.pictures.get(image, 40, self.night)
-            if facade:
-                self.facades.update({(x+i, y+j): cell for j, row in enumerate(facade.cells[:-1])
-                                     for i, cell in enumerate(row)})
+        for field, dest in (('facades', self.facades), ('canopies', self.canopies)):
+            for x, y, image in self.look.get(field, []):
+                facade = paint.pictures.get(image, 40, self.night)
+                if facade:
+                    dest.update({(x+i, y+j): cell for j, row in enumerate(facade.cells[:-1])
+                                 for i, cell in enumerate(row)})
 
     def theme(self, at: tuple[int, int]) -> Theme:
         return self.grounds.get(at, (self.base, (0., 0.)))[0]

@@ -282,7 +282,8 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "patient"
     },
     {
       "id": "npc-sable-enforcer",
@@ -1715,6 +1716,83 @@
       ],
       "xp": 0,
       "dialogue": "cleaner"
+    },
+    {
+      "id": "npc-complaints",
+      "name": "Complaints clerk",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "complaints"
+    },
+    {
+      "id": "npc-linen",
+      "name": "Linen hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                6,
+                30
+              ],
+              [
+                2,
+                22
+              ],
+              [
+                10,
+                22
+              ],
+              [
+                11,
+                29
+              ],
+              [
+                5,
+                30
+              ]
+            ],
+            "platform": "to-tram-hub",
+            "duty": [
+              0,
+              12,
+              39,
+              55,
+              72
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "linen"
     }
   ]
 }

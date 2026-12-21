@@ -286,6 +286,25 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                     or not all((kind := tile_type(at)) and wall(kind) for at in tiles)):
                 report('looks', zid, 'facades occupy only unbroken public walls, without overlap')
             painted.update(tiles)
+        for x, y, image in look.canopies:
+            picture = tree.pictures.get(image)
+            if not picture or picture.small or picture.lettering or picture.cutout or image.startswith('face-'):
+                report('looks', zid, 'a canopy needs a single fixed-size architectural picture')
+                continue
+            # This publishes exactly the blank rectangle already outlined
+            # by the public street chart, irrespective of what it contains.
+            w, h = len(picture.rows[0]), len(picture.rows) // 2
+            outside = s.Region(x-1, y-1, w+2, h+2)
+            inside = set(s.Region(x, y, w, h).tiles())
+            shell = set(outside.tiles()) - inside
+            doors = {obj.tile for obj in zone.meta.objects if obj.kind == 'door'}
+            if (not any((p.x, p.y, p.w, p.h) == (x-1, y-1, w+2, h+2) for p in zone.meta.pockets)
+                    or zone.meta.instanced or inside & (public | painted) or not shell <= public
+                    or not shell & lettering or not shell & doors or (shell | inside) & exits
+                    or any(obj.kind == 'apartment_door' for obj in zone.meta.objects)
+                    or not all((kind := tile_type(at)) and wall(kind) for at in shell - doors)):
+                report('looks', zid, 'a canopy must match the public outline of a signed shop')
+            painted.update(inside)
         destinations = {obj.id for obj in zone.meta.objects}
         destinations.update(ex.id for ex in zone.meta.exits if not ex.hidden)
         for key, label in look.labels.items():

@@ -113,6 +113,42 @@
       12,
       1,
       1
+    ],
+    [
+      4,
+      6,
+      1,
+      6
+    ],
+    [
+      21,
+      6,
+      1,
+      6
+    ],
+    [
+      38,
+      6,
+      1,
+      6
+    ],
+    [
+      59,
+      6,
+      1,
+      6
+    ],
+    [
+      65,
+      6,
+      1,
+      6
+    ],
+    [
+      76,
+      6,
+      1,
+      6
     ]
   ],
   "exits": [
@@ -214,11 +250,12 @@
         44,
         8
       ],
-      "kind": "vendor",
+      "kind": "fixture",
       "essential": false,
       "params": {
-        "name": "Sablier recruiter",
-        "inspect_verb": "look at"
+        "name": "Sablier cards",
+        "inspect_verb": "look at",
+        "look": "A name pressed into the paper. Kasimir Vane. You can ask at the far side of the desk."
       }
     },
     {
@@ -242,7 +279,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Pharmacy"
+        "name": "Sablier Pharmacy",
+        "vendor": "sablier-pharmacy"
       }
     },
     {
@@ -281,7 +319,8 @@
       "essential": false,
       "params": {
         "open": true,
-        "name": "Clinic door"
+        "name": "Clinic door",
+        "placard": "OPEN ALL HOURS. Step through. Bank in the middle. Parts, fitting and patches to the left. Public terminal to the right."
       }
     },
     {
@@ -294,7 +333,8 @@
       "essential": false,
       "params": {
         "open": true,
-        "name": "Clinic door"
+        "name": "Clinic door",
+        "placard": "OPEN ALL HOURS. Step through. Vane at the desk on the left. Pharmacy on the right, under the green cross."
       }
     },
     {
@@ -456,9 +496,9 @@
       "respawn_seconds": 60,
       "condition": "always",
       "region": {
-        "x": 5,
+        "x": 22,
         "y": 1,
-        "w": 70,
+        "w": 52,
         "h": 4
       }
     },
@@ -500,6 +540,28 @@
         "w": 1,
         "h": 1
       }
+    },
+    {
+      "id": "complaints",
+      "npc": "npc-complaints",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        17,
+        2
+      ]
+    },
+    {
+      "id": "linen",
+      "npc": "npc-linen",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        7,
+        30
+      ]
     }
   ],
   "sector": "lat-vatside"

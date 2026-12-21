@@ -161,6 +161,8 @@ class Look:
     labels: dict[str, str] = field(default_factory=dict)
     facades: tuple[tuple[int, int, str], ...] = ()
     """Upper left and picture id. Only on charted blocks of solid wall."""
+    canopies: tuple[tuple[int, int, str], ...] = ()
+    """Public drawing over the unknown part of a walled shop, lifted on first sight."""
     services: dict[str, Service] = field(default_factory=dict)
     ways: tuple[tuple[int, int, str, str], ...] = ()
     """Fixed entries in a public street directory, never live reports."""
@@ -1440,6 +1442,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "grade_below": ("N",),
     "grade_at_least": ("N",),
     "is_wake": (),
+    "hurt": (),
+    "reprinted": (),
     "standing_below": ("FACTION", "N"),
     "standing_at_least": ("FACTION", "N"),
     "member_of": ("FACTION",),

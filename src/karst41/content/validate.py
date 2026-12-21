@@ -623,6 +623,12 @@ class _Validator:
                 self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
             if "scene" in obj.params:
                 self._check_scene(owner, obj)
+            if "placard" in obj.params:
+                plate = obj.params["placard"]
+                if (obj.kind != "door" or not obj.params.get("open") or obj.params.get("locked")
+                        or not isinstance(plate, str) or not plate.strip()
+                        or not plate.isprintable() or text_width(plate) > 140):
+                    self.report(*owner, "a placard needs an open door and a short public notice", obj.id)
             if "order" in obj.params:
                 label = obj.params["order"]
                 counter = self.t.vendors.get(str(obj.params.get("vendor")))

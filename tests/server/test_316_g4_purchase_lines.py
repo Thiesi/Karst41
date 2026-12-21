@@ -46,7 +46,8 @@ def expected() -> dict[tuple[str, str], tuple[str | None, str]]:
     rows.update({key: value for key, value in SPOKEN.items()})
     rows['halo-drinks', 'con_halo_sour'] = None, "A shaving of real peel. The curl clings to the bottom of the cup."
     rows['hub-bowls', 'con_hub_noodles'] = None, "There is a dent in the rim for your thumb. Steam softens the ticket under it."
-    rows.update({('sablier-clinic', item): (None, line) for item, line in CLINIC.items()})
+    for vid in ('sablier-clinic', 'sablier-pharmacy'):
+        rows.update({(vid, item): (None, line) for item, line in CLINIC.items()})
     return rows
 
 

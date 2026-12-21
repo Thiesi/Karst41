@@ -1018,6 +1018,8 @@ slice change:
 |---|---|
 | `first_meeting` | player has never interacted with this talker |
 | `grade_below N` / `grade_at_least N` | character grade |
+| `hurt` | the caller's current body has less than full health |
+| `reprinted` | the caller has a settled replacement receipt from the vat |
 | `is_wake` | `legal_at` unset; grade protection is a separate check |
 | `standing_below FACTION N` / `standing_at_least FACTION N` | standing with a faction |
 | `member_of FACTION` / `not_member_of FACTION` | membership |

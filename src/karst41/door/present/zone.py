@@ -168,6 +168,8 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
                     if sign is not None:
                         ink = paint(sign[1], 'ground_black')
                         target.put(sx, oy+y, sign[0].ljust(pitch), ink if places.illustrated else paint.known(ink))
+                    elif awning := places.canopies.get((vp['x'] + x, vp['y'] + y)):
+                        target.put(sx, oy+y, awning.glyph * pitch, awning.style)
                     else:
                         target.put(sx, oy+y, ' ' * pitch, paint.palette.style())
                 continue

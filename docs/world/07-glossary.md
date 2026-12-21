@@ -632,6 +632,9 @@ everyone's insurance. (bible §3.1, §7)
 
 **Sablier Boulevard** — the street from the Core to Clinic Row. (gazetteer)
 
+**Sablier Pharmacy** — dispensary facing the freight yard on Clinic
+Row. The clinic handles surgery across the yard. (catalog)
+
 **Safe zone** — The Spire and the Core: no player attacks, instant
 Wardens, safe logout. (bible §4.1, §4.2, design §5.1)
 

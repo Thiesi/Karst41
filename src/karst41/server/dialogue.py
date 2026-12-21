@@ -56,6 +56,8 @@ class Facts:
     """#369: bought or lifted the city forecast at least once (`progress['forecast_got']`)."""
     recent_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> when anyone's latest run of it ended, only within the recent window."""
+    hurt: bool = False
+    reprinted: bool = False
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
 
@@ -77,6 +79,10 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return talker.id not in facts.met
     if name in ('grade_below', 'grade_at_least'):
         return facts.grade < int(args[0]) if name == 'grade_below' else facts.grade >= int(args[0])
+    if name == 'hurt':
+        return facts.hurt
+    if name == 'reprinted':
+        return facts.reprinted
     if name == 'is_wake':
         return not facts.legal
     if name in ('standing_below', 'standing_at_least'):

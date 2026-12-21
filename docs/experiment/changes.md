@@ -641,3 +641,40 @@ This branch uses new worlds only. Approve the new city voices, errand
 slots, pause rule, indexed printed answers, optional picture fields,
 map and artwork. On the experimental content the initial frame now
 uses 195,118 of 262,144 bytes with 166 public drawings.
+
+### Filing for a missing memory
+
+The complaints clerk has a white form. Ask for the missing part
+and she can find your copy by touch. Vane can tell you why he
+designed it. It changes no lease, kit or standing. The clerk reacts
+to injury, a patch actually in your kit and a later reprint. The
+first two depend on your present body and belongings. The third
+depends on the replacement receipt. The speech marks follow the
+crossing between hurt and whole. The platform worker folds sheets
+in the gap between the Clinic car's departures. You can help.
+
+The Sablier Pharmacy sells the same six medicines as the main
+clinic at list, with its own standard 2,000 chits of hourly
+buy-back budget. It does no surgery. This implements the second
+counter already in the gazetteer. The clinic still does the fitting.
+The pills, body parts, freight pumps and laundry line all have
+different views. Recruiter cards are a fixture, with the original
+desk ID. Vane stands behind them and still takes questions in person.
+
+The clinic's chart adds the outside walls of three commercial
+pockets. A canopy covers only a blank area completely enclosed by
+that public outline with a sign and a door. The picture contains
+no actors or windows into the interior. First sight of any inside
+tile lifts it for that viewer, even if they see only a sliver of
+floor from the street. Remembered ground stays uncovered. No new
+tile behind a door is charted. Private housing, hidden exits and
+unmarked buildings are excluded. The freight yard has solid storage
+bays. The contested relay, member terminal, protected ground, route
+ends and controls stay put. Patients queue beyond the complaints
+desk. The two doors that protect essential services refuse to close
+by design. An open door with a placard offers its public directions
+in sight. Recheck other doors and an ordinary jam on adoption.
+
+Review the new ground and chart, exception to UI §2.3 blank unknown
+ground for public shop drawings, new contacts, conditions, desk,
+day and night scenes and the extra merchant before adoption.
