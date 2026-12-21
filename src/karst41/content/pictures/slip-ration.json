@@ -99,5 +99,44 @@
       "v",
       "a"
     ]
+  ],
+  "small": [
+    ".....vgggagggv......",
+    "...vaaaxxxxxxaav....",
+    "...xaaaxxxxxxaav....",
+    "...aaxxxxxxxxaxv....",
+    "...aaaxuuxuuuaxv....",
+    "...aaaxxxxxxaaxv....",
+    "...aaaxxxxxxaxav....",
+    "...aaxxxxxxxxxav....",
+    "...aaxxxxxxxxxav....",
+    "...aaxxxxxxxxxav....",
+    "...vaauuaxaarrrd....",
+    "....:ggvxxxrrrrv....",
+    ".....vvvgaaarrv.....",
+    "......::::::::......"
+  ],
+  "small_lettering": [
+    [
+      6,
+      2,
+      "HALO",
+      "v",
+      "a"
+    ],
+    [
+      5,
+      3,
+      "+1 BOWL",
+      "v",
+      "a"
+    ],
+    [
+      5,
+      4,
+      "+1 BOWL",
+      "v",
+      "a"
+    ]
   ]
 }

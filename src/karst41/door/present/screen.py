@@ -76,7 +76,8 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         if contracts:
             slips.illustration(buffer, body, listing, len(rows), paint)
     paragraph = 'panel_text'
-    lines = fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)
+    stub = contracts and slips.counterfoil(buffer, body, shape.detail, paint, layout.wide)
+    lines = [] if stub else fit_text(str(body.get('detail', '')), shape.detail.width, shape.detail.height)
     first_line = shape.detail.y
     if layout.wide and body.get('recruiter'):
         first_line += max(0, (shape.detail.height - max(13, len(lines))) // 2)

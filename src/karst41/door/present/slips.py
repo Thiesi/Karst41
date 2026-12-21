@@ -58,6 +58,47 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     return True
 
 
+def counterfoil(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint, wide: bool) -> bool:
+    """A signed sheet, on small terminals in the space below the list.
+    Use the compact drawing only when it costs no words or keys.
+    """
+    parts = body.get('stub')
+    if not parts or body.get('pages') != 1:
+        return False
+    name = str(body.get('illustration', ''))
+    # A two-column menu already has the illustration in the left leaf.
+    art = None if wide else paint.pictures.whole(name, area.width - 44, area.height)
+    for attempt in ((art, None) if art else (None,)):
+        width = area.width - (attempt.width + 2 if attempt else 0)
+        lines: list[tuple[str, str]] = []
+        for i, part in enumerate(parts):
+            role = 'panel_text'
+            if part.startswith(('Next:', 'Action:', 'Progress:')):
+                role = 'paper_light'
+            elif part.startswith(('Your reward:', 'Paid:')):
+                role = 'log_reward'
+            elif part.startswith('"') or i == body.get('hand'):
+                role = 'log_speech'
+            elif part.startswith(('Signed by', 'No fee.', 'Retries allowed.')):
+                role = 'panel_label'
+            for line in wrap_text(part, width):
+                lines.append((line.replace('\xa0', ' '), role))
+        if len(lines) > area.height:
+            lines = [row for row in lines if row[0]]
+        if len(lines) <= area.height and all(display_width(row[0]) <= width for row in lines):
+            break
+        if not attempt:
+            return False
+    x = area.right - width
+    if attempt:
+        pad = (area.height - attempt.height) // 2
+        paint.pictures.draw(buffer, name, Rect(area.x, area.y + pad, attempt.width, attempt.height))
+    top = area.y + (area.height - len(lines)) // 2
+    for i, (row, role) in enumerate(lines):
+        buffer.put(x, top+i, row, paint(role))
+    return True
+
+
 def illustration(buffer: CellBuffer, body: dict[str, Any], listing: Rect, used: int, paint: Paint) -> None:
     """Only take unused lines. No overlap with a long list or the detail."""
     area = Rect(listing.x, listing.y + used, listing.width, listing.height - used)

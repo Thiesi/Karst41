@@ -8,7 +8,13 @@
         "desk": "vesper",
         "freight": true,
         "where": "Vesper at the Tin Halo",
-        "line": "\"Same name as on your band. First time you've signed for money?\""
+        "line": "\"Same name as on your band. First time you've signed for money?\"",
+        "notes": {
+          "check-latch": "Block four. Stairwell C. It sticks even in dry weather.   V.",
+          "release-latch": "They call that a repair. Keep the service slip.   V.",
+          "collect-parcel": "The shelf comes through the slot. If it shuts, free the bolt again.   V.",
+          "deliver-parcel": "Read the label if you like. You know the way.   V."
+        }
       },
       "name": "A thing in the Terraces",
       "illustration": "slip-cord",
@@ -135,7 +141,11 @@
         "desk": "vesper",
         "freight": true,
         "where": "Vesper at the Tin Halo",
-        "line": "\"Keep it dry. That ink cost more than the paper and the hand that put it there.\""
+        "line": "\"Keep it dry. That ink cost more than the paper and the hand that put it there.\"",
+        "notes": {
+          "collect": "I'll put it in your hand here at the bar.   V.",
+          "deliver": "Ask her which drawer. There used to be just one.   V."
+        }
       },
       "name": "An envelope for the Wake Hall",
       "illustration": "slip-envelope",
@@ -214,7 +224,11 @@
         "desk": "vesper",
         "freight": true,
         "where": "Vesper at the Tin Halo",
-        "line": "\"If the line goes hot, get out. I can argue over a ration. Try arguing over a body.\""
+        "line": "\"If the line goes hot, get out. I can argue over a ration. Try arguing over a body.\"",
+        "sealed": "slip-query",
+        "notes": {
+          "audit": "Find my line. Check the minute as well as the hour.   V."
+        }
       },
       "name": "A line in the Ledger",
       "illustration": "slip-ration",
@@ -281,7 +295,10 @@
         "desk": "vesper",
         "freight": true,
         "where": "Vesper at the Tin Halo",
-        "line": "\"Count the ones you put down. Run when you have to. The count keeps.\""
+        "line": "\"Count the ones you put down. Run when you have to. The count keeps.\"",
+        "notes": {
+          "clear": "Leave the paper where it falls. I want them to see how much.   V."
+        }
       },
       "name": "Notices in the Terraces",
       "illustration": "slip-notice",

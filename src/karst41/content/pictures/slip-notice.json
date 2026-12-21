@@ -131,5 +131,44 @@
       "w",
       "r"
     ]
+  ],
+  "small": [
+    ".tttttttttttttttttd.",
+    ".dddddddddddddddddt.",
+    "..hhwwwwwwwwwwwvo...",
+    "..vvwwwwwwwwwwwvo...",
+    "..vvwwwrrrrrrwwso...",
+    "..vvwrrrrrwwwwwso...",
+    "..vvwwrrrrrrwwwso...",
+    "..vvwwwrrrrrwwwso...",
+    "..vvwwwwrrrrrrwso...",
+    "..vvwwwwwwrrrrrso...",
+    "..vvwwwwwwwwwwwso...",
+    "..vvfffffffffffoo...",
+    "..,::::::::::::::...",
+    "...,,,,,,,,,,,,,,..."
+  ],
+  "small_lettering": [
+    [
+      4,
+      2,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      6,
+      3,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      9,
+      4,
+      "FINAL",
+      "w",
+      "r"
+    ]
   ]
 }

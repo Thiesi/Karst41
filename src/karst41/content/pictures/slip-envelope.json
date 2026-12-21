@@ -114,5 +114,37 @@
       "v",
       "w"
     ]
+  ],
+  "small": [
+    "....................",
+    ".xxxxxxxxxxxxxxxxxx.",
+    ".bexxxxxxxxxxxxxeeb.",
+    ".wwobxxxxxxxxxfowwb.",
+    ".wwwwobxxxxxfowwwwb.",
+    ".wwwwwwobrrrowwwwwb.",
+    ".wwwwwwwrrrkrwwwwwb.",
+    ".wwwwwwfrrokffwwwwb.",
+    ".wwwwwfwwkkwwbfwwwb.",
+    ".wwwffwwwwwwwwffwwb.",
+    ".wwfwwwwwwwwwwwwffb.",
+    ".beeeeeeeeeeeeeeeeb.",
+    "...,,,,,,,,,,,,,,,,.",
+    "..:::::::::::::::::."
+  ],
+  "small_lettering": [
+    [
+      9,
+      3,
+      "V",
+      "x",
+      "r"
+    ],
+    [
+      4,
+      4,
+      "WAKE",
+      "k",
+      "w"
+    ]
   ]
 }

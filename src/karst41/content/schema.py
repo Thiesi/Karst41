@@ -1361,6 +1361,10 @@ class Signing:
     line: str
     freight: bool = False
     """The signed waybill can sponsor freight on its own public street route."""
+    notes: dict[str, str] = field(default_factory=dict)
+    """Handwritten on the counterfoil. Index by current stage only."""
+    sealed: str = ""
+    """Optional alternate picture until the assignment is complete."""
 
 
 @dataclass(frozen=True)

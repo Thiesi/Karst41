@@ -1364,3 +1364,33 @@ The four records, practice and skipped readings after a reconnect,
 band input and the rack are exercised at the minimum, narrow and
 tall, 100 by 24, 120 by 36 and 132 by 50. The 317 public drawings
 currently fit in a 251,539-byte test welcome.
+
+### A disputed bowl
+
+On the third walk Vesper said two hundred and the paper said
+two hundred and twenty. Quote the actual base and the difference
+from the solo offer calculation for an Operator. The extra twenty
+doesn't affect XP or standing (game §§3.2 and 9.1). No payment
+change. A filed job for which this reader never qualified now says
+so. Only the people actually paid see Paid. An active sheet can
+show progress across stages or targets without saying an instant
+action takes zero seconds.
+
+The signing can supply a short line for each current stage and a
+sealed version of the illustration. Vesper's directions in pencil
+point to the slot, the drawer and the minute on the Ledger before
+those clues pay off. One disputed ration on her offer, both charges
+on the slip once the assignment is complete. These are ordinary
+public pen drawings. The state of the particular job selects one.
+No new fact or action is transmitted about somebody else's work.
+
+Under UI §11, try a miniature on a one-page, untimed signed job.
+The optional stub carries only the same text with its paragraph
+boundaries. On a tight page fit it without the picture or keep
+the paged list. The instructions to fight the drones take
+priority at 80 columns. The notice comes back once they're down.
+
+The price, personal receipt, presentations and introductory records
+passed 69 checks. A separate set on work boards and keymaps
+produced 74 passes and four old HUD hint comparisons. See the
+final verification for the later disposition of screen baselines.

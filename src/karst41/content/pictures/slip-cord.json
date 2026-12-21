@@ -92,5 +92,30 @@
       "o",
       "w"
     ]
+  ],
+  "small": [
+    "...wwwwwwwxxxxxxxxx.",
+    "..pppppxpppppppwppf.",
+    ".wpppppxppppppwppfo.",
+    ".xxxxxpxxxxxxpwxpbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".ffffxxfbbbbbffffbo.",
+    ".kkoobxxooobooooooo.",
+    ".wwwwxxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".bbbbboobbbbbbbbooo.",
+    "..,,,,,,,,,,,,,,,,,.",
+    "...:::::::::::::::.."
+  ],
+  "small_lettering": [
+    [
+      9,
+      4,
+      "HALO",
+      "k",
+      "w"
+    ]
   ]
 }

@@ -70,6 +70,8 @@ def test_no_copy_until_a_successful_write_and_no_second_payment(tree: ContentTre
     key('d')
     panel = panels.menus[session.id]
     assert secret in shown()  # Read it later, away from the board.
+    assert panels.body(session, panel)['rows'][0]['cells'][0] == 'Paid'
+    assert 'Paid: 150 chits' in shown()
     assert 'receipt' not in panels.body(session, panel)
 
 
@@ -86,7 +88,11 @@ def test_returning_a_job_without_contributing_never_grants_a_copy(tree: ContentT
     assert pid not in owner.state.engine.instances[iid].paid
     assert 'receipt' not in owner.panels.body(client.session, panel)
     panel.tab = 'done'
-    assert 'choose to come back' not in owner.panels.body(client.session, panel)['detail']
+    filed = owner.panels.body(client.session, panel)
+    assert 'choose to come back' not in filed['detail']
+    assert filed['rows'][0]['cells'][0] == 'Unpaid'
+    assert 'No payment on your copy.' in filed['detail']
+    assert 'Paid:' not in filed['detail']
 
 
 def test_four_distinct_returns_and_small_board_controls(tree: ContentTree) -> None:
@@ -132,13 +138,80 @@ def test_four_distinct_returns_and_small_board_controls(tree: ContentTree) -> No
     assert len(seen) == len(JOBS)
 
 
+@pytest.mark.parametrize(('archetype', 'chits'), [(1, 200), (3, 220)])
+def test_3_2_9_1_pencil_marks_follow_the_actual_price_and_stage(
+    tree: ContentTree, archetype: int, chits: int,
+) -> None:
+    game, client, owner, pid = caller_after_first_thing(tree, archetype=archetype)
+    owner.state.engine.completed[pid].clear()
+    place(game, client, 'sodium-tin-halo', (34, 11))
+    panel = Panel(1, 'vesper', 'vesper')
+    session = client.session
+    palette = Palette(asdict(tree.palette), '16')
+    paint = Paint(palette)
+    paint.pictures.sources = tree.pictures
+    for slug in JOBS:
+        job = tree.contracts[slug]
+        session.caps.update(width=80, height=24)
+        board = owner.panels.body(session, panel)
+        if slug == JOBS[0]:
+            assert f'Your solo reward: {chits} chits' in board['detail']
+            assert ('200 base + 20 negotiated' in board['detail']) == (chits == 220)
+        if slug == JOBS[2]:
+            assert board['illustration'] == 'slip-query'
+        assert 'stub' not in board and job.signing
+        iid = take(game, client, owner, pid, slug)
+        current = owner.state.engine.instances[iid]
+        for n, stage in enumerate(job.stages):
+            current.index = n
+            note = job.signing.notes[stage.id]
+            for w, h in ((80, 24), (83, 25), (100, 24), (120, 36), (132, 50)):
+                session.caps.update(width=w, height=h)
+                b = owner.panels.body(session, panel)
+                assert b['page'] == b['pages'] == 1, (slug, n, w, h)
+                assert b['rows'][0]['cells'][0].startswith('Signed')
+                assert b['stub'][b['hand']] == note
+                assert not (set(job.signing.notes.values()) - {note}).intersection(b['stub'])
+                assert 'Action: 0 s' not in b['detail']
+                if slug == JOBS[2]:
+                    assert b['illustration'] == 'slip-query'
+                buf = CellBuffer(w, h, palette.style())
+                layout = compute(w, h)
+                render(buf, layout, paint, 'menu', b, [], b['hint'], 0., handle='Via界')
+                screen = buf.screen_text()
+                assert 'Esc/B back' in screen and 'w withdraw' in screen
+                area = layout.menu_for(True).detail
+                rows = screen.splitlines()[area.y:area.bottom]
+                text = ' '.join(' '.join(row[area.x:area.right] for row in rows).split())
+                assert 'Next:' in text and 'Noor alone.' in text
+                for field in ('Your reward:', 'chits', 'XP', 'Signed by'):
+                    assert field in text
+                if w == 80 and slug == JOBS[2]:
+                    assert 'DISPUTED' in text
+                if w == 80 and slug == JOBS[3]:
+                    assert 'Progress: 0/3' in text and 'The drones hit back.' in text
+        current.state, current.index = 'complete', len(current.stages)
+        current.contributions.add(pid)
+        assert owner.panels.body(session, panel)['illustration'] == job.illustration
+        for key in ('t', 'y'):
+            owner.panels.act(session, panel, key, iid)
+        assert game.commit_commerce()
+        if slug == JOBS[0]:
+            assert f'Paid: {chits} chits' in owner.panels.body(session, panel)['detail']
+        owner.panels.act(session, panel, 'enter', iid)
+
+
 def test_slips_are_checked_by_the_installed_content_validator() -> None:
     broken = load_content(Path(__file__).parents[2] / 'src/karst41/content')
     slug = JOBS[2]
+    signing = broken.contracts[slug].signing
+    assert signing
     broken.contracts[slug] = replace(broken.contracts[slug], illustration='missing-drawing',
-                                     pitch=('bad\nline',), afterword=(' ',))
+                                     pitch=('bad\nline',), afterword=(' ',),
+                                     signing=replace(signing, notes={'later': 'bad'},
+                                                     sealed='no-seal'))
     errors = str(validate(broken))
-    for label in ('missing-drawing', 'pitch', 'afterword'):
+    for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal'):
         assert label in errors
 
 

@@ -232,7 +232,23 @@ class Panels:
             if retired != (panel.tab == 'done'):
                 continue
             name = owner.content.contracts[job.template].name or job.template
-            result.append({'id': iid, 'cells': ['withdrawn' if pid in job.withdrawn else job.state, name]})
+            # The book belongs to one worker. A crew can file a job
+            # without a particular participant collecting anything.
+            if pid in job.withdrawn:
+                stamp = 'withdrawn'
+            elif pid in job.paid:
+                stamp = 'Paid'
+            elif job.state == 'turned_in':
+                stamp = 'Unpaid'
+            elif job.state == 'complete':
+                stamp = 'Ready'
+            elif job.state == 'active' and owner.content.contracts[job.template].signing:
+                stamp = 'Signed'
+                if len(job.stages) > 1:
+                    stamp += f' {job.index+1}/{len(job.stages)}'
+            else:
+                stamp = job.state.capitalize()
+            result.append({'id': iid, 'cells': [stamp, name]})
         if panel.handler and panel.tab == 'jobs':
             self.station(session, panel.target)
             actor = owner.game.combat.actor(owner.game.players[pid])
@@ -383,7 +399,12 @@ class Panels:
             instance = owner.state.engine.instances[selected]
             participant = next(p for p in instance.roster if p.player == pid)
             helper = owner.state.engine.helper(instance, participant)
-            detail = ['Your reward: '+payment(owner.state.engine.quote(instance, participant), self.owner.content),
+            label = 'Your reward: '
+            if pid in instance.paid:
+                label = 'Paid: '
+            elif instance.state == 'turned_in' or pid in instance.withdrawn:
+                label = 'Original terms: '
+            detail = [label+payment(owner.state.engine.quote(instance, participant), self.owner.content),
                       'Roster: '+', '.join(owner.game.players[p.player].name
                           if p.player in owner.game.players else 'Departed worker' for p in instance.roster)]
             job = owner.content.contracts[instance.template]
@@ -397,7 +418,10 @@ class Panels:
                     actions.insert(0, {'key': 'p', 'label': 'pen'})
                     if note := self.written(pid, job):
                         detail = ['In your hand: '+note.line, self.annotation(pid, note), '', *detail]
-            if instance.expires_at is not None:
+            if panel.tab == 'done':
+                if pid not in instance.paid:
+                    detail.insert(0, 'No payment on your copy.')
+            elif instance.expires_at is not None:
                 detail.append(f'Deadline: {max(0, ceil(instance.expires_at-owner.now()))} s')
             elif not solo:
                 detail.append('Story: no overall deadline.')
@@ -412,18 +436,28 @@ class Panels:
                                if progress.counts.get(target_key(t), 0) < quota[target_key(t)]),
                               progress.targets[0])
                 detail.insert(0, self.next_line(progress.stage, target))
-                detail.insert(1, f'Progress: {sum(progress.counts.values())}/{len(progress.targets)}; '
-                    +('retry allowed' if progress.stage.retry else 'no retry'))
+                count = len(progress.targets)
+                retry = 'Retries allowed.' if progress.stage.retry else 'No second attempt.'
+                if count > 1:
+                    retry = f'Progress: {sum(progress.counts.values())}/{count}   '+retry
+                detail.insert(1, retry)
                 restraint = progress.stage.verb == 'clear' and progress.stage.resolution == 'subdue'
                 seconds = owner.duration(pid, progress.stage)
                 cost = (f'{SUBDUE_SHOCK} shock required; no fee.' if restraint else
                         owner.action_cost(progress.stage, keymap_named(owner.content.keymaps, session.keymap_id)))
-                detail.insert(2, f'Action: {seconds:g} s; {cost}')
+                position = 2
+                if not seconds and count == 1 and cost == 'No fee.':
+                    detail[1] = cost+' '+retry
+                else:
+                    detail.insert(position, f'Action: {seconds:g} s; {cost}' if seconds else cost)
+                    position += 1
+                if job.signing and pid not in instance.withdrawn:
+                    if note := job.signing.notes.get(progress.stage.id):
+                        detail[position:position] = ['', note, '']
                 if progress.stage.window_seconds and progress.started_at is not None:
                     left = max(0, ceil(progress.started_at+progress.stage.window_seconds-owner.now()))
                     detail.insert(2, f'Field window: {left} s remaining. Failure returns to the listed launch checkpoint.')
-                job = owner.content.contracts.get(instance.template)
-                lead = job.leads.get(progress.stage.id) if job else None
+                lead = job.leads.get(progress.stage.id)
                 if lead:
                     detail.insert(1, resolve_keys(lead.text, keymap_named(owner.content.keymaps, session.keymap_id)))
                 if progress.stage.destination:
@@ -437,8 +471,11 @@ class Panels:
                     where = self.place(source, with_item=False)
                     detail.insert(3, 'Missing supply? '+verb+(' at '+where if where else '')
                                   +'. Bound copies cannot be sold.')
-            elif instance.state == 'complete':
-                detail.insert(0, 'Next: '+self.turn_in(instance)+'.')
+            elif instance.state == 'complete' and pid not in instance.withdrawn:
+                if pid in instance.paid:
+                    detail.insert(0, 'Your copy is paid. The crew still has choices to make.')
+                else:
+                    detail.insert(0, 'Next: '+self.turn_in(instance)+'.')
                 if takes_turnin(panel.handler, instance) and pid not in instance.withdrawn:
                     if instance.options:
                         if not helper and pid not in instance.paid:
@@ -465,7 +502,8 @@ class Panels:
         if selected and panel.handler:
             offer = owner.offer(selected, pid, panel.handler)
             job, person = owner.state.engine.templates[offer.template], owner.participant(pid)
-            detail = ['Your solo reward: '+payment(offer.reward.scaled(1, False, person.archetype == 'operator'), self.owner.content),
+            quoted = offer.reward.scaled(1, False, person.archetype == 'operator')
+            detail = ['Your solo reward: '+payment(quoted, owner.content),
                 'Next: '+(job.stages[0].label or job.stages[0].verb),
                 'Route: '+job.approach_label,
                 'Grade: '+str(job.min_grade)+'. '+('Story; no overall deadline.' if job.story else 'Generated; 60 min after acceptance.'),
@@ -476,6 +514,8 @@ class Panels:
                           *([detail[2]] if job.approach_label != 'Listed route' else []),
                           *([f'Grade {job.min_grade} or higher.'] if job.min_grade else []),
                           'No fee to sign. No deadline.']
+            if (extra := quoted.chits - offer.reward.chits) > 0:
+                detail.insert(1, f'Operator rate   {offer.reward.chits} base + {extra} negotiated')
             if job.pitch:
                 detail = [*self.copy(job.pitch), '', *detail]
             detail += consequences(job)
@@ -605,6 +645,7 @@ class Panels:
         if panel.writing:
             return self.writing(session, panel)
         settled = self.paid(session, panel)
+        current = None
         if settled:
             job = self.owner.content.contracts[settled.template]
             rows = [{'id': 'paid:'+settled.id, 'cells': ['PAID', job.name]}]
@@ -659,9 +700,12 @@ class Panels:
         width = page.width
         lines = [line.replace(KEEP, ' ') for paragraph in detail for line in (textwrap.wrap(paragraph, width) or [''])]
         count = page.rows
-        if (settled or signature) and len(lines) > count:
-            # Drop blank spacing before making a second page just for the sum.
-            lines = [line for line in lines if line]
+        if (settled or signature or (job and job.signing)) and len(lines) > count:
+            # Keep the whole slip together when just the spacing would
+            # push it to a second page.
+            compact = [line for line in lines if line]
+            if settled or signature or len(compact) <= count:
+                lines = compact
         pages = max(1, ceil(len(lines)/count))
         panel.page = min(panel.page, pages-1)
         if pages > 1:
@@ -676,7 +720,17 @@ class Panels:
             body['signature'] = signature
             body['title'] = 'YOUR SIGNATURE' if signature['verb'] == 'start' else 'COLLECT'
         if job and job.illustration:
-            body['illustration'] = job.illustration
+            opened = settled or (current and current.state in ('complete', 'turned_in'))
+            body['illustration'] = (job.signing.sealed if job.signing and job.signing.sealed
+                                    and not opened else job.illustration)
+            if (job.signing and not settled and not panel.confirmation and current
+                    and pages == 1 and current.expires_at is None
+                    and not any(p.stage.window_seconds for p in current.stages)):
+                # One complete sheet only. Preserve its unwrapped paragraphs,
+                # including the protected word groups in the pay line.
+                body['stub'] = detail
+                body['hand'] = next((i for i, line in enumerate(detail)
+                                     if line in job.signing.notes.values()), None)
         if (panel.tab == 'journal' and selected.startswith('print:') and not panel.confirmation
                 and (item := self.keepsakes(session.player_id).get(selected))):
             body['keepsake'] = {'picture': item.picture, 'title': item.title, 'caption': item.caption,
