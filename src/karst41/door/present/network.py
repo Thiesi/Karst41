@@ -169,6 +169,28 @@ def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool
     return centered(icon+gap+name, width)
 
 
+def counterfoil(buf: CellBuffer, lines: list[str], space: Rect, palette: Palette) -> bool:
+    """A personally filed exhibit. Leave the threat, routes and trace in place."""
+    w, h = max(map(display_width, lines)), len(lines)
+    margin = min(3, (space.width-w)//2)
+    if margin < 0 or space.height < h:
+        return False
+    x = space.x+margin
+    y = space.y+(space.height-h)//2
+    for j, line in enumerate(lines):
+        paper = CURRENT if not j else "paper_light"
+        stamp = palette.style(DARK, bg=paper)
+        buf.fill(x-margin, y+j, w+2*margin, 1, stamp)
+        buf.put(x, y+j, line, stamp)
+        if margin >= 2:
+            for i in (x-margin, x+w+margin-1):
+                buf.put(i, y+j, "·", stamp)
+    note = "Journal upstairs   Q then J"
+    if y+h < space.bottom and space.width >= display_width(note):
+        buf.put(x-margin, y+h, note, palette.style(CURRENT, bg=DARK))
+    return True
+
+
 def key(buf: CellBuffer, body: View, space: Rect, palette: Palette, glyphs: dict[str, str]) -> None:
     """A legend on the end of the last, short bank of contacts."""
     if space.width < 28 or space.height < 2:
@@ -182,6 +204,8 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette, glyphs: dict
     room = body.get('room')
     if isinstance(room, dict):
         if body.get('observation_label'):
+            return
+        if body.get('exhibit') and counterfoil(buf, body['exhibit'], space, palette):
             return
         if room.get("place"):
             rows.extend((s, 'text') for s in wire.wrapped(room['place'], w))

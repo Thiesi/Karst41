@@ -596,6 +596,8 @@ class Room:
     descent: bool = False
     ice_events: dict[str, str] = field(default_factory=dict)
     ice_patrols: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    exhibit: str = ""
+    """An excerpt from the reader's own acquired evidence in this room."""
 
 
 @dataclass(frozen=True)

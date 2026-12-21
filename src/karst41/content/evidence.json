@@ -30,6 +30,19 @@
       "claim": "Conflicting dates do not establish foreknowledge."
     },
     {
+      "id": "halo-tally",
+      "asset": "lattice-halo-tally",
+      "observation": "Two lines for the Tin Halo. You see the same little break in the thumb mark.",
+      "source": "Civic Ledger, ration desk",
+      "claim": "Two bowls issued against a single chit.",
+      "claimed_author": "Clerk on the split shift",
+      "claimed_date": "Undated counterfoil",
+      "related_objective": "vesper-night-ledger",
+      "related_stage": "audit",
+      "question": "Which bowl did Vesper get?",
+      "next_action": "Show Vesper what you saw. Leave the file where it is."
+    },
+    {
       "id": "stairwell-c-latch-record",
       "asset": "stairwell-c-label",
       "observation": "You find a jammed parcel hatch and a working loan terminal beside it.",

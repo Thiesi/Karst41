@@ -205,6 +205,7 @@
     },
     {
       "id": "vesper-night-ledger",
+      "evidence_assets": ["halo-tally"],
       "signing": {
         "zone": "sodium-tin-halo",
         "desk": "vesper",
@@ -256,7 +257,7 @@
           "completion": "entered",
           "receipt_key": "vesper-night-ledger:audit",
           "label": "Look in the Civic Ledger's records",
-          "receipt_line": "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."
+          "receipt_line": "A thumb mark beside the Halo. You follow the white nick in it down to the next line."
         }
       ],
       "unlock_conditions": [

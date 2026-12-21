@@ -135,7 +135,31 @@ class Contracts:
         for zone in {actor.zone for pid in participants if (actor := self.world.actors.get(pid)) and actor.zone}:
             self.world.zones[zone].revision += 1
 
+    def exhibit(self, pid: str, presence: Any, room_id: str) -> list[str]:
+        """Display a short counterfoil only to its reader and in its room.
+        The archived text remains available from the reader's journal.
+        """
+        if not presence or presence.descent or not presence.core or presence.room != room_id:
+            return []
+        core = self.content.cores.get(presence.core)
+        room = next((r for r in core.rooms if r.id == room_id), None) if core else None
+        if not room or not room.exhibit:
+            return []
+        record = self.state.journal.get(pid, {}).get(room.exhibit)
+        evidence = self.content.evidence.get(room.exhibit)
+        if not record or not evidence or evidence.asset != record['asset']:
+            return []
+        place = record['location']
+        if (place.get('core'), place.get('room')) != (core.id, room_id):
+            return []
+        asset = self.content.text.get(evidence.asset)
+        return asset.body.split('\n\n', 1)[0].splitlines() if asset else []
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
+        if isinstance(body.get('room'), dict) and 'cells' in body and not body.get('observation_label'):
+            pid = session.player_id
+            if lines := self.exhibit(pid, self.lat.presences.get(pid), body['room'].get('id')):
+                body['exhibit'] = lines
         if self.effects.patrols(session.player_id):
             body['published_patrol'] = True
         jobs = list(self.current_jobs(session.player_id))

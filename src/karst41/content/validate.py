@@ -1113,6 +1113,21 @@ class _Validator:
                     self.report(*owner, f"{label}: patrol cannot jump a room link", room.id)
             for asset in room.lore:
                 self.ref("text", asset, owner, f"{label}: lore", room.id)
+            if room.exhibit:
+                self.ref("evidence", room.exhibit, owner, f"{label}: exhibit", room.id)
+                exhibit = self.t.evidence.get(room.exhibit)
+                if exhibit and (asset := self.t.text.get(exhibit.asset)):
+                    job = self.t.contracts.get(exhibit.related_objective)
+                    stage = next((st for st in job.stages if st.id == exhibit.related_stage), None) if job else None
+                    if (not job or exhibit.id not in job.evidence_assets or not stage
+                            or stage.target.kind != 'core_room'
+                            or (stage.target.core, stage.target.room) != (core.id, room.id)):
+                        self.report(*owner, f"{label}: exhibit needs evidence acquired in the same room")
+                    excerpt = asset.body.split('\n\n', 1)[0].splitlines()
+                    if not 1 <= len(excerpt) <= 4 or any(
+                            not line.strip() or len(line) > 32 or not line.isascii()
+                            or not line.isprintable() for line in excerpt):
+                        self.report(*owner, f"{label}: exhibit needs 1-4 short printable lines")
             for data in room.data:
                 if data.id in data_ids:
                     self.report(*owner, f"duplicate data id {data.id}", data.id)

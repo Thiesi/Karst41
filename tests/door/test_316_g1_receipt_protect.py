@@ -15,7 +15,7 @@ from karst41.pace import pace_seconds
 
 WIDTH, HEIGHT = 80, 3
 RECEIPT = 'The last drone stops mid-notice. The paper says FINAL in three places.'
-LONG = "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."  # Two rows.
+LONG = "A thumb mark beside the Halo. You follow the white nick in it down to the next line."  # Two rows.
 COMPLETED = 'Contract complete. Turn it in to get paid.'
 
 

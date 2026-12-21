@@ -539,3 +539,21 @@ widest ordinary state. Other switches retain their base cost. No
 change to the three seconds, two-minute reset, mission check or
 public stair door. The control view sends its own duration in place
 of the unrelated lift duration, which happens to be the same.
+
+### Read the thumb mark
+
+In the Ledger there are two lines to compare. The arrival notice
+no longer answers Vesper's question. A printed counterfoil appears
+in the gap in the core diagram after the inspection commits. The
+journal keeps it even if the runner has to get out immediately.
+The exhibit is a short excerpt from the caller's own evidence,
+in the room that produced it. It does not disclose the file beneath
+it. Reading the full registry or the records of personhood is still
+an independent lift, with its own time and risk. Existing completed
+jobs are not replayed or backfilled.
+
+This changes a #316 approved line and adds evidence to a stage.
+Approve the text, journal entry and exhibit field before adoption.
+Two runners can occupy the same live room from different terminals
+and see different evidence. A failed write leaves both the journal
+and the view alone. The receipt still has its protected reading time.

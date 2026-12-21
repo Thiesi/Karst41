@@ -58,6 +58,7 @@
     {
       "id": "r-records",
       "label": "Ration records",
+      "exhibit": "halo-tally",
       "pos": [
         2,
         0

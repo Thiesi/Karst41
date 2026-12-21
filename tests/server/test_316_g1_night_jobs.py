@@ -31,7 +31,7 @@ ENVELOPE, LEDGER, DRONES = 'vesper-night-envelope', 'vesper-night-ledger', 'vesp
 ITEM = 'story_vesper_envelope'
 OKAFOR = "That's Vesper's hand on the front. Give it here before it gets wet."
 RECEIPTS = {ENVELOPE: 'Okafor files the envelope without opening it. The drawer it goes in is nearly empty.',
-            LEDGER: "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot.",
+            LEDGER: "A thumb mark beside the Halo. You follow the white nick in it down to the next line.",
             DRONES: 'The last drone stops mid-notice. The paper says FINAL in three places.'}
 ROOMS = {'r-entry': "The city's front counter, down here. Everyone's on file. Nobody's waiting.", 'r-foyer': "Where the city checks who's asking before it answers.", 'r-records': 'Every ration the city ever counted, line by line, name by name.', 'r-cache': "The Ledger's petty cash. Even the city keeps a drawer.", 'r-hall-panel': 'The hall doors upstairs, from underneath.'}
 AFTER = {'stairwell-c-oduya': "No notices this morning. I'd frame the quiet if I could.",
@@ -178,6 +178,66 @@ def test_g1_entering_the_ledger_records_logs_its_receipt(content):
     lines = log(client)[before:]
     receipt = lines.index((RECEIPTS[LEDGER], 'place'))
     assert lines[receipt+1] == (COMPLETED, 'system'), lines
+
+
+def test_only_the_runner_who_files_the_line_gets_the_counterfoil(content):
+    """§5.5.4. Share a room and a source without sharing a receipt."""
+    from tests.lattice.test_engine import intent, jack
+    from tests.lattice.test_encounters import room
+
+    game, reader, owner, pid = caller_after_first_thing(content, 0)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, reader, owner, pid, LEDGER)
+    second = game.connect({'user_id': 2, 'handle': 'Mica', 'node_name': 'G1'})
+    create(game, second, archetype=0, card='none', name='Mica')
+    lat = game.core.lattice
+
+    def document(client, p):
+        kind, body = lat.encounters.view(client.session, p, lat.view(client.session, p))
+        assert kind == "lattice"
+        return body
+
+    def visit(client):
+        place(game, client, 'core-plaza', (30 if client is reader else 56, 5))
+        presence = jack(game, client)
+        presence.cell = 'lat-core-c14'
+        intent(game, client, 'lat.enter', core='lat-civic-ledger')
+        room(game, client, 'r-foyer')
+        assert 'exhibit' not in document(client, presence)
+        room(game, client, 'r-records')
+        game.commit_commerce()
+        return presence
+
+    other = visit(second)
+    p = visit(reader)
+    assert other.instance == p.instance and other.room == p.room == 'r-records'
+    assert owner.state.engine.instances[iid].state == 'complete'
+    text = ['TIN HALO     CHIT      ISSUE', '14.06        00416     1 BOWL',
+            '14.07        00416     1 BOWL']
+    seen = document(reader, p)
+    assert seen['exhibit'] == text
+    assert 'exhibit' not in document(second, other)
+    assert 'halo-tally' not in owner.state.journal.get(second.session.player_id, {})
+    assert owner.state.journal[pid]['halo-tally']['asset'] == 'lattice-halo-tally'
+    assert not owner.exhibit(pid, p, 'r-foyer')
+    assert all(not data.get('recorded') for data in seen['room']['data'])
+
+
+def test_failed_ledger_write_leaves_neither_a_claim_nor_an_excerpt(content):
+    from types import SimpleNamespace
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    p = SimpleNamespace(core='lat-civic-ledger', room='r-records', player_id=pid, descent=None)
+    owner.entered(p)
+    assert not owner.exhibit(pid, p, p.room)
+    game.commit_commerce(error=True)
+    assert not owner.exhibit(pid, p, p.room)
+    assert 'halo-tally' not in owner.state.journal.get(pid, {})
+    assert owner.state.engine.instances[iid].state == 'active'
+    owner.entered(p)
+    game.commit_commerce()
+    assert owner.exhibit(pid, p, p.room)
 
 
 def test_g1_the_third_drone_down_logs_its_receipt(content):

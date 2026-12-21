@@ -243,7 +243,7 @@ def test_g1_a_danger_line_mid_pause_sends_the_beats_first(info, content):
 
 
 LEDGER = 'vesper-night-ledger'
-LEDGER_RECEIPT = "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot."
+LEDGER_RECEIPT = "A thumb mark beside the Halo. You follow the white nick in it down to the next line."
 
 
 def ledger_runner(info, content, room):
