@@ -116,6 +116,9 @@ def test_public_album_survives_the_real_frame_and_falls_back_when_oversized() ->
     assert welcome.type == "welcome"
     raw = encode(welcome)
     assert len(raw) < MAX_FRAME
+    # A caller's welcome also carries key bindings, palette and session
+    # details. Keep at least 8 KiB spare for those and other header changes.
+    assert MAX_FRAME - len(raw) >= 8192
     decoded = decode(raw[4:], "server")
     door = Display(DoorInfo(Path("."), Path("."), caller.session.door_info, 80, 24, "256", 600))
     door.receive(decoded, 0)
@@ -223,3 +226,24 @@ def test_shared_inks_preserve_literal_colours_and_reject_broken_references() -> 
     for bad in ("", "b0e810101", "b0e81010111", "b0e8101011"*2, "b0e8101011"*96,
                 "b0e810101Z", "界0e8101011", "\x1b0e8101011", "f0e8101011"):
         assert not from_wire({'sample': other['sample'] | {'night': bad}})
+
+
+def test_keyed_album_checks_one_version_and_still_reads_earlier_servers() -> None:
+    from karst41.picture import album
+    originals = {f'sheet-{n}': replace(SAMPLE, id=f'sheet-{n}') for n in range(10)}
+    packet = json.loads(json.dumps(album(originals)))
+    header = packet['$']
+    sample = packet['sheet-0']
+    assert header['keyed'] == SAMPLE.schema and 'schema' not in sample and 'id' not in sample
+    assert from_wire(packet) == originals
+    old = {k: {'id': k, 'schema': SAMPLE.schema, **v} for k, v in packet.items() if k != '$'}
+    old['$'] = {'swatches': header['swatches']}
+    assert from_wire(old) == originals
+    for bad in (None, True, 0, '1', 42):
+        assert not from_wire(packet | {'$': header | {'keyed': bad}})
+    literal = album({'sample': SAMPLE})
+    assert from_wire(packet | literal) == originals | {'sample': SAMPLE}
+    rest = {k: v for k, v in originals.items() if k != 'sheet-0'}
+    for extra in ({'id': 'wrong'}, {'schema': True}, {'id': 'sheet-0', 'schema': SAMPLE.schema}):
+        assert from_wire(packet | {'sheet-0': sample | extra}) == rest
+    assert from_wire(album(originals | {'wrong': SAMPLE})) == originals

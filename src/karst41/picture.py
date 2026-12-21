@@ -179,7 +179,10 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
     result: dict[str, dict[str, Any]] = {}
     palette = _swatches(pictures)
     if palette:
-        result['$'] = {'swatches': ''.join(f'{ansi:x}{index:02x}{rgb[1:]}' for ansi, index, rgb in palette)}
+        # The keyed form keeps each slug once, as the dictionary key.
+        # The common schema applies only to its indexed scanlines.
+        result['$'] = {'keyed': CONTENT_SCHEMA,
+                       'swatches': ''.join(f'{ansi:x}{index:02x}{rgb[1:]}' for ansi, index, rgb in palette)}
     for name, picture in pictures.items():
         raw = ("\n".join(picture.rows) + "\n\n" + "\n".join(picture.small)).encode("ascii")
         left -= len(raw)
@@ -187,6 +190,10 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
             return {}  # Oversized replacement art never prevents login.
         fields = {k: v for k, v in vars(picture).items() if v and k not in ("rows", "small", "inks", "night")}
         if palette:
+            if (not name or picture.id != name or type(picture.schema) is not int
+                    or picture.schema != CONTENT_SCHEMA):
+                continue
+            del fields['id'], fields['schema']
             fields['indexed'] = (_reference(picture.inks, palette), _reference(picture.night, palette))
         else:
             fields["inks"] = _record(picture.inks)
@@ -215,9 +222,21 @@ def from_wire(raw: object) -> dict[str, Picture]:
     if not isinstance(raw, dict):
         return result
     left = ALBUM_BYTES
-    table = _colours(raw.get('$'))
+    header = raw.get('$')
+    table = _colours(header)
+    keyed = isinstance(header, dict) and 'keyed' in header
     for name, value in raw.items():
-        if not isinstance(name, str) or not isinstance(value, dict) or value.get("id") != name:
+        if not isinstance(name, str) or not isinstance(value, dict):
+            continue
+        if keyed and 'indexed' in value:
+            if not table or 'id' in value or 'schema' in value or 'scan' not in value:
+                continue
+            schema = header['keyed']
+        else:
+            if value.get("id") != name:
+                continue
+            schema = value.get("schema")
+        if type(schema) is not int or schema != CONTENT_SCHEMA:
             continue
         try:
             if "scan" in value:
@@ -239,11 +258,10 @@ def from_wire(raw: object) -> dict[str, Picture]:
                 inks, night = _inks(value.get("inks")), _inks(value.get("night", {}))
             item = Picture(name, inks, rows, compact, night,
                            _labels(value.get("lettering", ())), _labels(value.get("small_lettering", ())),
-                           _array(value.get("foreground", ())), value.get("cutout", ""), value.get("schema"))
+                           _array(value.get("foreground", ())), value.get("cutout", ""), schema)
         except (ValueError, zlib.error):
             continue
-        if (type(item.schema) is int and item.schema == CONTENT_SCHEMA
-                and all(isinstance(row, str) for row in item.rows + item.small)
+        if (all(isinstance(row, str) for row in item.rows + item.small)
                 and isinstance(item.cutout, str)
                 and all(type(x) is int for x in item.foreground)
                 and not problems_with(item)):
