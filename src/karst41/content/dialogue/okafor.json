@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "other-side",
+      "text": "Show me your hand. Oh, that's a good one. Look. We're a pair.",
+      "when": [
+        "told bedside steady"
+      ],
+      "required": true
+    },
+    {
       "id": "hand-under",
       "text": "Wash up to the elbow. That's right. When they come out, they're slippery as fish.",
       "when": [

@@ -10,7 +10,7 @@ from heapq import heappop, heappush
 from typing import Any
 
 from karst41.content.places import wall, water
-from karst41.content.schema import Tile
+from karst41.content.schema import Look, Tile
 from karst41.hints import mark_tiles
 from karst41.server.views.zone_view import Perception
 from karst41.server.wake import menu
@@ -109,13 +109,19 @@ def directory(zone: ZoneInstance, view: Perception, signs: tuple[Sign, ...],
     return body
 
 
-def marked_walk(actor: Actor, body: dict[str, Any]) -> Walk | None:
+def marked_walk(actor: Actor, body: dict[str, Any], look: Look | None = None) -> Walk | None:
     goals = tuple(mark_tiles(body))
     if not goals or not actor.zone:
         return None
     source = next(s for s in (body.get('objective'), body.get('lesson')) if s and s.get('marks'))
     title = source.get('route') or source.get('next_action') or source.get('short') or 'the mark'
-    return Walk(actor.zone, actor.position, actor.health, title, goals, True)
+    # A card with one public destination can use the same standing
+    # room as the directory. Stay independent of live NPC positions.
+    places: tuple[Tile, ...] = ()
+    if len(goals) == 1 and look and look.landings:
+        places = next((look.landings[label] for x, y, label, _ in look.ways
+                       if (x, y) == goals[0] and label in look.landings), ())
+    return Walk(actor.zone, actor.position, actor.health, title, goals, True, landings=places)
 
 
 def interrupted(body: dict[str, Any]) -> bool:

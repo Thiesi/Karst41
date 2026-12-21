@@ -82,6 +82,20 @@
       }
     },
     {
+      "id": "gurney-rail",
+      "tile": [
+        6,
+        6
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Gurney rail",
+        "look": "A band of white plastic and a dent in the rail.",
+        "dialogue": "bedside"
+      }
+    },
+    {
       "id": "vantongeren-desk",
       "tile": [
         12,

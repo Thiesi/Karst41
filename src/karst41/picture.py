@@ -192,7 +192,7 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
             fields["inks"] = _record(picture.inks)
             if picture.night:
                 fields["night"] = _record(picture.night)
-        fields["scan"] = b64encode(zlib.compress(raw, 4)).decode("ascii")
+        fields["scan"] = b64encode(zlib.compress(raw, 6)).decode("ascii")
         result[name] = fields
     return result
 

@@ -44,7 +44,23 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
         display.render(now)
         return " ".join(display.previous.screen_text().split())
 
-    assert "FIRST STEPS" in read()
+    first = read()
+    assert "FIRST STEPS" in first and "E feel the rail" in first
+    press(game, caller, "e")
+    close = read()
+    assert display.body["still"]["picture"] == "scene-grip"
+    assert {"h", "v", "o", "t"} == {a["key"] for a in display.body["actions"]}
+    assert "Two pulses." in close and "Hold on" in close
+    press(game, caller, "t")
+    assert "LEASE OF LABOUR" in read()
+    press(game, caller, "v")
+    assert "a laugh" in read()
+    press(game, caller, "s")  # The later reply has no effect on a provisional body.
+    assert "a laugh" in read()
+    assert not game.commit_commerce()
+    assert "told" not in manager.players[session.player_id].progress
+    assert "bedside" in manager.wakes[session.id].met
+    press(game, caller, "b")
     floor = read(240)
     assert "FIRST STEPS" in floor and "↓ Cards" in floor and "→ Desk" in floor
     place(game, caller, HALL, (13, 5))
@@ -81,6 +97,35 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     act(game, caller, Frame("intent", {"name": "menu_select", "args": {}}))
     assert "CARD Halvard-Ostrom / +10 standing" in read()
     assert manager.unread(session.player_id) and not manager.card_taken(session.user_id)
+
+
+def test_4_the_other_side_of_the_bed_needs_beas_lesson_and_a_commit(ward: ContentTree) -> None:
+    from karst41.server.players import Player
+    from tests.presentation.test_plaza import press as key
+    from tests.world.test_on_foot import Reader
+    r = Reader(ward, HALL, (6, 5))
+    key(r, "e")
+    assert {a["key"] for a in r.display.body["actions"]} == {"m"}
+    key(r, "escape")
+    r.player.progress["told"] = {"okafor": ["ask-copy"]}
+    r.game.core.dialogue.forget(r.session)
+    key(r, "e")
+    assert {a["key"] for a in r.display.body["actions"]} == {"s", "m"}
+    r.client.send(Frame("key", {"k": "s", "t": 0}))
+    r.game.step()
+    r.game.commit_commerce(error=True)
+    for _ in range(6):
+        r.advance()
+    assert "bedside" not in r.player.progress["told"] and "keepsake" not in r.display.body
+    paper = key(r, "s")
+    assert r.display.body["keepsake"]["picture"] == "scene-next-hand" and "Q then J" in paper
+    assert {a["key"] for a in r.display.body["actions"]} == {"c", "m"}
+    assert "grip" in key(r, "c")
+    key(r, "escape")
+    assert r.display.body["street"]["scene"] == "scene-next-hand"
+    assert Player.from_record(r.player.record()).progress["told"]["bedside"] == ["steady"]
+    key(r, "q")
+    assert "The other side of the bed" in key(r, "j")
 
 
 def test_4_the_last_shot_is_not_a_request_for_another_target(ward: ContentTree) -> None:

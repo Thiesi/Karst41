@@ -932,6 +932,12 @@
   },
   "ways": [
     [
+      8,
+      4,
+      "Ticket office",
+      "No fare. Read the next departures behind the glass and pick a platform to walk to."
+    ],
+    [
       24,
       14,
       "2 / Clinic Row",
@@ -942,12 +948,6 @@
       14,
       "3 / Block Street",
       "Home to the Terraces. The brass rail is smooth where the school bags drag over it."
-    ],
-    [
-      8,
-      4,
-      "Ticket office",
-      "No fare. Read the next departures behind the glass and pick a platform to walk to."
     ],
     [
       38,

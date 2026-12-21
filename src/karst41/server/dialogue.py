@@ -11,7 +11,7 @@ from typing import Any
 
 from karst41.content.schema import FORECAST_LINES, Bark, DialogueLine, DialogueNode, Offer
 from karst41.server.clock import TICK_HZ
-from karst41.server.rules.character import signatory
+from karst41.server.rules.character import UNREAD, signatory
 
 BARK_RADIUS = 6  # Game 13.4: nearby audience, measured by the adapter.
 DEFAULT_BARK_SECONDS = 90  # Game 13.4; content can specify its own interval.
@@ -89,6 +89,10 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.card == args[0]
     if name == 'reprinted':
         return facts.reprinted
+    if name in ('unnamed', 'named'):
+        # Before the record is read. A named caller can still be a
+        # Wake for the full ninety days of the lease (bible 8.1).
+        return (facts.archetype == UNREAD) == (name == 'unnamed')
     if name == 'is_wake':
         return not facts.legal
     if name in ('standing_below', 'standing_at_least'):

@@ -791,7 +791,7 @@
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
       "when": ["unnamed", "practice"],
       "heading": "HALL JACK",
-      "lines": ["{jack} practice", "Or take a name", "at the counter"]
+      "lines": ["{jack} practice", "Name at the counter", "Full HP at signing"]
     },
     {
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
@@ -803,13 +803,13 @@
       "region": {"x": 18, "y": 12, "w": 12, "h": 7},
       "when": ["unnamed", "down"],
       "heading": "DRONE DOWN",
-      "lines": ["Pistol returned.", "Walk right to §", "Try the Hall jack"]
+      "lines": ["Pistol returned.", "Full HP at signing", "→ Practice jack §"]
     },
     {
       "region": {"x": 18, "y": 12, "w": 12, "h": 7},
       "when": ["unnamed", "passed"],
       "heading": "PISTOL RETURNED",
-      "lines": ["Walk right to §", "Try the Hall jack"]
+      "lines": ["Full HP at signing", "Walk right to §", "Try the Hall jack"]
     },
     {
       "region": {"x": 18, "y": 12, "w": 12, "h": 7},
@@ -818,16 +818,22 @@
       "lines": ["Walk through →", "B passes the drone", "Name at far counter"]
     },
     {
+      "region": {"x": 5, "y": 5, "w": 3, "h": 3},
+      "when": ["unnamed"],
+      "heading": "FIRST STEPS",
+      "lines": ["{interact} feel the rail", "{move} walk", "↓ Cards    → Desk"]
+    },
+    {
       "region": {"x": 0, "y": 0, "w": 11, "h": 8},
       "when": ["cards"],
       "heading": "FIRST STEPS",
-      "lines": ["{move} walk", "↓ Cards    → Desk", "{interact} look     B back"]
+      "lines": ["{move} walk", "↓ Cards    → Desk", "{interact} at a vat   B back"]
     },
     {
       "region": {"x": 11, "y": 0, "w": 9, "h": 8},
       "when": ["unnamed"],
       "heading": "AT THE DESK",
-      "lines": ["{interact} talk    B back", "↓ Cards  /  RANGE →", "Follow the gold line"]
+      "lines": ["{interact} near her  B back", "↓ Cards  /  RANGE →", "Follow the gold line"]
     },
     {
       "region": {"x": 0, "y": 0, "w": 20, "h": 13},

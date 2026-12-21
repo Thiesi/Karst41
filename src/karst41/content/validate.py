@@ -1387,6 +1387,15 @@ class _Validator:
             if item.serve and (not item.consumable or item.consumable.cooldown_class != "food"
                                or item.consumable.use_seconds or item.drug):
                 self.report(*owner, "table service requires instant food or drink")
+            if item.taste and (not item.serve or not item.taste.isprintable()
+                               or item.taste.strip() != item.taste or text_width(item.taste) > 68):
+                self.report(*owner, "taste requires a serving and one printable line up to 68 cells")
+            if item.plate:
+                pic = self.t.pictures.get(item.plate)
+                if (not item.serve or not pic or not item.plate.startswith("scene-") or not pic.small
+                        or pic.foreground or pic.cutout
+                        or any("{" in tag for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering))):
+                    self.report(*owner, "a serving needs a static plate scene in both sizes")
             if problem := validate_policy(item):
                 self.report(*owner, problem)
             if not ITEM_TIER[0] <= item.tier <= ITEM_TIER[1]:

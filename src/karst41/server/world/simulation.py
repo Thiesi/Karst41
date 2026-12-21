@@ -387,7 +387,8 @@ class ZoneSimulation:
         if (not body or body["me"]["zone"] != avatar.zone or session.id in self.external_views
                 or not body.get("on_foot")):
             return
-        walk = on_foot.marked_walk(avatar.actor, body)
+        look = self.world.content.looks.get(avatar.zone)
+        walk = on_foot.marked_walk(avatar.actor, body, look)
         if walk is None:
             if self.ways(avatar.zone):
                 self.maps[session.id] = (0, ON_FOOT)
@@ -549,7 +550,8 @@ class ZoneSimulation:
         local = self.ways(avatar.zone)
         if marks or local:
             body["on_foot"] = {"key": key_name(keys[0]), "mark": bool(marks)}
-            if marks and (walk := on_foot.marked_walk(avatar.actor, body)) and on_foot.at_goal(walk):
+            look = self.world.content.looks.get(avatar.zone)
+            if marks and (walk := on_foot.marked_walk(avatar.actor, body, look)) and on_foot.at_goal(walk):
                 # The first press beside a mark can switch E away from
                 # a bystander. Do not keep inviting the same press.
                 stop = self.arrival(session)

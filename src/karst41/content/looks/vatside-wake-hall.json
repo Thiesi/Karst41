@@ -69,6 +69,62 @@
   "observations": [
     {
       "rect": [
+        5,
+        5,
+        3,
+        3
+      ],
+      "after_tell": [
+        "bedside",
+        "steady"
+      ],
+      "close_up": "gurney-rail",
+      "text": "Your cup goes cold. You don't move.",
+      "picture": "scene-next-hand"
+    },
+    {
+      "rect": [
+        5,
+        5,
+        3,
+        3
+      ],
+      "after_tell": [
+        "okafor",
+        "ask-copy"
+      ],
+      "text": "The brake clicks on. Room for two hands at the rail."
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "bedside",
+        "steady"
+      ],
+      "text": "Bea holds her hand beside yours. Two little moons.",
+      "picture": "scene-next-hand"
+    },
+    {
+      "rect": [
+        34,
+        17,
+        3,
+        2
+      ],
+      "after_tell": [
+        "okafor",
+        "ask-copy"
+      ],
+      "text": "Back up the gold line to the bed beside the vats.",
+      "picture": "scene-grip"
+    },
+    {
+      "rect": [
         34,
         17,
         3,
@@ -149,6 +205,17 @@
     },
     {
       "rect": [
+        5,
+        5,
+        3,
+        3
+      ],
+      "close_up": "gurney-rail",
+      "text": "Something in your hand remembers the shape.",
+      "picture": "scene-grip"
+    },
+    {
+      "rect": [
         12,
         1,
         8,
@@ -201,6 +268,7 @@
     }
   ],
   "labels": {
+    "gurney-rail": "Bed",
     "recruiter-cards": "Cards",
     "vantongeren-desk": "Desk",
     "corridor-door": "Range",

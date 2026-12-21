@@ -55,6 +55,48 @@ def description(data: dict[str, Any], cells: list[str], width: int) -> list[tupl
     return lines
 
 
+def counter(buf: CellBuffer, data: dict[str, Any], keys: str, area: Rect, paint: Paint) -> bool:
+    """One dish. Keep the quote and loose servings in view through an order.
+
+    If the paper doesn't fit in full, the ordinary stock list still works.
+    Neither the illustration nor its description can clip the terms.
+    """
+    header = data['name'] + '     ' + data['offer']
+    if data.get('limit'):
+        header += '     ' + data['limit']
+    facts = '     '.join(line for line in data.get('facts', '').splitlines() if line)
+    stats = '     '.join(filter(None, (data.get('pools'), facts)))
+    lines = [(data.get('handling', ''), 'log_speech'), (stats, 'panel_text'),
+             (data['carried'], 'paper_light'), (data.get('readiness', ''), 'key_text'),
+             (data['summary'], 'panel_label')]
+    if (any(display_width(line) > area.width for line, _ in lines)
+            or display_width(header) > area.width or display_width(keys) > area.width):
+        return False
+    plate = data['plate']
+    # Reserve the cooldown line even before the first bite.
+    art = paint.pictures.whole(plate, area.width, area.height - len(lines) - 2)
+    if not art:
+        return False
+
+    def write(y: int, text: str, role: str) -> None:
+        if text:
+            buf.put(area.x + (area.width - display_width(text)) // 2, y, text,
+                    paint(role, bold=role == 'paper_light'))
+
+    space = area.height - art.height - len(lines) - 2
+    gap = min(space // 3, 2)
+    y = area.y + min(2, (space - 2 * gap) // 2)
+    write(y, header, 'paper_light')
+    y += 1 + gap
+    paint.pictures.draw(buf, plate, Rect(area.x, y, area.width, art.height))
+    y += art.height + gap
+    for line, role in lines:
+        write(y, line, role)
+        y += 1
+    write(area.bottom - 1, keys, 'key_text')
+    return True
+
+
 def inspect(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
     data = body['kit']
     rows = body['rows']
@@ -70,6 +112,9 @@ def inspect(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
     actions = body.get('actions', [])
     back = body.get('back', 'back')
     keys = key_row(actions, back, width)
+    if (len(rows) == 1 and data.get('plate') and data.get('offer') and data.get('carried')
+            and counter(buf, data, keys, Rect(left, top, width, height), paint)):
+        return True
     header = data.get('summary') or body['title']
     number = f"{selected + 1} / {len(rows)}"
     lines = description(data, rows[selected]['cells'], b)

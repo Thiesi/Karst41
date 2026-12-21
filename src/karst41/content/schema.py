@@ -1012,6 +1012,10 @@ class ItemTemplate:
     illustration: str = ""
     handling: str = ""
     serve: Literal["eat", "drink"] | None = None
+    plate: str = ""
+    """A two-size scene for a counter with just this dish on sale."""
+    taste: str = ""
+    """A single private line, after eating or drinking the item."""
 
 
 ITEM_BLOCKS: dict[str, str] = {
@@ -1494,6 +1498,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "grade_below": ("N",),
     "grade_at_least": ("N",),
     "is_wake": (),
+    "unnamed": (),
+    "named": (),
     "hurt": (),
     "reprinted": (),
     "shipped": (),

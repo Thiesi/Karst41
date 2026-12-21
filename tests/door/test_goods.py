@@ -119,12 +119,17 @@ def test_17_1_order_pay_and_eat_at_a_neighbourhood_counter(
     start, count = p.chits_hand, len(p.inventory)
     image = play(c, "o", 3)
     assert template.name in image and f"1 for {price} chits" in image
+    assert template.plate and c.display.body["kit"]["plate"] == template.plate
+    assert "1 / 1" not in image and "Enter buys one." in image and "Buy-back budget" in image
+    assert template.handling in image and "Quality 100%" in image
     assert start == p.chits_hand
     image = play(c, "enter", 4)
+    assert template.taste and template.taste not in image
     assert f"u {template.serve} yours" in image
     assert p.chits_hand == start - price and len(p.inventory) == count + 1
     assert sum(shop.items[i].template == item for i in p.inventory) == 1
     image = play(c, "u", 4)
     assert f"stamina +{energy}" in image and "Eat or drink again" in image
+    assert template.taste in image and "No change to stamina" in image
     assert p.chits_hand == start - price and len(p.inventory) == count
     assert p.progress["item_cooldowns"]["food"] > shop.clock.now_utc().timestamp()

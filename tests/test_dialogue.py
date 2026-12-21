@@ -6,6 +6,7 @@ from random import Random
 import pytest
 
 from karst41.content.schema import Bark, DIALOGUE_CONDITIONS, DialogueLine, DialogueNode, Offer
+from karst41.server.rules.character import UNREAD
 from karst41.server.dialogue import BarkScheduler, Facts, condition, eligible_offers, evaluate
 
 
@@ -17,6 +18,8 @@ CONDITION_CASES = (
     ('grade_below 5', Facts(grade=4), Facts(grade=5)),
     ('grade_at_least 5', Facts(grade=5), Facts(grade=4)),
     ('is_wake', Facts(legal=False), Facts(legal=True)),
+    ('unnamed', Facts(archetype=UNREAD), Facts(legal=False)),
+    ('named', Facts(legal=False), Facts(archetype=UNREAD)),
     ('standing_below sable 10', Facts(standing={'sable': 9}), Facts(standing={'sable': 10})),
     ('standing_at_least sable 10', Facts(standing={'sable': 10}), Facts(standing={'sable': 9})),
     ('member_of sable', Facts(faction='sable'), Facts()),

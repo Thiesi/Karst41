@@ -92,11 +92,49 @@
         44,
         17
       ]
+    ],
+    "vatside-wake-hall": [
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        7,
+        7
+      ]
     ]
   },
   "expected": {
-    "sha256": "8a914a60efd44b1417c77e67750b2059174f20a10df2af37ebbf737984194aa0",
-    "cases": 11456,
+    "sha256": "a4ee25fc644c2678cac7ea67d584b566d138934fa0f10b03c6cae0d100c63162",
+    "cases": 11528,
     "zones": [
       "core-plaza",
       "core-precinct",
@@ -116,10 +154,10 @@
       "characters": 1306,
       "combat": 100,
       "commerce": 330,
-      "contracts": 1636,
+      "contracts": 1654,
       "fabrication": 34,
       "interlock": 412,
-      "lattice": 7226,
+      "lattice": 7280,
       "npcs": 2,
       "relays": 36,
       "terminal": 356,
@@ -189,6 +227,10 @@
         "Vat technicians"
       ],
       [
+        "open",
+        "The Tin Halo"
+      ],
+      [
         "use",
         "Apartment door 1"
       ],
@@ -252,6 +294,10 @@
       ],
       [
         "inspect",
+        "Gurney rail"
+      ],
+      [
+        "inspect",
         "Mailbox quilt"
       ],
       [
@@ -305,6 +351,10 @@
       [
         "open",
         "Sablier Pharmacy"
+      ],
+      [
+        "open",
+        "Vesper's desk"
       ],
       [
         "read",

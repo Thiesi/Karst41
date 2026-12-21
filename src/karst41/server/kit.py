@@ -34,9 +34,12 @@ def use_result(player: Player, draft: Player, template: ItemTemplate) -> str:
         effects = template.consumable.effects
         if effects.keys() == {"stamina", "shock"}:
             changes.append("No change to stamina or shock.")
+        elif effects.keys() == {"stamina"}:
+            changes.append("No change to stamina.")
         elif effects.keys() == {"health"}:
             changes.append("No change to health.")
-    return f"Used {template.name}." + (" " + "  ".join(changes) if changes else "")
+    action = f"You {template.serve} your" if template.serve else "Used"
+    return f"{action} {template.name}." + (" " + "  ".join(changes) if changes else "")
 
 
 def pocket(item: ItemInstance, player: Player) -> str:
@@ -82,6 +85,8 @@ def inspect(player: Player, inventory: Inventory, mode: str,
             else:
                 card["note"] = "Drops on death in contested or open ground."
         if mode == "buy" and template.serve:
+            if template.plate:
+                card["plate"] = template.plate
             count = sum(inventory.items[i].stack for i in player.inventory
                         if inventory.items[i].template == template.id)
             card["carried"] = f"You carry {count}. Enter buys one."

@@ -57,7 +57,8 @@ STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
 # The street intercoms and the public telephone cells.
-WIRED = {('vatside-vat-row', 'return-glass'): 'test-glass',
+WIRED = {('vatside-wake-hall', 'gurney-rail'): 'bedside',
+         ('vatside-vat-row', 'return-glass'): 'test-glass',
          ('vatside-vat-row', 'black-clinic'): 'black-grille',
          ('terraces-lobby', 'lobby-concierge'): 'concierge',
          ('terraces-lobby', 'lobby-mailboxes'): 'mailbox-quilt',

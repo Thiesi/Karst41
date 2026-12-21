@@ -223,6 +223,7 @@ class Commerce:
         message = "Your transfer settles."
         actor_effects: list[dict[str, Any]] | None = None
         purchase: tuple[str, str | None] | None = None
+        taste = ""
         if name.startswith("vendor."):
             vendor, budget_key = self.vendor(session, target)
             if not permitted(player, vendor):
@@ -383,6 +384,7 @@ class Commerce:
             else: inventory.remove(draft, iid, 1, next_id)
             draft.progress.setdefault("item_cooldowns", {})[block.cooldown_class] = now + CONSUMABLE_SECONDS
             message = kit.use_result(player, draft, template)
+            taste = template.taste
         else: raise ValueError("Unknown item action.")
         if message == "Your transfer settles.":
             verb = {"inv.equip":"Equipped", "inv.unequip":"Unequipped", "inv.secure":"Changed secured status for", "inv.split":"Split"}.get(name, "Updated")
@@ -394,7 +396,7 @@ class Commerce:
             "progress_base":deepcopy(player.progress),
             "items": {key: item for key, item in items.items() if item != self.items.get(key)},
             "delete_items": sorted(set(self.items) - set(items)), "caches": caches, "budgets": budgets, "serial": serial,
-            "message": message, "actor_effects": actor_effects, "purchase": purchase})
+            "message": message, "actor_effects": actor_effects, "purchase": purchase, "taste": taste})
         self.pending = True
 
     def can_commit(self, effect: dict[str, Any]) -> bool:
@@ -544,6 +546,9 @@ class Commerce:
                              at=self.clock.now_utc().isoformat())
                 if effect.get("purchase"):
                     self.purchase_line(session, av, *effect["purchase"])
+                if taste := effect.get("taste"):
+                    session.emit(taste, kind="place", channel="zone", role="chan_zone",
+                                 at=self.clock.now_utc().isoformat())
                 self.toast(session, effect["message"])
         elif session:
             self.toast(session, "The transfer could not be saved. Your goods remain.")

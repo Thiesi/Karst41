@@ -269,6 +269,30 @@ def test_walk_from_the_ward_to_vesper_with_the_live_crowd_and_both_first_visit_t
     assert any(line.get('speaker') == 'Vesper' for line in r.display.logs)
 
 
+@pytest.mark.parametrize("mark", [True, False])
+@pytest.mark.parametrize("start", [(24, 7), (31, 14)])
+def test_5_4_approach_the_owner_from_either_end_of_the_bar(
+        city: ContentTree, mark: bool, start: tuple[int, int]) -> None:
+    r = Reader(city, 'sodium-tin-halo', start, errand=mark, residents=True)
+    for _ in range(10):
+        r.advance()
+    for key in (('.',) if mark else ('m', 'w', 'enter')):
+        r.go(key)
+    assert r.avatar.walking
+    for _ in range(110):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    assert r.actor.position in ((33, 10), (34, 10))
+    assert r.display.body['focus']['label'] == 'Vesper'
+    assert 'vesper' not in r.player.progress.get('met_talkers', ())
+    r.go('e')
+    for _ in range(5):
+        r.advance()
+    assert 'vesper' in r.player.progress['met_talkers']
+    assert 'errand' not in r.player.progress
+
+
 def test_same_input_batch_help_no_lost_stop_and_no_client_coordinates(city: ContentTree) -> None:
     r = Reader(city, errand=True)
     here = r.actor.position
@@ -294,7 +318,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                        "Kestrel bank", "Warden Precinct", "Ostrom Showroom", "Clinic Row", "Street photographer"),
         "core-precinct": ("Warden contract handler", "Warden Quartermaster", "Bounty desk",
                           "Sablier Clinic", "Meridian Plaza"),
-        "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Sunny Achterberg",
+        "core-tram-hub": ("Kestrel ticket office", "Clinic Row", "Block Street", "Sunny Achterberg",
                           "Noodle cook", "Public terminal (Hub west)", "Meridian Plaza"),
         "sodium-row": ("The Tin Halo", "Stage intercom", "Row card table", "Public terminal (Row 2)",
                        "Mira Solenne", "Old Works shutter", "Meridian Plaza", "Choir listener"),

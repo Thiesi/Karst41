@@ -24,6 +24,15 @@
       "required": true
     },
     {
+      "id": "ninety",
+      "text": "You're a Wake. Sablier grew you here. Your next ninety days are leased. You can spend all ninety furious about it. I did.",
+      "when": [
+        "unnamed",
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
       "id": "first",
       "text": "Open your eyes slowly. The light's cheap and it stays on. I'm Vantongeren. I was decanted here too.",
       "when": [
