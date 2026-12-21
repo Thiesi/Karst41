@@ -78,7 +78,12 @@ def bar(value: float, maximum: float, mark: float | None = None) -> str:
 def place_name(zone: str, width: int) -> str:
     """The body's zone for BODY: without a leading "The", else its short form."""
     name = zone[4:] if zone.startswith('The ') else zone
-    return name if display_width(name) <= width else short_name(name)
+    if display_width(name) <= width:
+        return name
+    street = name.removesuffix(' Street') + ' St'
+    if name.endswith(' Street') and display_width(street) <= width:
+        return street
+    return short_name(name)
 
 
 def link_step(here: dict[str, Any], other: dict[str, Any]) -> tuple[int, int]:
@@ -357,6 +362,8 @@ def job_label(body: dict[str, Any], marked: set[Any], hidden_item: dict[str, Any
     if not marked:
         return None
     if body.get('room') is None:
+        if body.get('me', {}).get('cell') in marked and (entry := body['objective'].get('entrance')):
+            return str(entry), ''
         return str(mark.get('core_label') or ''), ''
     if body.get('me', {}).get('cell') != mark.get('room'):
         return next((str(c.get('label', '')) for c in body.get('cells', []) if c['id'] == mark.get('room')), ''), ''

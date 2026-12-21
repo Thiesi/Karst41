@@ -201,6 +201,21 @@ class Contracts:
                         cost = self.lat.interlock.control_cells(link.core, ctl)[-1]
                         body['objective']['cost'] = resolve_keys('{interact}', keymap)+'   '+cost
                 mark = self.target_mark(progress, presence)
+                if mark and not presence.core and not presence.descent:
+                    # At a district jack the manual release is upstairs.
+                    # Never send the control or room until inside. Only a
+                    # disclosed entrance on this circuit can earn a mark
+                    # for the alternative to a physical action.
+                    entries = [c for c in body['cells'] if c.get('core') == mark['core']
+                               and c.get('kind') == 'core_entrance' and c.get('known')]
+                    if link:
+                        if not entries:
+                            mark = None
+                        body['objective']['cost'] = '  '.join(filter(None, (window, mark and mark['core_label'])))
+                    here = next((c for c in entries if c['id'] == presence.cell), None)
+                    if here and not body.get('me', {}).get('move_ticks'):
+                        key = resolve_keys('{interact}', keymap)
+                        body['objective']['entrance'] = 'Offline' if here.get('offline') else key+' inspect'
                 if mark:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:
@@ -261,7 +276,7 @@ class Contracts:
             return None
         target = progress.targets[self.first_needed(progress)]
         link = progress.stage.linked_control
-        if link and not presence.descent and presence.core == link.core:
+        if link and not presence.descent and (not presence.core or presence.core == link.core):
             # The physical method is an alternative, not a second target.
             target = link
         core = self.content.cores.get(target.core or '')
