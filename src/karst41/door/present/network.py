@@ -163,10 +163,13 @@ def grid(cells: list[View], rect: Rect, room: bool) -> tuple[Points, int, int]:
     dy = min((rect.height-2)//max(1, rows-1), 5 if not room else 6)
     if dx < 5 or dy < 1:
         return {}, 0, 0
-    start_x = rect.x+(rect.width-(cols-1)*dx)//2
-    start_y = rect.y+(rect.height-1-(rows-1)*dy)//2
-    return ({c['id']: (start_x+(int(c['x'])-left)*dx, start_y+(int(c['y'])-top)*dy)
-             for c in cells}, dx, dy)
+    # Distribute spare columns between the contacts. Leave the first
+    # row above the wiring for the names of the buildings on that run.
+    offset = rect.x + (dx-1)//2
+    span = rect.width+1-dx
+    start_y = rect.y+max(1, (rect.height-1-(rows-1)*dy)//2)
+    return ({c['id']: (offset+(int(c['x'])-left)*span//max(1, cols-1),
+                       start_y+(int(c['y'])-top)*dy) for c in cells}, dx, dy)
 
 
 def link(buf: CellBuffer, body: View, palette: Palette, edge: View,
@@ -187,8 +190,9 @@ def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool
     if cell.get('kind') == 'room':
         label = str(cell.get('label') or '')
         words = label.split()
-        name = words[-1] if display_width(label) > width and words else label
-        return centered(name.upper(), width)
+        left = width - int(here)
+        name = words[-1] if display_width(label) > left and words else label
+        return ('@' if here else '') + centered(name.upper(), left)
     if here:
         return centered('@ YOU' if width >= 5 else '@', width)
     name = str(cell.get("badge") or cell.get('label', ''))
@@ -228,7 +232,7 @@ def counterfoil(buf: CellBuffer, lines: list[str], space: Rect, palette: Palette
 def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
         glyphs: dict[str, str], paint: Paint | None = None) -> None:
     """A legend on the end of the last, short bank of contacts."""
-    if space.width < 28 or space.height < 2:
+    if space.width < 18 or space.height < 2:
         return
     me = body['me']
     cell = next((c for c in body['cells'] if c['id'] == me.get('cell')), None)
@@ -253,19 +257,20 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
             rows.append(("Tab   Target a defender", "warning"))
     elif phone := body.get('handset'):
         rows = [(phone['title'] or cell['label'], 'paper_light'),
-                ("You hear a receiver click.", "text")]
+                ("A receiver clicks.", "text")]
     elif cell.get('kind') == 'core_entrance':
-        rows = [(str(cell.get('label')), 'text'),
+        tier = cell.get('tier')
+        rows = [(f'Core    Tier {tier}' if tier else 'Core', 'text'),
                 ('Link offline' if cell.get('offline') else 'E   Inspect entrance', CURRENT)]
     elif cell.get('uplink'):
-        rows = [(str(cell.get('label')), 'text'), ('E   Change districts', CURRENT)]
+        rows = [('Uplink', 'text'), ('E   Change districts', CURRENT)]
     else:
         example = next((wire.core_initial(c) for c in body['cells']
                         if c['kind'] == 'core_entrance' and not c.get('offline')), None)
         if not example:
             return
-        rows = [(glyphs['lattice-cell-uplink'] + '  Uplink    ' + glyphs['lattice-cell-gated'] + '  Gated', 'text'),
-                (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+'  Core     E  Inspect', CURRENT)]
+        rows = [(glyphs['lattice-cell-uplink'] + ' Uplink   ' + glyphs['lattice-cell-gated'] + ' Gated', 'text'),
+                (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+' Core  E Inspect', CURRENT)]
     if not rows or len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
         return
     y = space.y+(space.height-len(rows))//2
@@ -323,7 +328,9 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
         value = plate({**cell, 'label': body.get('label', '')} if room and here else cell,
                       width-int(bool(peer)), glyphs, here, core)
         w = display_width(value)
-        xx = x-w//2
+        # Reserve the visitor's diamond *inside* the contact. In a
+        # seven-column pitch rounding outwards can eat the only link.
+        xx = x-1 if core else x-(w+int(bool(peer)))//2
         if fixed:
             style = palette.style('objective_mark_fg', bg='objective_mark')
         elif here:
@@ -332,6 +339,21 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             style = palette.style(fg, bg='wire_slot' if cell.get('uplink') else SLOT)
         buf.put(xx, y, value, style)
         occupied.update((xx+i, y) for i in range(w))
+        if core and here:
+            mark_x = x-2 if dx >= 6 or not peer else x-1
+            buf.put(mark_x, y, '@', style)
+            occupied.add((mark_x, y))
+        elif not here and not fixed and not cell.get('offline'):
+            if core:
+                # The jambs carry the owner's paint. Keep the letter
+                # clear even with dark blue on an ANSI black ground.
+                buf.put(x, y, value[1], palette.style(CURRENT, bg=SLOT))
+            elif not room and not cell.get('dial') and palette.tier == '16':
+                # Keep the sector light on the contact, not on tiny type.
+                name = value.strip()[1:].strip()
+                if name:
+                    offset = display_width(value[:value.rindex(name)])
+                    buf.put(xx+offset, y, name, palette.style(CURRENT, bg=SLOT))
         if peer:
             buf.put(xx+w, y, '♦', palette.style(peer, bg=DARK))
             occupied.add((xx+w, y))
@@ -347,15 +369,15 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                 buf.put(x-width//2, y+1, bar, style if fixed else palette.style(fg, bg=DARK))
                 occupied.add((x, y+1))
         if (room and cell["kind"] == "room" and dy >= 3 and y > rect.y
-                and display_width(str(body.get('label') if here else cell['label'])) > w):
+                and display_width(str(body.get('label') if here else cell['label']))+int(here) > w):
             label = str(body.get("label") if here else cell['label'])
             head = label.rpartition(" ")[0]
             if head:
                 buf.put(xx, y-1, centered(head.upper(), w), style)
                 occupied.add((x, y-1))
         elif here and dy >= 4 and not core and rect.y < y < rect.bottom-1:
-            buf.put(x-w//2, y-1, "▄"*w, palette.style(CURRENT, bg=DARK))
-            buf.put(x-w//2, y+1, "▀"*w, palette.style(CURRENT, bg=DARK))
+            buf.put(xx, y-1, "▄"*w, palette.style(CURRENT, bg=DARK))
+            buf.put(xx, y+1, "▀"*w, palette.style(CURRENT, bg=DARK))
             occupied.update(((x, y-1), (x, y+1)))
 
     # A key for reading the last bank, only in space outside its wiring.
@@ -436,13 +458,13 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             # Physical contacts in the printed circuit, independent of state.
             for k in range(1, max(2, inner//3)):
                 height = 1 + (k*7+int(cell['x'])*3+int(cell['y'])) % (cap-len(lines))
-                x0 = x+2+k*3-2
+                pin = x+2+k*3-2
                 colour = 'wire_trace'
                 if song := (body.get('event') or {}).get('song'):
                     colour = 'wire_rose' if (k+song['beat']) % 4 < 2 else CURRENT
-                buf.put(x0, y+h-1-height, '▄', palette.style(colour, bg=fill))
+                buf.put(pin, y+h-1-height, '▄', palette.style(colour, bg=fill))
                 for i in range(1, height):
-                    buf.put(x0, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
+                    buf.put(pin, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
             if cap-len(lines) >= 2:
                 buf.put(x+2, y+h-2, '░'*inner, palette.style('wire_trace', bg=fill))
 

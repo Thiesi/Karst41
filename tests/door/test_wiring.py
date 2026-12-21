@@ -18,7 +18,7 @@ from tests.door.test_lattice_render import sector_views
 from tests.fake_terminal import FakeTerminal
 
 Views = tuple[Any, dict[str, dict[str, Any]]]
-SIZES = [(80, 24), (94, 24), (120, 36), (132, 50)]
+SIZES = [(80, 24), (84, 26), (94, 24), (120, 36), (132, 50)]
 
 
 @pytest.mark.parametrize('size', SIZES)
@@ -59,6 +59,30 @@ def test_all_published_links_and_peer_survive_cut_and_diff(
             assert glyph in path, (name, edge['label'], glyph, path)
         assert screen[field.bottom][field.x:].startswith(body['label'])
         assert terminal.cell(size[0]-1, size[1]-1) == ' '
+
+
+@pytest.mark.parametrize('size', SIZES)
+def test_your_mark_and_a_neighbour_at_the_ledger(sector_views: Views, size: tuple[int, int]) -> None:
+    content, views = sector_views
+    body = deepcopy(views['lat-core'])
+    body['me']['cell'] = 'lat-core-c14'
+    for runner in body['presences']:
+        runner['cell'] = body['me']['cell']
+    body['label'] = 'Civic Ledger entrance'
+    palette = Palette(asdict(content.palette), '16')
+    layout, buf = compute(*size), CellBuffer(*size)
+    area = layout.viewport
+    field = Rect(area.x+1, area.y, area.width-2, area.height-3)
+    points, _, _ = grid(body['cells'], field, False)
+    render_lattice(buf, body, layout, palette, field=Field(Paint(palette)))
+    x, y = points[body['me']['cell']]
+    assert ''.join(c.glyph for c in buf.cells[y][x-2:x+3]) == '@▐C▌♦'
+    law, row = points['lat-core-c12']
+    face, wall = buf.cells[row][law], buf.cells[row][law-1]
+    assert face.glyph == 'P' and wall.glyph == '▐'
+    assert face.style.fg == palette.style('wire_pearl').fg != wall.style.fg
+    assert buf.cells[y][x].style != face.style
+    assert buf.cells[-1][-1].glyph == ' '
 
 
 @pytest.mark.parametrize('size', SIZES)
