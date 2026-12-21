@@ -232,6 +232,16 @@ class BarkScheduler:
     """Per-talker deadlines; ticking or inspecting alone never emits text."""
 
     next_due: dict[str, int] = field(default_factory=dict)
+    recent: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def heard(self, talker: Talker, bark: Bark) -> None:
+        """Remember a public line once for this pool of speakers. A burst
+        of unheard choices must not displace the line people actually heard.
+        """
+        if len(talker.barks) > 1:
+            previous = self.recent.get(talker.id, ())
+            self.recent[talker.id] = (bark.text, *previous[:1])
+
 
     def choose(self, talker: Talker, tick: int, rng: Random, *,
                nearby: bool, interacting: bool, key: str | None = None) -> Bark | None:
@@ -240,6 +250,13 @@ class BarkScheduler:
         if (not nearby or interacting or not talker.barks
                 or tick < self.next_due.get(key, 0)):
             return None
-        bark = rng.choices(talker.barks, weights=[b.weight for b in talker.barks], k=1)[0]
+        pool = talker.barks
+        recent = self.recent.get(talker.id)
+        if recent and all(b.weight == pool[0].weight for b in pool):
+            # One choice for everyone in earshot. Leave deliberate biases
+            # alone. An equally likely chorus can take turns.
+            other = tuple(b for b in pool if b.text not in recent)
+            pool = other or tuple(b for b in pool if b.text != recent[0]) or pool
+        bark = rng.choices(pool, weights=[b.weight for b in pool], k=1)[0]
         self.next_due[key] = tick+bark.min_interval_seconds*TICK_HZ
         return bark

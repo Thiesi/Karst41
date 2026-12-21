@@ -51,6 +51,13 @@
     "cover-1": "Bar rail",
     "cover-2": "Bar rail"
   },
+  "ambient": [
+    "A clean glass joins the row. The others ring.",
+    "You hear somebody count out a small debt twice.",
+    "Two pieces of tin touch overhead.",
+    "A chair scrapes. For a moment you can hear the music in the street.",
+    "A little drift of peel collects at one end of the bar."
+  ],
   "observations": [
     {
       "rect": [

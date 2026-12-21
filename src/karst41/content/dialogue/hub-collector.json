@@ -104,6 +104,21 @@
       "text": "Hold your ticket up to the light.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Clinic on two. Terraces on three. Hold the rail all the way.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Last car, make a space for the stretchers.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep a hand on them. Little ones go through the gap.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

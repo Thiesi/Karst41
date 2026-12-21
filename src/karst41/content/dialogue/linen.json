@@ -101,6 +101,21 @@
       "text": "Mind the wet side.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the sleeves out. That's where the numbers are.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Beds on the left. If it snaps shut, it's for a bed.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "You can keep that pin. It won't go through twice.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

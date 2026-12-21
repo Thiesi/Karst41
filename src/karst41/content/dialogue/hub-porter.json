@@ -69,6 +69,21 @@
       "text": "Coming through. Please. Thank you.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Boxes first, labels out. I have to be able to read them.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "That one goes to Wake Hall. Yes, all of it.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "There's a notch in the rail here. Lift on three.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

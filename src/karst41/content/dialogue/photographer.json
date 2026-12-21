@@ -152,6 +152,21 @@
       "text": "Pictures. Mind the last step.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "I can get the water behind you. Stand by the rail.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I can fit one more in if you breathe out.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Give it a minute before you put it in your pocket.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

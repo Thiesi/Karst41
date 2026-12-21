@@ -136,6 +136,26 @@
       "text": "Hold the other end. Yes, you.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "White sheets on the top wire. Get them off before it rains.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Watch the pin in the blue one. It's the only pin I've got.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Four of you in this shirt. Whose turn is it?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Hold still. I can feel a letter under there.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

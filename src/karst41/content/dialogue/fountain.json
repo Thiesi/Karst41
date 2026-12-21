@@ -93,6 +93,21 @@
       "text": "Last one out of the water, mind the glass.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Take your hand off that jet. Watch the one on the far side.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Every morning someone brings a little boat.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Drop anything in here, I get it back at the screen.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

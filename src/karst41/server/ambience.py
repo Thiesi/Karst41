@@ -44,6 +44,7 @@ class ZoneVoice:
     barks: BarkScheduler = field(default_factory=BarkScheduler)
     mute: set[str] = field(default_factory=set)
     """NPC instances with no active barking talker; a template never changes."""
+    last_ambient: str = ""
 
 
 class Ambience:
@@ -125,12 +126,14 @@ class Ambience:
         look = self.content.looks.get(zone.id)
         if look is None or not look.ambient or tick < voice.ambient_due:
             return
-        text = voice.rng.choice(look.ambient)
+        fresh = tuple(line for line in look.ambient if line != voice.last_ambient)
+        text = voice.rng.choice(fresh or look.ambient)
         voice.ambient_due = tick + self._ambient_gap(voice.rng)
         at = self.clock.now_utc().isoformat()
         for session, _ in callers:
             if self.admit(session, tick):
                 session.emit(text, kind="ambient", channel="zone", role="log_ambient", at=at, replay=False)
+                voice.last_ambient = text
 
     def _barks(self, zone: Any, voice: ZoneVoice, callers: list[tuple[Session, Actor]], tick: int) -> None:
         if len(voice.mute) + len(voice.barks.next_due) > 4 * len(zone.actors) + 64:
@@ -157,6 +160,10 @@ class Ambience:
                                       interacting=self.talking(actor.id), key=actor.id)
             if bark is None:
                 continue
+            heard = False
             for session, _ in audience:
                 if self.admit(session, tick):
                     self.sim.speak(session, actor, bark.text, replay=False)
+                    heard = True
+            if heard:
+                voice.barks.heard(talker, bark)

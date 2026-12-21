@@ -112,6 +112,21 @@
       "text": "Apple by the piece. I'll put the leaf in.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Bend down a bit. Smell that? That's what you pay for.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Stems and cores this end, please. We get a little back.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave me the seeds. I've got someone who'll try.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

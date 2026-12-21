@@ -45,6 +45,21 @@
       "text": "Day forty and I still check the lease. Nothing on it. I check.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "How do you count the first night?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "There's enough room on the post if you turn the chalk sideways.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Sometimes the day changes while you're looking at it.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

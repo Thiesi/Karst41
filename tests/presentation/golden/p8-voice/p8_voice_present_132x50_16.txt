@@ -39,8 +39,8 @@
 │        █··········· ···················· ······················· ····························             │ 200 ch   day 1/90    │
 ├───────────────────────────────────────────────────────────────────────────────────────────────────────────┴──────────────────────┤
 │» You wake on a gurney under a number.                                                                                            │
-│" Sodium regular: A tram goes over somewhere above the roofs. The puddles shiver.                                                 │
-│· Somebody laughs too loud in a doorway behind you.                                                                               │
+│" Sodium regular: Feel that? You can tell which tram it is by the rings in your drink.                                            │
+│· Five doors down, somebody takes up the chorus.                                                                                  │
 │‼ A shot cracks off the wall beside you.                                                                                          │
 │                                                                                                                                  │
 │                                                                                                                                  │

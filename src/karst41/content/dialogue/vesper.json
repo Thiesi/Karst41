@@ -415,6 +415,21 @@
       "text": "The ring above us lit the whole Row once. Now it lights me. I take that personally.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep that bit of the bar dry, sweetheart. People have to sign there.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I want the back of that one. There's a name on it.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep the light where I can see what I'm paying for.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

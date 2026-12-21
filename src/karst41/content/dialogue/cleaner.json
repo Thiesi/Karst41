@@ -93,6 +93,21 @@
       "text": "Other foot, please.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "That strip's still wet. Take the other one.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Well, there's my reflection. Can't have that.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Look at it from here. The old steps run all the way under the bank.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

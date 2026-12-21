@@ -142,6 +142,13 @@
     {"at": [69, 25], "text": "→", "role": "window_cool"},
     {"at": [88, 25], "text": "→", "role": "window_cool"}
   ],
+  "ambient": [
+    "A bath empties. You hear it pass six floors.",
+    "Somebody drops a peg. It takes a long time to come down.",
+    "The lift cables sing in the wall.",
+    "A child's voice runs up the scale. On the other side of the street a deeper voice comes down.",
+    "You smell onions. Every extractor along the block is working."
+  ],
   "observations": [
     {
       "rect": [

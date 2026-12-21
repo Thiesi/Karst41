@@ -45,6 +45,21 @@
       "text": "Double shift, then a bar. Then the next double.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "If I put my head down, keep a hand on my coat.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "You work your way up to a seat. At the end they give you a stool.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I can hear a wheel out of true clear across the bar.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

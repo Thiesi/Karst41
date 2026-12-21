@@ -184,6 +184,21 @@
       "text": "Complaints. Both copies, please.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Please don't lean on the blue paper. It takes an impression.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep your half. If we lose ours, guess who we ask.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "One fault on each line. You can draw it if you like.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

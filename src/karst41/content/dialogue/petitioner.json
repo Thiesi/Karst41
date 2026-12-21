@@ -115,6 +115,21 @@
       "text": "You've got my number. Check your slip.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "I've got the date. I remember the weather.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "It says I have to ask in person. What do you call this?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Wait for me if they call it again. I'm the one with the blue bag.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }
