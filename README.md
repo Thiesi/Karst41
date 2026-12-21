@@ -19,6 +19,14 @@ talk; they run the city's network (the Lattice) while crewmates guard
 their bodies; they capture relays for their factions; and once a season
 they go down into the Blacksite together.
 
+## Play the experimental opening
+
+From this checkout in a UTF-8 terminal with Python 3.12 or newer,
+run `python scripts/play_local.py`. Each visit starts fresh and ends
+without a save. Try 120×36. The [player guide](docs/experiment/play.md)
+includes controls and a separate route for persistent play on a private
+NetBBS node. This branch is for local review.
+
 ## Status
 
 **S01-S24 implemented; M0-M4 are closed.** S25 is split under the

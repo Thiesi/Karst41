@@ -1,0 +1,104 @@
+# Sit down at Karst 41
+
+## A first visit
+
+Use an interactive UTF-8 terminal in the experimental worktree.
+Windows Terminal works. **120 columns by 36 rows** is a good starting
+point. The smallest supported window is 80 by 24. Choose a monospaced
+font that has the box, arrow, block and face characters. Set the size
+before starting. Keep the window that size during this visit.
+
+From the root of this worktree, with Python 3.12 or newer, run
+
+```powershell
+python scripts/play_local.py
+```
+
+No package install, BBS setup or operator account is needed for this
+route. It uses 256 colours by default. Try `--colour 16` for the
+minimum or `--colour truecolor` for RGB. Give the service a few seconds
+to install the city. The top-level title passes on its own.
+
+**This visit is disposable.** The script starts the real game service,
+makes a local drop file for one new caller, then runs the real door
+with console input. It never advances the clock or plays a key for you.
+Ctrl-X then Y leaves. The host drains the service and discards this
+private city including your character. You start over next time.
+Use the NetBBS route below for a return visit.
+
+It runs in `.test-tmp/play-local` in this worktree. If a failed run
+left it behind, first check for a live game and preserve the logs.
+Only move the abandoned directory aside once its processes have
+stopped. The host won't reuse it or attach to another game.
+
+## Your first few keys
+
+You wake up before you have a name. The **@** is you. The drawing is
+what you see when you lift your eyes. The floor beneath it is where
+you can walk. Listen for the voice at your bed. Try the shelf beside
+it and the people in the room. Follow the painted line to the cards
+and around the corner. You can try out a body before signing for it.
+
+| Key | On the street |
+| --- | --- |
+| Arrows | Walk one step. |
+| E | Talk, read, open or use the thing in reach. Check the bottom line. |
+| , | Look at people. Left and Right change the person. |
+| = | Trade the drawing for the full plan. Press again to return. |
+| ? | Read the keys and symbols here. PgDn and PgUp turn the pages. |
+| Esc or B | Put a page away. Esc also stops a walk. |
+| . | Walk to your current mark, or to the person you're studying. |
+| > | During a guided walk, run while stamina lasts. Press again to walk. |
+| M then W | Find places on this street. Choose a sign and press Enter. |
+| Q | Check your work. J inside the book opens the journal. |
+| P | Check your papers. Look for what you took from the rack. |
+| I | Check what you're carrying. |
+| J | Use a jack. Your body stays behind. |
+| Ctrl-P | Read back what you missed. |
+
+Some controls appear only once you've signed. The street is live while
+you read. Walking gets you close enough to act. It won't take a job,
+fire a shot or sign for you. If another person stands in your way,
+take a step round them or wait for them to pass. When two things are
+in reach, read the action line before using E. In menus, follow the
+keys on that page.
+
+For work, find Vesper at the far end of the bar in the Tin Halo. It's
+worth hearing what the other people in the room have to say first.
+
+## A persistent local NetBBS door
+
+Use a private development checkout of NetBBS and a **new empty**
+service install in a private location. Keep it separate from every
+other server, original checkout and production node. Do this once per
+build you intend to compare. The service copies its content on first
+install and preserves local edits across restarts. An existing install
+at the same package version can still be playing yesterday's streets.
+
+For a Windows development install, from this worktree, use a dedicated
+virtual environment. The editable install may need to download build
+tools if they're absent. There are no third-party runtime packages.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+$world = Join-Path $HOME 'Karst41-private-visit'
+.\.venv\Scripts\python.exe -m karst41 serve --install-dir $world --tcp
+```
+
+Choose an unused path for the first visit. Use the same one to return.
+On Unix use `.venv/bin/python` and omit `--tcp`. The Windows service
+binds only loopback. Keep the service window open.
+
+In the private node, register a native stdio door per the
+[door guide](../ops/door-client.md). Use this worktree's absolute venv
+Python executable with arguments `-m karst41.door`, UTF-8,
+`DOOR_KARST41_INSTALL_DIR` set to the absolute value of `$world`,
+negotiated size (width and height zero), and the default presentation.
+Omit `--local`. Log in to that node as a new ordinary caller, open the
+doors menu and choose Karst 41. Keep the same BBS account to return.
+A second caller on the same node joins that city.
+
+Ctrl-X then Y returns to the BBS. Stop only your private service with
+Ctrl-C in its window and wait for it to close. Leave the install intact.
+See the [service guide](../ops/server-core.md) for shutdown and leases.
