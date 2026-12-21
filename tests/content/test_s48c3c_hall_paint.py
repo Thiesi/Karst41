@@ -56,7 +56,7 @@ def test_signs_and_paint_words_sit_where_the_proposal_draws_them(tree):
     assert any((m.at, m.text) == ((32, 13), '╘═╧═╛') for m in look.marks)
 
 
-@pytest.mark.parametrize(('zone', 'at', 'text'), [('vatside-clinics', (5, 3), 'MERIDIAN PLAZA →'),
+@pytest.mark.parametrize(('zone', 'at', 'text'), [('vatside-clinics', (3, 3), 'MERIDIAN PLAZA →'),
                                                   ('core-plaza', (75, 3), '← NEON STAIR'),
                                                   ('core-plaza', (56, 8), 'NEON STAIR ↓')])
 def test_the_street_marks_point_the_way(tree, zone, at, text):

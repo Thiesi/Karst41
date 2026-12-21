@@ -1142,3 +1142,26 @@ permission and write commit still apply. Opening the door again
 creates no new receipt or item. A stranger who walks up to an open
 door gets no credit. Tested both routes after the two-minute reset,
 an interrupted pull, failed saves and a second caller at the tray.
+
+### A right of way
+
+Three pieces of working architecture in Clinic Row occupied previously
+open ground. The dryer cut off the Warden's bounded way back round
+the pharmacy. It also left a three-person firing drill with room for
+only one person. That drill now checks its full complement before
+taking a shot. The tram shelter and eastern pipes closed both of the
+other alleys used for the S10 duel and patrol test. Repainted all
+three to leave both approaches open. One of the four wandering
+patients starts in the queue by Complaints. The other three start
+clear of that desk. Same patrol, same bounded pursuit and turn rules.
+
+At the terminal floor the sign for a fall in the Terraces could be
+one past the end of a nominal menu page. The diagram fits every
+street on one page. Page Down now goes to the last sign, Page Up to
+the first. Both moves are still selections, never travel.
+
+Updated the tests for the first turn along Clinic Row, the number
+of real counters, named shutters, a common construction boundary,
+and the new dialogue conditions. The service fixture was cloning
+the drawing and circuit of the hatch into a different cabinet. It
+now clears the depiction along with the controls it replaces.

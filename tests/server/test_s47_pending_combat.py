@@ -192,6 +192,9 @@ class Scene:
         self.runner.faction = "kestrel"
         self.runner.health = 10_000
         self.npcs = sorted((a for a in zone.actors.values() if a.kind != "player"), key=lambda a: a.id)
+        # A new obstruction in this row must never silently remove the
+        # second or third recipient from the delayed-commit scenario.
+        assert len(self.npcs) == len(at)
         for npc, tile in zip(self.npcs, at):
             game.core.world.leave(npc)
             game.core.world.enter(npc, "vatside-clinics", tile)

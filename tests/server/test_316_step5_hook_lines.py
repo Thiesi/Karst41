@@ -86,9 +86,13 @@ def test_the_shutter_is_renamed_keeps_its_rules_and_carries_its_tag(content):
     assert [(tuple(sign.at), sign.role) for sign in signs] == [((89, 1), 'thing_sign_street')]
     others = [obj for zone in content.zones.values() for obj in zone.meta.objects
               if obj.params.get('unavailable_target') and obj.id != 'boundary-oldworks-main']
-    # Only the three shuttered lines at Central have joined Old Works.
-    shutters = [o for o in others if 'unavailable_text' in o.params]
-    assert len(shutters) == 3 < len(others)
+    # The submerged ladder at the bottom of Vat Row has its own notice.
+    notices = [o for o in others if 'unavailable_text' in o.params]
+    assert len(notices) == 4 < len(others)
+    ladder = next(o for o in notices if o.params['unavailable_target'] == 'under-service')
+    assert ladder.params['open'] and 'wet concrete' in ladder.params['unavailable_text']
+    shutters = [o for o in notices if o is not ladder]
+    assert len(shutters) == 3
     assert {o.params['unavailable_target'] for o in shutters} == {
         'tramyard-market', 'chapel-towers', 'sink-rim'}
     assert all(o.kind == 'door' and o.params['open'] and o.params['name'].endswith(' shutter')

@@ -490,9 +490,22 @@
       }
     },
     {
+      "id": "complaints-queue",
+      "npc": "npc-patient",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 5,
+        "y": 1,
+        "w": 10,
+        "h": 4
+      }
+    },
+    {
       "id": "patient",
       "npc": "npc-patient",
-      "count": 4,
+      "count": 3,
       "respawn_seconds": 60,
       "condition": "always",
       "region": {

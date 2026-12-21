@@ -1,7 +1,10 @@
 {
   "schema": 1,
   "id": "vatside-clinics",
-  "map_cell": [0, 1],
+  "map_cell": [
+    0,
+    1
+  ],
   "map_note": "Everyone in the queue is holding a part of themselves.",
   "song": [
     "The steel in a trolley hums.",
@@ -74,7 +77,6 @@
     {"at": [54, 3], "text": "PLAZA →", "role": "guide_blue"},
     {"at": [66, 2], "text": "─ ─ ─ →", "role": "window_cool"},
     {"at": [62, 1], "text": "RAMP", "role": "chalk"},
-    {"at": [32, 11], "text": "DRYER", "role": "window_cool"},
     {"at": [23, 12], "text": "QUEUE", "role": "window_cool"},
     {"at": [23, 6], "text": "╨╨╨╨", "role": "seat"},
     {"at": [23, 8], "text": "╨╨╨╨", "role": "seat"},
@@ -115,7 +117,9 @@
     {"at": [18, 24], "text": "LINE", "role": "guide_blue"},
     {"at": [33, 31], "text": "KEEP CLEAR", "role": "chalk"},
     {"at": [22, 16], "text": "╤═╡", "role": "window_cool"},
-    {"at": [20, 14], "text": "↓ TRAM", "role": "guide_blue"}
+    {"at": [20, 14], "text": "↓ TRAM", "role": "guide_blue"},
+    {"at": [32, 11], "text": " DRYER", "role": "window_cool"},
+    {"at": [24, 28], "text": "↓ TRAM", "role": "guide_blue"}
   ],
   "names": {
     "cover-1": "bollard",
@@ -351,7 +355,9 @@
   ],
   "people": {
     "Sablier security": {
-      "figures": ["figure-rail-hand"],
+      "figures": [
+        "figure-rail-hand"
+      ],
       "detail": "Padded knuckles. The white gloves fasten at the elbow.",
       "moments": [
         "A guard checks the seams of a glove.",
@@ -361,7 +367,9 @@
       "face": "face-security"
     },
     "Clinic patient": {
-      "figures": ["figure-hood"],
+      "figures": [
+        "figure-hood"
+      ],
       "detail": "The paper slippers come in one size. Almost nobody fits.",
       "moments": [
         "A patient tests the bend in a new joint.",
@@ -371,7 +379,9 @@
       "face": "face-patient"
     },
     "Warden patrol": {
-      "figures": ["figure-guard"],
+      "figures": [
+        "figure-guard"
+      ],
       "detail": "A relief map is stitched inside the cuff. Every street has a number.",
       "moments": [
         "A patrol light runs over the clinic doors.",
@@ -381,7 +391,9 @@
       "face": "face-patrol"
     },
     "Sablier Clinic": {
-      "figures": ["figure-smock"],
+      "figures": [
+        "figure-smock"
+      ],
       "detail": "A smile on one side of the glass. A chart of organs on the other.",
       "moments": [
         "The clinic clerk tears a fresh length of paper.",
@@ -390,7 +402,9 @@
       "night": "The clerk turns up a little desk light."
     },
     "Kasimir Vane": {
-      "figures": ["figure-collar"],
+      "figures": [
+        "figure-collar"
+      ],
       "detail": "Your cuff has the same monogram as his. His is embroidered.",
       "moments": [
         "Vane straightens a Sablier card with one nail.",
@@ -400,7 +414,9 @@
       "face": "face-vane"
     },
     "Complaints clerk": {
-      "figures": ["figure-window"],
+      "figures": [
+        "figure-window"
+      ],
       "detail": "A blot of blue travels up her thumb. She turns a form over.",
       "moments": [
         "The clerk peels back a corner of carbon.",
@@ -410,7 +426,9 @@
       "face": "face-complaints"
     },
     "Linen hand": {
-      "figures": ["figure-smock"],
+      "figures": [
+        "figure-smock"
+      ],
       "detail": "Two fingers on each hand have little caps of bandage.",
       "moments": [
         "The linen hand snaps out a sheet.",
@@ -421,13 +439,13 @@
     }
   },
   "facades": [
-    [31, 6, "clinic-dryer"],
+    [33, 6, "clinic-dryer"],
     [5, 17, "clinic-scrubber"],
     [49, 16, "clinic-scrubber"],
     [30, 26, "clinic-tanker"],
     [50, 27, "clinic-tanker"],
-    [72, 16, "clinic-pipe"],
-    [72, 22, "clinic-pipe"],
+    [75, 16, "clinic-pipe"],
+    [75, 22, "clinic-pipe"],
     [5, 25, "clinic-shelter"],
     [46, 20, "clinic-cooler"],
     [14, 21, "clinic-cooler"]

@@ -510,7 +510,10 @@ class Display:
                 if key.lower() not in actions and key != 'enter':
                     return []
             if key in ("up", "down", "pageup", "pagedown", "pgup", "pgdn"):
-                page = self.layout.menu.cursor_page
+                # This street fits on one illustrated page, including a
+                # temporary last sign for the place you fell.
+                page = (len(effective_body.get("rows", ())) if self.presentation and effective_body.get("plan")
+                        else self.layout.menu.cursor_page)
                 distance = 1 if key in ("up", "down") else page
                 return [Frame("intent", {"name": "menu_cursor", "args": {"delta": -distance if key in ("up", "pageup", "pgup") else distance}})]
             actions = {action.get("key") for action in effective_body.get("actions", [])}
