@@ -7,10 +7,34 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "signature",
+      "text": "Oh, there you are. You can take the coat off. I did.",
+      "when": [
+        "told stairwell-c-oduya ask-copy"
+      ],
+      "required": true
+    },
+    {
       "id": "oduya-drones-done",
       "text": "No notices this morning. I'd frame the quiet if I could.",
       "when": [
         "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "waiting",
+      "text": "There. Hear that? That's the catch on my door. I can leave the door on the catch again.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "tick",
+      "text": "Wait a minute. When the lift stops here, count to three. If you hear a little tick, that's another notice.",
+      "when": [
+        "contract_stage vesper-night-drones 0"
       ],
       "required": true
     },
@@ -79,6 +103,12 @@
       "required": true
     },
     {
+      "id": "after-hatch",
+      "text": "The water in the wall. It runs down behind my bed. I'd forgotten. Three doors up, somebody's putting the bath on.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "oduya-default",
       "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
       "when": [],
@@ -105,13 +135,14 @@
       ]
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "Offer the pen",
       "hotkey": "m",
       "ref": "ask-copy",
       "asks": "I'm somebody's neighbour. Will you put your name under mine?",
       "when": [
-        "wrote vesper-night-drones neighbour"
+        "wrote vesper-night-drones neighbour",
+        "not_told stairwell-c-oduya ask-copy"
       ]
     },
     {
@@ -122,6 +153,16 @@
       "asks": "What will you do with the quiet?",
       "when": [
         "completed_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Listen with her",
+      "hotkey": "h",
+      "ref": "after-hatch",
+      "asks": "What do you hear now?",
+      "when": [
+        "finished_contract vesper-night-drones"
       ]
     }
   ],

@@ -299,6 +299,12 @@
       "required": true
     },
     {
+      "id": "archive",
+      "text": "You hear about the ones that don't make it. I thought she might like a tally of the ones that do. Don't put your drink down on that page.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Back, sweetheart. The tablet's had a day. Look before you choose.",
       "when": [],
@@ -353,6 +359,16 @@
       "asks": "I want to write on mine.",
       "when": [
         "completed_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "All those envelopes",
+      "hotkey": "k",
+      "ref": "archive",
+      "asks": "I saw your old books. Why all the letters to the same nurse?",
+      "when": [
+        "copied lat-tin-halo halo-contract-archive"
       ]
     }
   ],

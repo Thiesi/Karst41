@@ -218,8 +218,14 @@ def test_g1_the_civic_ledger_is_a_floor_plan_with_its_place_lines(content):
 def test_g1_stairwell_c_remembers_the_drones(content):
     for slug, text in AFTER.items():
         talker = content.dialogue[slug]
-        first = talker.lines[0]
-        assert (first.text, first.when) == (text, ('completed_contract '+DRONES,))
+        before_pay = Facts(awaiting_pay=frozenset({DRONES}), met=frozenset({slug}))
+        if slug == 'stairwell-c-oduya':
+            assert talker.lines[0].when == ('told stairwell-c-oduya ask-copy',)
+            assert "catch on my door" in evaluate(talker, before_pay, Random(0)).text
+            assert (talker.lines[1].text, talker.lines[1].when) == (text, ('completed_contract '+DRONES,))
+        else:
+            assert (talker.lines[0].text, talker.lines[0].when) == (text, ('finished_contract '+DRONES,))
+            assert evaluate(talker, before_pay, Random(0)).text == text
         done = Facts(completed=frozenset({'vesper-first-thing', DRONES}), met=frozenset({slug}))
         assert evaluate(talker, done, Random(0)).text == text
         assert evaluate(talker, Facts(completed=frozenset({'vesper-first-thing'}), met=frozenset({slug})), Random(0)).text != text

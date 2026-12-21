@@ -344,7 +344,7 @@ class Panels:
                 if job.inscriptions:
                     actions.insert(0, {'key': 'p', 'label': 'pen'})
                     if note := self.written(pid, job):
-                        detail = ['In your hand: '+note.line, note.lead, '', *detail]
+                        detail = ['In your hand: '+note.line, self.annotation(pid, note), '', *detail]
             if instance.expires_at is not None:
                 detail.append(f'Deadline: {max(0, ceil(instance.expires_at-owner.now()))} s')
             else:
@@ -456,6 +456,11 @@ class Panels:
         current = self.game.players[pid].progress.get('inscriptions', {}).get(job.id)
         return next((note for note in job.inscriptions if note.id == current), None)
 
+    def annotation(self, pid: str, note: Inscription) -> str:
+        """Only a successful exchange replaces the invitation on this copy."""
+        told = self.game.players[pid].progress.get('told', {})
+        return note.memory if note.reader and note.exchange in told.get(note.reader, ()) else note.lead
+
     def paper(self, pid: str, iid: str) -> ContractTemplate:
         instance = self.owner.state.engine.instances.get(iid)
         if instance and pid in instance.paid:
@@ -473,7 +478,7 @@ class Panels:
         choice = job.inscriptions[panel.cursor]
         rows = [{'id': f'ink:{panel.writing}:{i.id}', 'cells': [i.line]} for i in job.inscriptions]
         if previous == choice:
-            detail = ['In your hand:', choice.line, '', choice.lead, '', 'Change it later under Q, D, then P.']
+            detail = ['In your hand:', choice.line, '', self.annotation(pid, choice), '', 'Change it later under Q, D, then P.']
             label = 'put the pen down'
         else:
             detail = ['The paper curls. You hold it flat with your thumb.', '',

@@ -474,7 +474,7 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
                    'first-done-hook', 'first-done-hook-forecast', 'first-done', 'wake', 'finale',
                    # #316: her Forecast offer's three sale lines, which ordinary selection never picks.
                    'forecast-plan', 'forecast-quiet', 'forecast-held',
-                   'ask-ring', 'ask-name', 'ask-pen', 'greeting']
+                   'ask-ring', 'ask-name', 'ask-pen', 'archive', 'greeting']
     lines = {line.id: line for line in content.dialogue['vesper'].lines}
     for took, lid in [*KNOWN.items(), ('nothing', 'after-run-nothing')]:
         assert lines[lid].when == (f'core_traced {HALO}', f'core_took {HALO} {took}')

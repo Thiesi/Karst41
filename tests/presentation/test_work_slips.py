@@ -13,9 +13,11 @@ from karst41.door.present.paint import Paint
 from karst41.door.present.screen import render
 from karst41.layout import compute
 from karst41.server.contracts.panels import Panel
+from karst41.server.players import Player
 from karst41.server.protocol import Frame
 from tests.character_helpers import place
 from tests.server.test_316_g1_night_jobs import caller_after_first_thing, take
+from tests.test_dialogue_runtime import open_talker, press
 
 JOBS = ('vesper-first-thing', 'vesper-night-envelope', 'vesper-night-ledger', 'vesper-night-drones')
 
@@ -202,3 +204,78 @@ def test_handwriting_belongs_to_the_paid_reader_and_their_last_saved_line(tree: 
     assert readers() == {'dolf'}
     assert owner.game.players[pid].progress['inscriptions'] == {slug: 'debt'}
     assert len(owner.state.engine.claims) == 1
+
+
+@pytest.mark.parametrize("line,zone,tile,answer,greeting", [
+    (0, "terraces-blocks", (69, 26), "Two knocks", "take the coat off"),
+    (1, "vatside-wake-hall", (35, 17), "Spread your fingers", "Wash up to the elbow"),
+    (2, "sodium-tin-halo", (24, 7), "forty shirts", "behind the bar"),
+])
+def test_13_4_share_only_once_after_the_receipt(
+    tree: ContentTree, line: int, zone: str, tile: tuple[int, int], answer: str, greeting: str,
+) -> None:
+    game, client, owner, pid = caller_after_first_thing(tree)
+    session, talk = client.session, game.core.dialogue
+    p = game.core.characters.players[pid]
+    slug = JOBS[-1]
+    job = tree.contracts[slug]
+    note = job.inscriptions[line]
+    p.progress["inscriptions"] = {slug: note.id}
+    place(game, client, zone, tile)
+    assert not any(o.ref == note.exchange for o in talk.offers(session, tree.dialogue[note.reader]))
+    owner.state.engine.completed[pid].add(slug)
+    before = p.chits_hand, dict(p.standing), list(p.inventory)
+    open_talker(game, client)
+    assert talk.menus[session.id].contact.talker == note.reader
+    for error in (True, False):
+        press(game, client, "m")
+        assert owner.panels.annotation(pid, note) == note.lead
+        assert answer not in talk.menus[session.id].line
+        assert game.commit_commerce(error=error)
+        assert owner.panels.annotation(pid, note) == (note.lead if error else note.memory)
+    assert answer in talk.menus[session.id].line
+    assert Player.from_record(p.record()).progress["told"][note.reader] == [note.exchange]
+    assert not any(o.ref == note.exchange for o in talk.offers(session, tree.dialogue[note.reader]))
+    press(game, client, "m")
+    assert not game.commit_commerce()
+    press(game, client, "b")
+    p.progress["inscriptions"][slug] = job.inscriptions[(line+1) % 3].id
+    open_talker(game, client)
+    assert greeting in talk.menus[session.id].line
+    assert (p.chits_hand, p.standing, p.inventory) == before
+
+
+@pytest.mark.parametrize("talker,ref,core,source,asset", [
+    ("okafor", "finger", "lat-wake-hall", "decant-record", "lattice-training-record"),
+    ("vesper", "archive", "lat-tin-halo", "halo-contract-archive", "lattice-halo-contract-archive"),
+])
+def test_13_4_questions_follow_the_readers_copy(
+    tree: ContentTree, talker: str, ref: str, core: str, source: str, asset: str,
+) -> None:
+    game, client, _, pid = caller_after_first_thing(tree)
+    p = game.core.characters.players[pid]
+
+    def available() -> bool:
+        return any(o.ref == ref for o in game.core.dialogue.offers(client.session, tree.dialogue[talker]))
+
+    assert not available()
+    key = f"origin:{core}:{source}:identity:{p.bbs_user_id}"
+    p.progress["lattice_receipts"] = {key: "unit"}
+    assert not available()
+    p.progress["lattice_records"] = {asset: "some other unit"}
+    assert not available()
+    p.progress["lattice_records"][asset] = "unit"
+    assert available()
+    p.progress["lattice_receipts"] = {key + ":mission:1": "unit"}
+    assert not available()
+
+
+def test_13_4_no_early_memories_or_private_sources(tree: ContentTree) -> None:
+    job = tree.contracts[JOBS[-1]]
+    note = replace(job.inscriptions[0], reader="okafor")
+    node = tree.dialogue["okafor"]
+    bad = replace(node.offers[0], when=("copied lat-tin-halo back-door",))
+    broken = replace(tree, contracts={**tree.contracts, job.id: replace(job, inscriptions=(note,))},
+                     dialogue={**tree.dialogue, node.id: replace(node, offers=(bad, *node.offers[1:]))})
+    errors = str(validate(broken))
+    assert "one-time exchange" in errors and "no permanent text" in errors

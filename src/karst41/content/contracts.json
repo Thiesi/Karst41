@@ -253,17 +253,26 @@
         {
           "id": "neighbour",
           "line": "I am somebody's neighbour.",
-          "lead": "Show Mrs. Oduya at Stairwell C. There's room under your name for hers."
+          "lead": "Show Mrs. Oduya at Stairwell C. There's room under your name for hers.",
+          "reader": "stairwell-c-oduya",
+          "exchange": "ask-copy",
+          "memory": "Under your name, Mrs. Oduya's. Two knocks and a pause. She'll put the water on."
         },
         {
           "id": "witness",
           "line": "I'll be there for the next one.",
-          "lead": "Show Nurse Okafor back at the hall. She's the one who had a hand under your head."
+          "lead": "Show Nurse Okafor back at the hall. She's the one who had a hand under your head.",
+          "reader": "okafor",
+          "exchange": "ask-copy",
+          "memory": "Bea shows you how to hold the next one's head. Fingers spread. Say your name."
         },
         {
           "id": "debt",
           "line": "I owe them nothing.",
-          "lead": "Show Dolf at the Halo. He came out of a vat too."
+          "lead": "Show Dolf at the Halo. He came out of a vat too.",
+          "reader": "dolf",
+          "exchange": "ask-copy",
+          "memory": "Dolf's first debt was a shirt. He keeps paying it to other people."
         }
       ],
       "pitch": [

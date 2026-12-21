@@ -1803,6 +1803,18 @@ class _Validator:
                             or any(not t.strip() or not t.isascii() or not t.isprintable()
                                    for t in (i.line, i.lead))):
                         self.report(*owner, "expected a short id, one 39-cell inscription and a short lead")
+                    if i.reader or i.exchange or i.memory:
+                        if (not i.memory.strip() or not i.memory.isascii()
+                                or not i.memory.isprintable() or len(i.memory) > 110):
+                            self.report(*owner, f"{i.id}: expected a short memory of the exchange")
+                        self.ref("dialogue", i.reader, owner, "reader")
+                        reader = self.t.dialogue.get(i.reader)
+                        if not reader or not any(
+                                o.kind == "tell" and o.ref == i.exchange
+                                and f"wrote {con.id} {i.id}" in o.when
+                                and f"not_told {i.reader} {i.exchange}" in o.when
+                                for o in reader.offers):
+                            self.report(*owner, f"{i.id}: expected a one-time exchange for this inscription")
             if con.afterword and not con.story:
                 self.report(*owner, "only permanent story jobs have an afterword")
             if con.illustration:
@@ -2083,6 +2095,10 @@ class _Validator:
                 self.report(*owner, f"{label}: {arg!r} is not an archetype", name)
             elif kind == "CORE":
                 self.ref("cores", arg, owner, label, name)
+            elif kind == "PERMANENT_TEXT" and (core := self.t.cores.get(args[0])):
+                if not any(d.id == arg and d.kind == "text" and d.scope == "identity"
+                           and d.asset and d.asset in self.t.text for room in core.rooms for d in room.data):
+                    self.report(*owner, f"{label}: {args[0]} has no permanent text {arg!r}", name)
             elif kind == "CORE_ITEM" and arg != "nothing" and (core := self.t.cores.get(args[0])):
                 # #350 4e: checked against the core named in the same condition.
                 held = {item.id for room in core.rooms for item in (*room.data, *room.controls)}

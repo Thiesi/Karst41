@@ -1276,6 +1276,9 @@ class Inscription:
     id: str
     line: str
     lead: str
+    reader: str = ""
+    exchange: str = ""
+    memory: str = ""
 
 
 @dataclass(frozen=True)
@@ -1413,6 +1416,8 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "contract_stage": ("CONTRACT", "N"),
     "completed_contract": ("CONTRACT",),
     "wrote": ("CONTRACT", "INSCRIPTION"),
+    "finished_contract": ("CONTRACT",),  # Everything done, paid or not.
+    "copied": ("CORE", "PERMANENT_TEXT"),
     "told": ("TALKER", "REPLY"),
     "not_told": ("TALKER", "REPLY"),
     "has_item": ("ITEM",),

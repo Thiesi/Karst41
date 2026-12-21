@@ -354,3 +354,24 @@ in §5.5. The door never moves a figure on its own. No street swaps,
 unknown encounters or changes to ownership. These experiments require
 approval of the collision plan, posts, moving budget, optional
 conversation and content fields before adoption.
+
+## Second pass, the walk back
+
+The [second walk](walk-two.md) is the dividing line between the two
+passes. The following changes respond to things I encountered during it.
+
+* Dialogue gains `finished_contract` for a caller on a complete roster
+  or with a recorded completion. Ivey and the three people on the
+  landing can now react in the interval before cashing in the job.
+  Ivey has her own explanation for who pays. The housing and contract
+  engines make no new charges.
+* The lookout has a clue about the noise, and the optional questions
+  about the decant sheet and the old contracts use `copied CORE SOURCE`.
+  It asks the same question as the journal. Both the source receipt
+  and this character's own copy must match. These remarks give away
+  nothing about other callers.
+* Each inscription may declare a reader, a one-time exchange and what
+  remains on the slip. Use the same committed personal facts as the
+  grey glove. Each conversation survives a change of wording. Repeating
+  a key or failing a write cannot sign for someone. The paper has no
+  market value, and no new player fields or protocol types are needed.

@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "shirt",
+      "text": "I've put a shirt behind the bar. Next one through in a paper coat, it's theirs.",
+      "when": [
+        "told dolf ask-copy"
+      ],
+      "required": true
+    },
+    {
       "id": "situation",
       "text": "Hardline template. Same as some of you. Chose the bar. You can choose too.",
       "when": [
@@ -76,19 +84,20 @@
       ]
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "Show him your copy",
       "hotkey": "m",
       "ref": "ask-copy",
       "asks": "I owe them nothing. Do you think that's true?",
       "when": [
-        "wrote vesper-night-drones debt"
+        "wrote vesper-night-drones debt",
+        "not_told dolf ask-copy"
       ]
     },
     {
       "kind": "ask",
       "label": "How did you end up here?",
-      "hotkey": "o",
+      "hotkey": "h",
       "ref": "ask-owner",
       "asks": "Did she hire you?",
       "when": []

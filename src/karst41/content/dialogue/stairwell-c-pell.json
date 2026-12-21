@@ -10,7 +10,7 @@
       "id": "pell-drones-done",
       "text": "Kestrel will say they were recalled.",
       "when": [
-        "completed_contract vesper-night-drones"
+        "finished_contract vesper-night-drones"
       ],
       "required": true
     },

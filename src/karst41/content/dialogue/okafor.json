@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "hand-under",
+      "text": "Wash up to the elbow. That's right. When they come out, they're slippery as fish.",
+      "when": [
+        "told okafor ask-copy"
+      ],
+      "required": true
+    },
+    {
       "id": "letter-filed",
       "text": "There. Under your own name. You can have ten numbers by the end of the week. There's one drawer here that doesn't use them.",
       "when": [
@@ -71,6 +79,12 @@
       "required": true
     },
     {
+      "id": "finger",
+      "text": "Here. See the little white half moon? That's your nail. I stood there a good five minutes with a cup of tea going cold in my other hand.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Up you get. Ask me about the clinic before you sit down. Nobody needs a speech from me as well.",
       "when": [],
@@ -113,13 +127,24 @@
       ]
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "Show her what you wrote",
       "hotkey": "m",
       "ref": "ask-copy",
       "asks": "I'll be there for the next one.",
       "when": [
-        "wrote vesper-night-drones witness"
+        "wrote vesper-night-drones witness",
+        "not_told okafor ask-copy"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the hand on the sheet",
+      "hotkey": "g",
+      "ref": "finger",
+      "asks": "Was it your finger I wouldn't let go of?",
+      "when": [
+        "copied lat-wake-hall decant-record"
       ]
     }
   ],

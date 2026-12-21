@@ -8,6 +8,22 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "parts",
+      "text": "All three? Kestrel will want to see the pieces. Here, hold the end of this bag open.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "wrong-floor",
+      "text": "I know about the notices. The one on my door says I'm late with my rent. I own the door.",
+      "when": [
+        "contract_stage vesper-night-drones 0"
+      ],
+      "required": true
+    },
+    {
       "id": "situation",
       "text": "A Wake wants a lease? Show me a Civic signature. I don't rent to numbers.",
       "when": [
@@ -24,12 +40,59 @@
       "required": true
     },
     {
+      "id": "payers",
+      "text": "No. I put them down as a loss. Kestrel puts the loss on the service charge. Who do you think pays the service charge?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "coat-file",
+      "text": "Oduya? Nothing. Paid to the day, every month. I rang her and told her so. You try telling a piece of paper it's wrong.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "rent-terms",
+      "text": "Grade five or a name on the Civic roll. Then ask in a lobby with a door to let. Two weeks behind and I impound the lot. You're listening?",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Private core comes with the flat. Tier one. Runners get in; that's your problem, sweetheart, not mine.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Who pays for the machines?",
+      "hotkey": "p",
+      "ref": "payers",
+      "asks": "Do you have to pay for them?",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Block four",
+      "hotkey": "c",
+      "ref": "coat-file",
+      "asks": "How much does the woman in block four owe?",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "When can I get a door of my own?",
+      "hotkey": "r",
+      "ref": "rent-terms",
+      "asks": "When would you take my money?",
+      "when": []
+    }
+  ],
   "barks": []
 }

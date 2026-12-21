@@ -10,7 +10,7 @@
       "id": "haskell-drones-done",
       "text": "Three, was it? I'd have got one.",
       "when": [
-        "completed_contract vesper-night-drones"
+        "finished_contract vesper-night-drones"
       ],
       "required": true
     },

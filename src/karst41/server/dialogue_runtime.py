@@ -17,6 +17,7 @@ from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
 from karst41.server.views import presentation
+from karst41.server.lattice.copies import copies
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
@@ -133,9 +134,14 @@ class Dialogue:
         """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
         contracts = self.core.contracts
-        assigned = {job.template: job.index for job in contracts.state.engine.instances.values()
-                    if job.state in ('active', 'complete', 'failed') and job.failure != 'expired'
-                    and player.id in {member.player for member in job.roster}-job.withdrawn}
+        assigned: dict[str, int] = {}
+        awaiting_pay: set[str] = set()
+        for job in contracts.state.engine.instances.values():
+            if (job.state in ('active', 'complete', 'failed') and job.failure != 'expired'
+                    and player.id in {member.player for member in job.roster}-job.withdrawn):
+                assigned[job.template] = job.index
+                if job.state == 'complete':
+                    awaiting_pay.add(job.template)
         completed = frozenset(contracts.state.engine.completed.get(player.id, ()))
         receipts = frozenset(job.branch_group for tid in completed
                              if (job := self.content.contracts.get(tid)) and job.branch_group)
@@ -148,7 +154,8 @@ class Dialogue:
             balance=season.balance, met=frozenset(player.progress.get('met_talkers', ())),
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
-            contracts=assigned, completed=completed,
+            contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
+            copies=frozenset(copies(player, self.content)),
             inscriptions=dict(player.progress.get('inscriptions', {})),
             told=dict(player.progress.get('told', {})),
             evidence=frozenset(contracts.state.journal.get(player.id, ())), receipts=receipts,
