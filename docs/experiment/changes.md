@@ -529,3 +529,13 @@ Press E once to start releasing the hatch. Repeating the key is
 unnecessary. The journal now says so and distinguishes live leads
 from earlier instructions when work has moved on. A stored entry
 keeps its text and source, even one made before this experiment.
+
+## The cost of the cabinet
+
+The Stairwell C cabinet has no trace monitor (World Lattice §3.8).
+The switch list, selection, start line and trace charge now use the
+same policy. The switch is shut or open. The list still fits its
+widest ordinary state. Other switches retain their base cost. No
+change to the three seconds, two-minute reset, mission check or
+public stair door. The control view sends its own duration in place
+of the unrelated lift duration, which happens to be the same.

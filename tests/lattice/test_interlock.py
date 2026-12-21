@@ -47,7 +47,9 @@ def test_game_6_4_flip_commits_before_object_and_trace(runners):
     spec = control_room(game, presence)
     zone = game.core.world.zones[spec.target.zone]
     obj = zone.objects[spec.target.object]
+    assert game.core.lattice.interlock.control_view(presence.core, spec)['trace_cost'] == 10
     flip(game, a)
+    assert any('+10 base trace' in entry['text'] for entry in a.session.log_ring)
     before_trace = presence.trace
     assert not obj.open and game.core.commerce.pending
     effects = game.commit_commerce()

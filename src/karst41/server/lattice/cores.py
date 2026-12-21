@@ -18,6 +18,11 @@ TRACE_PER_SECOND = (0, .5, 1, 1.5, 2, 3)  # World Lattice 7.
 STREET_LOCK_SECONDS = 300  # Game 6.7, identity/core scope.
 
 
+def core_policy(spec: Core) -> str:
+    """World Lattice 7. A training rig or an untraced control records no trace."""
+    return 'none' if spec.training else (spec.trace_policy or 'street')
+
+
 class CoreGraph:
     def __init__(self, core: Core) -> None:
         self.spec = core

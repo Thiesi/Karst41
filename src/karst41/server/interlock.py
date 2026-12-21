@@ -16,6 +16,7 @@ from karst41.door.cells import display_width as text_width
 from karst41.server.rules.combat import distance
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import Procedure, Presence
+from karst41.server.lattice.cores import core_policy
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
@@ -35,7 +36,7 @@ THEFT_SECONDS = 86400  # Game 6.4: rolling 24 h, per apartment.
 HACK_LOG_LIMIT = 20  # Entity 2.9.
 
 
-FLIP_COST = "3s / +10 base trace"
+FLIP_COST = f"{FLIP_SECONDS}s / +{FLIP_TRACE} base trace"
 ORDINARY_STATES = ("on", "off")
 
 
@@ -131,6 +132,11 @@ class Interlock:
             raise ValueError("The core is offline.")
         return control
 
+    def flip_trace(self, core: str) -> int:
+        """The policy's base cost. The runner's modifiers apply at completion."""
+        spec = self.content.cores[core]
+        return 0 if core_policy(spec) == 'none' else FLIP_TRACE
+
     def start_flip(self, presence: Presence, cid: str) -> None:
         control = self.control(presence, cid)
         if not self.lat.encounters.idle(presence):
@@ -139,7 +145,9 @@ class Interlock:
         presence.procedure = Procedure("flip", cid, self.clock.now_tick()+FLIP_SECONDS*TICK_HZ,
             presence.instance, self.lat.encounters.hit_serial(presence), control.revision, layout or "",
             self.claim_of(presence.player_id, presence.core, cid))
-        self.lat.encounters.log(presence, f"{control.label}: {control.action}, 3s channel, +10 trace on completion. Esc cancels.")
+        charge = self.flip_trace(presence.core)
+        cost = f"+{charge} base trace on completion" if charge else "no trace"
+        self.lat.encounters.log(presence, f"{control.label}: {FLIP_SECONDS}s, {cost}. Esc cancels.")
 
     def check_effect(self, control: ControlSpec, player_id: str = "", core: str = "") -> str | None:
         zone = self.game.world.zones[control.target.zone]
@@ -322,12 +330,18 @@ class Interlock:
                       and (effect["expires"] is None or effect["expires"] > self.now()))
         enabled = obj.open if obj.open is not None else obj.state.get("enabled", True)
         return {"state": "waiting for safe closure" if obj.state.get("pending") else "on" if enabled else "off",
+                "cast_seconds": FLIP_SECONDS, "trace_cost": self.flip_trace(core),
                 "reset_in": ceil(max(0, effect["expires"]-self.now())) if active and effect["expires"] else None}
 
     def control_cells(self, core: str, control: ControlSpec) -> list[str]:
         """A control's full values: "Flip <label>", the state, the reset, the cost."""
         view = self.control_view(core, control)
         reset = f"{view['reset_in']}s remaining" if view["reset_in"] is not None else f"{control.reset_seconds}s ordinary reset"
+        if view.get('trace_cost', FLIP_TRACE) == 0:
+            state = view['state']
+            if control.action in ('open', 'close'):
+                state = {'on': 'open', 'off': 'shut'}.get(state, state)
+            return [control.label, state, reset, f"{FLIP_SECONDS}s / no trace"]
         return ["Flip "+control.label, view["state"], reset, FLIP_COST]
 
     def control_row(self, core: str, control: ControlSpec, budget: int | None = None) -> dict[str, Any]:

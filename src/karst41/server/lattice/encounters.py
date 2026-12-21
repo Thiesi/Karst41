@@ -22,7 +22,7 @@ from karst41.server.event_forecast import FORECAST_ASSET
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
 from karst41.server.items import make_item
-from karst41.server.lattice.cores import CORE_IDLE_RESET_SECONDS, TRACE_PER_SECOND, CoreGraph, trace_thresholds
+from karst41.server.lattice.cores import CORE_IDLE_RESET_SECONDS, TRACE_PER_SECOND, CoreGraph, core_policy, trace_thresholds
 from karst41.server.lattice.ice import Ice, IceEvent, Location, Runner
 from karst41.server.lattice.lines import CORE_ENTRY, PINNED, SILT_ENTRY
 from karst41.server.lattice.presence import INTEGRITY_MAX, Presence, Procedure, directional_neighbour, movement_ticks
@@ -566,12 +566,11 @@ class Encounters:
 
     def policy(self, presence: Presence) -> str:
         instance = self.core(presence)
-        return instance.graph.spec.trace_policy or "street" if instance else self.lat.sectors.records[presence.sector].trace_policy
+        return core_policy(instance.graph.spec) if instance else self.lat.sectors.records[presence.sector].trace_policy
 
     def trace(self, presence: Presence, amount: float, *, fixed: bool = False, entered: bool = False) -> None:
         instance = self.core(presence)
-        if (instance and instance.graph.spec.training or self.policy(presence) == "none"
-                or self.lat.public(presence)):
+        if self.policy(presence) == "none" or self.lat.public(presence):
             return
         sector = self.lat.sectors.records[presence.sector]
         scope = instance.id if instance else sector.id
@@ -1670,7 +1669,7 @@ class Encounters:
                 "controls": [{"id": c.id, "label": c.label, "action": c.action,
                     "target": {"zone": c.target.zone, "object": c.target.object},
                     "reset_seconds": c.reset_seconds, "scope": c.scope,
-                    "permission": c.permission, "cast_seconds": LIFT_SECONDS,
+                    "permission": c.permission,
                     **self.lat.interlock.control_view(presence.core, c)} for c in room.controls]}
         screen = self.menus.get(session.id)
         if screen:
