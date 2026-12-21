@@ -215,6 +215,15 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
 
         destinations_by_name = {label: (x, y) for x, y, label, _ in look.ways}
         exits = {ex.tile for ex in zone.meta.exits}
+        doors = {ex.tile: (ex.target_zone, ex.target_tile) for ex in zone.meta.exits
+                 if ex.kind == 'door' and ex.tile in public and ex.tile not in hidden
+                 and not (ex.relay or ex.requirement or ex.alternatives)}
+        for label, entries in look.entrances.items():
+            anchor = destinations_by_name.get(label)
+            if (not anchor or anchor not in doors or anchor not in entries
+                    or label in look.landings or len(entries) != len(set(entries))
+                    or any(doors.get(at) != doors[anchor] for at in entries)):
+                report('looks', zid, 'a shared sign needs distinct public doors to one room')
         for label, places in look.landings.items():
             anchor = destinations_by_name.get(label)
             if not anchor or not places or len(places) != len(set(places)):

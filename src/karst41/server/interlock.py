@@ -540,7 +540,7 @@ class Interlock:
             zid, oid = min(candidates, key=lambda key: (
                 self.game.world.zones[key[0]].objects[key[1]].spec.tile != actor.position, key))
             choice = object_interaction(zone.objects[oid], 'inspect')
-            return Interaction(choice.focus, ('hardware', (zid, oid)), choice.tile)
+            return Interaction(choice.focus, ('hardware', (zid, oid)), choice.tile, kind='hardware')
         return None
 
     def input(self, session: Session, frame: Frame, tick: int, *, interaction: Interaction | None = None) -> bool:

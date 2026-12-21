@@ -27,7 +27,7 @@ class Manifest:
     source: str
     exit: Exit
     plan: str
-    ends: str
+    ends: float
 
     def filed(self, player: Player) -> bool:
         return player.progress.get("freight", {}).get(self.leg) == self.route()
@@ -36,7 +36,7 @@ class Manifest:
         return {"from": self.source, "gate": self.exit.id, "to": self.exit.target_zone}
 
 
-def waybill(owner: Events, session: Session, exit: Exit, plan: str, ends: str) -> Manifest | None:
+def waybill(owner: Events, session: Session, exit: Exit, plan: str, ends: float) -> Manifest | None:
     """Reached only on the inbound side of an active entry restriction.
 
     The caller must be doing the errand, a signed job or its payable

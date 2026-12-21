@@ -76,6 +76,7 @@ class ZoneSimulation:
         # A bookmark reselects a destination on M. It never advances
         # the walk and never takes the job's movement key.
         self.bookmarks: dict[str, str] = {}
+        self.arrivals: dict[str, on_foot.Walk] = {}
         self.overlays: dict[str, object] = {}
         self.external_views: dict[str, tuple[str, dict[str, Any]]] = {}
         self.departures = DepartureHolds()
@@ -158,6 +159,7 @@ class ZoneSimulation:
             self.departures.apply((avatar.zone, travel.exit.id), travel)
         if now >= travel.departure and not travel.departed:
             self.world.zones[avatar.zone].deactivate(session.id, tick)
+            self.arrivals.pop(session.id, None)
             self.world.leave(avatar.actor)
             travel.departed = True
             if travel.exit.kind == "tram":
@@ -300,6 +302,7 @@ class ZoneSimulation:
 
     def disconnect(self, session: Session) -> None:
         self.stop_walking(session)
+        self.arrivals.pop(session.id, None)
         self.views.pop(session.id, None)
         self.published.pop(session.id, None)
         self.maps.pop(session.id, None)
@@ -336,9 +339,26 @@ class ZoneSimulation:
             return True
         return False
 
+    def arrival(self, session: Session) -> on_foot.Walk | None:
+        """A tie-break between live E choices, never an action or a grant.
+
+        Remember the sign or person until the caller steps away. A menu
+        can redraw the street (notably signing at a checkpoint). Position
+        and normal contact rules still apply on every prediction and E.
+        """
+        stop = self.arrivals.get(session.id)
+        avatar = self.avatars.get(session.user_id)
+        if (stop and avatar and not avatar.travel and avatar.actor.id == session.player_id
+                and stop.zone == avatar.actor.zone and stop.here == avatar.actor.position):
+            return stop
+        return None
+
     def ways(self, zone: str, session: Session | None = None) -> tuple[on_foot.Sign, ...]:
         look = self.world.content.looks.get(zone)
         public = look.ways if look else ()
+        if (look and look.entrances and session and (av := self.avatars.get(session.user_id))
+                and av.actor.zone == zone):
+            public = tuple(on_foot.entrance(sign, look.entrances, av.actor.position) for sign in public)
         # A temporary personal destination is always last. Its expiry can
         # never redirect an earlier Enter onto a different row.
         if public and session and (entry := self.personal_sign(session)):
@@ -362,6 +382,7 @@ class ZoneSimulation:
                 self.map_opened[session.id] = self.clock.now_tick()
             return
         if on_foot.at_goal(walk):
+            self.arrivals[session.id] = walk
             self.log(session, "The mark is within reach.")
         elif on_foot.interrupted(body):
             self.log(session, "Keep your eyes on the street. Use the movement keys.")
@@ -392,7 +413,9 @@ class ZoneSimulation:
             return
         walk = on_foot.Walk(avatar.zone, actor.position, actor.health, person["name"], (seen,), False,
                             person=target)
-        if not on_foot.at_goal(walk):
+        if on_foot.at_goal(walk):
+            self.arrivals[session.id] = walk
+        else:
             walk.started = self.clock.now_tick()
             avatar.walking = walk
             self.published.pop(session.id, None)
@@ -443,6 +466,7 @@ class ZoneSimulation:
         walk.here = actor.position
         walk.steps = walk.steps[1:]
         if on_foot.at_goal(walk):
+            self.arrivals[session.id] = walk
             self.stop_walking(session)
 
     def foot_input(self, session: Session, avatar: Avatar, frame: Frame,
@@ -477,6 +501,7 @@ class ZoneSimulation:
         walk = on_foot.Walk(avatar.zone, actor.position, actor.health, label, ((x, y),), False,
                             landings=places)
         if on_foot.at_goal(walk):
+            self.arrivals[session.id] = walk
             self.log(session, "You are already beside it.")
         else:
             walk.started = self.clock.now_tick()
@@ -492,7 +517,8 @@ class ZoneSimulation:
         path = itinerary(connections(content, known), avatar.zone, known[cursor])
         if sign := first_sign(content, avatar.zone, path):
             self.bookmarks[session.id] = path[-1]
-            self.start_walk(session, avatar, sign)
+            doors = content.looks[avatar.zone].entrances
+            self.start_walk(session, avatar, on_foot.entrance(sign, doors, avatar.actor.position))
 
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
         if not body.get("street") or avatar.travel:
@@ -577,6 +603,7 @@ class ZoneSimulation:
                 if actor.zone in self.world.zones:
                     zone = self.world.zones[actor.zone]
                     if move(actor, zone, vector, tick, action == "sprint"):
+                        self.arrivals.pop(session.id, None)
                         self.interact(session, avatar, tick, street=True)
                         if avatar.actor.zone == zone.id:
                             self.approach(session, avatar, zone)
@@ -622,6 +649,8 @@ class ZoneSimulation:
             avatar = self.avatars.get(session.user_id)
             if avatar and not session.closed:
                 self.transition(session, avatar, now, ctx.tick)
+                if avatar.walking or session.id in self.arrivals and not self.arrival(session):
+                    self.arrivals.pop(session.id, None)
                 if avatar.walking:
                     self.advance_walk(session, avatar, ctx.tick)
                 # UI §4: menus do not pause a body in dangerous streets.

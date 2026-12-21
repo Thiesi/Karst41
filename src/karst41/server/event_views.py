@@ -73,7 +73,7 @@ class Views:
         elif exit.kind == 'tram':
             line = 'No passengers. Try the Plaza gate on foot.'
         else:
-            line = 'Gate shut until '+owner.cell(plan.ends_at)+' UTC.'
+            line = 'Gate opens '+self.remaining(plan.ends_at)+'.'
         street.update(scene='scene-checkpoint', glance=line)
 
     def checkpoint(self, session: Session, exit: Exit, reason: str) -> None:
@@ -95,10 +95,15 @@ class Views:
                     and owner.sim.travel_refusal(session, form.exit) == INBOUND
                     and owner.inbound(session, form.exit)[1] == form)
 
+    def remaining(self, ends: float) -> str:
+        # The street clock is local. Show a duration beside the UTC stamp.
+        minutes = ceil(max(0, ends - self.owner.now()) / 60)
+        return f'in {minutes} min ({self.owner.time(ends)})'
+
     def paper(self, session: Session, form: Manifest) -> dict[str, Any]:
         text = ('"No passengers. I can put you down as Sablier property."\n'
                 'One entry here for this leg. No fee. It stays on your record.\n'
-                f'You can wait. Curfew lifts at {form.ends} UTC.')
+                f'Curfew lifts {self.remaining(form.ends)}. You can wait.')
         body = menu(CUSTOMS, [], 0, text, 'F signs  Esc/B leaves the form blank')
         body.update(kind='talker', actions=[{'key': 'f', 'label': 'Sign as freight'}],
                     still={'picture': 'scene-manifest', 'title': 'Cargo   /   '+form.task,

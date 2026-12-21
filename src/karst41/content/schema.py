@@ -192,6 +192,8 @@ class Look:
     """One line from the street, read back after visiting."""
     landings: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
     """Which side of a posted counter to stand on for service."""
+    entrances: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
+    """Explicit, interchangeable public doors under the same sign."""
     people: dict[str, Bystander] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
 

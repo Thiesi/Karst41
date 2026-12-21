@@ -1060,3 +1060,31 @@ doctor right out of the picture.
   vacated seat. It now checks both a successful approach and, after
   a move, a stop within one step with a reason. No chase through a
   wall or automatic conversation with a replacement.
+
+### The door I asked for
+
+Game §5.6 and architecture §5.5.2, for adoption review. On the third
+walk E favoured a resident at the Plaza gate and a runner by the radio.
+The test for all the posted walks had missed each of those approaches.
+Added those exact positions as well as a moving approach and a return
+from a live freight menu.
+
+When you walk to an exit on the sign or follow a public mark there,
+E can pass a bystander to take that public exit. It still costs a key.
+It can also pass a nearby cabinet inspection on the way to the fourth
+lobby door. It cannot pass a transaction, an inspection underfoot,
+salvage, a prompt or a job interaction.
+If the sign is for a speaker, it breaks ties only between people and
+objects already in talking reach. Looking at someone by hand still
+works. Your choice is tied to this session and tile. It survives the
+stamp on the form, clears when you leave and grants no sight. Ordinary
+unguided steps and standing directly on exits keep the same rules.
+
+Vantongeren's card now gives directions back to the Row from every
+charted detour after leaving the Hall. This also fixes its absence at
+the street gate in the Terraces. The freight limit is still one
+introduction for the character. The gate quotes the wait beside the UTC
+stamp so you do not have to reconcile two clocks. At the lobby, the
+directory points to the closest of five public doors. Interchangeable
+entrances must be individually listed and validated against one
+unrestricted room and landing. The single return stays on the west end.

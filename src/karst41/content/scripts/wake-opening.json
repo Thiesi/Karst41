@@ -668,6 +668,36 @@
   ],
   "errands": [
     {
+      "zone": "vatside-vat-row",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via Clinic Row.  [{walk_route}] walk",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "terraces-blocks",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "terraces-lobby",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via Block Street.  [{walk_route}] walk",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "core-tram-hub",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "core-precinct",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "short": "Card: Sodium Row"
+    },
+    {
       "zone": "vatside-clinics",
       "target": "sodium-row",
       "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",

@@ -47,6 +47,14 @@ def distance(a: Tile, b: Tile) -> int:
     return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
+def entrance(sign: Sign, options: dict[str, tuple[Tile, ...]], here: Tile) -> Sign:
+    """Same desk behind several printed doors. No live access or traffic."""
+    if not (doors := options.get(sign[2])):
+        return sign
+    x, y = min(doors, key=lambda tile: abs(here[0] - tile[0]) + abs(here[1] - tile[1]))
+    return x, y, sign[2], sign[3]
+
+
 def wayfinding(name: str, signs: tuple[Sign, ...], position: Tile, cursor: int) -> dict[str, Any]:
     """A local directory, printed on site. No report of who is there."""
     cursor = max(0, min(len(signs)-1, cursor))

@@ -321,14 +321,18 @@ class Core:
 
     def resolve_interaction(self, session: Session, frame: Frame,
                             routes: list[InputRoute] | None = None) -> ResolvedInteraction | None:
-        # Game 5.6 / architecture 5.5.2: only an exit underfoot can pass
-        # physical dialogue, adjacent commerce and an adjacent salvage node
-        # (#211). A different choice, even an empty open-screen marker, is a
-        # barrier to that promotion.
+        # Game 5.6 / architecture 5.5.2 (#211). An exit underfoot can
+        # pass physical dialogue, adjacent commerce and adjacent salvage.
+        # A public exit explicitly walked to can pass a bystander or
+        # a nearby cabinet inspection. No promotion past using the latch.
+        # Even an empty open-screen marker remains a barrier.
         sim = self.characters.sim if self.characters else self.simulation
         avatar = sim.avatars.get(session.user_id) if sim else None
         promote = avatar is not None and (interact(frame) or key_action(self.keymap, session, frame) == 'interact')
         first: ResolvedInteraction | None = None
+        stop = sim.arrival(session) if promote else None
+        guided = stop is not None and not stop.person
+        underfoot = True
         for index, route in enumerate(self.routes_for(session) if routes is None else routes):
             choice = route.query(session, frame)
             if choice is None:
@@ -338,13 +342,25 @@ class Core:
                 first = result
             if not promote:
                 return first
-            if isinstance(choice.value, Exit) and choice.tile == avatar.actor.position:
-                return result
-            if (choice.kind == 'dialogue' and choice.tile is not None
-                    or (route.name == 'commerce' or choice.kind in ('vendor', 'salvage')) and choice.value is not None
-                    and choice.tile is not None and choice.tile != avatar.actor.position):
-                continue
-            return first
+            if isinstance(choice.value, Exit):
+                if underfoot and choice.tile == avatar.actor.position:
+                    return result
+                if guided and not choice.value.hidden and choice.tile in stop.goals:
+                    return result
+                return first
+            if choice.kind == 'dialogue' and choice.tile is not None:
+                if not choice.actor_id:
+                    guided = False
+            elif (choice.kind == 'hardware' and choice.tile is not None
+                  and choice.tile != avatar.actor.position):
+                underfoot = False
+            elif ((route.name == 'commerce' or choice.kind in ('vendor', 'salvage'))
+                  and choice.value is not None and choice.tile is not None and choice.tile != avatar.actor.position):
+                guided = False
+            else:
+                return first
+            if not (underfoot or guided):
+                return first
         return first
 
     def interaction_views(self, session: Session) -> tuple[dict[str, str] | None, dict[str, str] | None]:

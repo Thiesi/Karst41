@@ -195,7 +195,7 @@ class Events:
                       and self.commerce.items[iid].owner == player.id]
             if not marked and any(self.effects.pass_valid(item, now) for item in passes):
                 continue
-            return plan, None if marked else waybill(self, session, exit, plan.id, self.cell(plan.ends_at))
+            return plan, None if marked else waybill(self, session, exit, plan.id, plan.ends_at)
         return None, None
 
     def travel_refusal(self, session: Session, exit: Exit) -> str | None:

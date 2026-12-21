@@ -314,7 +314,12 @@ class Dialogue:
                   and (self.core.combat.visible(actor, zone.actors[contact.target])
                        if contact.target in zone.actors
                        else self.world.object_access(actor, zone.objects[contact.target].spec))]
-        found.sort(key=lambda contact: (contact.tile != actor.position, contact.target))
+        # Follow the choice made at the directory or in the crowd,
+        # *only* among contacts still visible and within ordinary reach.
+        stop = None if target else self.sim.arrival(session)
+        found.sort(key=lambda c: (bool(stop and (c.tile not in stop.goals
+                                                 or stop.person and c.target != stop.person)),
+                                  c.tile != actor.position, c.target))
         return found[0] if found else None
 
     def forget(self, session: Session) -> None:

@@ -28,6 +28,7 @@
     2,
     1
   ],
+  "entrances": {"Lobby": [[17, 24], [36, 24], [55, 24], [74, 24], [93, 24]]},
   "map_note": "Hang two sheets between the blocks and you have a spare room.",
   "song": [
     "The wet sheets take the edge off the hum.",
@@ -459,7 +460,7 @@
       17,
       24,
       "Lobby",
-      "All five entrances lead to one desk. Come out under the first block. Put a square on the quilt under the mailboxes."
+      "Nearest of five entrances. All come out under the first block. Put a square on the quilt under the mailboxes."
     ],
     [
       45,
