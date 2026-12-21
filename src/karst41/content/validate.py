@@ -2431,6 +2431,19 @@ class _Validator:
                         # #321: a beat's timer must not end it before its own lines are said and read.
                         self.report(*owner, f"beat {beat.id}: its {tr.count} s timer is shorter than its "
                                             f"lines' paces ({paces:.1f} s)")
+            for sign in script.signs:
+                title = sign.heading
+                area = sign.region
+                floor = self.t.zones.get(script.zone)
+                if (not floor or min(area.w, area.h) < 1 or min(area.x, area.y) < 0
+                        or area.x + area.w > floor.width or area.y + area.h > floor.height):
+                    self.report(*owner, f"hall sign {title!r}: expected a rectangle inside the hall")
+                if not 1 <= len(sign.lines) <= 3 or text_width(title) > 16:
+                    self.report(*owner, f"hall sign {title!r}: expected a short heading and one to three rows")
+                for line in (title, *sign.lines):
+                    if not line.strip() or not line.isprintable():
+                        self.report(*owner, f"hall sign {title!r}: expected a printable line")
+                    self.check_script_hint(owner, line, keymaps, f"hall sign {title!r}", limit=20)
             # The record's detail: the template paragraph and its last line, 4 rows at 66.
             for detail in script.details:
                 if detail.archetype not in archetypes:

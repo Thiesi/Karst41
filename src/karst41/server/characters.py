@@ -335,6 +335,15 @@ class Characters:
         wake.cursor = names.index(wake.archetype) if wake.archetype in names else 0
         return True
 
+    def held_card(self, session: Session) -> None:
+        """A provisional introduction, never a promise of recorded standing."""
+        card = self.wakes[session.id].card
+        if entry := self.content.wake_cards.get(card or ""):
+            self.sim.log(session, f"{entry.name} card under your band. At naming, +{rules.CARD_STANDING} "
+                         "standing with them. No oath.")
+        else:
+            self.sim.log(session, "One card per BBS account. Yours has already been taken.")
+
     def take_card(self, session: Session, card: str) -> None:
         """A recruiter card counts when it is taken at the table (#220 ruling 4).
 
@@ -358,8 +367,13 @@ class Characters:
         standing = {**player.standing, key: max(player.standing.get(key, 0), rules.CARD_STANDING)}
         identity = {**deepcopy(self.identity(session.user_id)), "wake_card": card}
         commerce = self.combat.commerce
+        def settled(ok: bool) -> None:
+            if not session.closed and session.player_id == player.id:
+                self.sim.log(session, f"{selected.name} card. Your standing with them is now {standing[key]:+d}."
+                             if ok else "The card stays on the table. Try again.")
+
         if not commerce.settle(player, {"standing": standing}, commerce.items, commerce.caches,
-                               commerce.serial, lambda ok: None, identity):
+                               commerce.serial, settled, identity):
             raise ValueError("Let the current transfer settle before taking a card.")
 
     def enter(self, session: Session, player: Player) -> None:
@@ -769,6 +783,9 @@ class Characters:
                     and (not unread or self.wakes[session.id].card is None)):
                 # The same hint the recruiter menu gave at this table (#104 labels).
                 return replace(object_interaction(obj), value=("cards", obj.spec.id), kind="wake")
+            if unread and obj.spec.params.get("recruiters"):
+                return Interaction(Focus(obj.spec.id, "recruiter card", "check"), ("held", obj.spec.id),
+                                   obj.spec.tile, kind="wake")
             if unread and obj.spec.params.get("vendor") == "wake-outfitter":
                 return Interaction(Focus(obj.spec.id, str(obj.spec.params.get("name", "Wake Outfitter")), "read record at"),
                                    ("record", "outfitter"), obj.spec.tile, kind="wake")
@@ -788,7 +805,9 @@ class Characters:
         """The record, the name prompt and the card table, over the hall (S48c1)."""
         if interaction is not None and interaction.kind == "wake" and interaction.value:
             kind, target = interaction.value
-            if kind == "cards":
+            if kind == "held":
+                self.held_card(session)
+            elif kind == "cards":
                 self.screens[session.id] = ("cards", 0)
                 self.card_tables[session.id] = target
                 self.dirty_screens.add(session.id)
@@ -822,6 +841,8 @@ class Characters:
                 else:
                     try:
                         self.take_card(session, card)
+                        if card != "none" and self.unread(session.player_id):
+                            self.held_card(session)
                     except ValueError as exc:
                         session.send(Frame("toast", {"text": str(exc), "role": "ui_text", "seconds": 4}))
             self.dirty_screens.add(session.id)

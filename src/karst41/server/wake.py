@@ -182,6 +182,8 @@ class Wake:
                     "days": rules.LEASE_DAYS,
                     "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
                 }
+                if card := content.wake_cards.get(self.card or ""):
+                    body["band"]["card"] = f"{card.name}   /   +{rules.CARD_STANDING} standing"
             if self.stage == "briefing":
                 body["flow"] = True  # Prose: a renderer may re-wrap each paragraph to its own width.
         if self.error and self.stage != "name":

@@ -284,7 +284,7 @@
           "key": "target_next"
         },
         {
-          "text": "{fire} fires. Keep firing.  B walks past it",
+          "text": "{fire} raises. Wait 2s. {fire} fires.  B walks past it",
           "key": "fire"
         }
       ]
@@ -313,7 +313,7 @@
         },
         {
           "id": "7.2",
-          "text": "Stand close and jack in. Your body stays up here with me.",
+          "text": "Use the Hall terminal to practise. Your body stays up here with me.",
           "unless": [
             "jacked_in"
           ],
@@ -705,6 +705,104 @@
       "id": "read-back",
       "text": "{scrollback} reads back what you missed.",
       "zone": "vatside-clinics"
+    }
+  ],
+  "signs": [
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["armed"],
+      "heading": "PISTOL / LOAN",
+      "lines": ["{target_next} picks drone", "{fire} raise, wait 2s", "{fire} fire    B pass"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "copied"],
+      "heading": "YOUR SHEET",
+      "lines": ["Ask Bea about it", "Q then J for copies", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "practice"],
+      "heading": "HALL JACK",
+      "lines": ["{jack} practice", "Read the sheet", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "personal"],
+      "heading": "YOUR RIG",
+      "lines": ["{jack} live city", "Practice by the §", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued"],
+      "heading": "ON THE BAND",
+      "lines": ["Step up to §", "Try the Hall jack", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed", "practice"],
+      "heading": "HALL JACK",
+      "lines": ["{jack} practice", "Or take a name", "at the counter"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed"],
+      "heading": "ISSUE",
+      "lines": ["Step up to §", "Try the Hall jack", "Or see the nurse"]
+    },
+    {
+      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "when": ["unnamed", "down"],
+      "heading": "DRONE DOWN",
+      "lines": ["Pistol returned.", "Walk right to §", "Try the Hall jack"]
+    },
+    {
+      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "when": ["unnamed", "passed"],
+      "heading": "PISTOL RETURNED",
+      "lines": ["Walk right to §", "Try the Hall jack"]
+    },
+    {
+      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "when": ["unnamed"],
+      "heading": "THE RANGE",
+      "lines": ["Walk through →", "B passes the drone", "Name at far counter"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 11, "h": 8},
+      "when": ["cards"],
+      "heading": "FIRST STEPS",
+      "lines": ["{move} walk", "↓ Cards    → Desk", "{interact} look     B back"]
+    },
+    {
+      "region": {"x": 11, "y": 0, "w": 9, "h": 8},
+      "when": ["unnamed"],
+      "heading": "AT THE DESK",
+      "lines": ["{interact} talk    B back", "↓ Cards  /  RANGE →", "Follow the gold line"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 20, "h": 13},
+      "when": ["cards"],
+      "heading": "THE RACK",
+      "lines": ["{interact} read the cards", "Take one or pass", "↓ Gold line to RANGE"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 20, "h": 13},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["Follow the gold line", "Turn right at RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["issued"],
+      "heading": "SODIUM ROW",
+      "lines": ["Ask for Vesper", "in the Tin Halo.", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["unnamed"],
+      "heading": "THE RANGE",
+      "lines": ["Follow the gold line", "→ Through the door", "Name at far counter"]
     }
   ],
   "late_card": "The cards are still on the table. Nobody threw yours out."

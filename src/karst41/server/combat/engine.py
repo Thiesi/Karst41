@@ -480,6 +480,11 @@ class Combat:
         target = self.world.actors.get(requested or actor.target)
         if (not target or target.stance in ("down","dead") or not self.visible(actor,target)
                 or (target.behaviour.get("training") and target.behaviour.get("inert"))):
+            # The cable has already taken the only pistol a numbered Wake
+            # can have. Typematic F must not bury the outcome of the lesson.
+            if (not requested and not actor.target and self.game.unread(pid)
+                    and player.progress.get("wake_combat") in ("done", "skipped")):
+                return
             self.log(actor,"Select a visible target with Tab."); return
         if not self.legal(actor,target):
             self.log(actor,self.game.crews.text("friendly_fire") if self.crew_together(actor.id, target.id) else "Protected: you cannot harm that body.",True)

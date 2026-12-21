@@ -97,6 +97,8 @@ def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bo
     for dy, text, role in ((0, head, 'key_text'), (2, owner, 'panel_text'),
                            (4, 'NAME    '+mark+'_'*(24 - display_width(mark)), 'paper_light')):
         buf.put(right, top + dy, truncate(text, width - 25), paint(role, 'wall_dark'))
+    if card := data.get('card'):
+        buf.put(right, top + 3, truncate("CARD    " + card, width - 25), paint('log_reward', 'wall_dark'))
     buf.put(left, top + 7, 'The band is warm. They have filled in their half.', paint('log_speech'))
     for i, row in enumerate(lines):
         role = 'log_danger' if i == len(lines)-1 and row else 'panel_text'

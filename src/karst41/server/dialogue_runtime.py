@@ -108,8 +108,9 @@ class Dialogue:
     def offers(self, session: Session, talker: DialogueNode) -> list[Offer]:
         offers = list(eligible_offers(talker, self.facts(session, talker)))
         if self.game.unread(session.player_id):
-            # S48c2: before the record, nothing that writes; Hear it again stays.
-            offers = [offer for offer in offers if offer.kind == 'read']
+            # Questions share the read-only path. No 'tell', recruitment,
+            # exchange, paid forecast or other write before registration.
+            offers = [offer for offer in offers if offer.kind in ('read', 'ask')]
         elif (screen := self.menus.get(session.id)) and not screen.contact.lattice:
             # At a crowded bar, E can find a regular before the bar itself.
             # The order key returns to a visible counter in the caller's own

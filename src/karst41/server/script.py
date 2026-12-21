@@ -729,6 +729,42 @@ class Opening:
 
     # --- the hint row (terminal UI 11; presentation lead's build) -----------
 
+    def sign(self, session: Session, body: dict[str, Any], player: Any, keymap: s.Keymap | None) -> None:
+        """A sign on this part of the floor, independent of the speed of the speech.
+
+        Use the actual chosen jack, not a second range test or a guess
+        about a template. Only the current wording crosses the wire.
+        """
+        state = self.states.get(session.id)
+        street = body.get("street")
+        if (not state or state.get("done") or not street or not self.script or not self.in_hall(session)):
+            return
+        avatar = self.game.sim.avatars[session.user_id]
+        focus = body.get("jack_focus") or {}
+        here = self.core.world.zones[avatar.actor.zone]
+        held = self.game.wakes.get(session.id)
+        flags = {"unnamed" if self.game.unread(player.id) else "issued"}
+        if not self.game.card_taken(session.user_id) and not (held and held.card):
+            flags.add("cards")
+        if focus.get("id") == player.id:
+            flags.add("personal")
+        elif (obj := here.objects.get(focus.get("id"))) and obj.spec.params.get("training_core"):
+            flags.add("practice")
+        facts = state.get("facts", ())
+        flags.add("copied" if "lifted" in facts else "unread_sheet")
+        if player.progress.get("wake_combat") == "done":
+            flags.add("down")
+        elif player.progress.get("wake_combat") == "skipped":
+            flags.add("passed")
+        elif "drone_woke" in facts and self.game.training_drone_can_act(player.id):
+            flags.add("armed")
+        for sign in self.script.signs:
+            if sign.region.contains(avatar.actor.position) and flags.issuperset(sign.when):
+                street["direction"] = [resolve_keys(line, keymap) for line in (sign.heading, *sign.lines)]
+                break
+        if held and held.card in self.game.content.wake_cards:
+            street["held"] = self.game.content.wake_cards[held.card].name
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         """The objective slot: a lesson hint, else the errand, else a one-time hint."""
         if not self.script:
@@ -747,6 +783,8 @@ class Opening:
         player = self.game.players.get(session.player_id)
         keymap = next((k for k in self.game.content.keymaps.keymaps if k.id == session.keymap_id), None) \
             if self.game.content.keymaps else None
+        if player is not None:
+            self.sign(session, body, player, keymap)
         showing = self.showing.get(session.id)
         if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1] and self.in_hall(session):
             # The in-hall read-back (S48c3b), over a lesson hint for its 8 s.

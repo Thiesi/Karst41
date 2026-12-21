@@ -375,3 +375,20 @@ passes. The following changes respond to things I encountered during it.
   grey glove. Each conversation survives a change of wording. Repeating
   a key or failing a write cannot sign for someone. The paper has no
   market value, and no new player fields or protocol types are needed.
+
+### Finding the first door
+
+A gold line runs from the gurney, down past the cards and right through
+the range. Short directions belong to parts of this floor. They persist
+after a scripted hint, take keys from the caller's keymap and follow the
+actual server choice for J. The personal rig remains a live connection.
+The practice chair has its own invitation. Only the matching lines go
+to the door. Before registration you can ask questions which grant
+nothing, as well as read the existing briefing. Telling someone a new
+fact, trade, recruitment and other writes stay unavailable.
+
+The introduction is held until naming. Check the card at the rack and
+on the wristband. The faction benefit still applies only on settlement
+and only once per BBS identity. On the range the hint allows for raising
+the pistol. Suppress further untargeted fire only for a numbered Wake
+whose training pistol has already been taken back.

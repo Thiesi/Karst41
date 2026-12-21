@@ -10,14 +10,16 @@
     {"at": [13, 0], "text": " WAKES ", "role": "thing_sign_street"}
   ],
   "marks": [
-    {"line": [[7, 6],[7, 13]], "glyph": "│", "role": "paint"},
-    {"at": [7, 14], "text": "└", "role": "paint"},
-    {"line": [[8, 14],[19, 14]], "glyph": "─", "role": "paint"},
-    {"line": [[21, 14],[36, 14]], "glyph": "─", "role": "paint"},
-    {"at": [37, 14], "text": "┐", "role": "paint"},
-    {"at": [37, 15], "text": "│", "role": "paint"},
-    {"at": [37, 16], "text": "└", "role": "paint"},
-    {"at": [9, 11], "text": "CARDS", "role": "paint"},
+    {"at": [7, 5], "text": "↓", "role": "guide"},
+    {"line": [[7, 6],[7, 8]], "glyph": "║", "role": "guide"},
+    {"at": [7, 9], "text": "↓", "role": "guide"},
+    {"at": [7, 10], "text": "├", "role": "guide"},
+    {"line": [[7, 11],[7, 13]], "glyph": "║", "role": "guide"},
+    {"at": [7, 14], "text": "╚═══→════→══→", "role": "guide"},
+    {"at": [21, 14], "text": "══→═════→═══→═══╗", "role": "guide"},
+    {"at": [37, 15], "text": "║", "role": "guide"},
+    {"at": [37, 16], "text": "→", "role": "guide"},
+    {"at": [9, 11], "text": "CARDS", "role": "guide"},
     {"at": [24, 17], "text": "CLINIC ROW →", "role": "paint"},
     {"at": [2, 1], "text": "┌─┬─┬─┬─┐", "role": "window_cool"},
     {"at": [2, 2], "text": "│1│2│3│4│", "role": "letter"},
@@ -66,8 +68,7 @@
     "corridor-door": "Range",
     "wake-terminal": "Jack",
     "wake-outfitter": "Template",
-    "to-clinics": "Clinic Row",
-    "wake-door": "Clinic Row"
+    "to-clinics": "Clinic Row"
   },
   "people": {
     "Dr. Ilse Vantongeren": {

@@ -504,6 +504,13 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         section("DANGER", "log_danger")
         line(f"‼ warning {hazard.get('warning', 0):.1f}s", "log_danger", bold=True)
         line("out: " + ", ".join(hazard.get("escape", [])) if hazard.get("escape") else "move off the marked ground", "panel_text")
+    street_data = body.get("street", {})
+    if direction := street_data.get("direction"):
+        section(direction[0], "log_place")
+        for i, words in enumerate(direction[1:]):
+            line(words, "key_text" if not i else "panel_text", bold=not i)
+        if card := street_data.get("held"):
+            line(card + " card", "log_reward")
     services = body.get('timetable')
     if services and (body.get('boarding') or not street.tactical(body)):
         section("BOARDING" if body.get('boarding') else "NEXT TRAMS", "log_place")

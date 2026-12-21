@@ -1643,6 +1643,16 @@ class OnceHint:
 
 
 @dataclass(frozen=True)
+class HallSign:
+    """A short, persistent direction on the opening floor."""
+    region: Region
+    heading: str
+    lines: tuple[str, ...]
+    when: tuple[Literal["unnamed", "issued", "cards", "practice", "personal", "armed",
+                        "down", "passed", "copied", "unread_sheet"], ...] = ()
+
+
+@dataclass(frozen=True)
 class Script:
     """`scripts/<id>.json`: the opening's beats (#220 section 4)."""
 
@@ -1654,6 +1664,7 @@ class Script:
     hints: tuple[OnceHint, ...] = ()
     late_card: str = ""
     """Caller-only narration when a card is taken after the record."""
+    signs: tuple[HallSign, ...] = ()
     schema: int = CONTENT_SCHEMA
 
 

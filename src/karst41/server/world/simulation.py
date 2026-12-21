@@ -647,8 +647,9 @@ class ZoneSimulation:
                 body["hint"] = "Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory  ? help"
                 remaining = max(0,avatar.actor.cooldowns.get("weapon",0)-ctx.tick)/TICK_HZ
                 if remaining: body["hint"] = f"Weapon {remaining:.1f}s  " + body["hint"]
-            self.crew_view(session, body)
+            # The ward strip uses these same authorized E and J choices.
             body['focus'], body['jack_focus'] = focus, jack_focus
+            self.crew_view(session, body)
             if services:
                 body["timetable"] = services
             if avatar.travel:
