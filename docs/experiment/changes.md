@@ -775,3 +775,16 @@ usual controls remains available without the chart or past ten pins.
 Review the map and directory controls, the reduction of more than
 one viewport at once, and the ten new drawing positions and notes
 before adoption. No change to public regions or sight.
+
+### Make room on the local connection
+
+At 188 drawings the complete measured harness welcome occupied
+219,918 bytes, including over 68 KB of ink tables. Each public
+colour now travels as ten printable characters, a literal key,
+one hex digit of ANSI, two of xterm and six of RGB. Up to 95
+distinct keys per table. No expressions or decompression. Text,
+drawings and the bounded scanline codec are unchanged. The same
+welcome now occupies 183,310 bytes, leaving 78,834 free. All
+188 drawings survive a real encode and decode exactly. The new
+reader still accepts plain ink tables. Use matching experimental
+peers. A door from before this change cannot read the packed inks.

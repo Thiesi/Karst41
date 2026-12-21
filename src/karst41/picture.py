@@ -90,7 +90,28 @@ def _entry(raw: object, *fields: type) -> tuple[Any, ...]:
     return row
 
 
+# A single printable ink key, a 4-bit ANSI code, an 8-bit xterm
+# index and literal RRGGBB. Fixed width preserves even mixed-case RGB.
+INK_WIDTH = 10
+INK_COUNT = 95  # Printable ASCII including space.
+
+
+def _record(inks: dict[str, tuple[int, int, str]]) -> str:
+    return "".join(f"{key}{ansi:x}{index:02x}{rgb[1:]}" for key, (ansi, index, rgb) in inks.items())
+
+
 def _inks(raw: object) -> dict[str, tuple[int, int, str]]:
+    if isinstance(raw, str):
+        if not raw or len(raw) > INK_COUNT * INK_WIDTH or len(raw) % INK_WIDTH:
+            raise ValueError
+        inks: dict[str, tuple[int, int, str]] = {}
+        for offset in range(0, len(raw), INK_WIDTH):
+            row = raw[offset:offset+INK_WIDTH]
+            if row[0] in inks or not re.fullmatch(r"[ -~][a-fA-F0-9]{9}", row):
+                raise ValueError
+            inks[row[0]] = int(row[1], 16), int(row[2:4], 16), "#" + row[4:]
+        return inks
+    # Previous experimental peers supply a JSON table.
     if not isinstance(raw, dict) or not all(isinstance(k, str) for k in raw):
         raise ValueError
     return {k: _entry(v, int, int, str) for k, v in raw.items()}
@@ -117,6 +138,9 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
         if left < 0:
             return {}  # Oversized replacement art never prevents login.
         fields = {k: v for k, v in vars(picture).items() if v and k not in ("rows", "small")}
+        fields["inks"] = _record(picture.inks)
+        if picture.night:
+            fields["night"] = _record(picture.night)
         fields["scan"] = b64encode(zlib.compress(raw, 4)).decode("ascii")
         result[name] = fields
     return result

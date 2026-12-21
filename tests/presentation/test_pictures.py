@@ -121,14 +121,33 @@ def test_one_bad_drawing_never_takes_out_the_rest(changes: dict[str, object]) ->
     assert from_wire({"sample": vars(SAMPLE) | changes, "other": vars(other)}) == {"other": other}
 
 
-def test_public_album_compacts_only_scanlines_and_decodes_previous_rows() -> None:
+def test_public_album_packs_inks_and_decodes_previous_rows() -> None:
     from karst41.picture import album
 
     book = album({"sample": SAMPLE})
     sample = book["sample"]
-    assert sample["inks"] == SAMPLE.inks and sample["lettering"] == SAMPLE.lettering
+    assert sample["inks"] == "ae5665efceb4110e2434cbdefcd773"
+    assert sample["night"] == "b0e8101011"
+    assert sample["lettering"] == SAMPLE.lettering
     assert "scan" in sample and "rows" not in sample and "small" not in sample
     assert from_wire(json.loads(json.dumps(book))) == from_wire({"sample": vars(SAMPLE)}) == {"sample": SAMPLE}
+
+
+def test_ink_fields_are_bounded_distinct_and_plain_text() -> None:
+    from karst41.picture import album
+
+    inks = {chr(i): (15, 255, "#FeaCb0") for i in range(32, 127)}
+    book = {"all": Picture("all", inks, (" !", "~#"), night=inks), "sample": SAMPLE}
+    packet = album(book)
+    assert from_wire(json.loads(json.dumps(packet))) == book
+    # Previous packed-scan peers with uncompressed ink tables.
+    packed = album({"sample": SAMPLE})
+    packed["sample"].update(inks=SAMPLE.inks, night=SAMPLE.night)
+    assert from_wire(packed) == {"sample": SAMPLE}
+    for bad in ("", "b0e810101", "b0e81010111", "b0e8101011"*2, "b0e8101011"*96,
+                "b0e810101Z", "界0e8101011", "\x1b0e8101011", "f0e8101011"):
+        packet["sample"]["night"] = bad
+        assert from_wire(packet) == {"all": book["all"]}
 
 
 def test_only_one_complete_bounded_stream_of_ink_keys_per_picture() -> None:
