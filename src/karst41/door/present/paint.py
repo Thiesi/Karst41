@@ -182,6 +182,11 @@ def _hue(rgb: tuple[int, int, int]) -> float | None:
     return h * 360 if sat > 0.15 and max(rgb) - min(rgb) > 12 else None
 
 
+# Hue and lightness of the xterm cube never vary with the street.
+_CUBE = tuple((i, hue, sum(XTERM[i]) / 3) for i in range(16, 232)
+              for hue in (_hue(XTERM[i]),) if hue is not None)
+
+
 def nearest(rgb: tuple[int, int, int]) -> int:
     """The 256-colour index for a dimmed colour. The cube has no dark steps
     between 0 and 95, so a plain RGB match turns dim amber olive. Keep the
@@ -190,8 +195,8 @@ def nearest(rgb: tuple[int, int, int]) -> int:
     light, hue = sum(rgb) / 3, _hue(rgb)
     choice = None
     if hue is not None:
-        fits = [i for i in range(16, 232) if (h := _hue(XTERM[i])) is not None
-                and min(abs(h - hue), 360 - abs(h - hue)) <= 20 and sum(XTERM[i]) / 3 <= light * 1.25]
+        fits = [i for i, h, mean in _CUBE if mean <= light * 1.25
+                and min(abs(h - hue), 360 - abs(h - hue)) <= 20]
         if fits:
             choice = min(fits, key=lambda i: abs(sum(XTERM[i]) / 3 - light))
     if choice is None:

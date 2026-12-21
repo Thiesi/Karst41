@@ -203,6 +203,13 @@ class CellBuffer:
             x = 0
             limit = self.width - (y == self.height - 1)
             while x < limit:
+                # The plan and the illustration share long unchanged
+                # spans. List equality handles them in C, including an
+                # identical wide continuation on either side of the cut.
+                if (old_row is not None and x + 16 <= limit and row[x] is old_row[x]
+                        and row[x:x+16] == old_row[x:x+16]):
+                    x += 16
+                    continue
                 cell = row[x]
                 if not cell.glyph or (old_row is not None and
                                       (cell is old_row[x] or cell == old_row[x])):

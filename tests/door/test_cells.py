@@ -88,6 +88,21 @@ def test_diff_minimal_moves_and_wide_replacement() -> None:
     assert terminal.screen_text() == replacement.screen_text()
 
 
+def test_unchanged_span_can_end_inside_a_wide_glyph() -> None:
+    original = CellBuffer(80, 24)
+    original.put(15, 0, '界a')
+    original.put(46, 23, 'e\u0301界')
+    for column in (14, 15, 16, 17, 47, 48, 77):
+        changed = CellBuffer(80, 24)
+        changed.copy_from(original, 0, 0, 80, 24)
+        for y in (0, 23):
+            changed.put(column, y, '界')
+        terminal = FakeTerminal()
+        terminal.write(original.full())
+        terminal.write(changed.diff(original))
+        assert terminal.screen_text() == changed.screen_text()
+
+
 def test_untrusted_controls_never_reach_terminal() -> None:
     buffer = CellBuffer(80, 24)
     buffer.put(1, 1, "A\x1b[31mB\x07\x1b]0;bad\x07C\x1b[2JD")

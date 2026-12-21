@@ -1520,3 +1520,20 @@ writer close, retry and release of the lease. Lifecycle, review regressions,
 S47 live writer and heap checks had 30 passes and one platform skip.
 This measures response to cancellation. The three-second start budget
 still needs its own measurement.
+
+### Keeping the drawing still
+
+Skip a row when its two neighbours, warnings and sight have nothing
+to change there. If only sight changed, draw only the edge. Reuse
+the hue and lightness of the xterm cube and skip unchanged runs of
+cells during output. These are comparisons of immutable cells and
+measured rows. The last corner and wide glyphs stay protected.
+
+Repeating all 18 walks after this work gave the same 858 position,
+protocol and terminal comparisons as 324d4c15. Summed drawing time
+on the Windows development host went from 14.4 to 12.6 seconds.
+The large 256-colour cold crossing in the Plaza went from 180 to
+122 ms for the first draw. This is still above a single tick. The
+client budget needs independent evaluation. 183 street, stream,
+cell, palette, typography, picture and rule checks passed, including
+a new case with a wide glyph straddling a skipped span.

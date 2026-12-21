@@ -134,7 +134,7 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             near_walls, roofs = places.terrain_near_walls, places.terrain_roofs
     else:
         near_walls, roofs = set(), set()
-    reuse_cells = reuse_topology and not topology_rows and places.terrain_hazards == hazards
+    same_warnings = reuse_topology and places.terrain_hazards == hazards
     styles: dict[tuple[int, bool, bool], tuple[str, Style]] = {}
 
     for y, row in enumerate(grid[:vp['h']]):
@@ -142,14 +142,21 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             continue
         if not area.y <= oy + y < area.bottom:
             continue
-        for x, value in enumerate(row[:vp['w']]):
+        if same_warnings and y not in topology_rows:
+            # When the disclosed ground and its neighbours agree, only
+            # crossing the sight edge can change the cell. Skip unchanged
+            # rows and look for the edge before doing any screen arithmetic.
+            old = places.terrain_rows[y][0]
+            if rows[y][0] == old:
+                continue
+            columns = (x for x, (a, b) in enumerate(zip(old, row[:vp['w']])) if (a < 0) != (b < 0))
+        else:
+            columns = range(min(len(row), vp['w']))
+        for x in columns:
             sx = ox + x * pitch
             if not area.x <= sx < area.right:
                 continue
-            index = resolved[y][x]
-            if (reuse_cells and index == places.terrain_indices[y][x]
-                    and (value < 0) == (places.terrain_rows[y][0][x] < 0)):
-                continue
+            value, index = row[x], resolved[y][x]
             beside_wall = (x,y) in near_walls if places else False
             roof = ((x,y) in roofs if places else index >= 0
                     and legend[index].get('wall', legend[index]['id'] == 'wall')
@@ -177,14 +184,15 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             # no claim about passability for the neighbouring roof test.
             entry = ({'id': ':charted-ground', 'plain': True, 'ground_only': True}
                      if index == CHARTED_GROUND else legend[index])
-            key = index, roof, value < 0
-            if key not in styles:
-                glyph, style = cell(paint, {'id':'floor'} if index == CHARTED_GROUND else entry, roof=roof)
-                styles[key] = glyph, paint.known(style) if value < 0 else style
-            glyph, style = styles[key]
             if places:
                 glyph, style = places.cell(paint, entry, (vp['x'] + x, vp['y'] + y),
                                            roof=roof, beside_wall=beside_wall, live=value >= 0)
+            else:
+                key = index, roof, value < 0
+                if key not in styles:
+                    glyph, style = cell(paint, {'id':'floor'} if index == CHARTED_GROUND else entry, roof=roof)
+                    styles[key] = glyph, paint.known(style) if value < 0 else style
+                glyph, style = styles[key]
             if warned:
                 style = paint('thing_hazard', 'hazard_warn', bold=True, reverse=paint.tier == '16')
             elif value < 0:
