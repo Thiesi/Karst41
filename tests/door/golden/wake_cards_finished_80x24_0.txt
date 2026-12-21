@@ -20,5 +20,5 @@
 │[zone] You wake on a gurney under a number.                                   │
 │                                                                              │
 │                                                                              │
-│Enter take a card  Esc/B put the cards down                                   │
+│Enter take a card  Esc/B put the cards down  P reads it after naming          │
 └──────────────────────────────────────────────────────────────────────────────

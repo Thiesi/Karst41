@@ -2,7 +2,7 @@
 │          ┌─ THE WAKE - Recruiter cards ───────────────────────────────────────────────────────────────────────────────┐          │
 │          │ Choice                                               You've never seen the sky. I don't mean the Ring,     │          │
 │          │ Halvard-Ostrom                                       everybody's seen the Ring through a gap in the        │          │
-│          │ Sablier                                              towers. I mean *seen* it, all of it, from the first   │          │
+│          │ Sablier                                              towers. I mean seen it, all of it, from the first     │          │
 │          │ Kestrel                                              ring at night when a fall's coming down. Everything   │          │
 │          │ Wardens                                              in this city that's worth having came from up there   │          │
 │          │ Ninefold Choir                                       and we're the ones who go and get it. Kestrel calls   │          │
@@ -46,5 +46,5 @@
 │                                                                                                                                  │
 │                                                                                                                                  │
 │                                                                                                                                  │
-│Enter take a card  Esc/B put the cards down                                                                                       │
+│Enter take a card  Esc/B put the cards down  P reads it after naming                                                              │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

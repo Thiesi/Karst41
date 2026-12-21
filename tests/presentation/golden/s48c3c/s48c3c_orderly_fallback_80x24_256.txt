@@ -1,24 +1,24 @@
 ╔═Sablier orderly - Gurneys and vats═SAFE════════════════════════════Noor══════╗
-║    ┌─ Sablier orderly - Gurneys and vats ───────────────────────────────┐    ║
-║    │                                                                    │    ║
-║    │ Four today. Vat three's slow again.                                │    ║
-║    │                                                                    │    ║
-║    │ Esc/B  Leave                                                       │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    └────────────────────────────────────────────────────────────────────┘    ║
-╟──────────────────────────────────────────────────────────────────────────────╢
 ║                                                                              ║
+║   ▀▀       ▀▀▀▀▀▀ ▀▀▀▀▀▀                                                     ║
+║     ▀▀▀▀▀▀▀▀▀▀▀▀▀    ▀▀▀▀▀                                                   ║
+║     ▀▀     ▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀                                                   ║
+║    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Sablier orderly                                  ║
+║   ▀      ▀▀▀  ▀▀ ▀▀   ▀     Gurneys and vats                                 ║
+║        ▀ ▀▀ ▀▀ ▀  ▀▀▀▀▀                                                      ║
+║       ▀    ▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀  Four today. Vat three's slow again.              ║
+║ ▀▀▀▀▀▀▀ ▀        ▀▀▀▀▀▀▀ ▀                                                   ║
+║       ▀▀ ▀▀▀▀▀▀▀▀           [D]    Where's the doctor?                       ║
+║ ▀▀▀▀▀▀  ▀   ▀▀▀▀▀▀▀▀▀▀▀ ▀▀  [R]    What's through that door?                 ║
+║      ▀▀ ▀▀▀ ▀▀       ▀▀▀    Esc/B  Leave                                     ║
+║     ▀ ▀▀ ▀▀▀▀▀▀     ▀▀▀                                                      ║
+║ ▀▀▀▀   ▀▀▀▀         ▀▀▀▀▀                                                    ║
+║ ▀▀        ▀▀▀▀▀▀▀ ▀▀▀▀   ▀                                                   ║
+║             ▀▀▀  ▀      ▀                                                    ║
+║                                                                              ║
+╟──────────────────────────────────────────────────────────────────────────────╢
+║" Dr. Ilse Vantongeren: I'm Vantongeren. I run this hall. I was decanted here ║
+║  too, a long time ago, from a template like yours.                           ║
 ║" Sablier orderly: Gurney's yours till the next one. That's about an hour.    ║
-║" Sablier orderly: Four today. Vat three's slow again.                        ║
-║? help  Move or Esc/B leaves                                                  ║
+║? help  Choose an action; move or Esc/B leaves                                ║
 ╚══════════════════════════════════════════════════════════════════════════════

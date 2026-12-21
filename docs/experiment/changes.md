@@ -1571,3 +1571,28 @@ Central. 45 ward, signage and adjacent-object checks passed. The S43
 replay kept all 20 actor traces, inputs and move counts. Refresh only
 the affected view digests in three zones. The connection welcome still
 fits the original bound (255,373 bytes with 322 drawings).
+
+### Read the cells before accepting the picture
+
+The old screens lost their value as a default answer when the horizon,
+plan, lettering, receipts, turns in conversation and the shape of the
+Lattice changed. Keep testing the exact bytes of the cell and style
+snapshots. The legacy renderer also sees the same named Lattice nodes,
+hall fixture, recruiter instructions and card text. In that tier the
+diffs were confined to those shared details.
+
+The first refresh exposed 21 failures in assertions behind the image
+check, including the missing line and people on top of the paint. Check
+the exact door tile through both map scales, and keep checking that a
+target can force the two surnames to stop colliding by filling the extra
+panel row with a fourth person. Confirm that at two steps the node stays
+in its own cell beyond the new caller mark. Retain the state, cost, danger
+and fallback speech checks.
+
+The second screen generation plus the street tests ran 524 checks. It is
+a candidate update, not proof of stability. Separately checked all 283
+changed style snapshots and their 171 text counterparts where present.
+159 style cases at 80 by 24, 124 at 132 by 50. Every row matched its
+cell width and colour spans, every text companion agreed and no glyph
+occupied the last corner. Inspected selected screens and their original
+diffs, including combat, truce, cards, training, travel and the ward.
