@@ -30,7 +30,7 @@
 ║               ·       ·   ║   · ∙ R A N G E   → ∙ ·   · ∙             ·                                   │                      ║
 ║               ·       ·   ╚═══════→ ════════→ ════→ @ ════→ ══════════→ ══                                │                      ║
 ║               · ·       · ·   · ∙     · ∙ ·     ∙ ·   ·             ∙                                     │                      ║
-║               ·   ·       ·       ·       ·       ·   · /   /   /   /                                     │ [=] plan             ║
+║               ·   ·       ·       ·       ·       ·   · /   /   /   /                                     │ [.] places  [=] plan ║
 ║               ·     ·       ·       ·   I I I     ·         ·       ·                                     │──────────────────────║
 ║               · · · · · · · · · · · · · · · · · · ·       · · · · · · ·                                   │ Measure          G1  ║
 ║                                                                                                           │ HP  ██████████ 90    ║
@@ -46,5 +46,5 @@
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║" Vantongeren: Keep your own record.                                                                                              ║
-║E close Corridor door  J jack in  ? help  ↑↓←→ walk  Q jobs  I kit  M map  P record  Ctrl-X leave                                 ║
+║E close Corridor door  J jack in  ? help  ↑↓←→ walk  . places  Q jobs  I kit  M map  P record  Ctrl-X leave                       ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

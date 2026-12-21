@@ -1,18 +1,18 @@
 ╔═VATSIDE═Wake Hall═POCKET══════════════════════════════╤════════════00:00═════╗
 ║▀▀▀▀  ▀  ▀▀▀▀▀▀▀ ▀▀▀ ▀▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀│─ FIRST STEPS ────────║
-║▀▀ ▀▀    ▀▀ ▀▀ ▀▀    ▀▀ ▀▀ ▀       SABLIER      ▀▀ ▀▀ ▀│ Arrow keys walk      ║
-║ ▀▀▀   ▀▀▀   ▀▀▀      ▀▀ ▀▀▀       DECANT    ▀▀▀▀▀▀ ▀▀▀│ ↓ Cards    → Desk    ║
-║  ▀▀    ▀ ▀▀  ▀▀       ▀  ▀▀          ▀     ▀▀▀▀▀▀▀  ▀▀│ E look     B back    ║
-║ ▀ ▀▀  ▀▀▀ ▀ ▀ ▀▀      ▀ ▀ ▀    ▀▀▀▀ ▀▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀ ▀│─ NEARBY ─────────────║
-║▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀ ▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀ ▀▀▀▀▀│ ☻ Sablier orderly ~  ║
-║        Four vats. One warm hollow in a sheet.         │ ☻ Sablier orderly ~  ║
-║          DECANT     WAKES                             │ ☻ Vantongeren ~      ║
-║        ·┌─┬─┬─┬─┐········· ▀▀  ▀▀  ▀▀  ▀▀  ▀▀         │                      ║
-║        ∙│1│2│3│4│  ·   · · ▀▀  ▀▀  ▀▀  ▀▀  ▀▀         │ [,] look             ║
-║        ·│Θ│Θ│Θ│Θ│ ☻ ·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ [=] plan             ║
+║▀▀ ▀▀    ▀▀ ▀▀ ▀▀    ▀▀ ▀▀ ▀       SABLIER      ▀▀ ▀▀ ▀│ E feel the rail      ║
+║ ▀▀▀   ▀▀▀   ▀▀▀      ▀▀ ▀▀▀       DECANT    ▀▀▀▀▀▀ ▀▀▀│ Arrow keys walk      ║
+║  ▀▀    ▀ ▀▀  ▀▀       ▀  ▀▀          ▀     ▀▀▀▀▀▀▀  ▀▀│ ↓ Cards    → Desk    ║
+║ ▀ ▀▀  ▀▀▀ ▀ ▀ ▀▀      ▀ ▀ ▀    ▀▀▀▀ ▀▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀ ▀│─ HERE ───────────────║
+║▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀ ▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀ ▀▀▀▀▀│ π Gurney rail        ║
+║        Four vats. One warm hollow in a sheet.         │─ NEARBY ─────────────║
+║          DECANT     WAKES                             │ ☻ Sablier orderly ~  ║
+║        ·┌─┬─┬─┬─┐········· ▀▀  ▀▀  ▀▀  ▀▀  ▀▀         │ ☻ Sablier orderly ~  ║
+║        ∙│1│2│3│4│  ·   · · ▀▀  ▀▀  ▀▀  ▀▀  ▀▀         │ ☻ Vantongeren ~      ║
+║        ·│Θ│Θ│Θ│Θ│ ☻ ·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ [,] look             ║
 ║        ∙└─┴─┴─┴─┘╔☻═════╗·      ▀ ▀  ▀   ▀            │──────────────────────║
 ║        · ·  @↓·  ·π═════╝·  ▀▀▀▀ ▀▀  ▀▀▀▀ ▀▀          │ No. 0001             ║
-║        ·  ┌┐·║ ··  ☻·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ HP  ██████████ 58    ║
+║        ·  ┌┐π║Bed  ☻·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ HP  ██████████ 58    ║
 ║        ·  └┘·║     ·   · ·   ▀   ▀   ▀   ▀            │ STA ██████████ 36    ║
 ║        ·     ║·   ·   ·  ·                            │ SHK ░░░░░░░░░░ 0     ║
 ║        ·┌┬┬┐·↓ ├┬┬┬┬┬┬┤  ·  ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀           │ 0 ch     day 1/90    ║
@@ -20,5 +20,5 @@
 ║» You wake on a gurney under a number.                                        ║
 ║" Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays ║
 ║  on.                                                                         ║
-║Arrow keys walk. Follow the line on the floor.  ? help                        ║
+║Arrow keys walk. Follow the line on the floor.  E inspect Gurney rail  ? help ║
 ╚══════════════════════════════════════════════════════════════════════════════

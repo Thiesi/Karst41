@@ -8,8 +8,8 @@
 ║         Eight colours. The clips have teeth.          │ ☻ Sablier orderly ~  ║
 ║        ·│Θ│Θ│Θ│Θ│ ☻ ·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │─ IN SIGHT ───────────║
 ║        ∙└─┴─┴─┴─┘╔☻═════╗·      ▀ ▀  ▀   ▀            │ Desk           ←2 ↑3 ║
-║        · ·   ↓·  ·π═════╝·  ▀▀▀▀ ▀▀  ▀▀▀▀ ▀▀          │ [,] look             ║
-║        ·  ┌┐·║ ··  ☻·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ [=] plan             ║
+║        · ·   ↓·  ·π═════╝·  ▀▀▀▀ ▀▀  ▀▀▀▀ ▀▀          │ [.] places  [,] look ║
+║        ·  ┌┐π║Bed  ☻·   ··  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │ [=] plan             ║
 ║        ·  └┘·║     ·   · ·   ▀   ▀   ▀   ▀            │──────────────────────║
 ║        ·     ║·   ·╘@╛·  ·                            │ Measure          G1  ║
 ║        ·┌┬┬┐·↓ ├┬┬┬┬┬☻┤  ·  ▀▀▀ ▀▀▀ ▀▀▀ ▀▀▀           │ HP  ██████████ 90    ║
@@ -20,5 +20,5 @@
 ║» You wake on a gurney under a number.                                        ║
 ║                                                                              ║
 ║                                                                              ║
-║E talk to Mr. Kim Vantongeren  J jack in  ? help  ↑↓←→ walk  , people  Q jobs ║
+║E talk to Mr. Kim Vantongeren  J jack in  ? help  ↑↓←→ walk  . places  Q jobs ║
 ╚══════════════════════════════════════════════════════════════════════════════

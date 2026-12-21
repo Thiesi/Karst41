@@ -8,7 +8,7 @@
 ║     The chair beside the terminal is still warm.      │─ NEARBY ─────────────║
 ║        ·└┴┴┘ ╟$ ││││││  ··                            │ ☻ Nurse Bea Okafor ~ ║
 ║        ·    ·║ CARDS   · ·            ISSUE           │ ☻ Wake Outfitter ~   ║
-║        ··: : ║·   ·   ·  ·         ··········         │ [,] look             ║
+║        ··: : ║·   ·   ·  ·         ··········         │ [.] places  [,] look ║
 ║        ·   · ║ ·∙RANGE →∙·         ·  ╘═╧═╛ ·         │ [=] plan             ║
 ║        ·   · ╚═══→════→══→·       ═→═══→☻══╗·         │──────────────────────║
 ║        ··   ·· ·∙  ·∙·  ∙·        ∙ Jack$§ ║·         │ Noor             G1  ║

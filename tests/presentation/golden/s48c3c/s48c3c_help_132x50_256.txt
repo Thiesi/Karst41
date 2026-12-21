@@ -16,10 +16,10 @@
 ║          THIS SCREEN   Wake Hall                                KEYS                                                             ║
 ║          ──────────────────────────────────────────────────────────────────────────────────────────────────────────────          ║
 ║          @  you                                                 ↑↓←→          walk one step                                      ║
-║          ║═╚╟↓→  painted line                                   Shift-arrows  run                                                ║
-║          Θ  decant vat                                          E             talk or use nearby                                 ║
-║          $  desk, table or counter                              ,             look at people                                     ║
-║          π  shelf or fixture                                    =             switch floor plan                                  ║
+║          π  shelf or fixture                                    Shift-arrows  run                                                ║
+║          ║═╚╟↓→  painted line                                   E             talk or use nearby                                 ║
+║          Θ  decant vat                                          ,             look at people                                     ║
+║          $  desk, table or counter                              =             switch floor plan                                  ║
 ║          █  wall                                                J             jack in or out                                     ║
 ║          ☻  Sablier orderly                                     Ctrl-P        read the log                                       ║
 ║          ☻  Dr. Ilse Vantongeren                                                                                                 ║
@@ -33,7 +33,7 @@
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
-║          Arrow keys walk    ↓ Cards    → Desk    E look     B back                                                               ║
+║          E feel the rail    Arrow keys walk    ↓ Cards    → Desk                                                                 ║
 ║          POCKET  Safe ground. Watch the safety word as you leave.                                                                ║
 ║          day 1/90  Under lease: day 1 of 90. No renting or joining yet                                                           ║
 ║          Page 1/6   PgDn  Getting around                                                                                         ║

@@ -5,7 +5,7 @@
 ║        ·│Θ│Θ│Θ│Θ│   ·   ··                            │ Sablier orderly      ║
 ║        ∙└─┴─┴─┴─┘╔══════╗·                            │ HP  ██████████ 100%  ║
 ║        · ·   ↓·  ·π═════╝·                            │ 1m  open  neutral    ║
-║        ·  ┌┐·║ ··   ·   ··                            │ Protected            ║
+║        ·  ┌┐π║ ··   ·   ··                            │ Protected            ║
 ║        ·  └┘·║     · v · ·                            │─ NEARBY ─────────────║
 ║        ·     ║·   ☻ @☻<  ·                            │ ☻>Sablier orderly ~  ║
 ║        ·┌┬┬┐·↓ ├┬┬┬┬┬┬┤  ·                            │ ☻ Vantongeren ~      ║
