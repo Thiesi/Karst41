@@ -88,7 +88,7 @@ def test_s44_answer_lines_are_never_picked_by_ordinary_selection():
     (Offer('ask', 'Ask', 'a', 'answer'), 'question must contain'),
     (Offer('ask', 'Ask', 'a', 'answer', asks='x' * 201), 'question must contain'),
     (Offer('ask', 'Ask', 'a', 'answer', asks=' '.join(['x' * 34] * 5)), 'question wraps'),
-    (Offer('contract', 'Work', 'c', 'answer', asks='Why?'), 'only an ask offer carries a question'),
+    (Offer('contract', 'Work', 'c', 'answer', asks='Why?'), 'only an ask or tell offer carries a question'),
 ])
 def test_s44_validator_checks_ask_offers(content, offer, problem):
     tree = deepcopy(content)

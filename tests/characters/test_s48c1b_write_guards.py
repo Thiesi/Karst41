@@ -68,10 +68,12 @@ SETTLES = {
     "combat/engine.py::Combat.respawn",
     "contract_engine.py::Contracts.subdued.propose",
     "contract_engine.py::Contracts.write",
+    "contracts/panels.py::Panels.inscribe",  # A signed copy only commits through guard 2.
     "contracts/scenes.py::Scenes.escorts",
     "dialogue_runtime.py::Dialogue.cell_note",  # #316 G3, the c14 note's shown-once fact: guard 2 via Commerce.settle; skipped for an unread body, which holds it live.
     "dialogue_runtime.py::Dialogue.keep_heard",  # #316 batch 3b, a free talk's heard line: guard 2 via Commerce.settle; an unread body holds it live.
     "dialogue_runtime.py::Dialogue.open",
+    "dialogue_runtime.py::Dialogue.tell",  # Personal replies use settle and can_commit, never the wake record.
     "dialogue_runtime.py::Dialogue.undo_meeting.restore",
     "drones.py::Drones.checkpoint",
     "drones.py::Drones.command",
