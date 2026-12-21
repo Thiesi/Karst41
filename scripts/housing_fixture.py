@@ -40,7 +40,7 @@ def build_fixture(shipped: Path, local: Path) -> None:
     (directory/"vatside-wake-hall.map").write_text("\n".join(rows)+"\n", encoding="utf-8", newline="\n")
     # Never carry a public illustration across private apartment floors.
     look = json.loads((shipped/"looks/vatside-wake-hall.json").read_text(encoding="utf-8"))
-    look.pop("facades", None)
-    look.pop("ways", None)
+    for feature in ("facades", "ways", "familiar", "landings", "entrances", "counters"):
+        look.pop(feature, None)
     (local/"looks").mkdir(exist_ok=True)
     (local/"looks/vatside-wake-hall.json").write_text(json.dumps(look, indent=2)+"\n", encoding="utf-8")
