@@ -239,6 +239,24 @@ class Panels:
                 result.append({'id': offer.id, 'cells': ['Offer', job.name or job.id]})
         return result
 
+    def filed(self, pid: str, record: dict[str, Any]) -> str:
+        """A previous lead belongs to the stage recorded at acquisition.
+        Keep the author's words, but don't send the reader back on an old job.
+        """
+        instance = self.owner.state.engine.instances.get(record.get('instance'))
+        if not instance or not any(p.player == pid for p in instance.roster):
+            return ''
+        if instance.state == 'turned_in':
+            return 'Paid' if pid in instance.paid else 'Closed'
+        if instance.state == 'failed' or pid in instance.withdrawn:
+            return 'Stopped'
+        if instance.state == 'complete':
+            return 'Work complete'
+        stage = record.get('related_stage')
+        if stage and any(p.stage.id == stage for p in instance.stages[:max(0, instance.index-1)]):
+            return 'Earlier step'
+        return ''
+
     def card(self, session: Session, panel: Panel, selected: str) -> tuple[list[str], list[dict[str, str]]]:
         owner, pid = self.owner, session.player_id
         actions = [{'key': 'j', 'label': 'journal' if panel.tab != 'journal' else 'jobs'}]
@@ -274,9 +292,12 @@ class Panels:
             # authored text, so a keymap change shows at the next read.
             keymap = keymap_named(owner.content.keymaps, session.keymap_id)
             step = resolve_keys(row['next_action'], keymap) if row['next_action'] else ''
-            return [f"Observed: {row['observation']}", f"Source says: {row['source']}: {row['claim']}",
+            status = self.filed(pid, row)
+            return [*(['Filed   /   '+status] if status else []),
+                    f"Observed: {row['observation']}", f"Source says: {row['source']}: {row['claim']}",
                     f"Open question: {row['question'] or 'No further question recorded.'}",
-                    f"Next action: {step or 'Check the current contract objective.'}",
+                    *(['At the time: '+step] if status and step else []),
+                    *([] if status else [f"Next action: {step or 'Check the current contract objective.'}"]),
                     *(['Where: '+place] if place else []),
                     'Publication: '+(row['publication'] or 'not published')], actions
         if selected.startswith('service:') and selected[8:] in owner.state.services.nodes:

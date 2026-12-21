@@ -16,7 +16,7 @@
   ],
   "signs": [
     {"at": [9, 4], "text": " TIN HALO ", "role": "thing_sign_amber"},
-    {"at": [23, 4], "text": " DOLF ", "role": "thing_sign_orange"},
+    {"at": [23, 4], "text": " BAR  ", "role": "thing_sign_orange"},
     {"at": [13, 17], "text": "1", "role": "thing_sign_pink"},
     {"at": [18, 17], "text": "2", "role": "thing_sign_pink"},
     {"at": [23, 17], "text": "3", "role": "thing_sign_pink"},

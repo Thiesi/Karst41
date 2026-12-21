@@ -178,6 +178,9 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
     if keys:
         limit -= 1
         buf.put(x, limit, truncate('  '.join(keys), w), paint('key_text'))
+    if foot and foot.get('map') and foot['mark'] and limit > top:
+        limit -= 1
+        buf.put(x, limit, foot['map'] + ' then W  places', paint('panel_label'))
     if limit <= top + 1:
         return
     mx, my = me['x'], me['y']

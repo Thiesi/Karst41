@@ -68,7 +68,7 @@ def test_334_every_shipped_stage_fits_80x24_with_the_longest_route_name(template
             assert text.startswith(('Next: ' + verb, '180s left  Next: ' + verb)), text
             assert '...' not in text and '…' not in text, text
             if objective['route']:
-                assert '→ ' in text, text
+                assert 'via ' in text, text
             for way in objective['approach']:  # Key, seconds and cost together (7272457539).
                 shown = ' '.join(p for p in (way['key'], way['label'], f"{way['seconds']:g}s", way['cost']) if p)
                 assert shown in text, text
@@ -77,7 +77,7 @@ def test_334_every_shipped_stage_fits_80x24_with_the_longest_route_name(template
 def test_334_the_spec_rows_at_80x24():
     base = {'next_action': 'Check the parcel hatch', 'progress': '', 'marks': [[7, 10]], 'approach': []}
     assert row({**base, 'place': 'Block Street', 'route': 'Sodium Row'}).startswith(
-        'Next: Check the parcel hatch, Block Street  → Sodium Row')
+        'Next: Check the parcel hatch, Block Street  via Sodium Row')
     assert row({**base, 'place': '', 'route': ''}).startswith('Next: Check the parcel hatch, marked on the map')
     assert row({**base, 'place': '', 'route': '', 'marks': []}).startswith('Next: Check the parcel hatch  ')
     beside = row({**base, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '', 'approach': WAYS},
@@ -86,17 +86,17 @@ def test_334_the_spec_rows_at_80x24():
     assert 'E release' not in beside  # The ways stand in for the keys they name.
     back = row({**base, 'next_action': 'Carry the parcel back to Vesper', 'place': 'The Tin Halo',
                 'route': 'The Tin Halo'})
-    assert back.startswith('Next: Carry the parcel back to Vesper  → The Tin Halo')  # Not repeated.
+    assert back.startswith('Next: Carry the parcel back to Vesper  via The Tin Halo')  # Not repeated.
 
 
-def test_334_fit_drops_the_zone_then_cuts_the_label_never_the_arrow():
+def test_334_fit_drops_the_zone_then_cuts_the_label_never_the_route():
     long = {'next_action': 'Survey the marked loan cabinet beside the long dark stair', 'progress': '1/3',
             'place': 'Meridian Plaza', 'route': 'Central Tram Hub', 'marks': [[1, 1]], 'approach': []}
     text = row(long, width=60)
     assert 'Meridian Plaza' not in text and text.startswith('Next: Survey the marked')
-    assert text.endswith('→ Central Tram Hub') or '→ Central Tram Hub  ' in text
+    assert text.endswith('via Central Tram Hub') or 'via Central Tram Hub  ' in text
     tiny = row(long, width=30)
-    assert tiny.startswith('Next: Survey') and '→ Central' in tiny
+    assert tiny.startswith('Next: Survey') and 'via Central' in tiny
 
 
 def test_334_the_132x50_rows_wrap_whole_words_and_never_cut():
@@ -108,7 +108,7 @@ def test_334_the_132x50_rows_wrap_whole_words_and_never_cut():
     # Up to 3 label rows since #368 (7398925861); this label needs 4, so the third is cut at whole words.
     assert len(labels) == 3 and all(display_width(text) <= wide.side.width - 1 for text, _ in rows)
     assert not any('...' in text for text, _ in rows)
-    assert [text for text, part in rows if part != 'label'] == ['at Block Street', '→ Sodium Row']
+    assert [text for text, part in rows if part != 'label'] == ['at Block Street', 'via Sodium Row']
     here = objective_rows({**objective, 'next_action': 'Release the parcel hatch', 'place': '', 'route': '',
                            'approach': WAYS}, 30)
     assert here == [('Release the parcel hatch', 'label'), ('E by hand 5s', 'way'), ('J loan terminal 3s', 'way')]
@@ -195,3 +195,11 @@ def test_334_marks_draw_in_both_renderers_sizes_and_tiers(size, tier, renderer, 
             assert cell.style.bg == mark_bg
         else:
             assert cell.glyph == glyph and cell.style.fg == arrow_fg
+
+
+def test_80x24_keep_the_handover_key_when_a_generic_map_reminder_would_hide_it():
+    objective = {'next_action': 'Carry the envelope to Nurse Okafor',
+                 'place': '', 'route': '', 'marks': [[35, 18]], 'approach': []}
+    text = row(objective, (('E hand over', "Vesper's envelope"), ('J jack in', '')))
+    assert text.startswith('Next: Carry the envelope to Nurse Okafor  E hand over')
+    assert display_width(text) <= compute(80, 24).hint.width

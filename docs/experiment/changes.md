@@ -515,3 +515,17 @@ filed rim. Once Dolf hears what you owe, there is a shirt behind the
 bar for the next Wake. Like the kitchen, the picture tells the
 reader's part of the story. It does not mint an item or publish
 anybody's decision.
+
+## On the way
+
+The route prefix is now "via". Arrows at a map edge or beside a
+distance still give a bearing. On a narrow terminal, when a key would
+otherwise be crowded off the line, a generic map reminder gives way
+to the actual handover. A place name keeps its priority. M then W
+remains available to find somewhere else while on a job. This amends
+#334. The gold path in the ward stays. Its second ISSUE label goes.
+
+Press E once to start releasing the hatch. Repeating the key is
+unnecessary. The journal now says so and distinguishes live leads
+from earlier instructions when work has moved on. A stored entry
+keeps its text and source, even one made before this experiment.

@@ -310,13 +310,23 @@ class Display:
         keys use the same collision checks as the actual control.
         """
         weapons = 'Tab target  F fire  X weapon  1-5 quick  V abilities  '
-        if weapons not in hint or not body.get('street') or street.tactical(body):
+        if not body.get('street') or street.tactical(body):
+            return hint
+        if weapons not in hint:
+            foot = body.get('on_foot')
+            if self.layout.wide or not body.get('objective') or not foot:
+                return hint
+            hint += '  ' + foot['key'] + (' walk' if foot['mark'] else ' places')
+            if foot.get('map') and foot['mark']:
+                hint += '  ' + foot['map'] + ' W places'
             return hint
         moving = ''.join(bound_key(self.keymap, self.selected_keymap, f'move_{direction}')
                          for direction in ('up', 'down', 'left', 'right'))
         groups = [moving + ' walk'] if moving else []
         if foot := body.get('on_foot'):
             groups.append(foot['key'] + (' to mark' if foot['mark'] else ' places'))
+            if not self.layout.wide and foot['mark'] and foot.get('map'):
+                groups.append(foot['map'] + ' W places')
         if self._observe_key() and street.choices(body):
             groups.append(', people')
         for action, word in (('contracts', 'jobs'), ('inventory', 'kit'), ('map', 'map'),

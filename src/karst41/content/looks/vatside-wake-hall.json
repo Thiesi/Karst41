@@ -42,7 +42,7 @@
     {"at": [14, 17], "text": "III", "role": "fibre"},
     {"at": [22, 12], "text": "//_//_//", "role": "brass"},
     {"at": [22, 16], "text": "/ / / /", "role": "brass"},
-    {"at": [32, 13], "text": "ISSUE", "role": "window_cool"}
+    {"at": [32, 13], "text": "╘═╧═╛", "role": "window_cool"}
   ],
   "regions": [
     {"rect": [1, 1, 10, 4], "theme": "vat-boulevard"},

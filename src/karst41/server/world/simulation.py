@@ -451,8 +451,11 @@ class ZoneSimulation:
         if not keys:
             return
         marks = mark_tiles(body)
-        if marks or self.ways(avatar.zone):
+        local = self.ways(avatar.zone)
+        if marks or local:
             body["on_foot"] = {"key": key_name(keys[0]), "mark": bool(marks)}
+            if local and (binding := keymap.bindings.get("map")):
+                body["on_foot"]["map"] = key_name(binding[0])
         if walk := avatar.walking:
             body["walking"] = {"title": walk.title,
                                "trail": [list(tile) for tile, _ in walk.steps[:7]]}

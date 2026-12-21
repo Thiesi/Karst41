@@ -46,7 +46,7 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
       target is marked; nothing beside it (the ways replace it), when the
       next zone is the target's zone, or when the label already names the
       zone (it isn't repeated, `names_place`);
-    - `route`: `→ <next zone>`, or nothing;
+    - `route`: `via <next zone>`, or nothing;
     - `ways`: the stage's ways beside the target, `E by hand 5s`, seconds
       and a real cost (`E by hand 4s 2 shock`) only when non-zero: the
       objective's cost shows only here (terminal UI 11, #334 7272457539);
@@ -62,7 +62,7 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
             for way in objective.get('approach') or ()]
     where = ('' if ways or place and (place == route or names_place(label, place))
              else place or (MARKED if objective.get('marks') else ''))
-    return {'label': label, 'where': where, 'route': '→ ' + route if route else '', 'ways': ways,
+    return {'label': label, 'where': where, 'route': 'via ' + route if route else '', 'ways': ways,
             'window': clean_text(str(objective.get('window') or ''))}
 
 
@@ -80,9 +80,9 @@ def _whole_words(text: str, budget: int) -> str:
 
 def objective_groups(objective: dict[str, Any], width: int | None = None) -> list[str]:
     """#334: the 80x24 hint row's objective groups, two spaces apart:
-    `Next: <label>, <where>`, then `→ <route>`, then the ways. Too wide:
+    `Next: <label>, <where>`, then `via <route>`, then the ways. Too wide:
     the zone goes, then the label is cut at whole words. `Next:`, the first
-    verb and the arrow are never dropped; the route's zone name is cut at
+    verb and the first word of the route are never dropped; the route's zone name is cut at
     whole words too."""
     parts = objective_parts(objective)
     head = 'Next: ' + parts['label']
@@ -102,7 +102,7 @@ def objective_groups(objective: dict[str, Any], width: int | None = None) -> lis
     cut = groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])))
     if display_width('  '.join(cut)) <= width or not parts['route']:
         return cut
-    route_budget = max(display_width('→ ' + parts['route'][2:].split(' ')[0]),
+    route_budget = max(display_width('via ' + parts['route'].removeprefix('via ').split(' ')[0]),
                        width - display_width('  '.join(cut[:len(lead)+1])) - 2
                        - (display_width('  '.join(parts['ways'])) + 2 if parts['ways'] else 0))
     return groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])), route_budget)
@@ -332,6 +332,11 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
         groups = [prefix+(' '+name if name else '') for prefix, name in zip(prefixes, names)]
         return display_width('  '.join(([objective_group] if objective_group else [])+groups))
 
+    # A generic map reminder has no destination in it. Fit the actual
+    # handover, person or door first. Keep real place names and times.
+    if (objective_group and prefixes and not objective.get('place') and objective.get('marks')
+            and row_width(shorts()) > width):
+        objective_group = _objective_hint({**objective, 'marks': ()})
     # Try the short names before dropping J, then E. The full objective
     # only shortens after both lower-priority groups are gone.
     while prefixes and row_width(shorts()) > width:
