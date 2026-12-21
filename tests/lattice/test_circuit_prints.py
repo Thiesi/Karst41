@@ -1,0 +1,139 @@
+"""Game §§6, 9.4 and architecture §5.5.4. The occupied room and real ANSI."""
+
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from karst41.content.loader import load_content
+from karst41.content.validate import validate
+from karst41.server.protocol import Frame
+from tests.character_helpers import create, place
+from tests.contracts.test_first_job import first_job
+from tests.fake_terminal import FakeTerminal
+from tests.harness import HeadlessServer
+from tests.lattice.test_encounters import room
+from tests.lattice.test_engine import intent, jack
+from tests.presentation.test_client_foundations import display
+
+
+def view(game: HeadlessServer, client: Any, p: Any) -> dict[str, Any]:
+    lat = game.core.lattice
+    kind, body = lat.encounters.view(client.session, p, lat.view(client.session, p))
+    return {'kind': kind, 'body': body, 'rev': 1}
+
+
+def drawn(content: Any, document: dict[str, Any], needles: tuple[str, ...]) -> None:
+    for w, h, tier in [(80, 24, "16"), (100, 30, "256"), (120, 36, "256"), (132, 50, "truecolor")]:
+        model = display(content, w, h, tier=tier)
+        model.paint.pictures.sources = content.pictures
+        model.receive(Frame('view', document), 1)
+        term = FakeTerminal(w, h)
+        term.write(model.render(2)[0])
+        screen = term.screen_text()
+        assert all(word in screen for word in needles), (tier, screen, needles)
+        for (x, y), style in term.renditions.items():
+            char = term.grid[y][x]
+            if char.isalnum():
+                assert style.foreground != style.background, (tier, x, y, char, style, screen)
+
+
+def test_latch_in_the_wall_opens_only_on_commit_and_changes_the_panel(repo_root: Path) -> None:
+    game, client, owner, _ = first_job(repo_root)
+    lat = game.core.lattice
+    lat.jack_in(client.session, 'stairwell-c-loan')
+    game.commit_commerce()
+    p = lat.presences[client.session.player_id]
+    assert not view(game, client, p)['body']['room']
+    intent(game, client, 'lat.enter', core='lat-stairwell-c')
+    closed = view(game, client, p)
+    assert closed['body']['room']['cutaway']['picture'] == 'scene-solenoid'
+    assert all('cutaway' not in c for c in closed['body']['cells'])
+    drawn(owner.content, closed, ('SHUT', '3s / no trace', 'marked', 'HOUSING WIRING'))
+    room(game, client, 'wiring')
+    room(game, client, 'service')
+    intent(game, client, 'interact')
+    sheet = view(game, client, p)
+    assert not sheet['body']['actions'] and not sheet['body']['rows']
+    drawn(owner.content, sheet, ('NO FAULT FOUND', 'SERVICE LABEL', 'Esc/B'))
+    intent(game, client, 'menu_close')
+    room(game, client, 'wiring')
+    room(game, client, 'release')
+    intent(game, client, 'interact')
+    button = view(game, client, p)
+    drawn(owner.content, button, ('Release parcel hatch', 'shut', '120s ordinary reset',
+                                  '3s / no trace', 'Start release'))
+    intent(game, client, 'menu_select', row="control:parcel-release")
+    game.step(p.procedure.until-game.clock.now_tick())
+    assert view(game, client, p)['body']['room']['cutaway'] == closed['body']['room']['cutaway']
+    game.commit_commerce()
+    game.step(2)
+    opened = view(game, client, p)
+    cut = opened['body']['room']['cutaway']
+    assert cut['picture'] == 'scene-solenoid-free' and not cut['permitted']
+    assert owner.world.zones['terraces-blocks'].objects['stairwell-c-parcel-hatch'].open
+    drawn(owner.content, opened, ('OPEN', 'Escape to the street', 'Light comes', 'through the hole.'))
+    intent(game, client, 'interact')
+    again = view(game, client, p)
+    assert not again['body']['actions'] and 'Start release' not in str(again)
+
+
+@pytest.fixture(scope="module")
+def content() -> Any:
+    tree = load_content(Path(__file__).parents[2]/'src/karst41/content')
+    tree.zones = {k: replace(z, meta=replace(z.meta, spawners=())) for k, z in tree.zones.items()}
+    return tree
+
+
+def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: Any) -> None:
+    game = HeadlessServer(content, character_state={})
+    client = game.connect()
+    create(game, client, archetype=0, card='none')
+    place(game, client, 'core-plaza', (30, 5))
+    p = jack(game, client)
+    p.cell = 'lat-core-c14'
+    intent(game, client, 'lat.enter', core='lat-civic-ledger')
+    index = view(game, client, p)
+    drawn(content, index, ('Read the notice', 'Registry foyer', 'Hall panel'))
+    assert 'nothing wrong with the hand' not in str(index)
+    intent(game, client, 'interact')
+    sheet = view(game, client, p)
+    assert 'nothing wrong with the hand' in sheet['body']['reading']['text']
+    assert not sheet['body']['actions']
+    drawn(content, sheet, ('IF THE PRINT WILL NOT TAKE', 'Esc/B', 'TRACE'))
+    intent(game, client, 'menu_close')
+    room(game, client, 'r-foyer')
+    room(game, client, 'r-records')
+    before = view(game, client, p)
+    assert 'exhibit' not in before['body']
+    intent(game, client, 'interact')
+    assert 'targets Turnstile' in view(game, client, p)['body']['detail']
+    intent(game, client, 'menu_cursor', delta=1)
+    menu = view(game, client, p)
+    assert 'Turnstile blocks this file' in menu['body']['detail']
+    assert 'reading' not in menu['body']
+    assert not p.procedure and not p.target
+    assert all(not i.activations.get(p.player_id) for i in game.core.lattice.encounters.defenders(p))
+    # A legal excerpt is not a lift or a change to the ICE.
+    record = {'asset': 'lattice-halo-tally', 'location': {'core': p.core, 'room': p.room}}
+    game.core.contracts.state.journal[p.player_id] = {'halo-tally': record}
+    intent(game, client, 'menu_close')
+    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Turnstile', 'Q then J'))
+
+
+def test_reject_a_private_insert_cross_room_exhibit_and_misleading_cutaway(repo_root: Path) -> None:
+    tree = load_content(repo_root/'src/karst41/content')
+    cabinet = tree.cores["lat-stairwell-c"]
+    r, wire, service = cabinet.rooms
+    wire = replace(wire, cutaway=replace(wire.cutaway, open_picture=r.cutaway.open_picture,
+                                         open_caption=r.cutaway.open_caption))
+    tree.cores[cabinet.id] = replace(cabinet, rooms=(r, wire, service))
+    ledger = tree.cores["lat-civic-ledger"]
+    first = ledger.rooms[0]
+    tree.cores[ledger.id] = replace(ledger, rooms=(
+        replace(first, insert='scene-not-here', exhibit='halo-tally', lore=first.lore[:1]), *ledger.rooms[1:]))
+    errors = " ".join(map(str, validate(tree)))
+    for issue in ("needs a public floor plan", "scene-not-here", "acquired in the same room",
+                  "need an open control"):
+        assert issue in errors, errors

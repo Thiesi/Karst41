@@ -172,6 +172,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif (kind == 'menu' and body.get('kind') == 'contracts'
           and slips.receipt(buffer, body, layout.full_text_area, paint)):
         pass
+    elif kind == 'menu' and body.get('reading') and network.reading(buffer, body, layout.full_text_area, paint):
+        pass
     elif kind == 'menu' and body.get('papers') and papers.render(buffer, body, layout, paint):
         pass
     elif kind == 'menu' and body.get('kit') and kit.inspect(buffer, body, layout, paint):

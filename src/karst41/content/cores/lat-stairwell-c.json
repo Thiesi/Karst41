@@ -22,6 +22,15 @@
     {
       "id": "release",
       "label": "Parcel latch",
+      "lore": [
+        "stairwell-c-release"
+      ],
+      "cutaway": {
+        "picture": "scene-solenoid",
+        "caption": "You see the brass tongue of the lock. A strip of brown paper catches in its teeth.",
+        "open_picture": "scene-solenoid-free",
+        "open_caption": "The tongue sits back inside the coil. Light comes through the hole."
+      },
       "pos": [
         0,
         0
@@ -48,6 +57,10 @@
     {
       "id": "wiring",
       "label": "Housing wiring",
+      "cutaway": {
+        "picture": "scene-splice",
+        "caption": "The lines part here. Someone has tied the joint with a length of waxed thread."
+      },
       "pos": [
         1,
         0
@@ -63,6 +76,10 @@
     {
       "id": "service",
       "label": "Service label",
+      "cutaway": {
+        "picture": "scene-cert",
+        "caption": "A red cross through the service number. You can still read the small print."
+      },
       "pos": [
         2,
         0

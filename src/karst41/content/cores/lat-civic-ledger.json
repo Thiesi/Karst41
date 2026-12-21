@@ -28,8 +28,10 @@
         0
       ],
       "lore": [
-        "lattice-ledger-room-entry"
+        "lattice-ledger-room-entry",
+        "lattice-index-prints"
       ],
+      "insert": "scene-imprint",
       "neighbours": [
         "r-foyer",
         "r-hall-panel"
@@ -44,8 +46,10 @@
         0
       ],
       "lore": [
-        "lattice-ledger-room-foyer"
+        "lattice-ledger-room-foyer",
+        "lattice-index-rejection"
       ],
+      "insert": "scene-imprint",
       "neighbours": [
         "r-entry",
         "r-records"

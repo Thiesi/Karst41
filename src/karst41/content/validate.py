@@ -1113,6 +1113,30 @@ class _Validator:
                     self.report(*owner, f"{label}: patrol cannot jump a room link", room.id)
             for asset in room.lore:
                 self.ref("text", asset, owner, f"{label}: lore", room.id)
+            if room.insert:
+                self.ref('pictures', room.insert, owner, f"{label}: notice")
+                if not core.floor_plan or len(room.lore) != 2 or room.data or room.controls or room.descent:
+                    self.report(*owner, f"{label}: insert needs a public floor plan and two lore sheets")
+            if room.insert or room.cutaway:
+                if room.lore and (page := self.t.text.get(room.lore[-1])) and (
+                        not page.body.strip() or len(page.body) > 400 or not page.body.isascii()
+                        or any(not part.isprintable() for part in page.body.splitlines())):
+                    self.report(*owner, f"{label}: readout needs a short printable sheet")
+            if cut := room.cutaway:
+                if (core.training or core.floor_plan or core.trace_policy != 'none'
+                        or len(rooms) > 3 or len({r.pos[1] for r in core.rooms}) != 1
+                        or any(r.ice or r.data or r.descent or r.exhibit for r in core.rooms)
+                        or len(room.controls) > 1 or any(c.action != 'open' for c in room.controls)):
+                    self.report(*owner, f"{label}: cutaway needs a short unguarded local circuit")
+                if (bool(cut.open_picture) != bool(cut.open_caption)
+                        or (cut.open_picture and (not room.controls or room.controls[0].action != 'open'))):
+                    self.report(*owner, f"{label}: open picture and caption need an open control")
+                if len(room.lore) != 1 or any(not s.strip() or not s.isprintable() or not s.isascii()
+                                        or len(s) > 88 for s in (cut.caption, cut.open_caption or cut.caption)):
+                    self.report(*owner, f"{label}: cutaway needs lore and short captions")
+                self.ref('pictures', cut.picture, owner, f"{label}: cutaway")
+                if cut.open_picture:
+                    self.ref('pictures', cut.open_picture, owner, f"{label}: open cutaway")
             if room.exhibit:
                 self.ref("evidence", room.exhibit, owner, f"{label}: exhibit", room.id)
                 exhibit = self.t.evidence.get(room.exhibit)

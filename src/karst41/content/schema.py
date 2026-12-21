@@ -584,6 +584,15 @@ class ControlSpec:
 
 
 @dataclass(frozen=True)
+class Cutaway:
+    """A view through the casing of a short, unguarded local circuit."""
+    picture: str
+    caption: str
+    open_picture: str = ""
+    open_caption: str = ""
+
+
+@dataclass(frozen=True)
 class Room:
     id: str
     neighbours: tuple[str, ...]
@@ -598,6 +607,9 @@ class Room:
     ice_patrols: dict[str, tuple[str, ...]] = field(default_factory=dict)
     exhibit: str = ""
     """An excerpt from the reader's own acquired evidence in this room."""
+    cutaway: Cutaway | None = None
+    insert: str = ""
+    """Picture for a public second lore sheet in a floor plan."""
 
 
 @dataclass(frozen=True)

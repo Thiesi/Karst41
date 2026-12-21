@@ -179,7 +179,7 @@ def counterfoil(buf: CellBuffer, lines: list[str], space: Rect, palette: Palette
     y = space.y+(space.height-h)//2
     for j, line in enumerate(lines):
         paper = CURRENT if not j else "paper_light"
-        stamp = palette.style(DARK, bg=paper)
+        stamp = palette.style(paper, bg=DARK, reverse=True)
         buf.fill(x-margin, y+j, w+2*margin, 1, stamp)
         buf.put(x, y+j, line, stamp)
         if margin >= 2:
@@ -191,7 +191,8 @@ def counterfoil(buf: CellBuffer, lines: list[str], space: Rect, palette: Palette
     return True
 
 
-def key(buf: CellBuffer, body: View, space: Rect, palette: Palette, glyphs: dict[str, str]) -> None:
+def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
+        glyphs: dict[str, str], paint: Paint | None = None) -> None:
     """A legend on the end of the last, short bank of contacts."""
     if space.width < 28 or space.height < 2:
         return
@@ -207,8 +208,11 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette, glyphs: dict
             return
         if body.get('exhibit') and counterfoil(buf, body['exhibit'], space, palette):
             return
-        if room.get("place"):
-            rows.extend((s, 'text') for s in wire.wrapped(room['place'], w))
+        if room.get('insert'):
+            if (paint and w >= 54 and space.height >= 6
+                    and paint.pictures.draw(buf, room['insert'], space)):
+                return
+            rows = [(s, "paper_light") for s in wire.wrapped(room.get("heading", ""), w)]
         if room.get('data') or room.get('controls'):
             rows.append(("E   Inspect the room", CURRENT))
         if room.get('ice') and not me.get('target'):
@@ -328,10 +332,11 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
 
 
 def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
-           palette: Palette, marked: set[Any], boxes: Boxes) -> None:
+           paint: Paint, marked: set[Any], boxes: Boxes) -> None:
     """A floor plan is opt-in. The drawer under each label holds that
     room's published place line and only the occupied room's contents.
     """
+    palette = paint.palette
     cells = {c['id']: c for c in body['cells']}
     here = body['me'].get('cell')
     buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
@@ -350,7 +355,7 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
     show = wire.places_fit(body, boxes, glyphs)
     last = max(pos[1] for pos in boxes.values())
     x0 = max(x+w for x, y, w, h in boxes.values() if y == last) + 4
-    key(buf, body, Rect(x0, last, rect.right-x0, rect.bottom-last), palette, glyphs)
+    key(buf, body, Rect(x0, last, rect.right-x0, rect.bottom-last), palette, glyphs, paint)
     ink = light(body, palette)
     for cid, (x, y, w, h) in boxes.items():
         cell, active = cells[cid], here == cid
@@ -383,6 +388,10 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                              else [(f"+{len(lines)-cap+1}", 'warning')])
         for i, (text, role) in enumerate(lines):
             buf.put(x+2, y+1+i, truncate(text, inner), palette.style(role, bg=fill))
+        if (active and (illustration := body['room'].get('insert')) and cap-len(lines) >= 2
+                and inner >= 18 and rect.right-x0 < 54
+                and paint.pictures.draw(buf, illustration, Rect(x+2, y+1+len(lines), inner, cap-len(lines)))):
+            continue
         if cap > len(lines):
             # Physical contacts in the printed circuit, independent of state.
             for k in range(1, max(2, inner//3)):
@@ -393,6 +402,67 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
                     buf.put(x0, y+h-1-i, '│', palette.style('wire_trace', bg=fill))
             if cap-len(lines) >= 2:
                 buf.put(x+2, y+h-2, '░'*inner, palette.style('wire_trace', bg=fill))
+
+
+def reading(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
+    """Let the service sheet or desk notice use the room. One real action
+    at most, always in full, with the live runner and body readings.
+    """
+    leaf = body['reading']
+    w = min(74, rect.width-4)
+    if w < 46 or len(body.get('rows', ())) > 1:
+        return False
+    top = leaf['label'].upper()
+    head = top + ' '*(w-display_width(top)-display_width(leaf['stats'])) + leaf['stats']
+    footer = leaf['action']+'     Esc/B   Back' if leaf['action'] else 'Esc/B   Back'
+    quote = leaf['quote']
+    lines = []
+    for para in leaf['text'].split('\n\n'):
+        if lines:
+            lines.append("")
+        lines.extend(wire.wrapped(para, w))
+    if any(display_width(s) > w for s in (head, footer, quote, *lines)):
+        return False
+    spare = rect.height-len(lines)-3-int(bool(quote))
+    if spare < 0:
+        return False
+    size = 12 if spare >= 12 else min(6, spare) if spare >= 4 else 0
+    x = rect.x+(rect.width-w)//2
+    y = rect.y + max(0, (spare-size)//3)
+    buf.fill(rect.x, rect.y, rect.width, rect.height, paint.palette.style(bg=DARK))
+    buf.put(x, y, head, paint.palette.style(CURRENT, bg=DARK))
+    if size:
+        frame = Rect(rect.x, y+1, rect.width, size)
+        if not paint.pictures.draw(buf, leaf['picture'], frame):
+            strip(buf, frame, paint.palette, CURRENT)
+    y += size+2
+    for line in lines:
+        buf.put(x, y, line, paint.palette.style("paper_light" if line.isupper() else "text", bg=DARK))
+        y += 1
+    y += min(2, max(0, rect.bottom-y-1-int(bool(quote))))
+    if quote:
+        buf.put(x, y, centered(quote, w), paint.palette.style("paper_light", bg=DARK, reverse=True))
+        y += 1
+    buf.put(x, y, footer, paint.palette.style(CURRENT, bg=DARK))
+    return True
+
+
+def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], paint: Paint,
+           marked: set[Any], cut: View) -> bool:
+    """The machine over the link strip. Keep the actual topology and peers."""
+    if rect.height < 10 or len({c['y'] for c in body['cells']}) != 1:
+        return False
+    top = Rect(rect.x, rect.y, rect.width, rect.height-4)
+    links = Rect(rect.x, top.bottom, rect.width, 4)
+    if not district(buf, body, links, glyphs, paint.palette, marked):
+        return False
+    buf.fill(top.x, top.y, top.width, top.height, paint.palette.style(bg=DARK))
+    if not paint.pictures.draw(buf, cut['picture'], top):
+        return False
+    free = (top.height-12)//2
+    if free > 0:
+        strip(buf, Rect(top.x, top.y, top.width, free), paint.palette, light(body, paint.palette))
+    return True
 
 
 class Field:
@@ -407,8 +477,11 @@ class Field:
         if body.get('wire_lesson') and body.get('room') and not marked and rect.height >= 9:
             buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
             practice(buf, rect, self.paint, body)
+        elif (isinstance(body.get('room'), dict) and (cut := body['room'].get('cutaway'))
+              and casing(buf, body, rect, glyphs, self.paint, marked, cut)):
+            return True
         elif boxes and isinstance(body.get('room'), dict):
-            panels(buf, body, rect, glyphs, palette, marked, boxes)
+            panels(buf, body, rect, glyphs, self.paint, marked, boxes)
         else:
             return district(buf, body, rect, glyphs, palette, marked)
         return True

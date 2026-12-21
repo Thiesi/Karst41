@@ -666,6 +666,18 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 body_rows = [row for index, group in enumerate(ice_groups) for row in group+counters.get(index, [])]
                 after = head+sum(map(len, ice_groups))
                 details = details[:head]+body_rows+details[after:]
+        if (drawn and not ice_groups and isinstance(room, dict) and room.get("read")
+                and not me.get("move_ticks") and len(details) < free):
+            details += [(room["read"], "wire_pearl")]
+        if (drawn and not ice_groups and isinstance(room, dict) and (cut := room.get("cutaway"))
+                and not me.get("move_ticks")):
+            # Give actions and hardware state precedence, then the whole caption.
+            hint = [(s, "wire_pearl") for s in wrapped(cut["hint"], area.width-2)]
+            note = [(s, "text") for s in wrapped(cut["caption"], area.width-2)]
+            if len(details)+len(hint) <= free:
+                if len(details)+len(note)+len(hint) <= free:
+                    details = note+details
+                details += hint
         for index, (text, role) in enumerate(details[:free]):
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
     job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
@@ -808,7 +820,9 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         # JOB's second row; with none, today's ladder and its cut stay.
         first, *rest = wrapped(action, side_w)
         job_wrap = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight'), job[1]]
-    room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
+    room = body.get('room')
+    illustrated = isinstance(room, dict) and (room.get('cutaway') or room.get('insert') or body.get('exhibit'))
+    room_rows = [(str(body.get("label", "")), "text")] if room is not None and not illustrated else []
 
     def section(name: str, rows: list[Row]) -> list[Row]:
         return [heading(name, side_w), *rows] if rows else []
@@ -843,7 +857,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 7:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
-                     *section('NEAR', near_rows or ([] if level >= 3 else [('nobody', 'muted')]))]
+                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
             head += shared if level >= 8 else section('NOW', shared)

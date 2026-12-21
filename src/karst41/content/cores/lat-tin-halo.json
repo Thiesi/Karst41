@@ -28,8 +28,10 @@
         1
       ],
       "lore": [
-        "lattice-halo-room-front-door"
+        "lattice-halo-room-front-door",
+        "lattice-halo-turn"
       ],
+      "insert": "scene-wet-rings",
       "neighbours": [
         "room-1",
         "room-2"
@@ -46,8 +48,10 @@
         0
       ],
       "lore": [
-        "lattice-halo-room-the-board"
+        "lattice-halo-room-the-board",
+        "lattice-halo-pencil"
       ],
+      "insert": "scene-short-work",
       "neighbours": [
         "entry",
         "room-3"

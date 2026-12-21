@@ -557,3 +557,31 @@ Approve the text, journal entry and exhibit field before adoption.
 Two runners can occupy the same live room from different terminals
 and see different evidence. A failed write leaves both the journal
 and the view alone. The receipt still has its protected reading time.
+
+### Under Stair C
+
+The loan cabinet shows the winding, the waxed joint and a crossed-out
+service label. The active room picks the picture. The tongue pulls
+back only when the real shared bolt moves. The control row quotes its
+current state, cost and expiry. A visitor seeing the open hatch has
+no claim to someone else's parcel. The network objective can mark
+the linked switch while inside that cabinet. It leaves the district
+disclosure rule in place. E reads the service history. There is a
+button and a bit of thread in the casing.
+
+A cutaway is limited to a short horizontal, local, unguarded circuit.
+Four quiet rooms on the two authored floor plans can also carry a
+public second page. E reads the page only in the occupied room when
+there are no actions competing with it. Unmarked lore, including
+walkthroughs in other cores, stays off the wire. The diagram, the
+other runners and the live body readout remain the ordinary views.
+No new keys. The regular E panel distinguishes risk, a file in
+hand, a lift, a survey and a defender. Its warning about a guarded
+file and the attempt itself use the same check. Consent, trace,
+programs and damage still go through their original rule paths.
+
+Review the new optional room fields, local texts, linked mark and the
+replacement of the generic menu guidance. An early compact capture
+revealed that a bright paper background fell back to black on ANSI 16.
+Use reverse video for the quote and the filed slip. Replay tests check
+ink against paper in the real output at all three colour tiers.

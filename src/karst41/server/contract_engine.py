@@ -192,6 +192,12 @@ class Contracts:
                 body['objective']['cost'] = window+' | '+body['objective']['cost']
                 body['objective']['window'] = window
             if 'viewport' not in body and 'cells' in body and presence:
+                link = stage.linked_control
+                if link and not presence.descent and link.core == presence.core:
+                    ctl = self.lat.interlock.controls.get((link.core, link.control))
+                    if ctl:
+                        cost = self.lat.interlock.control_cells(link.core, ctl)[-1]
+                        body['objective']['cost'] = resolve_keys('{interact}', keymap)+'   '+cost
                 mark = self.target_mark(progress, presence)
                 if mark:
                     body['objective']['target_mark'] = mark
@@ -243,6 +249,10 @@ class Contracts:
         if not progress.targets:
             return None
         target = progress.targets[self.first_needed(progress)]
+        link = progress.stage.linked_control
+        if link and not presence.descent and presence.core == link.core:
+            # The physical method is an alternative, not a second target.
+            target = link
         core = self.content.cores.get(target.core or '')
         if target.kind not in ('core_room', 'core_control') or core is None:
             return None
