@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "item-card",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "#": [
+      0,
+      232,
+      "#060910"
+    ],
+    "w": [
+      15,
+      230,
+      "#FFF9D9"
+    ],
+    "b": [
+      3,
+      130,
+      "#90502B"
+    ],
+    "r": [
+      1,
+      160,
+      "#DA3427"
+    ],
+    "o": [
+      9,
+      208,
+      "#FF8D23"
+    ],
+    "f": [
+      3,
+      215,
+      "#F7B452"
+    ],
+    "y": [
+      11,
+      229,
+      "#FFE68D"
+    ]
+  },
+  "rows": [
+    "............................",
+    "....wwwwwwwwwwwwwwwwwyff....",
+    "....wyyyyyyyyyyyyyffwffb....",
+    "....wyyyyyyyyyyyyyyyyyfb....",
+    "....wyyyyyyyyyyyyyyyyffb....",
+    "....wyyyyyyyyyyyyyyyfffb....",
+    "....wyyyyyyyyyyyyyyffffb....",
+    "....wyyyyyyyyyyyfffffffb....",
+    "....wffffffooffffffffbbb....",
+    "....wffffbbfffffffbbbbbb....",
+    "....bbbbbbbbbbbbbbbbbbbb....",
+    "............................"
+  ],
+  "lettering": [
+    [
+      8,
+      1,
+      "V E S P E R",
+      "#",
+      "y"
+    ],
+    [
+      7,
+      2,
+      "*  Tin Halo",
+      "#",
+      "y"
+    ],
+    [
+      7,
+      3,
+      "Sodium Row",
+      "b",
+      "y"
+    ],
+    [
+      18,
+      4,
+      "///",
+      "r",
+      "f"
+    ]
+  ]
+}

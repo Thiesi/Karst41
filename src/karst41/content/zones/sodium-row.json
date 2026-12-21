@@ -292,7 +292,8 @@
       "essential": false,
       "params": {
         "name": "Upstairs",
-        "vendor": "row-upstairs"
+        "vendor": "row-upstairs",
+        "order": "See the menu at Upstairs"
       }
     },
     {
@@ -305,7 +306,8 @@
       "essential": false,
       "params": {
         "name": "The Long Shift",
-        "vendor": "row-long-shift"
+        "vendor": "row-long-shift",
+        "order": "See the menu at The Long Shift"
       }
     },
     {
@@ -318,7 +320,8 @@
       "essential": false,
       "params": {
         "name": "The Quarter Tone",
-        "vendor": "row-quarter-tone"
+        "vendor": "row-quarter-tone",
+        "order": "See the menu at The Quarter Tone"
       }
     },
     {
@@ -331,7 +334,8 @@
       "essential": false,
       "params": {
         "name": "The Clause",
-        "vendor": "row-clause"
+        "vendor": "row-clause",
+        "order": "See the menu at The Clause"
       }
     },
     {
@@ -344,7 +348,8 @@
       "essential": false,
       "params": {
         "name": "Spare Parts",
-        "vendor": "row-spare-parts"
+        "vendor": "row-spare-parts",
+        "order": "See the menu at Spare Parts"
       }
     },
     {

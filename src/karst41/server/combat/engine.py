@@ -17,7 +17,7 @@ from collections.abc import Callable
 from karst41.content.schema import HymnTemplate, WeaponBlock
 from karst41.server.commerce import Commerce
 from karst41.server.inventory import Inventory
-from karst41.server.items import ItemInstance, make_item
+from karst41.server.items import ItemInstance, make_item, protection
 from karst41.server.loop import TickContext
 from karst41.server.players import Player
 from karst41.server.progression import Grant
@@ -65,7 +65,7 @@ class Combat:
         self.crew_together: Callable[[str, str], bool] = lambda one, other: False
         self.ability_effect: Callable[[Player, HymnTemplate], dict[str, Any]] = lambda player, ability: dict(ability.effect)
         self.sim.target_provider = self.target_view
-        self.sim.sight_clock = self.sight_time
+        self.sim.sight_clock = self.sight_stamp
         self.sim.sight_provider = self.sight
         self.sim.personal_sign = self.recovery_sign
         self.sim.cover_relation_provider = self.presented_relation
@@ -284,6 +284,18 @@ class Combat:
                 wait = max(0, rules.ticks(rules.WARNING_SECONDS) - elapsed)
         return fighting, knock, cycle, wait, actor.id in self.casts
 
+    def sight_stamp(self, actor: Actor, tick: int) -> object:
+        player = self.game.players.get(actor.id)
+        return (self.sight_time(actor, tick),
+                self.patch_wait(player) if player and player.progress.get("item_cooldowns") else 0)
+
+    def patch_wait(self, player: Player) -> int:
+        patch = self.content.items.get("con_sablier_patch")
+        if not patch or not patch.consumable:
+            return 0
+        until = player.progress.get("item_cooldowns", {}).get(patch.consumable.cooldown_class, 0)
+        return max(0, ceil(until - self.now())) if until else 0
+
     def patch_on_one(self, player: Player, actor: Actor) -> bool:
         if player.progress.get("quick_abilities", {}).get("1") or any(e.get("hush") for e in actor.effects):
             return False
@@ -344,8 +356,12 @@ class Combat:
             tip = key("fire", "aim/fire")
         else:
             tip = key("fire", "strike" if weapon.melee else "fire")
+        patch = ""
+        if self.patch_on_one(player, actor):
+            delay = self.patch_wait(player)
+            patch = f"Patch in {delay}s" if delay else key("quick_1", "patch")
         cues = [tip, "Spread" if spread and target else "", use,
-                key("quick_1", "patch") if self.patch_on_one(player, actor) else "",
+                patch,
                 "Esc clear" if target else "", key("target_prev", "all") if fighting else "",
                 key("weapon_cycle", "weapon"), key("abilities", "abilities"), key("help", "help")]
         return {"action": tip or use, "keys": "  ".join(filter(None, cues)),
@@ -761,8 +777,7 @@ class Combat:
         serial = self.next_serial()+1
         zone = self.world.zones[player.zone]
         if zone.allows_hostile(player.tile):
-            dropped = [iid for iid in inventory if not items[iid].secured and not items[iid].bound
-                and iid not in player.implants.values() and not items[iid].template.startswith("story_")]
+            dropped = [iid for iid in inventory if not protection(player, items[iid])]
             if dropped:
                 cid = f"{player.origin}:cache:{serial}"
                 caches[cid] = {"zone":player.zone,"tile":list(player.tile),"items":dropped,"expires":self.now()+rules.CACHE_SECONDS,

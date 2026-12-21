@@ -228,3 +228,27 @@ The first test from the tank found no public way through the hall.
 A two-tile trolley lane now joins all three halls and is part of their
 public chart. Walking back from the tank now reaches the Block Street
 exit. No cost, bank, insurance, crew right or timer has changed.
+
+## Things you carry
+
+The sidearm, uniform, card, early purchases and story goods have
+small portraits. The selected row shows its full terms, including
+the rounds you have for a gun and which things could end up in a
+cache. Inventory and death share the protection rule. Protecting a
+pocket still takes an action. The equipment and goods screens keep
+the log and threat bar. Program offers now explain what the program
+does. A patch drying on a wound has a cooldown in the gun sight.
+
+I tried the bar at Upstairs. The regular on the next stool intercepted
+E. He can now keep talking. O shows the menu at any of the five
+marked bartops on the Row if the caller is in sight and in reach.
+Opening the menu never buys. The talks use the existing counter
+and stock checks. No change to prices or to Vesper's own handoff.
+
+On the shopping side, U can eat or drink **one you already own**.
+This button leaves secured, assigned, equipped and bound supplies
+alone. It uses the inventory action with the existing ten-second
+wait. The purchases which used to imply immediate consumption have
+new lines. A committed dose reports the actual change. These lines
+and hand details, the counter action and the changed shopping and
+inventory display are proposed departures from #316 and UI §4.

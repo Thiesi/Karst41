@@ -103,6 +103,11 @@ def test_5_3_clock_and_quick_key_do_not_guess(street: ContentTree) -> None:
     actor.effects.clear()
     assert engine.patch_on_one(player, actor)
     now = c.game.clock.now_tick()
+    stamp = engine.sight_stamp(actor, now)
+    player.progress["item_cooldowns"] = {"heal": engine.now() + 5.2}
+    assert "Patch in 6s" in engine.sight(actor, session, c.display.body, now)["keys"]
+    assert engine.sight_stamp(actor, now) != stamp
+    del player.progress["item_cooldowns"]
     actor.cooldowns.clear()
     engine.warnings[actor.id, actor.target] = now - rules.ticks(rules.COMBAT_SECONDS) - 1
     before = engine.sight(actor, session, c.display.body, now)

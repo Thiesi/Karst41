@@ -623,6 +623,14 @@ class _Validator:
                 self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
             if "scene" in obj.params:
                 self._check_scene(owner, obj)
+            if "order" in obj.params:
+                label = obj.params["order"]
+                counter = self.t.vendors.get(str(obj.params.get("vendor")))
+                if (obj.kind != "vendor" or not counter or counter.object_id != obj.id
+                        or counter.zone != zone.id or counter.tier != "list"
+                        or not isinstance(label, str) or not label.strip()
+                        or len(label) > 42 or not label.isprintable()):
+                    self.report(*owner, "order requires a public counter and a short label", obj.id)
             # #316 step 2 (G6, technical lead 7434784867): a fixture is looked at, never used.
             look = obj.params.get("look")
             if obj.kind == "fixture" and not (isinstance(obj.params.get("name"), str) and obj.params["name"]):
@@ -1308,6 +1316,14 @@ class _Validator:
         for iid, item in self.each("items"):
             assert isinstance(item, s.ItemTemplate)
             owner = ("items", iid)
+            if item.illustration:
+                self.ref("pictures", item.illustration, owner, "illustration")
+            if item.handling and (not item.handling.isprintable() or item.handling != item.handling.strip()
+                                  or text_width(item.handling) > 85):
+                self.report(*owner, "handling is one printable line up to 85 cells")
+            if item.serve and (not item.consumable or item.consumable.cooldown_class != "food"
+                               or item.consumable.use_seconds or item.drug):
+                self.report(*owner, "table service requires instant food or drink")
             if problem := validate_policy(item):
                 self.report(*owner, problem)
             if not ITEM_TIER[0] <= item.tier <= ITEM_TIER[1]:

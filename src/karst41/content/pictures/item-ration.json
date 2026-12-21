@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "item-ration",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "i": [
+      7,
+      250,
+      "#B9BCA8"
+    ],
+    "b": [
+      3,
+      130,
+      "#90502B"
+    ],
+    "r": [
+      1,
+      160,
+      "#DA3427"
+    ],
+    "o": [
+      9,
+      208,
+      "#FF8D23"
+    ],
+    "f": [
+      3,
+      215,
+      "#F7B452"
+    ],
+    "y": [
+      11,
+      229,
+      "#FFE68D"
+    ]
+  },
+  "rows": [
+    "............................",
+    "............................",
+    ".....ybiyiyiyiyiyiyiyiyb....",
+    "...fbyffffffffffoooooobbb...",
+    "....bybbbbbbbbbbffffffbb....",
+    "...fbybbbbbbbbbbbbbbbbfyb...",
+    "....bybbbbbbbbbbbbbbbfyb....",
+    "...fbyyyyyyyfoooorrrrooob...",
+    "....bboooooooooorrrrrobb....",
+    "...bbbbbfbfbfbfbfbfbfbbbb...",
+    "............................",
+    "............................"
+  ],
+  "lettering": [
+    [
+      6,
+      2,
+      "K E S T R E L",
+      "y",
+      "b"
+    ]
+  ]
+}

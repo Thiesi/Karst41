@@ -105,10 +105,28 @@ class Dialogue:
                                  for tile in layer.layout.warning_tiles))
 
     def offers(self, session: Session, talker: DialogueNode) -> list[Offer]:
-        offers = eligible_offers(talker, self.facts(session, talker))
+        offers = list(eligible_offers(talker, self.facts(session, talker)))
         if self.game.unread(session.player_id):
             # S48c2: before the record, nothing that writes; Hear it again stays.
             offers = [offer for offer in offers if offer.kind == 'read']
+        elif (screen := self.menus.get(session.id)) and not screen.contact.lattice:
+            # At a crowded bar, E can find a regular before the bar itself.
+            # The order key returns to a visible counter in the caller's own
+            # reach. The regular has no goods and grants no extra distance.
+            if not any(o.hotkey.lower() == 'o' or o.kind == 'vendor' for o in offers):
+                actor = self.sim.avatars[session.user_id].actor
+                for obj in self.world.zones[actor.zone].objects.values():
+                    label = obj.spec.params.get('order')
+                    if not label or obj.spec.tile not in actor.visible:
+                        continue
+                    if max(abs(obj.spec.tile[0]-actor.x), abs(obj.spec.tile[1]-actor.y)) > 1:
+                        continue
+                    try:
+                        vendor, _ = self.commerce.vendor(session, obj.spec.id)
+                    except ValueError:
+                        continue
+                    offers.append(Offer('vendor', str(label), 'o', vendor.id))
+                    break
         return offers
 
     def facts(self, session: Session, talker: DialogueNode | None) -> Facts:

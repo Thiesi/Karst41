@@ -72,8 +72,23 @@ def make_item(iid: str, template: ItemTemplate, owner: str, at: str,
                         health=template.drone.health if template.drone else None)
 
 
+def protection(player: Player, item: ItemInstance) -> str:
+    """Game 5.4. The same test for the pocket and for the corpse cache."""
+    if item.id in player.implants.values():
+        return "Installed"
+    if item.template.startswith("story_"):
+        return "Story"
+    if item.bound:
+        return "Bound"
+    return "Secured" if item.secured else ""
+
+
 def availability(template: ItemTemplate) -> str:
     """State future behaviour openly when selling physical items now."""
+    if template.id.startswith("story_"):
+        return ""
+    if template.drone:
+        return "O on the street opens drone controls."
     if template.id == "key_containment_charge":
         return "At hardware: X selects a range-3 containment cut; Y confirms. Service fee 150 chits."
     if template.id == 'key_ringfall_chart':
@@ -82,8 +97,7 @@ def availability(template: ItemTemplate) -> str:
         return "Take salvage to a workshop."
     if template.door_key:
         return "Use at the matching apartment door. Only the vestibule opens."
-    owner = {"drone": "drone operation",
-             "rig": "rig operation", "pass": "restricted access", "key": "controls",
+    owner = {"rig": "rig operation", "pass": "restricted access", "key": "controls",
              "data": "objectives", "misc": "objectives", "salvage": "fabrication"}
     supported = ("health", "stamina", "stamina_full", "end_chemical_dot", "recharge_cell", "dark_sight")
     if template.class_ == "consumable" and not any(k in template.consumable.effects for k in supported):

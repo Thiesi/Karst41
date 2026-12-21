@@ -918,6 +918,9 @@ class ItemTemplate:
     no_vendor_sale: bool = False
     door_key: bool = False
     schema: int = CONTENT_SCHEMA
+    illustration: str = ""
+    handling: str = ""
+    serve: Literal["eat", "drink"] | None = None
 
 
 ITEM_BLOCKS: dict[str, str] = {

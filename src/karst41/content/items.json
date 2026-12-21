@@ -22,6 +22,8 @@
     },
     {
       "id": "wpn_kestrel_sidearm",
+      "illustration": "item-issue",
+      "handling": "Your thumb finds the safety before your eye does.",
       "name": "Kestrel Issue Sidearm",
       "class": "weapon",
       "tier": 1,
@@ -742,6 +744,8 @@
     },
     {
       "id": "wpn_kestrel_baton",
+      "illustration": "item-baton",
+      "handling": "The rubber grip has the print of somebody else's hand.",
       "name": "Kestrel Issue Baton",
       "class": "weapon",
       "tier": 1,
@@ -957,6 +961,8 @@
     },
     {
       "id": "ammo_9x",
+      "illustration": "item-rounds",
+      "handling": "An empty space on the box for the name of the person who counted.",
       "name": "9x pistol rounds",
       "class": "ammo",
       "tier": 1,
@@ -1109,6 +1115,8 @@
     },
     {
       "id": "arm_wake_coverall",
+      "illustration": "item-coverall",
+      "handling": "It fits. You check twice for a name in the collar.",
       "name": "Sablier Wake Coverall",
       "class": "armour",
       "tier": 1,
@@ -1135,6 +1143,8 @@
     },
     {
       "id": "arm_kestrel_vest",
+      "illustration": "item-vest",
+      "handling": "PROPERTY OF runs down the spine. The rest has been picked out.",
       "name": "Kestrel Issue Vest",
       "class": "armour",
       "tier": 1,
@@ -1982,6 +1992,8 @@
     },
     {
       "id": "imp_res_first_ear",
+      "illustration": "item-ear",
+      "handling": "You can hear the room next door through a tooth.",
       "name": "Chapel First Ear",
       "class": "resonance",
       "tier": 1,
@@ -2312,6 +2324,8 @@
     },
     {
       "id": "drug_sable_glass",
+      "illustration": "item-glass",
+      "handling": "Blue at the edges. Warm, even in your palm.",
       "name": "Glass",
       "class": "drug",
       "tier": 1,
@@ -2559,6 +2573,8 @@
     },
     {
       "id": "con_sablier_patch",
+      "illustration": "item-patch",
+      "handling": "One circle for the wound. One for the receipt.",
       "name": "Sablier Med Patch",
       "class": "consumable",
       "tier": 1,
@@ -2600,6 +2616,9 @@
     },
     {
       "id": "con_kestrel_ration",
+      "illustration": "item-ration",
+      "handling": "The foil says HAM. Somebody has crossed it out.",
+      "serve": "eat",
       "name": "Kestrel Ration Bar",
       "class": "consumable",
       "tier": 1,
@@ -2621,6 +2640,8 @@
     },
     {
       "id": "con_sable_stim",
+      "illustration": "item-stim",
+      "handling": "A row of small teeth under the seal.",
       "name": "Sable Works Stim",
       "class": "consumable",
       "tier": 1,
@@ -2765,6 +2786,8 @@
     },
     {
       "id": "drn_kestrel_mule",
+      "illustration": "item-mule",
+      "handling": "The strap on its back is a child's belt, cut to length.",
       "name": "Kestrel Mule",
       "class": "drone",
       "tier": 1,
@@ -3537,6 +3560,8 @@
     },
     {
       "id": "story_vesper_card",
+      "illustration": "item-card",
+      "handling": "A number pressed through from the other side. You check the band. It matches.",
       "name": "Vesper's Card",
       "class": "misc",
       "tier": 1,
@@ -3719,6 +3744,8 @@
     },
     {
       "id": "story_stuck_door_package",
+      "illustration": "slip-cord",
+      "handling": "Two knots. You can feel a third one under the paper.",
       "name": "Vesper's parcel",
       "class": "misc",
       "tier": 1,
@@ -3733,6 +3760,8 @@
     },
     {
       "id": "story_vesper_envelope",
+      "illustration": "slip-envelope",
+      "handling": "Hold it up to the light and your name turns inside out.",
       "name": "Vesper's envelope",
       "class": "misc",
       "tier": 1,
@@ -3888,6 +3917,9 @@
     },
     {
       "id": "con_row_amber",
+      "illustration": "item-amber",
+      "handling": "You can see your fingers through the stem.",
+      "serve": "drink",
       "name": "Upstairs Amber",
       "class": "consumable",
       "tier": 1,
@@ -3909,6 +3941,9 @@
     },
     {
       "id": "con_row_shift",
+      "illustration": "item-lager",
+      "handling": "The handle fits a hand in a work glove.",
+      "serve": "drink",
       "name": "Long Shift Lager",
       "class": "consumable",
       "tier": 1,
@@ -3930,6 +3965,9 @@
     },
     {
       "id": "con_row_low_note",
+      "illustration": "item-low",
+      "handling": "You touch the glass. The note dies.",
+      "serve": "drink",
       "name": "Low Note",
       "class": "consumable",
       "tier": 1,
@@ -3951,6 +3989,9 @@
     },
     {
       "id": "con_row_tally",
+      "illustration": "item-tally",
+      "handling": "Chalk dust on the rim.",
+      "serve": "drink",
       "name": "The Tally",
       "class": "consumable",
       "tier": 1,
@@ -3972,6 +4013,9 @@
     },
     {
       "id": "con_row_coolant",
+      "illustration": "item-coolant",
+      "handling": "The cap has a little diagram of a radiator.",
+      "serve": "drink",
       "name": "Coolant",
       "class": "consumable",
       "tier": 1,
