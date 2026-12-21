@@ -7,6 +7,7 @@ import textwrap
 from typing import Any
 
 from karst41.content.loader import ContentTree
+from karst41.server.factions import JOIN_STANDING
 from karst41.server.implants import SLOTS, tolerance_used
 from karst41.server.inventory import Inventory
 from karst41.server.items import ItemInstance
@@ -14,7 +15,7 @@ from karst41.server.quality import detail as quality_detail
 from karst41.server.modifiers import Modifiers, collect
 from karst41.server.players import Player
 from karst41.server.rules import character
-from karst41.server.skills import LINE_GROUP
+from karst41.server.skills import DAILY_USE_CAP, LINE_GROUP
 from karst41.server.wake import menu
 
 
@@ -49,18 +50,43 @@ def skill_menu(player: Player, content: ContentTree, cursor: int, now: float) ->
     ledger = player.progress.get("skill_use", {})
     points = player.progress.get("points", 0)
     rows = []
+    daily: list[float] = []
     for line, attribute in LINE_GROUP.items():
         value = float(player.skills.get(line, 0))
         definition = content.skills.get(line)
         name = definition.name if definition else line.title()
         used = ledger.get("gains", {}).get(line, 0) if ledger.get("day") == day else 0
+        daily.append(used)
         detail = (f"{name}: {value:g}/100. {points} grade points available.\n"
                   f"Use gain today {used:g}/2; spending is separate.\n"
                   f"One point buys up to 1 skill, capped at 100.\n"
                   f"10 permanent group points raise {attribute.title()} by 1.")
         rows.append(Row(line, name, f"{value:g} {bar(value)}", detail))
-    return build("SKILLS - "+player.name, rows, cursor,
+    body = build("SKILLS - "+player.name, rows, cursor,
                  [{"key": "+", "label": "spend 1 grade point"}])
+    selected = rows[body["cursor"]]
+    group = LINE_GROUP[selected.id]
+    siblings = [name for name, owner in LINE_GROUP.items() if owner == group]
+    total = sum(player.skills.get(k, 0) for k in siblings)
+    definition = content.skills.get(selected.id)
+    example = definition.practice if definition else ""
+    if example and len(definition.uses) == 1:
+        example += f"  +{next(iter(definition.uses.values())):g}"
+    group_goal = (int(total // 10) + 1) * 10
+    threshold = ("Attribute at maximum." if player.attributes[group] >= 100 else
+                 f"{group_goal-total:g} more for +1 {group.title()}.")
+    practical = [f"{selected.label}    {player.skills.get(selected.id, 0):g}/100",
+                 f"Use gain today {daily[body['cursor']]:g}/{DAILY_USE_CAP}. Spending is separate.",
+                 "One point buys 1 skill, capped at 100."]
+    body["papers"] = {
+        "mode": "skills", "heading": f"{points} grade point{'s' if points != 1 else ''} to spend",
+        "caption": f"{group.title()}    /    {player.attributes[group]} permanent",
+        "facts": ["\n".join(practical), " + ".join(k.title() for k in siblings),
+                  f"Group total {total:g}    /    +1 per 10\n" + threshold],
+        "note": example, "related": siblings, "daily": daily, "cap": DAILY_USE_CAP,
+    }
+    body["hint"] = "Practice or spend  Esc/B returns to your record"
+    return body
 
 
 def character_sheet(player: Player, content: ContentTree,
@@ -127,5 +153,37 @@ def character_sheet(player: Player, content: ContentTree,
     detox = player.progress.get("detox")
     if detox and now < detox["until"]:
         rows.append(Row("detox", "Detox", f"{ceil(detox['until']-now)}s", "Treatment blocks actions in the clinic pocket.\nLogging out does not restart or extend treatment."))
-    return build("CHARACTER - "+player.name, rows, cursor,
+    body = build("CHARACTER - "+player.name, rows, cursor,
                  [{"key": "s", "label": "skills"}, {"key": "d", "label": "delete character"}])
+
+    # Game 3.4. The legal clock belongs to the identity, the work to
+    # this character. A previous grade never grants the former early.
+    lease = f"{lease_days}/{character.LEASE_DAYS} days elapsed"
+    threshold = character.grade_threshold(character.SIGNATORY_GRADE)
+    access = character.signatory(player.grade, player.legal_at)
+    claim = content.factions.get("sablier")
+    member = content.factions.get(player.faction or '')
+    signature = ("Registered" if player.grade >= character.SIGNATORY_GRADE
+                 else "By right" if player.legal_at else f"{player.xp}/{threshold} XP")
+    handle = f"Grade {player.grade}  {title}    {player.xp} XP"
+    if next_xp is not None:
+        handle += f"    {max(0, next_xp - player.xp)} to next grade"
+    caption = ("Civic roll    /    Personhood granted" if player.legal_at else
+               "Labour lease    /    " + (claim.name if claim else "On file"))
+    facts = [
+        f"{lease}\n" + ("Your time is your own." if player.legal_at else
+                         "Days count even while you are away."),
+        f"Signature    {signature}\n" + (
+            f"Rent in your name. Join at +{JOIN_STANDING} standing." if access else
+            f"Rent or join at grade {character.SIGNATORY_GRADE} or day {character.LEASE_DAYS}.\nJoining also takes +{JOIN_STANDING} standing."),
+        f"Clone debt {player.clone_debt} chits    " + (member.short if member else "Unaffiliated"),
+    ]
+    chosen = rows[body["cursor"]]
+    tip = content.text.get("wake-archetype-" + player.archetype) if chosen.id == "archetype" else None
+    body["papers"] = {
+        "mode": "body", "heading": handle, "caption": caption, "facts": facts,
+        "art": "record-" + player.archetype, "note": tip.body.strip() if tip else "",
+        "selection": chosen.detail,
+    }
+    body["hint"] = "S skills  Esc/B returns"
+    return body

@@ -1407,6 +1407,9 @@ class _Validator:
         for sid, skill in skills:
             if not skill.name.strip() or not skill.uses or any(rate <= 0 for rate in skill.uses.values()):
                 self.report("skills", sid, "a skill needs a name and positive use rates")
+            if skill.practice and (len(skill.practice) > 112 or not skill.practice.isprintable()
+                                   or not skill.practice.strip()):
+                self.report("skills", sid, "practice needs a short single-line example")
             if skill.maximum != 100 or skill.daily_cap != 2:
                 self.report("skills", sid, "game 3.5 fixes the maximum at 100 and daily use cap at 2")
 

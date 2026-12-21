@@ -825,6 +825,7 @@ class SkillDefinition:
     maximum: int = 100
     daily_cap: Number = 2
     schema: int = CONTENT_SCHEMA
+    practice: str = ""
 
 
 @dataclass(frozen=True)

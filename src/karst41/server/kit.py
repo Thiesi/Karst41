@@ -74,7 +74,7 @@ def inspect(player: Player, inventory: Inventory, mode: str,
             card["state"] = keep or "At risk"
             card["slot"] = pocket(item, player)
             if keep == "Secured":
-                card["note"] = "One slot. It comes back with you."
+                card["note"] = "One slot. Insurance replaces it."
             elif keep == "Bound":
                 card["note"] = "Stays with you. No sale or drop."
             elif keep:

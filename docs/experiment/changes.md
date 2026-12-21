@@ -252,3 +252,18 @@ wait. The purchases which used to imply immediate consumption have
 new lines. A committed dose reports the actual change. These lines
 and hand details, the counter action and the changed shopping and
 inventory display are proposed departures from #316 and UI §4.
+
+## The labour record
+
+P puts elapsed days, signature rights, debt, faction and cumulative
+work on the same form. Under the Sablier labour claim you can sign
+at grade five. Personhood still takes ninety days. You see the same
+body scan you signed for if there is room on the form. Insurance
+replaces secured kit (Bible §8.1).
+
+S from that page gives an example for each way of learning. You see
+the skills that raise the same attribute, the distance to the next
+point and the actual use gains on the current UTC day. The grade
+points you can spend stay separate. Examples are content. They do
+not drive growth. No new benefit, spending path or persistence rule
+is involved. This proposes a replacement for the UI §4 record layout.

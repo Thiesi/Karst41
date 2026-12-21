@@ -29,7 +29,7 @@ def test_5_4_bag_pocket_and_seal(row: ContentTree, width: int, height: int, tier
     assert not protection(p, gun)
     image = play(c, "s", 4)
     assert protection(p, shop.items[gun.id]) == "Secured" and "Secured 2/3" in image
-    assert "comes back with you" in " ".join(image.split())
+    assert "Insurance replaces it." in " ".join(image.split())
     play(c, "e", 2)
     assert c.display.body["kit"]["state"] == "Secured"
     assert "unequip" in c.display.previous.screen_text()
