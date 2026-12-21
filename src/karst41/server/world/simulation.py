@@ -3,7 +3,7 @@
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 
 from karst41.layout import compute as screen_layout
 from karst41.hints import focus_context, key_name, keymap_named, mark_tiles
@@ -79,6 +79,7 @@ class ZoneSimulation:
         self.scout_provider: Callable[[Session], tuple[set[tuple[int,int]],set[str]]] = lambda session:(set(),set())
         self.crew_view: Callable[[Session, dict[str, Any]], None] = lambda session, body: None
         # #316 batch 3b: NEARBY's speech marks (cached; recomputed only on a facts change).
+        self.told_provider: Callable[[Session], Mapping[str, Sequence[str]] | None] = lambda session: None
         self.speech_provider: Callable[[Session], Any] = lambda session: None
         # #316 G7: True when E on an object is taken (a table scene); else E logs its look or name.
         self.use_object: Callable[[Session, Avatar, Any], bool] = lambda session, avatar, obj: False
@@ -627,17 +628,20 @@ class ZoneSimulation:
             local = self.clock.now_local(session.door_info.get("timezone")).strftime("%H:%M")
             focus, jack_focus = (None, None) if avatar.travel else self.interaction_provider(session)
             services = tram.board(self.world.content, avatar.zone, self.departures, now, avatar.travel)
+            # Like inventory, durable dialogue replaces the player's record
+            # on commit. Only the matching observation goes over the wire.
+            told = self.told_provider(session)
             stamp = (zone.id, zone.revision, local, night, session.caps["width"], session.caps["height"], focus, jack_focus,
                      services, bool(avatar.travel), by_street.period(ctx.tick, zone.id),
                      self.sight_clock(avatar.actor, ctx.tick) if self.sight_clock else None,
                      ctx.tick if zone.layers or avatar.actor.behaviour.get("channel") else None,
-                     self.speech_provider(session))
+                     told, self.speech_provider(session))
             if stamp == self.published.get(session.id) and not session.needs_full_view:
                 continue
             scouted,scouted_actors = self.scout_provider(session)
             body = build(avatar.actor, zone, avatar.perception, self.world.content,
                          session.caps["width"], session.caps["height"], local, night, ctx.tick,
-                         scouted,scouted_actors, self.cover_relation_provider)
+                         scouted,scouted_actors, self.cover_relation_provider, told)
             body["me"].update(self.me_provider(session))
             body["me"].update(self.place_context(avatar.actor))
             if self.target_provider:

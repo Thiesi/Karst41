@@ -569,12 +569,27 @@
     },
     {
       "rect": [
-        55,
+        60,
         1,
-        24,
-        7
+        16,
+        6
       ],
-      "text": "You can smell the broth over the hot brakes."
+      "after_tell": [
+        "hub-collector",
+        "hook"
+      ],
+      "picture": "scene-hands",
+      "text": "Two small handprints in the steam. The hook is bare."
+    },
+    {
+      "rect": [
+        60,
+        1,
+        16,
+        6
+      ],
+      "text": "You can smell the broth over the hot brakes.",
+      "picture": "scene-broth"
     },
     {
       "rect": [

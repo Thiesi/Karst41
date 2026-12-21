@@ -440,3 +440,11 @@ the price and effects of Coolant. Noodles cost the price of a ration
 and give its stamina, without treating a crash. Both new outlets
 also have the normal §8 resale budget (2,000 chits per counter per
 UTC hour, 4,000 more citywide). Keep that effect in an economy review.
+
+A personal exchange can select a street observation on commit.
+The game only sends the chosen words and scene. It never publishes
+the list of replies, or changes the street for another character.
+At Central the glove on its hook gives way to two little handprints
+in the steam. Both routes through the conversation are tested.
+The Halo has a second point of view across three screens at Vesper's
+end of the bar.

@@ -1,6 +1,6 @@
 """Authoritative talker menus; actions retain their subsystem's checks."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime
@@ -461,6 +461,11 @@ class Dialogue:
                     marks.add(tid)
         self.speech[session.id] = key, frozenset(marks)
         return self.speech[session.id][1]
+
+    def told(self, session: Session) -> Mapping[str, Sequence[str]] | None:
+        """Only committed replies by this caller, including a late save."""
+        player = self.game.players.get(session.player_id)
+        return player.progress.get('told') if player else None
 
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         """#316 batch 3b: mark NEARBY talkers with news; they sort first after hostiles.

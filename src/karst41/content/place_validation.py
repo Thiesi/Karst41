@@ -312,6 +312,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                             or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
                         report('looks', zid, f'a bystander line needs 1 to {limit} safe cells in the city voice')
         for i, observation in enumerate(look.observations):
+            if observation.after_tell is not None:
+                speaker, reply = observation.after_tell
+                node = tree.dialogue.get(speaker)
+                if not node or not any(o.kind == 'tell' and o.ref == reply for o in node.offers):
+                    report('looks', zid, 'a personal observation needs an existing tell offer')
             if observation.open_door and not any(
                     obj.id == observation.open_door and obj.kind in ('door', 'apartment_door', 'gate', 'shutter')
                     for obj in zone.meta.objects):

@@ -43,6 +43,7 @@ def test_13_4_find_the_glove_without_a_job(hub: ContentTree, cook_first: bool) -
         play(c, "escape")
         place(c.game, c.client, HUB, (67, 5))
         play(c)
+    assert c.display.body["street"]["scene"] == "scene-broth"
     assert "Read the number" in play(c, "e", 4)
     assert "broth stays" in " ".join(play(c, "h").split())
     assert "told" not in p.progress
@@ -58,6 +59,8 @@ def test_13_4_find_the_glove_without_a_job(hub: ContentTree, cook_first: bool) -
     play(c, "b")
     place(c.game, c.client, HUB, (67, 5))
     play(c)
+    assert c.display.body["street"]["scene"] == "scene-hands"
+    assert "The hook is bare" in c.display.body["street"]["line"]
     assert "the spoon" in " ".join(play(c, "e", 4).split())
     assert (p.chits_hand, p.standing, p.inventory) == before
 

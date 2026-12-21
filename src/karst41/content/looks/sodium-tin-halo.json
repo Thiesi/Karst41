@@ -46,14 +46,77 @@
     "cover-2": "Bar rail"
   },
   "observations": [
-    {"rect": [26, 1, 10, 3], "text": "You can hear the glasses. The words stop at the door."},
-    {"rect": [30, 5, 7, 8], "text": "Three screens. A drink that never gets any lower.", "night": "Three screens light the same untouched drink."},
-    {"rect": [8, 5, 5, 4], "text": "Half the work slips have the same neat tear."},
-    {"rect": [8, 13, 5, 4], "text": "A ring of coins marks the varnish by the market."},
-    {"rect": [6, 4, 8, 13], "text": "Forty years of smoke on the lids of those cans.", "night": "The cans give a little chime when the door shuts."},
-    {"rect": [13, 5, 17, 5], "text": "You smell cut fruit. Someone here can afford it.", "night": "Along the bar a line of wet glass rings overlaps."},
-    {"rect": [12, 13, 20, 5], "text": "In the booths every coat hangs inside out."},
-    {"text": "A stitch of light runs along the weld over the bar.", "night": "You catch the red of the street in the bottles."}
+    {
+      "rect": [
+        26,
+        1,
+        10,
+        3
+      ],
+      "text": "You can hear the glasses. The words stop at the door."
+    },
+    {
+      "rect": [
+        31,
+        7,
+        6,
+        6
+      ],
+      "text": "Three screens. A drink that never gets any lower.",
+      "night": "Three screens light the same untouched drink.",
+      "picture": "scene-screens"
+    },
+    {
+      "rect": [
+        8,
+        5,
+        5,
+        4
+      ],
+      "text": "Half the work slips have the same neat tear."
+    },
+    {
+      "rect": [
+        8,
+        13,
+        5,
+        4
+      ],
+      "text": "A ring of coins marks the varnish by the market."
+    },
+    {
+      "rect": [
+        6,
+        4,
+        8,
+        13
+      ],
+      "text": "Forty years of smoke on the lids of those cans.",
+      "night": "The cans give a little chime when the door shuts."
+    },
+    {
+      "rect": [
+        13,
+        5,
+        17,
+        5
+      ],
+      "text": "You smell cut fruit. Someone here can afford it.",
+      "night": "Along the bar a line of wet glass rings overlaps."
+    },
+    {
+      "rect": [
+        12,
+        13,
+        20,
+        5
+      ],
+      "text": "In the booths every coat hangs inside out."
+    },
+    {
+      "text": "A stitch of light runs along the weld over the bar.",
+      "night": "You catch the red of the street in the bottles."
+    }
   ],
   "labels": {
     "halo-contract-board": "Work",

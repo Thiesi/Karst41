@@ -2,7 +2,7 @@
 
 from dataclasses import asdict
 from typing import Any
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 
 from karst41.content.loader import ContentTree
 from karst41.content import schema as s
@@ -10,7 +10,8 @@ from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, them
 
 
 def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
-           objects: list[dict[str, Any]], exits: list[str]) -> dict[str, Any]:
+           objects: list[dict[str, Any]], exits: list[str],
+           told: Mapping[str, Sequence[str]] | None = None) -> dict[str, Any]:
     """Only the current observation and signs for already visible fixtures.
 
     Never send the list of vantage points or the position of an unseen
@@ -21,6 +22,10 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
         if sight.rect is not None:
             x, y, w, h = sight.rect
             if not (x <= here[0] < x + w and y <= here[1] < y + h):
+                continue
+        if sight.after_tell:
+            speaker, reply = sight.after_tell
+            if not told or reply not in told.get(speaker, ()):
                 continue
         if sight.open_door and not any(
                 o['id'] == sight.open_door and o['state']['open'] is True for o in objects):
