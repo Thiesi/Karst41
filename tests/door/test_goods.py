@@ -99,3 +99,31 @@ def test_8_trade_program_lists_its_cost_and_use(row: ContentTree) -> None:
     shop.menus[c.client.session.id] = screen
     image = play(c, ticks=2)
     assert all(part in image for part in ("Compass", "1 rig slot", "Liar", "150 chits"))
+
+
+@pytest.mark.parametrize("zone,spot,order,item,price,energy,shock", [
+    ("sodium-tin-halo", (24, 5), "Order a drink", "con_halo_sour", 12, 10, -10),
+    ("core-tram-hub", (67, 5), "Order a bowl", "con_hub_noodles", 10, 20, 0),
+])
+def test_17_1_sit_down_to_a_house_sour_or_noodles(
+        row: ContentTree, zone: str, spot: tuple[int, int], order: str,
+        item: str, price: int, energy: int, shock: int) -> None:
+    c = Caller(row, 80, 24, "16", zone, presentation=True, start=spot)
+    shop = c.game.core.commerce
+    p = shop.game.players[c.avatar.actor.id]
+    template = row.items[item]
+    assert template.base_price == price and template.consumable.cooldown_class == "food"
+    assert template.consumable.effects == ({"stamina": energy, "shock": shock} if shock else {"stamina": energy})
+    assert order in play(c, "e", 4)
+    start, count = p.chits_hand, len(p.inventory)
+    image = play(c, "o", 3)
+    assert template.name in image and f"1 for {price} chits" in image
+    assert start == p.chits_hand
+    image = play(c, "enter", 4)
+    assert f"u {template.serve} yours" in image
+    assert p.chits_hand == start - price and len(p.inventory) == count + 1
+    assert sum(shop.items[i].template == item for i in p.inventory) == 1
+    image = play(c, "u", 4)
+    assert f"stamina +{energy}" in image and "Eat or drink again" in image
+    assert p.chits_hand == start - price and len(p.inventory) == count
+    assert p.progress["item_cooldowns"]["food"] > shop.clock.now_utc().timestamp()

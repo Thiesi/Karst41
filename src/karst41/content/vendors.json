@@ -1207,6 +1207,34 @@
       "faction": "sable",
       "zone": "sodium-row",
       "object_id": "row-drug-dealer"
+    },
+    {
+      "id": "halo-drinks",
+      "name": "Halo bar",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_halo_sour",
+          "purchase_line": "A shaving of real peel. The curl clings to the bottom of the cup."
+        }
+      ],
+      "faction": null,
+      "zone": "sodium-tin-halo",
+      "object_id": "halo-bar"
+    },
+    {
+      "id": "hub-bowls",
+      "name": "Hub noodle counter",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_hub_noodles",
+          "purchase_line": "There is a dent in the rim for your thumb. Steam softens the ticket under it."
+        }
+      ],
+      "faction": null,
+      "zone": "core-tram-hub",
+      "object_id": "hub-noodle-counter"
     }
   ]
 }

@@ -94,7 +94,9 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Hub noodle counter"
+        "name": "Hub noodle counter",
+        "vendor": "hub-bowls",
+        "order": "Order a bowl"
       }
     },
     {

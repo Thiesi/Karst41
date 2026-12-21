@@ -64,6 +64,13 @@
   ],
   "offers": [
     {
+      "kind": "vendor",
+      "ref": "halo-drinks",
+      "label": "Order a drink",
+      "hotkey": "o",
+      "when": []
+    },
+    {
       "kind": "ask",
       "label": "Ask about the back room",
       "hotkey": "a",

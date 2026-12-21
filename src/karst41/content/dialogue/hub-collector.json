@@ -8,13 +8,13 @@
   "lines": [
     {
       "id": "glove",
-      "text": "Her mum's. Got the shift number sewn into it. I've done the cars. Could you try the noodle counter, past the clocks?",
+      "text": "Her mum sewed her own shift number into it. I've done the cars. Could you try the noodle counter, past the clocks?",
       "when": [],
       "required": true
     },
     {
       "id": "hook",
-      "text": "Sixty-three. That's her mum. Give me a moment on the line. She says thank you twice. Once for each hand.",
+      "text": "Sixty-three. Her mum's shift. Let me call. Listen, the little girl says thank you twice. Once for each hand.",
       "when": [],
       "required": true
     },
@@ -42,7 +42,7 @@
     },
     {
       "id": "known",
-      "text": "Left hand. Grey. A shift number sewn into the thumb. You seen it?",
+      "text": "There's a little girl here with one grey glove. Left hand missing. You seen it?",
       "when": [
         "told stall sixty-three"
       ],

@@ -315,6 +315,9 @@ gives grade points and Vitals. (design §3.4)
 
 **Grid** — The planned public service run from the Dynamo Hall; its brownout darkens the Fabrication Yards. (design §7.5)
 
+**Halo sour** — The Tin Halo's house drink. A curl of real peel at
+the bottom of a tin cup. (design §17.1)
+
 **Halvard Ordnance / Ostrom Optical** — Halvard subsidiaries that make weapons and optics. (catalog)
 
 **Halvard, Director Anselm** — Grandson of the founder; believes the
@@ -336,6 +339,9 @@ persists ten minutes. (design §5.5)
 **Heavy weapon** — a weapon class only Hardlines can carry. (catalog)
 
 **Hound** — hunter ICE spawned at trace 100 in a corporate core. (lattice)
+
+**Hub noodles** — Takeaway bowls at Central. Each shift starts from
+the last shift's broth. (design §17.1)
 
 **Hunter** — ICE that spawns at trace 100 in a corporate core and follows
 the runner across cells. (design §6.3)

@@ -423,3 +423,20 @@ door is open in this view. This applies to either route and any
 observer with sight. It does not expose a contract, a parcel,
 the identity of the worker or a timer. The letting office has
 a permanent red stamp and a stack of notices under the press.
+
+### The sixth door and the soup
+
+You can order at the actual bar or through Dolf. The sour is served
+in a cup with a filed edge. The cook at Central serves a takeaway
+bowl. You can finish it at the counter. Both are purchases with
+the normal inventory, escrow, use and food cooldown rules. O opens
+a menu, Enter buys, U only consumes something already yours. In
+particular, the bartender across the solid bar uses the same bounded
+reach as other shopkeepers. The collector's answer now makes sense
+to someone who hears about the glove in the kitchen first.
+
+Adoption changes the catalogue in game design §17.1. The sour uses
+the price and effects of Coolant. Noodles cost the price of a ration
+and give its stamina, without treating a crash. Both new outlets
+also have the normal §8 resale budget (2,000 chits per counter per
+UTC hour, 4,000 more citywide). Keep that effect in an economy review.

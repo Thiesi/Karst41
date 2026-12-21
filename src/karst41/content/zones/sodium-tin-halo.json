@@ -54,7 +54,9 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Halo bar"
+        "name": "Halo bar",
+        "vendor": "halo-drinks",
+        "order": "Order a drink"
       }
     },
     {

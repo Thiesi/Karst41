@@ -288,6 +288,8 @@ Instant, 10 s cooldown per class (design §5.3).
 | `con_sablier_patch` | Sablier Med Patch | Sablier | heal | health +25 | 40 |
 | `con_sablier_trauma_kit` | Sablier Trauma Kit | Sablier | heal | health +60; 2 s use time | 150 |
 | `con_kestrel_ration` | Kestrel Ration Bar | Kestrel Issue | food | stamina +20; removes Ring-dust crash | 10 |
+| `con_halo_sour` | Halo sour | The Tin Halo | food | stamina +10; shock −10 | 12 |
+| `con_hub_noodles` | Hub noodles | Hub noodle counter | food | stamina +20 | 10 |
 | `con_sable_stim` | Sable Works Stim | Sable Works | stim | stamina full; shock +10 | 45 |
 | `con_sablier_neutraliser` | Sablier Neutraliser | Sablier | antidote | ends chemical damage-over-time | 60 |
 | `con_ow_cell_charger` | Old Works Cell Charger | Old Works Collective | tool | recharges one energy cell anywhere; 3 uses | 200 |
@@ -414,6 +416,8 @@ the UTC hour (design §8.2).
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
 | The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
+| Halo bar | Sodium Row | `con_halo_sour` | list |
+| Hub noodle counter | The Core | `con_hub_noodles` | list |
 | Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
 | The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
 | The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |

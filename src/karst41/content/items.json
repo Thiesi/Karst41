@@ -4034,6 +4034,53 @@
         "kind": "none",
         "key": ""
       }
+    },
+    {
+      "id": "con_halo_sour",
+      "illustration": "item-sour",
+      "handling": "Somebody has filed the cut edge smooth.",
+      "serve": "drink",
+      "name": "Halo sour",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0,
+      "base_price": 12,
+      "description": "stamina +10; shock −10",
+      "maker": "The Tin Halo",
+      "consumable": {
+        "effects": {
+          "stamina": 10,
+          "shock": -10
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
+    },
+    {
+      "id": "con_hub_noodles",
+      "illustration": "item-soup",
+      "handling": "A lid that clicks on. You can run for the tram.",
+      "serve": "eat",
+      "name": "Hub noodles",
+      "class": "consumable",
+      "tier": 1,
+      "weight": 0,
+      "base_price": 10,
+      "description": "stamina +20",
+      "maker": "Hub noodle counter",
+      "consumable": {
+        "effects": {
+          "stamina": 20
+        },
+        "cooldown_class": "food"
+      },
+      "quality": {
+        "kind": "none",
+        "key": ""
+      }
     }
   ]
 }
