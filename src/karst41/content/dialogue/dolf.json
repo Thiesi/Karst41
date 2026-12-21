@@ -95,6 +95,7 @@
       "label": "Show him your copy",
       "hotkey": "m",
       "ref": "ask-copy",
+      "invite": "Show Dolf the line you wrote.",
       "asks": "I owe them nothing. Do you think that's true?",
       "when": [
         "wrote vesper-night-drones debt",

@@ -341,3 +341,49 @@ def test_signature_needs_broker_and_can_be_refused_at_either_end(tree: ContentTr
         assert pid in owner.state.engine.instances[iid].paid
         assert 'PAID' in shown()
         key('escape')
+
+
+def test_drawer_waits_for_the_handover_and_for_the_right_focus(tree: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(tree)
+    place(game, client, 'sodium-tin-halo', (34, 9))
+    iid = take(game, client, owner, pid, JOBS[1])
+    s, talk = client.session, game.core.dialogue
+
+    def advance() -> None:
+        for _ in range(10):
+            game.step()
+            game.commit_commerce()
+            game.frames_for(client)
+
+    owner.actions.perform(s, iid, owner.state.engine.instances[iid].stages[0].targets[0])
+    advance()
+    hall = game.core.world.zones['vatside-wake-hall']
+    nurse = next(a for a in hall.actors.values() if a.behaviour.get('template') == 'npc-cast-okafor')
+    place(game, client, hall.id, (nurse.x+1, nurse.y))
+    advance()
+    view = game.core.characters.sim.street_body
+    assert view(s)['focus']['verb'] == 'hand over'
+    assert view(s)['street']['scene'] != 'scene-spares'
+    assert not any(o.ref == 'ask-drawer' for o in talk.offers(s, tree.dialogue['okafor']))
+    client.send(Frame('key', {'k': 'e', 't': 0}))
+    advance()
+    assert owner.state.engine.instances[iid].state == 'complete'
+    frame = view(s)
+    assert frame['focus']['id'] == nurse.id
+    assert frame['street']['scene'] == 'scene-spares'
+    assert 'E then D' in frame['street']['glance']
+    assert s.id not in talk.menus  # No automatic conversation.
+    for missing in ({'focus': None}, {'focus': {**frame['focus'], 'label': 'Somebody'}},
+                    {'focus': {**frame['focus'], 'verb': 'hand over'}}):
+        blank = {**frame, **missing, 'street': {'people': frame['street']['people']}}
+        talk.invite(s, blank)
+        assert not blank['street'].get('scene')
+    place(game, client, 'sodium-tin-halo', (34, 11))
+    owner.claim(iid, pid)
+    assert game.commit_commerce()
+    assert JOBS[1] in owner.state.engine.completed[pid]
+    assert any(o.ref == 'ask-drawer' for o in talk.offers(s, tree.dialogue['okafor']))
+    advance()
+    assert view(s)['street']['scene'] != 'scene-spares'
+    talk.forget(s)
+    assert s.id not in talk.street_facts

@@ -497,3 +497,21 @@ That check stays in place. The board gives directions, shows terms
 and still pays out. This amends #364's nearest board rule for the four
 commissions only. The new guidance, signatures and spoken lines need
 owner and editorial review before adoption.
+
+## The things you leave behind
+
+Okafor's SPARES drawer comes into view on the handover. The question
+about what it holds stays with her when the job has paid. On a
+direct approach to the right speaker, a conditional ask or tell may
+now put a detail and its two keys in the picture caption. A speaker
+can draw attention to a copy, the sound of the pipes, a line on a
+notice. A player can ignore it. No speech or key is automatic.
+
+These invitations use only committed story facts, direct sight, the
+public name and the server's actual talk focus. The nearby speech
+mark and the invitation share one read of those facts. Dispatch still
+checks them again. A new picture at the Halo shows the sour and the
+filed rim. Once Dolf hears what you owe, there is a shirt behind the
+bar for the next Wake. Like the kitchen, the picture tells the
+reader's part of the story. It does not mint an item or publish
+anybody's decision.

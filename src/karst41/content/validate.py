@@ -2600,6 +2600,17 @@ class _Validator:
                         or offer.hotkey.lower() == 'b'):
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
+                if offer.invite or offer.picture:
+                    if (not offer.invite.strip() or len(offer.invite) > 39
+                            or not offer.invite.isascii() or not offer.invite.isprintable()
+                            or node.machine_mind or node.terminal or offer.kind not in ('ask', 'tell')):
+                        self.report(*owner, 'a street invitation needs a short question for a person')
+                    if not offer.when or any(cond.partition(' ')[0] not in (
+                            'finished_contract', 'completed_contract', 'contract_stage',
+                            'wrote', 'told', 'not_told', 'copied') for cond in offer.when):
+                        self.report(*owner, 'a street invitation needs personal, committed conditions')
+                    if offer.picture:
+                        self.ref('pictures', offer.picture, owner, 'picture')
                 if offer.kind in ('ask', 'tell') or offer.asks:
                     self.check_ask(node, offer, owner)
                     for cond in offer.when:

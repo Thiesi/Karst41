@@ -1506,6 +1506,9 @@ class Offer:
     # Entities 1.11 (S44): an `ask` offer's player question; `ref` names the
     # talker's own answer line, which ordinary selection never picks.
     asks: str = ""
+    # A question the speaker can draw attention to on the street.
+    invite: str = ""
+    picture: str = ""
 
 
 @dataclass(frozen=True)

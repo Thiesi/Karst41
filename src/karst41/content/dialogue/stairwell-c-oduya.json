@@ -139,6 +139,7 @@
       "label": "Offer the pen",
       "hotkey": "m",
       "ref": "ask-copy",
+      "invite": "Your neighbour. Offer her the pen.",
       "asks": "I'm somebody's neighbour. Will you put your name under mine?",
       "when": [
         "wrote vesper-night-drones neighbour",
@@ -160,6 +161,7 @@
       "label": "Listen with her",
       "hotkey": "h",
       "ref": "after-hatch",
+      "invite": "Listen to the quiet with her.",
       "asks": "What do you hear now?",
       "when": [
         "finished_contract vesper-night-drones"

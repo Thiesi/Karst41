@@ -8,6 +8,7 @@ from typing import Any
 import zlib
 
 from karst41.content.schema import DialogueNode, Exit, Offer
+from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
@@ -73,6 +74,7 @@ class Dialogue:
         # last seen in NEARBY, and (key, marked talkers) for the last compute.
         self.speech_present: dict[str, frozenset[str]] = {}
         self.speech: dict[str, tuple[tuple[Any, ...], frozenset[str]]] = {}
+        self.street_facts: dict[str, tuple[tuple[str, int, int], Facts]] = {}
         # P8: the one ambient emitter (architecture 5.5.3).
         self.ambience = Ambience(self.world, self.content, self.sim, self.clock,
                                  threatened=self.threatened, talking=self.talking,
@@ -286,6 +288,7 @@ class Dialogue:
         """#316 batch 3b: a gone session's speech marks."""
         self.speech.pop(session.id, None)
         self.speech_present.pop(session.id, None)
+        self.street_facts.pop(session.id, None)
 
     def close(self, session: Session) -> None:
         self.reading.pop(session.id, None)
@@ -422,6 +425,20 @@ class Dialogue:
                                      self.commerce.caches, self.commerce.serial, committed):
             raise ValueError('Let the current transfer settle before talking.')
 
+    def street_key(self, session: Session) -> tuple[str, int, int]:
+        # Different sessions' minutes roll over on different ticks.
+        minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
+        return session.player_id, self.game.facts_revision.get(session.player_id, 0), minute
+
+    def street_read(self, session: Session, key: tuple[str, int, int]) -> Facts:
+        """One snapshot for the speech marks and the highlighted question.
+        Never used to decide an action. Opening and dispatch read afresh.
+        """
+        cached = self.street_facts.get(session.id)
+        if not cached or cached[0] != key:
+            self.street_facts[session.id] = key, self.facts(session, None)
+        return self.street_facts[session.id][1]
+
     def speech_marks(self, session: Session, present: frozenset[str] | None = None) -> frozenset[str]:
         """#316 batch 3b (terminal UI 2.4 item 5): the heard talkers in NEARBY whose page
         would now show a line the caller hasn't heard from them yet.
@@ -441,16 +458,14 @@ class Dialogue:
             present = self.speech_present.get(session.id, NO_MARKS)
         self.speech_present[session.id] = present
         present = frozenset(tid for tid in present if tid in heard)  # An undo may have dropped one.
-        # Each session's minute starts at its own second, so the time-based
-        # recomputes spread over the minute instead of landing on one tick.
-        minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
-        key = (self.game.facts_revision.get(player.id, 0), minute, present)
+        snapshot = self.street_key(session)
+        key = (snapshot, present)
         cached = self.speech.get(session.id)
         if cached is not None and cached[0] == key:
             return cached[1]
         marks: set[str] = set()
         if present:
-            facts = self.facts(session, None)
+            facts = self.street_read(session, snapshot)
             variants = {False: facts}  # `enemy` is the only per-talker fact; one copy at most.
             for tid in present:
                 talker = self.content.dialogue[tid]
@@ -467,6 +482,49 @@ class Dialogue:
         player = self.game.players.get(session.player_id)
         return player.progress.get('told') if player else None
 
+    def invite(self, session: Session, body: dict[str, Any]) -> None:
+        """Point out a personal question when E can actually reach the speaker.
+
+        No new speech or action. The street's people require direct sight.
+        Check the public identity too, so no incidental detail can identify a
+        disguised person. Only committed conditions may select a close-up.
+        """
+        focus, street = body.get('focus'), body.get('street')
+        if not street or not focus or focus.get('verb') != 'talk to':
+            return
+        profile = street.get('people', {}).get(focus['id'])
+        if not profile or not (profile['talk'] and profile['beside']):
+            return
+        actor = self.world.actors.get(focus['id'])
+        template = self.content.npcs.get(actor.behaviour.get('template')) if actor else None
+        speaker = self.content.dialogue.get(template.dialogue) if template else None
+        if not speaker or speaker.name != focus['label'] or not any(o.invite for o in speaker.offers):
+            return
+        if template.vendor:
+            truce = getattr(self.core, 'truce', None)
+            if (truce.talk(session, template.vendor) if truce
+                    else self.commerce.service_refusal(session, template.vendor)):
+                return
+        progress = self.game.players[session.player_id].progress
+        # A first visit to a counter needs no story lookup for an unread
+        # page or a pen the caller has never used.
+        candidates = [o for o in speaker.offers if o.invite
+                      and (o.kind == 'ask' or not self.game.unread(session.player_id))
+                      and not any((c.startswith('wrote ') and not progress.get('inscriptions'))
+                                  or (c.startswith('copied ') and not progress.get('lattice_records'))
+                                  for c in o.when)]
+        if not candidates:
+            return
+        facts = self.street_read(session, self.street_key(session))
+        offers = [o for o in candidates if matches(o.when, speaker, facts)]
+        # An invitation the reader wrote takes precedence over a question.
+        choice = next((o for o in offers if o.kind == 'tell'), offers[0] if offers else None)
+        if choice:
+            use = resolve_keys('{interact}', keymap_named(self.content.keymaps, session.keymap_id))
+            street['glance'] = f'{choice.invite}  {use} then {choice.hotkey.upper()}'
+            if choice.picture:
+                street['scene'] = choice.picture
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         """#316 batch 3b: mark NEARBY talkers with news; they sort first after hostiles.
 
@@ -474,6 +532,8 @@ class Dialogue:
         (Tab sorts its own candidates; focus is the interaction resolver).
         """
         player = self.game.players.get(session.player_id)
+        if player:
+            self.invite(session, body)
         nearby = body.get('nearby')
         heard = player.progress.get('heard_lines') if player is not None else None
         if not heard or not nearby:

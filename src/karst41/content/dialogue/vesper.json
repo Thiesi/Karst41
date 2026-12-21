@@ -366,6 +366,7 @@
       "label": "All those envelopes",
       "hotkey": "k",
       "ref": "archive",
+      "invite": "Ask about the page you took.",
       "asks": "I saw your old books. Why all the letters to the same nurse?",
       "when": [
         "copied lat-tin-halo halo-contract-archive"

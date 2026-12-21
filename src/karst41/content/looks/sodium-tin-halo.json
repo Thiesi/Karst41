@@ -68,6 +68,31 @@
     },
     {
       "rect": [
+        20,
+        5,
+        8,
+        6
+      ],
+      "after_tell": [
+        "dolf",
+        "ask-copy"
+      ],
+      "picture": "scene-shirt",
+      "text": "A shirt. All three brass buttons. Nobody's size yet."
+    },
+    {
+      "rect": [
+        20,
+        5,
+        8,
+        6
+      ],
+      "picture": "scene-sour",
+      "text": "A twist of fruit peels away from the tin.",
+      "night": "Yellow oil from the fruit floats on the sour."
+    },
+    {
+      "rect": [
         28,
         13,
         7,

@@ -121,9 +121,11 @@
       "label": "The nearly empty drawer",
       "hotkey": "d",
       "ref": "ask-drawer",
+      "invite": "A drawer for spares. Ask what's in it.",
+      "picture": "scene-spares",
       "asks": "What goes in there?",
       "when": [
-        "contract_stage vesper-night-envelope 2"
+        "finished_contract vesper-night-envelope"
       ]
     },
     {
@@ -131,6 +133,8 @@
       "label": "Show her what you wrote",
       "hotkey": "m",
       "ref": "ask-copy",
+      "invite": "Show Okafor the line you wrote.",
+      "picture": "scene-spares",
       "asks": "I'll be there for the next one.",
       "when": [
         "wrote vesper-night-drones witness",
@@ -142,6 +146,7 @@
       "label": "Ask about the hand on the sheet",
       "hotkey": "g",
       "ref": "finger",
+      "invite": "Ask whose hand you held.",
       "asks": "Was it your finger I wouldn't let go of?",
       "when": [
         "copied lat-wake-hall decant-record"
