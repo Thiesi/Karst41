@@ -3,6 +3,7 @@
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.fit import wrap_text
 from karst41.door.present.paint import Paint
 from karst41.layout import Rect
 
@@ -38,4 +39,67 @@ def ride(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> Non
     passed = max(0, steps * (duration - left) // duration)
     buf.put(x, y + 1, '╞' + '═' * passed + '■', paint('log_place'))
     buf.put(x + 2 + passed, y + 1, '─' * (steps - passed) + '┤', paint('panel_label'))
-    center(y + 3, 'Next stop   ' + stop if left else 'At ' + stop, 'panel_text')
+    if left and (address := data.get('address')):
+        center(y + 3, 'The Dispatcher   ' + address, 'log_place')
+    else:
+        center(y + 3, 'Next stop   ' + stop if left else 'At ' + stop, 'panel_text')
+
+
+def office(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> bool:
+    """The live public board is a walk menu. It never boards a tram."""
+    tickets, rows = body['tickets'], body['rows']
+    image, night = tickets['image'], tickets['night']
+    width = min(area.width, 72)
+    x = area.x + (area.width - width) // 2
+    detail = wrap_text(body['detail'], width - 4)
+    room = area.height - len(detail) - len(rows) - 5
+    sign = paint.pictures.get(image, room, night)
+    if not sign or room < 6 or not rows:
+        return False
+    height = min(room, sign.height-1)
+    gap = 2 if room >= height+2 else 1
+    y = area.y + max(0, room - height - 2*gap) // 2
+    paint.pictures.draw(buf, image, Rect(area.x, y, area.width, height), night)
+    y += height + gap
+    time = f"RIDE   {tickets['seconds']} s"
+    buf.put(x, y, 'KESTREL     PUBLIC TRAMS', paint('panel_label'))
+    buf.put(x+width-len(time), y, time, paint('panel_label'))
+    y += 1
+    for i, row in enumerate(rows):
+        label, clock = row['cells']
+        active = i == body['cursor']
+        ink = paint('log_place' if active else 'panel_text', bold=active, reverse=active)
+        reserve = width - 6 - display_width(clock)
+        line = truncate(label, reserve)
+        spaces = max(0, reserve - display_width(line))
+        buf.put(x, y, (' »  ' if active else '    ') + line + ' '*spaces + clock + '  ', ink)
+        y += 1
+    y += gap
+    for line in detail:
+        buf.put(x+2, y, line, paint('panel_strong'))
+        y += 1
+    return True
+
+
+def notice(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> str:
+    """Read on the platform. Keep the floor, boarding clock and exit hints."""
+    pages = body.get('notices', ())
+    page = body.get('_notice', 0)
+    if not 1 <= page <= len(pages):
+        return ''
+    title, text = pages[page-1]
+    width = min(area.width - 4, 63)
+    lines = wrap_text(text, width - 2)
+    if len(lines) + 2 > area.height:
+        return ''
+    x = area.x + (area.width - width) // 2
+    y = area.y + (area.height - len(lines) - 2) // 2
+    for side in (x-1, x+width):
+        for row in range(y, y + len(lines) + 2):
+            buf.put(side, row, '░', paint('log_place'))
+    paper = paint('paper_light', 'ground_black', reverse=True)
+    tag = f" {page} / {len(pages)}  "
+    buf.put(x, y, ' ' + title + ' '*(width-1-display_width(title)-len(tag)) + tag, paper)
+    for row, line in enumerate(lines, start=y+2):
+        buf.put(x+1, row, line, paint('panel_text'))
+    return '[,] next notice' if page < len(pages) else '[,] back to the platform'

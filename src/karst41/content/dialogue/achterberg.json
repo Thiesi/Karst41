@@ -18,15 +18,33 @@
     },
     {
       "id": "first",
-      "text": "Yard's open. Terms are on the card. Take a look; the timetable won't take offence.",
+      "text": "Everything you eat comes through my yard. Want to know who runs Karst? Find the one with the timetable. Take a card!",
       "when": [
         "first_meeting"
       ],
       "required": true
     },
     {
+      "id": "closed",
+      "text": "Not on my cars. Two for the clinics, three for the flats. Market, Chapel and Sink are behind the shutters. I still get in early to oil the locks.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "voice",
+      "text": "Rotating duty officer! Says so right here on my card. Same little catch in the voice that put my first convoy through the gate. I've worn out six sets of boots.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "count",
+      "text": "Three loaders to a coupling. Look. One, two, three. See the spaces? That's what you lose doing it with two. I like people to get a good look.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
-      "text": "Yard's open. Terms are on the card. Take a look; the timetable won't take offence.",
+      "text": "Everything you eat comes through my yard. Want to know who runs Karst? Find the one with the timetable. Take a card!",
       "when": [],
       "required": true
     }
@@ -40,6 +58,30 @@
       "when": [
         "not_member_of kestrel"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "The shutters",
+      "hotkey": "w",
+      "ref": "closed",
+      "asks": "Can I get to the Market from here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "The Dispatcher",
+      "hotkey": "d",
+      "ref": "voice",
+      "asks": "Who am I hearing through the grille?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "The count",
+      "hotkey": "c",
+      "ref": "count",
+      "asks": "How come you count on that hand?",
+      "when": []
     }
   ],
   "barks": []

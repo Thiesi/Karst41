@@ -623,6 +623,15 @@ class _Validator:
                 self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
             if "scene" in obj.params:
                 self._check_scene(owner, obj)
+            if "timetable" in obj.params:
+                look = self.t.looks.get(zone.id)
+                routes = {ex.id: ex.tile for ex in zone.meta.exits
+                          if ex.kind == 'tram' and not ex.hidden and not ex.requirement and not ex.relay}
+                if (obj.kind != 'vendor' or obj.params['timetable'] is not True or obj.params.get('vendor')
+                        or not look or not routes or routes.keys() != look.services.keys()
+                        or len(set(routes.values())) != len(routes)
+                        or not all(sum((x, y) == at for x, y, _, _ in look.ways) == 1 for at in routes.values())):
+                    self.report(*owner, "a timetable needs a sign for every public service at a dedicated counter", obj.id)
             if "placard" in obj.params:
                 plate = obj.params["placard"]
                 if (obj.kind != "door" or not obj.params.get("open") or obj.params.get("locked")

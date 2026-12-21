@@ -5,6 +5,7 @@ from typing import Any
 
 from karst41.door import marks
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
+from karst41.door.present import tram
 from karst41.door.present.paint import Paint
 from karst41.door.fit import wrap_text
 from karst41.door.present.crowd import foreground
@@ -118,14 +119,26 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
         if card:
             h = min(area.height - 11, card.height - 1)
             illustration = Rect(area.x, area.y, area.width, h)
-            line_text = study(buffer, body, illustration, paint, me) if body.get('_observe') else ''
+            paper = body.get('boarding') and body.get('notices') and body.get('_observe_key')
+            if paper:
+                line_text = tram.notice(buffer, illustration, body, paint)
+            else:
+                line_text = study(buffer, body, illustration, paint, me) if body.get('_observe') else ''
             if not line_text:
                 record = body['me']
                 fields = {'{name}': record.get('name', ''), '{lease}': lease_row(record),
                           '{grade}': 'G' + str(record.get('grade', '')), '{clock}': record.get('clock', '')}
+                for train in body.get('timetable', ()):
+                    # The assigned platform stays the same even if this caller
+                    # is boarding the second service, now first on the board.
+                    key = '{bell-' + str(train.get('gate', '')) + '}'
+                    seconds = str(train['seconds']) + 's'
+                    fields[key] = ('HOLD ' + seconds if train.get('held') else seconds).center(9)
                 paint.pictures.draw(buffer, name, illustration, night, fields=fields)
                 foreground(buffer, paint.pictures, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
+                if paper:
+                    line_text = '[,] read   ' + body['notices'][0][0]
             words = truncate(line_text, area.width - 2)
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))

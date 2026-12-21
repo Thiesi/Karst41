@@ -20,6 +20,7 @@ from karst41.server.views.tram import board, carriage
 from karst41.server.world.exits import DepartureHolds, schedule
 from tests.fake_terminal import FakeTerminal
 from tests.presentation.budget import Caller
+from tests.world.test_on_foot import Reader
 
 
 HUB = 'core-tram-hub'
@@ -108,6 +109,7 @@ def test_each_window_is_a_leg_of_one_ride(content_tree: ContentTree, tier: str, 
         assert 'The tram hums.' in text.splitlines()[1]
         assert 'Block Street' in text and 'Central Tram Hub' in text
         assert body['ride']['line'] in text
+        assert body['ride']['address'] in text and 'The Dispatcher' in text
         lines.append(body['ride']['line'])
         previous = buf
     assert all(lines) and len(set(lines)) == 3
@@ -201,3 +203,88 @@ def test_an_indicator_cannot_steal_a_sign_or_share_a_gate(content_tree: ContentT
     validate_places(tree, lambda _, __, message: errors.append(message))
     assert any('without overlap' in s for s in errors)
     assert any('its own numbered gatehouse' in s for s in errors)
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_ticket_office_walks_to_the_selected_car_without_boarding(content_tree: ContentTree,
+                                                                  size: tuple[int, int]) -> None:
+    r = Reader(content_tree, HUB, (8, 5), size=size, residents=True)
+    r.go("e")
+    display = r.display
+    assert display.kind == "menu" and "DEPARTURES" in r.screen()
+    assert "Clinic Row" in r.screen() and "Block Street" in r.screen()
+    assert "No fare" in r.screen() and "CLINIC ROW" in r.screen()
+    sim = r.manager.sim
+    tick = r.game.clock.now_utc().timestamp()
+    bell = 90 * (int(tick) // 90 + 1)
+    hold(r.game, bell)
+    r.advance()
+    assert display.body["rows"][0]["cells"][1].startswith("Held ")
+    assert not display.body["rows"][1]["cells"][1].startswith("Held ")
+    r.go("escape")
+    assert not r.avatar.walking and r.actor.position == (8, 5)
+    r.go("e")
+    r.go("down")
+    assert "BLOCK STREET" in r.screen()
+    r.go("enter")
+    assert r.avatar.walking
+    for _ in range(220):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    assert not r.avatar.travel and not r.avatar.walking
+    assert display.body['focus']['id'] == 'to-terraces-blocks'
+    r.go("e")
+    ticket = r.avatar.travel
+    assert ticket and ticket.exit.id == "to-terraces-blocks"
+    assert [s["gate"] for s in display.body["timetable"]] == ["3", "2"]
+    assert display.body["timetable"][1]["held"]
+    for index, (tag, text) in enumerate(content_tree.looks[HUB].services[ticket.exit.id].notices):
+        r.go(",")
+        r.advance()  # Beyond the door's 100 ms redraw interval.
+        panel = r.screen()
+        assert tag in panel
+        paper = " ".join(line.split("░")[1] for line in panel.splitlines() if line.count("░") >= 2)
+        assert " ".join(text.split()) in " ".join(paper.split())
+        assert "Esc/B cancels" in panel and "BOARDING" in panel and "@" in panel
+        assert r.avatar.travel is ticket and display.platform_page == index + 1
+        assert sim.departures.deadlines[HUB, 'to-clinics'][0] == bell + 30
+    r.go(",")
+    assert not display.platform_page
+    r.go(",")
+    r.go("b")
+    assert not r.avatar.travel and not display.platform_page
+    assert "notices" not in display.body
+
+
+@pytest.mark.parametrize("cancel", [True, False])
+def test_the_notice_yields_to_the_bell_or_a_step(content_tree: ContentTree, cancel: bool) -> None:
+    r = Reader(content_tree, HUB, (24, 14))
+    r.go("e")
+    r.go(",")
+    assert r.display.platform_page and "notice with the corners folded" in r.screen()
+    if cancel:
+        r.go("down")
+        assert not r.avatar.travel and r.display.kind == "zone"
+    else:
+        now = r.game.clock.now_utc().timestamp()
+        r.game.clock.advance(ceil((r.avatar.travel.departure - now) * TICK_HZ))
+        r.advance()
+        assert r.avatar.travel.departed and "ride" in r.display.body
+    assert r.display.platform_page == 0 and "notices" not in r.display.body
+
+
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_two_dials_use_their_own_departures(content_tree: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(content_tree, HUB, (38, 6), size=size)
+    now = r.game.clock.now_utc().timestamp()
+    bell = 90 * (int(now) // 90 + 1)
+    hold(r.game, bell)
+    r.advance()
+    current = r.game.clock.now_utc().timestamp()
+    first = f"HOLD {ceil(bell + 30 - current)}s"
+    second = f"{ceil(bell - current)}s"
+    assert r.display.body["street"]["scene"] == "scene-dispatcher"
+    rows = r.screen().splitlines()
+    width = size[0] - 25  # Keep the second appearance, in the sidebar, out of this check.
+    assert any(first in row[:width//2] and second in row[width//2:width] for row in rows[:13])

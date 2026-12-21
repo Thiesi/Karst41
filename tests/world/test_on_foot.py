@@ -233,7 +233,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                        "Kestrel bank", "Warden Precinct", "Ostrom Showroom", "Clinic Row", "Street photographer"),
         "core-precinct": ("Warden contract handler", "Warden Quartermaster", "Bounty desk",
                           "Sablier Clinic", "Meridian Plaza"),
-        "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Kestrel recruiter",
+        "core-tram-hub": ("Clinic Row", "Block Street", "Kestrel ticket office", "Sunny Achterberg",
                           "Noodle cook", "Public terminal (Hub west)", "Meridian Plaza"),
         "sodium-row": ("The Tin Halo", "Stage intercom", "Row card table", "Public terminal (Row 2)",
                        "Mira Solenne", "Old Works shutter", "Meridian Plaza"),

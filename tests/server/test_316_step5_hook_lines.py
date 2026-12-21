@@ -86,7 +86,13 @@ def test_the_shutter_is_renamed_keeps_its_rules_and_carries_its_tag(content):
     assert [(tuple(sign.at), sign.role) for sign in signs] == [((89, 1), 'thing_sign_street')]
     others = [obj for zone in content.zones.values() for obj in zone.meta.objects
               if obj.params.get('unavailable_target') and obj.id != 'boundary-oldworks-main']
-    assert others and not any('unavailable_text' in obj.params for obj in others)
+    # Only the three shuttered lines at Central have joined Old Works.
+    shutters = [o for o in others if 'unavailable_text' in o.params]
+    assert len(shutters) == 3 < len(others)
+    assert {o.params['unavailable_target'] for o in shutters} == {
+        'tramyard-market', 'chapel-towers', 'sink-rim'}
+    assert all(o.kind == 'door' and o.params['open'] and o.params['name'].endswith(' shutter')
+               and o.params['unavailable_text'].startswith('No service.') for o in shutters)
 
 
 def test_the_row_3_terminal_carries_the_note_gated_on_the_first_job(content):
@@ -148,7 +154,7 @@ def test_trying_the_shutter_answers_in_its_own_words_and_nothing_else_changes():
     assert (shutter.open, zone.passable((96, 2))) == before
 
 
-def test_every_other_construction_boundary_keeps_the_shared_line():
+def test_an_unlettered_construction_boundary_keeps_the_shared_line():
     game, caller, _ = street()
     zone = game.core.world.zones['core-plaza']
     boundary = zone.objects['boundary-spire-atrium'].spec

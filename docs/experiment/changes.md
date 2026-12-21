@@ -678,3 +678,39 @@ in sight. Recheck other doors and an ordinary jam on adoption.
 Review the new ground and chart, exception to UI §2.3 blank unknown
 ground for public shop drawings, new contacts, conditions, desk,
 day and night scenes and the extra merchant before adoption.
+
+### Read while you wait
+
+The seat on the way back has something to read. I had walked to
+the Hub with a minute to spare and nowhere to spend it. Sixteen
+found texts in four exchanges now belong to four directions. The
+child writing about the stairs knows something about arithmetic.
+The handwritten reply on the back of a rent demand invites a
+stranger to supper. The Dispatcher speaks once on each ride. In
+particular, listen on the way home to the Terraces.
+
+These are views of a real journey. Comma turns the notice under
+the boarding clock. No extra server inputs. The map, bell, actors,
+movement, signal holds, Esc and B keep working. You can ignore
+the paper. It disappears with the trip or an immediate threat.
+The two dials at the hiring desk, the public board and the two gate
+indicators use the same service estimates. While boarding, the
+rider sees their own service first even through a hold beyond the
+nominal bell. Artwork carries two more exact display fields,
+`{bell-2}` and `{bell-3}`, with space for a three-digit hold.
+
+At the ticket window you can read both departures and start a
+guided walk to either. You always decide about boarding at the
+actual gate. The timetable is a public counter. No inventory,
+pass, travel priority, new service, courier work or charge. This
+retains the fare and clock in game §7. The shuttered platforms
+have distinct barriers and answers. The clerk and Sunny still
+have different jobs. Sunny can say what took those two fingers.
+Ask without joining. The live dials, service art, route colours
+and queue rails repeat across the physical counter and the view.
+
+Review the new content, the ticket office, the recruiter as a
+person behind a card rack and the use of the public address on
+adoption. A future Season 2 settlement that cuts that voice must
+also suppress or replace these calls. No such result is assumed
+or enacted in the current world.

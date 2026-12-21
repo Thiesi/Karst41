@@ -65,23 +65,68 @@
         8
       ],
       "theme": "core-lane"
+    },
+    {
+      "rect": [
+        4,
+        3,
+        13,
+        4
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        33,
+        3,
+        13,
+        3
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        61,
+        4,
+        15,
+        2
+      ],
+      "theme": "sodium-door-orange"
+    },
+    {
+      "rect": [
+        48,
+        3,
+        11,
+        3
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        18,
+        3,
+        12,
+        3
+      ],
+      "theme": "core-lane"
     }
   ],
   "signs": [
     {
       "at": [
-        4,
+        3,
         0
       ],
-      "text": " KESTREL ",
+      "text": " KESTREL  /  TICKETS ",
       "role": "thing_sign_amber"
     },
     {
       "at": [
-        29,
+        28,
         0
       ],
-      "text": " CENTRAL DISPATCH ",
+      "text": " KESTREL  /  DISPATCH ",
       "role": "thing_sign_cyan"
     },
     {
@@ -344,14 +389,6 @@
     },
     {
       "at": [
-        5,
-        7
-      ],
-      "text": "[=]",
-      "role": "road"
-    },
-    {
-      "at": [
         20,
         21
       ],
@@ -555,6 +592,142 @@
       ],
       "text": "│",
       "role": "brass"
+    },
+    {
+      "at": [
+        1,
+        7
+      ],
+      "text": "╚══     ═╝",
+      "role": "brass"
+    },
+    {
+      "at": [
+        14,
+        7
+      ],
+      "text": "─────",
+      "role": "road"
+    },
+    {
+      "at": [
+        21,
+        7
+      ],
+      "text": "↓ 2",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        25,
+        7
+      ],
+      "text": "↓ ↓",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        4,
+        6
+      ],
+      "text": "┌──┴──┴──┴──┐",
+      "role": "road"
+    },
+    {
+      "at": [
+        18,
+        3
+      ],
+      "text": "╞╡",
+      "role": "platform"
+    },
+    {
+      "at": [
+        19,
+        4
+      ],
+      "text": "──┘",
+      "role": "platform"
+    },
+    {
+      "at": [
+        27,
+        4
+      ],
+      "text": "───┘",
+      "role": "platform"
+    },
+    {
+      "at": [
+        34,
+        7
+      ],
+      "text": "  ↓ 3 ↓  ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        48,
+        7
+      ],
+      "text": "════╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        54,
+        7
+      ],
+      "text": "╞════",
+      "role": "road"
+    },
+    {
+      "at": [
+        48,
+        3
+      ],
+      "text": "╒═╤═╤═╤═╤═╕",
+      "role": "platform"
+    },
+    {
+      "at": [
+        48,
+        5
+      ],
+      "text": "╘═╧═╧═╧═╧═╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        55,
+        21
+      ],
+      "text": "NOODLES ↑",
+      "role": "brass"
+    },
+    {
+      "at": [
+        33,
+        6
+      ],
+      "text": "├──┘     └──┤",
+      "role": "road"
+    },
+    {
+      "at": [
+        23,
+        3
+      ],
+      "text": "─┬─",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        65,
+        6
+      ],
+      "text": " ┘  ┘  ┘",
+      "role": "seat"
     }
   ],
   "observations": [
@@ -565,7 +738,8 @@
         16,
         8
       ],
-      "text": "There are thumbprints in the brass at child height."
+      "text": "There are thumbprints in the brass at child height.",
+      "picture": "scene-ticket"
     },
     {
       "rect": [
@@ -598,7 +772,8 @@
         36,
         9
       ],
-      "text": "The clock above the hiring desk has a second dial."
+      "text": "Two bells. The grille in the middle breathes.",
+      "picture": "scene-dispatcher"
     },
     {
       "rect": [
@@ -607,7 +782,8 @@
         15,
         9
       ],
-      "text": "You see old rails under the shutter to the market."
+      "text": "Bean shoots come up through a split in a crate.",
+      "picture": "scene-shutter-1"
     },
     {
       "rect": [
@@ -616,7 +792,8 @@
         15,
         10
       ],
-      "text": "Blue stripe for the clinic. It runs under your feet."
+      "text": "Blue stripe for the clinic. It runs under your feet.",
+      "picture": "scene-platform-two"
     },
     {
       "rect": [
@@ -625,16 +802,28 @@
         16,
         10
       ],
-      "text": "You can read five older coats of paint on the sill."
+      "text": "You can read five older coats of paint on the sill.",
+      "picture": "scene-platform-three"
     },
     {
       "rect": [
         47,
         10,
-        32,
+        15,
         12
       ],
-      "text": "Grit packs the slots where the tickets used to go."
+      "text": "Wax from the stubs runs into the slot for tickets.",
+      "picture": "scene-shutter-2"
+    },
+    {
+      "rect": [
+        62,
+        10,
+        17,
+        12
+      ],
+      "text": "The pipes from the Sink still sweat.",
+      "picture": "scene-shutter-3"
     },
     {
       "rect": [
@@ -667,7 +856,27 @@
         "A strip of paint comes off on your sleeve. Four colours under it.",
         "All that white light. Your wrist still knows the weight of the tag."
       ],
-      "gatehouse": "shed-glass"
+      "gatehouse": "shed-glass",
+      "notices": [
+        [
+          "A notice with the corners folded",
+          "Patients travelling with an organ must give it the window seat. Present the yellow end of the case to the porter. Keep the end with the name towards you."
+        ],
+        [
+          "In pencil, beside the yellow mark",
+          "Don't let them take it away from you to weigh it. Put the whole case on the counter. Let them weigh your hand."
+        ],
+        [
+          "From the linen room",
+          "Whoever is taking the second pillow off the trolley, please also take a cover. There are clean ones in the short drawer at the bottom."
+        ],
+        [
+          "A ticket pressed flat in the frame",
+          "I made this trip with two hearts once. If you see me on the way back, ask me how many windows there are in the ward. I counted them for you."
+        ]
+      ],
+      "apron": "scene-platform-two",
+      "address": "Clinic Row. Please keep organs with you at all times."
     },
     "to-terraces-blocks": {
       "platform": "3",
@@ -676,8 +885,44 @@
         "Six bowls on a sill. A kitchen small enough to pass in a blink.",
         "In the window your face has a thousand other windows for a body."
       ],
-      "gatehouse": "shed-brass"
+      "gatehouse": "shed-brass",
+      "notices": [
+        [
+          "An exercise book under the rail",
+          "How many stairs from the tram to your door? I have eight getting home and nine coming out. My father says I count one twice."
+        ],
+        [
+          "The next page, in the same hand",
+          "I took chalk. Number one is next to the drain. Eight is under our mat. I went in backwards. Eight. I came out backwards. Nine."
+        ],
+        [
+          "A note in the margin",
+          "You step up onto the tram going out. On the way home I always lift you down."
+        ],
+        [
+          "On the back, in smaller letters",
+          "I know. We did this last year. I just wanted you to do it again."
+        ]
+      ],
+      "apron": "scene-platform-three",
+      "address": "Block Street. Lift small children down. Thank you."
     }
+  },
+  "landings": {
+    "Kestrel desk": [
+      [
+        38,
+        4
+      ],
+      [
+        37,
+        4
+      ],
+      [
+        39,
+        4
+      ]
+    ]
   },
   "ways": [
     [
@@ -696,7 +941,7 @@
       8,
       4,
       "Ticket office",
-      "Fares behind the glass. Refunds in a smaller hand on the back of each ticket."
+      "No fare. Read the next departures behind the glass and pick a platform to walk to."
     ],
     [
       38,
@@ -816,7 +1061,7 @@
     "Sunny Achterberg": {
       "detail": "A blue badge that hangs perfectly straight, even at a run.",
       "moments": [
-        "Achterberg points out a route with two fingers.",
+        "Achterberg counts on a hand with three fingers.",
         "You hear a firm tap on a hiring form."
       ],
       "night": "Achterberg lifts a pen and studies the timetable.",

@@ -774,7 +774,26 @@
         "On the glass, a child has drawn a house in the grease.",
         "You count fifty floors before the next block takes its place.",
         "The shed roof swallows the house, the blocks and the sky."
-      ]
+      ],
+      "notices": [
+        [
+          "On the back of a rent demand",
+          "For sale. One table with only one owner. Two cups, one missing a handle. Four chairs. You have to take them all. Top flat by the hatch."
+        ],
+        [
+          "A reply under it",
+          "If I buy the chairs can I leave them at yours till I get a bigger place?"
+        ],
+        [
+          "Another line, in red",
+          "All right. Table stays here too. Come and use it any evening. I have a pan."
+        ],
+        [
+          "Months of grease under the tape",
+          "Six for dinner tonight. Bring a bowl if you have one. Come anyway."
+        ]
+      ],
+      "address": "Central. You have done the hard part. Mind the gap."
     }
   },
   "landings": {

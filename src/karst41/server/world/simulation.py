@@ -27,6 +27,7 @@ from karst41.content.schema import Exit
 NIGHT_START_HOUR = 20  # Entity model 1.1: night lighting 20:00-06:00.
 NIGHT_END_HOUR = 6
 ON_FOOT = -1  # Local sign directory, a subpage of the city map.
+DEPARTURES = -2  # A local directory limited to the public tram gates.
 MENU_TIMEOUT_SECONDS = 60  # Terminal UI §4: contested/open menu timeout.
 
 
@@ -183,7 +184,8 @@ class ZoneSimulation:
         if candidates:
             ex = candidates[0]
             destination = self.world.zones.get(ex.target_zone)
-            focus = Focus(ex.id, destination.template.meta.name, 'go to') if destination else None
+            verb = 'board for' if ex.kind == 'tram' else 'go to'
+            focus = Focus(ex.id, destination.template.meta.name, verb) if destination else None
             return Interaction(focus, ex, ex.tile)
         if not street:
             # #211: an empty salvage node is not an E target here either.
@@ -194,9 +196,10 @@ class ZoneSimulation:
                 obj = objects[0]
                 if self.hides_focus(avatar, obj):
                     return Interaction(None, obj, obj.spec.tile)
-                verb = 'inspect'
+                verb = 'read' if obj.spec.params.get('timetable') else 'inspect'
                 if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter'):
-                    verb = 'use'
+                    verb = ('inspect' if obj.spec.params.get('unavailable_target')
+                            and obj.spec.params.get('inspect_verb') else 'use')
                     # The street's always-open counters have a notice
                     # instead of a latch. Never infer door state out of sight.
                     if (obj.spec.tile in actor.visible and not obj.spec.params.get('unavailable_target')
@@ -249,6 +252,9 @@ class ZoneSimulation:
                         self.log(session, str(notice))
                 elif not zone.set_door(obj.spec.id, not obj.open):
                     self.log(session, "The door won't move.")
+            elif obj.spec.params.get("timetable") and self.world.object_access(actor, obj.spec):
+                self.maps[session.id] = (0, DEPARTURES)
+                self.map_opened[session.id] = tick
             elif not self.use_object(session, avatar, obj):  # #316 G7: a table scene, when it takes E.
                 # #316 step 2 (G6): a fixture's `look` is what you see; anything else logs its name.
                 self.log(session, str(obj.spec.params.get("look") or obj.spec.params.get("name", obj.spec.id)))
@@ -425,13 +431,15 @@ class ZoneSimulation:
             self.stop_walking(session)
 
     def foot_input(self, session: Session, avatar: Avatar, frame: Frame,
-                   action: str, cursor: int) -> None:
-        signs = self.ways(avatar.zone, session)
+                   action: str, cursor: int, page: int = ON_FOOT) -> None:
+        office = page == DEPARTURES
+        signs = tram.gates(self.world.content, avatar.zone) if office else self.ways(avatar.zone, session)
+        prefix = "gate-" if office else "sign-"
         args = frame.data.get("args", {})
         if action == "menu_cursor" and type(args.get("delta")) is int:
-            self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), ON_FOOT)
+            self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), page)
         elif (action == "menu_select" and 0 <= cursor < len(signs)
-              and args.get("row") == f"sign-{cursor}" and session.fresh(frame.data.get("expected_revision"))):
+              and args.get("row") == f"{prefix}{cursor}" and session.fresh(frame.data.get("expected_revision"))):
             x, y, label, _ = signs[cursor]
             self.maps.pop(session.id)
             self.map_opened.pop(session.id, None)
@@ -489,8 +497,8 @@ class ZoneSimulation:
                 self.maps.pop(session.id, None)
                 self.map_opened.pop(session.id, None)
                 self.reset_view(session, avatar)
-            elif page == ON_FOOT:
-                self.foot_input(session, avatar, frame, action, cursor)
+            elif page in (ON_FOOT, DEPARTURES):
+                self.foot_input(session, avatar, frame, action, cursor, page)
             elif (action == "menu_select" and frame.data.get("args", {}).get("key") == "w"
                   and self.ways(avatar.zone) and session.fresh(frame.data.get("expected_revision"))):
                 self.maps[session.id] = (0, ON_FOOT)
@@ -618,7 +626,13 @@ class ZoneSimulation:
             elif session.id in self.maps:
                 cursor, page = self.maps[session.id]
                 body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"])
-                if page == ON_FOOT and (ways := self.ways(avatar.zone, session)):
+                if page == DEPARTURES and not tram.gates(self.world.content, avatar.zone):
+                    # An involuntary move can take the counter out of the picture.
+                    cursor, page = self.maps[session.id] = (0, None)
+                if page == DEPARTURES:
+                    kind, overlay = "menu", tram.office(self.world.content, avatar.zone, self.departures,
+                                                        now, night, avatar.actor.position, cursor)
+                elif page == ON_FOOT and (ways := self.ways(avatar.zone, session)):
                     kind = "menu"
                     name = self.world.content.zones[avatar.zone].meta.name
                     if cursor >= len(ways):  # A personal note has expired.
@@ -690,6 +704,10 @@ class ZoneSimulation:
             if avatar.travel:
                 stop = self.world.content.zones[avatar.travel.exit.target_zone].meta.name
                 body["boarding"] = stop
+                look = self.world.content.looks.get(avatar.zone)
+                service = look.services.get(avatar.travel.exit.id) if look else None
+                if service and service.notices and services:
+                    body["notices"] = [list(pair) for pair in service.notices]
                 seconds = max(0, int(avatar.travel.departure - int(now)))
                 body["hint"] = f"{stop} in {seconds}s  Move or Esc/B cancels boarding. Ctrl-X leaves."
             elif channel := avatar.actor.behaviour.get("channel"):

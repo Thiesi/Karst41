@@ -131,6 +131,12 @@ class Service:
     windows: tuple[str, str, str]
     platform: str = ""
     gatehouse: str = ""
+    address: str = ""
+    """One public address line for the ride. Silent if absent."""
+    apron: str = ""
+    """The public view from this platform, also on the ticket desk display."""
+    notices: tuple[tuple[str, str], ...] = ()
+    """Short text pairs to read on the platform. No ambient log traffic."""
 
 
 @dataclass(frozen=True)

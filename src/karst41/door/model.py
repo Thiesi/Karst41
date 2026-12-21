@@ -38,6 +38,7 @@ class Display:
         self.palette = Palette({}, resolve_tier(info.color_depth))
         self.presentation = presentation
         self.plan_only = False
+        self.platform_page = 0
         self.observing: str | None = None
         self.paint = Paint(self.palette)
         self.context = Context()
@@ -201,6 +202,11 @@ class Display:
         new_hit = self.body.get("me",{}).get("hit_serial")
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
+        if self.platform_page and (self.kind != 'zone' or frame.type in ('bye', 'prompt')
+                                   or not self.body.get('boarding') or not self.body.get('notices')
+                                   or old_zone != self.body.get('me', {}).get('zone')
+                                   or street.tactical(self.body)):
+            self.platform_page = 0
         if self.observing and (self.kind != 'zone' or frame.type in ('bye', 'prompt')
                                or old_zone != self.body.get('me', {}).get('zone')
                                or self.observing not in street.choices(self.body)):
@@ -297,8 +303,12 @@ class Display:
             rest.extend(['', '= switches between the street and a full-height floor plan.',
                          'In danger the plan opens to its full height.'])
         if self.presentation and self.kind == 'zone' and shown.get("street") and self._observe_key():
-            rest.extend([', looks at people in sight. Left and Right choose.',
-                         'Walk over with the walk key. E speaks to them in reach.'])
+            if shown.get('boarding'):
+                if shown.get('notices'):
+                    rest.append(', turns the platform notices. Move or Esc/B cancels boarding.')
+            else:
+                rest.extend([', looks at people in sight. Left and Right choose.',
+                             'Walk over with the walk key. E speaks to them in reach.'])
         if rest:
             rest += [''] * (-len(rest) % rows)  # The full legend, then the existing pages on a fresh page.
         return page + rest
@@ -346,6 +356,9 @@ class Display:
         if self.kind != "zone" or not self.presentation:
             return None
         if key == ',' and self._observe_key():
+            if self.body.get('boarding') and self.body.get('notices') and not street.tactical(self.body):
+                self.platform_page = (self.platform_page + 1) % (1 + len(self.body['notices']))
+                return []
             people = street.choices(self.body)
             if people:
                 index = people.index(self.observing) + 1 if self.observing in people else 0
@@ -473,6 +486,7 @@ class Display:
         if (key == '=' and self.presentation and effective_kind == 'zone'
                 and effective_body.get('street') and self._plan_key()):
             self.plan_only = not self.plan_only
+            self.platform_page = 0
             return []
         if (key == "escape" and effective_kind == "zone" and effective_body.get("aim")
                 and effective_body.get("target") and not effective_body.get("boarding")
@@ -729,7 +743,8 @@ class Display:
                     body = {**body, '_draft': self.prompt.text}
                 if kind == 'zone':
                     if body.get('street'):
-                        body = {**body, '_plan_only': self.plan_only and not self.observing,
+                        body = {**body, '_plan_only': self.plan_only and not self.observing and not self.platform_page,
+                                '_notice': self.platform_page,
                                 '_plan_key': self._plan_key(),
                                 '_observe_key': self.kind == 'zone' and self._observe_key(),
                                 '_observe': self.observing}

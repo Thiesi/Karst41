@@ -271,7 +271,26 @@
         "White sleeves on a line. Each one opens as the car goes by.",
         "In the dark glass you look like someone on the other side.",
         "The speakers crackle. You feel the bells through your heels."
-      ]
+      ],
+      "notices": [
+        [
+          "Property held at Central",
+          "A left shoe. A left shoe. A left shoe. A right shoe with a split. One black bag of salt. A set of keys on a ring of brass."
+        ],
+        [
+          "Below the list, a correction",
+          "Only two left shoes. One is for the right foot. Turn the sole over. I made it for him."
+        ],
+        [
+          "Further down, a thumb mark",
+          "The keys are mine. Someone has put new doors in the street. I will tell you every lock they used to open."
+        ],
+        [
+          "In the hand of a Kestrel clerk",
+          "Found a lock for the little one. Bottom drawer in the old ticket office. Your other shoe's in there."
+        ]
+      ],
+      "address": "Central. Lost property is your right. Please claim it."
     }
   },
   "ways": [

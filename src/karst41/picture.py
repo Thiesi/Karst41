@@ -10,7 +10,7 @@ from karst41.version import CONTENT_SCHEMA
 
 
 # Exact, fixed-width fields in public street illustrations. No expressions.
-DISPLAYS = frozenset(("{name}", "{lease}", "{clock}", "{grade}"))
+DISPLAYS = frozenset(("{name}", "{lease}", "{clock}", "{grade}", "{bell-2}", "{bell-3}"))
 
 
 @dataclass(frozen=True)

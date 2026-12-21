@@ -505,7 +505,7 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     services = body.get('timetable')
     if services and (body.get('boarding') or not street.tactical(body)):
         section("BOARDING" if body.get('boarding') else "NEXT TRAMS", "log_place")
-        for service in services:
+        for service in (services[:1] if body.get('boarding') else services):
             seconds = str(service["seconds"]) + 's'
             stop = str(service["stop"])
             prefix = service["gate"] + ' ' if service.get('gate') else ''

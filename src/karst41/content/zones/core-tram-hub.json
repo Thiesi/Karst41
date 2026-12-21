@@ -69,7 +69,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Kestrel ticket office"
+        "name": "Kestrel ticket office",
+        "timetable": true
       }
     },
     {
@@ -78,10 +79,11 @@
         38,
         4
       ],
-      "kind": "vendor",
+      "kind": "fixture",
       "essential": false,
       "params": {
-        "name": "Kestrel recruiter",
+        "name": "Kestrel cards",
+        "look": "A card slides down the brass chute. Ask for Sunny Achterberg at the far side of the desk. New boots welcome.",
         "inspect_verb": "look at"
       }
     },
@@ -133,7 +135,9 @@
       "params": {
         "open": true,
         "unavailable_target": "tramyard-market",
-        "name": "Construction boundary"
+        "name": "Market shutter",
+        "unavailable_text": "No service. In the pocket for timetables you find a seed packet. The date is six years past.",
+        "inspect_verb": "look at"
       }
     },
     {
@@ -146,7 +150,9 @@
       "params": {
         "open": true,
         "unavailable_target": "chapel-towers",
-        "name": "Construction boundary"
+        "name": "Chapel shutter",
+        "unavailable_text": "No service. A brass plate asks you to leave a light. Someone else has scratched a warning about the draught.",
+        "inspect_verb": "look at"
       }
     },
     {
@@ -159,7 +165,9 @@
       "params": {
         "open": true,
         "unavailable_target": "sink-rim",
-        "name": "Construction boundary"
+        "name": "Sink shutter",
+        "unavailable_text": "No service. Each time the pipes knock you hear the lock answer, a little farther down.",
+        "inspect_verb": "look at"
       }
     },
     {

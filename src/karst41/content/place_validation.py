@@ -10,6 +10,7 @@ from karst41.content.ids import display_width, valid_id
 from karst41.content.loader import ContentTree
 from karst41.content.places import (DEFAULT_THEME, ground_only_tiles, mark_cells, plain, public_tiles, region_tiles,
                                     theme_over, wall, water)
+from karst41.door.fit import wrap_text
 from karst41.door.palette import Palette
 from karst41.door.present.paint import BAND_STEP, Paint, light_distance
 
@@ -324,6 +325,21 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                         or image in indicators):
                     report('looks', zid, 'a departure indicator needs its own numbered gatehouse of at least 8 by 3')
                 indicators.add(image)
+            if service.address and (not service.address.isprintable() or '—' in service.address
+                                    or sum(map(display_width, service.address)) > 54
+                                    or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', service.address, re.I)):
+                report('looks', zid, 'a public address line must fit the ride in the city voice')
+            if service.apron:
+                drawing = tree.pictures.get(service.apron)
+                if not service.apron.startswith('scene-') or not drawing or not drawing.small:
+                    report('looks', zid, 'a platform view needs a public full and compact drawing')
+            if len(service.notices) > 6:
+                report('looks', zid, 'a platform carries up to six short notices')
+            for title, text in service.notices:
+                if (not title or not text or not title.isprintable() or not text.isprintable()
+                        or sum(map(display_width, title)) > 35 or len(wrap_text(text, 49)) > 4
+                        or '—' in title + text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', title + text, re.I)):
+                    report('looks', zid, 'a platform notice needs a title and up to four lines in the city voice')
             for line in service.windows:
                 if (not line or not line.isprintable() or sum(map(display_width, line)) > 68
                         or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):
