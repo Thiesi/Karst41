@@ -947,6 +947,10 @@ class Dialogue:
             tid: sorted(set(refs) & {o.ref for o in node.offers if o.kind == 'tell'})
             for tid, refs in told.items() if (node := self.content.dialogue.get(tid))
         }
+        if offer.keepsake:
+            # One bounded list in the same commit, in the order received.
+            earlier = self.core.contracts.panels.keepsakes(player.id)
+            progress['print_order'] = [*earlier, f'print:{talker.id}:{offer.ref}']
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
                                      self.commerce.caches, self.commerce.serial, spoken):
             raise ValueError('Let the current transfer settle before talking.')

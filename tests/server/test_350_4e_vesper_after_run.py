@@ -113,7 +113,7 @@ def run(game, caller, *, traced: bool = False, archive: bool = False, by: str = 
     leave(game, caller, lat, presence, by=by)
 
 
-def talk(game, caller, *, error: bool = False) -> str:
+def talk(game, caller, *, error: bool = False, keep_open: bool = False) -> str:
     """Open Vesper's page beside her; returns the id of the line she says."""
     dialogue = game.core.dialogue
     zone = game.core.world.zones['sodium-tin-halo']
@@ -142,7 +142,8 @@ def talk(game, caller, *, error: bool = False) -> str:
     if sid not in dialogue.menus:
         return ''
     text = dialogue.menus[sid].line
-    dialogue.close(caller.session)
+    if not keep_open:
+        dialogue.close(caller.session)
     return next(line.id for line in game.core.characters.content.dialogue['vesper'].lines if line.text == text)
 
 
@@ -358,6 +359,30 @@ def test_an_untraced_runner_hears_the_anyone_line_once_and_nobody_is_named(conte
     assert talk(game, noor) == USUAL
 
 
+@pytest.mark.parametrize("error", [False, True])
+def test_the_ring_is_only_for_the_caller_who_told_her(content, error: bool) -> None:
+    game, (noor, ida) = world(content, ("Noor", "Ida"))
+    meet(game, ida)
+    run(game, noor, archive=True)
+    assert talk(game, noor, keep_open=True) in FIRST
+    dialogue = game.core.dialogue
+    session = noor.session
+    vesper = content.dialogue["vesper"]
+    assert any(o.ref == "archive" for o in dialogue.offers(session, vesper))
+    dialogue.input(session, Frame("key", {"k": "k", "t": 0}), game.clock.now_tick())
+    game.commit_commerce(error=error)
+    game.step()
+    progress = Player.from_record(player_of(game, noor).record()).progress
+    assert ("archive" in progress.get("told", {}).get("vesper", ())) != error
+    assert not progress["core_runs"][HALO]["traced"]
+    dialogue.close(session)
+    assert talk(game, ida) == "after-run-anyone"
+    assert talk(game, noor) == ("after-run-anyone" if error else "remembered-ring")
+    assert talk(game, noor) == USUAL
+    run(game, noor, traced=True)
+    assert talk(game, noor) == "after-run-nothing"
+
+
 def test_a_caller_who_never_ran_hears_about_someone_elses_run_once(content):
     game, (noor, ida) = world(content, ('Noor', 'Ida'))
     meet(game, ida)
@@ -467,7 +492,7 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
                    # #316 G1: the night jobs' in-hand lines, one per work stage, where her job-in-hand lines sit.
                    'night-in-hand-envelope-0', 'night-in-hand-envelope-1', 'night-in-hand-ledger-0',
                    'night-in-hand-drones-0',
-                   'first-card', 'first', 'after-run-anyone',
+                   'first-card', 'first', 'remembered-ring', 'after-run-anyone',
                    'paper-due', 'letter-due', 'ration-break', 'ration-due', 'drones-due',
                    'own-copy', 'warm', 'paper-coat', 'paper-ration',
                    # #316 batch 3a: the two hook lines (one approved text) sit directly before first-done.
@@ -479,6 +504,7 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
     for took, lid in [*KNOWN.items(), ('nothing', 'after-run-nothing')]:
         assert lines[lid].when == (f'core_traced {HALO}', f'core_took {HALO} {took}')
     assert lines['after-run-anyone'].when == (f'core_run_recent {HALO}',)
+    assert lines['remembered-ring'].when == (f'core_run_recent {HALO}', 'told vesper archive')
 
 
 @pytest.mark.parametrize('text, message', [

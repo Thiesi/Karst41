@@ -150,6 +150,15 @@
       "required": true
     },
     {
+      "id": "remembered-ring",
+      "text": "Somebody was in my core tonight. I hope they had the sense to use a coaster. That ring you saw won't come off.",
+      "when": [
+        "core_run_recent lat-tin-halo",
+        "told vesper archive"
+      ],
+      "required": true
+    },
+    {
       "id": "after-run-anyone",
       "text": "Somebody was in my core tonight. Not you, I hope. I'd hate to be wrong about you.",
       "when": [
@@ -387,12 +396,12 @@
       ]
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "All those envelopes",
       "hotkey": "k",
       "ref": "archive",
       "invite": "Ask about the page you took.",
-      "asks": "I saw your old books. Why all the letters to the same nurse?",
+      "asks": "I saw a ring on a page of your old contracts. Why all the letters to the same nurse?",
       "when": [
         "copied lat-tin-halo halo-contract-archive"
       ]

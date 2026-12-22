@@ -200,14 +200,20 @@ class Panels:
     def keepsakes(self, pid: str) -> dict[str, Keepsake]:
         """Only this reader's saved replies can put a print in the book."""
         items: dict[str, Keepsake] = {}
+        progress = self.game.players[pid].progress
         content = self.owner.content
-        for voice, replies in self.game.players[pid].progress.get('told', {}).items():
+        for voice, replies in progress.get('told', {}).items():
             speaker = content.dialogue.get(voice)
             if speaker and content.active('dialogue', voice):
                 for offer in speaker.offers:
                     if offer.keepsake and offer.ref in replies:
                         items['print:'+voice+':'+offer.ref] = offer.keepsake
-        return items
+        # Saves sort dictionary keys. Keep the order of the visits to the
+        # printer separately. It can never put a new print in the book.
+        # Older books have no dates. File those first in a stable order.
+        order = dict.fromkeys(k for k in progress.get('print_order', ()) if k in items)
+        earlier = sorted(items.keys() - order.keys())
+        return {key: items[key] for key in (*earlier, *order)}
 
     def papers(self, pid: str) -> list[dict[str, Any]]:
         """Only papers the caller has actually acquired. Bind presentation
@@ -216,7 +222,8 @@ class Panels:
         """
         owner, player = self.owner, self.game.players[pid]
         rows = []
-        for eid, record in owner.state.journal.get(pid, {}).items():
+        records = owner.state.journal.get(pid, {})
+        for eid, record in sorted(records.items(), key=lambda pair: pair[1].get('observed_at', 0)):
             item = owner.content.evidence.get(eid)
             matches = item and item.asset == record['asset']
             title = item.heading if matches and item.heading else record['observation']
@@ -747,6 +754,8 @@ class Panels:
                                      if line in job.signing.notes.values()), None)
         if panel.tab == 'journal' and selected and not (panel.confirmation or settled):
             reader = self.game.players[session.player_id].name
+            if len(rows) > 1 and any(row['id'].startswith('print:') for row in rows):
+                actions.append({'key': 'n', 'label': 'last print'})
             if pages == 1:
                 # The door may reflow a complete paper. Longer sources use
                 # only the authoritative, paginated detail above.
@@ -818,6 +827,10 @@ class Panels:
         elif key == 'd' and panel.tab != 'journal':
             panel.tab = 'jobs' if panel.tab == 'done' else 'done'
             panel.cursor, panel.page = 0, 0
+        elif key == 'n' and panel.tab == 'journal':
+            # Patrols and a decant bill can follow the prints.
+            panel.cursor = max(i for i, row in enumerate(self.papers(pid)) if row['id'].startswith('print:'))
+            panel.prose, panel.page = False, 0
         elif key == 'p' and panel.tab == 'journal':
             panel.prose, panel.page = not panel.prose, 0
         elif selected.startswith('service:') and selected[8:] in owner.state.services.nodes:

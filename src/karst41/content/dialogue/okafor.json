@@ -262,7 +262,7 @@
       "kind": "tell",
       "hotkey": "p",
       "label": "Copy my first pay slip",
-      "asks": "The one from Vesper. For the pills.",
+      "asks": "This one. I got a stuck hatch open. They paid me.",
       "ref": "leave-pay",
       "follow": "ask-drawer",
       "when": [

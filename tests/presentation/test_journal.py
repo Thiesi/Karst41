@@ -57,6 +57,44 @@ def test_thumb_index_and_each_side_of_a_sheet(city: ContentTree, size: tuple[int
     assert r.display.kind == 'menu' and 'JOURNAL' not in r.display.body['title']
 
 
+def test_the_print_on_the_back_stays_there_across_a_sorted_save(city: ContentTree) -> None:
+    import json
+    r = Reader(city)
+    owner = r.game.core.contracts
+    pid = r.session.player_id
+    issue(r, city)
+    records = owner.state.journal[pid]
+    records['halo-tally']['observed_at'] += 42
+    r.player.progress.update(opening={'done': True, 'hints': []}, told={
+        'ration-clerk': ['dinner'], 'ivey': ['copy'], 'dolf': ['delivery']})
+    order = ['print:ration-clerk:dinner', 'print:ivey:copy', 'print:dolf:delivery']
+    r.player.progress['print_order'] = [*order, order[0], 'print:photographer:water']
+
+    def titles() -> list[str]:
+        return [row['cells'][1] for row in owner.panels.papers(pid)]
+
+    before = titles()
+    assert before[-3:] == ['The split shift', 'Nothing owing', 'In good order']
+    assert len(before) == 5
+
+    def saved(data: dict) -> dict:
+        return json.loads(json.dumps(data, sort_keys=True))
+
+    r.player.progress = saved(r.player.progress)
+    owner.state.journal[pid] = saved(records)
+    assert titles() == before
+    press(r, 'q')
+    assert 'n last print' in press(r, 'j')
+    assert 'NO FAULT FOUND' in press(r, 'p')
+    last = press(r, 'n')
+    assert 'In good order' in last and 'RECEIVED BY' in last and '5 of 5' in last
+    assert 'Nothing owing' in press(r, 'up')
+    assert 'The split shift' in press(r, 'up')
+    assert 'Observed:' in press(r, 'up')
+    del r.player.progress['print_order']
+    assert list(owner.panels.keepsakes(pid)) == sorted(order)
+
+
 def test_cover_reuses_neither_a_siblings_receipt_nor_a_reassigned_asset(city: ContentTree) -> None:
     r = Reader(city)
     owner = r.game.core.contracts

@@ -170,7 +170,12 @@
       "when": [
         "told ivey copy",
         "not_told stairwell-c-oduya paid-up"
-      ]
+      ],
+      "keepsake": {
+        "picture": "scene-pinned",
+        "title": "In the zero",
+        "caption": "There's a little paste left on your thumb. You find a sliver of silver paper stuck to it. The bit between two petals."
+      }
     },
     {
       "kind": "ask",

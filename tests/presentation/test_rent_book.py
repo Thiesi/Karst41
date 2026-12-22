@@ -72,6 +72,7 @@ def test_two_copies_and_one_flower(city: ContentTree, size: tuple[int, int]) -> 
     assert reader.display.body['keepsake']['picture'] == 'scene-zero'
     assert 'Nothing owing' in reader.screen() and 'MRS. ODUYA' in reader.screen()
     assert reader.player.progress['told'] == {'ivey': ['copy']}
+    assert reader.player.progress['print_order'] == ['print:ivey:copy']
     settle('escape')
     place(reader.game, reader.client, STREET, (71, 25))
     settle()
@@ -81,8 +82,12 @@ def test_two_copies_and_one_flower(city: ContentTree, size: tuple[int, int]) -> 
     settle('e')
     failed_exchange()
     assert RESIDENT not in reader.player.progress['told']
+    assert reader.player.progress['print_order'] == ['print:ivey:copy']
     settle('w')
-    assert 'flower in that zero' in reader.screen()
+    # The answer now sits under the print. It wraps after "flower" on the big screen.
+    words = ' '.join(reader.screen().replace('║', ' ').split())
+    assert "Hold the corners. I'll do the paste. Oh, look at that. I could put a flower in that zero." in words
+    assert 'In the zero' in words and 'Q then J' in words
     settle('escape')
     assert reader.display.body['street']['scene'] == 'scene-pinned'
     assert 'R. IVEY' in reader.screen()
@@ -95,6 +100,10 @@ def test_two_copies_and_one_flower(city: ContentTree, size: tuple[int, int]) -> 
     settle('q')
     settle('j')
     assert 'Nothing owing' in reader.screen()
+    assert 'n last print' in reader.screen()
+    settle('n')
+    assert all(word in reader.screen() for word in ('In the zero', 'R. IVEY', 'two petals'))
+    assert reader.player.progress['print_order'] == ['print:ivey:copy', 'print:stairwell-c-oduya:paid-up']
     assert reader.player.progress['told'] == {'ivey': ['copy'], RESIDENT: ['paid-up']}
     assert list(reader.player.inventory) == original
     assert LAST in owner.state.engine.completed[pid]
