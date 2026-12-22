@@ -57,17 +57,35 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
     result, rows = run_matrix(repo_root, inspect_focus=inspect)
     baseline = json.loads(Path(__file__).with_name('interaction-baseline.json').read_text())
     # The unmodified base was run separately with its own code and content.
-    # Retain ALL original positions, ALL J outcomes and every physical
-    # transition. E now opens conversations, signs, boards and counters.
+    # Retain ALL original positions and ALL J outcomes. At two desks a
+    # former alias for J now opens the named menu. Check both outcomes.
     trial = json.loads(Path(__file__).with_name('living-interaction.json').read_text(encoding='utf-8'))
     assert baseline['sha256'] == trial['prior']
     shared = []
+    desks = {'core-precinct': (42, 19, 'bounties', 'bounty-desk'),
+             'sodium-tin-halo': (9, 14, 'market', 'halo-market-board')}
+    jacks = {(z, p, transport): outcome for z, p, jacked, action, transport, outcome in rows
+             if not jacked and action == 'jack' and z in desks}
+    changed = 0
     for z, p, jacked, action, transport, outcome in rows:
         if list(p) in trial['added_tiles'].get(z, ()):
             continue
         if action == 'interact':
+            if not jacked and z in desks:
+                x, y, kind, terminal = desks[z]
+                if max(abs(x - p[0]), abs(y - p[1])) <= 1:
+                    panel = outcome['menus']['market']
+                    assert (panel['kind'], panel['terminal']) == (kind, terminal)
+                    assert not (outcome['presence'] or outcome['travel'] or outcome['waiting'] or outcome['pending'])
+                    assert outcome['body'] == [z, *p, 'normal', 130, 70]
+                    # Compare the original E/J physical transition against
+                    # the remaining J at exactly this tile and transport.
+                    outcome = jacks[z, p, transport]
+                    assert outcome['presence'] and outcome['body'][3] == 'jacked'
+                    changed += 1
             outcome = {k: outcome[k] for k in ('body', 'presence', 'travel', 'waiting')}
         shared.append([z, p, jacked, action, transport, outcome])
+    assert changed == 2 * 9 * 2  # both desks, nine approaches, key and intent
     assert len(shared) == baseline['cases']
     encoded = json.dumps(shared, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
     assert sha256(encoded).hexdigest() == trial['unchanged']

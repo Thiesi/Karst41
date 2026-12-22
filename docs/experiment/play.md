@@ -78,6 +78,9 @@ and around the corner. You can try out a body before signing for it.
 | P | Check your papers. Look for what you took from the rack. |
 | I | Check what you're carrying. |
 | J | Use a jack. Your body stays behind. |
+| F9 | Public services at a terminal. Look for notices or offers. |
+| Tab | Pick a target. After firing at a hostile, stay on threats. |
+| Shift-Tab | Deliberately include other people in the cycle. |
 | Ctrl-P | Read back what you missed. |
 
 Some controls appear only once you've signed. The street is live while

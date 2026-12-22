@@ -1,0 +1,108 @@
+"""Game 5.6. A desk reachable by its own name, with the wire still on J."""
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from karst41.content.loader import ContentTree, load_content
+from karst41.content.validate import validate
+from karst41.server.protocol import Frame
+from tests.character_helpers import place
+from tests.presentation.test_plaza import press
+from tests.world.test_arrival import beside, choose
+from tests.world.test_on_foot import Reader
+
+
+@pytest.fixture(scope="module")
+def city() -> ContentTree:
+    return load_content(Path("src/karst41/content"))
+
+
+@pytest.mark.parametrize("zone,spot,position,number,label,kind", [
+    ("sodium-tin-halo", (8, 14), (9, 13), "5", "Halo market board", "market"),
+    ("core-precinct", (41, 19), (42, 18), "3", "Bounty desk", "bounties"),
+])
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_5_6_three_ways_at_the_same_socket(city: ContentTree, zone: str,
+        spot: tuple[int, int], position: tuple[int, int], number: str, label: str, kind: str,
+        size: tuple[int, int]) -> None:
+    r = Reader(city, zone, spot, size)
+    core = r.game.core
+    menus = core.market.views.menus
+    beside(r, "npc-civilian", position)
+    # A conversation takes precedence until the visitor chooses the desk.
+    assert r.display.body["focus"]["id"] == "0:bystander"
+    choose(r, number)
+    action, jack = core.interaction_views(r.session)
+    assert action and jack and action["id"] == jack["id"]
+    assert action["label"] == label and (action["verb"], jack["verb"]) == ("open", "jack in at")
+    keys = r.screen().splitlines()[-2]
+    assert all(f in keys for f in ("E open " + label, "J jack in at " + label, "F9 services"))
+    before = r.player.chits_hand, r.player.chits_bank
+    assert kind.upper() in press(r, "e")
+    assert menus[r.session.id].kind == kind and r.player.id not in core.lattice.presences
+    assert core.interaction_views(r.session) == (None, None)
+    press(r, "escape")
+    assert r.session.id not in menus
+    press(r, "f9")
+    assert menus[r.session.id].kind == "terminal"
+    press(r, "b")
+    assert r.session.id not in menus
+    press(r, "j")
+    assert r.player.id in core.lattice.presences
+    assert r.session.id not in menus
+    assert r.actor.position == spot and (r.player.chits_hand, r.player.chits_bank) == before
+
+
+@pytest.mark.parametrize("blocked", ["prompt", "map", "away", "unread"])
+def test_a_desk_choice_cannot_be_carried_away(city: ContentTree, blocked: str) -> None:
+    r = Reader(city, "sodium-tin-halo", (8, 14))
+    core = r.game.core
+    e = Frame("key", {"k": "e"})
+    choice = core.resolve_interaction(r.session, e)
+    assert choice and choice.choice.kind == "desk"
+    if blocked == "prompt":
+        r.session.pending_prompts["market"] = "fixture"
+    elif blocked == "map":
+        r.go("m")
+    elif blocked == "away":
+        place(r.game, r.client, "core-precinct", (41, 19))
+    else:
+        core.commerce.unread = lambda _: True
+    assert choice.route.handler(r.session, e, r.game.clock.now_tick(), interaction=choice.choice)
+    assert not core.market.views.menus and not core.lattice.presences
+
+
+@pytest.mark.parametrize("errand", [False, True])
+def test_the_notices_key_survives_the_end_of_the_row(city: ContentTree, errand: bool) -> None:
+    r = Reader(city, "core-plaza", (68, 29), errand=errand)
+    beside(r, "npc-civilian", (68, 30))
+    row = r.screen().splitlines()[-2]
+    assert "F9 notices" in row and "J jack in at" in row
+    press(r, "f9")
+    assert "Notices" in r.screen()
+    press(r, "enter")
+    assert r.game.core.market.views.menus[r.session.id].kind == "notices"
+
+
+@pytest.mark.parametrize("bad,params", [
+    ("vendor", {"name": "Shop", "desk": "market"}),
+    ("terminal", {"desk": "market"}),
+    ("terminal", {"name": "Shop", "desk": "trader"}),
+    ("terminal", {"name": "Board", "desk": "market", "contract_handler": "vesper"}),
+])
+def test_validate_named_desk(city: ContentTree, bad: str, params: dict[str, str]) -> None:
+    key = "sodium-tin-halo"
+    zone = city.zones[key]
+    objects = tuple(replace(o, kind=bad, params=params) if o.id == "halo-market-board" else o
+                    for o in zone.meta.objects)
+    wrong = replace(zone, meta=replace(zone.meta, objects=objects))
+    assert "desk needs a named" in str(validate(replace(city, zones={**city.zones, key: wrong})))
+
+
+@pytest.mark.parametrize("label,target", [("Unknown", "halo-market-board"), ("Market", "halo-contract-board"),
+                                          ("Vesper's end", "vesper"), ("Signal cabinet", "wrong")])
+def test_validate_public_sign(city: ContentTree, label: str, target: str) -> None:
+    key = "sodium-tin-halo"
+    look = replace(city.looks[key], self_service={label: target})
+    assert "self-service needs" in str(validate(replace(city, looks={**city.looks, key: look})))

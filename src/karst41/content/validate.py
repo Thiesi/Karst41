@@ -665,6 +665,11 @@ class _Validator:
                 self.report(*owner, "look belongs on a fixture or vat, and a fixture needs a look", obj.id)
             elif look is not None and not (isinstance(look, str) and look.strip() and "\n" not in look):
                 self.report(*owner, "look must be one line of text", obj.id)
+            if "desk" in obj.params and (obj.kind != "terminal"
+                    or obj.params["desk"] not in ("market", "bounties")
+                    or not isinstance(obj.params.get("name"), str) or not obj.params["name"].strip()
+                    or obj.params.get("contract_handler")):
+                self.report(*owner, "desk needs a named market or bounties terminal without a handler", obj.id)
             # G5: a terminal may carry notices, each one whole log entry.
             notices = obj.params.get("notices")
             if notices is not None and (obj.kind != "terminal" or not isinstance(notices, list) or not notices

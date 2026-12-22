@@ -608,6 +608,16 @@ substitutes a lower-priority visible target. Actor labels use the same
 per-caller name disclosure as the rest of the view. Queries never open
 menus, discover cells, grant loans, queue writes or emit messages.
 
+In the local experiment, game §5.6 gives the public sign you
+just chose a vote between eligible street actions. It names no
+actor and confers no permission. A `self_service` entry pairs a
+public sign with the named counter at that tile. A staffed shop
+without one still leads with its keeper. A terminal's fallback query and
+handler can offer an authored `desk` (market or bounties). A named
+public terminal without a contract handler can host that service.
+The market rechecks access at dispatch. Service inputs continue
+through the existing revision, request and payment checks.
+
 The composed decision supplies the selected handler's target. Earlier
 handlers still run in order, including existing modifier synchronisation
 and forced exits before they pass input onward. The hint uses the

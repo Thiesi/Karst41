@@ -313,6 +313,16 @@ class Display:
             rest += [''] * (-len(rest) % rows)  # The full legend, then the existing pages on a fresh page.
         return None, page + rest
 
+    @staticmethod
+    def _services(body: dict[str, Any]) -> str:
+        # Keep the server's own F9 help group near the socket, including
+        # while working. A silent/undisclosed jack adds no special cue.
+        if (body.get('jack_focus') or {}).get('label'):
+            for group in body.get('hint', '').split('  '):
+                if group in ('F9 services', 'F9 notices'):
+                    return group
+        return ''
+
     def _exploration(self, body: dict[str, Any], hint: str) -> str:
         """Replace only the generic weapon list on a quiet, illustrated street.
 
@@ -333,6 +343,9 @@ class Display:
         moving = ''.join(bound_key(self.keymap, self.selected_keymap, f'move_{direction}')
                          for direction in ('up', 'down', 'left', 'right'))
         groups = [moving + ' walk'] if moving else []
+        if services := self._services(body):
+            hint = hint.replace('  ' + services, '')
+            groups.insert(0, services)
         if foot := body.get('on_foot'):
             groups.append(foot['key'] + (' to mark' if foot['mark'] else ' places'))
             if not self.layout.wide and foot['mark'] and foot.get('map'):
@@ -365,6 +378,8 @@ class Display:
             here = chrome.focus_hint(raw, room, context, fit_all=True, add_help=False)
             first = '  '.join(filter(None, (first, here)))
         groups = [first] if first else []
+        if services := self._services(body):
+            groups.append(services)
         foot = body.get('on_foot') or {}
         if foot and not ways and not foot.get('reached') and not street.tactical(body):
             label = ' focus mark' if foot.get('close') else ' walk to mark' if foot['mark'] else ' places'
@@ -773,6 +788,10 @@ class Display:
                 hint = self._observe_hint(shown)
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
                 hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
+                if zone_hint and (services := self._services(shown)):
+                    offered = hint + '  ' + services
+                    if display_width(offered) <= self.layout.hint.width:
+                        hint = offered
             elif zone_hint and shown.get("aim"):
                 hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [],
                                          fit_all=True, add_help=False)

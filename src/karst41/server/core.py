@@ -302,7 +302,10 @@ class Core:
             ('combat', self.combat), ('fabrication', self.fabrication), ('commerce', self.commerce),
             ('npcs', self.npcs), ('chat', self.chat)) if owner is not None]
         if self.lattice:
-            routes.append(InputRoute('terminal', self.lattice.terminal_input, self.lattice.terminal_interaction))
+            # One fallback after counters and conversations. J still belongs
+            # to the Lattice, including at a terminal with a public desk.
+            terminals = self.market.views if self.market else self.lattice
+            routes.append(InputRoute('terminal', terminals.terminal_input, terminals.terminal_interaction))
         if self.simulation is not None:
             routes.append(InputRoute('simulation', self.simulation.input, self.simulation.interaction, True))
         elif self.characters is not None:
@@ -324,8 +327,8 @@ class Core:
                             routes: list[InputRoute] | None = None) -> ResolvedInteraction | None:
         # Game 5.6 / architecture 5.5.2 (#211). An exit underfoot can
         # pass physical dialogue, adjacent commerce and adjacent salvage.
-        # A public exit explicitly walked to can pass a bystander or
-        # a nearby cabinet inspection. No promotion past using the latch.
+        # A posted exit or desk explicitly walked to can pass a bystander
+        # or a nearby inspection. No promotion past using the latch.
         # Even an empty open-screen marker remains a barrier.
         sim = self.characters.sim if self.characters else self.simulation
         avatar = sim.avatars.get(session.user_id) if sim else None
@@ -349,6 +352,16 @@ class Core:
                 if guided and not choice.value.hidden and choice.tile in stop.goals:
                     return result
                 return first
+            if (guided and not stop.following and choice.focus and choice.tile in stop.goals
+                    and choice.tile in avatar.actor.visible
+                    and (choice.kind in ('hardware', 'vendor', 'desk') or route.name == 'commerce')
+                    and (look := sim.world.content.looks.get(stop.zone))
+                    and look.self_service.get(stop.title) == choice.focus.id):
+                # The sign explicitly names a machine or counter. Ordinary
+                # staffed shops keep the person who can talk as well as sell.
+                obj = sim.world.zones[stop.zone].objects.get(choice.focus.id)
+                if obj and sim.world.object_access(avatar.actor, obj.spec):
+                    return result
             if choice.kind == 'dialogue' and choice.tile is not None:
                 if not choice.actor_id:
                     guided = False

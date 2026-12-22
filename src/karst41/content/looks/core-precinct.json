@@ -52,10 +52,11 @@
     "marshal-office": "Marshal",
     "kestrel-bank": "Bank"
   },
+  "self_service": {"Bounty desk": "bounty-desk"},
   "ways": [
     [27, 3, "Work desk", "A rack of clipboards from the Wardens. Check the fine print before you sign."],
     [5, 3, "Quartermaster", "Protection has a price. The armour samples have a hole drilled through the chest."],
-    [42, 19, "Bounty desk", "A row of faces printed small enough to fit a wallet."],
+    [42, 19, "Bounty desk", "Little prints the size of a wallet. A price under each face. No name on the offer."],
     [15, 6, "Clinic", "Under the red lamp. Two curtains and a narrow bed."],
     [24, 21, "Meridian Plaza", "Take the stair out under the cameras."]
   ],

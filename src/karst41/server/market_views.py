@@ -1,10 +1,10 @@
 """Server-owned terminal, market and anonymous bounty menus."""
 
-from karst41.server.interaction import Interaction
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from karst41.server.clock import TICK_HZ
+from karst41.server.interaction import Interaction, object_interaction
 from karst41.server.loop import TickContext
 from karst41.server.items import ItemInstance
 from karst41.server.market import Listing
@@ -49,7 +49,7 @@ class Views:
                 terminal = owner.terminal(session)
             except ValueError:
                 return
-            # #316 step 2 (G5, presentation lead 7434997714): E jacks in, so F9 is the way to the notices.
+            # F9 also works at the two terminals which advertise a specific service.
             notices = getattr(getattr(terminal, 'spec', None), 'params', {}).get('notices')
             body['hint'] = body.get('hint', '')+('  F9 notices' if notices else '  F9 services')
         owner.sim.crew_view = decorate
@@ -337,6 +337,34 @@ class Views:
                 action = 'buyout' if key == 'u' else 'cancel'
                 panel.confirmation = action, {'listing': row}, f'Buyout total {listing.buyout} chits. Your existing bid escrow counts toward it.' if key == 'u' else 'Cancel this unsold listing? Its weight returns to your inventory.'
 
+    def available(self, session: Session) -> bool:
+        return (self.owner.commerce.ready(session) and not session.pending_prompts
+                and session.id not in self.owner.sim.external_views and session.id not in self.owner.sim.maps)
+
+    def terminal_interaction(self, session: Session, frame: Frame) -> Interaction | None:
+        """The ordinary physical E fallback. A named desk leads with its work."""
+        choice = self.owner.lat.terminal_interaction(session, frame)
+        if not choice or not choice.value or choice.actor_id or not choice.value.spec.params.get('desk'):
+            return choice
+        if not self.available(session):
+            return Interaction(kind='desk')
+        return replace(object_interaction(choice.value), kind='desk')
+
+    def terminal_input(self, session: Session, frame: Frame, tick: int, *,
+                       interaction: Interaction | None = None) -> bool:
+        if not interaction or interaction.kind != 'desk':
+            return self.owner.lat.terminal_input(session, frame, tick, interaction=interaction)
+        if interaction.value and self.available(session):
+            # Neither the service nor the terminal comes from the caller.
+            # Nothing changes hands here. The normal market menu owns writes.
+            try:
+                terminal = self.owner.terminal(session, interaction.value.spec.id)
+            except ValueError:
+                return True
+            if terminal is interaction.value:
+                self.menus[session.id] = Panel(terminal.spec.params['desk'], terminal.spec.id, tick)
+        return True
+
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         return Interaction() if session.player_id in self.owner.game.players and session.id in self.menus else None
 
@@ -353,8 +381,7 @@ class Views:
             and (selection_key == 'c' or selection_key == 'enter' and args.get('row') == 'market_delivery'))
         try:
             if key == 'f9' and not panel:
-                if (not self.owner.commerce.ready(session) or session.pending_prompts
-                        or session.id in self.owner.sim.external_views or session.id in self.owner.sim.maps):
+                if not self.available(session):
                     return False
                 try:
                     terminal = self.owner.terminal(session)

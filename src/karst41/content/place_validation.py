@@ -229,6 +229,13 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
 
         destinations_by_name = {label: (x, y) for x, y, label, _ in look.ways}
         exits = {ex.tile for ex in zone.meta.exits}
+        for label, oid in look.self_service.items():
+            obj = next((o for o in zone.meta.objects if o.id == oid), None)
+            if (not obj or not obj.params.get('name') or obj.tile != destinations_by_name.get(label)
+                    or obj.params.get('contract_handler')
+                    or not (obj.kind in ('bank', 'hardware') or obj.kind == 'vendor' and obj.params.get('vendor')
+                            or obj.kind == 'terminal' and obj.params.get('desk'))):
+                report('looks', zid, 'self-service needs a named counter at its public sign')
         for label, counter in look.counters.items():
             anchor = destinations_by_name.get(label)
             if (not anchor or anchor in exits or label in look.entrances or label in look.landings

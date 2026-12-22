@@ -481,14 +481,10 @@
     "to-tram-hub": "Tram Hub",
     "to-terraces-blocks": "Block Street"
   },
+  "self_service": {"Kestrel bank": "kestrel-bank", "Ostrom showroom": "plaza-general-vendor"},
   "landings": {
-    "Ostrom showroom": [[76, 5]],
-    "Kestrel bank": [
-      [
-        9,
-        5
-      ]
-    ],
+    "Ostrom showroom": [[76, 5], [75, 5], [76, 4], [77, 5]],
+    "Kestrel bank": [[9, 5], [8, 4], [8, 5], [8, 6]],
     "Street photographer": [
       [
         66,

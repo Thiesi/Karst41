@@ -8,7 +8,7 @@ from karst41.content.loader import ContentTree, load_content
 from karst41.content.validate import validate
 from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
-from tests.character_helpers import place
+from tests.character_helpers import create, place
 from tests.presentation.test_plaza import press
 from tests.server.test_event_engine import advance, force
 from tests.world.test_on_foot import Reader
@@ -125,3 +125,62 @@ def test_a_shared_sign_cannot_advertise_an_unrelated_door(city: ContentTree) -> 
     look = city.looks["terraces-blocks"]
     wrong = replace(look, entrances={"Lobby": ((17, 24), (45, 2))})
     assert "distinct public doors" in str(validate(replace(city, looks={**city.looks, look.id: wrong})))
+
+
+def choose(r: Reader, key: str) -> None:
+    for k in ("m", "w", key, "enter"):
+        r.go(k)
+    for _ in range(90):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    assert not r.avatar.walking
+
+
+@pytest.mark.parametrize("zone,spot,other,position,number,label,identifier", [
+    ("core-plaza", (9, 5), "npc-civilian", (9, 6), "5", "Kestrel bank", "kestrel-bank"),
+    ("core-plaza", (76, 5), "npc-civilian", (76, 4), "7", "Ostrom Showroom", "plaza-general-vendor"),
+    ("sodium-tin-halo", (25, 7), "npc-cast-dolf", (24, 7), "4", "Tin Halo hardware", "halo-cabinet-hardware"),
+])
+def test_5_6_turn_from_a_neighbour_to_a_desk_and_back(city: ContentTree, zone: str,
+        spot: tuple[int, int], other: str, position: tuple[int, int], number: str, label: str, identifier: str) -> None:
+    r = Reader(city, zone, spot)
+    beside(r, other, position)
+    assert r.display.body["focus"]["id"] == "0:bystander"
+    choose(r, number)
+    assert r.actor.position == spot and r.display.body["focus"]["label"] == label
+    press(r, "e")
+    core = r.game.core
+    if number == "4":
+        assert core.lattice.interlock.menus[r.session.id] == (zone, identifier, False)
+    else:
+        assert core.commerce.menus[r.session.id].target == identifier
+    press(r, "escape")
+    assert r.display.body["focus"]["label"] == label
+    # Already within reach. Look offers E directly, without a walk.
+    # This conversation attaches to the selected person even while
+    # the ordinary street action still refers to the desk.
+    r.go(",")
+    assert r.display.observing == "0:bystander"
+    shown = r.display.body["street"]["people"][r.display.observing]
+    assert shown["beside"] and shown["talk"] and "E talk" in r.screen()
+    assert r.display.body["focus"]["label"] == label
+    words = press(r, "e")
+    assert r.display.kind == "menu"
+    assert ("Dolf" if number == "4" else "Plaza resident") in words
+
+
+@pytest.mark.parametrize("counter,key,name", [((9, 5), "5", "Kestrel bank"), ((76, 5), "7", "Ostrom Showroom")])
+def test_5_6_another_caller_at_the_wicket(city: ContentTree, counter: tuple[int, int], key: str, name: str) -> None:
+    r = Reader(city, "core-plaza", (counter[0], 10))
+    first = r.game.connect({"user_id": 2, "handle": "Window", "node_name": "P2"})
+    create(r.game, first, name="Window", card="none")
+    place(r.game, first, "core-plaza", counter)
+    for _ in range(8):
+        r.advance()
+    choose(r, key)
+    assert r.actor.position != counter
+    assert r.manager.sim.avatars[first.session.user_id].actor.position == counter
+    assert r.display.body["focus"]["label"] == name
+    press(r, "e")
+    assert r.game.core.commerce.menus[r.session.id].kind == ("bank" if key == "5" else "vendor")

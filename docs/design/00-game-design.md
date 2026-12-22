@@ -333,10 +333,13 @@ Real time, cooldown-based, server-resolved.
 
 **Local experiment only, pending adoption.** On foot, forward cycling
 stays on visible hostiles even between exchanges or out of weapon
-range. Use the disposition shown under TARGET, respecting cover. With
-no hostile in sight, forward cycling clears during an exchange and
-selects normally when the exchange ends. Reverse cycles everyone in
-reach of your own sight. A held trigger never follows a target change.
+range. Use the disposition shown under TARGET, respecting cover.
+If the last threat disappears during an exchange, forward cycling
+clears the selection. After firing at a selected hostile, hit or
+miss, keep that protection even after the exchange ends. Training
+is separate. Reverse cycling deliberately selects from everyone
+in sight. Use it or leave the street to release the protection.
+A held trigger never follows a target change.
 
 - **Target** the nearest hostile or cycle. Fire with one key. A weapon has
   range, base damage, cooldown (0.5 to 3.0 s), accuracy, ammo type, and
@@ -817,6 +820,16 @@ Credential refusals name the missing credential; a disabled control
 reports that the machinery is locked. Every destination retains
 its ordinary outward route; an authorized ride already in flight still
 completes if a permission later expires.
+
+**Local experiment only, pending adoption.** An arrival at a sign
+can prefer its visible, reachable desk to incidental conversation
+or the inspection of nearby hardware. Choosing the person again
+turns you back. The tie-breaker ends when you move. The same
+holds for the posted public exit. A terminal with a named public
+desk offers its service on Interact in place of its usual jack
+shortcut. The Halo market board opens offers. The precinct's
+bounty desk opens bounties. Both keep the jack and services keys.
+A desk opens a menu. No purchase, post or jack occurs on arrival.
 
 Trams depart every 90 seconds on a stable UTC schedule. Waking a zone or
 restarting the service does not restart that schedule. S15 may hold a

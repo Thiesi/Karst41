@@ -701,6 +701,11 @@ host a contract board. E retains the existing board or jack interaction.
 In services, M opens the market, O bounties, J the jack and C delivery
 collection. On a terminal with posted notices, a Notices row comes first,
 N reads them, and the hint says F9 notices.
+
+In the local experiment, at the market and bounty desks E
+opens the indicated service and J still jacks in (Ctrl-O on vi).
+Keep the server's F9 hint near the jack, ahead of ordinary map
+and inventory help when there is room.
 Outside menus, M remains the map, O drone commands and C chat. The market
 uses D to bid, U to buy out, L to list, M for own listings, C to collect,
 K to cancel, F to filter class and S to sort. Esc/B leaves every screen

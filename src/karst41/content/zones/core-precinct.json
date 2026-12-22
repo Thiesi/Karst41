@@ -83,7 +83,8 @@
       "kind": "terminal",
       "essential": false,
       "params": {
-        "name": "Bounty desk"
+        "name": "Bounty desk",
+        "desk": "bounties"
       }
     },
     {

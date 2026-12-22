@@ -133,7 +133,7 @@
     ]
   },
   "expected": {
-    "sha256": "a58d53ef803455b55565e9677d9b63499ece1841a5176eb38eb89f42b41cbd1e",
+    "sha256": "8bc3705e0dbfc89c763ebd6dee55b0b73b65932a3403485b364f55dbe3a03082",
     "cases": 11528,
     "zones": [
       "core-plaza",
@@ -338,11 +338,19 @@
       ],
       [
         "open",
+        "Bounty desk"
+      ],
+      [
+        "open",
         "Corner grocer"
       ],
       [
         "open",
         "Halo bar"
+      ],
+      [
+        "open",
+        "Halo market board"
       ],
       [
         "open",

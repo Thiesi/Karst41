@@ -219,6 +219,8 @@ class Look:
     """Interior signs. Show only after this caller has seen the tile."""
     counters: dict[str, str] = field(default_factory=dict)
     """Continue through a posted door to this vendor once it is in sight."""
+    self_service: dict[str, str] = field(default_factory=dict)
+    """Explicit directory sign to counter id. A conversation has priority elsewhere."""
     people: dict[str, Bystander] = field(default_factory=dict)
     marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA

@@ -59,6 +59,7 @@ def outcome(game: HeadlessServer, client: Any, consumed: str) -> dict[str, Any]:
     zone = core.world.zones[actor.zone or avatar.zone]
     menus = {}
     for name, mapping in (
+        ('market', core.market.views.menus),
         ('commerce', core.commerce.menus), ('housing', core.apartments.menus),
         ('factions', core.factions.menus), ('contracts', core.contracts.panels.menus),
         ('relays', core.relays.views.menus), ('workshop', core.fabrication.menus),
@@ -131,7 +132,7 @@ def run_matrix(root: Path, *, verify: bool = True,
     observed: list[str] = []
     owners = {name: getattr(core, name) for name in ORDER
               if name not in ('wake', 'interlock', 'terminal', 'characters')}
-    owners.update(wake=core.characters, interlock=lat.interlock, terminal=lat, characters=core.characters)
+    owners.update(wake=core.characters, interlock=lat.interlock, terminal=core.market.views, characters=core.characters)
     for name in ORDER:
         owner = owners[name]
         attr = {'terminal': 'terminal_input', 'wake': 'wake_input'}.get(name, 'input')
