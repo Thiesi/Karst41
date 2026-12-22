@@ -276,6 +276,7 @@ fixtures and intentional changes to the screens.
 | `b6aad354` | 5,329 | 5 | 0 | Clinic fixture, Block Street arrival, interaction comparison and a short toast. |
 | `2ee9b3fc` | 5,432 | 6 | 10 | Card wrap, routes, shared geometry, extra lines and the relay fixture. |
 | `f9469364` | 5,495 | 7 | 0 | F9 on three Plaza pictures and four keyboard checks. |
+| `f5887580` | 5,611 | 3 | 0 | A bounty panel, the escort's saved stage and leaving an uplink during a survey. |
 
 * `6c26fdcb` handled the startup case. The test kept its two seconds.
 * The [change record](changes.md) covers the street and action
@@ -290,17 +291,37 @@ fixtures and intentional changes to the screens.
   two 80-column views and row 49 of the 132-column view changed.
   At the hatch both sets of controls still give both times. F9
   now displaces the kit reminder when the line fills.
+* At `ee18dcfe` I replaced two test stand-ins with the actual
+  target panel and the actual escort progress, including the way
+  the game identifies a unit. The tests still require a body
+  without a name to stay off the bounty board and an unseen
+  courier in another district to keep its location private.
+* The third failure involved a real conflict. At the Spire uplink
+  the key for recording the stop started a trip. A second key in
+  transit could no longer inspect a cell, including the next stop
+  the test had set up. At `5b2eb1b0` recording comes first. The
+  test keeps all three stops, the failed write and a second press
+  at every stop. It now checks a failed write on the link too,
+  both journeys, the receiver and the key to cancel. All 500
+  selected checks passed on that build, including the new bar,
+  ward, ticket office and movement tests.
 
 ## Size and framing
 
-With the five Block Street porches there are 360 drawings. In the
-populated welcome check, including the header, I measured 253,850
-bytes on Python 3.12.10 and 253,846 on 3.14.10. This leaves 8,294
-and 8,298 bytes within 256 KiB. Only 102 and 106 bytes beyond the
-required 8 KiB reserve. The expanded public album has only 1,616
-bytes free under the separate 512 KiB limit. Do not add a
-neighbourhood to this pack without rethinking distribution. No
-increase to either limit is part of the experiment.
+With the five Block Street porches there were 360 drawings. In
+the populated welcome check, including the header, I measured
+253,850 bytes on Python 3.12.10 and 253,846 on 3.14.10. Only
+102 and 106 bytes beyond the required 8 KiB reserve.
+
+With the enamel cup there are **361**. Larger pictures now get
+a second compression attempt with a short history. Keep it only
+if smaller. Same decoder. On the same check, 253,510 and
+253,506 bytes, leaving 442 and 446 beyond the reserve. I checked
+the trip back to the original pictures. With the new drawing
+there are just **366 bytes** free in the expanded public album
+under the separate 512 KiB limit. Do not add a neighbourhood to
+this pack without rethinking distribution. No increase to either
+limit is part of the experiment.
 
 ## Looking at the evidence
 
