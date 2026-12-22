@@ -299,7 +299,11 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
             else:
                 assert result.choice.focus is None and presence.destination is None
     assert inspected and uplinks
-    assert len(calls) == 5
+    assert calls == {
+        'lat-core-c01', 'lat-core-c18', 'lat-core-c22',
+        'lat-sodium-row-c07', 'lat-sodium-row-c10',
+        'lat-terraces-c01', 'lat-vatside-c09',
+    }
 
 
 def query_state(game: HeadlessServer, caller: Any) -> dict[str, Any]:

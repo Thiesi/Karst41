@@ -24,6 +24,22 @@
       "required": true
     },
     {
+      "id": "kept-high",
+      "text": "I have to remember to take a breath before I open your drawer. I always want to go on a little longer.",
+      "when": [
+        "told okafor leave-high"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-low",
+      "text": "The last note is a very good place to start. I have to be careful with it. I can lose a whole tea break that way.",
+      "when": [
+        "told okafor leave-low"
+      ],
+      "required": true
+    },
+    {
       "id": "kept-carbon",
       "text": "Someone came in yesterday with a complaint about a memory they did get. I may have to start a second drawer.",
       "when": [
@@ -169,6 +185,18 @@
       "required": true
     },
     {
+      "id": "leave-high",
+      "text": "Hold it there. I want to get the line the right length. There. See where it runs off the end of my half? Right onto yours.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-low",
+      "text": "There's your arrow. I can start all over again. Here, tear it through the middle of the circle. You keep that bit.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "leave-blank",
       "text": "Plenty of time. I'll keep the space.",
       "when": [],
@@ -233,7 +261,9 @@
         "not_told okafor leave-palm",
         "not_told okafor leave-water",
         "not_told okafor leave-light",
-        "not_told okafor leave-carbon"
+        "not_told okafor leave-carbon",
+        "not_told okafor leave-low",
+        "not_told okafor leave-high"
       ]
     },
     {
@@ -336,6 +366,38 @@
         "picture": "scene-claim",
         "title": "An absence, on file",
         "caption": "The clerk has one copy. You have one. Bea keeps a third under SPARES. Your half of the ticket fits the rip in hers."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "u",
+      "label": "Copy my tune. It ends up high",
+      "ref": "leave-high",
+      "asks": "This one. I held it until I ran out of air.",
+      "when": [
+        "told row-choir-listener high"
+      ],
+      "follow": "ask-drawer",
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "A long note, on file",
+        "caption": "Bea keeps a copy of the tune. A line runs through the tear in your ticket. You can hold the last note as long as you like."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "l",
+      "label": "Copy my tune. It comes back down",
+      "ref": "leave-low",
+      "asks": "My part is the bit that brings it back.",
+      "when": [
+        "told row-choir-listener low"
+      ],
+      "follow": "ask-drawer",
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "A round, on file",
+        "caption": "Your last note, back where you started. Bea copies the arrow too. One half of the circle each."
       }
     },
     {

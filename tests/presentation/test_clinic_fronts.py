@@ -139,6 +139,45 @@ def test_complaint_belongs_to_the_person_at_the_desk(city: ContentTree, size: tu
     assert 'How long for a memory?' not in press(another, 'e')
 
 
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+def test_two_cups_at_one_counter_keep_the_missing_memory_open(
+        city: ContentTree, size: tuple[int, int]) -> None:
+    r = arrive(city, (17, 3), size)
+    before = r.player.chits_hand
+    press(r, 'e')
+    press(r, 'm')
+    assert 'second cup' in press(r, 't')
+    assert 'Stay for a second cup' not in r.screen()
+    press(r, 'escape')
+    place(r.game, r.client, "core-plaza", (30, 5))
+    for _ in range(10):
+        r.advance()
+    for key in ('j', 'down', 'down', 'right'):
+        press(r, key)
+        for _ in range(12):
+            r.advance()
+    assert r.display.body['me']['cell'] == 'lat-core-c18'
+    assert 'Ask about the second cup' in press(r, 'e')
+    assert r.display.body['still']['picture'] == 'scene-sleeves'
+    assert 'saucer' in press(r, 't')
+    assert 'Ask about the second cup' not in r.screen()
+    press(r, 'escape')
+    press(r, 'j')
+    for _ in range(16):
+        r.advance()
+    step_to(r, (17, 3))
+    assert 'Stay for a second cup' in press(r, 'e')
+    answer = press(r, 'c')
+    assert 'saucer' in answer and 'Stay for a second cup' not in answer
+    press(r, 'escape')
+    assert 'Two saucers.' in press(r, 'e')
+    assert set(r.player.progress['told']['complaints']) == {'missing', 'terrible', 'tea'}
+    assert r.player.chits_hand == before
+    other = arrive(city, (17, 3), size)
+    fresh = press(other, 'e')
+    assert not any(word in fresh for word in ('second cup', 'saucer', 'Stay for'))
+
+
 def test_a_pharmacy_purchase_is_not_a_visit_to_surgery(city: ContentTree) -> None:
     r = arrive(city, (50, 10), (80, 24))
     assert r.display.body['street']['scene'] == 'scene-shelves'

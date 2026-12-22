@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "id": "lost-property",
+  "name": "Lost property",
+  "title": "Central Tram Hub",
+  "faction": "kestrel",
+  "terminal": true,
+  "machine_mind": false,
+  "receiver": "scene-sleeves",
+  "lines": [
+    {
+      "id": "coat",
+      "text": "There's a coat I know by the sound the buttons make. Comes in once a week on the last car. I get it back to him for work.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "glove",
+      "text": "There's a little grey one missing. Try the noodle counter at Central. Tell the fare collector. R on the map for staff rounds.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "number",
+      "text": "Sixty-three? The fare collector will know where that goes. Look at Central, by this desk or over at Three. R on the map.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "case",
+      "text": "A line through the number. That means it went home. Someone has drawn a little hand in the margin. Two little hands.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "paper",
+      "text": "We get a lot of your blue forms. I can put a name to a coat. I can't put one to the feeling you were going somewhere.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "mug",
+      "text": "You don't need a name to give someone a cup of tea. Put a saucer under it. Then they know you've brought it to stay.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "clink",
+      "text": "Have you ever heard them put the second cup down? It's quite a small sound at this end of the line.",
+      "when": [
+        "told complaints tea"
+      ],
+      "required": true
+    },
+    {
+      "id": "cup",
+      "text": "Have you tried it? Back to Complaints on Clinic Row. You know who to ask for.",
+      "when": [
+        "told lost-property mug"
+      ],
+      "required": true
+    },
+    {
+      "id": "full",
+      "text": "There's a box of blue forms under the till. Have you asked the clerk at Complaints on Clinic Row what they lost?",
+      "when": [
+        "told complaints missing"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Keys in a ring. Rings in a box. Boxes in a row against the wall. I'm for the things you didn't mean to put down. What colour?",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "back",
+      "text": "I can look in the night drawer. After five tramloads everything in there smells of the same hands.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "hotkey": "c",
+      "label": "Whose coat goes on the hook?",
+      "ref": "coat",
+      "asks": "Why's there one empty hook?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "g",
+      "label": "Any gloves?",
+      "ref": "glove",
+      "asks": "Do you keep single gloves?",
+      "when": [
+        "not_told stall sixty-three",
+        "not_told hub-collector hook"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "s",
+      "label": "Shift sixty-three",
+      "ref": "number",
+      "asks": "I have the shift number. Sixty-three.",
+      "when": [
+        "told stall sixty-three",
+        "not_told hub-collector hook"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "h",
+      "label": "Read the glove entry",
+      "ref": "case",
+      "asks": "Did you cross the glove off?",
+      "when": [
+        "told hub-collector hook"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "m",
+      "label": "A memory. On blue paper",
+      "ref": "paper",
+      "asks": "A memory. That's what I came for.",
+      "when": [
+        "told complaints missing"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Ask about the second cup",
+      "ref": "mug",
+      "asks": "It's a cup. Or the person you get it out for. How would you find them?",
+      "when": [
+        "told complaints terrible",
+        "not_told lost-property mug"
+      ]
+    }
+  ],
+  "barks": []
+}

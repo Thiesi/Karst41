@@ -37,6 +37,39 @@ def test_dont_take_an_original_or_show_a_paper_the_caller_hasnt_seen(tree: Conte
             assert not any(o.hotkey == 'd' for o in eligible_offers(nurse, filed))
 
 
+@pytest.mark.parametrize("note,key,other", [("high", "u", "l"), ("low", "l", "u")])
+def test_one_slot_for_the_tune_or_another_paper(tree: ContentTree, note: str, key: str, other: str) -> None:
+    nurse = tree.dialogue["okafor"]
+    facts = Facts(completed=frozenset({"vesper-first-thing", "vesper-night-envelope"}),
+                  told={"row-choir-listener": [note]})
+    options = {o.hotkey: o for o in eligible_offers(nurse, facts, "ask-drawer")}
+    assert set(options) == {"p", key, "n"} and other not in options
+    assert options[key].ref == "leave-" + note
+    assert options[key].keepsake and options[key].keepsake.picture == "scene-claim"
+    for pick in (key, "p"):
+        filed = replace(facts, told={**facts.told, "okafor": ["ask-drawer", options[pick].ref]})
+        assert not any(o.hotkey == "d" for o in eligible_offers(nurse, filed))
+
+
+def test_a_song_at_the_bed_needs_both_the_hand_and_the_call(tree: ContentTree) -> None:
+    for ward in ([], ["listen"]):
+        for bed in ([], ["steady"]):
+            facts = Facts(told={"ward-line": ward, "bedside": bed})
+            options = eligible_offers(tree.dialogue["bedside"], facts)
+            assert any(o.ref == "again" for o in options) == bool(ward and bed)
+
+
+@pytest.mark.parametrize("speaker,picture", [("okafor", "scene-tone"),
+                                           ("ward-line", "scene-dispatch"),
+                                           ("ward-line", "face-ward-line"),
+                                           ("ward-line", "scene-claim")])
+def test_a_lattice_receiver_cannot_speak_for_a_person_or_fill_in_a_field(
+        tree: ContentTree, speaker: str, picture: str) -> None:
+    changed = replace(tree.dialogue[speaker], receiver=picture)
+    wrong = replace(tree, dialogue={**tree.dialogue, speaker: changed})
+    assert any("a receiver needs" in p.message for p in validate(wrong))
+
+
 def test_a_second_exchange_requires_a_real_question_and_its_own_keys(tree: ContentTree) -> None:
     nurse = tree.dialogue['okafor']
     choice = nurse.offers[-1]

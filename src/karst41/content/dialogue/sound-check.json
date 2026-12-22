@@ -181,7 +181,19 @@
       "when": [
         "told row-choir-listener back",
         "not_told sound-check pitch",
-        "not_told sound-check hum",
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Tap the glass twice",
+      "ref": "pitch",
+      "asks": "Like this?",
+      "when": [
+        "told quarter-feed knock",
+        "not_told row-choir-listener back",
+        "not_told sound-check pitch",
         "not_marked"
       ]
     }

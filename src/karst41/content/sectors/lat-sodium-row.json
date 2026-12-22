@@ -131,7 +131,9 @@
       "badge": "Tone",
       "cable": "You hear a glass sing through someone's teeth.",
       "cable_picture": "row-baffle",
-      "label": "Quarter Tone Feed"
+      "stamp": "QT",
+      "label": "Quarter Tone Feed",
+      "dialogue": "quarter-feed"
     },
     {
       "id": "lat-sodium-row-c08",

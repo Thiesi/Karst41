@@ -736,6 +736,10 @@ class Dialogue:
         if screen.printout and (reader := self.game.players.get(session.player_id)):
             body['keepsake'] = {'picture': screen.printout.picture, 'title': screen.printout.title,
                                'reader': reader.name}
+        elif screen.contact.lattice and talker.terminal and talker.receiver:
+            # The public sign can have a foreground on the street. No
+            # people, field substitutions or live view of that place here.
+            body['still'] = {'picture': talker.receiver, 'title': title, 'reader': ''}
         elif (actor is None and talker.terminal and not screen.contact.lattice
               and (look := self.content.looks.get(screen.contact.zone))
               and (reader := self.game.players.get(session.player_id))

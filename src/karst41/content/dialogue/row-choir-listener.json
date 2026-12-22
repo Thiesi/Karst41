@@ -8,6 +8,15 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "rail",
+      "text": "The other day I heard something come through the wire under the drum. Metal on metal. In perfect time.",
+      "when": [
+        "told quarter-feed send",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "two",
       "text": "You can take the low part today. I remember yours.",
       "when": [
@@ -60,25 +69,27 @@
     },
     {
       "id": "after-low",
-      "text": "I caught myself humming your tune on the tram. The schoolkids know it now.",
+      "text": "I caught myself humming your tune on the tram. The schoolkids know it now. Try the Quarter Tone Feed. They take requests.",
       "when": [
         "told row-choir-listener low",
-        "not_marked"
+        "not_marked",
+        "not_told quarter-feed send"
       ],
       "required": true
     },
     {
       "id": "after-high",
-      "text": "I've been trying your tune on the cups. It makes the spoons dance.",
+      "text": "I've been trying your tune on the cups. It makes the spoons dance. You could ring the Quarter Tone Feed if you'd like to pass it on.",
       "when": [
         "told row-choir-listener high",
-        "not_marked"
+        "not_marked",
+        "not_told quarter-feed send"
       ],
       "required": true
     },
     {
       "id": "two-notes",
-      "text": "She straightens your card on the table. Two dots. One low and one high. A third tap of the pen. Your turn.",
+      "text": "She flattens a strip of card on the table. Two dots. One low and one high. A third tap of the pen. Your turn.",
       "when": [],
       "required": true
     },
@@ -291,7 +302,7 @@
       "keepsake": {
         "title": "Going round again",
         "picture": "scene-answer-low",
-        "caption": "A strip off the back of your card. Two notes from the stage and one from you. She draws an arrow back to the start."
+        "caption": "An arrow back to the start. In the loop, in pencil, 'Send it to the ward? Ring the Quarter Tone Feed.'"
       }
     },
     {
@@ -310,7 +321,7 @@
       "keepsake": {
         "title": "Out of breath",
         "picture": "scene-answer-high",
-        "caption": "Two notes off the wire and one of your own. She puts your name underneath. The paper curls as soon as she lifts the pen."
+        "caption": "She puts your name under the three notes. On the back, in pencil, 'Send it to the ward? Ring the Quarter Tone Feed.'"
       }
     }
   ],

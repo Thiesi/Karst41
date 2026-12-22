@@ -67,7 +67,8 @@ WIRED = {('vatside-wake-hall', 'gurney-rail'): 'bedside',
          ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
 PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',
           'lat-sodium-row-c10': 'sound-check', 'lat-vatside-c09': 'ward-line',
-          'lat-terraces-c01': 'stair-bell'}
+          'lat-terraces-c01': 'stair-bell', 'lat-core-c18': 'lost-property',
+          'lat-sodium-row-c07': 'quarter-feed'}
 
 
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:

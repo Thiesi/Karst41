@@ -39,7 +39,7 @@
     },
     {
       "id": "terrible",
-      "text": "Once. Every morning I reach for a second cup. Right here. I want to know whose. No reply yet.",
+      "text": "Once. Every morning I reach for a second cup. Right here. I want to know whose. No reply yet. I even rang Lost property on the Core wire.",
       "when": [],
       "required": true
     },
@@ -80,6 +80,20 @@
       "text": "A replacement? I can look at your first form. They give you the contents of the old head. As much as they can.",
       "when": [
         "reprinted"
+      ],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Oh. You've put a saucer under it. Give me a minute. Here, you take the chair. I'll sit on the counter.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "saucer",
+      "text": "I've got the other one out already. Two saucers. I can still have a complaint in, can't I?",
+      "when": [
+        "told complaints tea"
       ],
       "required": true
     },
@@ -158,13 +172,14 @@
       "when": []
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "Can you file one too?",
       "hotkey": "t",
       "ref": "terrible",
       "asks": "Did you file a complaint?",
       "when": [
-        "told complaints missing"
+        "told complaints missing",
+        "not_told complaints tea"
       ]
     },
     {
@@ -177,6 +192,18 @@
         "reprinted",
         "told complaints missing"
       ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Stay for a second cup",
+      "ref": "tea",
+      "asks": "I couldn't find out. I thought I could sit with you for a while.",
+      "when": [
+        "told lost-property mug",
+        "not_told complaints tea"
+      ],
+      "invite": "Two cups here. One chair."
     }
   ],
   "barks": [

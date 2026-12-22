@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "quarter-feed",
+  "name": "The other ear",
+  "title": "Quarter Tone Feed",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "receiver": "scene-tone",
+  "lines": [
+    {
+      "id": "glass",
+      "text": "Put your ear to the glass. The thin squeak is a finger round the rim. The bass is from next door. The next bit is you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "wards",
+      "text": "Anyone who can keep a line open. The ward at Wake Hall does. They lay the earphone on a pillow and turn it up full.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "knock",
+      "text": "One. Two. Good. Do that on the Stage Feed. They'll give you two notes. Go up into the Quarter Tone to finish the tune. Then ring me back.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "send",
+      "text": "There it goes. Past the switchboard. Into the pillow. Want to know if they heard? Ask on Ward callback in Vatside.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "From this side of the glass I can hear the shape of the room. One bed, a wheel with a flat spot, somebody trying to sing.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "returned",
+      "text": "We have to lift the needle between plays now. They know what comes after the little scratch.",
+      "when": [
+        "told ward-line listen"
+      ],
+      "required": true
+    },
+    {
+      "id": "sent",
+      "text": "Try Ward callback in Vatside. One live earphone. Keep the line open until somebody tries to take it off you.",
+      "when": [
+        "told quarter-feed send"
+      ],
+      "required": true
+    },
+    {
+      "id": "high",
+      "text": "Don't come down yet. I know a pillow you could put that note under. In Wake Hall. Would you like to send it?",
+      "when": [
+        "told row-choir-listener high"
+      ],
+      "required": true
+    },
+    {
+      "id": "low",
+      "text": "A round! They can take turns with it in Wake Hall. Shall we give it to them?",
+      "when": [
+        "told row-choir-listener low"
+      ],
+      "required": true
+    },
+    {
+      "id": "third",
+      "text": "The last note has to come from you. Take the other two upstairs to the listener at the Quarter Tone.",
+      "when": [
+        "told sound-check pitch",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "pulse",
+      "text": "Two taps on the Stage Feed. They know you by the knock. Then upstairs to the listener in the Quarter Tone.",
+      "when": [
+        "told quarter-feed knock",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "open",
+      "text": "Hear the little clink at the end? That's a bed rail in Vatside. We send them a song and they tap for another one.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "Who listens?",
+      "ref": "wards",
+      "asks": "Who gets to hear this?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "e",
+      "label": "Put an ear to the glass",
+      "ref": "glass",
+      "asks": "Can I hear something?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "hotkey": "k",
+      "label": "Knock twice on the glass",
+      "ref": "knock",
+      "asks": "Can I try?",
+      "when": [
+        "not_told quarter-feed knock",
+        "not_told sound-check pitch",
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "h",
+      "label": "Send my high note to the ward",
+      "ref": "send",
+      "asks": "Stay up there as long as you can.",
+      "when": [
+        "told row-choir-listener high",
+        "not_told quarter-feed send"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "d",
+      "label": "Send my round to the ward",
+      "ref": "send",
+      "asks": "Come back down. Then round again.",
+      "when": [
+        "told row-choir-listener low",
+        "not_told quarter-feed send"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "v",
+      "label": "Listen towards Vatside",
+      "ref": "home",
+      "asks": "Can you hear anything back?",
+      "when": [
+        "told quarter-feed send"
+      ]
+    }
+  ],
+  "barks": []
+}

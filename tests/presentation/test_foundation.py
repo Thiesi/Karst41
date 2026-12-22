@@ -141,7 +141,8 @@ def city_contract(document: dict[str, Any]) -> str:
     for zone in rules['zones'].values():
         for key in ('tiles', 'public', 'charted', 'objects'):
             zone.pop(key, None)
-    phones = {'lat-core-c01', 'lat-core-c22', 'lat-sodium-row-c10', 'lat-terraces-c01', 'lat-vatside-c09'}
+    phones = {'lat-core-c01', 'lat-core-c18', 'lat-core-c22', 'lat-sodium-row-c07',
+              'lat-sodium-row-c10', 'lat-terraces-c01', 'lat-vatside-c09'}
     for sector in rules['sectors'].values():
         for cell in sector['cells']:
             cell.pop('stamp', None)

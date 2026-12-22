@@ -1216,10 +1216,10 @@ class _Validator:
                 control_ids.add(control.id)
                 self._check_control(core, control)
 
-    def _still(self, name: str, *, signed: bool = False) -> bool:
+    def _still(self, name: str, *, signed: bool = False, street: bool = False) -> bool:
         """Both print sizes, no actors, no live data. At most the reader's name."""
         pic = self.t.pictures.get(name)
-        return bool(pic and name.startswith('scene-') and pic.small and not pic.foreground
+        return bool(pic and name.startswith('scene-') and pic.small and (street or not pic.foreground)
                     and not pic.cutout and not any(
                         '{' in tag and not (signed and tag.rstrip() == '{name}')
                         for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering)))
@@ -1983,6 +1983,13 @@ class _Validator:
                 if not lead.text.strip() or not lead.text.isprintable():
                     self.report(*owner, f"street lead {stage_id}: expected printable directions")
                 self.check_keys(owner, lead.text, f"street lead {stage_id}")
+                for zone_id, obj_id in lead.shortcuts.items():
+                    zone = self.t.zones.get(zone_id)
+                    service = self.t.looks.get(zone_id)
+                    if (not zone or not service or obj_id not in service.self_service.values()
+                            or not any(obj.id == obj_id and obj.kind == 'terminal' for obj in zone.meta.objects)
+                            or not any(s.id == stage_id and s.target.kind == 'core_room' for s in stages)):
+                        self.report(*owner, f"street lead {stage_id}: a shortcut needs a public jack and a core room")
             for approach in con.approaches:
                 if not approach.stages or not approach.label:
                     self.report(*owner, "an approach needs a label and stages", approach.id)
@@ -2768,6 +2775,9 @@ class _Validator:
             assert isinstance(node, s.DialogueNode)
             owner = ("dialogue", did)
             self.ref("factions", node.faction, owner, "faction")
+            if node.receiver and (not node.terminal or node.machine_mind
+                                  or not self._still(node.receiver, street=True)):
+                self.report(*owner, "a receiver needs a terminal and a fixed street picture in both sizes")
             if not node.lines:
                 self.report(*owner, "a talker needs at least one line")
             elif node.lines[-1].when:

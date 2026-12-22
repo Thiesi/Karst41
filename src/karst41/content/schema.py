@@ -1389,6 +1389,8 @@ class StreetLead:
     zone: str
     sign: str
     text: str
+    shortcuts: dict[str, str] = field(default_factory=dict)
+    """Optional zone to terminal ID. Only the currently offered jack counts."""
 
 
 @dataclass(frozen=True)
@@ -1684,6 +1686,8 @@ class DialogueNode:
     schema: int = CONTENT_SCHEMA
     stitches: tuple[str, ...] = ()
     """An opt-in cloth. Only these three replies contribute to public totals."""
+    receiver: str = ""
+    """A fixed view of a public workplace on its Lattice line."""
 
 
 # --- scripts: the opening's beats (S48c2, #220 section 4) -------------------

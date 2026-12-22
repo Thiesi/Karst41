@@ -8,6 +8,38 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "listen",
+      "text": "A hollow thump. A wet, furious breath. 'That's a fist on the rail,' the voice says. 'It means again.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "fist",
+      "text": "You know what comes after the thump. You start the tune yourself. You get two thumps for that.",
+      "when": [
+        "told ward-line listen"
+      ],
+      "required": true
+    },
+    {
+      "id": "high",
+      "text": "Just a moment. That note of yours runs on. Can you hear? Every time one of them stops for breath somebody takes it up.",
+      "when": [
+        "told quarter-feed send",
+        "told row-choir-listener high"
+      ],
+      "required": true
+    },
+    {
+      "id": "low",
+      "text": "Hear them go round again? The first bed sings the bottom note and the third bed gets the top. I do the bit in between.",
+      "when": [
+        "told quarter-feed send",
+        "told row-choir-listener low"
+      ],
+      "required": true
+    },
+    {
       "id": "call",
       "text": "Usually the ward itself. We ring the phone and hold it up. See who follows the sound. We get a lot of wrong numbers after that.",
       "when": [],
@@ -55,6 +87,17 @@
     }
   ],
   "offers": [
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Listen for an answer",
+      "ref": "listen",
+      "asks": "Is there anyone at the other end?",
+      "when": [
+        "told quarter-feed send",
+        "not_told ward-line listen"
+      ]
+    },
     {
       "kind": "ask",
       "label": "Who calls this number?",

@@ -356,7 +356,9 @@
       ],
       "badge": "Lost",
       "cable": "A little brass hook. No coat.",
-      "label": "Lost property"
+      "stamp": "LP",
+      "label": "Lost property",
+      "dialogue": "lost-property"
     },
     {
       "id": "lat-core-c19",

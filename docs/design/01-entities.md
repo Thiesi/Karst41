@@ -492,6 +492,13 @@ A stage is `id, verb, target {kind, ...}, input, completion,
 receipt_key, retry, resolution`. Receipt keys are unique across all
 contracts, as is each `(branch_group, branch)`.
 
+**Local experiment pending adoption.** A street lead names a fixed
+sign and directions. A lead for a core room can also list `shortcuts`,
+one public terminal per zone. Show a shortcut in place of the
+street route only while the caller has that exact terminal as
+the disclosed jack. The runner must still reach the room. A freight
+manifest continues to name the original street.
+
 Each stage uses one of the six verbs, a resolved target and a completion
 condition. Escort includes willing mission NPCs who wait at their assigned
 source positions until recruited by an accepted worker; ordinary template
@@ -617,6 +624,12 @@ sight with `sign_reads PLATE` (write a space as an underscore). A
 floor sign with `focus` requires the current E target to be that
 fixture. The client never chooses reach. See
 [experimental decisions](../experiment/adoption.md).
+
+A public terminal voice can carry a `receiver` for a Lattice call.
+Use a fixed two-size view of the place the voice serves, without
+fields, a cutout or people from the street. A reply with a print
+takes precedence. No reach, change of address or broadcast goes
+with the picture.
 
 A street with a public tram can have one or two `rounds` entries
 on its look, with up to eight stops in all. Each `worker` is an

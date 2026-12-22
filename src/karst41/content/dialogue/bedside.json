@@ -8,6 +8,12 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "again",
+      "text": "You hum it into the pillow. The hand in yours comes down on the rail. Then you feel it, light as a pulse. A second tap.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "wait",
       "text": "A voice through the curtain. 'Bea. Your tea.' The woman with the glove says, 'Let it go cold.' The other pulse slows. Yours follows.",
       "when": [],
@@ -156,6 +162,17 @@
       "ref": "cold",
       "asks": "Let it go cold.",
       "when": [
+        "told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "a",
+      "label": "Give them the tune",
+      "ref": "again",
+      "asks": "I know one. Tell me when you've had enough.",
+      "when": [
+        "told ward-line listen",
         "told bedside steady"
       ]
     }

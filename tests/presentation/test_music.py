@@ -182,3 +182,73 @@ def test_the_same_lesson_can_be_heard_on_the_public_stage_line(city: ContentTree
     press(r, 'j')
     settle(r, 13)
     assert r.display.kind == 'zone' and r.display.body['me']['zone'] == 'sodium-row'
+
+
+@pytest.mark.parametrize('size,end,direction,other,echo', [
+    ((80, 24), 'h', 'high', 'd', 'stops for breath'),
+    ((132, 50), 'd', 'low', 'h', 'third bed'),
+])
+def test_the_feed_carries_my_own_last_note_between_two_districts(
+        city: ContentTree, size: tuple[int, int], end: str, direction: str,
+        other: str, echo: str) -> None:
+    r = street(city, size, (40, 16))
+    r.player.progress.pop('introduction', None)
+    r.game.core.dialogue.forget(r.session)
+
+    def travel(*keys: str, stop: str) -> None:
+        for key in keys:
+            press(r, key)
+            settle(r, 13)
+        assert r.display.kind == 'lattice'
+        assert r.display.body['me']['cell'] == stop
+
+    def options() -> set[str]:
+        return {a['key'] for a in r.display.body['actions']}
+
+    feed = 'lat-sodium-row-c07'
+    travel('j', *(['right'] * 6), stop=feed)
+    assert 'E call' in r.screen()
+    assert 'Quarter Tone' in press(r, 'e')
+    assert r.display.body['still']['picture'] == 'scene-tone'
+    assert not options() & {'h', 'd'}
+    assert 'Stage Feed' in press(r, 'k')
+    press(r, 'escape')
+    travel(*(['left'] * 5), 'down', stop='lat-sodium-row-c10')
+    assert 'Tap the glass' in press(r, 'e') and 'p' not in options()
+    assert 'choose the third' in ' '.join(press(r, 't').split())
+    press(r, 'escape')
+    press(r, 'j')
+    settle(r, 15)
+    assert r.display.kind == 'zone'
+    place(r.game, r.client, 'sodium-row', (39, 10))
+    settle(r)
+    for k in ('e', 'p', end):
+        press(r, k)
+    assert r.display.body['keepsake']['picture'] == 'scene-answer-'+direction
+    press(r, 'escape')
+    place(r.game, r.client, 'sodium-row', (40, 16))
+    settle(r)
+    travel('j', *(['right'] * 6), stop=feed)
+    press(r, 'e')
+    assert end in options() and other not in options()
+    assert 'Ward callback' in press(r, end)
+    assert not options() & {'h', 'd'}
+    press(r, 'escape')
+    travel(*(['left'] * 5), 'e', 'up', 'right', 'right', 'e', 'left', 'down',
+           stop='lat-vatside-c09')
+    # Read the full speech column. Joining screen rows would put the
+    # edge of the telephone in the middle of the doctor's sentence.
+    for key, phrase in (('e', echo), ('t', 'fist on the rail')):
+        rows = press(r, key).splitlines()
+        words = r.display.body['detail']
+        assert phrase in words
+        start = words[:16]
+        line, col = next((i, row.index(start)) for i, row in enumerate(rows) if start in row)
+        spoken = ' '.join(row[col:-1].strip() for row in rows[line:])
+        assert spoken.startswith(words)
+    restored = Player.from_record(r.player.record())
+    heard = restored.progress['told']
+    assert heard['ward-line'] == ['listen']
+    assert heard['quarter-feed'] == ['knock', 'send']
+    assert heard['sound-check'] == ['pitch']  # No Surge, no note in the strings.
+    assert r.actor.position == (40, 16)
