@@ -146,3 +146,33 @@ A second caller on the same node joins that city.
 Ctrl-X then Y returns to the BBS. Stop only your private service with
 Ctrl-C in its window and wait for it to close. Leave the install intact.
 See the [service guide](../ops/server-core.md) for shutdown and leases.
+
+## Several keyboards
+
+For a repeatable traffic check use a separate development checkout
+with the two projects available locally. This is a scripted rehearsal
+using the registered native door. It takes several minutes. For an
+ordinary visit use the first command on this page instead.
+
+Use a 3.12 or newer Python environment with NetBBS and its development
+dependencies, and a matching door interpreter with this worktree's
+current code installed, as above. The probe checks the two copies of
+the source before starting. On Windows, from this worktree and in a
+new PowerShell window, substitute the path to your NetBBS checkout.
+
+```powershell
+$bbs = 'C:\path\to\NetBBS'
+$env:PYTHONPATH = "$bbs\src;$PWD\src;$PWD"
+& "$bbs\.venv\Scripts\python.exe" -B -u -X utf8 `
+    scripts/measure_connected_evening.py --door-python .venv\Scripts\python.exe
+```
+
+This uses local ports and refuses to reuse
+`.test-tmp/native-evening`. Keep that directory private. It contains
+the test accounts, world, node and captures. The timings are in
+`traffic.json`. Read the [measurement notes](verification.md) for what
+they cover. Once stopped, and after any other tests here finish, use
+`python scripts/clean_scratch.py` in this disposable checkout before
+repeating. That command clears **all** its test scratch. Add
+`--live-replay` to the rehearsal command if you also want the test
+reader to draw each caller's output on the service event loop.
