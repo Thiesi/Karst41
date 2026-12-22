@@ -4,8 +4,11 @@ from math import ceil
 from typing import Any
 
 from karst41.content.loader import ContentTree
+from karst41.server.views import presentation
+from karst41.server.world.actors import Actor
 from karst41.server.world.exits import DepartureHolds, Travel, schedule, TRAM_RIDE_SECONDS
 from karst41.server.world.on_foot import Sign, wayfinding
+from karst41.server.world.sight import private_visible
 
 
 def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
@@ -81,8 +84,21 @@ def office(tree: ContentTree, zone: str, holds: DepartureHolds, now: float, nigh
     return printed
 
 
+def companions(tree: ContentTree, viewer: Actor, car: list[Actor]) -> list[dict[str, Any]]:
+    """One enclosed car has no detection range. Keep isolation both ways.
+
+    Include no identity for selection, target, private relation or handle.
+    The Mark, unlike a hunt or Warden heat, is public. T2/T6 of tram-ride.
+    """
+    if not any(actor is viewer for actor in car):
+        return []
+    visible = [a for a in car if a is not viewer and private_visible(viewer, a) and private_visible(a, viewer)]
+    visible.sort(key=lambda a: (not a.marked, a.id))
+    return [{'name': presentation.name(a, viewer, tree), 'marked': a.marked} for a in visible]
+
+
 def carriage(tree: ContentTree, origin: str, ride: Travel, now: float, night: bool) -> dict[str, Any]:
-    """A fixed snapshot of the ride. Only the present view out of the window travels."""
+    """A snapshot of the ride. The window depends on this car's actual progress."""
     start = tree.zones[origin].meta.name
     stop = tree.zones[ride.exit.target_zone].meta.name
     look = tree.looks.get(origin)

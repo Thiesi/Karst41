@@ -16,9 +16,13 @@ from karst41.door.present.pictures import Pictures
 from karst41.door.present.screen import render
 from karst41.layout import compute
 from karst41.server.clock import TICK_HZ
-from karst41.server.views.tram import board, carriage
+from karst41.server.protocol import Frame
+from karst41.server.views.tram import board, carriage, companions
+from karst41.server.world.actors import Actor
 from karst41.server.world.exits import DepartureHolds, schedule
+from tests.character_helpers import act, create, place
 from tests.fake_terminal import FakeTerminal
+from tests.harness import FakeClient, HeadlessServer
 from tests.presentation.budget import Caller
 from tests.world.test_on_foot import Reader
 
@@ -306,6 +310,97 @@ def test_two_dials_use_their_own_departures(content_tree: ContentTree, size: tup
     rows = r.screen().splitlines()
     width = size[0] - 25  # Keep the second appearance, in the sidebar, out of this check.
     assert any(first in row[:width//2] and second in row[width//2:width] for row in rows[:13])
+
+
+def test_5_6_in_the_car_changes_at_the_bell_and_on_a_drop(content_tree: ContentTree) -> None:
+    game = HeadlessServer(content_tree, character_state={})
+    sim = game.core.characters.sim
+    accounts = [{"user_id": i, "handle": f"Handle{i}", "node_name": "test"} for i in range(1, 4)]
+    callers = []
+    for account, name in zip(accounts, ('Loam', 'Pane', 'Pearl')):
+        c = game.connect(account)
+        create(game, c, name=name)
+        callers.append(c)
+    a, b, separate = callers
+    for rider, tile in zip(callers, [(24, 14), (24, 15), (39, 14)]):
+        place(game, rider, HUB, tile)
+        act(game, rider, Frame('key', {'k': 'e', 't': 0}))
+    av, bv, cv = [sim.avatars[c.session.user_id] for c in callers]
+    assert av.travel and bv.travel and cv.travel
+    bell = av.travel.departure
+    assert bell == bv.travel.departure == cv.travel.departure
+    assert av.travel.exit.id == bv.travel.exit.id != cv.travel.exit.id
+    assert not sim.tram_cars(game.clock.now_utc().timestamp())
+    now = game.clock.now_utc().timestamp()
+    game.clock.advance(round((bell - now) * TICK_HZ))
+    game.step()
+
+    def company(rider: FakeClient) -> list[dict[str, Any]]:
+        return sim.overlays[rider.session.id][1]['ride'].get('companions', [])
+
+    assert company(a) == [{'name': 'Pane', 'marked': False}]
+    assert company(b) == [{'name': 'Loam', 'marked': False}]
+    assert not company(separate)
+    assert av.actor.zone is None and bv.actor.zone is None
+    game.core.sessions.disconnect(b.session)
+    game.step(2)
+    assert not company(a)
+    again = game.connect(accounts[1])
+    game.step(2)
+    assert company(again) == [{'name': 'Loam', 'marked': False}]
+    assert company(a) == [{'name': 'Pane', 'marked': False}]
+    game.clock.advance(round((av.travel.arrival - game.clock.now_utc().timestamp()) * TICK_HZ))
+    game.step()
+    assert av.actor.zone == sim.avatars[again.session.user_id].actor.zone == 'vatside-clinics'
+    assert cv.actor.zone == 'terraces-blocks'
+    assert not sim.tram_cars(game.clock.now_utc().timestamp())
+
+
+def test_carriage_shares_no_private_rider_or_hunt(content_tree: ContentTree) -> None:
+    a = Actor("a", "Loam", "Handle")
+    b = Actor("b", "Pane", "Other handle", marked=True, target="a")
+    car = [a, b]
+    assert companions(content_tree, a, car) == [{'name': 'Pane', 'marked': True}]
+    assert not companions(content_tree, Actor("c", "Away"), car)
+    for reason in [{'private_owner': 'private'}, {'mission_roster': ['x']}]:
+        b.behaviour = reason
+        assert not companions(content_tree, a, car)
+        assert not companions(content_tree, b, car)
+
+
+@pytest.mark.parametrize('size', [(80, 24), (120, 36), (132, 50)])
+def test_other_riders_take_a_seat_and_leave_the_clock_clear(content_tree: ContentTree,
+                                                            size: tuple[int, int]) -> None:
+    ex = next(e for e in content_tree.zones[HUB].meta.exits if e.id == 'to-clinics')
+    trip = schedule(ex, 87.5)
+    trip.departed = True
+    layout = compute(*size)
+    terminal = FakeTerminal(*size)
+    paint = Paint(Palette({}, '16'))
+    paint.pictures = Pictures('16', content_tree.pictures)
+    body = carriage(content_tree, HUB, trip, 95, False)
+    previous = None
+    single = None
+    for count in (0, 1, 8, 0):
+        riders = [{'name': '\x1b[2J銀の靴', 'marked': True}]
+        riders += [{'name': '旅'*8, 'marked': False} for _ in range(7)]
+        body['ride']['companions'] = riders[:count]
+        buf = CellBuffer(*size)
+        render(buf, layout, paint, 'text', body, [], body['hint'], 95)
+        terminal.write(buf.diff(previous))
+        text = buf.screen_text()
+        assert terminal.screen_text() == text
+        assert '5 s' in text and body['ride']['line'] in text and body['ride']['address'] in text
+        if count:
+            assert 'IN THE CAR' in text and '! 銀の靴' in text and '[2J' not in text
+            assert ('more' in text) == (count == 8)
+            # Check the bench as well as the heading.
+            assert buf.cells[2:] != single.cells[2:]
+        elif single:
+            assert 'IN THE CAR' not in text and buf.cells == single.cells
+        else:
+            single = buf
+        previous = buf
 
 
 def test_a_second_can_tick_under_enter_but_a_new_hold_changes_the_terms(content_tree: ContentTree) -> None:

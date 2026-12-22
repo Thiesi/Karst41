@@ -738,10 +738,30 @@ class ZoneSimulation:
                 if regenerate(actor, elapsed, ctx.tick):
                     zone.revision += 1
 
+    def tram_cars(self, now: float) -> dict[tuple[str, str, float], list[Actor]]:
+        """Only for this publication. Never a passenger list in a save or a zone."""
+        cars: dict[tuple[str, str, float], list[Actor]] = {}
+        for session in self.sessions.active.values():
+            if session.closed or session.role != 'caller' or session.id not in self.views:
+                continue
+            passenger = self.avatars.get(session.user_id)
+            if not passenger or not (trip := passenger.travel):
+                continue
+            if trip.exit.kind != 'tram' or not trip.departed or not trip.departure <= now < trip.arrival:
+                continue
+            actor = passenger.actor
+            if (actor.zone is not None or actor.kind != 'player' or actor.id != session.player_id
+                    or actor.behaviour.get('training')):
+                continue
+            key = passenger.zone, trip.exit.id, trip.departure
+            cars.setdefault(key, []).append(actor)
+        return cars
+
     def publish(self, ctx: TickContext) -> None:
         node_time = self.clock.now_local()
         now = self.clock.now_utc().timestamp()
         night = node_time.hour >= NIGHT_START_HOUR or node_time.hour < NIGHT_END_HOUR
+        cars: dict[tuple[str, str, float], list[Actor]] | None = None
         for session in ctx.sessions:
             if session.id not in self.views or session.closed:
                 continue
@@ -753,6 +773,12 @@ class ZoneSimulation:
             elif avatar.travel and avatar.travel.exit.kind == "tram":
                 if avatar.travel.departed:
                     overlay = tram.carriage(self.world.content, avatar.zone, avatar.travel, now, night)
+                    if cars is None:
+                        cars = self.tram_cars(now)
+                    key = avatar.zone, avatar.travel.exit.id, avatar.travel.departure
+                    if (car := cars.get(key)) and len(car) > 1:
+                        if names := tram.companions(self.world.content, avatar.actor, car):
+                            overlay['ride']['companions'] = names
                 # Waiting is still part of the street. People and warnings
                 # can reach the rider right up to the moment the door shuts.
             elif avatar.travel:

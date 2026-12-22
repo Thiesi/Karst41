@@ -4,8 +4,32 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.fit import wrap_text
+from karst41.door.present.crowd import silhouette
 from karst41.door.present.paint import Paint
 from karst41.layout import Rect
+
+
+def passengers(buf: CellBuffer, area: Rect, people: list[dict[str, Any]], paint: Paint) -> None:
+    """A name strip in the title row. Keep whole names and public Marks together."""
+    title = 'IN THE CAR'
+    used = len(title)
+    parts = [(title, 'panel_label')]
+    for index, person in enumerate(people):
+        mark = bool(person.get('marked'))
+        name = truncate(str(person['name']), 20) or '?'
+        word = ('   ! ' if mark else '   ') + name
+        remain = len(people) - index
+        if used + display_width(word) + (10 if remain > 1 else 0) > area.width:
+            more = f'   +{remain} more'
+            parts.append((more, 'panel_label'))
+            used += len(more)
+            break
+        parts.append((word, 'log_danger' if mark else 'log_speaker'))
+        used += display_width(word)
+    x = area.x + (area.width - used) // 2
+    for label, colour in parts:
+        buf.put(x, area.y - 1, label, paint(colour, bold=True))
+        x += display_width(label)
 
 
 def ride(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> None:
@@ -25,10 +49,19 @@ def ride(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> Non
         text = truncate(text, area.width)
         buf.put(area.x + (area.width - display_width(text)) // 2, y, text, paint(role, bold=bold))
 
-    center(area.y - 1, title, 'panel_label')
+    people = data.get('companions', ())
+    if people:
+        passengers(buf, area, people, paint)
+    else:
+        center(area.y - 1, title, 'panel_label')
     y = area.y + max(0, (area.height - h - 7) // 2)
     if h:
-        paint.pictures.draw(buf, name, Rect(x, y, width, h), night)
+        glass = Rect(x, y, width, h)
+        paint.pictures.draw(buf, name, glass, night)
+        # Keep the middle window clear and leave the names above the car.
+        for place, _person in zip((22, 78, 38, 62), people):
+            silhouette(buf, paint.pictures, glass, 'figure-caller', x + place * width // 100,
+                       place > 50, night)
         y += h + 1
     center(y, str(data.get('line', '')), 'panel_strong')
     y += 2
