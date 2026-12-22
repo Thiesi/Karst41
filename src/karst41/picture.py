@@ -11,7 +11,7 @@ from karst41.version import CONTENT_SCHEMA
 
 # Exact, fixed-width fields in public street illustrations. No expressions.
 DISPLAYS = frozenset(("{name}", "{heat}", "{lease}", "{clock}", "{grade}", "{bell-2}", "{bell-3}",
-                      "{hem-1}", "{hem-2}", "{hem-3}"))
+                      "{flap-2}", "{flap-3}", "{hem-1}", "{hem-2}", "{hem-3}"))
 
 
 @dataclass(frozen=True)

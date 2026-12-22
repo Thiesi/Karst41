@@ -468,6 +468,24 @@ def test_an_outside_view_cannot_print_a_sign_or_be_missing(content_tree: Content
     assert sum('unlettered strips' in message for message in errors) == 2
 
 
+@pytest.mark.parametrize("size", [(80, 24), (80, 50), (94, 29), (120, 36), (132, 50)])
+def test_concourse_flaps_call_a_held_car_separately(content_tree: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(content_tree, HUB, (18, 27), size=size, residents=True)
+    clock = r.game.clock
+    now = clock.now_utc().timestamp()
+    bell = 90 * (int(now) // 90 + 2)
+    clock.advance(round((bell - 20 - now) * TICK_HZ))
+    r.advance()
+    roof = '\n'.join(row[:size[0]-25] for row in r.screen().splitlines()[:9])
+    assert '2 CLINIC ROW' in roof and '3 BLOCK STREET' in roof
+    hold(r.game, bell)
+    clock.advance(10 * TICK_HZ)
+    r.advance()
+    roof = '\n'.join(row[:size[0]-25] for row in r.screen().splitlines()[:9])
+    assert '2 HELD' in roof and '3 LAST CALL' in roof
+    assert '2 LAST CALL' not in roof and '3 HELD' not in roof
+
+
 def test_a_second_can_tick_under_enter_but_a_new_hold_changes_the_terms(content_tree: ContentTree) -> None:
     from karst41.server.protocol import Frame
     from karst41.server.sessions import choice_state

@@ -175,9 +175,13 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                 for train in body.get('timetable', ()):
                     # The assigned platform stays the same even if this caller
                     # is boarding the second service, now first on the board.
-                    key = '{bell-' + str(train.get('gate', '')) + '}'
+                    gate = str(train.get('gate', ''))
                     seconds = str(train['seconds']) + 's'
-                    fields[key] = ('HOLD ' + seconds if train.get('held') else seconds).center(9)
+                    fields[f'{{bell-{gate}}}'] = ('HOLD ' + seconds if train.get('held') else seconds).center(9)
+                    # Coarse split flaps on the concourse, seconds on the clocks.
+                    word = ('HELD' if train.get('held') else 'LAST CALL' if 0 < train['seconds'] <= 10
+                            else str(train.get('stop', '')).upper())
+                    fields[f'{{flap-{gate}}}'] = f'{gate} {word}'.center(14)
                 paint.pictures.draw(buffer, name, illustration, night, fields=fields)
                 foreground(buffer, paint.pictures, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
