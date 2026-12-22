@@ -2625,6 +2625,8 @@ class _Validator:
                 if sign.after_tell:
                     self.condition("told " + " ".join(sign.after_tell), owner, f"hall sign {title!r}")
                 floor = self.t.zones.get(script.zone)
+                if sign.focus and floor and not any(o.id == sign.focus for o in floor.meta.objects):
+                    self.report(*owner, f"hall sign {title!r}: unknown fixture {sign.focus!r}")
                 if (not floor or min(area.w, area.h) < 1 or min(area.x, area.y) < 0
                         or area.x + area.w > floor.width or area.y + area.h > floor.height):
                     self.report(*owner, f"hall sign {title!r}: expected a rectangle inside the hall")

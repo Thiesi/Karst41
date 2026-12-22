@@ -168,10 +168,32 @@ def test_4_ghost_can_tell_their_own_rig_from_the_hall_terminal(ward: ContentTree
     assert "J practice" in body["street"]["direction"]
 
 
+def test_4_offer_the_key_where_it_works(ward: ContentTree) -> None:
+    game = HeadlessServer(ward, character_state={})
+    caller = game.connect()
+    game.step(2)
+
+    def at(x: int, y: int) -> list[str]:
+        place(game, caller, HALL, (x, y))
+        return view(game, caller)["street"]["direction"]
+
+    for point in ((6, 9), (12, 10), (10, 11)):
+        assert "Stand beside the $" in at(*point)
+        assert not view(game, caller).get("focus")
+    for point in ((7, 9), (9, 9), (8, 10)):
+        assert "E read the cards" in at(*point)
+        assert view(game, caller)["focus"]["id"] == "recruiter-cards"
+    assert "E read your record" in at(33, 14)
+    both = at(34, 15)
+    assert "J practice" in both and "E read your record" in both
+    assert "E read your record" not in at(36, 16)
+
+
 def test_4_all_directions_fit_all_keymaps_on_the_smallest_call(ward: ContentTree) -> None:
     script = ward.scripts["wake-opening"]
-    bad = replace(script.signs[0], lines=("x" * 21, "{missing_key}"),
+    bad = replace(script.signs[0], focus="pension-desk", lines=("x" * 21, "{missing_key}"),
                   region=replace(script.signs[0].region, x=-1))
     errors = str(validate(replace(ward, scripts={script.id: replace(script, signs=(bad,))})))
     assert "rectangle inside the hall" in errors
+    assert "unknown fixture 'pension-desk'" in errors
     assert "20 at most" in errors and "unknown key" in errors

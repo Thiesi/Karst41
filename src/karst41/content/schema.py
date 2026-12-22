@@ -1794,6 +1794,8 @@ class HallSign:
     when: tuple[Literal["unnamed", "issued", "cards", "practice", "personal", "armed",
                         "down", "passed", "copied", "unread_sheet"], ...] = ()
     after_tell: tuple[str, str] | None = None
+    focus: str = ""
+    """Offer this key only if the matching fixture won the live E choice."""
 
 
 @dataclass(frozen=True)
