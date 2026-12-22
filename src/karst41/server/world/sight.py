@@ -75,24 +75,22 @@ def line_of_sight(zone: ZoneInstance, a: Tile, b: Tile) -> bool:
 _TABLE_RADIUS = 28
 
 
-def _occlusion_table() -> tuple[tuple[int, Tile, tuple[Tile, ...]], ...]:
+def _occlusion_table() -> tuple[tuple[int, int, int, int, int], ...]:
     """Invert the canonical rays once. No observer or world state here.
 
     Translating both ends preserves the endpoint order and every tie.
-    Each intermediate cell blocks exactly the endpoints listed under it.
-    Endpoints themselves never enter their own lists.
+    Each intermediate cell blocks exactly the endpoints in its bit mask.
+    A wall never masks itself. Bit numbers follow distance order so small
+    fields of view can stop as soon as the first target is out of range.
     """
-    shadows: dict[Tile, list[Tile]] = {}
     span = range(-_TABLE_RADIUS, _TABLE_RADIUS + 1)
-    for x in span:
-        for y in span:
-            if x*x + y*y <= _TABLE_RADIUS**2:
-                target = x, y
-                shadows.setdefault(target, [])
-                for cell in line((0, 0), target)[1:-1]:
-                    shadows.setdefault(cell, []).append(target)
-    return tuple(sorted((x*x + y*y, (x, y), tuple(beyond))
-                        for (x, y), beyond in shadows.items()))
+    rays = sorted((x*x + y*y, x, y) for x in span for y in span if x*x + y*y <= _TABLE_RADIUS**2)
+    shadows: dict[Tile, int] = {}
+    for i, (_, x, y) in enumerate(rays):
+        bit = 1 << i
+        for cell in line((0, 0), (x, y))[1:-1]:
+            shadows[cell] = shadows.get(cell, 0) | bit
+    return tuple((d, x, y, 1 << i, shadows.get((x, y), 0)) for i, (d, x, y) in enumerate(rays))
 
 
 _RAYS = _occlusion_table()
@@ -107,21 +105,21 @@ def _field(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
                 if (x - ax) ** 2 + (y - ay) ** 2 <= radius ** 2
                 and line_of_sight(zone, actor.position, (x, y))}
     visible: set[Tile] = set()
-    blocked: set[Tile] = set()
+    blocked = 0
     limit = radius * radius
     opaque = zone.barriers()
-    for distance, offset, beyond in _RAYS:
+    for distance, dx, dy, bit, shadow in _RAYS:
         if distance > limit:
             break
-        x, y = ax + offset[0], ay + offset[1]
+        x, y = ax + dx, ay + dy
         if 0 <= x < width and 0 <= y < height:
             # All intervening cells are strictly closer. Even an unseen
             # wall must still cast its shadow on other, non-collinear rays.
             tile = x, y
-            if offset not in blocked:
+            if not blocked or not blocked & bit:
                 visible.add(tile)
-            if beyond and tile in opaque:
-                blocked.update(beyond)
+            if shadow and tile in opaque:
+                blocked |= shadow
     return visible
 
 

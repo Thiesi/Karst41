@@ -120,7 +120,11 @@ def far_signs(content: ContentTree, zone: s.Zone, look: s.Look) -> frozenset[int
 
 
 def visible_names(look: s.Look, zone: s.Zone, visible: Iterable[s.Tile]) -> dict[str, str]:
-    ids = {zone.tile_at(at) for at in visible} if look.names else set()
+    if not look.names:
+        return {}
+    # Resolve the template once. Never expose a name from memory alone.
+    grid, width, height = zone.grid, zone.width, zone.height
+    ids = {grid[y][x] for x, y in visible if 0 <= x < width and 0 <= y < height}
     return {tid: text for tid, text in look.names.items() if tid in ids}
 
 

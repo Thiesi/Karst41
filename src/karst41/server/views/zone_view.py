@@ -32,6 +32,7 @@ class Perception:
     last_visible: set[Tile] = field(default_factory=set)
     last_memory: dict[Tile, str] | None = None
     last_count: int = 0
+    terrain_revision: int = -1
     tiles: list[list[int]] = field(default_factory=list)
     memory: list[list[int]] = field(default_factory=list)
     legend: list[dict[str, str]] = field(default_factory=list)
@@ -102,7 +103,10 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
         for x, y in p.last_visible - visible:
             if left <= x < left + w and top <= y < top + h:
                 tiles[y - top][x - left] = -2
-    for tile in visible:
+    # On a step with the same camera and geometry the overlap already
+    # has the right live tile and memory. This includes scouting feeds.
+    entered = visible if rebuild or p.terrain_revision != zone.geometry_revision else visible - p.last_visible
+    for tile in entered:
         # Learning one tile, even *outside* the viewport, can uncover an
         # entire sign, ring or shop. Charted plain walls are already known.
         if (p.look_key is not None and tile not in memory
@@ -115,6 +119,7 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
     p.tiles, p.memory = tiles, recalled
     p.grid_key, p.viewport, p.last_visible = key, viewport, visible
     p.last_memory, p.last_count = memory, len(memory)
+    p.terrain_revision = zone.geometry_revision
     p.grid_revision += 1
 
 
