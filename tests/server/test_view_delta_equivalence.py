@@ -74,6 +74,17 @@ def test_one_child_and_nested_replacements_keep_the_exact_wire_choice() -> None:
                     assert changes(a, b, path) == reference_changes(a, b, path)
 
 
+def test_sparse_tile_edits_keep_the_same_choice_at_each_cost_boundary() -> None:
+    for path in ("/body/tiles/0", '/body/兼"\\\t/123', "/body/~0~1", "/" + "x" * 123):
+        for width in (2, 9, 10, 11, 24, 25, 26, 27, 28, 29, 55, 107, 132):
+            for count in range(2, min(width, 5) + 1):
+                old = [0] * width
+                for cell in (1, -2, 10**50, True, {"a": 0}):
+                    new = old.copy()
+                    new[-count:] = [cell] + [-1] * (count - 1)
+                    assert changes(old, new, path) == reference_changes(old, new, path)
+
+
 def test_changes_matches_the_reference_on_nested_edits() -> None:
     old = {"kind": "zone", "body": {"tiles": [[1, 2, 3], [4, 5, 6]], "actors": [{"id": "a", "x": 1}], "me": {"hp": 9}}}
     for new in (

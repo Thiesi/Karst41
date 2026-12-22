@@ -143,6 +143,7 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
             else:
                 ops.extend(_changes(old[key], new[key], child, measure))
     elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        only_cells = True
         for index, (before, after) in enumerate(zip(old, new)):
             if before is after or before == after:
                 continue
@@ -150,7 +151,19 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
             if type(after) is int:
                 ops.append({"op": "replace", "path": child, "value": after})
             else:
+                only_cells = False
                 ops.extend(_changes(before, after, child, measure))
+        if only_cells and len(ops) > 1:
+            # Compare a few cell replacements with the whole row. Their
+            # values cost the same either way. Each extra op adds the
+            # replacement envelope minus one byte (one comma for two
+            # brackets); each path adds "/index". The array itself costs
+            # n+1 bytes of brackets and commas and at least one byte per
+            # untouched value. Fall through on ties or insufficient proof.
+            envelope = _REPLACE_FIXED + measure._dump(path)
+            suffix = 1 + len(str(len(new) - 1))
+            if (len(ops) - 1) * envelope + len(ops) * suffix < 2 * len(new):
+                return ops
     else:
         return [{"op": "replace", "path": path, "value": new}]
     if not path or measure.smaller(ops, path, new):
