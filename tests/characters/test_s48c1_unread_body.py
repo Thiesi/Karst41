@@ -2,6 +2,7 @@
 
 import pytest
 
+from karst41.server.market_views import Panel
 from karst41.server.protocol import Frame
 from karst41.server.rules import character as rules
 from tests.character_helpers import act, create, place, state
@@ -199,7 +200,7 @@ def test_an_unread_body_reaches_only_the_halls_own_systems(game: HeadlessServer)
     create(game, other, name="Other", card="none")
     assert "market" in {route.name for route in game.core.routes_for(other.session)}
     # Nobody can put a price on an unread body.
-    panel = type("Panel", (), {"kind": "targets"})()
+    panel = Panel("targets", "", game.clock.now_tick())
     rows = game.core.market.views.rows(other.session, panel)
     assert other.session.player_id in {row["id"] for row in rows}
     assert client.session.player_id not in {row["id"] for row in rows}

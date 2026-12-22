@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import load_content
+from karst41.server.contracts.engine import Progress
 from karst41.server.guidance import first_hop, guide, static_glyph
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
@@ -154,27 +155,25 @@ def test_334_rule_5_a_person_out_of_sight_elsewhere_is_routed_to_the_stage_zone_
     # Head review on #336 (7272982635): an unseen person in another zone
     # must not give away the zone they are in now.
     from types import SimpleNamespace
-    from unittest import mock
     game, caller, owner, iid = job
     world = game.core.world
     place(game, caller, 'sodium-tin-halo', (34, 9))
     actor = world.actors[caller.session.player_id]
     instance = owner.state.engine.instances[iid]
-    courier = SimpleNamespace(id='courier', zone='core-plaza', position=(40, 10))
-    target = SimpleNamespace(kind='npc', zone='terraces-blocks', object=None, tile=None)
-    world.actors['courier'] = courier
+    pickup = owner.content.contracts['vesper-local-escort'].stages[0]
+    target = replace(pickup.target, zone='terraces-blocks', object=None)
+    progress = Progress(replace(pickup, target=target), (target,))
+    uid = owner.scenes.unit(instance, progress, 0)
+    world.actors[uid] = SimpleNamespace(id=uid, zone='core-plaza', position=(40, 10))
     try:
-        owner.scenes.unit = lambda *_: 'courier'
-        fake = SimpleNamespace(targets=[target], counts={})
-        with mock.patch('karst41.server.contracts.engine.target_key', lambda t: 'courier'):
-            unseen = owner.guide(instance, fake, actor, {'actors': []})
-            seen_body = {'actors': [{'id': 'courier'}]}
-            assert (unseen.place, unseen.route) == ('Block Street', 'Sodium Row')  # The stage's zone.
-            assert unseen.place != world.content.zones['core-plaza'].meta.name
-            assert owner.guide(instance, fake, actor, seen_body).place == world.content.zones['core-plaza'].meta.name
+        # Exercise the real key, unclaimed escort and per-view unit filters.
+        unseen = owner.guide(instance, progress, actor, {'actors': []})
+        seen_body = {'actors': [{'id': uid}]}
+        assert (unseen.place, unseen.route) == ('Block Street', 'Sodium Row')
+        assert unseen.place != world.content.zones['core-plaza'].meta.name
+        assert owner.guide(instance, progress, actor, seen_body).place == world.content.zones['core-plaza'].meta.name
     finally:
-        del world.actors['courier']
-        del owner.scenes.unit
+        del world.actors[uid]
 
 
 def test_334_rule_5_a_private_interior_is_routed_only_to_its_door(housing):  # noqa: F811
