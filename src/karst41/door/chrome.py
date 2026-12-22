@@ -5,6 +5,7 @@ renderers receive Layout and draw only inside their content rectangles.
 """
 
 import re
+from itertools import product
 from typing import Any
 
 from karst41.layout import Layout, Rect
@@ -266,13 +267,12 @@ def word_suffix(text: str, budget: int) -> str:
     return '...' + shown if shown else word_prefix(text, budget)
 
 
-def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]]) -> str:
-    """Terminal UI 11 (presentation lead's build for S48c2).
+def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]], *,
+                walk: str = '', services: str = '', shared: bool = False) -> str:
+    """Keep the live verbs alongside the lesson. Never cut the lesson.
 
-    The lesson hint (or errand), then the E/J context, then `? help`, two
-    spaces apart; no other key group. Too wide: the errand's short form
-    first, then the context's short form, then no context, then no `? help`.
-    The lesson hint itself is never cut.
+    The short address can save a key in a crowd. At a public jack
+    prioritise access to the desk over a reminder about the walk.
     """
     full_ctx = [(prefix + ' ' + clean_text(label)).rstrip() for prefix, label in context]
     # Short form (terminal UI 11, #253): the key and verb, then the name's
@@ -284,29 +284,25 @@ def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str
                  for (prefix, label), short in zip(context, shorts)]
     text, short = clean_text(str(lesson.get('text', ''))), clean_text(str(lesson.get('short', '')))
     heads = [text] + ([short] if short and short != text else [])
-    for head in heads:
-        for groups in (full_ctx, short_ctx):
-            row = '  '.join([head, *groups, '? help'])
+    forms = [full_ctx]
+    if shared:
+        # Two verbs on the very same desk. Say its name once before
+        # shortening any names or dropping a way in.
+        forms.append([full_ctx[0], context[1][0].removesuffix(' at')])
+    if short_ctx != full_ctx:
+        forms.append(short_ctx)
+    steps = (walk, '') if walk else ('',)
+    for service in ((services, '') if services else ('',)):
+        gaps = ('  ', ' ') if service else ('  ',)
+        help_keys = ('? help', '') if service else ('? help',)
+        # Keep desk access, then general help, then the walk reminder.
+        for help_key, step, head, groups, gap in product(help_keys, steps, heads, forms, gaps):
+            row = gap.join(filter(None, (head, step, *groups, service, help_key)))
             if display_width(row) <= width:
                 return row
     head = heads[-1]
-    for row in ('  '.join([head, '? help']), head):
-        if display_width(row) <= width:
-            return row
-    return head
-
-
-def desk_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]], services: str) -> str:
-    """Two verbs on one desk. Keep the name and all three keys."""
-    (act, label), (jack, _) = context
-    tail = [act + ' ' + clean_text(label), jack.removesuffix(' at'), services, '? help']
-    for head in (lesson.get('text'), lesson.get('short')):
-        if head:
-            for space in ('  ', ' '):
-                row = space.join([clean_text(head), *tail])
-                if display_width(row) <= width:
-                    return row
-    return ''
+    row = head + '  ? help'
+    return row if display_width(row) <= width else head
 
 
 def focus_hint(hint: str, width: int, context: list[tuple[str, str]],

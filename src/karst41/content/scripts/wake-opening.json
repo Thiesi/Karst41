@@ -683,56 +683,56 @@
     {
       "zone": "vatside-vat-row",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via Clinic Row.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via Clinic Row.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "terraces-blocks",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via the Plaza.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "terraces-lobby",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via Block Street.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via Block Street.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "core-tram-hub",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via the Plaza.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "core-precinct",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via the Plaza.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "vatside-clinics",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via the Plaza.  [{walk_route}] walk",
+      "text": "Card: Sodium Row via the Plaza.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "core-plaza",
       "target": "sodium-row",
-      "text": "Card: Sodium Row via NEON STAIR.  {map} map",
+      "text": "Card: Sodium Row via NEON STAIR.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "sodium-row",
       "target": "sodium-tin-halo",
-      "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
+      "text": "Card: Vesper. Tin Halo. Far end.",
       "short": "Card: Tin Halo"
     },
     {
       "zone": "sodium-tin-halo",
       "target": "sodium-tin-halo",
-      "text": "Card: Find Vesper at the far end of the bar.",
-      "short": "Card: Vesper's end",
+      "text": "Card: Vesper, far end of the bar.",
+      "short": "Card: Vesper",
       "counter": "vesper"
     }
   ],

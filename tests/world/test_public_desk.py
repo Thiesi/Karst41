@@ -87,6 +87,42 @@ def test_one_market_board_three_actions_even_with_the_card(
         assert row.count("Halo market board") == 1
 
 
+@pytest.mark.parametrize("keymap,jack", [("arrows", "J"), ("vi", "Ctrl-O")])
+@pytest.mark.parametrize("zone,tile,passer,desk", [
+    ("core-plaza", (80, 29), (79, 29), "terminal"),
+    ("sodium-tin-halo", (8, 14), (8, 15), "board"),
+])
+def test_a_passer_by_keeps_the_route_and_all_three_keys(
+        city: ContentTree, zone: str, tile: tuple[int, int], passer: tuple[int, int],
+        keymap: str, jack: str, desk: str) -> None:
+    r = Reader(city, zone, tile, (80, 24), errand=True)
+    beside(r, "npc-civilian", passer)
+    r.display.selected_keymap = keymap
+    row = r.screen().splitlines()[-2]
+    assert all(group in row for group in ("Card:", "E talk to", jack + " jack in at",
+                                          desk, "F9 services"))
+    press(r, "f9")
+    assert r.game.core.market.views.menus[r.session.id].kind == "terminal"
+
+
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+def test_card_distinguishes_the_way_in_from_the_way_out(
+        city: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(city, "sodium-tin-halo", (7, 10), size, errand=True, residents=True)
+    row = r.screen().splitlines()[-2]
+    assert all(term in row for term in ("Card: Vesper", "far end of the bar",
+                                        "[.] walk", "E go to Sodium Row", "? help"))
+    r.go(".")
+    for _ in range(130):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    row = r.screen().splitlines()[-2]
+    assert "E talk to Vesper" in row and "[.] walk" not in row
+    press(r, "e")
+    assert r.display.body.get("kind") == "talker"
+
+
 @pytest.mark.parametrize("errand", [False, True])
 def test_the_notices_key_survives_the_end_of_the_row(city: ContentTree, errand: bool) -> None:
     r = Reader(city, "core-plaza", (68, 29), errand=errand)

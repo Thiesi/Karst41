@@ -1002,7 +1002,13 @@ to another view, opening a prompt or losing sync drops the run.
 
 At a public terminal, show F9 when the service advertises it.
 When E, J and F9 all apply to the same desk on a lesson row, say
-its name once if room is short. Use the actual keys in both maps.
+its name once if room is short. Use the actual keys in both maps. When
+a passer-by takes E, keep the separate jack and services keys. Fit
+short names and a single space before losing the help reminder.
+On Vantongeren's card put the bound walk key beside the address
+when there is a route. Retire the walk reminder on reaching the
+mark or in danger. Keep focus in the side panel. The counter keys
+take precedence over the walk at a public desk.
 
 G lists crewmates once, including the caller, with room for an invitation.
 The larger layout
@@ -1093,10 +1099,10 @@ and cost together. This uses the existing hint row, not a new panel.
 
 A lesson hint or an errand line takes the objective slot. A lesson hint
 shows until its key has been used once, then never again for that
-character. While it shows, the row holds only that hint, any `E`/`J`
-context and `? help`: none of the other key-help groups. Each errand line
-declares a short form, used at 80x24 before the `E`/`J` context is
-dropped, so the `E` label outlives the errand's full text.
+character. Keep the hint, the `E`/`J` context and `? help` together.
+The city experiment also keeps the services and route cues above.
+Each errand line declares a short form. Try it at 80x24 before
+losing the `E`/`J` context, so the `E` label outlives the full address.
 
 Work-order panels show reservation owner, stage, supplied item, target,
 public/worker allocation, recipients and expiry. The reserving player's

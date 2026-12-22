@@ -336,6 +336,18 @@ class Display:
                     return group
         return ''
 
+    def _lesson_hint(self, body: dict[str, Any], context: list[tuple[str, str]]) -> str:
+        lesson, foot = body['lesson'], body.get('on_foot')
+        walk = ''
+        if (foot and foot.get('mark') and not foot.get('reached') and not foot.get('close')
+                and lesson.get('short') and lesson.get('marks') and not street.tactical(body)):
+            walk = '[' + foot['key'] + '] walk'
+        services = self._services(body)
+        shared = bool(services and len(context) == 2 and body['focus']['id'] == body['jack_focus']['id']
+                      and context[0][1] == context[1][1] and body['jack_focus']['verb'] == 'jack in at')
+        return chrome.lesson_hint(lesson, self.layout.hint.width, context,
+                                  walk=walk, services=services, shared=shared)
+
     def _exploration(self, body: dict[str, Any], hint: str) -> str:
         """Replace only the generic weapon list on a quiet, illustrated street.
 
@@ -785,7 +797,7 @@ class Display:
                 # whole help groups instead of being cut (`I invento...` at
                 # 80x24). A row that fits keeps legacy's own order.
                 if self.local is None and self.body.get('lesson'):
-                    hint = chrome.lesson_hint(self.body['lesson'], self.layout.hint.width, context)
+                    hint = self._lesson_hint(self.body, context)
                 else:
                     hint = chrome.focus_hint(hint, self.layout.hint.width, context, self.body.get('objective'),
                                              fit_all=display_width(hint) > self.layout.hint.width)
@@ -836,19 +848,10 @@ class Display:
                 hint = f"{moving} / {title}   {controls}"
             elif zone_hint and self.observing:
                 hint = self._observe_hint(shown)
-            elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
-                lesson, width = shown['lesson'], self.layout.hint.width
-                hint = chrome.lesson_hint(lesson, width, context)
-                if zone_hint and (services := self._services(shown)):
-                    offered = hint + '  ' + services
-                    if (len(context) == 2
-                            and (display_width(offered) > width or context[0][1] not in hint)
-                            and shown['focus']['id'] == shown['jack_focus']['id']
-                            and context[0][1] == context[1][1]
-                            and shown['jack_focus']['verb'] == 'jack in at'):
-                        offered = chrome.desk_hint(lesson, width, context, services) or offered
-                    if display_width(offered) <= width:
-                        hint = offered
+            elif zone_hint and shown.get('lesson'):
+                hint = self._lesson_hint(shown, context)
+            elif shown_kind == 'lattice' and self.local is None and not primary and shown.get('lesson'):
+                hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, [])
             elif zone_hint and shown.get("aim"):
                 hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [],
                                          fit_all=True, add_help=False)
