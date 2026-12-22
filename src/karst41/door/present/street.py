@@ -562,12 +562,11 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         # The visible width can be smaller than the reported viewport.
         # Reserve seen and remembered cells and the public floor plan,
         # even where their drawn glyph happens to be blank.
-        drawn = [ox + i*step for i in range(vp['w'])
-                 if any(row < len(grid) and i < len(grid[row]) and grid[row][i] != -1
-                        for grid in grids)]
+        drawn = [i for grid in grids if row < len(grid)
+                 for i, tile in enumerate(grid[row][:vp['w']]) if tile != -1]
         if not drawn:
             return
-        for edge, sign in ((max(drawn), 1), (min(drawn), -1)):
+        for edge, sign in ((ox + max(drawn)*step, 1), (ox + min(drawn)*step, -1)):
             if abs(sx-edge) > 3*step:
                 continue
             start = edge + step + 1 if sign == 1 else edge - width - 3

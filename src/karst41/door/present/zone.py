@@ -6,7 +6,10 @@ the P5 tile drawing. Geometry and focus remain their shared contracts.
 """
 
 import json
+from collections.abc import Iterable
 from dataclasses import replace
+from itertools import compress
+from operator import ne
 from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
@@ -56,6 +59,30 @@ def origin(body: dict[str, Any], layout: Layout) -> tuple[int, int]:
             area.y + max(0, (area.height - vp['h']) // 2))
 
 
+def _indices(current: tuple[tuple[int, ...], ...], count: int, *,
+             saved: list[int] | None = None, old: tuple[tuple[int, ...], ...] = ()) -> list[int]:
+    """Resolve the same three sources as a fresh draw, only where changed."""
+    row, recall, chart = current
+    columns = range(len(row))
+    selected: Iterable[int]
+    if saved is not None and all(len(a) == len(b) for a, b in zip(old, current, strict=True)):
+        resolved = saved.copy()
+        changed: set[int] = set()
+        for a, b in zip(old, current, strict=True):
+            if a != b:
+                changed.update(compress(columns, map(ne, a, b)))
+        selected = changed
+    else:
+        resolved = [-1] * len(row)
+        selected = columns
+    for x in selected:
+        value = row[x]
+        index = (recall[x] if value == -2 and x < len(recall) and recall[x] >= 0 else
+                 chart[x] if value < 0 and x < len(chart) else value)
+        resolved[x] = index if 0 <= index < count or index == CHARTED_GROUND else -1
+    return resolved
+
+
 def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
             draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     """Draw known terrain, optional dressing and currently visible warnings."""
@@ -68,6 +95,10 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
     hazards = frozenset(tuple(tile) for hazard in body.get('hazards', []) for tile in hazard.get('tiles', []))
     changed_rows: set[int] | None = None
     reuse_topology = False
+    # Keep value snapshots. Protocol bodies may reuse or mutate lists.
+    rows = tuple((tuple(row), tuple(memory[y]) if y < len(memory) else (),
+                  tuple(charted[y]) if y < len(charted) else ())
+                 for y, row in enumerate(grid))
     if places:
         geometry = (buffer.width, buffer.height, ox, oy, pitch, area.x, area.y, area.width, area.height,
                     vp['x'], vp['y'], vp['w'], vp['h'])
@@ -79,11 +110,7 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             places.terrain_ids.clear()
             places.terrain_geometry = geometry
         target = places.terrain_buffer
-        # Keep value snapshots: protocol bodies may reuse or mutate lists.
-        # A row also depends on its two neighbours (roof/wall edges).
-        rows = tuple((tuple(row), tuple(memory[y]) if y < len(memory) else (),
-                      tuple(charted[y]) if y < len(charted) else ())
-                     for y, row in enumerate(grid))
+        # Each wall or roof edge depends on its two neighbouring rows.
         legend_key = json.dumps(legend, sort_keys=True, separators=(',', ':'))
         if places.terrain_legend != legend_key:
             places.terrain_states.clear()
@@ -108,11 +135,11 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             resolved.append(places.terrain_indices[y])
             ids.append(places.terrain_ids[y])
             continue
-        recall = memory[y] if y < len(memory) else []
-        chart = charted[y] if y < len(charted) else []
-        indices = [recall[x] if value == -2 and x < len(recall) and recall[x] >= 0 else
-                   chart[x] if value < 0 and x < len(chart) else value for x, value in enumerate(row)]
-        indices = [index if 0 <= index < len(legend) or index == CHARTED_GROUND else -1 for index in indices]
+        if reuse_topology:
+            indices = _indices(rows[y], len(legend), saved=places.terrain_indices[y],
+                               old=places.terrain_rows[y])
+        else:
+            indices = _indices(rows[y], len(legend))
         resolved.append(indices)
         if reuse_topology and indices == places.terrain_indices[y]:
             ids.append(places.terrain_ids[y])

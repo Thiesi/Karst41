@@ -36,7 +36,7 @@ def test_ui_2_reused_rows_follow_in_place_disclosure_and_neighbour_changes(conte
     cached = Paint(Palette(palette, tier))
     layout = compute(*size)
     previous = None
-    for step in range(10):
+    for step in range(14):
         if step == 1:  # A floor in the next row exposes a formerly solid roof edge.
             body['tiles'][3][2] = 0
         elif step == 2:
@@ -58,7 +58,19 @@ def test_ui_2_reused_rows_follow_in_place_disclosure_and_neighbour_changes(conte
         elif step == 8:
             body['looks'] = deepcopy(body['looks'])
             body['looks']['marks'] = [dict(at=[2, 3], text='X', role='thing_exit')]
-        # Step 9 deliberately reuses unchanged terrain.
+        elif step == 9:  # Both memory and the fallback chart can be sparse.
+            body['tiles'][3] = [-2] * 5
+            body['remembered'][3] = [1, -1]
+            body['charted'][3] = [0, 1, 0, 1]
+        elif step == 10:
+            body['remembered'][3][1] = 0
+            body['charted'][3][2:] = [1, 99]
+        elif step == 11:
+            body['remembered'][3].extend([0, 0, 0])
+            body['charted'][3].clear()
+        elif step == 12:
+            body['remembered'][3][4] = -1
+        # Step 13 deliberately reuses unchanged terrain.
         buffers = []
         for paint in (cached, Paint(Palette(palette, tier))):
             buffer = CellBuffer(*size)

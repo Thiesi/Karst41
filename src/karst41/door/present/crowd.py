@@ -9,7 +9,7 @@ from typing import Any
 
 from karst41.door.cells import Cell, CellBuffer
 from karst41.door.palette import Color
-from karst41.door.present.pictures import Pictures, colour, pair
+from karst41.door.present.pictures import Pictures, pair
 from karst41.layout import Rect
 
 # Try the intended mark, then nearby columns from the inside out.
@@ -31,29 +31,29 @@ def light(cell: Cell) -> tuple[Color, Color] | None:
 
 def silhouette(buf: CellBuffer, book: Pictures, area: Rect, name: str, centre: int,
                mirror: bool, night: bool) -> None:
-    figure = book.sources.get(name)
-    if not figure or not figure.cutout:
+    stencil = book.stencil(name, area.height, night)
+    if not stencil:
         return
-    rows = figure.small if area.height < 10 and figure.small else figure.rows
-    x0 = centre - len(rows[0]) // 2
-    y0 = area.bottom - len(rows) // 2
-    inks = figure.inks | figure.night if night else figure.inks
-    ink = {k: colour(v, book.tier) for k, v in inks.items() if k != figure.cutout}
-    for y in range(max(y0, area.y), area.bottom):
-        dy = (y - y0) * 2
-        upper, lower = rows[dy], rows[dy + 1]
-        for x in range(max(x0, area.x), min(x0 + len(upper), area.right)):
-            i = x - x0
-            if mirror:
-                i = len(upper) - 1 - i
-            a, b = ink.get(upper[i]), ink.get(lower[i])
-            if a is None and b is None:
-                continue
-            under = light(buf.cells[y][x])
-            if under is None:
-                continue
-            glyph, style = pair(under[0] if a is None else a, under[1] if b is None else b, book.tier)
-            buf.put(x, y, glyph, style)
+    x0 = centre - stencil.width // 2
+    y0 = area.bottom - len(stencil.rows)
+    start = max(0, x0, area.x)
+    right = min(area.right, x0 + stencil.width, buf.width)
+    dx = -1 if mirror else 1
+    origin = x0 + stencil.width - 1 if mirror else x0
+    for y in range(max(y0, area.y, 0), min(area.bottom, buf.height)):
+        solid, edges = stencil.rows[y-y0]
+        for x, cell in solid:
+            px = origin + dx * x
+            if start <= px < right:
+                buf.overlay(px, y, cell)
+        for x, a, b in edges:
+            px = origin + dx * x
+            if start <= px < right:
+                under = light(buf.cells[y][px])
+                if under is not None:
+                    top = under[0] if a is None else a
+                    bottom = under[1] if b is None else b
+                    buf.overlay(px, y, Cell(*pair(top, bottom, book.tier)))
 
 
 def shape(group: str) -> str:

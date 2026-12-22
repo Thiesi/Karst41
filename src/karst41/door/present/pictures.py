@@ -2,9 +2,10 @@
 
 from collections import OrderedDict
 from collections.abc import Mapping
+from typing import NamedTuple
 
 from karst41.picture import DISPLAYS, Picture
-from karst41.door.cells import CellBuffer, truncate
+from karst41.door.cells import Cell, CellBuffer, truncate
 from karst41.door.palette import Color, Style
 from karst41.layout import Rect
 
@@ -27,6 +28,38 @@ def pair(top: Color, bottom: Color, tier: str) -> tuple[str, Style]:
     if top == bottom:
         return " ", Style(7, bottom, tier=tier)
     return "▀", Style(top, bottom, tier=tier)
+
+
+class StencilRow(NamedTuple):
+    solid: tuple[tuple[int, Cell], ...]
+    edges: tuple[tuple[int, Color | None, Color | None], ...]
+
+
+class Stencil(NamedTuple):
+    width: int
+    rows: tuple[StencilRow, ...]
+
+
+def _stencil(pic: Picture, tier: str, rows: tuple[str, ...], night: bool) -> Stencil:
+    """Pre-mix only opaque pixels. A transparent half still needs the street."""
+    inks = pic.inks | pic.night if night else pic.inks
+    ink = {k: colour(v, tier) for k, v in inks.items() if k != pic.cutout}
+    swatches: dict[tuple[Color, Color], Cell] = {}
+    pattern = []
+    for y in range(0, len(rows), 2):
+        solid, edges = [], []
+        for x, (upper, lower) in enumerate(zip(rows[y], rows[y + 1])):
+            a, b = ink.get(upper), ink.get(lower)
+            if a is None and b is None:
+                continue
+            if a is None or b is None:
+                edges.append((x, a, b))
+            else:
+                if (a, b) not in swatches:
+                    swatches[a, b] = Cell(*pair(a, b, tier))
+                solid.append((x, swatches[a, b]))
+        pattern.append(StencilRow(tuple(solid), tuple(edges)))
+    return Stencil(len(rows[0]), tuple(pattern))
 
 
 def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer:
@@ -78,6 +111,27 @@ class Pictures:
         self.tier = tier
         self.sources = sources if sources is not None else {}
         self._cache: OrderedDict[tuple[str, int, bool], CellBuffer] = OrderedDict()
+        self._figures: OrderedDict[tuple[str, bool, bool], tuple[Picture, Stencil]] = OrderedDict()
+
+    def stencil(self, name: str, height: int, night: bool) -> Stencil | None:
+        pic = self.sources.get(name)
+        if not pic or not pic.cutout:
+            return None
+        small = bool(pic.small) and height < 10
+        key = pic.id, small, bool(pic.night) and night
+        cached = self._figures.get(key)
+        if cached and cached[0] is pic:
+            self._figures.move_to_end(key)
+            return cached[1]
+        rows = pic.small if small else pic.rows
+        stencil = _stencil(pic, self.tier, rows, night)
+        # Keep at most eight small public cutouts, never a blended scene.
+        if stencil.width * len(stencil.rows) <= 128:
+            self._figures[key] = pic, stencil
+            self._figures.move_to_end(key)
+            if len(self._figures) > 8:
+                self._figures.popitem(last=False)
+        return stencil
 
     def get(self, name: str, height: int, night: bool = False) -> CellBuffer | None:
         pic = self.sources.get(name)

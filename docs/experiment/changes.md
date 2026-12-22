@@ -2114,3 +2114,28 @@ painfully clear. Both people had to be able to make a decision.
   packet cuts through sequences and wide names, and compare
   the final pen on both full redraws and movements. 213 checks
   including the six P5 references.
+* `9fa66255` adds the walking and activity meter. The next step
+  was to draw the *same* street more cheaply. A cell is now an
+  immutable pair. The door visits changed columns, takes box
+  drawing and block strokes as one column each, and mixes coats
+  with the light behind them once per pair of inks in the
+  silhouette. The first 54 walks matched on every emitted run
+  (combined check starts `2521a8616e90bf81`). I also replayed
+  11,520 generated edits against the previous buffer, including
+  combining marks, cropped wide characters and control codes.
+* 465 of 466 targeted tests passed. The P6b profile wrapped
+  the two-argument drawing method. Passing the new choice of
+  colour order to that method broke the probe. I restored the
+  original signature. Colour order belongs to the output buffer.
+  The probe, display, cell and street stream rerun passed all 39
+  tests. No edits to the probe or its requirements.
+* Follow-up on the larger window. The short walking trial showed
+  the Halo still spending time in the edges of people's coats.
+  A stencil now holds opaque blocks and the positions of the
+  transparent halves. Only public art fits in these eight slots.
+  Look at the actual light behind the figure again at each step.
+  Nothing in the stencil can indicate who is present. The door
+  also remembers a bounded set of colour transitions and checks
+  the changed columns on a row against sight, memory and chart.
+  A second 11,520-edit comparison matched, as did 153 tests of
+  drawing, figures, windows and ground.

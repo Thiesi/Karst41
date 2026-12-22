@@ -19,6 +19,52 @@ SAMPLE = Picture("sample", INKS, ("aaac", "bbaa", "baab", "aaaa"), ("cccc", "cca
 
 
 @pytest.mark.parametrize("tier", ("16", "256", "truecolor"))
+@pytest.mark.parametrize("mirror", (True, False))
+def test_art_4_a_cutout_keeps_the_current_light_and_letters(tier: str, mirror: bool) -> None:
+    from karst41.door.cells import Cell
+    from karst41.door.present.crowd import silhouette
+    from karst41.door.present.pictures import colour, pair
+
+    cut = Picture("figure-coat", INKS, ("aaba", "bbba"), cutout="a", night=SAMPLE.night)
+    sources = {cut.id: cut}
+    book = Pictures(tier, sources)
+    assert not problems_with(cut)
+    for night in (True, False, True):
+        for back in ("b", "c"):
+            road = colour(INKS[back], tier)
+            coat = colour(cut.night["b"] if night else INKS["b"], tier)
+            bg = Cell(*pair(road, road, tier))
+            buf = CellBuffer(80, 24)
+            for x in range(4):
+                buf.overlay(x, 10, bg)
+            # Solid third column, two transparent shoulders, empty last column.
+            buf.put(2 if mirror else 1, 10, 'S')
+            sign = buf.cells[10][2 if mirror else 1]
+            silhouette(buf, book, Rect(0, 0, 4, 11), cut.id, 2, mirror, night)
+            expected = [Cell(*pair(road, coat, tier)), sign, Cell(*pair(coat, coat, tier)), bg]
+            assert buf.cells[10][:4] == (expected[::-1] if mirror else expected)
+    stencil = book.stencil(cut.id, 11, False)
+    assert stencil is book.stencil(cut.id, 11, False)
+    sources[cut.id] = replace(cut, rows=("abba", "abba"))
+    assert stencil != book.stencil(cut.id, 11, False)
+
+
+def test_art_4_only_eight_small_public_figures_stay_in_the_album() -> None:
+    cut = Picture("figure-0", INKS, ("ba", "ab"), cutout="a")
+    sources = {f"figure-{i}": replace(cut, id=f"figure-{i}") for i in range(9)}
+    book = Pictures("16", sources)
+    first = book.stencil(cut.id, 11, False)
+    for name in sources:
+        assert book.stencil(name, 11, False)
+    assert len(book._figures) == 8
+    assert first is not book.stencil(cut.id, 11, False)
+    large = replace(cut, id="figure-large", rows=("a" * 160, "b" * 160))
+    sources[large.id] = large
+    assert book.stencil(large.id, 11, False)
+    assert all(pic is not large for pic, _ in book._figures.values())
+
+
+@pytest.mark.parametrize("tier", ("16", "256", "truecolor"))
 def test_art_4_at_two_distances_including_ansi_bright_foregrounds(tier: str) -> None:
     book = Pictures(tier, {"sample": SAMPLE})
     assert not problems_with(SAMPLE)
