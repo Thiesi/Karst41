@@ -64,13 +64,23 @@ def test_the_runner_names_ninety_nine_only_after_the_first_job(content):
     ids = [ln.id for ln in content.dialogue['row-unmoored-runner'].lines]
     # A lit sign gives the runner something to say, including to a fellow member.
     # An enemy still gets a refusal. Ask answers never become greeting lines.
-    assert ids == ['enemy', 'test-strip', 'nothing-due', 'home-again', 'member', 'ghost',
-                   'ninety-nine', 'cut-outs', 'red-glass', 'ask-jack', 'ask-oldworks', 'greeting']
+    assert ids == ['enemy', 'test-strip', 'nothing-due', 'home-again', 'member', 'pocket', 'fingers',
+                   'apprentice', 'ghost', 'ninety-nine', 'cut-outs', 'bend', 'red-glass', 'ask-jack',
+                   'ask-oldworks', 'greeting']
     assert line(content, 'row-unmoored-runner', plate='DAY OFF', enemy=True)[0] == 'enemy'
     assert line(content, 'row-unmoored-runner', plate='DAY OFF', faction='unmoored')[0] == 'nothing-due'
     assert line(content, 'row-unmoored-runner', plate='HI MUM', archetype='ghost')[0] == 'test-strip'
     assert line(content, 'row-unmoored-runner', plate='STILL ME')[0] == 'home-again'
     assert line(content, 'row-unmoored-runner', completed=frozenset({FIRST_JOB}), faction='unmoored')[0] == 'member'
+    speaker = 'row-unmoored-runner'
+    assert line(content, speaker, archetype='ghost')[0] == 'ghost'
+    assert line(content, speaker, archetype='ghost', core_runs={'lat-house-lights': {}})[0] == 'apprentice'
+    assert line(content, speaker, archetype='ghost', told={speaker: ['cut-outs']})[0] == 'fingers'
+    both = {speaker: ['cut-outs', 'bend']}
+    assert line(content, speaker, told=both)[0] == 'pocket'
+    assert line(content, speaker, told=both, plate='HI MUM')[0] == 'test-strip'
+    assert line(content, speaker, told=both, plate='HI MUM', enemy=True)[0] == 'enemy'
+    assert line(content, speaker, told=both, faction='unmoored')[0] == 'member'
 
 
 def test_vespers_first_done_changes_text_only(content):

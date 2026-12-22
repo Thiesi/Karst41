@@ -42,6 +42,24 @@
       "required": true
     },
     {
+      "id": "pocket",
+      "text": "Still got the R? Good. Took me three weeks to get one to stand up on its own.",
+      "when": ["told row-unmoored-runner bend"],
+      "required": true
+    },
+    {
+      "id": "fingers",
+      "text": "Two fingers, remember? Here. This one's cold. You can practise on a bit of wire.",
+      "when": ["told row-unmoored-runner cut-outs"],
+      "required": true
+    },
+    {
+      "id": "apprentice",
+      "text": "See that bend at the bottom of the S? All the skin off this thumb.",
+      "when": ["archetype ghost", "core_ran lat-house-lights"],
+      "required": true
+    },
+    {
       "id": "ghost",
       "text": "Ghost template. You'll want the House Lights core one night. Everybody does once.",
       "when": [
@@ -60,6 +78,12 @@
     {
       "id": "cut-outs",
       "text": "I bent that glass. My thumb split the first week. The second week I learnt to turn the tube with two fingers. Here. Give me your hand.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "bend",
+      "text": "Round your thumb. Back on itself. Out for the leg. There. Hold it up at arm's length. Read the sign through it. Keep it.",
       "when": [],
       "required": false
     },
@@ -110,12 +134,20 @@
       ]
     },
     {
-      "kind": "ask",
+      "kind": "tell",
       "label": "Who made those letters?",
       "hotkey": "l",
       "ref": "cut-outs",
       "asks": "Who made the letters in the rack?",
-      "when": ["core_ran lat-house-lights", "not_marked"]
+      "when": ["core_ran lat-house-lights", "not_marked", "not_told row-unmoored-runner cut-outs"]
+    },
+    {
+      "kind": "tell",
+      "label": "Bend an R",
+      "hotkey": "w",
+      "ref": "bend",
+      "asks": "Can I try it with the wire?",
+      "when": ["not_marked", "told row-unmoored-runner cut-outs", "not_told row-unmoored-runner bend"]
     },
     {
       "kind": "ask",
