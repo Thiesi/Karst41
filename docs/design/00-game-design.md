@@ -407,6 +407,10 @@ A held trigger never follows a target change.
   health-only heal keeps the dose at full health. No cooldown starts.
   This applies to the automatic first slot and deliberate bindings.
   A direct use from the bag still follows the ordinary rules.
+  When fitting an item, show what the selected key does now,
+  including a bound ability or the automatic patch on 1. State the
+  effect of replacing it. Keep the existing default slot, F for a
+  chosen slot and the same checks and commit order.
 - **Hymns and dissonance** are Cantor abilities with the same cooldown
   model; hymns affect crew members within 6 tiles.
 - **Drones** are actors controlled by a player with a drone slot. They

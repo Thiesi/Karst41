@@ -1,9 +1,10 @@
 """An inspection at the counter or in the caller's own bag (Game 5.4, 8)."""
 
+from dataclasses import dataclass
 from typing import Any
 
-from karst41.content.schema import ItemTemplate
-from karst41.server.inventory import Inventory
+from karst41.content.schema import HymnTemplate, ItemTemplate
+from karst41.server.inventory import Inventory, quick_item
 from karst41.server.items import ItemInstance, cooldown_line, protection
 from karst41.server.players import Player
 from karst41.server.world.actors import Actor
@@ -49,15 +50,71 @@ def pocket(item: ItemInstance, player: Player) -> str:
     return {"weapon_main": "main", "weapon_side": "side"}.get(slot, slot.replace("_", " "))
 
 
+@dataclass(frozen=True)
+class Binding:
+    """An equipment slot as it works on this caller's keyboard."""
+    label: str
+    item: str = ""
+    ability: bool = False
+    automatic: bool = False
+
+
+def binding(player: Player, inventory: Inventory, hymns: dict[str, HymnTemplate], slot: str) -> Binding:
+    iid = player.equipment.get(slot)
+    if slot.startswith("quick"):
+        key = slot[5:]
+        if aid := player.progress.get("quick_abilities", {}).get(key):
+            hymn = hymns.get(aid)
+            return Binding("Ability / " + hymn.name if hymn else "Ability", ability=True)
+        iid = quick_item(player, key, inventory.items)
+    if not iid:
+        return Binding("Empty")
+    item = inventory.owned(player, iid)
+    name = inventory.templates[item.template].name
+    if slot not in player.equipment:
+        return Binding("Auto / " + name, iid, automatic=True)
+    return Binding(name, iid)
+
+
+def slot_name(slot: str) -> str:
+    return ("Quick " + slot[5:] if slot.startswith("quick")
+            else slot.replace("_", " ").title())
+
+
+def fitting(player: Player, iid: str, slot: str, current: Binding) -> tuple[str, str]:
+    """The object in hand stays put while the cursor moves."""
+    place = slot_name(slot)
+    source = next((s for s, value in player.equipment.items() if value == iid), "")
+    if source == slot:
+        return "keep", f"Already in {place}."
+    action = "move" if source else "equip"
+    lines = [f"{place}   {current.label}"]
+    if current.ability:
+        lines.append("The key changes. You keep the ability.")
+        action = "replace"
+    elif current.automatic:
+        lines.append("Binds the patch to 1." if current.item == iid else "Takes the patch off key 1.")
+    elif current.item:
+        lines.append("The old item goes back in your bag.")
+        action = "replace"
+    if source:
+        lines.append(f"Moves from {slot_name(source)}.")
+    return action, "\n".join(lines)
+
+
 def inspect(player: Player, inventory: Inventory, mode: str,
-            row: dict[str, Any], summary: str, now: float, actor: Actor) -> dict[str, Any]:
+            row: dict[str, Any], summary: str, now: float, actor: Actor,
+            *, in_hand: str = "") -> dict[str, Any]:
     """The selected object only. No NPC stock secrets or undisclosed holdings."""
     selected, cells = row["id"], row["cells"]
     owned = mode in ("inventory", "sell", "equipment")
-    iid = player.equipment.get(selected) if mode in ("slots", "equipment") else selected
+    iid = (in_hand if mode == "slots" else
+           player.equipment.get(selected) if mode == "equipment" else selected)
     item = inventory.items.get(iid) if mode != "buy" else None
     template = inventory.templates.get(item.template if item else selected)
     name = cells[1] if mode in ("slots", "equipment") else cells[0]
+    if mode == "slots" and template:
+        name = template.name
     card: dict[str, Any] = {"mode": mode, "name": name, "summary": summary}
     if mode in ("buy", "sell"):
         count, quote = cells[1:3]

@@ -43,7 +43,9 @@ def description(data: dict[str, Any], cells: list[str], width: int) -> list[tupl
     if data['mode'] in ('inventory', 'cache'):
         paragraph('    '.join(filter(None, (f"{cells[1]}   /   {cells[2]}", data.get('slot'),
                                               data.get('state')))), state_role)
-    if data['mode'] in ('slots', 'equipment'):
+    if data.get('change'):
+        paragraph(data['change'], 'key_text')
+    elif data['mode'] in ('slots', 'equipment'):
         paragraph('    '.join(filter(None, (cells[0], data.get('state')))), state_role)
     for key in ('offer', 'limit', 'carried', 'pools', 'readiness', 'feed'):
         if data.get(key):

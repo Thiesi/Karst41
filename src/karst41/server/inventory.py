@@ -8,6 +8,15 @@ from karst41.server.items import ItemInstance, SECURED_SLOTS
 from karst41.server.players import Player
 
 
+def quick_item(player: Player, slot: str, items: dict[str, ItemInstance]) -> str | None:
+    """Game 5.3. After checking for an ability, key 1 can reach into the bag."""
+    iid = player.equipment.get("quick" + slot)
+    if not iid and slot == "1":
+        iid = next((i for i in player.inventory if i in items
+                    and items[i].template == "con_sablier_patch"), None)
+    return iid
+
+
 class Inventory:
     def __init__(self, items: dict[str, ItemInstance], templates: dict[str, ItemTemplate],
                  secured_slots: int = SECURED_SLOTS) -> None:

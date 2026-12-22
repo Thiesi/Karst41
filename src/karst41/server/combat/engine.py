@@ -16,7 +16,7 @@ from collections.abc import Callable
 
 from karst41.content.schema import HymnTemplate, WeaponBlock
 from karst41.server.commerce import Commerce
-from karst41.server.inventory import Inventory
+from karst41.server.inventory import Inventory, quick_item
 from karst41.server.items import ItemInstance, make_item, protection
 from karst41.server.loop import TickContext
 from karst41.server.players import Player
@@ -316,11 +316,7 @@ class Combat:
         return bool(item and item.template == "con_sablier_patch" and item.stack > 0)
 
     def quick_item(self, player: Player, slot: str) -> str | None:
-        iid = player.equipment.get("quick" + slot)
-        if not iid and slot == "1":
-            iid = next((i for i in player.inventory if i in self.commerce.items
-                        and self.commerce.items[i].template == "con_sablier_patch"), None)
-        return iid
+        return quick_item(player, slot, self.commerce.items)
 
     def sight(self, actor: Actor, session: Session, body: dict[str, Any], tick: int) -> dict[str, str] | None:
         """A street sight may refer only to a target that made this very view."""

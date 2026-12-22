@@ -6,7 +6,7 @@ import pytest
 
 from karst41.content.loader import ContentTree, load_content
 from karst41.server.commerce import CommerceMenu
-from karst41.server.items import CONSUMABLE_SECONDS, protection
+from karst41.server.items import CONSUMABLE_SECONDS, make_item, protection
 from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
@@ -33,6 +33,63 @@ def test_5_4_bag_pocket_and_seal(row: ContentTree, width: int, height: int, tier
     play(c, "e", 2)
     assert c.display.body["kit"]["state"] == "Secured"
     assert "unequip" in c.display.previous.screen_text()
+
+
+@pytest.mark.parametrize("size", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
+def test_5_3_keep_the_item_in_hand_while_choosing_a_key(
+        row: ContentTree, size: tuple[int, int, str]) -> None:
+    c = Caller(row, *size, "sodium-row", presentation=True)
+    shop = c.game.core.commerce
+    p = shop.game.players[c.avatar.actor.id]
+    first = p.equipment["quick1"]
+    p.progress["quick_abilities"] = {"2": "hymn_steady"}
+    glass = "test-origin:item:4999999999"
+    shop.items[glass] = make_item(glass, row.items["drug_sable_glass"], p.id, shop.clock.now_utc().isoformat())
+    p.inventory.insert(0, glass)
+    image = play(c, "i", 2)
+    assert "Q replaces Sablier Med Patch on 1." in image
+    image = play(c, "f", 2)
+    assert "EQUIP / Glass" in image and "The old item goes back in your bag." in image
+    assert "Quick 1   Sablier Med Patch" in image
+    assert c.display.body["kit"]["art"] == "item-glass"
+    image = play(c, "down", 2)
+    assert "Quick 2   Ability / Steady" in image and "You keep the ability." in image
+    assert "enter replace" in image and "evasion +10" in image
+    play(c, "escape", 2)
+    assert p.progress["quick_abilities"] == {"2": "hymn_steady"}
+    assert p.equipment["quick1"] == first and glass not in p.equipment.values()
+    for key in ("i", "f", "down", "down"):
+        image = play(c, key, 2)
+    assert "Quick 3   Empty" in image and "enter equip" in image
+    assert c.display.body["kit"]["art"] == "item-glass"
+    image = play(c, "enter", 4)
+    assert "Equipped Glass in Quick 3." in image
+    assert p.equipment["quick3"] == glass and p.equipment["quick1"] == first
+    assert p.progress["quick_abilities"] == {"2": "hymn_steady"}
+    for key in ("f", "down"):
+        image = play(c, key, 2)
+    assert "Moves from Quick 3." in image and "enter replace" in image
+    play(c, "enter", 4)
+    assert p.equipment["quick2"] == glass and "quick3" not in p.equipment
+    assert p.progress["quick_abilities"] == {} and first in p.inventory
+
+
+def test_5_3_one_can_still_reach_the_bag(row: ContentTree) -> None:
+    c = Caller(row, 80, 24, "16", "sodium-row", presentation=True)
+    shop = c.game.core.commerce
+    p = shop.game.players[c.avatar.actor.id]
+    del p.equipment["quick1"]
+    ration = next(i for i in p.inventory if shop.items[i].template == "con_kestrel_ration")
+    p.inventory.remove(ration)
+    p.inventory.insert(0, ration)
+    assert c.game.core.combat.patch_on_one(p, c.avatar.actor)
+    image = play(c, "i", 2)
+    assert "Q replaces Auto / Sablier Med Patch on 1." in image
+    image = play(c, "f", 2)
+    assert "Quick 1   Auto / Sablier Med Patch" in image and "Takes the patch off key 1." in image
+    play(c, "enter", 4)
+    assert p.equipment["quick1"] == ration
+    assert not c.game.core.combat.patch_on_one(p, c.avatar.actor)
 
 
 def customer(row: ContentTree) -> Caller:

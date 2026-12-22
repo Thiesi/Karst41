@@ -394,6 +394,9 @@ class Commerce:
             verb = {"inv.equip":"Equipped", "inv.unequip":"Unequipped", "inv.secure":"Changed secured status for", "inv.split":"Split"}.get(name, "Updated")
             label = self.content.items[self.items[iid].template].name if iid in self.items else args.get("slot", "equipment")
             message = f"{verb} {label}."
+            if name == "inv.equip":
+                slot = next(s for s, value in draft.equipment.items() if value == iid)
+                message = f"Equipped {label} in {kit.slot_name(slot)}."
         patches = {key: deepcopy(getattr(draft, key)) for key in ("inventory", "equipment", "chits_hand", "chits_bank", "health", "stamina", "shock", "implants", "drugs_active", "dependencies", "progress")
                    if getattr(draft, key) != getattr(player, key)}
         self.outbox.append({"session": session.id, "player_id": player.id, "patch": patches,
@@ -788,10 +791,11 @@ class Commerce:
             rows = [{"id": slot, "cells": [slot.replace("_"," ").title(), self.content.items[self.items[iid].template].name]} for slot,iid in player.equipment.items() if iid in self.items]
             actions = [{"key":"enter", "label":"unequip"}]
         elif screen.kind == "slots":
-            title = "CHOOSE EQUIPMENT SLOT"
-            actions = [{"key": "enter", "label": "equip"}]
-            rows = [{"id":slot,"cells":[slot.replace("_"," ").title(), self.content.items[self.items[player.equipment[slot]].template].name if slot in player.equipment else "Empty"]}
-                    for slot in inventory.slots(player,screen.target)]
+            allowed = inventory.slots(player, screen.target)
+            title = "EQUIP / " + self.content.items[self.items[screen.target].template].name
+            bindings = {slot: kit.binding(player, inventory, self.content.hymns, slot) for slot in allowed}
+            rows = [{"id": slot, "cells": [kit.slot_name(slot), binding.label]}
+                    for slot, binding in bindings.items()]
         else:
             ids = player.inventory if screen.kind == "inventory" else self.caches.get(screen.target, {}).get("items", [])
             if screen.kind == "cache": self.nearby(session, screen.target)
@@ -820,13 +824,17 @@ class Commerce:
                 summary += f"    Secured {used}/{inventory.secured_slots}    Hand {player.chits_hand}"
             if mode == "buy" and kit.serving(inventory, player, selected):
                 actions.append({"key": "u", "label": f"{self.content.items[selected].serve} yours"})
+            if mode == "slots":
+                summary = "Choose a slot    /    Current contents"
+                label, change = kit.fitting(player, screen.target, selected, bindings[selected])
+                actions = [{"key": "enter", "label": label}]
             card = kit.inspect(player, inventory, mode, row, summary, self.clock.now_utc().timestamp(),
-                               self.sim.avatars[session.user_id].actor)
+                               self.sim.avatars[session.user_id].actor, in_hand=screen.target)
         if rows:
             selected = rows[screen.cursor]["id"]
             template = self.content.items.get(selected) if screen.kind == "vendor" and not screen.sell else self.content.items.get(self.items[selected].template) if selected in self.items else None
             if screen.kind in ("equipment", "slots"):
-                selected = player.equipment.get(selected, "")
+                selected = screen.target if screen.kind == "slots" else player.equipment.get(selected, "")
                 template = self.content.items.get(self.items[selected].template) if selected in self.items else None
             if screen.kind == "vendor" and not screen.sell and selected in self.content.programs:
                 program = self.content.programs[selected]
@@ -835,6 +843,12 @@ class Commerce:
             if template:
                 selected_item = self.items.get(selected)
                 detail += "\n" + quality_detail(template, selected_item.quality if selected_item else 1)
+                if (screen.kind == "inventory" and selected_item and selected_item.mission is None
+                        and (template.drug or template.class_ == "consumable")
+                        and template.requires_archetype in (None, "", player.archetype)):
+                    one = kit.binding(player, inventory, self.content.hymns, "quick1")
+                    if one.ability or one.item and one.item != selected:
+                        card["limit"] = f"Q replaces {one.label} on 1. F picks a key."
                 if selected_item and selected_item.key_for:
                     detail += f"\nDoor key tier {selected_item.key_tier}."
                 detail += "\n" + "\n".join(line for line in (availability(template), template.description) if line)
@@ -846,7 +860,10 @@ class Commerce:
             card = bank.statement(player, rows[screen.cursor]["id"])
             actions.insert(0, {"key": "enter", "label": "select"})
         elif card is not None:
-            card["facts"] = detail.partition("\n")[2] if screen.kind in ("vendor", "inventory", "cache") else detail
+            card["facts"] = detail.partition("\n")[2] if screen.kind in ("vendor", "inventory", "cache", "slots") else detail
+            if screen.kind == "slots":
+                card["change"] = change
+                detail = change + detail
         return {**menu(title, rows, screen.cursor, detail, "Esc/B returns"), "actions": actions,
                 **({"kit": card} if card is not None else {}), "page": 2 if screen.sell else 1}
 
