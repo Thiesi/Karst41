@@ -372,6 +372,10 @@ A held trigger never follows a target change.
   attacker on the other side applies it.
 - **Consumables** (med patches, stims) are instant with a 10 s cooldown
   per class, except the trauma kit's 2 s interruptible use in §17.1.
+  In the living city experiment a quick slot with an instant,
+  health-only heal keeps the dose at full health. No cooldown starts.
+  This applies to the automatic first slot and deliberate bindings.
+  A direct use from the bag still follows the ordinary rules.
 - **Hymns and dissonance** are Cantor abilities with the same cooldown
   model; hymns affect crew members within 6 tiles.
 - **Drones** are actors controlled by a player with a drone slot. They

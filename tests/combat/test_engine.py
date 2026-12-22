@@ -351,6 +351,31 @@ def test_design_5_3_last_energy_charge_preserves_rechargeable_cell(duel):
     assert manager.items[cell.id].stack==30
 
 
+@pytest.mark.parametrize("slot", ["1", "3"])
+def test_design_5_3_spare_the_quick_heal_at_full_health(duel: tuple, slot: str) -> None:
+    game, a, _ = duel
+    actor = body(game, a)
+    player = game.core.characters.players[a.session.player_id]
+    commerce = game.core.commerce
+    iid = game.core.combat.quick_item(player, "1")
+    if slot != "1":
+        Inventory(commerce.items, commerce.content.items).equip(player, iid, "quick"+slot)
+    assert iid and actor.health == actor.health_max
+    before = commerce.items[iid].stack
+    act(game, a, Frame("key", {"k": slot, "t": 0}))
+    assert any("Full health. You keep the Sablier Med Patch." in f.data["text"]
+               for f in game.frames_for(a) if f.type == "toast")
+    assert not commerce.pending and not player.progress.get("item_cooldowns")
+    assert iid in player.inventory and commerce.items[iid].stack == before
+
+    # An injury on the very next tick must be treatable.
+    actor.health -= 1
+    act(game, a, Frame("key", {"k": slot, "t": 0}))
+    assert game.commit_commerce()
+    assert actor.health == actor.health_max and player.progress["item_cooldowns"]
+    assert (commerce.items[iid].stack if iid in commerce.items else 0) == before - 1
+
+
 def test_design_5_3_healing_and_damage_in_one_io_batch_preserve_both(duel):
     game,a,b=duel
     actor=body(game,a);actor.health=50

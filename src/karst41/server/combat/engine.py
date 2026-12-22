@@ -1226,7 +1226,18 @@ class Combat:
                 else:
                     if any(e.get("hush") for e in actor.effects): raise ValueError("You cannot use consumables yet.")
                     iid = self.quick_item(player, slot)
-                    if iid: self.commerce.propose(session,"inv.use",{"item":iid})
+                    if iid:
+                        item = self.commerce.items.get(iid)
+                        template = self.content.items.get(item.template) if item else None
+                        dose = template.consumable if template else None
+                        if (actor.health >= actor.health_max and dose and not dose.use_seconds
+                                and dose.effects.keys() == {'health'} and dose.effects['health'] > 0):
+                            # A number can follow a map key. Do not spend
+                            # the emergency heal or start a cooldown.
+                            self.commerce.toast(session, 'Full health. You keep the '+template.name+'.',
+                                                confirmation=True)
+                        else:
+                            self.commerce.propose(session, "inv.use", {"item": iid})
                 return True
             if action == "weapon_cycle" or name == "weapon_select":
                 slots = [s for s in ("weapon_main","weapon_side","melee") if s in player.equipment]
