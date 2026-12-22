@@ -759,11 +759,18 @@ class Combat:
     def _apply_damage(self, source: Actor | None, target: Actor, amount: int, shock: float,
                       source_id: str, source_name: str, training: bool, damage_type: str = "") -> None:
         responsible = self.world.actors.get(source.behaviour.get("interlock_initiator"), source) if source else None
-        target.health = max(1 if training else 0,target.health-amount)
+        before = target.health
+        target.health = max(1 if training else 0, before - amount)
         target.shock = min(100,target.shock+amount/2+shock)
         target.cooldowns["last_hit"] = self.clock.now_tick()
         target.behaviour["hit_serial"] = int(target.behaviour.get("hit_serial",0))+1
-        self.log(target,f"{source_name} hits you for {amount}.",True, about=source)
+        if training and target.health == 1:
+            lost = before - target.health
+            hit = f"hits you for {lost}" if lost else "hits"
+            text = f"{source_name} {hit}. The safety holds at 1 HP."
+        else:
+            text = f"{source_name} hits you for {amount}."
+        self.log(target, text, True, about=source)
         self.casts.pop(target.id,None)
         if target.shock >= rules.SHOCK_KNOCK:
             if damage_type == "dissonance" and target.modifiers.get("dissonance_knockdown_immune"):
