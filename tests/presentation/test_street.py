@@ -60,6 +60,29 @@ def test_same_world_position_through_the_plan_and_objective_projection(size: tup
     assert buf.cells[-1][-1].glyph == ' '
 
 
+@pytest.mark.parametrize(('row', 'start'), [(7, 4), (10, 5), (15, 8), (5, 3), (0, 0), (21, 12)])
+def test_the_bar_trades_blank_space_for_booths_but_keeps_room_to_move(row: int, start: int) -> None:
+    body = scene()
+    body['viewport'].update(h=22, y=0)
+    body['tiles'] = [[0 if y == row else -1] * 36 for y in range(22)]
+    body['charted'] = [[-3 if 4 <= y <= 17 else -1] * 36 for y in range(22)]
+    body['actors'][0]['y'] = row
+    buf = CellBuffer(80, 24)
+    paint = brush()
+    plan = street.frame(buf, body, compute(80, 24).viewport, paint)
+    assert plan.area.height == 10 and plan.area.y - plan.origin[1] == start
+    if row == 7:
+        # A step shouldn't send the tables skating across the plan.
+        body['actors'][0]['y'] = 10
+        assert street.frame(buf, body, compute(80, 24).viewport, paint) == plan
+        # A known room outside the public chart still counts on a fresh cut.
+        for value in (0, -2):
+            body['tiles'][1][2] = value
+            body['actors'][0]['y'] = 7
+            cut = street.frame(buf, body, compute(80, 24).viewport, brush())
+            assert cut.area.y - cut.origin[1] == 2
+
+
 @pytest.mark.parametrize('facts', [{'target': {'id': 'other'}}, {'hazards': [{}]},
                                    {'nearby': [{'id': 'other', 'relation': '!'}]},
                                    {'_plan_only': True}])

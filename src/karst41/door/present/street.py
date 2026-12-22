@@ -114,6 +114,32 @@ def lease_row(me: dict[str, Any]) -> str:
     return f"{'sig' if (me.get('grade') or 0) >= 5 else 'day'} {day}/90"
 
 
+def crop(body: dict[str, Any], row: int, height: int) -> int:
+    """Centre on the caller, trading blank margins for more of a known room."""
+    extent = body['viewport']['h']
+    top = row - height // 2
+    chart = body.get('charted')
+    if chart and body.get('street') and 0 <= row < extent <= len(body.get('tiles', ())):
+        # Both live and remembered terrain count. The chart can also have
+        # public ground (-3) where the caller hasn't been yet. Only -1
+        # in both grids is blank. Never infer a room from an illustration.
+        tiles = body['tiles']
+
+        def known(y: int) -> bool:
+            return (any(value != -1 for value in tiles[y])
+                    or (y < len(chart) and any(value != -1 for value in chart[y])))
+
+        start = next((y for y in range(row) if known(y)), row)
+        end = next((y+1 for y in range(extent-1, row, -1) if known(y)), row+1)
+        if end - start <= height:
+            top = (start + end - height) // 2
+        else:
+            top = max(start, min(end - height, top))
+        # Two rows of warning at either end still take priority.
+        top = max(row - height + 3, min(row - 2, top))
+    return max(0, min(extent - height, top))
+
+
 def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> Plan:
     vp, street = body['viewport'], body.get('street')
     pitch = 2 if street and vp['w'] * 2 <= area.width else 1
@@ -174,7 +200,7 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
         old_key, shift = getattr(paint, 'plan_scroll', (None, 0))
         row = me['y'] - vp['y']
         if key != old_key or not 2 <= row - shift < area.height - 2:
-            shift = max(0, min(vp['h'] - area.height, row - area.height // 2))
+            shift = crop(body, row, area.height)
             paint.plan_scroll = key, shift
         y -= shift
     return Plan(area, (x, y), pitch)
