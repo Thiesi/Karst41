@@ -91,6 +91,23 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
     assert sha256(encoded).hexdigest() == trial['unchanged']
     # Also pin all current handlers and outcomes, including the additions.
     assert result == trial['expected']
+    # Opening Sablier's board now selects the first available job. Undo
+    # only these 18 cursor positions in a copy and compare the entire
+    # previous matrix, including page, handlers, effects and messages.
+    previous = []
+    moved = 0
+    for z, p, jacked, action, transport, result_row in rows:
+        if (z == 'vatside-clinics' and not jacked and action == 'interact'
+                and max(abs(p[0] - 17), abs(p[1] - 8)) <= 1):
+            result_row = deepcopy(result_row)
+            board = result_row['menus']['contracts']
+            assert (board['target'], board['tab'], board['cursor']) == ('clinic-public-west', 'jobs', 1)
+            board['cursor'] = 0
+            moved += 1
+        previous.append([z, p, jacked, action, transport, result_row])
+    assert moved == 9 * 2
+    encoded = json.dumps(previous, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
+    assert sha256(encoded).hexdigest() == trial['before_board_cursor']
     packet = json.loads((repo_root/'docs/ops/captures/issue104-hint-labels/focus-labels.json').read_text())
     # The original capture stays as evidence; later renames and new labels
     # are re-pin records beside it (technical lead, S48c2).

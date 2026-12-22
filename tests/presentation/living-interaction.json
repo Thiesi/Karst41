@@ -132,8 +132,9 @@
       ]
     ]
   },
+  "before_board_cursor": "8bc3705e0dbfc89c763ebd6dee55b0b73b65932a3403485b364f55dbe3a03082",
   "expected": {
-    "sha256": "8bc3705e0dbfc89c763ebd6dee55b0b73b65932a3403485b364f55dbe3a03082",
+    "sha256": "b6784c3c5e1beb94ece52416797ddb91b9192c32558871600cb448c787b1287d",
     "cases": 11528,
     "zones": [
       "core-plaza",
