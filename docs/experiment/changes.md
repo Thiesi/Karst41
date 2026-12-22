@@ -1873,3 +1873,45 @@ test leaves 8 KiB for variation and keeps the existing limit and
 fallback. The 220 focused checks included four sizes of room, first
 with the ordinary trace cost of 10, then with Nobody running and a
 cost of zero, then with the copy already made.
+
+## Under the chalk line
+
+After [Lilt and Clamp](walk-six.md) I fixed some things I couldn't
+see in the short walks.
+
+- `3dd64c94` keeps a visible pharmacy till from taking over the
+  walk before you're through the door. Test the trip from one shop
+  to another. At the smallest size, say which Row, keep the loss of
+  work on the truce warning, and fit both ways out of a receipt.
+- `63f963e8` tells you when to try the clerk again if Warden heat
+  is the only thing stopping you. It gives the personal line on the
+  street priority over a Choir Surge. Both the Surge and the Curfew
+  really were happening together.
+- `3278c91b` tells the *second* courier what the switch can do for
+  them. Both work orders can use one physical hatch. Each runner
+  must still do their own work.
+- `f7746321` closes a gap between the door and the server. Two keys
+  in one tick, E and Enter, could open a room and a chat line at
+  once. The door discarded the prompt. The server waited for it.
+  The room now owns the keys. The native script also waits for the
+  menu itself along with the exact words of the chosen row. The same
+  words can occur in the plan behind it. Check full replies across
+  portrait blocks as well as borders.
+- `ca25486c` restores the two-row budget for the Block Street
+  arrival. Of 11,528 approaches in the interaction comparison, one
+  landing log changes. Same selection, same effect. The synthetic
+  clinic in the safety test gets its own clear counter off the
+  approach to the gurney.
+- `cd2cfbcb` distinguishes what you told Vesper from what her
+  equipment found out. It gives the paper flower its own page and
+  stores the print order alongside each caller's saved exchanges.
+  Otherwise a restart put Lilt's final receipt between two earlier
+  ones. Old unordered entries have a stable fallback.
+- `46f2cfb5` keeps a cropped plan in the room. When I signed in on
+  a stool I lost the booths to three blank rows. Use what's already
+  on the chart, in sight or in memory. Keep the two rows of warning
+  and leave a plan that fits alone.
+
+The S48e native acceptance at this point used the smallest size
+and basic colour. Both routes passed on the actual NetBBS door.
+See [verification](verification.md) for the limits of that evidence.
