@@ -52,6 +52,12 @@ class Actions:
             if item.owner == player.id and item.mission == iid and item.template == template
             and item.id in player.inventory), None)
 
+    def empty_delivery(self, player: Player, instance: Instance, stage: Stage) -> bool:
+        """A recipient can still talk to someone without the crew's package."""
+        return bool(stage.verb == 'fetch' and stage.completion == 'delivered'
+                    and self.owner.content.contracts[instance.template].signing
+                    and not self.carried(player, instance.id, self.required(stage)))
+
     def supplies(self, instance: Instance) -> tuple[StageTarget, ...]:
         stage = instance.stages[instance.index].stage
         need = self.required(stage)
@@ -71,10 +77,14 @@ class Actions:
     def reissue(self, session: Session, iid: str, target: StageTarget) -> None:
         owner, pid = self.owner, session.player_id
         instance = next((job for job, _ in owner.current_jobs(pid) if job.id == iid), None)
+        actor = self.game.combat.actor(self.game.players[pid])
         if (not instance or not owner.commerce.ready(session) or owner.commerce.pending
-                or target not in self.supplies(instance)
-                or not self.near(self.game.combat.actor(self.game.players[pid]), target)):
-            raise ValueError('Return to this job\'s labelled supply point.')
+                or target not in self.supplies(instance)):
+            raise ValueError("Return to this job's labelled supply point.")
+        if not self.near(actor, target):
+            release = self.slot(actor, instance, target)
+            if not release or not self.world.zones[actor.zone].objects[release.target.object].open:
+                raise ValueError("Return to this job's labelled supply point.")
         player = self.game.players[pid]
         need = self.required(instance.stages[instance.index].stage)
         if self.carried(player, iid, need):
@@ -87,8 +97,10 @@ class Actions:
         progress = instance.stages[instance.index]
         supplied.mission_stage = f'{progress.stage.id}:{progress.attempt}'
         Inventory(items, owner.content.items, owner.progression.modifiers(player).secured_slots).add(recipient, supplied)
+        label = ('You take another copy of '+owner.content.items[need].name+'.'
+                 if owner.content.contracts[instance.template].signing else 'Bound supply reissued.')
         owner.write(owner.state.fork(), {pid: {'inventory': recipient.inventory}}, items=items, serial=serial,
-            callback=lambda success: owner.log(pid, 'Bound supply reissued.' if success else
+            callback=lambda success: owner.log(pid, label if success else
                                                'The supply could not be saved. Try again.'))
 
     def inspections(self, presence: Presence) -> list[Fact]:
@@ -218,16 +230,23 @@ class Actions:
             return instance.stages[instance.index - 1].stage
         return None
 
-    def slot(self, actor: Any, instance: Instance) -> Stage | None:
+    def slot(self, actor: Any, instance: Instance, supply: StageTarget | None = None) -> Stage | None:
         """A sliding shelf can be handled at its open hatch.
 
         Both objects stay subject to the same entry and access rules.
         Someone standing beside the shelf can always use it directly.
+        A replacement must match a previous validated pickup. Never let
+        the caller reach the delivery target through the old hatch.
         """
-        release = self.release(instance)
+        if supply is None:
+            release = self.release(instance)
+            target = instance.stages[instance.index].stage.target
+        else:
+            target = supply
+            release = next((instance.stages[i-1].stage for i, step in enumerate(instance.stages[:instance.index])
+                            if i and step.stage.through_hatch and target in step.targets), None)
         if release and actor and self.near(actor, release.target):
             zone = self.world.zones[actor.zone]
-            target = instance.stages[instance.index].stage.target
             shelf = zone.objects[target.object].spec
             if (self.world.object_access(actor, shelf) and zone.entry_policy(actor, shelf.tile)
                     and zone.entry_policy(actor, zone.objects[release.target.object].spec.tile)):
@@ -249,10 +268,15 @@ class Actions:
         """Restore the shared release. No second fact, receipt or item."""
         owner, pid = self.owner, session.player_id
         instance = next((job for job, _ in owner.current_jobs(pid) if job.id == iid), None)
-        actor = self.game.combat.actor(self.game.players[pid])
+        player = self.game.players[pid]
+        actor = self.game.combat.actor(player)
         if (not instance or not owner.commerce.ready(session) or owner.commerce.pending
-                or instance.expires_at is not None and owner.now() >= instance.expires_at
-                or not (release := self.slot(actor, instance)) or not release.linked_control):
+                or instance.expires_at is not None and owner.now() >= instance.expires_at):
+            raise ValueError('Return to the latch for this job.')
+        release = self.slot(actor, instance)
+        if not release and self.empty_delivery(player, instance, instance.stages[instance.index].stage):
+            release = next((r for s in self.supplies(instance) if (r := self.slot(actor, instance, s))), None)
+        if not release or not release.linked_control:
             raise ValueError('Return to the latch for this job.')
         if self.world.zones[actor.zone].objects[release.target.object].open:
             raise ValueError('The hatch is open. Take the parcel.')
@@ -395,11 +419,27 @@ class Actions:
                     or session.player_id not in {p.player for p in instance.roster} - instance.withdrawn):
                 continue
             stage = instance.stages[instance.index].stage
-            if self.required(stage) and not self.carried(self.game.players[session.player_id], iid, self.required(stage)):
+            need = self.required(stage)
+            if need and not self.carried(self.game.players[session.player_id], iid, need):
+                delivery = self.empty_delivery(self.game.players[session.player_id], instance, stage)
                 for source in self.supplies(instance):
-                    if self.near(actor, source):
-                        choice = self.target_interaction(actor, source, 'collect')
-                        return Interaction(choice.focus, (iid, source), choice.tile, kind='contract_reissue')
+                    # Only a validated sliding shelf has a second point of reach.
+                    close = self.near(actor, source)
+                    release = self.slot(actor, instance, source) if delivery and not close else None
+                    if not close and not release:
+                        continue
+                    door = self.world.zones[actor.zone].objects[release.target.object] if release else None
+                    if door and not door.open:
+                        choice = object_interaction(door, 'reopen')
+                        return Interaction(choice.focus, (iid, release.target), choice.tile, kind='contract_reopen')
+                    choice = self.target_interaction(actor, source, 'collect')
+                    focus = choice.focus
+                    if delivery and focus:
+                        focus = Focus(focus.id, owner.content.items[need].name, 'take copy of')
+                    tile = door.spec.tile if door else choice.tile
+                    return Interaction(focus, (iid, source), tile, kind='contract_reissue')
+                if delivery:
+                    continue  # Keep E for the recipient or board, including right at the counter.
             if stage.verb in ('clear', 'escort'):
                 choice = self.npc_interaction(session, iid)
                 if choice:
@@ -419,10 +459,8 @@ class Actions:
                     return Interaction(choice.focus, (iid, release.target), choice.tile, kind='contract_reopen')
                 choice = self.target_interaction(actor, stage.target, stage.verb, stage)
                 return Interaction(choice.focus, (iid, stage.target), door.spec.tile, kind='contract_action')
-            # #316 stumble (a): the counter first, where it is in reach; else its
-            # speaker, only while a delivery's item is carried (review
-            # 7502112009: a crewmate without it keeps E for her page).
-            need = self.required(stage)
+            # #316 stumble (a): the counter first, else its speaker,
+            # only while a delivery's item is carried.
             if need and not self.carried(self.game.players[session.player_id], iid, need):
                 continue
             if (body := self.speaker(actor, stage)) is not None and (handled := self.handled_item(

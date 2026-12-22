@@ -158,7 +158,10 @@ class Panels:
         if (instance.state != 'active' or pid in instance.withdrawn or not panel.target
                 or pid not in {p.player for p in instance.roster}):
             return None
-        label = granted_label(instance.stages[instance.index].stage)
+        stage = instance.stages[instance.index].stage
+        if owner.actions.empty_delivery(owner.game.players[pid], instance, stage):
+            return None
+        label = granted_label(stage)
         actor = owner.game.combat.actor(owner.game.players[pid])
         target = next((t for t in instance.stages[instance.index].targets
                        if t.kind == 'zone_object' and t.object == panel.target), None)
@@ -556,10 +559,23 @@ class Panels:
                 supplies = owner.actions.supplies(instance)
                 if supplies:
                     source = supplies[0]
-                    verb = 'E reissues' if source.zone else 'lift a mission copy'
+                    stage = progress.stage
                     where = self.place(source, with_item=False)
-                    detail.insert(3, 'Missing supply? '+verb+(' at '+where if where else '')
-                                  +'. Bound copies cannot be sold.')
+                    if crew and stage.completion == 'delivered' and source.zone:
+                        # Only your hand is visible. The contract binds a
+                        # delivery, not a particular crew member's inventory.
+                        if (source.zone, source.object) == (job.signing.zone, job.signing.desk):
+                            where = job.signing.where
+                        if owner.actions.empty_delivery(owner.game.players[pid], instance, stage):
+                            detail.insert(1, 'Empty-handed. Escort the carrier or take another copy.')
+                            detail.insert(2, 'E for a copy at '+where+'. Bound copies cannot be sold.')
+                        else:
+                            item = owner.content.items[owner.actions.required(stage)]
+                            detail.insert(1, 'In hand: '+item.name+'. Only one copy needs to go in.')
+                    else:
+                        verb = 'E reissues' if source.zone else 'lift a mission copy'
+                        detail.insert(3, 'Missing supply? '+verb+(' at '+where if where else '')
+                                      +'. Bound copies cannot be sold.')
             elif instance.state == 'complete' and pid not in instance.withdrawn:
                 if pid in instance.paid:
                     detail.insert(0, 'Your copy is paid. The crew still has choices to make.')

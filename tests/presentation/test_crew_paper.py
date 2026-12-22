@@ -209,3 +209,93 @@ def test_every_name_fits_when_the_whole_crew_uses_wide_characters(width: int) ->
         lines = paper_lines(text, width)
         assert all(display_width(s) <= width for s in lines)
         assert ' '.join(lines) == text
+
+
+def test_two_hands_at_the_hatch_and_an_empty_hand_at_the_bar(tree: ContentTree) -> None:
+    from tests.contracts.test_hatch import press
+
+    t = Table(tree)
+    iid = t.start()
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    g, owner = t.game, t.owner
+    a = owner.actions
+    first = owner.state.engine.instances[iid]
+    latch, tray = first.stages[1].stage.target, first.stages[2].stage.target
+    door = owner.world.zones[latch.zone].objects[latch.object]
+    place(g, t.a, latch.zone, (71, 25))
+    for step in (0, 1, 2):
+        a.perform(t.one, iid, first.stages[step].targets[0])
+        if step == 1:
+            g.step(50)
+        assert g.commit_commerce()
+    assert door.open
+    assert a.carried(owner.game.players[t.pa], iid, tray.item)
+    coords = g.core.interaction_views(t.two)[0]
+    assert not coords or coords['verb'] != 'hand over'
+    g.step(2)
+    body = g.core.characters.sim.views[t.two.id].previous['body']
+    assert body['objective']['next_action'] == 'Meet at The Tin Halo / Q shows pickup'
+    t.key(t.one, 'q')
+    t.key(t.two, 'q')
+    assert "In hand: Vesper's parcel." in t.words(t.one)
+    assert 'Empty-handed' in t.words(t.two) and 'Parcel shelf, Block Street' in t.words(t.two)
+    assert 'Escort' in t.picture(t.two)
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    # A clock reset must not give out a copy through a closed hatch.
+    place(g, t.b, latch.zone, (73, 25))
+    g.clock.advance(1200)
+    g.step(5)
+    g.commit_commerce()
+    g.step(3)
+    assert not door.open
+    assert g.core.interaction_views(t.two)[0]['verb'] == 'reopen'
+    assert (g.core.interaction_views(t.one)[0] or {}).get('verb') != 'reopen'
+    with pytest.raises(ValueError, match='labelled supply point'):
+        a.reissue(t.two, iid, tray)
+    press(g, t.b)
+    g.step(50)
+    assert g.commit_commerce()
+    assert door.open
+    assert owner.state.engine.instances[iid].index == 3
+    assert not a.carried(owner.game.players[t.pb], iid, tray.item)
+    focus, _ = g.core.interaction_views(t.two)
+    assert (focus['verb'], focus['label']) == ('take copy of', "Vesper's parcel")
+    press(g, t.b)
+    assert g.commit_commerce()
+    assert a.carried(owner.game.players[t.pb], iid, tray.item)
+    assert t.pb not in owner.state.engine.instances[iid].contributions
+    with pytest.raises(ValueError, match='already carry'):
+        a.reissue(t.two, iid, tray)
+    # The spare is good for delivery. It is still only one job.
+    place(g, t.b, 'sodium-tin-halo', (34, 11))
+    assert g.core.interaction_views(t.two)[0]['verb'] == 'hand over'
+    press(g, t.b)
+    assert g.commit_commerce()
+    job = owner.state.engine.instances[iid]
+    assert job.state == 'complete' and job.contributions == {t.pa, t.pb}
+    owner.claim(iid, t.pb)
+    assert g.commit_commerce()
+    assert len(owner.state.engine.claims) == 2
+    assert not a.carried(owner.game.players[t.pa], iid, tray.item)
+
+
+def test_the_bar_names_the_copy_and_the_counter_is_for_the_carrier(tree: ContentTree) -> None:
+    from tests.contracts.test_hatch import press
+
+    t = Table(tree, 1)
+    iid = t.start()
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    press(t.game, t.a)
+    assert t.game.commit_commerce()
+    focus, _ = t.game.core.interaction_views(t.two)
+    assert (focus['verb'], focus['label']) == ('take copy of', "Vesper's envelope")
+    t.key(t.two, 'q')
+    assert 'Vesper at the Tin Halo' in t.words(t.two)
+    t.key(t.two, 'b')
+    place(t.game, t.b, 'vatside-wake-hall', (36, 18))
+    focus, _ = t.game.core.interaction_views(t.two)
+    assert focus and focus['verb'] == 'talk to' and 'Okafor' in focus['label']
+    assert t.owner.state.engine.instances[iid].state == 'active'

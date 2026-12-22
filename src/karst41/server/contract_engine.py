@@ -220,6 +220,10 @@ class Contracts:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
+                if (len(instance.roster) > 1 and stage.target.zone
+                        and self.actions.empty_delivery(self.game.players[session.player_id], instance, stage)):
+                    place = self.content.zones[stage.target.zone].meta.name
+                    body['objective']['next_action'] = f'Meet at {place} / Q shows pickup'
                 # The holder knows the slot. Its state is live information
                 # only while the door is actually visible.
                 if (where.beside and (release := self.actions.slot(actor, instance))
@@ -235,7 +239,8 @@ class Contracts:
                 if not body.get('me', {}).get('channel'):
                     # The door builds the row from the objective; this is the
                     # plain fallback, and its Next group becomes Q jobs there.
-                    body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
+                    action = body['objective']['next_action']
+                    body['hint'] = (window+'  ' if window else '')+f"Next: {action}  Q jobs"
         elif done := list(self.turnin_jobs(session.player_id)):
             # Ruling #368 7396912409: a job with a text-named board here first, else the first.
             here = next((job for job in done if actor and self.turnin_boards(job, actor.zone)), done[0])
