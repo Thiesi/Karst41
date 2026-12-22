@@ -228,6 +228,21 @@ def test_shared_inks_preserve_literal_colours_and_reject_broken_references() -> 
         assert not from_wire({'sample': other['sample'] | {'night': bad}})
 
 
+def test_palette_pairs_reach_the_last_colour_and_reject_invalid_ink() -> None:
+    from karst41.picture import INK_COUNT, SWATCHES, _indexed, _reference
+
+    table = tuple((n % 16, n % 256, f"#{n:06x}") for n in range(SWATCHES))
+    strokes = {key: table[n] for key, n in zip("!a:b~ ", (0, 63, 64, 255, 256, 4095))}
+    line = _reference(strokes, {ink: n for n, ink in enumerate(table)})
+    assert line.startswith('!:!AA') and line.endswith(" __")
+    assert _indexed(line, table) == strokes
+    assert _indexed("!000a03f:040b0FF~100 fff", table) == strokes
+    for bad in ("!:", line[:-1], line + "!", "!:aABaAC", "!:a+1", "!:a@@", "!:界AA",
+                "!:aBA", "!:\x1bAB", "!:" + "aAA" * (INK_COUNT+1)):
+        with pytest.raises(ValueError):
+            _indexed(bad, table[:64])
+
+
 def test_keyed_album_checks_one_version_and_still_reads_earlier_servers() -> None:
     from karst41.picture import album
     originals = {f'sheet-{n}': replace(SAMPLE, id=f'sheet-{n}') for n in range(10)}

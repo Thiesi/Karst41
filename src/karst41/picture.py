@@ -95,7 +95,8 @@ def _entry(raw: object, *fields: type) -> tuple[Any, ...]:
 # index and literal RRGGBB. Fixed width preserves even mixed-case RGB.
 INK_WIDTH = 10
 INK_COUNT = 95  # Printable ASCII including space.
-SWATCHES = 4096  # Three hex digits. '$' is outside the picture slug alphabet.
+SWATCHES = 4096  # A pair of base64 digits. '$' is outside the picture slug alphabet.
+DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 Ink = tuple[int, int, str]
 
 
@@ -109,12 +110,18 @@ def _swatches(pictures: dict[str, Picture]) -> dict[Ink, int]:
                 table.setdefault(ink, len(table))
                 if len(table) > SWATCHES:
                     return {}
-    # Six fewer characters per reference, nine per distinct colour.
-    return table if count * 6 > len(table) * 9 + 32 + 6 * len(pictures) else {}
+    # Seven fewer characters per reference, nine per distinct colour,
+    # allowing for both markers and the indexed field in each picture.
+    return table if count * 7 > len(table) * 9 + 32 + 10 * len(pictures) else {}
 
 
 def _reference(inks: dict[str, Ink], palette: dict[Ink, int]) -> str:
-    return ''.join(f'{key}{palette[ink]:03x}' for key, ink in inks.items())
+    # The second character of the older four-byte form is always hex.
+    # A colon here distinguishes the forms, even if '!' is an ink key.
+    if not inks:
+        return ''
+    return '!:' + ''.join(key + DIGITS[palette[ink] >> 6] + DIGITS[palette[ink] & 63]
+                         for key, ink in inks.items())
 
 
 def _colours(header: object) -> tuple[Ink, ...]:
@@ -127,14 +134,22 @@ def _colours(header: object) -> tuple[Ink, ...]:
 
 
 def _indexed(raw: str, table: tuple[Ink, ...]) -> dict[str, Ink]:
-    if len(raw) > INK_COUNT * 4 or len(raw) % 4:
+    pairs = raw.startswith('!:')
+    start, width = (2, 3) if pairs else (0, 4)
+    if (pairs and len(raw) == start or len(raw) > start + INK_COUNT * width
+            or (len(raw) - start) % width):
         raise ValueError
     inks = {}
-    for i in range(0, len(raw), 4):
-        row = raw[i:i+4]
-        if row[0] in inks or not re.fullmatch(r"[ -~][a-fA-F0-9]{3}", row):
+    for i in range(start, len(raw), width):
+        row = raw[i:i+width]
+        if row[0] in inks or not ' ' <= row[0] <= '~':
             raise ValueError
-        index = int(row[1:], 16)
+        if pairs:
+            index = DIGITS.index(row[1]) * 64 + DIGITS.index(row[2])
+        else:
+            if not re.fullmatch('[a-fA-F0-9]{3}', row[1:]):
+                raise ValueError
+            index = int(row[1:], 16)
         if index >= len(table):
             raise ValueError
         inks[row[0]] = table[index]
