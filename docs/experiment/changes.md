@@ -2391,3 +2391,42 @@ Lend up to five columns of the list to its neighbour at widths
 100 to 109. Both terminal renderers keep the whole page and its
 original page boundary. Check that relationship at each width
 from 80 to 160 and at five heights.
+
+## Following Blue and Gold
+
+[Two callers](walk-thirteen.md) tried to do the same things
+together. They got different answers. They also got the same
+answer at times when it made no sense.
+
+* The doctor used to guess at milk after serving it. Let her
+  remember the order. I can ask what my predecessor put in their
+  cup and what they were called. She won't give me their name.
+  There is still a cup with my name on it. If space is short, use
+  two columns for short replies beside the cup. Enforce the action
+  limit on each side of the choice.
+* The Hall signs used to encourage more shooting after the exercise.
+  Now the pistol punches a paper strip, one mark per resolved shot,
+  up to the last twelve. Let go of the grip. See the same pattern
+  on the band where you sign. They have a record of what your hand
+  does before they've even asked what to call you. A cancelled shot
+  has no result. There is no strip for someone who passed the gun.
+* Keep both keys to the desk in view on a first visit at 80 columns.
+  Follow the slip under a worker's thumb when another caller puts
+  a proposal above it. Carry the news when somebody takes the lead
+  or picks up the envelope. Don't promise the return trip on a
+  handover that hasn't been saved yet.
+* Walking to the Ledger starts at the Halo's own jack when you're
+  in the room. Keep both lines on the page even when a guard wants
+  your attention. Tell the worker whose name is missing on the pay
+  sheet. At completion Q can explain. Once the copy has been paid
+  and closed they know to take their own. No new credit.
+
+## Listening for the doors
+
+The station had live clocks but from the Plaza I could miss them.
+Two rows of ten lights now go out with the last ten seconds.
+Follow the same blue or brass on the apron. The Dispatcher has
+one voice for the room, even if you're already waiting for Three.
+Hold a car and its line breaks. The other announcement still goes
+out. No extra clock and no queue of notices to dismiss. Keep a
+personal exchange or something you're reading ahead of the grille.

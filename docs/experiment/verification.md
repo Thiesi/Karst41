@@ -172,6 +172,71 @@ require a representative mixed load with real connections and
 durable writes before putting sixteen callers on a server. The
 S29 hour remains outstanding.
 
+### Five and eight first
+
+I repeated the same walk with five, eight and sixteen people after
+playing the two sides of the Ledger. All are entering movement
+every other step, staggered by one tick. At five there are five
+different streets. At eight or sixteen there are six. All at the
+same screen size within each run. Milliseconds per step.
+
+| Build | People | Cells | p50 | p95 | p99 | Max |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `ab4b8df3` | 5 | 80 × 24 | 27.542 | 32.843 | 35.298 | 40.843 |
+| `ab4b8df3` | 5 | 132 × 50 | 31.084 | 36.282 | 39.539 | 40.920 |
+| `ab4b8df3` | 8 | 80 × 24 | 40.689 | 47.799 | 51.106 | 54.201 |
+| `ab4b8df3` | 8 | 132 × 50 | 45.681 | 51.688 | 54.149 | 58.766 |
+| `ab4b8df3` | 16 | 80 × 24 | 78.910 | 89.337 | 93.212 | 98.912 |
+| `ab4b8df3` | 16 | 132 × 50 | 87.144 | 99.136 | 105.780 | 117.840 |
+| `34de2a56` | 5 | 80 × 24 | 23.933 | 28.485 | 31.406 | 34.077 |
+| `34de2a56` | 5 | 132 × 50 | 25.082 | 31.086 | 32.434 | 35.702 |
+| `34de2a56` | 8 | 80 × 24 | 31.211 | 40.638 | 42.907 | 45.935 |
+| `34de2a56` | 8 | 132 × 50 | 37.938 | 45.635 | 48.578 | 53.620 |
+| `34de2a56` | 16 | 80 × 24 | 65.081 | 77.781 | 85.178 | 87.661 |
+| `34de2a56` | 16 | 132 × 50 | 76.213 | 264.954 | 369.469 | 408.833 |
+| `43d0811d` | 5 | 80 × 24 | 23.034 | 27.796 | 30.034 | 31.895 |
+| `43d0811d` | 5 | 132 × 50 | 24.390 | 30.648 | 32.617 | 34.100 |
+| `43d0811d` | 8 | 80 × 24 | 35.336 | 41.816 | 43.904 | 44.449 |
+| `43d0811d` | 8 | 132 × 50 | 35.956 | 42.010 | 45.633 | 47.333 |
+| `43d0811d` | 16 | 80 × 24 | 66.187 | 76.844 | 80.026 | 82.218 |
+| `43d0811d` | 16 | 132 × 50 | 67.881 | 82.640 | 86.910 | 89.163 |
+
+All three sets produced the **same bytes** for each case. I
+compared the full frame and movement digests, the latter including
+health. The [six results](busy-streets.json) include sizes and
+moves per caller. The comparison ends before putting a voice in
+the station. Changes in writing and in what the street shows can
+change the bytes.
+
+Five fit the 40 ms goal in these runs. Eight moving continuously
+still exceeded it. The long tail at sixteen on `34de2a56` was real
+in that sample. It did not repeat on `43d0811d`. I have no basis
+for attributing that difference to the changes in the code.
+
+* Check just the usable nearby terminals. Still ask what is locked,
+  in reach and on this body. Retain the same order of precedence.
+* Hold an unchanged memory grid. Copy before the first change so
+  an earlier view can still go to an output queue.
+* Check the private and training actors on the direct and the
+  scouting paths. Look up a cover separately for each viewer.
+* When a handful of cells change, their values cost the same in
+  the two encodings. Sometimes counting brackets, commas, paths
+  and untouched cells suffices to prove a patch strictly smaller.
+  Measure in full on doubt. A separate local comparison matched
+  12,000 edits or unchanged pairs and 1,715 frame decisions.
+
+### A last item on the shelf
+
+In the [market race](../../tests/server/test_market_rush.py)
+four, seven or fifteen buyers use the same old listing from real
+desks. All confirm at once in the deterministic harness. The
+assertions cover the winner, seller, unsuccessful buyers, one fee,
+the old bidder's returned money, the item and the separate caller
+views. At eight I also failed the first attempted sale. The next
+buyer could still complete it. I checked the committed balances
+after reopening the store. A slow step does not give a second
+person the purchase.
+
 ### Drawing a moving street
 
 Run the [walking check](../../scripts/measure_illustrated_walk.py)
@@ -295,6 +360,7 @@ fixtures and intentional changes to the screens.
 | `2ee9b3fc` | 5,432 | 6 | 10 | Card wrap, routes, shared geometry, extra lines and the relay fixture. |
 | `f9469364` | 5,495 | 7 | 0 | F9 on three Plaza pictures and four keyboard checks. |
 | `f5887580` | 5,611 | 3 | 0 | A bounty panel, the escort's saved stage and leaving an uplink during a survey. |
+| `19171daa` | 5,641 | 2 | 0 | Vesper's repeat greeting and the Clinic board's initial cursor. |
 
 * `6c26fdcb` handled the startup case. The test kept its two seconds.
 * The [change record](changes.md) covers the street and action
@@ -323,6 +389,17 @@ fixtures and intentional changes to the screens.
   both journeys, the receiver and the key to cancel. All 500
   selected checks passed on that build, including the new bar,
   ward, ticket office and movement tests.
+* At the chair, Vesper now asks for the shelf or the parcel
+  according to the stage. Test the greeting before work and the
+  one after collection separately. In the 11,528 cases for input
+  focus, only the nine approaches to one Clinic desk on two
+  transports changed. The first job was one line below the
+  service report. I still check the entire old digest after
+  putting only those 18 cursors back in a copy. The new digest
+  covers the full set too. All 636 selected cases passed at
+  `4ad00dda`. All 171 in the later set at `a5b31afc` passed,
+  including the market race, Warden disclosure, tram signals and
+  wire equivalence.
 
 ## Size and framing
 
