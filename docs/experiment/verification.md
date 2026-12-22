@@ -250,15 +250,16 @@ increase to either limit is part of the experiment.
 
 ## Looking at the evidence
 
-I checked the first 18-pair [comparison](gallery.html) in Edge.
-I tried keyboard and pointer selection, a direct link after reload,
-original resolution links and layouts down to 320 CSS pixels.
+I checked the offline [comparison](gallery.html) twice in Edge.
+The first version had 18 pairs. The current version has 33, with
+64 individual files. It puts a single later walk opposite Tern and
+adds two groups for sizes and for separate callers.
 
-I then put a single new walk opposite Tern and added two groups
-for sizes and for separate callers. I ran the new page script with
-stand-ins for the document in Node. I checked all 33 pairs, 64
-individual files, dimensions against PNG headers, captions, buttons,
-arrows, the small-screen selector, version switching, direct links
-and wraparound. The new images were captured in Edge. I couldn't
-repeat the layout check of the expanded page in Edge when automatic
-approval timed out twice. The page uses local files only.
+For the larger version I also checked image headers, captions and
+links with a stand-in document in Node. The browser check initially
+timed out at Windows approval. On retry all 33 pairs loaded in
+offline Edge, including the two different views of the hatch.
+Keyboard, buttons, switching sides, wraparound, direct links after
+reload and the small-screen selector worked. I inspected the large
+view, the two terminal sizes inside the bar, the two signatures and
+the pair at 320 pixels. The page uses local files only.

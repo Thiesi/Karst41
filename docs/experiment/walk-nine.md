@@ -127,3 +127,78 @@ let Rook [take delivery of Rook](rook/property.png).
 Both reached grade four with 1,013 XP. [Ash](ash/signed4.png)
 had 788 chits, [Rook](rook/signed4.png) had 854, and both had one
 freight crossing on the record. We left them at the bar.
+
+## The other side of the bed
+
+I signed both back in about 45 minutes later. Same bar. No crew.
+The city had kept running. **Q D** opened the fourth job for both
+of them, [Ash's note](ash/saved.png) on one and [Rook's
+note](rook/saved.png) on the other. We walked down to the Plaza
+gate. [Two minutes](rook/shutters.png). Ash said [Keep the
+pen](ash/moment.png). Rook said [I still have the coat](rook/moment.png).
+We stood there. The shutters [came up](ash/shifting.png), check
+became go and we [went our separate ways](rook/shifting.png).
+
+* Ash caught [the nurse](ash/looking.png) trying out a name.
+  I [showed her the note](ash/honour.png). Back up to the rail.
+  The glue on the band still had the [old number](ash/seenumber.png)
+  in it. The first S [bounced](ash/openpalm.png). Rook was
+  entering Vat Row at the time. A second S [took the
+  weight](ash/weight.png). I said my name and [answered through
+  the curtain](ash/curtain.png). **Q J N**. [WOULD NOT LET
+  GO](ash/fingers.png). I went back to [show her my hand](ash/handafter.png).
+  Then I spent 40 on a patch. [84 to 96](ash/patch-use.png).
+* Rook took the pen to Stairwell C. [Two signatures](rook/twohands.png).
+  Two knocks and a pause. Mrs. Oduya put the [blue cup](rook/teacup.png)
+  down and told me where else to try the knock. I went down to Vat
+  Row. A red light in the [test glass](rook/glass.png). I heard a
+  [second beat](rook/glass-sound.png) and put my [hand
+  up](rook/hollow.png). Here I could have said my name or
+  stayed until they let go. I tried her knock. [Two back,
+  then three](rook/three.png). I could feel them on [the
+  paper](rook/knocks.png). A technician remembered [the
+  pipe](rook/explain.png) that woke them up for school.
+
+There wasn't a mark to follow. I wanted to take the three back up
+the stairs. [I'll need another cup](rook/third-cup.png). I went
+out of the conversation and back in. [There it was](rook/moretea.png).
+
+## Lost property
+
+I caught a car from each side of the Terraces and Vatside on the
+same departure. The glass showed Ash [a face](ash/separate.png)
+and Rook [a blue bowl](rook/separate.png). The bowl after that cup
+was a coincidence. We arrived [on two](ash/reunited.png) and
+[on three](rook/reunited.png). Same station. Out of sight.
+
+Rook changed for Clinic Row. A trauma kit and a patch came to 190.
+[Too soon](rook/afterkit.png) on the second one. Then [both
+took](rook/better.png). 29 to 114. I asked Kasimir Vane about
+[the voice](rook/price.png) asking for money and about
+[the pills](rook/little.png) Mrs. Oduya got through the slot.
+I tried the member counter at [Cold Chain](rook/coldwork.png)
+and then tried to [hold it](rook/hold.png). No faction. At
+Complaints, I filed for [a missing memory](rook/missingpart.png)
+and asked [what she'd asked for](rook/otherform.png). The clerk
+reaches for a second cup every morning and wants to know whose.
+[Still open](rook/the-blue.png).
+
+Ash stayed at Central. The first walk to the noodle counter
+reported no clear path. The second worked. The [cook](ash/cook.png)
+had a grey glove on a hook. [Sixty-three](ash/names.png), the
+mother's shift number on the thumb. I ordered a [bowl](ash/soup.png)
+for ten chits and went looking for the collector by platform
+three. I could see them sometimes and kept losing them in the crowd
+as I went through the faces. In the meantime I learnt what kind
+of paper comes with a lung.
+
+About four minutes later I caught [the collector](ash/glove.png)
+near two. I could still ask about the glove and be sent to the
+counter where I'd just been. I [gave them the number](ash/found.png).
+Two thank yous on the line. Back at the hook I heard about the
+[little girl trying to eat with both gloves on](ash/back-hook.png).
+Worth the trip back. Finding the collector shouldn't take as long
+as a job.
+
+Both logged out normally again. [Rook](rook/safeagain.png) left
+with 1,038 XP, 664 chits, one freight crossing and no affiliation.
