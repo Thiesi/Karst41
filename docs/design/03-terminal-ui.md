@@ -22,6 +22,12 @@ On arrival the eye line can point out a worker in sight. Comma
 looks their way first. It offers the usual actions only. Take a
 step away to let go of that stop.
 
+At a signed-in caller's ticket counter, L opens the bottom
+drawer from the departure board. A sole and the number under a
+tongue lead to Lost property. These are private observations and
+ordinary calls. The keys, the shoe and the timetable stay where
+they are.
+
 ---
 
 ## 1. Capability tiers

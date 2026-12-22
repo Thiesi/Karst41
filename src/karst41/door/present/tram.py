@@ -128,6 +128,9 @@ def office(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> b
     y += height + gap
     time = f"RIDE   {tickets['seconds']} s"
     buf.put(x, y, 'KESTREL     PUBLIC TRAMS', paint('panel_label'))
+    note = next((a['label'] for a in body['actions'] if a['key'] == 'l'), '')
+    if note and display_width(note) + len(time) + 35 <= width:
+        buf.put(x+28, y, '[L] ' + note, paint('log_place', bold=True))
     buf.put(x+width-len(time), y, time, paint('panel_label'))
     y += 1
     for i, row in enumerate(rows):

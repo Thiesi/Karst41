@@ -9,6 +9,27 @@
   "receiver": "scene-sleeves",
   "lines": [
     {
+      "id": "nails",
+      "text": "His wife put those in. One way to work, one way home. He reads them with his thumb. See where the line ends. Start at the heel. Ticket office, bottom drawer.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "rest",
+      "text": "Her side. He's on nights. She gets out as he gets in. How long do you reckon it takes to wear a dent like that with your thumb?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "other",
+      "text": "They've taken that street down. He still comes in and asks for a look. You can see where his thumb goes. Ticket office. Try the heel.",
+      "when": [
+        "told lost-property nails",
+        "not_told ticket-drawer home"
+      ],
+      "required": true
+    },
+    {
       "id": "coat",
       "text": "There's a coat I know by the sound the buttons make. Comes in once a week on the last car. I get it back to him for work.",
       "when": [],
@@ -92,6 +113,27 @@
     }
   ],
   "offers": [
+    {
+      "kind": "tell",
+      "hotkey": "p",
+      "label": "The nails in a shoe",
+      "ref": "nails",
+      "asks": "One shoe. There are brass nails down the middle.",
+      "when": [
+        "told ticket-drawer sole",
+        "not_told lost-property nails"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "a",
+      "label": "The bed in a shoe",
+      "ref": "rest",
+      "asks": "It's a bed. One side worn away.",
+      "when": [
+        "told ticket-drawer home"
+      ]
+    },
     {
       "kind": "ask",
       "hotkey": "c",

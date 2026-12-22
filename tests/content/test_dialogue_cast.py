@@ -64,6 +64,7 @@ WIRED = {('vatside-wake-hall', 'gurney-rail'): 'bedside',
          ('terraces-lobby', 'lobby-mailboxes'): 'mailbox-quilt',
          ('sodium-row', 'row-stage'): 'sound-check',
          ('sodium-row', 'row-ticket-tout'): 'row-booth',
+         ('core-tram-hub', 'kestrel-ticket-office'): 'ticket-drawer',
          ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
 PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',
           'lat-sodium-row-c10': 'sound-check', 'lat-vatside-c09': 'ward-line',

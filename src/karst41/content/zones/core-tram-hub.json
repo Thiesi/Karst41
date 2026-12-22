@@ -70,7 +70,8 @@
       "essential": false,
       "params": {
         "name": "Kestrel ticket office",
-        "timetable": true
+        "timetable": true,
+        "dialogue": "ticket-drawer"
       }
     },
     {

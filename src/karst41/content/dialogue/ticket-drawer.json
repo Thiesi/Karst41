@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "id": "ticket-drawer",
+  "name": "Bottom drawer",
+  "title": "Old ticket office",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "turn",
+      "text": "A paper of salt. One left shoe. A ticket tied to the lace says RIGHT. Someone has cut a slit in the leather to let the ankle bend.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "sole",
+      "text": "Brass tacks. Two long rows and a crooked line between. A number under the tongue. Lost property at Central. You can call from a public jack here.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "A pump. Three steps up. Your thumb fits a hollow worn in the brass. Four little posts and a pillow. All the wear on that bed is on one side.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "street",
+      "text": "A new door on every house, it says on the ring. A month to learn which key to use. Then they put in another street.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tack",
+      "text": "The brass shines under the arch where a shoe never touches the ground. Someone has felt their way along that line a hundred times.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "call",
+      "text": "The number under the tongue is still quite clear. Look for Lost property on the public wire at Central. Ask about the nails.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "end",
+      "text": "The shoe lies on its side. You put your thumb on the bed again. Your hand knows its way there now.",
+      "when": [
+        "told ticket-drawer home"
+      ],
+      "required": true
+    },
+    {
+      "id": "heel",
+      "text": "You turn the little key. There's the heel. Your thumb covers it. In this light you can make out the steps, one tack a little higher than the next.",
+      "when": [
+        "told lost-property nails"
+      ],
+      "required": true
+    },
+    {
+      "id": "number",
+      "text": "You turn the little key. The shoe is still there. A number under the tongue. Lost property at Central. You can call from the public jack here.",
+      "when": [
+        "told ticket-drawer sole"
+      ],
+      "required": true
+    },
+    {
+      "id": "back",
+      "text": "A paper of salt. One left shoe. A ticket tied to the lace says RIGHT. Someone has cut a slit in the leather to let the ankle bend.",
+      "when": [
+        "told ticket-drawer turn"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "The bottom drawer shakes on its runners as you pull. A ring of keys hangs on a nail beside it. In chalk, TRY THE LITTLE ONE.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "hotkey": "k",
+      "label": "Try the little key",
+      "ref": "turn",
+      "asks": "It's the only one with teeth.",
+      "when": [
+        "not_told ticket-drawer turn"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "s",
+      "label": "Turn the shoe over",
+      "ref": "sole",
+      "asks": "That's a left.",
+      "when": [
+        "told ticket-drawer turn",
+        "not_told ticket-drawer sole"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Trace it with your thumb",
+      "ref": "home",
+      "asks": "Start at the heel.",
+      "when": [
+        "told lost-property nails",
+        "not_told ticket-drawer home"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "a",
+      "label": "Read the tag on the ring",
+      "ref": "street",
+      "asks": "What did they open?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "f",
+      "label": "Feel the tacks",
+      "ref": "tack",
+      "asks": "They're smooth.",
+      "when": [
+        "told ticket-drawer sole"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "c",
+      "label": "Read the number",
+      "ref": "call",
+      "asks": "Who keeps the list?",
+      "when": [
+        "told ticket-drawer sole",
+        "not_told lost-property nails"
+      ]
+    }
+  ],
+  "barks": []
+}

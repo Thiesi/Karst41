@@ -623,6 +623,15 @@ public terminal without a contract handler can host that service.
 The market rechecks access at dispatch. Service inputs continue
 through the existing revision, request and payment checks.
 
+A ticket counter can also offer one private reading. Its
+`dialogue` names a terminal with no faction, shop or public
+stitches. Reserve L on its live departure board. The name fits
+18 cells. Check the current gate row and menu terms, then
+recheck the visible counter, range, access and signed character.
+Use ordinary conversation, memory and close-up rules. E still
+opens departures and Enter still requests a walk. A targeted
+talk input cannot stand in for L.
+
 The public staff sheet is another local directory. Its post numbers
 and directions are independent of who is in the room. Due flags
 use the same platform clock as the patrol, including a held car.

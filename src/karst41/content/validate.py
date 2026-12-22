@@ -640,6 +640,12 @@ class _Validator:
                         or len(set(routes.values())) != len(routes)
                         or not all(sum((x, y) == at for x, y, _, _ in look.ways) == 1 for at in routes.values())):
                     self.report(*owner, "a timetable needs a sign for every public service at a dedicated counter", obj.id)
+                if 'dialogue' in obj.params:
+                    note = self.t.dialogue.get(str(obj.params['dialogue']))
+                    if (not note or not note.terminal or note.faction or note.stitches or text_width(note.name) > 18
+                            or any(o.kind not in ('ask', 'tell') for o in note.offers)
+                            or sum(bool(o.params.get('timetable')) for o in zone.meta.objects) != 1):
+                        self.report(*owner, "a timetable note needs one desk and a short, private reading", obj.id)
             if "placard" in obj.params:
                 plate = obj.params["placard"]
                 if (obj.kind != "door" or not obj.params.get("open") or obj.params.get("locked")

@@ -68,6 +68,7 @@ class ZoneSimulation:
         self.target_provider: Callable[[Actor], dict[str, Any] | None] | None = None
         self.personal_sign: Callable[[Session], on_foot.Sign | None] = lambda session: None
         self.can_guide: Callable[[Session], bool] = lambda session: True
+        self.office_note: Callable[[Session, bool], str] = lambda session, open_now: ""
         self.sight_clock: Callable[[Actor, int], object] | None = None
         self.sight_provider: Callable[[Actor, Session, dict[str, Any], int], dict[str, str] | None] | None = None
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str] | None = None
@@ -566,6 +567,9 @@ class ZoneSimulation:
         elif (action == "menu_select" and 0 <= cursor < len(signs)
               and args.get("row") == f"{prefix}{cursor}" and session.fresh(frame.data.get("expected_revision"))):
             key = args.get("key", "enter")
+            if office and key == "l":
+                self.office_note(session, True)
+                return
             if key != "enter":
                 if not office and type(key) is str and len(key) == 1 and key in "1234567890":
                     selected = (int(key) - 1) % 10
@@ -873,6 +877,9 @@ class ZoneSimulation:
                 if page == DEPARTURES:
                     kind, overlay = "menu", tram.office(self.world.content, avatar.zone, self.departures,
                                                         now, night, avatar.actor.position, cursor)
+                    if label := self.office_note(session, False):
+                        overlay["actions"].append({"key": "l", "label": label})
+                        overlay["hint"] = f"Up/Down  Enter walk  L {label}  Esc/B back"
                 elif page in (ON_FOOT, ROUNDS) and ways:
                     ways = posts or ways
                     kind = "menu"

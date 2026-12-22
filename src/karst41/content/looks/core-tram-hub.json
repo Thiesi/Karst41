@@ -739,6 +739,62 @@
   "observations": [
     {
       "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "ticket-drawer",
+        "home"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "Your thumb finds the three brass steps by itself.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "lost-property",
+        "nails"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "Three steps in the brass. You can read them now.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "ticket-drawer",
+        "sole"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "The little ring shines. Who keeps the list?",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "A ring of keys hangs on a nail under the glass.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
         1,
         1,
         16,

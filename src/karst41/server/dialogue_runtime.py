@@ -40,6 +40,7 @@ class Contact:
     zone: str
     tile: tuple[int, int]
     lattice: bool = False
+    office: bool = False
 
 
 @dataclass
@@ -278,7 +279,8 @@ class Dialogue:
             did = obj.spec.params.get('dialogue')
             if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
                     and self.content.active('dialogue', did)):
-                found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile))
+                found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile,
+                                     office=bool(obj.spec.params.get('timetable'))))
         for actor in zone.actors.values():
             if far(actor.position):
                 continue
@@ -342,6 +344,7 @@ class Dialogue:
         zone = self.world.zones[actor.zone]
         found = [contact for contact in self.contacts(zone, (actor.x, actor.y))
                  if (not target or contact.target == target)
+                 and (not contact.office or target and contact.tile in actor.visible)
                  and max(abs(contact.tile[0]-actor.x), abs(contact.tile[1]-actor.y)) <= 1
                   and zone.entry_policy(actor, contact.tile)
                   and (self.core.combat.visible(actor, zone.actors[contact.target])
@@ -354,6 +357,35 @@ class Dialogue:
                                                  or stop.person and c.target != stop.person)),
                                   c.tile != actor.position, c.target))
         return found[0] if found else None
+
+    def office(self, session: Session, open_now: bool) -> str:
+        """A second reading at the ticket counter. The sign stays on E.
+
+        Called by the departure board at paint and on a current selection.
+        Neither the client nor a passing talk action names a receiver.
+        """
+        sid = session.id
+        if (not self.commerce.ready(session) or session.pending_prompts or sid in self.menus
+                or sid in self.sim.external_views or sid in self.commerce.menus or sid not in self.sim.maps):
+            return ''
+        avatar = self.sim.avatars[session.user_id]
+        for obj in self.world.zones[avatar.zone].objects.values():
+            if not (obj.spec.params.get('timetable') and obj.spec.params.get('dialogue')):
+                continue
+            contact = self.contact(session, obj.spec.id)
+            if not contact or not contact.office:
+                continue
+            if open_now:
+                try:
+                    self.open(session, contact, self.clock.now_tick())
+                except ValueError as exc:
+                    self.commerce.toast(session, str(exc))
+                    return ''
+                self.sim.maps.pop(sid, None)
+                self.sim.map_opened.pop(sid, None)
+                self.sim.reset_view(session, avatar)
+            return self.content.dialogue[contact.talker].name
+        return ''
 
     def forget(self, session: Session) -> None:
         """#316 batch 3b: a gone session's speech marks."""
@@ -1034,7 +1066,7 @@ class Dialogue:
         if contact.lattice:
             return False
         obj = self.world.zones[contact.zone].objects.get(contact.target)
-        return bool(talker.stitches or obj and obj.spec.kind == 'fixture')
+        return bool(contact.office or talker.stitches or obj and obj.spec.kind == 'fixture')
 
     def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
               asked: str = '', topic: str = '') -> None:
@@ -1074,7 +1106,7 @@ class Dialogue:
         if not isinstance(target, str):
             return Interaction()
         contact = self.contact(session, target)
-        if contact is None:
+        if contact is None or contact.office:
             return None
         talker = self.content.dialogue[contact.talker]
         actor = self.world.zones[contact.zone].actors.get(contact.target)
