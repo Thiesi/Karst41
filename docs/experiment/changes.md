@@ -2046,3 +2046,14 @@ painfully clear. Both people had to be able to make a decision.
   The drawing lifts on sight of any part of the recess. The test
   tries to take the sign down, hide the exit or move it inside the
   rectangle. All three are refused. No change to the floor.
+* `916083f2` records the new view bodies with the same moves and
+  same underlying traces for two Block Street walks.
+* `500071a3` adds the option of keeping a local visit. Gauze tested
+  it across an unfinished Wake and a second restart on Clinic Row.
+* `90954a6a`, `dff36db2`, `7abbcfd8` cut work from encoding the
+  view, tracing the streets and saving a street you've seen before.
+  The server compares all remembered tiles including terrain before
+  reusing a packed chart. It keeps at most one such copy per caller.
+  A door is still an exception to the wall plan and live geometry
+  still takes precedence. I checked the actual encoded stream from
+  sixteen callers and all 272 focused tests.

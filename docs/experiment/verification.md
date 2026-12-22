@@ -96,6 +96,42 @@ outside these measurements. The 132-column door and service use
 the same changes as its named commit. Only local notes and the
 comparison were in progress.
 
+### Six busy streets
+
+The [reproduction script](../../scripts/measure_first_evening.py)
+runs from the root of the checkout under test. Invoke the same file
+from each tree, with `--size 80x24` or `--size 132x50`. Use the
+interpreter that runs the tests. I used 3.12.10. Earlier development
+runs also printed the output time and counts, separately.
+
+Sixteen fresh Hardlines on six streets, eight requests to move per
+tick. Twenty steps to warm, then 300 measured without waiting. The
+clock surrounds the headless step including the view. The harness
+settles writes in memory and acknowledges every view. No storage
+latency, socket, final encoding or terminal time in these numbers.
+
+| Tree | Cells | Moves | p50 ms | p95 ms | p99 ms | Max ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `5e7176d5` | 80 by 24 | 2,100 | 137.764 | 161.518 | 167.652 | 178.165 |
+| `500071a3` | 80 by 24 | 2,090 | 102.510 | 117.129 | 122.232 | 138.053 |
+| `7abbcfd8` | 80 by 24 | 2,090 | 85.951 | 97.922 | 102.248 | 123.210 |
+| `5e7176d5` | 132 by 50 | 2,100 | 194.105 | 225.272 | 256.471 | 272.913 |
+| `500071a3` | 132 by 50 | 2,090 | 113.824 | 126.921 | 132.442 | 141.430 |
+| `7abbcfd8` | 132 by 50 | 2,090 | 95.933 | 107.118 | 110.300 | 114.530 |
+
+The two experimental builds agreed on positions and health at every
+step (digest starts `7077359413a03253815f`). The **entire encoded
+stream** also matched at each size, including 3,003 deltas and no
+full view replacements. Frame digests start `521e1a414bfb6d30d23c`
+and `08790f2f549a6e709c93`. Later writing can change the stream.
+The original tree has different streets and different traffic.
+
+**The 40 ms p99 goal is still out of reach here.** Some steps cost
+more than the 100 ms tick. Treat these numbers as comparisons on
+one development host. I would require a representative mixed load
+with real connections and durable writes before putting sixteen
+callers on a server. The S29 hour remains outstanding.
+
 ## Size and framing
 
 With the five Block Street porches there are 360 drawings. In the
