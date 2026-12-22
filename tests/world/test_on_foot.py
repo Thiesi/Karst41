@@ -391,7 +391,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                             "Block Street"),
         "vatside-wake-hall": ("Gurney rail", "Dr. Ilse Vantongeren", "Recruiter cards"),
         "vatside-clinics": ("Meridian Plaza", "Sablier Clinic", "Sablier Pharmacy", "Central Tram Hub", "Vat Row",
-                            "Wake Hall", "Complaints clerk", "Cold Chain Relay"),
+                            "Wake Hall", "Complaints clerk", "Cold Chain Relay", "Public terminal (Clinic west)"),
         "vatside-vat-row": ("Block Street", "Vat technician", "Clinic intercom", "Test glass", "Clinic Row"),
     }
     r = Reader(city, residents=True)

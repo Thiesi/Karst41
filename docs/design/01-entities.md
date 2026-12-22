@@ -615,6 +615,18 @@ these private bodies. Defeat and restraint retire the unit in the same
 source write that advances the objective; escort arrival does likewise.
 Saved scene checkpoints retain surviving units' positions and condition.
 
+The delivery desk is the endpoint of an escort. In the experiment
+the crew can read the remaining agreements from the committed
+mission record. This grants no knowledge of the couriers' positions.
+After the last pickup, mark the receiving desk. An unclaimed courier
+takes precedence over asking to take the lead from a teammate.
+
+Couriers follow a willing leader around walls with the bounded NPC
+route search. They cross on foot through public exits. With the leader
+in reach of the receiving station, the last steps take them to the
+counter. Only the original arrival write can retire a unit and advance
+the job. Walking near the counter with an agreement is insufficient.
+
 ### 1.11 Dialogue (`dialogue/<npc>.json`)
 
 One record per talker: `id, name, faction (or null), title, lines[],

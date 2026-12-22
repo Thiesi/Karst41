@@ -377,8 +377,19 @@ class Actions:
                 record['escort'] = pid
                 def committed(success: bool, body: Any = actor) -> None:
                     if success:
-                        self.game.npcs.escort(source, body)
-                        owner.log(pid, 'The willing escort follows you. Lead them to the marked destination.')
+                        if self.game.npcs.escort(source, body):
+                            saved = owner.state.engine.instances[iid]
+                            stage = saved.stages[saved.index] if saved.state == 'active' else None
+                            waiting = owner.scenes.waiting(saved, stage) if stage else None
+                            if waiting:
+                                line = f'The courier falls in behind you. Still to meet: {len(waiting)}.'
+                            elif stage and stage.stage.destination:
+                                line = 'The courier follows. Wait by '+owner.panels.place(stage.stage.destination)+'.'
+                            else:
+                                line = 'The willing escort follows you. Lead them to the marked destination.'
+                            owner.log(pid, line)
+                    else:
+                        owner.log(pid, 'No agreement on file. Ask the courier again.')
                 owner.write(draft, callback=committed)
                 return True
         return False
@@ -388,6 +399,7 @@ class Actions:
         instance = owner.state.engine.instances[iid]
         progress = instance.stages[instance.index]
         source = self.game.combat.actor(self.game.players[pid])
+        takeover = None
         for index, target in enumerate(progress.targets):
             actor = self.world.actors.get(owner.scenes.unit(instance, progress, index))
             if not actor or actor.zone != source.zone or max(abs(actor.x-source.x), abs(actor.y-source.y)) > 1:
@@ -397,12 +409,19 @@ class Actions:
             elif progress.stage.verb == 'escort':
                 if actor.behaviour.get('willing') and actor.behaviour.get('escort') == pid:
                     continue
+                if actor.behaviour.get('escort'):
+                    # Meet an unassigned courier before taking one away
+                    # from a second worker at the same pickup.
+                    if not takeover:
+                        takeover = Interaction(Focus(actor.id, presentation.name(actor, source, owner.content),
+                                                     'take lead'), actor, actor.position, actor.id)
+                    continue
                 verb = 'escort'
             else:
                 continue
             return Interaction(Focus(actor.id, presentation.name(actor, source, owner.content), verb),
                                actor, actor.position, actor.id)
-        return None
+        return takeover
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         owner = self.owner

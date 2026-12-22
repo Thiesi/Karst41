@@ -228,7 +228,7 @@ class Look:
     familiar: tuple[tuple[int, int, str, str], ...] = ()
     """Interior signs. Show only after this caller has seen the tile."""
     counters: dict[str, str] = field(default_factory=dict)
-    """Continue through a posted door to this vendor once it is in sight."""
+    """Continue through a posted door to a vendor or work desk once it is in sight."""
     self_service: dict[str, str] = field(default_factory=dict)
     """Explicit directory sign to counter id. A conversation has priority elsewhere."""
     people: dict[str, Bystander] = field(default_factory=dict)

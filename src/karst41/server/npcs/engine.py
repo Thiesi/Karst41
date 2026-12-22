@@ -54,7 +54,7 @@ class Npcs:
         # mirror of Player.keeper_answer, so a guard that spawns or wakes
         # while it is live takes it up; `hunted` reads only the record.
         self.answers: dict[str, dict[str, float]] = {}
-        self.routes: dict[str, Route] = {}  # S44: hunt routes by actor id.
+        self.routes: dict[str, Route] = {}  # Hunt and escort routes by actor id.
         self.patrol_routes: dict[str, Route] = {}  # #284: waypoint routes by actor id.
         self.answer_saved_at: dict[str, float] = {}
         self.menus: set[str] = set()
@@ -670,8 +670,18 @@ class Npcs:
         target = self.world.actors.get(actor.target)
         escort = self.world.actors.get(actor.behaviour.get("escort"))
         if escort and escort.zone == actor.zone and actor.behaviour.get("willing"):
-            if distance(actor.position, escort.position) > 1.5:
-                step_toward(actor, zone, escort.position, tick, avoid=avoid)
+            if not actor.behaviour.get('contract_target'):
+                if distance(actor.position, escort.position) > 1.5:
+                    step_toward(actor, zone, escort.position, tick, avoid=avoid)
+                return
+            # At the counter, reach the counter. Stopping one pace
+            # behind the worker can leave the delivery two paces out.
+            goal = escort.position
+            stop = actor.behaviour.get('handover')
+            if stop and stop[0] == zone.id and distance(goal, stop[1]) <= 1.5:
+                goal = stop[1]
+            if distance(actor.position, goal) > 1.5:
+                route_toward(actor, zone, goal, tick, self.routes.setdefault(actor.id, Route()), avoid)
             return
         if actor.behaviour.get('contract_target') and actor.behaviour.get('willing'):
             # Game 9.3: meet the willing group at its labelled source.
@@ -810,7 +820,8 @@ class Npcs:
         if ctx.tick % EVALUATION_TICKS == 0:
             self.outings.prune(self.world.actors)
             self.routes = {aid: route for aid, route in self.routes.items()
-                           if (actor := self.world.actors.get(aid)) and actor.behaviour.get("state") == "hunt"}
+                           if (actor := self.world.actors.get(aid))
+                           and (actor.behaviour.get("state") == "hunt" or actor.behaviour.get('escort'))}
             self.patrol_routes = {aid: route for aid, route in self.patrol_routes.items() if aid in self.world.actors}
             self.combat.warnings = {pair: tick for pair, tick in self.combat.warnings.items()
                 if pair[0] in self.world.actors and pair[1] in self.world.actors}

@@ -240,9 +240,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             anchor = destinations_by_name.get(label)
             if (not anchor or anchor in exits or label in look.entrances or label in look.landings
                     or not any(o.tile == anchor and o.kind == 'door' for o in zone.meta.objects)
-                    or not any(o.id == counter and o.kind == 'vendor' and o.params.get('vendor')
+                    or not any(o.id == counter and (o.kind == 'vendor' and o.params.get('vendor')
+                               or o.kind == 'terminal' and o.params.get('name')
+                               and o.params.get('contract_handler') in (*tree.factions, 'vesper'))
                                for o in zone.meta.objects)):
-                report('looks', zid, 'a shop walk needs a posted door and a vendor')
+                report('looks', zid, 'a shop walk needs a posted door and a vendor or work desk')
         doors = {ex.tile: (ex.target_zone, ex.target_tile) for ex in zone.meta.exits
                  if ex.kind == 'door' and ex.tile in public and ex.tile not in hidden
                  and not (ex.relay or ex.requirement or ex.alternatives)}

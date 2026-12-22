@@ -327,7 +327,7 @@
     "clinic-pharmacy": "Pharmacy",
     "cold-chain-relay": "Cold Chain",
     "clinic-public-east": "Public",
-    "clinic-public-west": "Public",
+    "clinic-public-west": "Work",
     "to-core-plaza": "Plaza",
     "to-wake-hall": "Wake Hall",
     "to-tram-hub": "Tram",
@@ -378,6 +378,7 @@
   },
   "counters": {
     "Main clinic": "sablier-main-clinic",
+    "Sablier work desk": "clinic-public-west",
     "Pharmacy arcade": "clinic-pharmacy"
   },
   "ways": [
@@ -391,7 +392,7 @@
       12,
       12,
       "Main clinic",
-      "The bank is straight ahead. Turn left at the door for surgery and supplies."
+      "The bank is straight ahead. Turn left for surgery and supplies. Sablier's work desk is on the right."
     ],
     [
       47,
@@ -428,6 +429,12 @@
       18,
       "Cold Chain Relay",
       "Members only. Medicine at the relay counter. Find out who controls the pumps before you touch the hardware."
+    ],
+    [
+      12,
+      12,
+      "Sablier work desk",
+      "Take the Main clinic door. Inside on the right, the west terminal posts work and pays for it. Couriers meet you there."
     ]
   ],
   "people": {

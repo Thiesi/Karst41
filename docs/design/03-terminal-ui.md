@@ -1013,6 +1013,13 @@ names, risk, rates and helper terms go on the same paper. A worker
 can decline a pending paper with X. Once everyone signs, only the
 proposer can start it with S and the final Y.
 
+For posted routes, list only counters that exist in the installation.
+When no such counter is here, lead back to the giver's own desk if
+there is one. The Tin Halo can also settle the work. On a street
+outside an uncharted shop direct the walker to the signed door.
+The directory can take a caller through that door to a vendor or
+work desk once the counter is in sight.
+
 N on a current opening job switches back to the pitch. Show a paid
 worker's own slip on settlement if looking at that job at the
 counter. Leave other pages alone. Q then D selects the latest such

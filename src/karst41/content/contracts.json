@@ -515,7 +515,7 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "vesper-local-escort:walk",
-          "label": "Meet each courier and walk to Wake Hall",
+          "label": "Meet each courier at the work desk",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
@@ -541,8 +541,8 @@
       "leads": {
         "walk": {
           "zone": "vatside-clinics",
-          "sign": "Complaints",
-          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+          "sign": "Sablier work desk",
+          "text": "Enter the Main clinic. Work desk on the right. {interact} by each courier. Stay near the receiving desk until the last one arrives."
         }
       }
     },
@@ -3090,7 +3090,7 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "sablier-commission-escort:walk",
-          "label": "Meet each courier and walk to Wake Hall",
+          "label": "Meet each courier at the work desk",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
@@ -3118,8 +3118,8 @@
       "leads": {
         "walk": {
           "zone": "vatside-clinics",
-          "sign": "Complaints",
-          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+          "sign": "Sablier work desk",
+          "text": "Enter the Main clinic. Work desk on the right. {interact} by each courier. Stay near the receiving desk until the last one arrives."
         }
       }
     },
@@ -3249,7 +3249,7 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "kestrel-commission-escort:walk",
-          "label": "Meet each courier and walk to Wake Hall",
+          "label": "Meet each courier at the work desk",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
@@ -3277,8 +3277,8 @@
       "leads": {
         "walk": {
           "zone": "vatside-clinics",
-          "sign": "Complaints",
-          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+          "sign": "Sablier work desk",
+          "text": "Enter the Main clinic. Work desk on the right. {interact} by each courier. Stay near the receiving desk until the last one arrives."
         }
       }
     },
@@ -3462,7 +3462,7 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "wardens-commission-escort:walk",
-          "label": "Meet each courier and walk to Wake Hall",
+          "label": "Meet each courier at the work desk",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
@@ -3490,8 +3490,8 @@
       "leads": {
         "walk": {
           "zone": "vatside-clinics",
-          "sign": "Complaints",
-          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+          "sign": "Sablier work desk",
+          "text": "Enter the Main clinic. Work desk on the right. {interact} by each courier. Stay near the receiving desk until the last one arrives."
         }
       }
     },
@@ -4035,7 +4035,7 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "ferrymen-commission-escort:walk",
-          "label": "Meet each courier and walk to Wake Hall",
+          "label": "Meet each courier at the work desk",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
@@ -4063,8 +4063,8 @@
       "leads": {
         "walk": {
           "zone": "vatside-clinics",
-          "sign": "Complaints",
-          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+          "sign": "Sablier work desk",
+          "text": "Enter the Main clinic. Work desk on the right. {interact} by each courier. Stay near the receiving desk until the last one arrives."
         }
       }
     },

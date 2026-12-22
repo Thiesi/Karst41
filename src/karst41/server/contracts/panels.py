@@ -145,7 +145,7 @@ class Panels:
             return None
         return target, label
 
-    def place(self, target: Any, with_item: bool = True) -> str:
+    def place(self, target: Any, with_item: bool = True, *, short: bool = False) -> str:
         """S48e (presentation lead, item a): where an objective is, in display
         names only, the most specific first and the zone last. A name equal to
         one already shown (a counter named for its room) shows once; a field
@@ -174,7 +174,7 @@ class Panels:
                      band.name if band else None, zone.meta.name if zone else None):
             if name and name not in shown:
                 shown.append(name)
-        return ', '.join(shown)
+        return shown[0] if short and shown else ', '.join(shown)
 
     def next_line(self, stage: Any, target: Any) -> str:
         """The card's Next line. The item shows in the place part only when the
@@ -199,6 +199,14 @@ class Panels:
         template = self.owner.content.contracts.get(getattr(instance, 'template', ''))
         if template and template.signing:
             return 'Collect from '+template.signing.where
+        if (template and template.post_route and not instance.story and not instance.service
+                and instance.giver != 'vesper'):
+            first = self.owner.turnin_named(instance)[0]
+            if first != 'vesper':
+                zone = next(z for z, h, _ in self.owner.contract_boards() if h == first)
+                address = self.owner.content.zones[zone].meta.name
+                return f'Collect at the {address} desk or the Tin Halo'
+            return 'Collect at the Tin Halo work board'
         board = self.board_of(instance.giver)
         return 'return to '+(board if instance.story or instance.service else 'the Tin Halo or '+board)
 
@@ -534,13 +542,19 @@ class Panels:
                 if progress.stage.window_seconds and progress.started_at is not None:
                     left = max(0, ceil(progress.started_at+progress.stage.window_seconds-owner.now()))
                     detail.insert(2, f'Field window: {left} s remaining. Failure returns to the listed launch checkpoint.')
-                lead = job.leads.get(progress.stage.id)
-                if lead:
+                waiting = owner.scenes.waiting(instance, progress) if progress.stage.verb == 'escort' else None
+                if waiting != () and (lead := job.leads.get(progress.stage.id)):
                     detail.insert(1, resolve_keys(lead.text, keymap_named(owner.content.keymaps, session.keymap_id)))
                 if progress.stage.destination:
                     dest = progress.stage.destination
                     if where := self.place(dest):
-                        detail.insert(1, 'Destination: '+where)
+                        if waiting == ():
+                            detail[0] = 'Next: Walk to '+where+'.'
+                            detail.insert(1, 'Stay by the counter until the last delivery arrives.')
+                        else:
+                            detail.insert(1, 'Destination: '+where)
+                            if waiting and len(waiting) < count:
+                                detail.insert(1, f'Still to meet: {len(waiting)}.')
                 supplies = owner.actions.supplies(instance)
                 if supplies:
                     source = supplies[0]

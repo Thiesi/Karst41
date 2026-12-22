@@ -226,6 +226,14 @@ class Contracts:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
+                if stage.verb == 'escort' and (waiting := self.scenes.waiting(instance, progress)) is not None:
+                    if not waiting:
+                        dest = stage.destination
+                        body['objective']['target'] = dest.object or dest.zone
+                        name = self.panels.place(dest, short=True)
+                        body['objective']['next_action'] = ('Wait by ' if where.beside else 'Walk to ')+name
+                    elif len(waiting) < count:
+                        body['objective']['next_action'] = f'Meet the rest ({len(waiting)} left)'
                 if (len(instance.roster) > 1 and stage.target.zone
                         and self.actions.empty_delivery(self.game.players[session.player_id], instance, stage)):
                     place = self.content.zones[stage.target.zone].meta.name
@@ -309,15 +317,27 @@ class Contracts:
         if target is None or actor is None:
             return Guide()
         if target.kind == 'npc':
-            person = self.world.actors.get(self.scenes.unit(instance, progress, index))
-            if (person and person.zone and any(entry.get('id') == person.id
-                                               for entry in body.get('actors', ()))):
-                return guide(self.world, actor, person.zone, person.position, person=True)
+            waiting = self.scenes.waiting(instance, progress) if progress.stage.verb == 'escort' else None
+            if waiting == ():
+                target = progress.stage.destination
+            else:
+                # Quotas can repeat a drone at the same stop. Its first
+                # unit may have left or arrived already. Only look at
+                # actual bodies on this caller's screen.
+                visible = {entry.get('id') for entry in body.get('actors', ())}
+                candidates = waiting if waiting is not None else range(len(progress.targets))
+                for i in candidates:
+                    if progress.targets[i] != target:
+                        continue
+                    uid = self.scenes.unit(instance, progress, i)
+                    if uid in visible and (person := self.world.actors.get(uid)) and person.zone:
+                        return guide(self.world, actor, person.zone, person.position, person=True)
         # Rule 5 still applies when a street has a directory. Only a
         # *fixed* posted sign can be offered for an unseen person or
         # a way into the Lattice. It says nothing about who is there.
         job = self.content.contracts.get(instance.template)
-        lead = job.leads.get(progress.stage.id) if job and job.leads else None
+        lead = (job.leads.get(progress.stage.id)
+                if job and job.leads and target is not progress.stage.destination else None)
         # A caller following another posted lead can already have a
         # wire under their hand. Only a visible, usable J choice here
         # can replace the walk. It cannot grant an entry or a receipt.
@@ -331,6 +351,13 @@ class Contracts:
         if lead and (look := self.content.looks.get(lead.zone)):
             sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
             if sign:
+                # Once the doorway actually frames a posted counter, a
+                # second walk may go to it. Never disclose a hidden body.
+                counter = look.counters.get(lead.sign)
+                if counter and counter == target.object and actor.zone == lead.zone:
+                    desk = self.world.zones[actor.zone].objects.get(counter)
+                    if desk and desk.spec.tile in actor.visible:
+                        sign = desk.spec.tile
                 where = guide(self.world, actor, lead.zone, sign)
                 return replace(where, place=lead.sign) if where.here else where
         if target.kind == 'npc':
@@ -341,7 +368,21 @@ class Contracts:
         if target.object and target.zone in self.world.zones:
             obj = self.world.zones[target.zone].objects.get(target.object)
             tile = obj.spec.tile if obj else None
-        return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
+        mark = tuple(tile) if tile else None
+        if actor.zone == target.zone and mark:
+            mark = self.threshold(actor, mark)
+        return guide(self.world, actor, target.zone, mark)
+
+    def threshold(self, actor: Any, tile: tuple[int, int]) -> tuple[int, int]:
+        """A shop or work board may be inside the public entrance."""
+        look = self.content.looks.get(actor.zone)
+        if look and look.counters and tile not in actor.visible:
+            objects = self.world.zones[actor.zone].objects
+            for x, y, label, _ in look.ways:
+                obj = objects.get(look.counters.get(label))
+                if obj and obj.spec.tile == tile:
+                    return x, y
+        return tile
 
     def approach(self, player: str, stage: Stage, keymap: Any = None) -> list[dict[str, Any]]:
         """#334: a stage's ways, shown beside its target (technical lead's
@@ -654,15 +695,22 @@ class Contracts:
         here = self.turnin_boards(instance, actor.zone)
         if here:
             x, y = actor.position
-            return guide(self.world, actor, actor.zone, min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y))))
+            tile = min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y)))
+            return guide(self.world, actor, actor.zone, self.threshold(actor, tile))
         first = self.turnin_named(instance)[0]
         zone = next((zid for zid, handler, _ in self.contract_boards() if handler == first), None)
         return guide(self.world, actor, zone, None) if zone else Guide()
 
-    @staticmethod
-    def turnin_named(instance: Instance) -> tuple[str, ...]:
+    def turnin_named(self, instance: Instance) -> tuple[str, ...]:
         """The handlers whose boards the turn-in text names, in its order."""
-        return (instance.giver,) if instance.story or instance.service else ('vesper', instance.giver)
+        if instance.story or instance.service:
+            return (instance.giver,)
+        job = self.content.contracts.get(getattr(instance, 'template', ''))
+        if job and job.post_route and instance.giver != 'vesper':
+            if any(handler == instance.giver for _, handler, _ in self.contract_boards()):
+                return instance.giver, 'vesper'
+            return ('vesper',)
+        return 'vesper', instance.giver
 
     def contract_boards(self) -> list[tuple[str, str, tuple[int, int]]]:
         """(zone, handler, tile) of every contract board: authored objects, listed once."""

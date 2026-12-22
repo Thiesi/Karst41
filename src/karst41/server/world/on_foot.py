@@ -120,9 +120,11 @@ def marked_walk(actor: Actor, body: dict[str, Any], look: Look | None = None) ->
     # A card with one public destination can use the same standing
     # room as the directory. Stay independent of live NPC positions.
     places: tuple[Tile, ...] = ()
-    if len(goals) == 1 and look and look.landings:
+    if len(goals) == 1 and look:
         places = next((look.landings[label] for x, y, label, _ in look.ways
                        if (x, y) == goals[0] and label in look.landings), ())
+        if not places and any((x, y) == goals[0] and label in look.counters for x, y, label, _ in look.ways):
+            places = goals  # Come right to a posted threshold to see inside.
     return Walk(actor.zone, actor.position, actor.health, title, goals, True, landings=places)
 
 
