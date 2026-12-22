@@ -732,6 +732,24 @@ class Contracts:
         return [tile for zid, handler, tile in self.contract_boards()
                 if zid == zone and handler in named and takes_turnin(handler, instance)]
 
+    def uncredited(self, instance: Instance) -> Iterator[str]:
+        """Quietly tell a first-time worker why that line is blank.
+        A paid helper, a withdrawn worker or someone else's client must
+        never be invited to retake a job on this worker's account.
+        """
+        if len(instance.roster) < 2:
+            return
+        template = self.content.contracts[instance.template]
+        if not (template.signing or template.post_route):
+            return
+        if instance.expires_at is not None and self.now() >= instance.expires_at:
+            return
+        blocked = instance.contributions | instance.withdrawn | instance.paid
+        for worker in instance.roster:
+            if (worker.player not in blocked and worker.player not in self.game.deleting
+                    and not self.state.engine.helper(instance, worker)):
+                yield worker.player
+
     def announce_completions(self, effect: dict[str, Any]) -> None:
         """#364 item 1: "Contract complete. Turn it in to get paid." once per job,
         at the commit that completes it, after the commit's own lines (so after
@@ -762,6 +780,8 @@ class Contracts:
                         for pid in sorted({p.player for p in instance.roster}):
                             if any(job is instance for job in self.turnin_jobs(pid)):
                                 self.log(pid, COMPLETED, confirmation=True)
+                        for pid in self.uncredited(instance):
+                            self.log(pid, 'Crew finished. No step credited to you. Q shows the job.')
             finally:
                 for session in pacing.values():  # The commit's own lines become the paced beats.
                     paced.end_capture(session, self.clock.now_tick())
@@ -1195,6 +1215,12 @@ class Contracts:
             patches[player.id], identities[player.bbs_user_id] = patch, identity
         return patches, identities, items, serial
 
+    def closed_without_pay(self, iid: str) -> None:
+        job = self.state.engine.instances[iid]
+        if job.state == 'turned_in' and job.story and self.content.contracts[job.template].signing:
+            for pid in self.uncredited(job):
+                self.log(pid, 'Crew turned it in. No pay on your copy. You can take the job again.')
+
     def claim(self, iid: str, player: str, option: str | None = None) -> None:
         if self.commerce.pending:
             self.queue_user(player, lambda: self.claim(iid, player, option))
@@ -1203,8 +1229,12 @@ class Contracts:
         payouts = draft.claim(iid, player, self.now(), option, tuple(self.game.deleting))
         if not payouts:
             if draft.engine.revision != self.state.engine.revision:
-                self.write(draft, callback=lambda success: self.log(player,
-                    'This copy closes without another payout.' if success else 'The close could not be saved. Try again.'))
+                def closed(success: bool) -> None:
+                    self.log(player, 'This copy closes without another payout.' if success
+                             else 'The close could not be saved. Try again.')
+                    if success:
+                        self.closed_without_pay(iid)
+                self.write(draft, callback=closed)
             return
         patches, identities, items, serial = self.reward(draft, iid, payouts)
         def committed(success: bool) -> None:
@@ -1222,6 +1252,8 @@ class Contracts:
                     self.log(payout.player, message)
                 else:
                     self.log(payout.player, 'The reward could not be saved. Your turn-in remains available.')
+            if success:
+                self.closed_without_pay(iid)
         self.write(draft, patches, identities, items, serial, committed)
 
     def disconnect(self, session: Session) -> None:

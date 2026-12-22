@@ -41,6 +41,8 @@ CONDITION_CASES = (
     ('finished_contract delivery', Facts(awaiting_pay=frozenset({'delivery'})),
      Facts(contracts={'delivery': 0})),
     ('finished_contract delivery', Facts(completed=frozenset({'delivery'})), Facts()),
+    ('no_share delivery', Facts(no_share=frozenset({'delivery'})),
+     Facts(awaiting_pay=frozenset({'delivery'}))),
     ('copied hall sign', Facts(copies=frozenset({'copy:hall:sign'})),
      Facts(copies=frozenset({'copy:lobby:sign'}))),
     ('told cook glove', Facts(told={'cook': ('glove',)}), Facts(told={'cook': ('ticket',)})),

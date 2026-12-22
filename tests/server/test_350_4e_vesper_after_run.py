@@ -492,8 +492,10 @@ def test_the_six_lines_sit_where_the_presentation_lead_put_them(content):
                    # #316 G1: the night jobs' in-hand lines, one per work stage, where her job-in-hand lines sit.
                    'night-in-hand-envelope-0', 'night-in-hand-envelope-1', 'night-in-hand-ledger-0',
                    'night-in-hand-drones-0',
-                   'first-card', 'first', 'remembered-ring', 'after-run-anyone',
+                   # At the counter, settle the work before an introduction or a rumour.
+                   'paper-blank', 'letter-blank', 'ration-blank', 'drones-blank',
                    'paper-due', 'letter-due', 'ration-break', 'ration-due', 'drones-due',
+                   'first-card', 'first', 'remembered-ring', 'after-run-anyone',
                    'own-copy', 'warm', 'paper-coat', 'paper-ration',
                    # #316 batch 3a: the two hook lines (one approved text) sit directly before first-done.
                    'first-done-hook', 'first-done-hook-forecast', 'first-done', 'wake', 'finale',

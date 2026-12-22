@@ -174,12 +174,16 @@ class Dialogue:
         contracts = self.core.contracts
         assigned: dict[str, int] = {}
         awaiting_pay: set[str] = set()
+        no_share: set[str] = set()
         for job in contracts.state.engine.instances.values():
             if (job.state in ('active', 'complete', 'failed') and job.failure != 'expired'
                     and player.id in {member.player for member in job.roster}-job.withdrawn):
                 assigned[job.template] = job.index
                 if job.state == 'complete':
                     awaiting_pay.add(job.template)
+                    if (len(job.roster) > 1 and player.id not in job.paid
+                            and player.id not in contracts.state.engine.earners(job, self.game.deleting)):
+                        no_share.add(job.template)
         completed = frozenset(contracts.state.engine.completed.get(player.id, ()))
         receipts = frozenset(job.branch_group for tid in completed
                              if (job := self.content.contracts.get(tid)) and job.branch_group)
@@ -193,6 +197,7 @@ class Dialogue:
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
+            no_share=frozenset(no_share),
             copies=frozenset(copies(player, self.content)),
             shipped=any(not note for note in player.progress.get('freight', {}).values()),
             card=player.progress.get('introduction', ''),

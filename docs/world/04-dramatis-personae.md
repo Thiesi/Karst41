@@ -1026,6 +1026,8 @@ slice change:
 | `enemy_of_me` | player's faction is hostile to the talker's in the relations matrix |
 | `marked` / `not_marked` | Marked state |
 | `has_contract SLUG` / `contract_stage SLUG N` / `completed_contract SLUG` | contract state |
+| `finished_contract SLUG` | all steps complete or already paid |
+| `no_share SLUG` | crew finished, no personal wage due on this open copy |
 | `has_item SLUG` | carrying an item |
 | `season_stage STAGE` | `open`, `level_open`, `finale_done` |
 | `chronicle_choice SEASON OPTION` | what a past season's finale recorded |

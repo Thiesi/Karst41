@@ -64,6 +64,7 @@ class Facts:
     """Committed words the caller can see on a local sign, with no identity."""
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
+    no_share: frozenset[str] = frozenset()
 
 
 def visit_cap(talker: Talker) -> int:
@@ -116,6 +117,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return args[0] in facts.completed
     if name == 'finished_contract':
         return args[0] in facts.awaiting_pay or args[0] in facts.completed
+    if name == 'no_share':
+        return args[0] in facts.no_share
     if name == 'copied':
         return f'copy:{args[0]}:{args[1]}' in facts.copies
     if name in ('told', 'not_told'):

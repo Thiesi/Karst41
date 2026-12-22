@@ -5,9 +5,9 @@
    was unreachable. Her talk page now offers "v Trade" (ref row-solenne), as
    Vesper's does, and buying Pink works from either tile.
 2. Vesper's hand-over line used has_contract, which also counts a complete
-   job, so she kept asking for the parcel after it was handed over. It is now
-   one copy per stage (contract_stage matches exactly), stages 0-3; completion
-   sets the stage index to len(stages) (contracts/engine.py:432-434).
+   job. Check her live greeting at each step. The hatch changes her
+   instructions, the pickup changes them again, and the hand-over
+   at index 4 must stop every request and lead to pay.
 """
 
 from pathlib import Path
@@ -23,8 +23,9 @@ from tests.test_dialogue_runtime import press
 from tests.test_s48e_talker_reach import at, buy_one, talk, toasts
 
 ROW, SOLENNE, SOLENNE_AT = 'sodium-row', 'npc-cast-solenne', (60, 20)
-HAND_OVER = ('Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my '
-             'parcel, sweetheart.')
+# The exact wording of 0 through 3 is pinned in the companion content
+# test. Check each of those same lines against the actual running job.
+PARCEL = tuple(f'job-in-hand-{stage}' for stage in range(4))
 
 
 @pytest.fixture(scope='module')
@@ -46,7 +47,7 @@ def test_335_solennes_talk_page_trades_pink_from_both_tiles_beside_her_counter(c
 def vesper_line(game, client) -> str:
     runtime = game.core.dialogue
     talker = game.core.characters.content.dialogue['vesper']
-    return evaluate(talker, runtime.facts(client.session, talker), Random(0)).text
+    return evaluate(talker, runtime.facts(client.session, talker), Random(0)).id
 
 
 def test_335_vesper_hands_over_until_the_parcel_is_delivered_then_stops(content):
@@ -56,13 +57,18 @@ def test_335_vesper_hands_over_until_the_parcel_is_delivered_then_stops(content)
     owner, pid = game.core.contracts, client.session.player_id
     owner.game.players[pid].progress['wake_combat'] = 'skipped'
     place(game, client, 'sodium-tin-halo', (34, 9))
+    assert vesper_line(game, client) == 'first-card'
     proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
     owner.consent(proposal.id, pid)
     owner.start(proposal.id, pid)
     game.commit_commerce()
     job = next(j for j in owner.state.engine.instances.values() if j.template == 'vesper-first-thing')
-    for stage in range(len(job.stages)):  # Check, release, collect, carry back: the parcel still owed.
+    assert len(job.stages) == len(PARCEL)
+    for stage, expected in enumerate(PARCEL):  # Check, release, collect and return.
         job.index = stage
-        assert vesper_line(game, client) == HAND_OVER, stage
-    job.index, job.state = len(job.stages), 'complete'  # As the engine leaves it at the hand-over.
-    assert vesper_line(game, client) != HAND_OVER  # Handed over, not yet turned in: no more asking.
+        assert vesper_line(game, client) == expected, stage
+    job.index, job.state = len(job.stages), 'complete'
+    assert vesper_line(game, client) == 'paper-due'
+    greeting = next(line for line in content.dialogue['vesper'].lines if line.id == 'paper-due')
+    assert greeting.text == ("My parcel's in. See who's on the pay sheet? Work board. Turn it in there. "
+                             "I want to show you what your name looks like in print.")

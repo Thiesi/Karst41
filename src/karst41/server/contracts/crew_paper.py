@@ -4,13 +4,19 @@ from typing import TYPE_CHECKING
 
 from karst41.content.schema import ContractTemplate
 from karst41.server.contracts.engine import Instance
-from karst41.server.crews import GUARD_SECONDS
+from karst41.server.crews import GUARD_SECONDS, GUARD_TILES
 
 if TYPE_CHECKING:
     from karst41.server.contract_engine import Contracts, Proposal
 
 
-def earn() -> str:
+def earn(job: ContractTemplate | None = None) -> str:
+    if job and len(job.stages) == 1:
+        step = job.stages[0]
+        if (step.target.kind == 'core_room' and step.completion == 'entered'
+                and step.quantity == 1 and not step.target_pool):
+            return (f'First into the room earns. To earn too, guard their chair. '
+                    f'Stay within {GUARD_TILES} tiles for {GUARD_SECONDS} s before they enter.')
     return f'Do a step or stand guard nearby for {GUARD_SECONDS} s and stay for the step.'
 
 
@@ -37,7 +43,7 @@ def offer(owner: 'Contracts', pid: str, proposal: 'Proposal', job: ContractTempl
                       if proposal.creator == pid else creator+' starts the job.')
     terms = ['Crew: '+', '.join(names.values()), ' '.join(status)]
     terms.append('No fee or deadline. No late joins. Nothing spent.')
-    work = [] if helper else [earn()]
+    work = [] if helper else [earn(job)]
     route = ['Route: '+job.approach_label] if job.approach_label != 'Listed route' else []
     wage = rate(quoted, helper)
     if signing:
@@ -70,4 +76,5 @@ def progress(owner: 'Contracts', job: Instance, pid: str, helper: bool, quoted: 
         return ['No step credited to you. You get no pay.']
     if helper:
         return [rate(quoted, True)]
-    return [rate(quoted, False), 'Your work is in the book.' if pid in job.contributions else earn()]
+    line = 'Your work is in the book.' if pid in job.contributions else earn(owner.content.contracts[job.template])
+    return [rate(quoted, False), line]

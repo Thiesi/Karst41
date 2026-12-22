@@ -1049,6 +1049,11 @@ crew work. It cannot turn into a solo start. Signatures, missing
 names, risk, rates and helper terms go on the same paper. A worker
 can decline a pending paper with X. Once everyone signs, only the
 proposer can start it with S and the final Y.
+For a single visit to a room, tell the crew before signing how to
+guard the first runner's body. Name a missing wage privately on
+completion. The giver can tell the difference on the pay sheet.
+On hand-in tell the unpaid worker when the story can be taken
+again. A helper who already earned it has no second claim.
 
 For posted routes, list only counters that exist in the installation.
 When no such counter is here, lead back to the giver's own desk if

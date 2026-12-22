@@ -1569,6 +1569,7 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "completed_contract": ("CONTRACT",),
     "wrote": ("CONTRACT", "INSCRIPTION"),
     "finished_contract": ("CONTRACT",),  # Everything done, paid or not.
+    "no_share": ("CONTRACT",),  # A signed worker, no personal pay due on completion.
     "copied": ("CORE", "PERMANENT_TEXT"),
     "told": ("TALKER", "REPLY"),
     "not_told": ("TALKER", "REPLY"),

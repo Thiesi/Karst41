@@ -133,36 +133,38 @@
       "required": true
     },
     {
-      "id": "first-card",
-      "text": "Sweetheart. You've got the card. Sit. First one's on Vantongeren; she pays me to say that.",
+      "id": "paper-blank",
+      "text": "My parcel's in. See the gap on the pay sheet? Nothing on your copy. You can still turn it in for the crew.",
       "when": [
-        "first_meeting",
-        "has_item story_vesper_card"
+        "contract_stage vesper-first-thing 4",
+        "no_share vesper-first-thing"
       ],
       "required": true
     },
     {
-      "id": "first",
-      "text": "Sweetheart. Sit. A thing on the tablet, a price on the card. You can look before you choose.",
+      "id": "letter-blank",
+      "text": "Bea's got it. She signed here. This bit's for the wages. Nothing beside your name, sweetheart. You can still turn it in on the board.",
       "when": [
-        "first_meeting"
+        "contract_stage vesper-night-envelope 2",
+        "no_share vesper-night-envelope"
       ],
       "required": true
     },
     {
-      "id": "remembered-ring",
-      "text": "Somebody was in my core tonight. I hope they had the sense to use a coaster. That ring you saw won't come off.",
+      "id": "ration-blank",
+      "text": "First pair of eyes in the room. Or the hands that mind the body. No wage on your copy, sweetheart. You can still turn it in on the board.",
       "when": [
-        "core_run_recent lat-tin-halo",
-        "told vesper archive"
+        "contract_stage vesper-night-ledger 1",
+        "no_share vesper-night-ledger"
       ],
       "required": true
     },
     {
-      "id": "after-run-anyone",
-      "text": "Somebody was in my core tonight. Not you, I hope. I'd hate to be wrong about you.",
+      "id": "drones-blank",
+      "text": "Three went out. None came back. There's no wage beside your name. You can still turn it in for the crew.",
       "when": [
-        "core_run_recent lat-tin-halo"
+        "contract_stage vesper-night-drones 1",
+        "no_share vesper-night-drones"
       ],
       "required": true
     },
@@ -204,6 +206,40 @@
       "text": "There's something here for you. Two things, counting the money. Turn it in on the board, sweetheart.",
       "when": [
         "contract_stage vesper-night-drones 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "first-card",
+      "text": "Sweetheart. You've got the card. Sit. First one's on Vantongeren; she pays me to say that.",
+      "when": [
+        "first_meeting",
+        "has_item story_vesper_card"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Sweetheart. Sit. A thing on the tablet, a price on the card. You can look before you choose.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "remembered-ring",
+      "text": "Somebody was in my core tonight. I hope they had the sense to use a coaster. That ring you saw won't come off.",
+      "when": [
+        "core_run_recent lat-tin-halo",
+        "told vesper archive"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-run-anyone",
+      "text": "Somebody was in my core tonight. Not you, I hope. I'd hate to be wrong about you.",
+      "when": [
+        "core_run_recent lat-tin-halo"
       ],
       "required": true
     },

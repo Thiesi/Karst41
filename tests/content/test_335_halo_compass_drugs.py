@@ -105,7 +105,7 @@ def test_335_vesper_hands_over_the_job_while_it_is_held(content):
         assert line_for(content, 'vesper', contracts=held, items=frozenset({'story_vesper_card'})) == f'job-in-hand-{n}'
         assert line_for(content, 'vesper', contracts=held, marked=True) == 'marked'  # Red names still come first.
     handed = line_for(content, 'vesper', contracts={'vesper-first-thing': 4}, items=frozenset({'story_vesper_card'}))
-    assert handed not in stages  # Handed over, not yet turned in.
+    assert handed == 'paper-due'  # Handed over. Point to pay, even with an introduction card.
     assert line_for(content, 'vesper', grade=1, completed=frozenset({'vesper-first-thing'})) == 'first-done'
     texts = {x.id: x.text for x in content.dialogue['vesper'].lines if x.id in stages}
     assert [texts[i] for i in stages] == [
