@@ -187,6 +187,50 @@ edges. Even the old method differed from a full redraw, by up to
 149 pixels. I would compare cells and inspect the actual terminal
 before treating a difference in a PNG as lost content.
 
+#### With the final drawing changes
+
+On `effe3f47` the same 54 walks took 2,160 successful steps.
+Every case passed the 16 KiB delta and 100 ms p95 drawing checks.
+Each line below covers three colour tiers and six places. Times
+are milliseconds. Take the worst value in each column, even
+where the slowest place was different. The rate includes the
+first redraw and rounds 80 simulated ticks down from 8.08 to
+eight seconds.
+
+| Cells | Steps | Full B | Delta B | KiB/s | Full | Delta p95 | Delta max | Failed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 80 by 24 | 720 | 10,263 | 6,681 | 10.77 | 18.20 | 10.43 | 61.27 | 0 |
+| 120 by 36 | 720 | 23,923 | 13,168 | 21.55 | 41.54 | 19.67 | 31.72 | 0 |
+| 132 by 50 | 720 | 38,482 | 15,004 | 27.61 | 57.59 | 23.29 | 81.41 | 0 |
+
+I also compared individual outputs with `9fa66255`. The two
+runs agreed byte for byte, including the cursor motions. Across
+54 first paints and 2,682 updates I counted 5,404,857 bytes.
+The combined digest of the per-walk checks starts
+`2521a8616e90bf81`. The sum of measured door CPU on the
+plain walks went from 41.83 to 22.23 seconds. There was no
+change to the number of people or what the player could see.
+
+For each of these three activity runs, both one-minute walks
+took all 299 requested steps. The first four numbers after
+the colour setting are CPU seconds per minute of that activity.
+The last column is the estimate for an hour. Use the unrounded
+figures from the script for the calculation.
+
+| Cells | Tier | Halo | Row | Standing | Help | Weighted hour |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 80 by 24 | 16 | 2.125 | 2.344 | 0.297 | 0.188 | 75.39 |
+| 120 by 36 | 256 | 3.000 | 3.015 | 0.453 | 0.203 | 100.14 |
+| 132 by 50 | truecolor | 3.640 | 3.094 | 0.594 | 0.328 | 112.10 |
+
+These are local estimates. They do not measure key delay at
+the far end of an SSH or web connection, cold starts, time
+under a platform CPU limit, or the cost of a long evening
+in a fight. A single whole redraw can exceed 32 KiB. No
+claim here about all combinations of fast cuts, the 20 ms
+input target during painting or the non-picture 5 ms target
+in [architecture §11](../design/02-architecture.md).
+
 ## Size and framing
 
 With the five Block Street porches there are 360 drawings. In the
