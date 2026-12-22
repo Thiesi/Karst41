@@ -2107,3 +2107,10 @@ painfully clear. Both people had to be able to make a decision.
   That's row 18 at 80 columns, row 39 at 132, counting from one.
   I compared every glyph and resolved colour outside that row.
   All six are identical elsewhere.
+* `cc1d175d` groups large colour changes. I tried borrowing
+  the unseen foreground in a space and turning a half block
+  over. It saved less and changed the cells. Ordering intact
+  runs by colour worked much better. The new tests force
+  packet cuts through sequences and wide names, and compare
+  the final pen on both full redraws and movements. 213 checks
+  including the six P5 references.

@@ -132,6 +132,61 @@ one development host. I would require a representative mixed load
 with real connections and durable writes before putting sixteen
 callers on a server. The S29 hour remains outstanding.
 
+### Drawing a moving street
+
+Run the [walking check](../../scripts/measure_illustrated_walk.py)
+with the same interpreter as the tests. With no arguments this
+exercises all 54 combinations of six places, three sizes and three
+colour tiers. Each one uses the project's V1 caller, a full redraw
+and forty steps, five per simulated second. Published NPCs remain
+in play. The delays here are in the door. They exclude the game,
+connection, terminal emulator and transport.
+
+For the activity test use e.g.
+
+```powershell
+python scripts/measure_illustrated_walk.py --size 120x36 --tier 256 --mix 60
+```
+
+This samples each of four activities for a real minute, then
+estimates an hour with V1's provisional weights. Ten minutes
+walking in the Halo, twenty walking on the Row, fifteen standing
+with a few steps, fifteen in local help. Both walks have pictures.
+The CPU meter includes the caller's receive, key, update and render
+methods. At 120 by 36 in 256 colours I measured 177.27 CPU seconds
+per weighted hour on `cc1d175d`. The target is 120.
+
+I first tried (3,3) on Clinic Row and (47,21) at Meridian. Only
+34 and 28 steps respectively went through. The fixed eight-tile
+routes in the script use (14,3) and (11,6). The minute at (12,11)
+on Sodium Row went well until tick 427, when a pedestrian got in
+the way. Only 292 of 299 steps. Keep that route for the short
+walk. The longer one runs from (10,13). In both tests a missed
+step on a walk fails the run. Keep the same starts for comparisons.
+
+#### Changing a skyline
+
+The costly crossing was at the bank in the Plaza. At 132 by 50
+in truecolour one update cost 23,192 bytes of which 19,198 were
+colour commands. Stepping from (16,6) to (17,6) changed both the
+skyline and the nearest face. Three of the original 54 cases
+exceeded the 16 KiB check. `cc1d175d` sends some large cuts in
+colour order. The worst crossing fell to 15,004 bytes. All 54
+then fit that check. The single Hub redraw at 132 by 50 in 256
+colours took 113.59 ms, over the 100 ms check. The slowest p95
+for movement was 39.58 ms.
+
+I replayed 694 combinations of picture, size and lighting at
+each of 256 colours and truecolour, in succession. Every glyph,
+attribute, ink and final pen matched. In NetBBS's own terminal
+I also compared three Plaza frames at 132 by 50. All 6,600 cells
+agreed in each. Complete redraws gave identical PNGs. Between
+the old and new **moving** frames I measured 0, 119 and 121
+different pixels out of 1,436,600 in one sample. These were at
+edges. Even the old method differed from a full redraw, by up to
+149 pixels. I would compare cells and inspect the actual terminal
+before treating a difference in a PNG as lost content.
+
 ## Size and framing
 
 With the five Block Street porches there are 360 drawings. In the
