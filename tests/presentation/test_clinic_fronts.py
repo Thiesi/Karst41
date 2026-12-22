@@ -157,7 +157,9 @@ def test_two_cups_at_one_counter_keep_the_missing_memory_open(
         for _ in range(12):
             r.advance()
     assert r.display.body['me']['cell'] == 'lat-core-c18'
-    assert 'Ask about the second cup' in press(r, 'e')
+    call = ' '.join(press(r, 'e').replace('║', ' ').split())
+    assert 'Ask about the second cup' in call
+    assert 'Wanted a name to go with a cup.' in call and 'Have you asked' not in call
     assert r.display.body['still']['picture'] == 'scene-sleeves'
     assert 'saucer' in press(r, 't')
     assert 'Ask about the second cup' not in r.screen()
