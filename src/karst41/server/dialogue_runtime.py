@@ -69,6 +69,7 @@ class Dialogue:
         self.content, self.world, self.commerce = self.game.content, core.world, core.commerce
         self.sim = self.game.sim
         self.menus: dict[str, TalkerMenu] = {}
+        self.waiting_tells: set[str] = set()
         self.reading: dict[str, tuple[str, int, int]] = {}  # S48c2: a `read` offer's pages.
         if core.npcs:
             core.npcs.talking = lambda sid, aid: (sid in self.menus
@@ -921,6 +922,44 @@ class Dialogue:
             self.close(session)
             self.sim.interact(session, avatar, self.clock.now_tick(), choice=choice)
 
+    def wait_to_tell(self, session: Session, screen: TalkerMenu, offer: Offer) -> None:
+        """Hold one personal reply in the normal bounded player queue.
+
+        Save no proposed progress here. On our turn read today's record,
+        including anything the earlier transfer changed. Walking away
+        or turning the page cancels a reply still waiting to start.
+        """
+        sid, pid = session.id, session.player_id
+        if sid in self.waiting_tells:
+            return  # A repeated key gets no second place.
+        page, revision = replace(screen), session.view_revision
+
+        def resume() -> None:
+            self.waiting_tells.discard(sid)
+            avatar = self.sim.avatars.get(session.user_id)
+            if (session.closed or self.core.sessions.active.get(sid) is not session
+                    or session.player_id != pid or pid not in self.game.players
+                    or pid in self.game.deleting or self.game.unread(pid) or not avatar
+                    or avatar.actor.id != pid or session.pending_prompts
+                    or self.menus.get(sid) is not screen or screen != page
+                    or sid in self.reading or sid in self.sim.maps
+                    or (avatar.actor.zone, avatar.actor.position) != (page.caller_zone, page.caller_tile)
+                    or int(avatar.actor.behaviour.get('hit_serial', 0)) != page.hit_serial):
+                return
+            view = self.sim.external_views.get(sid)
+            if not view or view[0] != 'menu' or view[1].get('kind') != 'talker' or not session.fresh(revision):
+                return
+            try:
+                talker = self.content.dialogue[page.contact.talker]
+                if offer not in self.offers(session, talker):
+                    return
+                self.tell(session, offer)  # Check reach and settle as usual.
+            except (ValueError, KeyError) as exc:
+                self.commerce.toast(session, str(exc) if isinstance(exc, ValueError) else 'That contact is unavailable.')
+
+        self.commerce.enqueue_player(resume)
+        self.waiting_tells.add(sid)  # Only called with a commit pending.
+
     def tell(self, session: Session, offer: Offer) -> None:
         """Exchange a personal detail. Never give an item or grant a job.
 
@@ -948,11 +987,14 @@ class Dialogue:
                 asked = self.ask(session, screen, offer, player.name)
                 self.reply(session, answer, offer.keepsake, asked=asked, topic=offer.ref)
 
-        progress = deepcopy(player.progress)
-        told = progress.get('told', {})
-        if offer.ref in told.get(talker.id, ()):
+        if offer.ref in player.progress.get('told', {}).get(talker.id, ()):
             spoken(True, already=True)
             return
+        if self.commerce.pending and not talker.stitches:
+            self.wait_to_tell(session, screen, offer)
+            return
+        progress = deepcopy(player.progress)
+        told = progress.get('told', {})
         # The installed replies bound the size of the personal record.
         replies = set(told.get(talker.id, ())) | {offer.ref}
         told[talker.id] = sorted(replies)
@@ -966,7 +1008,7 @@ class Dialogue:
             progress['print_order'] = [*earlier, f'print:{talker.id}:{offer.ref}']
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
                                      self.commerce.caches, self.commerce.serial, spoken):
-            raise ValueError('Let the current transfer settle before talking.')
+            raise ValueError('A save is in progress. Try that reply again.')
 
     @staticmethod
     def spoken_id(session: Session, before: int) -> str:

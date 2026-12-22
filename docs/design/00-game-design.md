@@ -2629,6 +2629,14 @@ within six tiles, defaults to a 90-second per-talker interval, and stays
 silent while anyone is interacting. Authored bark intervals may differ.
 Talking never pauses the world or changes the location's safety rules.
 
+**Local experiment only, pending adoption.** A chosen personal reply
+can wait for a save in the existing player queue. Keep one place per
+session. Recheck the page, offer, person, reach and speaker when the
+turn comes. A changed page or a walk away cancels it. Only a
+successful write makes a memory. Once submitted, a save may still
+finish after the player leaves. First meetings, purchases and the
+public quilt are separate actions.
+
 **Local experiment only, pending adoption.** One optional public
 square per character on the lobby quilt. Wait for me, come back safe
 or I'm home. The permanent choice is made at the needles, announced
