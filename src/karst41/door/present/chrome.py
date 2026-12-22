@@ -299,7 +299,7 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         if whole is not None:
             whole.update(quoted)
         entries = [e for e in entries if not (
-            e.kind == 'speech' and e.count == len(e.lines) == 1 and e.lines[0] in quoted)]
+            e.kind in ('speech', 'system') and e.count == len(e.lines) == 1 and e.lines[0] in quoted)]
     wrapped: dict[int, list[str]] = {}
 
     def rows_of(index: int) -> list[str]:

@@ -98,7 +98,8 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
                renderer(body.get('actions', []), str(body.get('back') or 'back'), shape.actions.width), paint('key_text'))
 
 
-def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
+def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint, *,
+             question: dict[str, Any] | None = None, quoted: set[int] | None = None) -> bool:
     """A receiver, or a print whose back can be read in the private journal."""
     area = layout.full_text_area
     item = body.get('keepsake') or body['still']
@@ -140,6 +141,12 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
         return False
     h = image.height - 1
     spare = room - h
+    lead = wrap_text(clean_text(question['text']), width) if offered and question else []
+    if question and quoted is not None and lead and len(lead)+2 <= spare:
+        spare -= len(lead)+1
+        quoted.add(question['_seq'])
+    else:
+        lead = []
     y = area.y + spare // 3
     paint.pictures.draw(buffer, item['picture'], Rect(area.x, y, area.width, h),
                         fields={'{name}': item['reader']})
@@ -147,6 +154,9 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
     buffer.put(x, y, title, paint('paper_light', bold=True))
     y += 1 + int(spare >= 3)
     if offered:
+        for i, line in enumerate(lead):
+            buffer.put(x, y+i, line, paint('wire_pearl'))
+        y += len(lead) + int(bool(lead))
         talker(buffer, body, Rect(x, y, width, need), paint)
     else:
         for i, line in enumerate(note, y):
@@ -155,13 +165,16 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
     return True
 
 
-def spoken(lines: list[dict[str, Any]], token: str, *, caller: bool) -> dict[str, Any] | None:
-    """Only this particular delivery. Never select by words or a handle."""
+def spoken(lines: list[dict[str, Any]], token: str, *, caller: bool,
+           observation: str = '') -> dict[str, Any] | None:
+    """Only this particular delivery. A fixture observes in the system channel."""
     if not token:
         return None
     return next((line for line in reversed(lines)
-                 if line.get('id') == token and line.get('kind') == 'speech'
-                 and (line.get('speaker_role') == 'caller') == caller
+                 if line.get('id') == token
+                 and ((line.get('kind') == 'speech' and (line.get('speaker_role') == 'caller') == caller)
+                      or (not caller and observation and line.get('kind') == 'system'
+                          and line.get('channel') == 'zone' and line.get('text') == observation))
                  and not line.get('script') and type(line.get('_seq')) is int), None)
 
 
@@ -241,7 +254,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     header_notice = toast if notice_in_header else None
     quoted: set[int] = set()
     speaker = kind == 'menu' and body.get('kind') == 'talker'
-    answer = spoken(logs, body.get('said', ''), caller=False) if speaker else None
+    observation = body.get('detail', '') if body.get('still') else ''
+    answer = spoken(logs, body.get('said', ''), caller=False, observation=observation) if speaker else None
     question = spoken(logs, body.get('asked', ''), caller=True) if answer else None
     if kind == 'zone':
         zone.render(buffer, body, layout, paint, notice=header_notice)
@@ -269,7 +283,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'menu' and body.get('journal') and journal.render(buffer, body, layout, paint):
         pass
     elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))
-          and close_up(buffer, body, layout, paint)):
+          and close_up(buffer, body, layout, paint, question=question, quoted=quoted)):
         if answer:
             quoted.add(answer['_seq'])
     elif speaker and conversation(buffer, body, layout.full_text_area, paint, question, quoted):

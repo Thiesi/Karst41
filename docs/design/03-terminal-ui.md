@@ -493,6 +493,13 @@ The kinds are architecture 5.5.3's; a line in the Lattice keeps its kind
 and takes the sector's colour. Each kind has its own gutter mark, so no
 kind is told apart by colour alone.
 
+In the local experiment a fully displayed close-up can hold
+your words above the reply. Quote the exact delivery, including
+a private observation delivered as a system line. Keep each in
+history and give the log that space back while the page is up.
+Only a single unmerged entry qualifies. Leave scripts, receipts
+and warnings alone.
+
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.
   A purchase's narration (a stock row's `purchase_line` without a speaker, #316 G4) is a place line too.

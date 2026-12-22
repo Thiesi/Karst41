@@ -79,7 +79,10 @@ def test_from_the_drawer_to_the_wire_and_back(central: ContentTree, size: tuple[
     press(r, 'e')
     press(r, 'l')
     assert 'Turn the shoe over' in press(r, 'k')
-    assert 'Lost property at Central' in press(r, 's')
+    page = press(r, 's')
+    assert 'Lost property at Central' in page
+    assert page.count('Brass tacks.') == page.count("That's a left.") == 1
+    assert any("Brass tacks." in line['text'] for line in r.display.logs)
     assert 'Trace it' not in r.screen()
     press(r, 'escape')
     place(r.game, r.client, HUB, (23, 5))
