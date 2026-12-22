@@ -138,6 +138,16 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
         # The top and bottom padding are still inside the world viewport.
         area = Rect(area.x, layout.viewport.y, area.width, layout.viewport.height)
         room = area.height - need - 1
+    # On a short terminal save the signed picture by setting the questions
+    # in pairs. Count the leave key separately on its own final row.
+    split = 0
+    if image and image.height - 1 > room and offered and len(actions) >= 2:
+        labels = [display_width(a['label']) + 7 for a in actions]
+        left, right = max(labels[::2]), max(labels[1::2])
+        if left + 2 + right <= width:
+            split = min(max(width // 2, left + 2), width - right)
+            need -= len(actions) // 2
+            room += len(actions) // 2
     if not image or image.height - 1 > room:
         return False
     h = image.height - 1
@@ -158,7 +168,7 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
         for i, line in enumerate(lead):
             buffer.put(x, y+i, line, paint('wire_pearl'))
         y += len(lead) + int(bool(lead))
-        talker(buffer, body, Rect(x, y, width, need), paint)
+        talker(buffer, body, Rect(x, y, width, need), paint, split=split)
     else:
         for i, line in enumerate(note, y):
             buffer.put(x, i, line, paint('panel_text'))
@@ -226,15 +236,27 @@ def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pa
     return True
 
 
-def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> None:
-    """P12: the line across the whole page, then one action per row."""
-    for index, row in enumerate(talk_rows(str(body.get('detail', '')), body.get('actions', []), area.width, area.height)):
+def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint, *, split: int = 0) -> None:
+    """P12. A line across the whole page. Only a tight close-up pairs the keys."""
+    actions = body.get('actions', [])
+    extra = len(actions) // 2 if split else 0
+    rows = talk_rows(str(body.get('detail', '')), actions, area.width, area.height + extra)
+    first = len(rows) - len(actions) - 1
+    for index, row in enumerate(rows):
         if row.key:
+            x, y = area.x, area.y + index
+            if split:
+                if index == len(rows) - 1:
+                    y -= extra
+                else:
+                    line, column = divmod(index - first, 2)
+                    x += column * split
+                    y = area.y + first + line
             key = row.key
             if (body.get('portrait') or body.get('still')) and len(key.strip()) == 1 and key.isascii():
                 key = f'[{key.strip().upper()}]'.ljust(len(key))
-            buffer.put(area.x, area.y + index, key, paint('key_text', bold=True))
-            buffer.put(area.x + display_width(row.key), area.y + index, row.label, paint('panel_text'))
+            buffer.put(x, y, key, paint('key_text', bold=True))
+            buffer.put(x + display_width(row.key), y, row.label, paint('panel_text'))
         else:
             buffer.put(area.x, area.y + index, row.text, paint('log_speech'))
 

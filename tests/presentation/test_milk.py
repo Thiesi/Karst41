@@ -53,6 +53,7 @@ def test_milk_is_a_preference_you_can_leave_undecided(
     read("m")
     assert options() == set("wnt") and "smell of milk" in r.display.body["detail"]
     assert all(word in r.screen() for word in ("chin", "smell", "milk", "sip", "away", "cool"))
+    assert "You might like milk" not in r.screen()
     read("t")
     assert "m" in options()
     read("m")
@@ -61,6 +62,14 @@ def test_milk_is_a_preference_you_can_leave_undecided(
     assert r.display.body["keepsake"]["picture"] == "scene-enamel"
     assert "Kept in your journal" in r.screen() and r.screen().count(r.player.name) >= 2
     assert "Esc/B" in r.screen() and "[M]" in r.screen()
+    # The next question changes before you get up from the chair.
+    new, other, word = ("p", "a", "stripes") if key == "w" else ("a", "p", "sugars")
+    assert new in options() and other not in options()
+    for action in r.display.body["actions"]:
+        assert f"[{action['key'].upper()}]" in r.screen()
+        assert action["label"] in r.screen()
+    read(new)
+    assert word in r.display.body["detail"] and word in " ".join(r.screen().split())
     read("escape")
     assert cup in r.display.body["street"]["line"]
     restored = Player.from_record(r.player.record())
@@ -71,3 +80,6 @@ def test_milk_is_a_preference_you_can_leave_undecided(
     assert answer in r.game.core.dialogue.menus[r.session.id].line
     read("m")
     assert not options() & set("wnt")
+    assert new in options() and other not in options()
+    read(new)
+    assert word in r.display.body["detail"]

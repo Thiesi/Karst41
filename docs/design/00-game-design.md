@@ -2695,7 +2695,8 @@ After Warm freight a named courier can ask the doctor about
 memory and decide what to do with a cup of milk. The taste and
 the doctor's reply belong to this character. Waiting leaves both
 answers open. Each choice keeps one signed cup in the journal.
-No other character inherits the preference.
+No other character inherits the preference. The next question about the previous
+Wake depends on this decision and works from the same chair.
 
 In the same experiment a first conversation or a direct jack key
 at a fixed terminal may wait one second behind another caller's

@@ -111,7 +111,7 @@
     },
     {
       "id": "ask-earlier",
-      "text": "A pattern in a cold drawer. We use it to grow a body. The last one I saw with your chin hated the smell of milk. You might like milk. It's a start.",
+      "text": "A pattern in a cold drawer. We grow the body from it. The last one with your chin hated the smell of milk. That much I remember for them.",
       "when": [],
       "required": true
     },
@@ -143,6 +143,18 @@
     {
       "id": "later",
       "text": "Of course. It's a drink. You'd think after all these years I could just offer somebody a drink.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "pencil",
+      "text": "No. I'd need their say for that. They wrote it themselves. See the grey stripes on the shelf? That's where they tried the pencil.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Tea. Two sugars on the saucer. Left them there every time. One morning I asked. They said, 'I like knowing I can have them.'",
       "when": [],
       "required": true
     },
@@ -214,6 +226,26 @@
       "ref": "ask-earlier",
       "asks": "What was I before this?",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What was their name?",
+      "hotkey": "p",
+      "ref": "pencil",
+      "asks": "The one with my chin. Will you tell me their name?",
+      "when": [
+        "told vantongeren warm"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What did they drink?",
+      "hotkey": "a",
+      "ref": "tea",
+      "asks": "The one with my chin. Did they have tea too?",
+      "when": [
+        "told vantongeren aside"
+      ]
     },
     {
       "kind": "ask",

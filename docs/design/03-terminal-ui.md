@@ -498,7 +498,10 @@ your words above the reply. Quote the exact delivery, including
 a private observation delivered as a system line. Keep each in
 history and give the log that space back while the page is up.
 Only a single unmerged entry qualifies. Leave scripts, receipts
-and warnings alone.
+and warnings alone. When a print would be lost on the shortest screen,
+the close-up can set questions in pairs, left to right. Reserve
+the whole key column on each side and a separate row for Leave.
+Keep the usual list whenever it fits.
 
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.
