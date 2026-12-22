@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "scene-enamel",
+  "inks": {
+    ".": [0, 232, "#090915"],
+    ":": [1, 52, "#411b28"],
+    "=": [3, 94, "#76402b"],
+    "+": [3, 137, "#a97857"],
+    "p": [7, 223, "#ffdbad"],
+    "P": [15, 230, "#fff2cd"],
+    "y": [15, 231, "#fffceb"],
+    "t": [4, 17, "#12213a"],
+    "B": [12, 26, "#005fd7"],
+    "b": [4, 25, "#216584"],
+    "C": [14, 75, "#71c2ea"],
+    "H": [15, 195, "#e2fbff"]
+  },
+  "rows": [
+    "............b........C.....................",
+    ".............C........b...b................",
+    "..............b......b...C.................",
+    ".............C..........b..................",
+    "..........pPPPPPPPPPPPPPPPPp...............",
+    "......pPPyHHHHHCCCCCCCCCCCCyPPPp...........",
+    ".....HHCbbbbbbbbbbbbbbbbbbbtttCCH..........",
+    ".....HHHHHHppppppppppppppppHHHHCH.HHHH.....",
+    ".....tBHHCCBBBBBBBBBBBBBBBBBBbbtHCHCbCb....",
+    ".....tBHHBBBBBBBBBBBBBBBBBBBBbbtbbb...B....",
+    "......bCHp+++++++++++++++++ppBbt.Bt...B....",
+    "......bCHppppppppppppppppppppBbt.....BB....",
+    "......bCCppppppppppppppppppppBbt....CBt....",
+    "......bCBppppppppppppppppppppBbttbbCBt.....",
+    "......bBCBBBBBBBBBBBBBBBBBBBbbtbbbttt......",
+    "=====+tBCBBBBBBBBBBBBBBBBBBBbbt===+========",
+    "+++++=tBBBBBBBBBBBBBBBBBBBbbbbt====++++++++",
+    "======:tbbBBBBBBBBBBBBBbbbbbtt:====::::::::",
+    ":::::::..ttttbbbbbbbbbbttttt.........::::::",
+    "::::::...........................::::::::::"
+  ],
+  "small": [
+    "......pPPPPPPPPPPPPPPPPp............",
+    "....HHCbbbbbbbbbbbbbbbbbCH..........",
+    "....CHHHHHHpppppppHHHHHHCCCHHH......",
+    "....tCCBBBBBBBBBBBBBBBBbbtt...B.....",
+    "....tCppppppppppppppppppBbt...B.....",
+    "....tCppppppppppppppppppBbt..CB.....",
+    "....tCCBBBBBBBBBBBBBBBBbbttBBt......",
+    "====:bCBBBBBBBBBBBBBBBBbbt::========",
+    ":::::ttbbBBBBBBBBBBBbbttt......:::::",
+    ":::::......................:::::::::"
+  ],
+  "lettering": [
+    [10, 6, "{name}            ", ".", "p"]
+  ],
+  "small_lettering": [
+    [6, 2, "{name}            ", ".", "p"]
+  ]
+}

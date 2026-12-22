@@ -35,6 +35,35 @@
       "required": true
     },
     {
+      "id": "jug",
+      "text": "Milk for nights. Thank you. Here, try some. I nearly put the cup away. For a moment I thought you'd remember.",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ],
+      "required": true
+    },
+    {
+      "id": "mug",
+      "text": "I've put yours on the motor. Best place in the ward to keep a cup warm.",
+      "when": [
+        "told vantongeren warm",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "clear",
+      "text": "Tea. Black. I've put the jug in the next room. Better?",
+      "when": [
+        "told vantongeren aside",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
       "id": "first",
       "text": "We use a pattern for the larynx. I can tell you what you'll sound like. I've never guessed a name right.",
       "call_name": true,
@@ -96,6 +125,24 @@
       "id": "ask-name",
       "text": "The first time somebody said Ilse I looked round for her. They had to say it twice.",
       "call_name": true,
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "warm",
+      "text": "All that money and trouble to get the chin right and look what happens. Wait. I've got a pencil. How do you spell it? Your name. For the cup.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "aside",
+      "text": "Tea, then. Hold still. I'll write your name here. You'll wonder all day. Would you have minded the smell if I'd kept my mouth shut?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "later",
+      "text": "Of course. It's a drink. You'd think after all these years I could just offer somebody a drink.",
       "when": [],
       "required": true
     },
@@ -175,6 +222,58 @@
       "ref": "ask-card",
       "asks": "Which one would you take?",
       "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Take a sip",
+      "hotkey": "w",
+      "ref": "warm",
+      "keepsake": {
+        "picture": "scene-enamel",
+        "title": "Your cup on the motor",
+        "caption": "Warm milk. The last body with your face hated the smell. Your name stays on the enamel. You give the doctor her pencil back."
+      },
+      "asks": "It's good. I like it warm.",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Push it away",
+      "hotkey": "n",
+      "ref": "aside",
+      "keepsake": {
+        "picture": "scene-enamel",
+        "title": "Black tea in the ward",
+        "caption": "When the milk goes away she pours tea. You hold the cup still while she writes. One letter at a time this becomes yours."
+      },
+      "asks": "I can't get past the smell.",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Let it cool",
+      "hotkey": "t",
+      "ref": "later",
+      "asks": "Can't I just sit here for a bit?",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
     }
   ],
   "barks": [

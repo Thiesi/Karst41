@@ -2680,6 +2680,12 @@ successful write makes a memory. Once submitted, a save may still
 finish after the player leaves. Purchases and the public quilt
 remain separate actions.
 
+After Warm freight a named courier can ask the doctor about
+memory and decide what to do with a cup of milk. The taste and
+the doctor's reply belong to this character. Waiting leaves both
+answers open. Each choice keeps one signed cup in the journal.
+No other character inherits the preference.
+
 In the same experiment a first conversation or a jack key at a
 fixed public terminal may wait one second behind another caller's
 personal save. An intervening key, hit or step cancels the wait.

@@ -291,8 +291,8 @@
     {
       "kind": "tell",
       "hotkey": "p",
-      "label": "Copy my first pay slip",
-      "asks": "This one. I got a stuck hatch open. They paid me.",
+      "label": "Copy the parcel pay slip",
+      "asks": "This one. Just a parcel. Look where it says paid. That's my name.",
       "ref": "leave-pay",
       "follow": "ask-drawer",
       "when": [
@@ -300,7 +300,7 @@
       ],
       "keepsake": {
         "picture": "scene-claim",
-        "title": "First pay, on file",
+        "title": "The parcel wage, on file",
         "caption": "You keep the wages. Bea keeps a copy of the slip under SPARES. You both have half a red circle. Only the torn edges will fit."
       }
     },

@@ -209,6 +209,46 @@
       "picture": "scene-claim"
     },
     {
+      "rect": [
+        11,
+        4,
+        3,
+        3
+      ],
+      "after_tell": [
+        "vantongeren",
+        "warm"
+      ],
+      "text": "Your name goes round the cup in small black letters."
+    },
+    {
+      "rect": [
+        11,
+        4,
+        3,
+        3
+      ],
+      "after_tell": [
+        "vantongeren",
+        "aside"
+      ],
+      "text": "Tea so dark you can see your face in it."
+    },
+    {
+      "rect": [
+        11,
+        4,
+        3,
+        3
+      ],
+      "when": [
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ],
+      "text": "Milk for the ward. Two cups out on the desk."
+    },
+    {
       "rect": [21, 12, 17, 7],
       "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
       "text": "You know the gold line by heart. Find Bea."
