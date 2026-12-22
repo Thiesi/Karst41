@@ -413,6 +413,11 @@ A held trigger never follows a target change.
   chosen slot and the same checks and commit order.
 - **Hymns and dissonance** are Cantor abilities with the same cooldown
   model; hymns affect crew members within 6 tiles.
+  In the local experiment V opens the Choir's songbook. Anyone
+  can read. Show a compatible implant, access, the current five
+  bindings, time to sing, reach and cooldown. A fitted piece may
+  still need a target. Press a number to bind it or Enter to sing.
+  The same restrictions apply from the page and the street.
 - **Drones** are actors controlled by a player with a drone slot. They
   have their own position, health, and one weapon or tool; they follow
   or hold.

@@ -69,7 +69,10 @@ def binding(player: Player, inventory: Inventory, hymns: dict[str, HymnTemplate]
         iid = quick_item(player, key, inventory.items)
     if not iid:
         return Binding("Empty")
-    item = inventory.owned(player, iid)
+    # Only the caller's belongings may appear on their key list.
+    item = inventory.items.get(iid)
+    if not item or item.owner != player.id or iid not in player.inventory or item.template not in inventory.templates:
+        return Binding("Unavailable")
     name = inventory.templates[item.template].name
     if slot not in player.equipment:
         return Binding("Auto / " + name, iid, automatic=True)

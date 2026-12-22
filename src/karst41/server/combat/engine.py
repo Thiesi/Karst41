@@ -4,7 +4,7 @@ Game design 4, 5.3, 5.4 and 7.3. No I/O or wall-clock reads occur here.
 """
 
 from karst41.hints import key_name, keymap_named
-from karst41.server.combat import reprint
+from karst41.server.combat import hymnal, reprint
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from collections import deque
@@ -27,7 +27,6 @@ from karst41.server.danger import TRAINING
 from karst41.server.sessions import Session
 from karst41.server.skills import Use
 from karst41.server.quality import value as quality_value, damage_multiplier
-from karst41.server.wake import menu
 from karst41.server.world.actors import Actor
 from karst41.server.views import presentation
 from karst41.server.world.sight import line, sees_actor, visible_tiles, line_of_sight, sight_radius, detection_limit
@@ -1040,10 +1039,7 @@ class Combat:
         return True
 
     def unlocked(self, player: Player, ability: HymnTemplate) -> bool:
-        mods = self.game.progression.modifiers(player)
-        tier = mods.bonus("hymn_tier" if ability.kind == "hymn" else "dissonance_tier")
-        return player.archetype == "cantor" and tier >= ability.tier and (not ability.requires_one_of
-            or bool(mods.installed_templates.intersection(ability.requires_one_of)))
+        return hymnal.unlocked(player, self.game.progression.modifiers(player), ability)
 
     def cast(self, player: Player, actor: Actor, aid: str) -> None:
         ability = self.content.hymns.get(aid)
@@ -1060,9 +1056,9 @@ class Combat:
             if rules.distance(actor.position,target.position)>rules.ABILITY_RANGE: raise ValueError("Out of ability range.")
             if not self.warn(actor, target, tick, action="cast"): return
             self.mark(actor,target)
-        self.casts[player.id] = {"ability":aid,"until":tick+rules.ticks(rules.action_seconds(ability.cast_seconds*actor.modifiers.get("cantor_cast_multiplier", 1),actor.shock)),
+        self.casts[player.id] = {"ability": aid, "until": tick + hymnal.duration(actor, ability),
             "tile":actor.position,"zone":actor.zone,"target":target.id,"last_hit":actor.cooldowns.get("last_hit")}
-        self.log(actor,"You begin "+ability.name+".")
+        self.log(actor, hymnal.verse(f"You begin {ability.name}.", ability))
 
     def complete_cast(self, actor: Actor, cast: dict[str,Any]) -> None:
         if self.commerce.pending:
@@ -1087,9 +1083,9 @@ class Combat:
         effect = self.ability_effect(player, ability)
         recipients = [target]
         if ability.kind == "hymn":
-            recipients = [a for a in self.allies_provider(actor) if a.zone==actor.zone
-                and rules.distance(actor.position,a.position)<=max(rules.ABILITY_RANGE, actor.modifiers.get("hymn_radius", 0))
-                    +actor.modifiers.get('hymn_radius_bonus', 0)]
+            reach = hymnal.radius(actor)
+            recipients = [a for a in self.allies_provider(actor) if a.zone == actor.zone
+                          and rules.distance(actor.position, a.position) <= reach]
         if effect.get("revive"):
             recipients = [a for a in recipients if a.stance=="down"][:1]
             if not recipients:
@@ -1115,10 +1111,17 @@ class Combat:
             if ongoing:
                 other.effects.append({"kind":ability.id,"source":actor.id,"until_tick":self.clock.now_tick()+rules.ticks(float(effect.get("seconds",0))),
                     "next_tick":self.clock.now_tick()+10,**ongoing,"scale":factor,"use_receipt":receipt})
-            restored |= other.health > before_health or other.shock < before_shock
-            if other.id in self.game.players: self.remember(self.game.players[other.id],other)
+            changed = other.health > before_health or other.shock < before_shock
+            restored |= changed
+            if other.id in self.game.players:
+                self.remember(self.game.players[other.id], other)
+                # Only a recipient can hear the answer. No extra scan,
+                # name, origin or report of who was in range.
+                if (other is not actor and ability.kind == "hymn" and ability.refrain
+                        and (changed or ongoing)):
+                    self.log(other, hymnal.verse(f"{ability.name} reaches you.", ability, answer=True))
         actor.cooldowns["ability:"+ability.id] = self.clock.now_tick()+rules.ticks(ability.cooldown_seconds)
-        self.log(actor,ability.name+" settles.")
+        self.log(actor, hymnal.verse(ability.name + " settles.", ability, answer=True))
         self.remember(player,actor)
         self.world.zones[actor.zone].revision += 1
         if ability.kind == "hymn" and restored:
@@ -1177,9 +1180,15 @@ class Combat:
                     if hotkey in tuple("12345"):
                         player.progress.setdefault("quick_abilities",{})[hotkey] = aid
                         player.equipment.pop("quick"+hotkey,None)
-                        self.remember(player,actor); self.log(actor,"Ability bound to "+hotkey+".")
+                        self.remember(player, actor)
+                        self.log(actor, f"{self.content.hymns[aid].name} bound to {hotkey}.")
+                    elif wait := hymnal.wait_seconds(actor, aid, tick):
+                        self.commerce.toast(session, f"{self.content.hymns[aid].name} needs another {wait}s.")
+                    elif player.id in self.casts:
+                        self.commerce.toast(session, "Finish the note you started.")
                     else:
-                        self.close_menu(session); self.cast(player,actor,aid)
+                        self.close_menu(session)
+                        self.cast(player, actor, aid)
                 return True
             if session.id in self.game.screens or session.id in self.sim.maps or session.id in self.commerce.menus or session.id in self.commerce.prompts: return False
             if action in ("target_next", "target_prev"):
@@ -1353,10 +1362,12 @@ class Combat:
             if session is None or session.closed:
                 self.menus.pop(sid);self.sim.external_views.pop(sid,None);continue
             player = self.game.players[session.player_id]
-            rows = [{"id":a.id,"cells":[a.name,f"T{a.tier}","ready" if self.unlocked(player,a) else "locked"]} for a in self.content.hymns.values()]
-            if rows:
-                ability = self.content.hymns[rows[cursor]["id"]]
-                self.sim.external_views[sid] = "menu",{**menu("ABILITIES",rows,cursor,ability.description,"Enter uses  1-5 binds  Esc/B returns"),"actions":[{"key":k,"label":"bind "+k} for k in "12345"]}
+            actor = self.actor(player)
+            if actor and self.content.hymns:
+                page = hymnal.page(player, actor, self.game.progression.modifiers(player),
+                                   Inventory(self.commerce.items, self.content.items),
+                                   self.content.hymns, cursor, tick, player.id in self.casts)
+                self.sim.external_views[sid] = "menu", page
 
     def heal(self, actor: Actor, amount: int, healer: str = "", receipt: str = "") -> None:
         if actor.stance not in ("down","dead"):

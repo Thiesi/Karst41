@@ -512,6 +512,15 @@ It needs a blank at that offset on both cuts. Draw it on the final
 buffer only. Keep the public sign and cached picture unchanged.
 The sign circuit can replace the entire view, letter included.
 
+A caller's abilities menu may carry a `song` with that page's
+public score and verse, the caller's own quick keys, access,
+reach and timing. No cast targets, inventory IDs, positions or
+other callers' states. The singer hears the opening line on cast
+and its answer on completion. Another player may hear the answer
+on actually receiving a hymn's benefit. Use only a recipient's
+own change or new timed effect, with no identity, direction or
+report to the singer.
+
 The paid reader's contract view can carry `ink` on a private writing
 page. It includes their name, heading, note paragraphs, saved line
 index (or null) and a public portrait key only on the saved line.

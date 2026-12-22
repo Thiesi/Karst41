@@ -11,7 +11,7 @@ from karst41.door.present import atlas, chrome, crew, exchange, handbook, journa
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
-from karst41.door.present import network
+from karst41.door.present import hymnal, network
 
 
 def flow(lines: list[object], width: int) -> list[str]:
@@ -325,6 +325,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif (kind == 'menu' and body.get('exchange_board')
           and exchange.render(buffer, body, layout.full_text_area, paint,
                               covered=bool(toast and not notice_in_header))):
+        pass
+    elif kind == 'menu' and body.get('song') and hymnal.render(buffer, body, layout, paint):
         pass
     elif kind == 'menu' and body.get('kit') and kit.inspect(buffer, body, layout, paint):
         pass
