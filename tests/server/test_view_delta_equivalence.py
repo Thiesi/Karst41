@@ -11,7 +11,7 @@ import pytest
 
 from karst41.content.loader import load_content
 from karst41.server.protocol import Frame, ProtocolError
-from karst41.server.views.delta import Measure, ViewStore, _size, changes
+from karst41.server.views.delta import Measure, ViewStore, _payload, _size, changes
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
 from tests.view_equivalence import checking, reference_changes
@@ -50,6 +50,28 @@ def test_measure_flags_a_nan_as_encode_would_refuse_it() -> None:
     store.previous = {"kind": "zone", "body": {"x": 1}}
     with pytest.raises(ProtocolError, match="invalid JSON payload"):
         store.frames(Session(), {"x": math.inf})
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_previously_measured_delta_still_rejects_bad_numbers(bad: float) -> None:
+    ops = [{"op": "replace", "path": "/body/amount", "value": {"price": bad}}]
+    m = Measure()
+    assert m(ops) == _size(ops) and m.nonfinite
+    with pytest.raises(ProtocolError, match="invalid JSON payload"):
+        _payload(Frame("delta", {"rev": 2, "base": 1, "ops": ops}), m)
+
+
+def test_one_child_and_nested_replacements_keep_the_exact_wire_choice() -> None:
+    # Include escaped paths, a deep replacement that is only one operation,
+    # and [value] where the two encodings cost exactly the same.
+    for key in ("", "value", "¥界", 'quote"\\\t', "~~/", "x/y", "~~~~~"):
+        for n in (1, 2, 10, 11, 120):
+            for left, right in ((1, 2), (None, -100), ("", []), ([0], [1]), (None, {key: -1})):
+                old = [0] * (n - 1) + [left]
+                new = [0] * (n - 1) + [right]
+                for a, b in ((old, new), ({key: left}, {key: right}), ({key: old}, {key: new})):
+                    path = "/body/tiles/0"
+                    assert changes(a, b, path) == reference_changes(a, b, path)
 
 
 def test_changes_matches_the_reference_on_nested_edits() -> None:

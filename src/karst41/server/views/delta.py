@@ -1,13 +1,10 @@
 """Revisioned JSON-pointer patches compatible with the S04 client.
 
-#194 (S11): the choices are unchanged; only their cost is. `changes()` used
-to json.dumps both candidate encodings at every node on the way down, so a
-large subtree was serialised again at every level. `ViewStore` then
-encoded both frames only to compare their lengths. Now every size is the
-exact byte length json.dumps would produce, computed once per value per
-call (`Measure`) and summed. The frames on the wire, the full-or-delta
-choice and the ops and their order are byte-identical
-(tests/server/test_view_delta_equivalence.py).
+#194 (S11): retain the reference's exact compact JSON comparison. Avoid
+# encoding entire frames or every subtree in Python just to compare them.
+# Reuse known sizes, measure small subtrees directly, and answer some
+# single edits by inspection. Full or delta, operations and order stay
+# byte-identical (tests/server/test_view_delta_equivalence.py).
 """
 
 import json
@@ -32,15 +29,12 @@ def _size(value: object) -> int:
 
 
 class Measure:
-    """Byte lengths of compact JSON encodings, each value measured once per call.
+    """Sizes in bytes of compact JSON values, valid for one publication.
 
-    A container's size is its brackets and commas plus its children's sizes.
-    A child already measured (a changed subtree, measured on the way up)
-    comes from the memo; any other child is measured by one C json.dumps,
-    never by recursing into it. So an unchanged subtree is serialised once,
-    and only the changed spine is summed here. Memoised by object identity;
-    each entry keeps its object, so no id is reused while the memo lives (one
-    changes() or publish call).
+    Measure the top level one child at a time to reuse the sizes of
+    immutable grids. Deeper, a single encoder pass on a whole row or
+    object beats measuring every item individually. Keep the objects
+    alive for as long as their ids are keys in the memo.
     """
 
     __slots__ = ("memo", "nonfinite", "encoder")
@@ -79,11 +73,25 @@ class Measure:
     def replacement(self, path: str, new: object) -> int:
         """The size of [{"op":"replace","path":path,"value":new}] without building it.
 
-        The node itself is measured one level deep, so its changed children come
-        from the memo, its unchanged ones are serialised once and memoised, and
-        its own size is memoised for the level above and for the full frame.
+        Each child already in the memo contributes its measured size.
         """
         return _REPLACE_FIXED + self._dump(path) + self(new)
+
+    def smaller(self, ops: list[dict[str, Any]], path: str, new: dict[Any, Any] | list[Any]) -> bool:
+        """Strict comparison. The reference sends the whole value on a tie."""
+        if "/" not in path[1:]:
+            # First level beneath the document. Reuse unchanged views.
+            return self(ops) < self.replacement(path, new)
+        if len(ops) == 1 and ops[0]["op"] == "replace":
+            # A direct child costs one slash and its key in the path.
+            # A dict adds at least braces, two quotes and a colon. An
+            # array adds brackets and siblings, beating any index width
+            # except [value], where the costs tie. Measure escapes and
+            # deeper changes in full.
+            segment = ops[0]["path"][len(path)+1:]
+            if "/" not in segment and "~" not in segment:
+                return isinstance(new, dict) or len(new) > 1
+        return self._dump(ops) < _REPLACE_FIXED + self._dump(path) + self._child(new)
 
     def _child(self, item: object) -> int:
         hit = self.memo.get(id(item))
@@ -122,7 +130,6 @@ def changes(old: Any, new: Any, path: str = "", measure: Measure | None = None) 
 def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, Any]]:
     if old == new:
         return []
-    replacement = [{"op": "replace", "path": path, "value": new}]
     ops: list[dict[str, Any]] = []
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
@@ -139,17 +146,23 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
         for index, (before, after) in enumerate(zip(old, new)):
             if before is after or before == after:
                 continue
-            ops.extend(_changes(before, after, path + f"/{index}", measure))
+            child = path + f"/{index}"
+            if type(after) is int:
+                ops.append({"op": "replace", "path": child, "value": after})
+            else:
+                ops.extend(_changes(before, after, child, measure))
     else:
-        return replacement
-    # Sparse cell/actor updates usually win; large row edits replace the row.
-    return ops if not path or measure(ops) < measure.replacement(path, new) else replacement
+        return [{"op": "replace", "path": path, "value": new}]
+    if not path or measure.smaller(ops, path, new):
+        return ops
+    return [{"op": "replace", "path": path, "value": new}]
 
 
 def _payload(frame: Frame, measure: Measure) -> int:
     """len() of encode(frame)'s JSON payload, with encode()'s checks."""
     validate(frame.type, frame.data)
-    measure.nonfinite = False
+    # A memo hit can refer to a subtree measured while comparing patches.
+    # Preserve the encoder's verdict for this entire publication.
     size = measure(frame.object())
     if measure.nonfinite:
         raise ProtocolError("invalid JSON payload")
