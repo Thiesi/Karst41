@@ -54,6 +54,12 @@ All used separate development data. Nobody else was asked to play.
   and were photographed in offline Edge. The walks include the
   smaller selection I kept.
 
+* [ace and Awl](walk-twelve.md) played together at `f5887580` on
+  local NetBBS over Telnet. 80 by 24 and 132 by 50. Same fresh
+  service and two native stdio doors. I kept 87 screens from
+  369 marked moments checked as above. The doors closed and the
+  service stopped normally. I discarded the private test node.
+
 ## Native checks with fixtures
 
 These are separate rehearsals. They request an actual local Telnet

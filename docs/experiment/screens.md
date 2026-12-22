@@ -100,6 +100,13 @@ market](tack/hold.png). Or follow one tune from [the
 glass](reed/ear.png) to [the pillow](reed/sing.png). These were
 made on ordinary doors in 80 by 24 and 120 by 36.
 
+## Two people at the latch
+
+[ace and Awl](walk-twelve.md) came in through NetBBS at 80 by 24
+and 132 by 50. Try the [sale](ace/net.png) and the [difference to
+pay](awl/difference.png). Then see what [one](ace/drop.png) and
+[the other](awl/also.png) saw at the Halo with the same parcel.
+
 ## Working together
 
 Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new

@@ -71,6 +71,7 @@ or give a neighbour access to your file.
 | [Ash and Rook](walk-nine.md) | Last train, last machine, last wage. Do we get a say in what comes after? |
 | [Sill](walk-ten.md) | The linen hand, a third note, a shortcut and the cost of a new body. |
 | [Reed and Tack](walk-eleven.md) | Two desks, two answers from Lost property and a song that comes back. |
+| [ace and Awl](walk-twelve.md) | A delivery before Vesper, a lost shoe and two versions of the same handoff. |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what
