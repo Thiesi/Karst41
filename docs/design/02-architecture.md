@@ -835,6 +835,14 @@ leaves it unchanged.
   nobody is watching without simulating everything constantly.
 - Determinism: each zone instance has its own seeded RNG; tests can run
   a zone forward with scripted inputs and assert outcomes.
+- In the I/O loop the next real tick is an absolute boundary on
+  the service's monotonic clock. Wait for the writer for at most
+  half a tick or until that boundary, whichever comes first. If
+  the work already used the interval, yield to other tasks before
+  checking the clock again. Advance at most once per observed
+  tick. During a writer pause use the tick observed on that poll
+  so a stopped simulation cannot make the loop spin. The pure
+  step and a manual clock need no scheduling logic.
 
 Geometry admission checks retain actor entry permissions, including
 private-room boundaries. Housing supplies each occupant's public
