@@ -607,11 +607,21 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
     # a normal dialog. A short document can be read whole as one page.
     detail = str(body['detail']).removeprefix(info['stats']).strip()
     ticket = info.get('exhibit')
-    filed = FILED if ticket else ""
-    size = 38 if width >= 92 and rect.height >= 23 else 20
-    candidates = [size, 20, 0] if info['seal'] and not rig else [0]
-    for w in dict.fromkeys(candidates):
-        if w and not paint.pictures.get(info['seal'], 9 if w == 20 else 18):
+    # On a short console the public slip can take the place of the
+    # scanner. Never push a charge, warning, cursor or option off screen.
+    slip = (page == 'room' and ticket and len(ticket) <= 4
+            and all(display_width(line) <= 30 for line in ticket))
+    large = width >= 92 and rect.height >= 23
+    candidates = ([38] if large and info['seal'] and not rig else [])
+    if slip:
+        candidates.append(30)
+    if info['seal'] and not rig:
+        candidates.append(20)
+    for w in [*candidates, 0]:
+        filed = FILED if ticket else ""
+        if slip and w in (30, 38):
+            filed = "Esc, then B retreats." if w == 38 else ""
+        if w in (20, 38) and not paint.pictures.get(info['seal'], 9 if w == 20 else 18):
             continue
         x = left+w+3 if w else left
         col = right-x
@@ -625,7 +635,8 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
         warnings = [line for item in alert for line in wire.wrapped(item, col)]
         if display_width(filed) > col:
             continue
-        if (display_width(help_line) > col or any(display_width(s) > col for s in (*caption, *prose, *warnings))):
+        keys = ' '.join(help_line.split()) if w == 30 else help_line
+        if display_width(keys) > col or any(display_width(s) > col for s in (*caption, *prose, *warnings)):
             continue
         gap = int(bool(warnings)) + int(bool(caption))
         needed = len(prose) + len(warnings) + gap + len(caption) + 2 + int(bool(filed))
@@ -643,7 +654,13 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
     buf.put(right-display_width(consequence), y+1, consequence, palette.style('warning', bg=DARK))
     y += 3
     spare = rect.bottom-y-needed
-    if w:
+    if w == 30:
+        top = min(y + max(0, (needed - 9) // 2), rect.bottom - 9)
+        buf.put(left, top, "PUBLIC COPY   /   SAVED", palette.style(CURRENT, bg=DARK))
+        counterfoil(buf, ticket, Rect(left, top+1, 30, len(ticket)), palette)
+        buf.put(left, top+6, "No lift needed.", palette.style("paper_light", bg=DARK))
+        buf.put(left, top+7, "Esc, then B retreats.", palette.style(CURRENT, bg=DARK))
+    elif w:
         height = 18 if w == 38 else 9
         top = min(y+max(0, (needed-height)//2), rect.bottom-height)
         box = Rect(left, top, w, height)
@@ -678,7 +695,7 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
         for line in caption:
             buf.put(x, y, line, palette.style('warning' if alert_choice else 'paper_light', bg=DARK))
             y += 1
-    buf.put(x, y+1, help_line, palette.style(CURRENT, bg=DARK))
+    buf.put(x, y+1, keys, palette.style(CURRENT, bg=DARK))
     return True
 
 

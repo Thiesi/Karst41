@@ -1096,6 +1096,11 @@ and how to leave. Vitals and safety remain visible when an objective or
 hazard compresses the nearby list. Warning timers use a word and digits,
 not colour or a one-frame flash alone. Menus do not pause the world;
 show body safety and provide the current escape action while jacked in.
+If a public record is already in this caller's journal, show its
+short copy beside the guarded files in that room. At minimum size
+the paper can take the place of the reader. Keep all fees, risks
+and action keys ahead of the picture. Closing that menu and
+retreating take separate keys.
 
 `Q`/`q` opens contracts and its journal tab. The journal separates
 **Observed**, **Source says**, **Open question**, and **Next action**.

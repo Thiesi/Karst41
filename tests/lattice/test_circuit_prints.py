@@ -169,10 +169,12 @@ def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: A
     intent(game, client, 'interact')
     receipt = view(game, client, p)
     assert '00416' in receipt['body']['circuit']['exhibit'][1]
-    drawn(content, receipt, ('No lift needed.', 'targets Turnstile', 'Turnstile blocks passage',
+    drawn(content, receipt, ('14.06', '14.07', '00416', 'No lift needed.', 'B retreats.',
+                             'targets Turnstile', 'Turnstile blocks passage',
                              'Personhood records', 'TRACE', 'Esc/B'))
     intent(game, client, 'menu_cursor', delta=1)
-    drawn(content, view(game, client, p), ('No lift needed.', 'Turnstile blocks this file', 'Esc/B'))
+    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'No lift needed.',
+                                               'Turnstile blocks this file', 'Esc/B'))
     assert not p.procedure and not p.target
     assert all(not i.activations.get(p.player_id) for i in game.core.lattice.encounters.defenders(p))
 
