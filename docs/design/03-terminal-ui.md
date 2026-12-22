@@ -501,7 +501,10 @@ Only a single unmerged entry qualifies. Leave scripts, receipts
 and warnings alone. When a print would be lost on the shortest screen,
 the close-up can set questions in pairs, left to right. Reserve
 the whole key column on each side and a separate row for Leave.
-Keep the usual list whenever it fits.
+Keep the usual list whenever it fits. The maximum remains eight
+offers. Check it before and after naming and count at most one
+side of a directly opposed pair of memory conditions for the same
+speaker and subject. Allow for both memories being present in a save.
 
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.

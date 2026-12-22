@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from karst41.content.loader import ContentTree, load_content
+from karst41.content.validate import validate
 from karst41.server.dialogue import Facts, eligible_offers
 from karst41.server.players import Player
 from karst41.server.rules.character import UNREAD
@@ -24,6 +25,24 @@ def test_only_a_signed_courier_gets_a_cup(ward: ContentTree) -> None:
                                                                   contracts={"sablier-commission-escort": 1})):
         assert not eligible_offers(doctor, other, "ask-earlier")
     assert {o.hotkey for o in eligible_offers(doctor, paid, "ask-earlier")} == set("wnt")
+
+
+def test_the_doctors_chair_keeps_the_eight_choice_limit(ward: ContentTree) -> None:
+    node = ward.dialogue["vantongeren"]
+    assert not [p for p in validate(ward) if "talk page" in p.message]
+    for archetype in (UNREAD, "operator"):
+        for answers in ([], ["warm"], ["aside"], ["warm", "aside"]):
+            facts = Facts(archetype=archetype, told={node.id: answers})
+            page = eligible_offers(node, facts)
+            assert len(page) == (8 if answers else 7)
+            keys = {o.hotkey for o in page}
+            assert ("i" if archetype == UNREAD else "s") in keys
+            assert not {"a", "p"} <= keys
+    # Remove just the explicit exclusion. An old record could say both.
+    offers = tuple(replace(o, when=("told vantongeren warm",)) if o.ref == "pencil" else o
+                   for o in node.offers)
+    bad = replace(ward, dialogue={**ward.dialogue, node.id: replace(node, offers=offers)})
+    assert any("9 offers" in p.message for p in validate(bad))
 
 
 @pytest.mark.parametrize("size,key,memory,cup,answer", [

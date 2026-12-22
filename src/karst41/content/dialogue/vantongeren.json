@@ -234,7 +234,8 @@
       "ref": "pencil",
       "asks": "The one with my chin. Will you tell me their name?",
       "when": [
-        "told vantongeren warm"
+        "told vantongeren warm",
+        "not_told vantongeren aside"
       ]
     },
     {

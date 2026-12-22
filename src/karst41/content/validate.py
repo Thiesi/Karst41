@@ -95,6 +95,27 @@ _CLOSING_ACTIONS = frozenset({"close", "disable", "toggle"})
 _INTEGER = re.compile(r"-?[0-9]+")
 
 
+def _offer_rows(page: list[s.Offer]) -> int:
+    """Upper bound in any one conversation, even with old or mixed memories.
+
+    Each page is shown either before or after naming. In either state we
+    can further rule out one side of one exact told/not_told pair. Count
+    each offer once per condition and take only the largest *single*
+    saving, since the same offer may have several conditions. All other
+    predicates count as simultaneously possible.
+    """
+    if len(page) <= TALK_OFFERS_MAX:
+        return len(page)
+    bound = 0
+    for excluded in ("named", "unnamed"):
+        rows = [offer for offer in page if excluded not in offer.when]
+        counts = Counter(cond for offer in rows for cond in set(offer.when))
+        saving = max((min(n, counts["not_" + cond]) for cond, n in counts.items()
+                      if cond.startswith("told ")), default=0)
+        bound = max(bound, len(rows) - saving)
+    return bound
+
+
 def validate(tree: ContentTree) -> list[Problem]:
     """Every problem in `tree`, load problems first."""
     v = _Validator(tree)
@@ -2844,7 +2865,7 @@ class _Validator:
             # stays unique across the speaker, including during a late save.
             starts = {o.ref for o in node.offers if not o.follow and o.kind in ('ask', 'tell')}
             for topic in {o.follow for o in node.offers}:
-                count = sum(o.follow == topic for o in node.offers)
+                count = _offer_rows([o for o in node.offers if o.follow == topic])
                 if count > TALK_OFFERS_MAX:
                     self.report(*owner, f"{count} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
             hotkeys: set[str] = set()
