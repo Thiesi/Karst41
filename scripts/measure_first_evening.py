@@ -1,4 +1,4 @@
-"""Repeat a busy walk in six opening locations, from the checkout being measured.
+"""Repeat busy walks in up to six opening locations, from the checkout being measured.
 
 Local comparison only. No database, sockets, real-time pacing or terminal.
 The simulation runs under the headless harness. The wall timer surrounds a
@@ -46,11 +46,11 @@ def drain(game: HeadlessServer, client: FakeClient) -> list[Frame]:
     return frames
 
 
-def measure(width: int, height: int) -> dict[str, object]:
+def measure(width: int, height: int, callers: int = CALLERS) -> dict[str, object]:
     game = HeadlessServer(load_content(ROOT / "src/karst41/content"), character_state={})
     clients: list[FakeClient] = []
     actors = []
-    for i in range(CALLERS):
+    for i in range(callers):
         name = f"Person{chr(65+i)}"
         client = game.connect({"user_id": i+1, "handle": name, "node_name": "lab"},
                               width=width, height=height)
@@ -69,7 +69,7 @@ def measure(width: int, height: int) -> dict[str, object]:
     deltas: list[float] = []
     full = 0
     trace, frames = hashlib.sha256(), hashlib.sha256()
-    moves = [0] * CALLERS
+    moves = [0] * callers
     for tick in range(-WARM, SAMPLES):
         before = [actor.position for actor in actors]
         for j, client in enumerate(clients):
@@ -96,7 +96,7 @@ def measure(width: int, height: int) -> dict[str, object]:
             elif kind == "view":
                 full += 1
     assert min(moves) > 0
-    return {"size": [width, height], "callers": CALLERS, "zones": sorted({a.zone for a in actors}),
+    return {"size": [width, height], "callers": callers, "zones": sorted({a.zone for a in actors}),
             "steps": len(samples), "moves": moves, "trace": trace.hexdigest(), "frames": frames.hexdigest(),
             "tick_ms": distribution(samples), "views": full, "deltas": len(deltas),
             "delta_bytes": distribution(deltas)}
@@ -105,8 +105,11 @@ def measure(width: int, height: int) -> dict[str, object]:
 def main() -> None:
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--size", choices=("80x24", "132x50"), default="80x24")
-    width, height = map(int, parser.parse_args().size.split("x"))
-    print(json.dumps(measure(width, height), indent=2))
+    parser.add_argument("--callers", type=int, choices=(5, 6, 7, 8, 16), default=CALLERS,
+                        help="Five through eight for the first audience, sixteen to stress the service.")
+    args = parser.parse_args()
+    width, height = map(int, args.size.split("x"))
+    print(json.dumps(measure(width, height, args.callers), indent=2))
 
 
 if __name__ == "__main__":

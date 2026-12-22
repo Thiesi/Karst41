@@ -114,10 +114,21 @@ outside these measurements. The 132-column door and service use
 the same changes as its named commit. Only local notes and the
 comparison were in progress.
 
+### How many people are playing?
+
+The owner's 22 December target is **five to eight simultaneous
+players**. Use 40 ms p99 as a goal for that audience. Keep the
+sixteen-player trial as a stress test. Taking longer there calls
+for examining queueing and recovery. No concurrency level permits
+dropped transactions, lost simulation steps or leaking another
+caller's state. No art, pedestrians or interaction has a cheaper
+mode for a busy street.
+
 ### Six busy streets
 
 The [reproduction script](../../scripts/measure_first_evening.py)
-runs from the root of the checkout under test. Invoke the same file
+runs from the root of the checkout under test. Pass `--callers 5` or `--callers 8`
+for the initial audience. Invoke the same file
 from each tree, with `--size 80x24` or `--size 132x50`. Use the
 interpreter that runs the tests. I used 3.12.10. Earlier development
 runs also printed the output time and counts, separately.
@@ -148,11 +159,11 @@ full view replacements. Frame digests start `521e1a414bfb6d30d23c`
 and `08790f2f549a6e709c93`. Later writing can change the stream.
 The original tree has different streets and different traffic.
 
-**The 40 ms p99 goal is still out of reach here.** Some steps cost
-more than the 100 ms tick. Treat these numbers as comparisons on
-one development host. I would require a representative mixed load
-with real connections and durable writes before putting sixteen
-callers on a server. The S29 hour remains outstanding.
+At **sixteen** some steps cost more than the 100 ms tick. Treat
+these numbers as comparisons on one development host. I would
+require a representative mixed load with real connections and
+durable writes before putting sixteen callers on a server. The
+S29 hour remains outstanding.
 
 ### Drawing a moving street
 
