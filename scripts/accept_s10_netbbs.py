@@ -275,7 +275,7 @@ class NativeProbe:
             await caller.write(b"\x1b[B")
             await wait(lambda:wake.cursor==index+1)
         await settle(session,caller)
-        await caller.write(b"\r");await wait(lambda:"Name (Enter keeps default):" in caller.screen.screen_text())
+        await caller.write(b"\r");await wait(lambda:"Name (Enter signs, Esc returns):" in caller.screen.screen_text())
         await caller.write(f"{label}界{width}".encode()+b"\r")
         await wait(lambda:session.player_id in self.game.players and not self.game.unread(session.player_id))
         return_to(self.service,session,home)

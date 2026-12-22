@@ -534,6 +534,12 @@ class Lattice:
                 return False
             if self.social_overlay(session):
                 return not (name in ("menu_close", "menu_cursor", "menu_select", "resync", "settings", "ignore", "report", "chat") or frame.type == "line")
+            if action.startswith("chat_") and session.id in self.encounters.menus:
+                # A quick E, Enter can arrive in one tick. Enter is still
+                # a street key until the caller has seen the choices. A
+                # chat prompt here gets cleared by the room on the door
+                # and would leave the server waiting for an invisible line.
+                return True
             if action == "sitrep":
                 return False
             if name == "resync" or frame.type == "line" or name.startswith("chat") or action.startswith("chat_") or name in ("ignore", "report", "settings"):

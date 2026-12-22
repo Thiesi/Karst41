@@ -109,7 +109,8 @@ def test_only_recent_revisions_are_remembered():
     assert len(session.choices) == CHOICE_HISTORY and not session.fresh(first)
 
 
-def test_enter_on_the_training_room_lifts_after_the_cooldown_ticked():
+@pytest.mark.parametrize('early_enter', [False, True])
+def test_enter_on_the_training_room_lifts_after_the_cooldown_ticked(early_enter: bool) -> None:
     walk = Walk()
     caller = Caller(walk.game, 1, 'Noor', 80, 24, walk.seen)
     walk.callers.append(caller)
@@ -132,8 +133,13 @@ def test_enter_on_the_training_room_lifts_after_the_cooldown_ticked():
         presence = lat.presences[pid]
         walk.tick(max(1, presence.cast.until-walk.game.clock.now_tick()+3) if presence.cast else 10)
     caller.press('e')
+    if early_enter:
+        # Same queue, both keys read against the room, before any choice.
+        caller.press('enter')
     walk.tick()
     caller.drain()
+    assert not caller.session.pending_prompts
+    assert lat.presences[pid].procedure is None
     door = caller.models['present']
     seen = door.revision  # What the door's Enter will carry.
     rows = door.body.get('rows') or []
@@ -145,6 +151,16 @@ def test_enter_on_the_training_room_lifts_after_the_cooldown_ticked():
     walk.game.core.receive(caller.session, frame)
     walk.tick(45)
     assert walk.game.core.characters.wakes[caller.session.id].lessons.get('lifted')
+    if early_enter:
+        # Once the menu has closed, Enter is ordinary chat again.
+        caller.press('enter')
+        walk.tick()
+        caller.drain()
+        assert caller.session.pending_prompts['chat']['channel'] == 'say'
+        assert door.prompt is not None
+        caller.press('escape')
+        walk.tick()
+        assert not caller.session.pending_prompts
 
 
 def test_a_refused_stale_choice_returns_the_current_view():
