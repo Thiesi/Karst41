@@ -845,6 +845,9 @@ class Display:
                         controls = f"{pace} run (uses stamina)   Esc stops"
                 if walk.get("waiting"):
                     moving = "Waiting for room"
+                elif count := walk.get("steps"):
+                    length = "1 step" if count == 1 else f"{count} steps"
+                    controls = f"{length}   {controls}"
                 room = self.layout.hint.width - display_width(moving + controls) - 6
                 title = truncate(str(walk["title"]), max(0, room))
                 hint = f"{moving} / {title}   {controls}"

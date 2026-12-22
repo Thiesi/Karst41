@@ -209,10 +209,11 @@ def make_room(walk: Walk, actor: Actor, body: dict[str, Any], perception: Percep
     return True
 
 
-def at_goal(walk: Walk) -> bool:
+def at_goal(walk: Walk, tile: Tile | None = None) -> bool:
+    here = walk.here if tile is None else tile
     if walk.landings:
-        return walk.here in walk.landings
-    return any(distance(walk.here, t) <= 1 for t in walk.goals)
+        return here in walk.landings
+    return any(distance(here, t) <= 1 for t in walk.goals)
 
 
 def path(zone: ZoneInstance, perception: Perception, walk: Walk,

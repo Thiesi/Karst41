@@ -282,6 +282,8 @@ class ZoneSimulation:
             elif not self.use_object(session, avatar, obj):  # #316 G7: a table scene, when it takes E.
                 # #316 step 2 (G6): a fixture's `look` is what you see; anything else logs its name.
                 self.log(session, str(obj.spec.params.get("look") or obj.spec.params.get("name", obj.spec.id)))
+        elif self.street_body(session).get("walking"):
+            self.log(session, "You stop. Nothing within reach yet.")
 
     def connect(self, session: Session) -> None:
         if session.role != "caller":
@@ -666,6 +668,9 @@ class ZoneSimulation:
                                "trail": [list(tile) for tile, _ in walk.steps[:7]]}
             if walk.crowd or walk.passing:
                 body["walking"]["waiting"] = True
+            elif (walk.steps and not (walk.desks or walk.counter or walk.yielded)
+                  and on_foot.at_goal(walk, walk.steps[-1][0])):
+                body["walking"]["steps"] = len(walk.steps)
             if pace := keymap.bindings.get("walk_pace"):
                 body["walking"].update(pace=key_name(pace[0]), running=walk.running)
 

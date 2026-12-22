@@ -211,6 +211,38 @@ def test_3_1_5_2_tiring_drops_to_a_walk_and_never_uses_the_door(city: ContentTre
     assert not r.avatar.travel
 
 
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_5_2_one_more_step_before_the_stair(city: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(city, errand=True, size=size)
+    r.go('.')
+    for _ in range(70):
+        walk = r.avatar.walking
+        assert walk and 'walking' in r.display.body
+        if walk.steps:
+            count = len(walk.steps)
+            assert r.display.body['walking']['steps'] == count
+            if count == 1:
+                break
+        r.advance()
+    else:
+        pytest.fail('walk skipped the last approach')
+    # Wait out the paint interval, with the last step still on cooldown.
+    assert '1 step ' in r.screen()
+    here = r.actor.position
+    r.go('e')
+    assert not r.avatar.walking and r.actor.position == here
+    assert 'You stop. Nothing within reach yet.' in r.screen()
+    assert r.actor.zone == 'core-plaza'
+    r.go('.')
+    for _ in range(4):
+        r.advance()
+    assert r.actor.zone == 'core-plaza'
+    assert 'walking' not in r.display.body
+    assert 'E go to Sodium Row' in r.screen()
+    r.go('e')
+    assert r.actor.zone == 'sodium-row'
+
+
 @pytest.mark.parametrize('running', [False, True])
 @pytest.mark.parametrize("interrupt", ["escape", ".", "?", "ctrl-p", "ctrl-x", "=", "i", "hit", "disconnect"])
 def test_walking_yields_before_another_step(city: ContentTree, interrupt: str, running: bool) -> None:

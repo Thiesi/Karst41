@@ -358,6 +358,12 @@ the same interrupts including Esc and damage. Never reserve a
 step. Reconsider the route on a gap and take only a legal step.
 If the wait expires, hand movement back to the caller.
 
+Give the caller the planned number of steps to the local stop
+when the route reaches it. Omit the count while giving way, on a
+partial path and when a door can lead on to a desk. Refresh the
+number as the route changes. Pressing E early with nothing in
+reach still stops the walk. Say why the street stays put.
+
 ### 5.3 Combat
 
 Real time, cooldown-based, server-resolved.
