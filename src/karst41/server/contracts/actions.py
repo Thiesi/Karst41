@@ -421,6 +421,14 @@ class Actions:
                 continue
             return Interaction(Focus(actor.id, presentation.name(actor, source, owner.content), verb),
                                actor, actor.position, actor.id)
+        if takeover:
+            # E at a chosen crossing takes the crossing. A worker can
+            # still walk up to the courier by hand and take over.
+            stop = owner.sim.arrival(session)
+            for ex in self.world.zones[source.zone].template.meta.exits:
+                if not ex.hidden and (ex.tile == source.position or
+                        stop and not stop.person and ex.tile in stop.goals):
+                    return None
         return takeover
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:

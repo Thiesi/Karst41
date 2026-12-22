@@ -812,7 +812,7 @@ class Opening:
         player = self.game.players.get(session.player_id)
         keymap = next((k for k in self.game.content.keymaps.keymaps if k.id == session.keymap_id), None) \
             if self.game.content.keymaps else None
-        if player is not None:
+        if player is not None and not body.get("objective"):
             self.sign(session, body, player, keymap)
         showing = self.showing.get(session.id)
         if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1] and self.in_hall(session):
@@ -830,7 +830,9 @@ class Opening:
         once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else ""
         if once:
             body["lesson"] = {"text": resolve_keys(once, keymap)}
-        if player.progress.get("errand"):
+        # A paid detour can come before the first appointment. Keep
+        # the card in the pocket until the job gives up the address.
+        if player.progress.get("errand") and not body.get("objective"):
             errand = next((e for e in self.script.errands if e.zone == zone), None)
             if errand is not None:
                 # A temporary key tip can borrow the line but must not

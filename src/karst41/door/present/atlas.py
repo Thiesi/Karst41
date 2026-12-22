@@ -103,7 +103,8 @@ def diagram(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> 
     if sign := data.get('sign'):
         prompt = 'G  Walk to ' + sign
         if len(route) > 2:
-            prompt += '     M G again after you cross'
+            key = data.get('walk', '.')
+            prompt += f'   [{key}] if your route shows, else M G' if key else '   M G after crossing'
         center(y+3, prompt, 'log_place')
     elif len(route) > 1:
         center(y+3, 'Start on foot. Follow the street signs.', 'log_place')

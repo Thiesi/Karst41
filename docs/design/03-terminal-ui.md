@@ -1018,6 +1018,9 @@ G on the map selects a visited destination. When a personal route
 can borrow the address row, name the destination and the next
 crossing. Show the normal walk key until the crossing is in reach.
 M, G still works when an errand or job has the address row.
+Show the caller's walk key and the M, G alternative on the city
+route. Keep a card in the pocket while a paid job has the address
+row. The errand can resume when that job no longer needs it.
 
 G lists crewmates once, including the caller, with room for an invitation.
 The larger layout

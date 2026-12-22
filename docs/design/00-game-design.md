@@ -850,6 +850,15 @@ shortcut. The Halo market board opens offers. The precinct's
 bounty desk opens bounties. Both keep the jack and services keys.
 A desk opens a menu. No purchase, post or jack occurs on arrival.
 
+For a job at a shop, keep pointing at the street door until the
+worker is as close to the visible counter as the door is. A guided
+approach can follow that change of mark at the threshold. Only a
+fixed public counter served by this door, visible now, on the same
+job step qualifies. Changing the job or losing sight still stops
+the walk. At a public crossing underfoot or one deliberately
+chosen, Interact takes the crossing before it offers to take the
+lead from a fellow courier.
+
 Trams depart every 90 seconds on a stable UTC schedule. Waking a zone or
 restarting the service does not restart that schedule. S15 may hold a
 departure for at most 30 seconds, followed by 120 seconds of immunity.

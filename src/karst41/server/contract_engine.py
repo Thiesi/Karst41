@@ -27,6 +27,7 @@ from karst41.server.protocol import Frame
 from karst41.server.rules import character
 from karst41.server.rules.combat import distance
 from karst41.server.sessions import Session
+from karst41.server.world.on_foot import desk_in_view
 
 if TYPE_CHECKING:
     from karst41.server.dialogue_runtime import Dialogue
@@ -351,12 +352,13 @@ class Contracts:
         if lead and (look := self.content.looks.get(lead.zone)):
             sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
             if sign:
-                # Once the doorway actually frames a posted counter, a
-                # second walk may go to it. Never disclose a hidden body.
+                # A glimpse through the jamb from outside can disappear
+                # on the very next step. Keep the public door until the
+                # caller can see the posted desk from the threshold.
                 counter = look.counters.get(lead.sign)
                 if counter and counter == target.object and actor.zone == lead.zone:
                     desk = self.world.zones[actor.zone].objects.get(counter)
-                    if desk and desk.spec.tile in actor.visible:
+                    if desk and desk_in_view(actor, sign, desk.spec.tile):
                         sign = desk.spec.tile
                 where = guide(self.world, actor, lead.zone, sign)
                 return replace(where, place=lead.sign) if where.here else where
@@ -376,11 +378,11 @@ class Contracts:
     def threshold(self, actor: Any, tile: tuple[int, int]) -> tuple[int, int]:
         """A shop or work board may be inside the public entrance."""
         look = self.content.looks.get(actor.zone)
-        if look and look.counters and tile not in actor.visible:
+        if look and look.counters:
             objects = self.world.zones[actor.zone].objects
             for x, y, label, _ in look.ways:
                 obj = objects.get(look.counters.get(label))
-                if obj and obj.spec.tile == tile:
+                if obj and obj.spec.tile == tile and not desk_in_view(actor, (x, y), tile):
                     return x, y
         return tile
 

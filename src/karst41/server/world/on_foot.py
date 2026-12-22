@@ -44,6 +44,7 @@ class Walk:
     running: bool = False
     counter: str = ''  # Server only. Walk to the posted door until the vendor is in sight.
     yielded: bool = False  # The last legal-looking step was refused.
+    desks: tuple[str, ...] = ()  # Fixed counters served by this posted job entrance.
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -120,12 +121,54 @@ def marked_walk(actor: Actor, body: dict[str, Any], look: Look | None = None) ->
     # A card with one public destination can use the same standing
     # room as the directory. Stay independent of live NPC positions.
     places: tuple[Tile, ...] = ()
+    desks: tuple[str, ...] = ()
     if len(goals) == 1 and look:
         places = next((look.landings[label] for x, y, label, _ in look.ways
                        if (x, y) == goals[0] and label in look.landings), ())
-        if not places and any((x, y) == goals[0] and label in look.counters for x, y, label, _ in look.ways):
-            places = goals  # Come right to a posted threshold to see inside.
-    return Walk(actor.zone, actor.position, actor.health, title, goals, True, landings=places)
+        if not places:
+            desks = tuple(look.counters[label] for x, y, label, _ in look.ways
+                          if (x, y) == goals[0] and label in look.counters)
+            if desks:
+                places = goals  # Come right to a posted threshold to see inside.
+                if source is not body.get('objective'):
+                    desks = ()
+                elif target := source.get('target'):
+                    desks = (target,) if target in desks else ()
+    return Walk(actor.zone, actor.position, actor.health, title, goals, True,
+                landings=places, desks=desks)
+
+
+def desk_in_view(actor: Actor, door: Tile, desk: Tile) -> bool:
+    """A diagonal glimpse across a corner doesn't put us inside."""
+    return desk in actor.visible and distance(actor.position, desk) <= distance(door, desk)
+
+
+def through_door(walk: Walk, actor: Actor, body: dict[str, Any], goals: tuple[Tile, ...]) -> bool:
+    """A single exception to stopping on a changed mark.
+
+    Stand on the public threshold, then take the *new* view. Require
+    the same job instruction, a fixed counter listed at this door and
+    its live object in sight. No other change, even to a nearby person,
+    may extend a walk. Normal path and interruption checks still apply.
+    """
+    task = body.get('objective')
+    if (not walk.desks or walk.goals != (walk.here,) or len(goals) != 1
+            or not task or task.get('next_action') != walk.title or task.get('route')
+            or goals[0] not in actor.visible):
+        return False
+    # A moving witness has a two-coordinate mark. A job destination
+    # here must carry the static glyph of a public counter.
+    marks = task.get('marks')
+    if not marks or len(marks[0]) != 3:
+        return False
+    if not any(o['id'] in walk.desks and (o['x'], o['y']) == goals[0]
+               for o in body.get('objects', ())):
+        return False
+    walk.goals = goals
+    walk.landings = ()
+    walk.desks = ()
+    walk.steps = ()
+    return True
 
 
 def interrupted(body: dict[str, Any]) -> bool:

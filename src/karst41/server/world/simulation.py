@@ -462,9 +462,20 @@ class ZoneSimulation:
                 or session.needs_full_view):
             self.stop_walking(session)
             return
-        if on_foot.interrupted(body) or (walk.following and tuple(mark_tiles(body)) != walk.goals):
+        if on_foot.interrupted(body):
             self.stop_walking(session)
             return
+        if walk.following:
+            goals = tuple(mark_tiles(body))
+            if goals != walk.goals and not on_foot.through_door(walk, actor, body, goals):
+                self.stop_walking(session)
+                return
+            if on_foot.at_goal(walk):
+                self.arrivals[session.id] = walk
+                self.stop_walking(session)
+                if walk.desks:
+                    self.log(session, "You're at the door. Look inside for the counter.")
+                return
         if walk.person:
             # Do not silently substitute another worker. Stay with the
             # original sighting, never pursue a moving or unseen actor.
@@ -486,8 +497,7 @@ class ZoneSimulation:
             # You can glimpse a till diagonally through the entrance
             # without seeing a walkable path. Keep the route to the door
             # until you are at least as close to the till as the door is.
-            if visible and (on_foot.distance(walk.here, visible)
-                            <= on_foot.distance(walk.goals[0], visible)):
+            if visible and on_foot.desk_in_view(actor, walk.goals[0], visible):
                 walk.goals = (visible,)
                 walk.counter = ""
                 # Stand square to the counter. From a diagonal both
@@ -522,7 +532,7 @@ class ZoneSimulation:
         self.voice_input(session, "moved", tick)
         walk.here = actor.position
         walk.steps = walk.steps[1:]
-        if not walk.counter and on_foot.at_goal(walk):
+        if not walk.counter and not walk.desks and on_foot.at_goal(walk):
             self.arrivals[session.id] = walk
             self.stop_walking(session)
 
@@ -834,6 +844,10 @@ class ZoneSimulation:
                 cursor, page = self.maps[session.id]
                 ways = self.ways(avatar.zone, session)
                 body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"], ways)
+                if body.get("chart", {}).get("sign"):
+                    keymap = keymap_named(self.world.content.keymaps, session.keymap_id)
+                    keys = keymap.bindings.get("walk_route", ()) if keymap else ()
+                    body["chart"]["walk"] = key_name(keys[0]) if keys else ""
                 posts = tram.round_stops(self.world.content, avatar.zone) if page == ROUNDS and ways else ()
                 if page == ROUNDS and not posts:
                     cursor, page = self.maps[session.id] = (0, None)

@@ -173,6 +173,7 @@ def first_crossing(size: tuple[int, int], *, errand: bool = False) -> Reader:
             break
         r.go("down")
     assert r.display.body["chart"]["route"] == [HALO, ROW, PLAZA, CLINIC, WAKE]
+    assert "[.] if your route shows, else M G" in r.screen()
     r.go("g")
     assert r.actor.zone == HALO and not r.avatar.travel
     assert r.display.body["focus"]["label"] == "Sodium Row"
