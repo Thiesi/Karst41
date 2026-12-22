@@ -205,7 +205,10 @@ class Combat:
             for other in self.world.zones[actor.zone].actors.values()
             if other is not actor and self.selectable(other) and self.visible(actor, other)
         )
-        threats_only = not backwards and (fighting or any(not safe for safe, _, _ in candidates))
+        if backwards:
+            actor.behaviour.pop("threat_cycle", None)
+        threats_only = not backwards and (fighting or actor.behaviour.get("threat_cycle")
+                                           or any(not safe for safe, _, _ in candidates))
         ids = [aid for safe, _, aid in candidates if not threats_only or not safe]
         if not ids: actor.target = None
         elif actor.target not in ids: actor.target = ids[-1 if backwards else 0]
@@ -340,7 +343,7 @@ class Combat:
         spread = weapon and (weapon.cone or weapon.targets > 1)
         # A scouting feed does not extend the sight. NEARBY marks a
         # pursuer. Tab uses the disposition shown when picked (S42).
-        threats = fighting or any(
+        threats = fighting or actor.behaviour.get("threat_cycle") or any(
             self.selectable(other) and self.presented_relation(actor, other) == "hostile"
             for entry in body.get("actors", ())
             if entry["id"] != actor.id and not entry.get("relay")
@@ -657,6 +660,11 @@ class Combat:
             last = source.behaviour.get("last_shot")
             landed = hit or last == (target.id, deadline, "Hit")
             source.behaviour["last_shot"] = (target.id, deadline, "Hit" if landed else "Miss")
+            # After the last shot, a pause to read the outcome must not
+            # turn the same keystrokes against a neighbour. Only the
+            # disclosed disposition counts. Training has its own exit.
+            if not target.behaviour.get("training") and self.presented_relation(source, target) == "hostile":
+                source.behaviour["threat_cycle"] = True
         self.log(source,f"{'Hit' if hit else 'Miss'}: {label}." + (f" Roll {roll:.1f}, hit {chance:.1f}%, cover {self.cover(source,target)}." if source.id in self.verbose else ""), about=target)
         if not hit: return
         amount = rules.damage(weapon.damage*quality,skill,self.armour(target,weapon.damage_type),weapon.melee)
@@ -1169,6 +1177,10 @@ class Combat:
             if action in ("target_next", "target_prev"):
                 previous = action == "target_prev"
                 self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
+                if not actor.target and actor.behaviour.get("threat_cycle"):
+                    keys = table.get("bindings", {}).get("target_prev")
+                    hint = f" {key_name(keys[0])} selects anyone." if keys else ""
+                    self.log(actor, "No threats in sight." + hint)
                 return True
             if action == "target_clear":
                 actor.target = None

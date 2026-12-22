@@ -116,6 +116,35 @@ def test_5_3_slow_return_fire_keeps_the_civilian_out_of_the_cycle(street: Conten
     assert "Ivey" in c.display.body["target"]["name"]
 
 
+@pytest.mark.parametrize("release", ["change_street", "previous"])
+def test_5_3_stop_at_the_last_shot_even_after_reading_the_notice(street: ContentTree, release: str) -> None:
+    c = runner(street)
+    world, actor = c.game.core.world, c.avatar.actor
+    play(c, "tab", 2)
+    play(c, "f", 22)
+    play(c, "f", 3)
+    assert c.display.body["aim"]["rounds"] == "49"
+    for i in range(3):
+        if drone := world.actors.get(f"drone{i}"):
+            world.leave(drone)
+    play(c, ticks=rules.ticks(rules.COMBAT_SECONDS) + 2)
+    assert actor.cooldowns["combat"] <= c.game.clock.now_tick()
+    assert "aim" not in c.display.body  # Put the street back.
+    for _ in range(2):
+        screen = play(c, "tab", 2)
+        assert not actor.target and not c.display.body.get("target")
+        assert "No threats in sight. Shift-Tab selects anyone." in screen
+    if release == "change_street":
+        # Entering any street forgets the cycle, even the same street.
+        world.enter(actor, actor.zone, actor.position)
+        play(c, "tab", 2)
+    else:
+        play(c, "shift-tab", 2)
+    assert "Ivey" in c.display.body["target"]["name"]
+    assert c.display.body["target"]["relation"] == "neutral"
+    assert "Tab target" in play(c)
+
+
 def test_5_3_a_held_trigger_does_not_drown_out_the_outcome(street: ContentTree) -> None:
     c = runner(street)
     play(c, 'tab', 2)
