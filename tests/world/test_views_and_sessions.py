@@ -156,6 +156,40 @@ def test_delta_budget_on_typical_walk(game: HeadlessServer) -> None:
     assert max(sizes) <= 16384
 
 
+def test_5_4_share_only_unchanged_memory_on_one_call(game: HeadlessServer) -> None:
+    from karst41.server.views.zone_view import Perception, build
+
+    client = game.connect()
+    world = game.core.world
+    actor = world.actors[client.session.player_id]
+    zone = world.zones[actor.zone]
+    mine, theirs = Perception(), Perception()
+
+    def screen(view: Perception) -> dict:
+        return build(actor, zone, view, world.content, 132, 50, "06:00", False, 10)
+
+    first = screen(mine)
+    actor.x += 1
+    step = screen(mine)
+    actor.x -= 1
+    back = screen(mine)
+    assert back["remembered"] is step["remembered"]
+    # A formerly unknown tile can now be remembered (-2). The live
+    # tiles are exactly the ones in our original field.
+    assert all(max(a, -1) == max(b, -1) for left, right in zip(back["tiles"], first["tiles"], strict=True)
+               for a, b in zip(left, right, strict=True))
+    assert screen(theirs)["remembered"] is not back["remembered"]
+    held = json.dumps(back, sort_keys=True)
+    # A change in live geometry really does change the memory, even
+    # without entering a different square.
+    before = zone.tile_id(actor.position)
+    zone.geometry[actor.position] = next(kind for kind in zone.tiles if kind != before)
+    zone.geometry_revision += 1
+    changed = screen(mine)
+    assert changed["remembered"] != back["remembered"]
+    assert json.dumps(back, sort_keys=True) == held
+
+
 def test_queued_snapshot_remains_immutable_while_later_moves_publish(game: HeadlessServer) -> None:
     client = game.connect()
     game.step()

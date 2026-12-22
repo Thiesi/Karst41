@@ -5,7 +5,7 @@ from copy import deepcopy
 from typing import Any
 from collections.abc import Callable, Mapping, Sequence
 
-from karst41.layout import compute as screen_layout
+from karst41.layout import street_area
 from karst41.content.loader import ContentTree
 from karst41.content.schema import Tile, Zone
 from karst41.server.world.actors import Actor
@@ -55,8 +55,8 @@ class Perception:
 
 def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
            old: dict[str, int] | None, *, illustrated: bool = False) -> dict[str, int]:
-    layout = screen_layout(width, height)
-    w, h = min(layout.viewport.width, zone.template.width), min(layout.viewport.height, zone.template.height)
+    area, _ = street_area(width, height)
+    w, h = min(area.width, zone.template.width), min(area.height, zone.template.height)
     # Bound unusually large negotiated terminals to the protocol's local
     # snapshot budget; usual 80x24/132x50 rectangles remain unchanged.
     h = min(h, max(1, MAX_VIEW_CELLS // w))
@@ -98,7 +98,9 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
                     for y in range(top, top + h)]
         tiles = [[-2 if kind >= 0 else -1 for kind in row] for row in recalled]
     else:
-        recalled = [row.copy() for row in p.memory]
+        # On familiar ground the live edges move, but the remembered
+        # grid can remain exactly the copy the last frame owns.
+        recalled = p.memory
         tiles = [row.copy() for row in p.tiles]
         for x, y in p.last_visible - visible:
             if left <= x < left + w and top <= y < top + h:
@@ -115,7 +117,12 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
         kind = memory[tile] = zone.tile_id(tile)
         x, y = tile
         if left <= x < left + w and top <= y < top + h:
-            tiles[y - top][x - left] = recalled[y - top][x - left] = indices[kind]
+            index = indices[kind]
+            tiles[y - top][x - left] = index
+            if recalled[y - top][x - left] != index:
+                if recalled is p.memory:
+                    recalled = [row.copy() for row in p.memory]
+                recalled[y - top][x - left] = index
     p.tiles, p.memory = tiles, recalled
     p.grid_key, p.viewport, p.last_visible = key, viewport, visible
     p.last_memory, p.last_count = memory, len(memory)

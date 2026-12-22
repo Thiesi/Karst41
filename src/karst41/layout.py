@@ -124,13 +124,18 @@ class Layout:
         return self.contract_menu if contracts else self.menu
 
 
-def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
-    if tier != "current":
-        raise ValueError("unknown layout tier")
+def street_area(width: int, height: int) -> tuple[Rect, int]:
+    """The camera needs exactly the same space as the full layout."""
     if width < 80 or height < 24:
         raise ValueError("Karst 41 needs an ANSI UTF-8 terminal of at least 80x24.")
     logs = min(8, 3 + (height - 24) * 5 // 16)
-    viewport = Rect(1, 1, width - 25, height - 4 - logs)
+    return Rect(1, 1, width - 25, height - 4 - logs), logs
+
+
+def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
+    if tier != "current":
+        raise ValueError("unknown layout tier")
+    viewport, logs = street_area(width, height)
     side = Rect(width - 23, 1, 22, viewport.height)
     wide = width >= 100
     menu_width = min(width - 6, 110 if wide else 70)
