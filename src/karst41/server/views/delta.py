@@ -91,6 +91,10 @@ class Measure:
             segment = ops[0]["path"][len(path)+1:]
             if "/" not in segment and "~" not in segment:
                 return isinstance(new, dict) or len(new) > 1
+        # A survey keeps unchanged rows intact. Use their exact sizes
+        # while comparing rows with the cost of the whole new grid.
+        if path in ("/body/tiles", "/body/remembered") and isinstance(new, list):
+            return self._dump(ops) < self.replacement(path, new)
         return self._dump(ops) < _REPLACE_FIXED + self._dump(path) + self._child(new)
 
     def _child(self, item: object) -> int:
@@ -207,9 +211,8 @@ class ViewStore:
 
     def frames(self, session: Session, body: dict[str, Any], kind: str = "zone") -> tuple[Frame, Frame | None]:
         """The full frame, and the delta when it's smaller (no side effects)."""
-        document = {"kind": kind, "body": body}
         revision = session.view_revision + 1
-        full = Frame("view", {"rev": revision, **document})
+        full = Frame("view", {"rev": revision, "kind": kind, "body": body})
         delta = None
         if (self.previous is not None and self.previous["kind"] == kind
                 and self.previous["body"].get("viewport") == body.get("viewport")
@@ -218,7 +221,10 @@ class ViewStore:
             measure = Measure()
             measure.memo.update(self.carry)
             self.measure = measure
-            ops = _changes(self.previous, document, "", measure)
+            # Kind is equal and the document has just these two keys.
+            # Keep the measured list itself so _payload can reuse its
+            # exact wire size instead of encoding a second copy.
+            ops = _changes(self.previous["body"], body, "/body", measure)
             candidate = Frame("delta", {"rev": revision, "base": session.view_revision, "ops": ops})
             if len(ops) <= 256 and _payload(candidate, measure) < _payload(full, measure):
                 delta = candidate
@@ -239,6 +245,10 @@ class ViewStore:
             memo = self.measure.memo if self.measure is not None else {}
             self.carry = {id(value): memo[id(value)] for value in body.values()
                           if id(value) in memo and memo[id(value)][0] is value}
+            for key in ("tiles", "remembered"):
+                grid = body.get(key)
+                if isinstance(grid, list):
+                    self.carry.update((id(row), memo[id(row)]) for row in grid if id(row) in memo)
             if CHECK_REUSE:
                 self.digests = {id(value): (value, _digest(value)) for value in body.values()
                                 if isinstance(value, (list, dict))}

@@ -123,6 +123,36 @@ def test_a_long_walk_sends_byte_identical_frames(content: Any, size: tuple[int, 
         assert counts["calls"] - before >= 120 and counts["deltas"] - deltas >= 60
 
 
+def test_grid_sizes_survive_separate_edits_without_crossing_a_door() -> None:
+    class Session:
+        view_revision, needs_full_view = 0, False
+
+        def publish_view(self, full: Frame, delta_frame: Any, tick: int) -> bool:
+            self.view_revision += 1
+            return True
+
+    store, session = ViewStore(), Session()
+    first = [[-1] * 38 for _ in range(24)]
+    row, secret = first[0], first[-1]
+    memory = [line.copy() for line in first]
+    grid = first
+    with checking():
+        for tick in range(8):
+            grid = grid.copy()
+            grid[7] = grid[7].copy()
+            grid[7][tick] = 10 ** tick
+            if tick == 6:
+                grid[-1] = [-2] * 38
+            assert store.publish(session, {"tiles": grid, "remembered": memory}, tick)
+        assert id(row) in store.carry
+        assert id(secret) not in store.carry
+        # A new scope forces a snapshot. No row costs survive the crossing.
+        assert store.publish(session, {"tiles": [[1]], "scope": "next"}, 9)
+        assert not store.carry
+    with pytest.raises(ProtocolError, match="invalid JSON payload"):
+        store.frames(session, {"tiles": [[math.nan]], "scope": "next"})
+
+
 def test_a_grid_edited_in_place_after_publishing_fails_loudly() -> None:
     """The carried sizes rely on build() replacing grids; an in-place edit must not pass silently."""
     from karst41.server.views import delta

@@ -212,6 +212,11 @@ def test_5_4_share_only_unchanged_memory_on_one_call(game: HeadlessServer) -> No
                for a, b in zip(left, right, strict=True))
     assert screen(theirs)["remembered"] is not back["remembered"]
     held = json.dumps(back, sort_keys=True)
+    # A row still owned by the earlier frame can only be shared if
+    # every cell is unchanged. No such sharing across callers.
+    assert any(a is b for a, b in zip(step["tiles"], back["tiles"], strict=True))
+    assert any(a is not b for a, b in zip(step["tiles"], back["tiles"], strict=True))
+    assert not {id(row) for row in back["tiles"]} & {id(row) for row in screen(theirs)["tiles"]}
     # A change in live geometry really does change the memory, even
     # without entering a different square.
     before = zone.tile_id(actor.position)

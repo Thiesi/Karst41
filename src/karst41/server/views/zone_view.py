@@ -101,10 +101,13 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
         # On familiar ground the live edges move, but the remembered
         # grid can remain exactly the copy the last frame owns.
         recalled = p.memory
-        tiles = [row.copy() for row in p.tiles]
+        tiles = p.tiles.copy()
         for x, y in p.last_visible - visible:
             if left <= x < left + w and top <= y < top + h:
-                tiles[y - top][x - left] = -2
+                i = y - top
+                if tiles[i] is p.tiles[i]:
+                    tiles[i] = tiles[i].copy()
+                tiles[i][x - left] = -2
     # On a step with the same camera and geometry the overlap already
     # has the right live tile and memory. This includes scouting feeds.
     entered = visible if rebuild or p.terrain_revision != zone.geometry_revision else visible - p.last_visible
@@ -118,11 +121,16 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
         x, y = tile
         if left <= x < left + w and top <= y < top + h:
             index = indices[kind]
-            tiles[y - top][x - left] = index
-            if recalled[y - top][x - left] != index:
+            i, j = y - top, x - left
+            if not rebuild and tiles[i] is p.tiles[i]:
+                tiles[i] = tiles[i].copy()
+            tiles[i][j] = index
+            if recalled[i][j] != index:
                 if recalled is p.memory:
-                    recalled = [row.copy() for row in p.memory]
-                recalled[y - top][x - left] = index
+                    recalled = p.memory.copy()
+                if not rebuild and recalled[i] is p.memory[i]:
+                    recalled[i] = recalled[i].copy()
+                recalled[i][j] = index
     p.tiles, p.memory = tiles, recalled
     p.grid_key, p.viewport, p.last_visible = key, viewport, visible
     p.last_memory, p.last_count = memory, len(memory)
