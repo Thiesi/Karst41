@@ -50,14 +50,14 @@
     }
   },
   "terraces-blocks": {
-    "reason": "Block facades, next-door residents, apple counter and laundry.",
+    "reason": "Numbered porches, block facades, next-door residents, apple counter and laundry.",
     "idle": {
       "frame_sha256": "7b3e320273d28da4af3cc8c203d7a81c8a42b5dc14457a6bc49f652350b70836",
-      "body_sha256": "fad5b51d336948542111cc1e8e9247984d114c0c1fd0f05e69c1080de16bd7d8"
+      "body_sha256": "f2021944b93958b861cd58438dcaf93682aa4f1268a60c0804f4939bf87560dd"
     },
     "walk": {
       "frame_sha256": "23df944a236a325525e2dceb408f827d828e9dd73bab582de2e7bf3a4e08ce09",
-      "body_sha256": "1e0a65931bedfb56db9dec803e9650d5417ade490ad24fb0c948612bce2c6882"
+      "body_sha256": "c3016e33172b02a0a6d04ae9698f1157129b48ec453ca4ff0b38b8fe20b60338"
     }
   },
   "terraces-lobby": {
