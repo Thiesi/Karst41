@@ -166,12 +166,19 @@ class Lattice:
         return permitted(requirement, self.credentials(player, presence))
 
     def terminal(self, actor: Actor, target: str | None = None) -> Any:
-        zone = self.game.world.zones[actor.zone]
-        fixed = next((obj for obj in sorted(zone.objects.values(), key=lambda o: o.spec.id)
-            if obj.spec.kind == "terminal" and (target is None or obj.spec.id == target)
-            and self.game.world.object_access(actor, obj.spec)
-            and max(abs(actor.x-obj.spec.tile[0]), abs(actor.y-obj.spec.tile[1])) <= 1), None)
-        return fixed or self.mobile_terminal(actor,target)
+        world = self.game.world
+        # The lowest eligible id wins. Check actual range before access
+        # and keep the chosen fixture local to this query. The next one
+        # can see a different caller, private room or mobile jack.
+        fixed = None
+        for obj in world.zones[actor.zone].objects.values():
+            spec = obj.spec
+            if (spec.kind == "terminal" and (target is None or spec.id == target)
+                    and (fixed is None or spec.id < fixed.spec.id)
+                    and abs(actor.x-spec.tile[0]) <= 1 and abs(actor.y-spec.tile[1]) <= 1
+                    and world.object_access(actor, spec)):
+                fixed = obj
+        return fixed or self.mobile_terminal(actor, target)
 
     def carried_slots(self, player: Player) -> int:
         result = int(self.game.progression.modifiers(player).bonus("rig_slots"))
@@ -494,9 +501,10 @@ class Lattice:
         terminal = self.terminal(actor, target)
         if target is not None and terminal is None:
             return Interaction()
-        slots = max(start_for(self.content, player.archetype).rig_slots or 0, self.carried_slots(player))
-        if not terminal and not slots:
-            return Interaction()
+        if not terminal:
+            slots = max(start_for(self.content, player.archetype).rig_slots or 0, self.carried_slots(player))
+            if not slots:
+                return Interaction()
         zone = self.game.world.zones[actor.zone]
         sector = terminal.spec.params.get('sector') if terminal else None
         sector = sector or zone.template.meta.sector
@@ -554,7 +562,8 @@ class Lattice:
         avatar = self.sim.avatars.get(session.user_id)
         if avatar and avatar.actor.zone:
             actor = avatar.actor
-            if any(obj.spec.tile == actor.position and obj.spec.kind not in ('terminal', 'light', 'camera', 'salvage_field')
+            here = actor.position
+            if any(obj.spec.tile == here and obj.spec.kind not in ('terminal', 'light', 'camera', 'salvage_field')
                    for obj in self.game.world.zones[actor.zone].objects.values()):
                 return None
             if self.terminal(actor):

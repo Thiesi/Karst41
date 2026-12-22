@@ -278,7 +278,7 @@ class Dialogue:
         so a crowded zone costs only its nearby entries (same result).
         """
         def far(tile: tuple[int, int]) -> bool:
-            return around is not None and max(abs(tile[0]-around[0]), abs(tile[1]-around[1])) > 1
+            return around is not None and (abs(tile[0]-around[0]) > 1 or abs(tile[1]-around[1]) > 1)
         found = []
         for obj in zone.objects.values():
             if far(obj.spec.tile):

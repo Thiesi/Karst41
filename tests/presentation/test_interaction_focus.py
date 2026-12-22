@@ -231,6 +231,32 @@ def test_arch_5_5_2_s25a_underfoot_and_explicit_j(focus_game: tuple[HeadlessServ
         assert caller.session.player_id in core.lattice.presences
 
 
+def test_arch_5_5_2_recheck_range_access_and_mobile_after_each_choice(
+        focus_game: tuple[HeadlessServer, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    game, caller = focus_game
+    core = game.core
+    actor = core.world.actors[caller.session.player_id]
+    zone = core.world.zones[actor.zone]
+    x, y = actor.position
+    fixed = (("d", x, y), ("a", x+2, y), ("c", x, y-1), ("b", x+1, y+1))
+    zone.objects.clear()
+    for name, tx, ty in fixed:
+        zone.objects[name] = ObjectState(ObjectSpec(name, (tx, ty), "terminal"))
+    closed = {"b"}
+    monkeypatch.setattr(core.world, "object_access", lambda person, spec: spec.id not in closed)
+    monkeypatch.setattr(core.lattice, "mobile_terminal", lambda person, target: ("mobile", target))
+    assert core.lattice.terminal(actor) is zone.objects["c"]
+    assert core.lattice.terminal(actor, "a") == ("mobile", "a")
+    assert core.lattice.terminal(actor, "b") == ("mobile", "b")
+    assert core.lattice.terminal(actor, "d") is zone.objects["d"]
+    closed.clear()
+    assert core.lattice.terminal(actor) is zone.objects["b"]
+    closed.update({"b", "c", "d"})
+    assert core.lattice.terminal(actor) == ("mobile", None)
+    actor.x += 1
+    assert core.lattice.terminal(actor) is zone.objects["a"]
+
+
 def test_arch_5_5_2_unseen_winner_is_masked_without_falling_through(focus_game: tuple[HeadlessServer, Any]) -> None:
     game, caller = focus_game
     core = game.core
