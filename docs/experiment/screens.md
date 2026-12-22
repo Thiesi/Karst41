@@ -1,17 +1,19 @@
 # At the terminal
 
-The pictures below are unretouched captures of real NetBBS Telnet
-sessions in the board's xterm.js in Edge. Each time I created an
-ordinary caller, entered the native stdio door and played by sending
-keys. No map preview, operator travel or scene placement. Pictures
-show different people, times, events and decisions. The study pages
-in [art direction](art-direction.md) are the separate composition
-experiments.
+Each image is an actual terminal view from the native door,
+captured in NetBBS's xterm.js in Edge. Tern through Wire played
+on a private NetBBS node over Telnet. Ash and Rook used the local
+stdio door. I created ordinary callers and chose keys as the
+screens came up. These are different people, times, events and
+decisions. The [composition studies](art-direction.md) are separate.
 
-Open [the local comparison](gallery.html) in a browser for 18 pairs
-at the same size. Use **Original**, **Experiment** or **Both**. Tap
-a picture for its original file. **V** switches versions and the
-arrow keys change scenes. This viewer needs no server or network.
+Open [the local comparison](gallery.html) for 18 pairs at the same
+size. Use **Original**, **Experiment** or **Both**. Continue to
+**Terminal sizes** for seven comparisons of the small and large
+terminals and **One city** for eight pairs of callers. Switch
+between the two names, or put them side by side. **V** switches
+views. The arrow keys change scenes. Open a picture for its original
+file. This viewer needs no server or network.
 
 ## The same doorway
 
@@ -19,17 +21,18 @@ arrow keys change scenes. This viewer needs no server or network.
 
 ![An unfamiliar bar with a handful of symbols](before/halo.png)
 
-[After](after/halo.png), Ink, same size and colour tier
+[After](rook/halo.png), Rook, same size and colour tier
 
-![The tin ring, Dolf's counter and the far end of the bar](after/halo.png)
+![The tin ring, Dolf's counter and the far end of the bar](rook/halo.png)
 
 ## First impressions
 
 All pairs in this section are 120 by 36 in 256 colours. Before is
 the original build, `5e7176d5`. The visits are successive stages
 of the experiment. Ink used `f1317090`, Wick used `8231e756`, Lilt
-and Clamp used `b6aad354`. Wire used `4a1e15ac`. Later
-work changed details, including the miniatures, signs and keys.
+and Clamp used `b6aad354`. Wire used `4a1e15ac`. The comparison
+viewer follows Rook at `effe3f47` opposite Tern, all the way
+through. Later work changed details, including some key prompts.
 
 | Place or action | Tern | Another caller |
 | --- | --- | --- |
@@ -83,3 +86,11 @@ Two ordinary Ghosts on `261cc861`. Follow
 | [Back in the body](spark/day.png) | [Along the street](fuse/next.png) |
 | [Time up](spark/back.png) | [The old names](fuse/back.png) |
 | [Remembered words](spark/coaster.png) | [Same desk, same moment](fuse/outsider.png) |
+
+## Working together
+
+Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new
+pair of Wakes on a single server, through to the fourth wage. One
+goes looking for the other end of the latch and one waits by the
+hatch. Look at what happens to their hands when they go back to
+Wake Hall. And at what they can write on the back of the last slip.

@@ -39,7 +39,13 @@ All used separate development data. Nobody else was asked to play.
   the same street, train, hatch and wire, checked the separate
   records, and came back across an actual service restart. I waited
   for real events. The captures use NetBBS's terminal in Edge
-  rendering the stream from its Telnet door. No test accounts,
+  rendering the stream from its Telnet door.
+* [Ash and Rook](walk-nine.md) used the same native door twice
+  in local stdio mode. No BBS transport on this walk. I recorded
+  the two real output streams, selected cuts and processed them
+  through NetBBS's xterm.js. For each cut I replayed just the
+  screen in a clean terminal and checked glyphs, widths, colours
+  and attributes before capture in Edge. No test accounts,
   drops, databases, keys or tokens are shipped.
 
 ## Native checks with fixtures
@@ -244,8 +250,15 @@ increase to either limit is part of the experiment.
 
 ## Looking at the evidence
 
-I checked the offline [comparison](gallery.html) in Edge. Eighteen
-pairs at the same terminal size, original resolution links, keyboard
-and pointer selection, a direct link after reload, large and small
-layouts down to 320 CSS pixels. The browser only reads local files.
-The pictures have already been drawn by the game.
+I checked the first 18-pair [comparison](gallery.html) in Edge.
+I tried keyboard and pointer selection, a direct link after reload,
+original resolution links and layouts down to 320 CSS pixels.
+
+I then put a single new walk opposite Tern and added two groups
+for sizes and for separate callers. I ran the new page script with
+stand-ins for the document in Node. I checked all 33 pairs, 64
+individual files, dimensions against PNG headers, captions, buttons,
+arrows, the small-screen selector, version switching, direct links
+and wraparound. The new images were captured in Edge. I couldn't
+repeat the layout check of the expanded page in Edge when automatic
+approval timed out twice. The page uses local files only.

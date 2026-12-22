@@ -12,7 +12,7 @@ To come back to this character, add `--keep` from your first visit.
 [First keys, colours and how the visit works](play.md).
 There is no need to read anything else before playing.
 
-![The Tin Halo seen from the door](after/halo.png)
+![The Tin Halo seen from the door](rook/halo.png)
 
 ## What to look for
 
@@ -36,8 +36,9 @@ up with you. **Q** then **J** opens the book.
 
 * [The studies and the choice of viewpoint](art-direction.md)
 * [Open the screen comparison offline](gallery.html) in a browser.
-  Choose a place. Use **V** to switch, **←** and **→** to turn
-  the page, or click the picture for full size.
+  Keep turning for the small and large terminals, then the
+  perspectives of two people playing together. Use **V** to switch,
+  **←** and **→** to turn the page, or click a picture for full size.
 * [The screen pairs and the different terminal sizes](screens.md)
 * [What I found in the original game](field-notes.md)
 * [What changed after the first pass](review.md)
