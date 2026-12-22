@@ -2139,3 +2139,74 @@ painfully clear. Both people had to be able to make a decision.
   the changed columns on a row against sight, memory and chart.
   A second 11,520-edit comparison matched, as did 153 tests of
   drawing, figures, windows and ground.
+
+## The person at the other window
+
+[Ash and Rook](walk-nine.md) found a few places where knowing
+what someone had done mattered more than knowing their address.
+
+* `1139f1e8` tells the worker whose partner just cashed the slip
+  how to read it. With an empty list, distinguish work on file
+  from having no record. Fit receipts by cell width in the shared
+  layout, including wide handles.
+* `4a891c42` remembers when the caller fired at a visible threat.
+  I stopped to read between exchanges. The next Tab after the
+  last drone picked Ivey. Now it tells me the fight is over.
+  Shift-Tab or leaving the street releases that protection. The
+  range in the Hall stays separate.
+* `43da7aaf` gives the two public desks a reason to exist. E opens
+  the market or the bounty list. J still uses the jack. F9 offers
+  services. On a guided arrival favour a named public counter
+  over a chance introduction. Five stops opt in. You can still
+  look straight at the person and talk. My first version took
+  over the end of Vesper's bar too. The test stopped me. Four
+  failures in 434 checks. After restricting the behaviour to the
+  five signs I ran those cases and the other street checks again.
+  225 passed, including every public walk during business.
+* I checked the actual E and J dispatches across 11,528 cases.
+  Just 36 differ from `a58d53ef803455b5`. Two desks, nine
+  positions, two forms of E. Each used to be a second way to
+  jack in. The test checks the named new panel at every one and
+  still checks the original outcome through J on that square. The
+  original comparison still gives `2b79824db98b01b1`. The current
+  complete check starts `8bc3705e0dbfc89c`. With just the two new
+  desk parameters left out, the mechanics reference still starts
+  `de27cbb0f17d14b2`. With them it starts `7d5c7362b4f59112`.
+* `133621f3` lets a personal reply wait for a save. Ash tried to
+  take a new weight on the gurney while Rook arrived in Vat Row.
+  The line didn't go through. I reproduced it at the noodle
+  counter. A first visit at one end of the counter used to swallow
+  S at the other. The new tests hold that write, change the page,
+  walk off, take a hit, fail either write and repeat the key.
+  The quilt still waits for a deliberate new key. 50 checks.
+* `756d04ce` gives you the station's copy of the duty sheet. Feel
+  under the seats. Clip the day passes. Take lost property down to
+  the desk. On Clinic Row it's about getting a used sheet into a
+  sack and a clean one onto a stretcher. Thirteen stops. The sheet
+  states where someone is due. There might be nobody there. Ask
+  the cook how to find the punch. When the collector is in sight
+  you can pick them out first, even in a crowd.
+* I inspected the sheet at 80, 120 and 132 columns. The first
+  version printed its title twice. A stop shared a name with
+  the ticket office. I added the tram cycle and a warning that
+  people run late. At 80 columns I had to shorten the walking
+  help so the extra key survived. One test read the buffer before
+  its next 100 ms redraw, one read straight across a portrait
+  border, and another missed the difference between remembering
+  a person and waiting for someone at a stop you chose. Check
+  both, even after stepping away. 287 checks, including all S43
+  walks with unchanged traces and no changed references.
+* Ash's first trip to the counter stopped just past platform two.
+  I tried the walk with the commuters 30 times and reached the
+  counter every time. I tried it again with a second caller
+  walking the other way across the platforms. Ten of 32 pairs
+  had to stop. In two cases both exhausted all six detours in lockstep.
+  The other problem was trying to take an empty place that someone
+  else reached first in the same tick.
+* Where the cost is equal, try passing on the right. After losing
+  a step, check the next view for a visible obstruction before
+  trying a detour. The first five two-caller tests failed on the
+  old version. With the change all five passed, as did a separate
+  check for an unexplained refusal. Both walkers arrived on all 32
+  tries with the residents moving. The timing tests also check for
+  double steps and swapping places.
