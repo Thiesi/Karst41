@@ -18,15 +18,20 @@ from karst41.server.world.actors import Actor
 
 def pack_memory(memory: dict[Tile, str], width: int, height: int) -> str:
     legend = sorted(set(memory.values()))
-    indices = {key: index for index, key in enumerate(legend)}
+    indices = {key: struct.pack(">H", index) for index, key in enumerate(legend)}
     bits = bytearray((width * height + 7) // 8)
-    terrain = bytearray()
-    for y in range(height):
-        for x in range(width):
-            if (x, y) in memory:
-                index = y * width + x
-                bits[index // 8] |= 1 << (index % 8)
-                terrain.extend(struct.pack(">H", indices[memory[x, y]]))
+    # The bitmap gives the file its order. Empty slots contribute no
+    # bytes. Build only the rows we have seen, even on a large map.
+    rows: dict[int, list[bytes]] = {}
+    for (x, y), key in memory.items():
+        if 0 <= x < width and 0 <= y < height:
+            index = y * width + x
+            bits[index // 8] |= 1 << (index % 8)
+            row = rows.get(y)
+            if row is None:
+                row = rows[y] = [b""] * width
+            row[x] = indices[key]
+    terrain = b"".join(b"".join(rows[y]) for y in sorted(rows))
     value = [width, height, legend, base64.b64encode(bits).decode(), base64.b64encode(terrain).decode()]
     return base64.b64encode(zlib.compress(json.dumps(value, separators=(",", ":")).encode())).decode()
 

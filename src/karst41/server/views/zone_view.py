@@ -35,6 +35,7 @@ class Perception:
     tiles: list[list[int]] = field(default_factory=list)
     memory: list[list[int]] = field(default_factory=list)
     legend: list[dict[str, str]] = field(default_factory=list)
+    dressed_legend: list[dict[str, Any]] = field(default_factory=list)
     indices: dict[str, int] = field(default_factory=dict)
     public_template: Zone | None = None
     public: set[Tile] = field(default_factory=set)
@@ -47,6 +48,8 @@ class Perception:
     looks: dict[str, Any] | None = None
     far_for: tuple[object, object] | None = None  # The (template, look) `far` was decided for (#318).
     far: frozenset[int] = frozenset()
+    # A single snapshot for this caller's current walk, never one per street.
+    packed: tuple[Zone, dict[Tile, str], str] | None = field(default=None, repr=False, compare=False)
 
 
 def camera(actor: Actor, zone: ZoneInstance, width: int, height: int,
@@ -167,6 +170,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                       illustrated=zone.id in content.pictures)
     glyphs = content.glyphs.glyphs if content.glyphs else {}
     if not perception.legend:
+        perception.dressed_legend = []
         ids = sorted(content.tiles)
         perception.indices = {key: index for index, key in enumerate(ids)}
         perception.legend = [{"id": key, "glyph": glyphs.get(content.tiles[key].glyph, "."), "role": content.tiles[key].colour}
@@ -324,10 +328,14 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                 result['me']['heat_seconds'] = heat
             by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)
             _light_signs(zone, content, actor.position, body_visible, result)
-        # Add class metadata only for the new place layer. The old no-look
-        # legend and switch-off rendering retain their bytes.
-        result['legend'] = [{**entry, 'wall': wall(content.tiles[entry['id']]),
-                             'water': water(content.tiles[entry['id']]),
-                             'plain': plain(content.tiles[entry['id']])}
-                            for entry in perception.legend]
+        # A second immutable legend keeps the no-look form byte-identical.
+        # Neither the glyphs nor these material facts change as we move.
+        if not perception.dressed_legend:
+            perception.dressed_legend = [
+                {**entry, 'wall': wall(content.tiles[entry['id']]),
+                 'water': water(content.tiles[entry['id']]),
+                 'plain': plain(content.tiles[entry['id']])}
+                for entry in perception.legend
+            ]
+        result['legend'] = perception.dressed_legend
     return result

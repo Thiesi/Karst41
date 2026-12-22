@@ -512,7 +512,14 @@ class Characters:
         for zone_id, cells in avatar.perception.remembered.items():
             if zone_id not in memory or (zone_id == avatar.zone and previous_grid != avatar.perception.grid_key):
                 zone = self.world.zones[zone_id].template
-                memory[zone_id] = pack_memory(cells, zone.width, zone.height)
+                # A changed field of view need not add a single cell to
+                # the map. Compare the entire record, including terrain
+                # overwritten in place by an event or a scouting feed.
+                packed = avatar.perception.packed
+                if packed is None or packed[0] is not zone or packed[1] != cells:
+                    record = pack_memory(cells, zone.width, zone.height)
+                    avatar.perception.packed = packed = (zone, cells.copy(), record)
+                memory[zone_id] = packed[2]
         player.progress["seen_zones"] = sorted(avatar.seen_zones)
         if avatar.travel and avatar.travel.departed:
             player.progress["travel"] = {"exit": asdict(avatar.travel.exit), "departure": avatar.travel.departure,
