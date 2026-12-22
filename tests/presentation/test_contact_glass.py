@@ -115,3 +115,70 @@ def test_recovery_still_works_and_the_intercom_does_not_open_surgery(city: Conte
     assert 'No bookings here.' in press(r, 'f')
     assert 'Clinic Row' in press(r, 'r')
     assert r.session.id not in r.game.core.progression.clinics.menus
+
+
+@pytest.mark.parametrize('size', [(80, 24), (94, 29), (120, 36), (132, 50)])
+def test_take_a_seat_and_bring_back_an_answer(
+        city: ContentTree, size: tuple[int, int]) -> None:
+    stair = 'stairwell-c-oduya'
+    paper = 'vesper-night-drones'
+    street = 'terraces-blocks'
+    r = Reader(city, street, (69, 26), size, residents=True)
+    pid = r.session.player_id
+    owner = r.game.core.contracts
+    owner.state.engine.completed.setdefault(pid, set()).update((
+        'vesper-first-thing', 'vesper-night-envelope', 'vesper-night-ledger', paper))
+    owner.game.touch(pid)
+    r.player.progress.update(opening={'hints': [], 'done': True},
+                             hints_seen=['shift-runs', 'read-back'])
+    before = r.player.chits_hand, r.player.xp, list(r.player.inventory)
+
+    def visit(zone: str, tile: tuple[int, int]) -> str:
+        place(r.game, r.client, zone, tile)
+        for _ in range(10):
+            r.advance()
+        return press(r, 'e')
+
+    def choices() -> set[str]:
+        return {a['key'] for a in r.display.body.get('actions', ())}
+
+    visit(street, (69, 26))
+    assert not {'m', 'k', 'r'} & choices()
+    press(r, 'escape')
+    r.player.progress['inscriptions'] = {paper: 'neighbour'}
+    visit(street, (69, 26))
+    assert 'm' in choices() and not {'k', 'r'} & choices()
+    assert 'Two knocks' in press(r, 'm')
+    assert 'k' in choices() and not {'r'} & choices()
+    press(r, 'escape')
+    press(r, 'e')
+    act(r.game, r.client, Frame('key', {'k': 'k', 't': 0}))
+    assert r.game.commit_commerce(error=True)
+    for _ in range(6):
+        r.advance()
+    assert r.player.progress['told'][stair] == ['ask-copy']
+    assert not r.player.progress.get('print_order')
+    assert 'keepsake' not in r.display.body
+    paper_front = press(r, 'k')
+    assert all(term in paper_front for term in ('Q then J', 'chip', 'A place on the stairs'))
+    assert r.display.body['keepsake']['picture'] == 'scene-second-cup'
+    assert 'Vat Row' in ' '.join(paper_front.split())
+    assert not {'m', 'k', 'r'} & choices()
+    press(r, 'escape')
+    press(r, 'q')
+    assert 'both signatures' in ' '.join(press(r, 'j').split())
+    press(r, 'escape')
+    visit(ROW, (43, 17))
+    press(r, 'p')
+    assert 'Three in answer' in press(r, 't')
+    press(r, 'escape')
+    assert 'blue one' in visit(street, (69, 26))
+    assert 'r' in choices() and not {'m', 'k'} & choices()
+    assert 'another cup' in ' '.join(press(r, 'r').split())
+    assert not {'m', 'k', 'r'} & choices()
+    press(r, 'escape')
+    assert 'Three cups' in press(r, 'e')
+    saved = Player.from_record(r.player.record())
+    assert saved.progress['told'][stair] == ['ask-copy', 'kettle', 'three']
+    assert saved.progress['print_order'] == [f'print:{stair}:kettle', 'print:test-glass:twice']
+    assert (saved.chits_hand, saved.xp, list(saved.inventory)) == before

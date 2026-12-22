@@ -7,6 +7,18 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "third",
+      "text": "See? Three cups on the shelf now. Upside down for the dust.",
+      "when": ["told stairwell-c-oduya three"],
+      "required": true
+    },
+    {
+      "id": "wash",
+      "text": "Yours is the blue one. Turn it round. There's a chip on this side.",
+      "when": ["told stairwell-c-oduya kettle"],
+      "required": true
+    },
+    {
       "id": "signature",
       "text": "Oh, there you are. You can take the coat off. I did.",
       "when": [
@@ -105,6 +117,18 @@
       "required": true
     },
     {
+      "id": "kettle",
+      "text": "I'll move the bag. Here. The blue one's yours. Mind the chip. I used to knock like that on the test glass on Vat Row. Sometimes they knock back.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "three",
+      "text": "Three? In our house that meant I'm bringing somebody. I'll need another cup.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "ask-quiet",
       "text": "I might take a nap. For weeks I've done it in the chair, coat on. Think of it. Both shoes off.",
       "when": [],
@@ -158,6 +182,36 @@
       "when": [
         "wrote vesper-night-drones neighbour",
         "not_told stairwell-c-oduya ask-copy"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Knock twice on the rail",
+      "hotkey": "k",
+      "ref": "kettle",
+      "invite": "Two knocks and a pause if it's you.",
+      "asks": "Two knocks. A pause.",
+      "when": [
+        "told stairwell-c-oduya ask-copy",
+        "not_told stairwell-c-oduya kettle"
+      ],
+      "keepsake": {
+        "title": "A place on the stairs",
+        "picture": "scene-second-cup",
+        "caption": "You put the blue cup down on your copy. When you pick it up there's a ring through both signatures. Two knocks and a pause on Vat Row."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Tell her about the three knocks",
+      "hotkey": "r",
+      "ref": "three",
+      "invite": "Tell her what came back.",
+      "asks": "I tried your knock on Vat Row. They sent three back.",
+      "when": [
+        "told stairwell-c-oduya kettle",
+        "told test-glass twice",
+        "not_told stairwell-c-oduya three"
       ]
     },
     {
