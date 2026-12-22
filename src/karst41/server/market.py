@@ -53,6 +53,24 @@ def positive(value: int) -> None:
         raise ValueError('Use a positive whole-chit amount.')
 
 
+def listing_terms(price: int, buyout: int | None, expiry: int) -> None:
+    positive(price)
+    if buyout is not None:
+        positive(buyout)
+        if buyout < price:
+            raise ValueError('Buyout must cover the asking price.')
+    if type(expiry) is not int or expiry not in LISTING_EXPIRIES:
+        raise ValueError('Choose 24 hours, 72 hours or seven days.')
+
+
+def bounty_terms(grade: int, chits: int) -> None:
+    if grade < BOUNTY_MIN_TARGET_GRADE:
+        raise ValueError('Nobody pays for a Wake.')
+    positive(chits)
+    if chits < BOUNTY_MIN_CHITS:
+        raise ValueError('A bounty starts at 100 chits.')
+
+
 class Market:
     def __init__(self, origin: str, state: dict[str, Any] | None = None) -> None:
         state = state or {}
@@ -89,13 +107,7 @@ class Market:
 
     def list_item(self, seller: str, item: str, price: int, buyout: int | None,
                   expiry: int, now: float) -> Listing:
-        positive(price)
-        if buyout is not None:
-            positive(buyout)
-            if buyout < price:
-                raise ValueError('Buyout must cover the asking price.')
-        if type(expiry) is not int or expiry not in LISTING_EXPIRIES:
-            raise ValueError('Choose 24 hours, 72 hours or seven days.')
+        listing_terms(price, buyout, expiry)
         if any(v.item == item and v.status == 'open' for v in self.listings.values()):
             raise ValueError('That item is already listed.')
         listing = Listing(self.next_id('listing'), seller, item, price, buyout, now, now + expiry)
@@ -111,16 +123,19 @@ class Market:
     def highest(self, lid: str) -> Bid | None:
         return self.bids.get(self._held.get(lid, ''))
 
-    def bid(self, lid: str, bidder: str, chits: int, now: float) -> tuple[Bid, Bid | None]:
-        listing = self.active(lid, now)
+    def bid_terms(self, listing: Listing, bidder: str, chits: int) -> Bid | None:
         positive(chits)
         if bidder == listing.seller:
             raise ValueError('You cannot bid on your own listing.')
-        previous = self.highest(lid)
+        previous = self.highest(listing.id)
         if chits < (previous.amount + 1 if previous else listing.ask):
             raise ValueError('Bid above the highest bid and cover the asking price.')
         if listing.buyout is not None and chits >= listing.buyout:
             raise ValueError('Use buyout at that price.')
+        return previous
+
+    def bid(self, lid: str, bidder: str, chits: int, now: float) -> tuple[Bid, Bid | None]:
+        previous = self.bid_terms(self.active(lid, now), bidder, chits)
         bid = Bid(self.next_id('bid'), lid, bidder, chits, now)
         if previous:
             previous.status = 'outbid'
@@ -204,11 +219,7 @@ class Bounties:
         return {'serial': self.serial, 'rows': [asdict(v) for v in self.rows.values()]}
 
     def post(self, poster: str, target: str, grade: int, chits: int, now: float) -> Bounty:
-        if grade < BOUNTY_MIN_TARGET_GRADE:
-            raise ValueError('Nobody pays for a Wake.')
-        positive(chits)
-        if chits < BOUNTY_MIN_CHITS:
-            raise ValueError('A bounty starts at 100 chits.')
+        bounty_terms(grade, chits)
         self.serial += 1
         row = Bounty(f'{self.origin}:bounty:{self.serial}', poster, target, chits, now + BOUNTY_SECONDS)
         self.rows[row.id] = row

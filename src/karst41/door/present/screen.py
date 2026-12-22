@@ -285,7 +285,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'menu' and body.get('papers') and papers.render(buffer, body, layout, paint):
         pass
     elif (kind == 'menu' and body.get('exchange_board')
-          and exchange.render(buffer, body, layout.full_text_area, paint)):
+          and exchange.render(buffer, body, layout.full_text_area, paint,
+                              covered=bool(toast and not notice_in_header))):
         pass
     elif kind == 'menu' and body.get('kit') and kit.inspect(buffer, body, layout, paint):
         pass

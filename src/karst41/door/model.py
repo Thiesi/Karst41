@@ -741,7 +741,8 @@ class Display:
         shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
         return bool(self.confirm_exit or self.prompt or self.key_prompt
                     or shown.get('me', {}).get('channel') or shown.get('hazards')
-                    or not self.notice_hold and shown.get('objective') and shown.get('street')
+                    or not self.notice_hold and (shown.get('exchange_board')
+                                                 or shown.get('objective') and shown.get('street'))
                     or (shown.get('target') or {}).get('relation') in ('hostile', '!')
                     or any(line.get('kind') in ('danger', 'combat')
                            and not present_chrome.released(present_chrome.seconds(line), self.danger_release())

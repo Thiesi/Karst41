@@ -1190,6 +1190,15 @@ current detail view without spending resources or selecting a different
 row. The player's chosen hotkey opens the concrete cost/consequence
 preview; confirmation is the last action only where irreversible.
 
+The local market experiment binds Y to one server quote. Keep
+the character, balance, item and its condition, current bid, other
+party where applicable and absolute expiry on the server. Send
+only the public name and terms, buyer's own debit and amount
+already held. A clock tick changes a named countdown, never the
+terms. Recheck when presenting, accepting and starting a queued
+transaction. Withdraw Y if the quote lapses. The quote is transient
+and never read from a frame.
+
 `ZoneView` and `LatticeView` add `objective` (next action, target, cost,
 progress, retry rule), `hazards[]` (scope, warning, active duration,
 escape), `service` (state, allocation, expiry) and `escape` (available

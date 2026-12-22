@@ -745,6 +745,13 @@ empty board. Show bid, buyout and cancellation only for a suitable
 open listing. The transaction still checks the current terms.
 Use the sale record for the item and its picture once it has
 changed hands. Never identify a bounty poster or another bidder.
+At confirmation keep the picture where it fits. On a listing show
+duration and both net returns. On a bid or buyout show the money
+already held, any further debit and the bank balance afterwards.
+Offer no confirmation after the terms change. Use the short
+confirmation interval for the caller's own action and keep the
+receipt in history. If a separate notice needs the bottom row,
+keep the applicable choices on the desk.
 
   A workshop lists learned schematics with carried/required salvage,
   Fabrication minimum and quality range (game design 8.4). F starts a

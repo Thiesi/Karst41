@@ -8,7 +8,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.interaction import Interaction, object_interaction
 from karst41.server.loop import TickContext
 from karst41.server.items import ItemInstance
-from karst41.server.market import Listing
+from karst41.server.market import Listing, bounty_terms, listing_terms
 from karst41.server.protocol import Frame
 from karst41.server.quality import detail
 from karst41.server.rules.market import BOUNTY_MIN_TARGET_GRADE, LISTING_EXPIRIES, MARKET_ACTION_SECONDS, fee
@@ -20,6 +20,24 @@ from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
 
 # Terminal UI 4: bound each view while retaining the full market history.
 MENU_PAGE_ROWS = 12
+DURATIONS = ('24 hours', '72 hours', 'Seven days')
+
+
+@dataclass(frozen=True)
+class Quote:
+    """Held only on the server. In particular never publish the bid ID."""
+
+    caller: str
+    bank: int
+    title: str
+    subject: str
+    amounts: tuple[tuple[str, int], ...]
+    note: str
+    picture: str = ''
+    item: ItemInstance | None = None
+    other: str = ''
+    high_id: str = ''
+    expires: float | None = None
 
 
 @dataclass
@@ -33,7 +51,7 @@ class Panel:
     sort: str = 'price'
     selected: str = ''
     form: dict[str, Any] = field(default_factory=dict)
-    confirmation: tuple[str, dict[str, Any], str] | None = None
+    confirmation: tuple[str, dict[str, Any], Quote] | None = None
 
 
 class Views:
@@ -107,6 +125,8 @@ class Views:
                 self.label(v.seller)]} for v in listings]
 
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
+        if panel.confirmation:
+            return [{'id': 'confirm', 'cells': [panel.confirmation[2].title]}]
         owner, pid = self.owner, session.player_id
         player = owner.game.players[pid]
         if panel.kind == 'terminal':
@@ -119,8 +139,7 @@ class Views:
                     {'id': 'collect', 'cells': ['Collect', 'Your protected market deliveries']},
                     {'id': 'forecast', 'cells': ['Forecasts', 'City events and held information']}]
         if panel.kind == 'expiry':
-            return [{'id': str(seconds), 'cells': [label]} for seconds, label in zip(
-                LISTING_EXPIRIES, ('24 hours', '72 hours', 'Seven days'))]
+            return [{'id': str(s), 'cells': [label]} for s, label in zip(LISTING_EXPIRIES, DURATIONS)]
         if panel.kind == 'items':
             return [{'id': iid, 'cells': [owner.commerce.content.items[owner.commerce.items[iid].template].name,
                     f'{owner.commerce.items[iid].quality:.0%}']} for iid in player.inventory
@@ -174,7 +193,131 @@ class Views:
             board.update(group=panel.class_.replace('_', ' '), order=panel.sort)
         return board
 
+    def quote(self, session: Session, action: str, args: dict[str, Any]) -> Quote:
+        owner = self.owner
+        pid = session.player_id
+        player = owner.game.players[pid]
+        bank = player.chits_bank
+        other = high_id = picture = ''
+        expires = item = None
+        amounts: list[tuple[str, int]] = []
+
+        def debit(label: str, total: int, held: int = 0) -> None:
+            due = total - held
+            if due > bank:
+                raise ValueError(f'You need {due} banked chits. You have {bank}.')
+            amounts.append((label, total))
+            if held:
+                amounts.extend([('Already held', held), ('From your bank now', due)])
+            amounts.append(('Bank after', bank - due))
+
+        if action == 'post':
+            target = owner.game.players[args['target']]
+            if (target.origin != player.origin or target.id in owner.game.deleting
+                    or target.id in owner.game.unread_ids):
+                raise ValueError('Choose a character on this origin.')
+            bounty_terms(target.grade, args['chits'])
+            other, title = target.id, 'POST A BOUNTY'
+            subject = f'{self.label(other)}\nGrade {target.grade}'
+            debit('Bounty', args['chits'])
+            note = 'Your name stays off the board. The usual combat rules apply.'
+        elif action in ('list', 'collect'):
+            item = owner.commerce.items[args['item']]
+            if action == 'list':
+                if not owner.listable(player, item):
+                    raise ValueError('Choose a loose item in your kit.')
+                price, buy = args['price'], args['buyout']
+                listing_terms(price, buy, args['expiry'])
+                duration = DURATIONS[LISTING_EXPIRIES.index(args['expiry'])]
+                title = 'LIST FOR ' + duration.upper()
+                amounts.extend([('Asking price', price), ('Net at ask', price - fee(price))])
+                if buy is not None:
+                    amounts.extend([('Buyout', buy), ('Buyout net', buy - fee(buy))])
+                note = 'Kestrel takes a 5% fee, rounded up. A bid locks the sale.'
+                if buy is None:
+                    note = 'No buyout. ' + note
+            else:
+                entries = owner.lat.interlock.state.get('impounds', {}).get(pid, {}).get('items', {})
+                if entries.get(item.id, {}).get('source') != 'market' or item.owner != 'impound:' + pid:
+                    raise ValueError('Choose your own market delivery.')
+                title = 'COLLECT'
+                note = 'No fee. If you cannot carry it, the item stays here.'
+            subject = self.item_text(item)
+        else:
+            sale = owner.market.active(args['listing'], owner.now())
+            other, expires = sale.seller, sale.expires_at
+            high = owner.market.highest(sale.id)
+            high_id = high.id if high else ''
+            item = owner.commerce.items[sale.item]
+            shown = self.listing_item(sale)
+            if item.owner != 'market' or replace(item, owner=shown.owner) != shown:
+                raise ValueError('The goods have changed. Choose again.')
+            subject = self.item_text(item)
+            if action == 'cancel':
+                if pid != other or high:
+                    raise ValueError('You can only cancel your own listing before anyone bids.')
+                title = 'TAKE BACK'
+                note = 'The item returns to your kit. Its weight counts again.'
+            else:
+                subject += '\nSeller ' + self.label(other)
+                held = high.amount if high and high.bidder == pid else 0
+                if action == 'bid':
+                    owner.market.bid_terms(sale, pid, args['chits'])
+                    title = 'BID'
+                    debit('Bid', args['chits'], held)
+                    note = 'If someone bids higher, the bank gives you the money back.'
+                elif action == 'buyout' and sale.buyout is not None and pid != other:
+                    title = 'BUY OUT'
+                    debit('Buyout total', sale.buyout, held)
+                    note = 'C collects it free at a terminal or Kestrel bank.'
+                else:
+                    raise ValueError('That listing is unavailable.')
+            subject += f'\nAsk {sale.ask}    Buyout {sale.buyout or "none"}'
+            if high and high.bidder != pid:
+                subject += f'    Highest bid {high.amount}'
+        if item:
+            picture = owner.commerce.content.items[item.template].illustration
+            item = replace(item)  # Keep the condition as it was, even after an in-place change.
+        return Quote(pid, bank, title, subject, tuple(amounts), note, picture, item, other, high_id, expires)
+
+    def current(self, session: Session, action: str, args: dict[str, Any], quote: Quote) -> bool:
+        try:
+            return self.quote(session, action, args) == quote
+        except (ValueError, KeyError):
+            return False
+
+    def offer(self, session: Session, panel: Panel, action: str, **args: Any) -> None:
+        panel.confirmation = action, args, self.quote(session, action, args)
+
+    def receipt(self, session: Session, panel: Panel) -> dict[str, Any]:
+        action, args, quote = panel.confirmation
+        rows = self.rows(session, panel)
+        board = self.exchange_board(session, panel, 1, 0)
+        board['kind'] = 'confirm'
+        if not self.current(session, action, args, quote):
+            # Leave no Y on an expired quote, even when the row now
+            # belongs to someone else. The caller can still back out.
+            heading = 'TERMS CHANGED'
+            note = 'Nothing transferred. Esc/B returns to the street.'
+            body = menu(heading, rows, 0, note, 'Esc/B back')
+            body['actions'] = []
+            board.update(subject=heading, amounts=[], note=note)
+        else:
+            amounts = [f'{label}: {amount}.' for label, amount in quote.amounts]
+            detail = '\n'.join([quote.subject, *amounts, quote.note])
+            body = menu(quote.title, rows, 0, detail, 'Y confirm  Esc/B returns')
+            body['actions'] = [{'key': 'y', 'label': 'confirm'}]
+            board.update(subject=quote.subject, amounts=[list(pair) for pair in quote.amounts],
+                         note=quote.note, picture=quote.picture)
+            if quote.expires is not None:
+                board['clock'] = f'Expiry: {max(0, ceil(quote.expires - self.owner.now()))} s'
+        body['clear_prompt'] = True
+        body['exchange_board'] = board
+        return body
+
     def body(self, session: Session, panel: Panel) -> dict[str, Any]:
+        if panel.confirmation:
+            return self.receipt(session, panel)
         if panel.kind == 'market':
             listings = self.listings(session, panel)
             total = len(listings)
@@ -203,14 +346,16 @@ class Views:
             picture = self.listing_template(listing).illustration
             yours = ' (yours)' if highest and highest.bidder == session.player_id else ''
             details = [self.item_text(item), 'Seller ' + self.label(listing.seller),
-                       f'Ask {listing.ask}    Buyout {listing.buyout or "none"}',
-                       f'Highest bid {highest.amount if highest else "none"}{yours}']
+                       f'Ask {listing.ask}    Buyout {listing.buyout or "none"}']
             if listing.status == 'sold':
                 details.append(f'Sold for {listing.price} chits. Your bank received {listing.price - fee(listing.price)}.')
+                details.append(f'Kestrel fee {fee(listing.price)}.')
             elif listing.status != 'open':
                 details.append('Listing ' + listing.status + '.')
-            elif listing.seller == session.player_id:
-                details.append('A bid locks this item in the market.' if highest else 'K takes this item back.')
+            else:
+                details.append(f'Highest bid {highest.amount if highest else "none"}{yours}')
+                if listing.seller == session.player_id:
+                    details.append('A bid locks this item in the market.' if highest else 'K takes this item back.')
             text = '\n'.join(details)
         elif panel.kind in ('items', 'collect'):
             if row:
@@ -240,9 +385,6 @@ class Views:
             text, actions = 'Public services. Jacking leaves your body here.', 'M market  O bounty  J jack  C collect  V forecast  Esc/B'
             if self.notices(session, panel):
                 actions = 'N notices  '+actions
-        if panel.confirmation:
-            text = panel.confirmation[2]+'\nY confirms. Esc/B returns without a transfer.'
-            actions = 'Y confirm  Esc/B returns'
         empty = {'bounties': 'No active bounties.', 'items': 'No goods to list.',
                  'collect': 'No deliveries waiting.'}.get(panel.kind, 'No entries.')
         if panel.kind == 'market':
@@ -261,9 +403,8 @@ class Views:
             'expiry': [('enter', 'choose')]}[panel.kind]
         if not rows and panel.kind in ('items', 'collect'):
             keys = []
-        body['actions'] = [{'key': k, 'label': label} for k, label in
-                           ([('y', 'confirm')] if panel.confirmation else keys)]
-        if body['actions'] and body['actions'][0]['key'] == 'n' and panel.kind == 'terminal' and not panel.confirmation:
+        body['actions'] = [{'key': k, 'label': label} for k, label in keys]
+        if body['actions'] and body['actions'][0]['key'] == 'n' and panel.kind == 'terminal':
             # Presentation lead (#378 7446340174): the Notices row is under the cursor and
             # the bottom line names N, so the panel's own key row lets it go first.
             body['actions'][0]['yields'] = True
@@ -271,10 +412,9 @@ class Views:
             'bounties': ['Name / handle', 'Chits', 'Posters'], 'targets': ['Name', 'Handle', 'Grade'],
             'items': ['Item', 'Quality'], 'collect': ['Item', 'Collection'],
             'terminal': ['Service', 'Use'], 'expiry': ['Duration']}[panel.kind]
-        if not panel.confirmation:
-            body['exchange_board'] = self.exchange_board(session, panel, total, cursor)
-            if picture:
-                body['exchange_board']['picture'] = picture
+        body['exchange_board'] = self.exchange_board(session, panel, total, cursor)
+        if picture:
+            body['exchange_board']['picture'] = picture
         body['clear_prompt'] = session.id not in self.prompts
         return body
 
@@ -326,21 +466,24 @@ class Views:
             else:
                 panel.kind, panel.cursor = 'expiry', 0
         elif field == 'bid':
-            panel.confirmation = 'bid', {'listing': panel.selected, 'chits': amount}, f'Hold {amount} banked chits for this bid?'
+            self.offer(session, panel, 'bid', listing=panel.selected, chits=amount)
         else:
-            panel.confirmation = 'post', {'target': panel.selected, 'chits': amount}, f'Post {amount} banked chits on {self.label(panel.selected)}?'
+            self.offer(session, panel, 'post', target=panel.selected, chits=amount)
 
-    def submit(self, session: Session, action: str, args: dict[str, Any], tick: int) -> None:
+    def submit(self, session: Session, action: str, args: dict[str, Any], tick: int,
+               quote: Quote | None = None) -> None:
         if not session.allow('market', tick, MARKET_PER_SECOND, MARKET_ACTION_SECONDS):
             raise ValueError('One market or bounty action per second.')
-        self.owner.request(session, action, args)
+        self.owner.request(session, action, args, quote=quote)
 
     def act(self, session: Session, panel: Panel, key: str, row: str, tick: int) -> None:
         owner = self.owner
         if panel.confirmation:
             if key == 'y':
-                action, args, _ = panel.confirmation
-                self.submit(session, action, {**args, 'terminal': panel.terminal}, tick)
+                action, args, quote = panel.confirmation
+                if not self.current(session, action, args, quote):
+                    raise ValueError('Terms changed. Nothing transferred.')
+                self.submit(session, action, {**args, 'terminal': panel.terminal}, tick, quote)
                 panel.confirmation = None
                 panel.kind = 'bounties' if action == 'post' else 'collect' if action == 'collect' else 'market'
             return
@@ -364,19 +507,12 @@ class Views:
                 panel.kind, panel.cursor = choice, 0
             return
         if panel.kind == 'expiry' and key == 'enter' and row:
-            panel.form['expiry'] = int(row)
-            price, buyout = panel.form['price'], panel.form['buyout']
-            net = f'Net at ask: {price-fee(price)}.'
-            if buyout is not None:
-                net += f' Buyout net: {buyout-fee(buyout)}.'
-            panel.confirmation = 'list', dict(panel.form), (
-                f'List for {price}; buyout {buyout or "none"} chits?\n{net}\n'
-                '5% fee, rounded up. Final bid may rise.')
+            self.offer(session, panel, 'list', **panel.form, expiry=int(row))
         elif panel.kind == 'items' and key == 'enter' and row:
             panel.form = {'item': row}
             self.prompt(session, 'price', 'Asking chits')
         elif panel.kind == 'collect' and key in ('enter', 'c') and row:
-            panel.confirmation = 'collect', {'item': row}, 'Collect this market delivery? No fee.'
+            self.offer(session, panel, 'collect', item=row)
         elif panel.kind == 'targets' and key == 'enter' and row:
             if owner.game.players[row].grade < BOUNTY_MIN_TARGET_GRADE:
                 raise ValueError('Nobody pays for a Wake.')
@@ -400,11 +536,7 @@ class Views:
                 panel.selected = row
                 self.prompt(session, 'bid', 'Bid chits')
             elif key in ('u', 'k') and row:
-                listing = owner.market.listings[row]
-                if key == 'u' and listing.buyout is None:
-                    raise ValueError('This listing has no buyout.')
-                action = 'buyout' if key == 'u' else 'cancel'
-                panel.confirmation = action, {'listing': row}, f'Buyout total {listing.buyout} chits. Your existing bid escrow counts toward it.' if key == 'u' else 'Cancel this unsold listing? Its weight returns to your inventory.'
+                self.offer(session, panel, 'buyout' if key == 'u' else 'cancel', listing=row)
 
     def available(self, session: Session) -> bool:
         return (self.owner.commerce.ready(session) and not session.pending_prompts

@@ -155,22 +155,74 @@ def lots(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> boo
     return True
 
 
-def render(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+def receipt(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """One item stays under the glass from the table through the sale.
+    Separate the extra debit from the bid that is already held.
+    """
+    board = body['exchange_board']
+    picture = board.get('picture')
+    amounts = board['amounts']
+    # Try the picture, reserving room for full names even at 80 columns.
+    # A long description can use its space. A price never gets shortened.
+    art = paint.pictures.whole(picture, area.width - 38, area.height) if picture else None
+    beside = min(57, area.width - art.width - 3) if art else 0
+    for width in (beside, min(80, area.width)):
+        if width <= 0:
+            continue
+        words = wrap_text(board['subject'], width)
+        needed = len(words) + len(amounts)
+        if needed > area.height:
+            continue
+        table = max((display_width(label) + len(str(amount)) + 6 for label, amount in amounts), default=0)
+        if table > width:
+            continue
+        if art and width == beside:
+            x = area.x + (area.width - width - 3 - art.width) // 2
+            stamp(buf, Rect(x, area.y, art.width, area.height), picture, paint)
+            x += art.width + 3
+        else:
+            width = max(table, min(43, width), *map(display_width, words))
+            x = area.x + (area.width - width) // 2
+
+        gap = min(3, area.height - needed) if amounts else 0
+        y = area.y + (area.height - needed - gap) // 2
+        for i, line in enumerate(words):
+            buf.put(x, y, line, paint('paper_light' if not i else 'panel_text', bold=i == 0))
+            y += 1
+        if gap:
+            buf.put(x, y + gap // 2, '─' * width, paint('panel_rule'))
+            y += gap
+        for i, (label, amount) in enumerate(amounts):
+            last = i == len(amounts) - 1
+            buf.put(x, y, spaced(label, f'{amount} ch', width),
+                    paint('paper_light' if last else 'panel_text', bold=last))
+            y += 1
+        return True
+    return False
+
+
+def render(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint, *, covered: bool = False) -> bool:
     board = body['exchange_board']
     width, height = min(108, area.width), min(27, area.height)
     x = area.x + (area.width - width) // 2
     y = area.y + (area.height - height) // 2
     inner = Rect(x, y + 2, width, height - 4)
-    if board['kind'] == 'terminal':
+    if board['kind'] == 'confirm':
+        draw = receipt
+        controls = board['note']
+    elif board['kind'] == 'terminal':
         draw = services
         controls = '↑↓ select     Enter open     Esc/B back'
     elif not board['total']:
         draw = vacant
-        controls = ('L list an item     M switch lists     C check deliveries'
-                    if board['kind'] == 'market' else 'Esc/B return to the street')
+        controls = ''
     else:
         draw = lots
-        controls = '↑↓ select     PgUp/PgDn move     Esc/B back' if board['total'] > 1 else 'Esc/B back'
+        controls = '↑↓ select     PgUp/PgDn move' if board['total'] > 1 else ''
+    # A warning may need the whole footer. Move the usable keys onto
+    # the desk while that is true, even when it would usually be blank.
+    if covered and board['kind'] not in ('terminal', 'confirm'):
+        controls = body['hint']
     if display_width(controls) > width or not draw(buf, body, inner, paint):
         return False
     head = spaced(clean_text(board['address']), f"BANK   {board['bank']} ch", width)
@@ -179,9 +231,20 @@ def render(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> b
     if board['kind'] == 'market':
         line = f" F class   {board['group']}     S sort   {board['order']} "
         buf.put(x + 2, y + 1, truncate(line, width - 4), paint('key_text'))
-    buf.put(x, inner.bottom, '─' * width, paint('panel_rule'))
+    if board['kind'] == 'confirm':
+        if covered:
+            buf.put(x + 2, y + 1, ' ' + body['hint'] + ' ', paint('key_text', bold=True))
+        if clock := board.get('clock'):
+            timer = ' ' + remaining(clock) + ' left '
+            buf.put(x + width - len(timer) - 2, y + 1, timer, paint('panel_label'))
+        buf.put(x, inner.bottom, '─' * width, paint('panel_rule'))
+        buf.put(x, inner.bottom + 1, controls, paint('panel_text'))
+        return True
     count = f"{board['number']} / {board['total']}" if board['total'] else ''
     if body['pages'] > 1:
         count = f"Page {body['page']} / {body['pages']}     " + count
+    if display_width(controls) + 1 + len(count) > width:
+        count = ''
+    buf.put(x, inner.bottom, '─' * width, paint('panel_rule'))
     buf.put(x, inner.bottom + 1, spaced(controls, count, width), paint('key_text'))
     return True
