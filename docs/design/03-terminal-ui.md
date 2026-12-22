@@ -501,6 +501,13 @@ kind is told apart by colour alone.
   parts with a space after a part that ends in `.`, `!`, `?` or `…`,
   optionally followed by closing quotes or brackets. It joins with `; `
   after any other part, so it never shows `.;` (S48c2).
+- **Local experiment pending adoption.** Sometimes the last thing
+  you hear is half a thought. If only one line of a speech would
+  survive the selection below, try the two adjacent lines of that
+  beat under one speaker's name. They must come from the same
+  speaker and fit whole in their original order. Never displace
+  another line, even for this. They remain two entries in the log
+  and in scrollback.
 - Danger lines never coalesce with other kinds, and no other line pushes
   a danger or combat line out of the visible log within 10 seconds.
   The protection ends early once the line's source can no longer act on
@@ -729,6 +736,15 @@ the authoritative cursor across pages; the selected row and detail pane
 stay together. Listing history remains stored without growing each view
 frame beyond the protocol limit. The page count includes retained own
 listings, so sellers can inspect earlier outcomes.
+
+**Local experiment pending adoption.** Each service has a letter
+next to its row. The terminal names the actual desk. The market
+shows the caller's bank, listing count, active filter and order.
+List, collect, class, sort and own listings are available on an
+empty board. Show bid, buyout and cancellation only for a suitable
+open listing. The transaction still checks the current terms.
+Use the sale record for the item and its picture once it has
+changed hands. Never identify a bounty poster or another bidder.
 
   A workshop lists learned schematics with carried/required salvage,
   Fabrication minimum and quality range (game design 8.4). F starts a
@@ -966,6 +982,20 @@ the character by name in a private conversation and in the parting
 speech after signing. The delay before another voice includes the
 words that particular caller heard. Count the greeting in the
 smallest window even on the way out of the Hall.
+
+A caller can type a short local route while the service is changing
+pages. Allow at most two seconds for the whole run. From a closed
+conversation, M opens the map. W opens the list of places. R on either
+of those pages goes to the duty sheet. A number chooses one of the
+listed rows, Enter asks to walk there, and > can quicken the walk.
+The door waits for each corresponding view from the same street,
+including the selected row and position. Ordinary menu revisions
+still apply. No other keys are held. Changing direction, cutting
+to another view, opening a prompt or losing sync drops the run.
+
+At a public terminal, show F9 when the service advertises it.
+When E, J and F9 all apply to the same desk on a lesson row, say
+its name once if room is short. Use the actual keys in both maps.
 
 G lists crewmates once, including the caller, with room for an invitation.
 The larger layout
