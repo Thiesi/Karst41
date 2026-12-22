@@ -22,6 +22,8 @@
       ],
       "badge": "Plaza",
       "stamp": "Ex",
+      "cable": "An ear on every line. Try the operator.",
+      "cable_picture": "plaza-exchange",
       "label": "Plaza Exchange",
       "dialogue": "plaza-operator"
     },
@@ -58,6 +60,7 @@
         "lat-core-c11"
       ],
       "badge": "Vats",
+      "cable": "You feel the pull of a hospital corner.",
       "label": "Vatside uplink",
       "uplink": {
         "sector": "lat-vatside",
@@ -77,6 +80,7 @@
         "lat-core-c12"
       ],
       "badge": "Tram",
+      "cable": "You taste iron.",
       "label": "Tramyard uplink",
       "uplink": {
         "sector": "lat-tramyard",
@@ -155,6 +159,7 @@
       ],
       "badge": "Blocks",
       "stamp": "RES",
+      "cable": "Chalk numbers all the way up the insulation.",
       "label": "Terraces uplink",
       "uplink": {
         "sector": "lat-terraces",
@@ -175,6 +180,7 @@
       ],
       "badge": "Sodium",
       "stamp": "ROW",
+      "cable": "A low note from the bars on Sodium Row.",
       "label": "Sodium Row uplink",
       "uplink": {
         "sector": "lat-sodium-row",
@@ -238,6 +244,8 @@
       ],
       "badge": "WARDEN",
       "stamp": "LAW",
+      "cable": "Bounties in ink. Faces in pencil.",
+      "cable_picture": "plaza-camera",
       "label": "Precinct entrance",
       "access": "public",
       "core_id": "lat-precinct"
@@ -257,6 +265,7 @@
       ],
       "badge": "SIGNAL",
       "stamp": "RAIL",
+      "cable": "This is where a signal can hold a car.",
       "label": "Tram Signal entrance",
       "access": "public",
       "core_id": "lat-tram-signal"
@@ -276,6 +285,7 @@
       ],
       "badge": "LEDGER",
       "stamp": "CIV",
+      "cable": "A name here can put food on a counter.",
       "label": "Civic Ledger entrance",
       "core_id": "lat-civic-ledger",
       "access": "public"
@@ -295,6 +305,7 @@
       ],
       "badge": "KESTREL",
       "stamp": "BANK",
+      "cable": "The shutters and the vault share a line.",
       "label": "Kestrel Branch entrance",
       "access": "public",
       "core_id": "lat-kestrel-branch"
@@ -344,6 +355,7 @@
         "lat-core-c26"
       ],
       "badge": "Lost",
+      "cable": "A little brass hook. No coat.",
       "label": "Lost property"
     },
     {
@@ -360,6 +372,8 @@
         "lat-core-c27"
       ],
       "badge": "Screen",
+      "cable": "You feel the heat off the face in the square.",
+      "cable_picture": "plaza-time",
       "label": "Plaza screen",
       "stamp": "Face"
     },
@@ -394,6 +408,7 @@
         "lat-core-c29"
       ],
       "badge": "Depart",
+      "cable": "The enamel is chipped where the cars meet.",
       "label": "Tram Signal Bus",
       "stamp": "Time"
     },
@@ -411,6 +426,8 @@
         "lat-core-c30"
       ],
       "badge": "Annex",
+      "cable": "You can ring the clerk who issues the chits.",
+      "cable_picture": "plaza-office",
       "label": "Civic Hall Annex",
       "stamp": "Ann",
       "dialogue": "ration-clerk"
@@ -445,6 +462,7 @@
         "lat-core-c32"
       ],
       "badge": "Tills",
+      "cable": "The springs remember which way change rolls.",
       "label": "Cash drawers",
       "stamp": "Till"
     },
@@ -478,6 +496,8 @@
         "lat-core-c34"
       ],
       "badge": "Slips",
+      "cable": "Yesterday's numbers show through the roll.",
+      "cable_picture": "under-roll",
       "label": "Queue slips",
       "stamp": "Stub"
     },
@@ -495,6 +515,7 @@
         "lat-core-c35"
       ],
       "badge": "Pump",
+      "cable": "A wet thumbprint inside the casing.",
       "label": "Fountain pump"
     },
     {
@@ -511,6 +532,7 @@
         "lat-core-c36"
       ],
       "badge": "Signs",
+      "cable": "Loops where the pen has stopped to think.",
       "label": "Signatures",
       "stamp": "Sign"
     },

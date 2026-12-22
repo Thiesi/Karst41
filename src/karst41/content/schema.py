@@ -565,6 +565,10 @@ class Cell:
     """Short lettering on the wire. The caption always has the full label."""
     stamp: str = ""
     """The same destination in the four spaces beside an 80-column glyph."""
+    cable: str = ""
+    """A public inscription beneath the links when standing on this cell."""
+    cable_picture: str = ""
+    """Public mark beside the key, under the same conditions."""
 
     @property
     def access_kind(self) -> str:

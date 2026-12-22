@@ -22,6 +22,8 @@
       ],
       "badge": "Super",
       "stamp": "A",
+      "cable": "The mouthpiece is warm. Try the bell.",
+      "cable_picture": "block-tally",
       "label": "Block A Super",
       "dialogue": "stair-bell"
     },
@@ -38,6 +40,7 @@
         "lat-terraces-c10"
       ],
       "badge": "Core",
+      "cable": "This line runs under the fountain in the Plaza.",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -78,6 +81,7 @@
       ],
       "badge": "BLOCK",
       "stamp": "SUP",
+      "cable": "Doors, rent and the things they take for rent.",
       "label": "Block Super entrance",
       "access": "public",
       "core_id": "lat-block-super"
@@ -95,6 +99,7 @@
         "lat-terraces-c13"
       ],
       "badge": "POST",
+      "cable": "The outpost has a book of its own.",
       "label": "Terrace Outpost entrance",
       "access": "public",
       "core_id": "lat-terrace-outpost"
@@ -145,6 +150,7 @@
         "lat-terraces-c16"
       ],
       "badge": "Tanks",
+      "cable": "All that water, one floor over your head.",
       "label": "Roof tanks",
       "stamp": "Tank"
     },
@@ -178,6 +184,8 @@
         "lat-terraces-c18"
       ],
       "badge": "Buzzers",
+      "cable": "One bell downstairs. Too many ways to ring it.",
+      "cable_picture": "block-conduit",
       "label": "Bells and buzzers",
       "stamp": "Bell"
     },
@@ -196,6 +204,7 @@
       ],
       "badge": "StairC",
       "stamp": "C",
+      "cable": "This wire pulls the bolt on the parcel hatch.",
       "label": "Stairwell C cabinet",
       "access": "public",
       "core_id": "lat-stairwell-c"
@@ -214,6 +223,7 @@
         "lat-terraces-c20"
       ],
       "badge": "Postbox",
+      "cable": "A felt pad stops the clack in the flats above.",
       "label": "Parcel relay",
       "stamp": "Mail"
     },
@@ -280,6 +290,7 @@
         "lat-terraces-c24"
       ],
       "badge": "Steps",
+      "cable": "In chalk, a list of the steps that squeak.",
       "label": "Service stair",
       "stamp": "Back"
     },
@@ -296,6 +307,8 @@
         "lat-terraces-c25"
       ],
       "badge": "Wash",
+      "cable": "The counter smells of soap and old coins.",
+      "cable_picture": "block-sheets",
       "label": "Laundry tokens"
     },
     {
@@ -312,6 +325,7 @@
         "lat-terraces-c26"
       ],
       "badge": "Water",
+      "cable": "Lime builds a white lip round the ferrule.",
       "label": "Pump return",
       "stamp": "Hose"
     },
@@ -329,6 +343,7 @@
         "lat-terraces-c27"
       ],
       "badge": "Heat",
+      "cable": "Someone has hung a glove here to dry.",
       "label": "Heating line"
     },
     {

@@ -189,6 +189,15 @@ the notes the content holds; a save without it reads as none shown.
 may satisfy a Halvard gate's key-program requirement; it never replaces
 an item, event, discovery or story requirement.
 
+**Local experiment only.** A public cell's optional `cable` is one
+inscription of up to 48 printable ASCII characters. A matching
+`cable_picture` may name an existing public picture. A core can
+lend it its public seal. Only the occupied, known cell in the
+sector view can send the inscription. Hide it on an offline core.
+These marks describe connections and workmanship. They never quote
+a private room, reveal live contents or transmit a person's words
+across a map.
+
 `core_placeholder: true` explicitly marks an unavailable entrance, with a
 `planned_core` slug instead of a live `core_id`. This is declared staged
 content, not a missing reference silently accepted by the loader. Normal

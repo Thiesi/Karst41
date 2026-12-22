@@ -2068,3 +2068,35 @@ painfully clear. Both people had to be able to make a decision.
   `056549c0f2186b7a`. With them it gives `a58d53ef803455b5`. No
   changes to the verbs, labels, handlers, actions or the original
   reference. The branch continues to check the full result.
+* `3ae7b325` lets the doctor use the name you wrote down. I tried
+  a 24-cell name in a shared room, a write in progress and a
+  refused write. The words of the page stay in the book as authored.
+  The name and its added reading time belong to one caller.
+  After signing, ask her to say it again.
+* `5dcb7c87` includes the work board check above and the same two
+  blanks in the exit fixture. 106 tests. `cb32212c` adds the missing
+  true and false cases for `sign_reads` to the closed vocabulary
+  test. Of 316 script and dialogue tests it had been the sole
+  failure. 67 dialogue and sign tests passed with the additional
+  cases.
+* `f50e7228` gives Vantongeren, the porter, the vat technician and
+  the noodle counter a second shift of conversation. I heard one
+  line three times while I thought about my name. The same calls
+  to the speaker and the same 90-second limit now pick from five
+  lines. 159 checks including the full S43 street comparisons.
+* I tried three ways of lettering the cables in the Lattice,
+  including a plain line and a little offset contact. A strip
+  between the links and the log reads like the band on a cable.
+  There's a place on it for the sound of the pumps or a clue about
+  the switch that operates six signs. Fifty-one contacts on the
+  four opening networks. Sixteen name a street drawing. At a core
+  there's also the cabinet's own seal. No new drawing in the
+  login frame.
+* The contents of the old mechanics comparison still match exactly
+  when removing just the two new fields, `cable` and
+  `cable_picture`. Same rules, movement and inputs. The earlier
+  digest starts `20685203986d90fc`, the complete new one
+  `de27cbb0f17d14b2`. A test checks what leaves the service when
+  you stand on a live contact, a neighbour picks up a different
+  line, the cabinet closes and you enter the core. At 80 columns
+  both rows of links and the job mark can displace an inscription.

@@ -958,6 +958,13 @@ class _Validator:
                 if cell.stamp and (not cell.badge or len(cell.stamp) > 4 or not cell.stamp.isascii()
                                    or not cell.stamp.isprintable() or cell.stamp != cell.stamp.strip()):
                     self.report(*owner, "compact badge takes up to four plain characters", cell.id)
+                if cell.cable or cell.cable_picture:
+                    if (cell.access_kind != "public" or cell.core_placeholder
+                            or cell.cable != cell.cable.strip() or not 1 <= len(cell.cable) <= 48
+                            or not cell.cable.isascii() or not cell.cable.isprintable()):
+                        self.report(*owner, "a public cable takes one plain line of up to 48 characters", cell.id)
+                    if cell.cable_picture:
+                        self.ref("pictures", cell.cable_picture, owner, "cable picture", cell.id)
                 if cell.note or cell.note_when:  # #316 G3: a copy left in the cell.
                     if not cell.note or cell.note != cell.note.strip() or len(cell.note.splitlines()) > 1:
                         self.report(*owner, 'a cell note is one line without outer spaces', cell.id)

@@ -284,6 +284,13 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
         return
     if len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
         return
+    # The street's emblem uses the vacant end of this bank, with room
+    # for the entire key on the same line. Never take space from a link.
+    emblem = body.get('cable_picture') if not room and body.get('cable') else None
+    if paint and emblem and space.height >= 3:
+        width = min(22, w // 2, w - max(display_width(s) for s, _ in rows) - 2)
+        if width >= 14 and paint.pictures.draw(buf, emblem, Rect(x, space.y, width, space.height)):
+            x += width+2
     y = space.y+(space.height-len(rows))//2
     spare = space.height - len(rows)
     if (paint and drawing and spare >= 2
@@ -294,6 +301,24 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
         buf.put(x, y-1, '▀'*min(11, w), palette.style(light(body, palette), bg=DARK))
     for j, (s, role) in enumerate(rows):
         buf.put(x, y+j, s, palette.style(role, bg=DARK))
+
+
+def pendant(buf: CellBuffer, strip: Rect, paint: Paint, ink: str, picture: str) -> None:
+    """A full bank has no key. Hang its seal among the cut ends below."""
+    width = min(30, strip.width//3)
+    if width < 14 or strip.height < 3:
+        return
+    x = strip.x+(strip.width-width)//2
+    box = Rect(x+2, strip.y, width-4, strip.height)
+    palette = paint.palette
+    if picture not in paint.pictures.sources:
+        return
+    buf.fill(x-1, strip.y, width+2, strip.height, palette.style(bg=DARK))
+    paint.pictures.draw(buf, picture, box)
+    for j in range(strip.height):
+        style = palette.style(ink if j == strip.height//2 else 'wire_trace', bg=DARK)
+        buf.put(x, strip.y+j, '▐', style)
+        buf.put(x+width-1, strip.y+j, '▌', style)
 
 
 def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
@@ -404,6 +429,10 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
         bottom = min(hi+2, rect.bottom)
         free = Rect(end, before+2, rect.right-end-1, bottom-before-2)
         key(buf, body, free, palette, glyphs, paint)
+        if (free.width < 18 and not room and paint and not song and not me.get('move_ticks')
+                and body.get('cable') and body.get('cable_picture')):
+            pendant(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3),
+                    paint, ink, body['cable_picture'])
     route = [at for at in wire.travel_path(body, positions, None) if at not in occupied]
     wire.render_travel(buf, body, route, glyphs, palette)
     return True

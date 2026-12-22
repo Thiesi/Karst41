@@ -609,6 +609,18 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
             buffer.put(area.x+1, y, glyph, mark_style)
             put_row(buffer, area.x+1+display_width(glyph), y, text, 'marked:text', palette)
             legend = True
+    # The cable sleeve sits below the exits and the job key. Leave it
+    # off while following the moving contact, and whenever it cannot fit.
+    if (drawn and room is None and not me.get('move_ticks') and (text := body.get("cable"))
+            and len(lines)+int(legend) < free and display_width(text)+4 <= area.width-2):
+        ink = palette.style(body["theme"] if body.get("theme") in palette.roles else "guide_blue",
+                            bg="wire_seat")
+        ribbon = "  " + text + "  "
+        width = display_width(ribbon)
+        x, y = area.x + (area.width-width)//2, area.bottom-1
+        buffer.put(x, y, ribbon, palette.style("paper_light", bg="wire_seat"))
+        buffer.put(x, y, "▐", ink)
+        buffer.put(x+width-1, y, "▌", ink)
     item = marked_item(body) if marked else None
     item_hidden = False  # #350 4f guard (b): the marked item's row was counted away.
     marked_group = None

@@ -619,6 +619,12 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   `♦` beside their cell, in their relation colour.
 - Below the field, a caption: where you are, then every link from your
   cell as an arrow and a name. Cells carry no `(nn)` numbers.
+  In the illustrated experiment a whole cable inscription fits
+  below the links and any job mark, or vanishes for that cell.
+  In a spare corner the emblem sits beside the key. A full bank
+  can hang it among the cut ends below the contacts. The standing
+  wave takes this space back. Movement takes precedence over both
+  label and emblem. Keep all links and warnings.
 - The frame shows the safety of your body, never the sector's (2.1):
   that is what is at risk while you are down.
 - Tab/Shift-Tab cycle defenders and runners in the same cell or room and

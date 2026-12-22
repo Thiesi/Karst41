@@ -22,6 +22,8 @@
       ],
       "badge": "Stair",
       "stamp": "Foot",
+      "cable": "Six doors share a wire marked HOUSE LIGHTS.",
+      "cable_picture": "under-grid",
       "label": "Stair Foot"
     },
     {
@@ -37,6 +39,7 @@
         "lat-sodium-row-c10"
       ],
       "badge": "Core",
+      "cable": "The copper gets colder towards the Core.",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -56,6 +59,7 @@
         "lat-sodium-row-c11"
       ],
       "badge": "HALO",
+      "cable": "The bar keeps a second set of books.",
       "label": "Tin Halo Back Bar",
       "access": "public",
       "core_id": "lat-tin-halo"
@@ -74,6 +78,7 @@
       ],
       "badge": "LIGHT",
       "stamp": "LAMP",
+      "cable": "You can change what the whole street reads.",
       "label": "House Lights",
       "access": "public",
       "core_id": "lat-house-lights"
@@ -108,6 +113,7 @@
       ],
       "badge": "Shift",
       "stamp": "Tap",
+      "cable": "A shift bell, pitched to cut through the music.",
       "label": "Long Shift Tap"
     },
     {
@@ -123,6 +129,8 @@
         "lat-sodium-row-c15"
       ],
       "badge": "Tone",
+      "cable": "You hear a glass sing through someone's teeth.",
+      "cable_picture": "row-baffle",
       "label": "Quarter Tone Feed"
     },
     {
@@ -138,6 +146,7 @@
       ],
       "badge": "Slate",
       "stamp": "Bill",
+      "cable": "The meter runs between songs.",
       "label": "Clause Slate"
     },
     {
@@ -154,6 +163,8 @@
       ],
       "badge": "Cards",
       "stamp": "Card",
+      "cable": "Grease on the wire where the dealer sits.",
+      "cable_picture": "row-tally",
       "label": "Card Court"
     },
     {
@@ -171,6 +182,7 @@
       ],
       "badge": "Stage",
       "stamp": "Amp",
+      "cable": "A voice waits for you to count it in.",
       "label": "Stage Feed",
       "dialogue": "sound-check"
     },
@@ -189,6 +201,8 @@
       ],
       "badge": "Signs",
       "stamp": "Grid",
+      "cable": "Six pairs of leads. One press in House Lights.",
+      "cable_picture": "under-grid",
       "label": "Sign Grid"
     },
     {
@@ -221,6 +235,8 @@
       ],
       "badge": "Parts",
       "stamp": "Jack",
+      "cable": "A pair of red leads ends in two empty clips.",
+      "cable_picture": "under-line",
       "label": "Spare Parts Jack"
     },
     {

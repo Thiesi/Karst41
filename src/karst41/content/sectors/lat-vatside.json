@@ -21,6 +21,8 @@
         "lat-vatside-c09"
       ],
       "badge": "Wake",
+      "cable": "You know the pitch of this one. Your bed.",
+      "cable_picture": "clinic-scrubber",
       "label": "Wake Hall Node"
     },
     {
@@ -56,6 +58,8 @@
       ],
       "badge": "VATLINE",
       "stamp": "VATS",
+      "cable": "You can feel the pumps that fed you.",
+      "cable_picture": "clinic-pipe",
       "label": "Vatline entrance",
       "access": "public",
       "core_id": "lat-vatline"
@@ -74,6 +78,8 @@
       ],
       "badge": "CLINIC",
       "stamp": "MED",
+      "cable": "A row of hooks for operating times.",
+      "cable_picture": "clinic-bottles",
       "label": "Sablier Clinical entrance",
       "access": "public",
       "core_id": "lat-sablier-clinical"
@@ -107,6 +113,7 @@
         "lat-vatside-c14"
       ],
       "badge": "HALL",
+      "cable": "A place to practise. Your own file inside.",
       "label": "Wake Hall entrance",
       "access": "public",
       "core_id": "lat-wake-hall"
@@ -140,6 +147,7 @@
         "lat-vatside-c16"
       ],
       "badge": "Pulse",
+      "cable": "A pause just long enough to make you worry.",
       "label": "Pump rhythm",
       "stamp": "Beat"
     },
@@ -157,6 +165,7 @@
       ],
       "badge": "Ward",
       "stamp": "Tel",
+      "cable": "At the other end, the ward you woke in.",
       "label": "Ward callback",
       "dialogue": "ward-line"
     },
@@ -174,6 +183,7 @@
         "lat-vatside-c18"
       ],
       "badge": "Cards",
+      "cable": "The corners are soft from gloved fingers.",
       "label": "Intake cards",
       "stamp": "Card"
     },
@@ -191,6 +201,7 @@
         "lat-vatside-c19"
       ],
       "badge": "Queue",
+      "cable": "Each place in the queue has a pulse.",
       "label": "Vatline Queue",
       "stamp": "Line"
     },
@@ -208,6 +219,7 @@
         "lat-vatside-c20"
       ],
       "badge": "Booking",
+      "cable": "They give every ache a number and a time.",
       "label": "Clinic Scheduler",
       "stamp": "Book"
     },
@@ -225,6 +237,7 @@
         "lat-vatside-c21"
       ],
       "badge": "Drawers",
+      "cable": "Your teeth hurt as you pass.",
       "label": "Cold drawers",
       "stamp": "Tray"
     },
@@ -242,6 +255,7 @@
         "lat-vatside-c22"
       ],
       "badge": "Linen",
+      "cable": "An empty sleeve turns inside out.",
       "label": "Clean linen chute",
       "stamp": "Wash"
     },
