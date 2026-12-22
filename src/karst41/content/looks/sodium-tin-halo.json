@@ -85,6 +85,11 @@
       "picture": "scene-wet-rings"
     },
     {
+      "rect": [8, 13, 3, 3],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "A note. First right. Core uplink. Five more right."
+    },
+    {
       "rect": [15, 10, 16, 3],
       "when": ["contract_stage vesper-night-ledger 0"],
       "text": "Two wet rings. One drink or two?",
@@ -223,7 +228,7 @@
     [9, 6, "Work board", "Pinned under glass beside the entrance. A job that needs paying for comes back to a board."],
     [24, 8, "Dolf's bar", "File marks on the rim of a tin cup. Dolf will talk or serve you the house sour."],
     [25, 8, "Signal cabinet", "A cable runs under the lip of the bar. Bring a rig to follow it down into the Lattice."],
-    [9, 14, "Market", "Across from the work board. The latest bids. A slot to collect your things."],
+    [9, 14, "Market", "Opposite the work board. Bids, parcels and a jack. One link to the Core uplink."],
     [31, 14, "Ferrymen's table", "A roll of maps under the bench. A radio to the Landing. Use E to put a call through."],
     [7, 10, "Sodium Row", "The only way out onto the street. The Neon Stair is at the other end."]
   ],

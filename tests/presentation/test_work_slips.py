@@ -175,6 +175,7 @@ def test_3_2_9_1_pencil_marks_follow_the_actual_price_and_stage(
                 assert 'Action: 0 s' not in b['detail']
                 if slug == JOBS[2]:
                     assert b['illustration'] == 'slip-query'
+                    assert 'J at public jack 4' in b['detail']
                 buf = CellBuffer(w, h, palette.style())
                 layout = compute(w, h)
                 render(buf, layout, paint, 'menu', b, [], b['hint'], 0., handle='Via界')
@@ -186,6 +187,9 @@ def test_3_2_9_1_pencil_marks_follow_the_actual_price_and_stage(
                 assert 'Next:' in text and 'Noor alone.' in text
                 for field in ('Your reward:', 'chits', 'XP', 'Signed by'):
                     assert field in text
+                if slug == JOBS[2]:
+                    assert 'Halo market board' in text and 'Core uplink' in text
+                    assert 'five right to the Ledger.' in text
                 if w == 80 and slug == JOBS[2]:
                     assert 'DISPUTED' in text
                 if w == 80 and slug == JOBS[3]:
@@ -207,11 +211,13 @@ def test_slips_are_checked_by_the_installed_content_validator() -> None:
     signing = broken.contracts[slug].signing
     assert signing
     broken.contracts[slug] = replace(broken.contracts[slug], illustration='missing-drawing',
+                                     leads={'audit': replace(broken.contracts[slug].leads['audit'],
+                                                              shortcuts={'sodium-tin-halo': 'vesper'})},
                                      pitch=('bad\nline',), afterword=(' ',),
                                      signing=replace(signing, notes={'later': 'bad'},
                                                      sealed='no-seal'))
     errors = str(validate(broken))
-    for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal'):
+    for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal', 'public jack'):
         assert label in errors
 
 

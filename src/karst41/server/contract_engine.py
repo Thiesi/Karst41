@@ -318,6 +318,16 @@ class Contracts:
         # a way into the Lattice. It says nothing about who is there.
         job = self.content.contracts.get(instance.template)
         lead = job.leads.get(progress.stage.id) if job and job.leads else None
+        # A caller following another posted lead can already have a
+        # wire under their hand. Only a visible, usable J choice here
+        # can replace the walk. It cannot grant an entry or a receipt.
+        if lead and target.kind == 'core_room' and (jack := body.get('jack_focus')):
+            alternate = lead.shortcuts.get(actor.zone)
+            if alternate and jack['id'] == alternate:
+                obj = self.world.zones[actor.zone].objects[alternate]
+                at = guide(self.world, actor, actor.zone, obj.spec.tile)
+                if at.beside:
+                    return replace(at, place=jack['label'])
         if lead and (look := self.content.looks.get(lead.zone)):
             sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
             if sign:

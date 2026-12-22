@@ -474,6 +474,18 @@ def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: Co
     place(game, client, 'sodium-tin-halo', (10, 12))
     context = owner.game.sim.views[client.session.id]
     assert context.previous['body']['objective']['route'] == 'Sodium Row'
+    # Sill got to the same records from the bar. The street lead
+    # changes only for the actual jack and never pays for a visit.
+    place(game, client, 'sodium-tin-halo', (8, 14))
+    halo = context.previous['body']
+    assert halo['jack_focus']['id'] == 'halo-market-board'
+    assert halo['objective']['place'] == 'Halo market board'
+    assert halo['objective']['marks'][0][:2] == [9, 14] and not halo['objective']['route']
+    actor = owner.world.actors[pid]
+    instance = owner.state.engine.instances[iid]
+    assert owner.guide(instance, instance.stages[0], actor, {}).route == 'Sodium Row'
+    place(game, client, 'sodium-tin-halo', (9, 6))
+    assert context.previous['body']['objective']['route'] == 'Sodium Row'
     place(game, client, 'core-plaza', (80, 31))
     street = context.previous['body']
     assert street['objective']['place'] == 'Public jack 4'

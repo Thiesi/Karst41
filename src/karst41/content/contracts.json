@@ -233,7 +233,7 @@
       "name": "A line in the Ledger",
       "illustration": "slip-ration",
       "pitch": [
-        "\"The Ledger's got me down for a ration I never drew. Jack in at the Plaza. Find the Civic Ledger. Just read the line in Records. Leave the file where it is.\"",
+        "\"The Ledger's got me down for a ration I never drew. Jack in at the Plaza or use my market board. Civic Ledger. Records. Read the line. Leave the file where it is.\"",
         "\"Loud gets your name to the Precinct. Louder brings Wardens to the chair.\""
       ],
       "afterword": [
@@ -245,7 +245,8 @@
         "audit": {
           "zone": "core-plaza",
           "sign": "Public jack 4",
-          "text": "Try public jack 4 in Meridian Plaza. {jack} connects you. Find the Civic Ledger entrance and reach Records. You only need to look."
+          "shortcuts": {"sodium-tin-halo": "halo-market-board"},
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
         }
       },
       "faction": "vesper",
