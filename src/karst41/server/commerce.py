@@ -620,9 +620,8 @@ class Commerce:
         if interact(frame) or key_action(self.sim.keymap, session, frame) == 'interact':
             av = self.sim.avatars[session.user_id]
             zone = self.sim.world.zones[av.zone]
-            objects = sorted((o for o in zone.objects.values()
-                if max(abs(o.spec.tile[0]-av.actor.x), abs(o.spec.tile[1]-av.actor.y)) <= 1),
-                key=lambda o: (o.spec.tile != av.actor.position, o.spec.id))
+            objects = sorted(zone.adjacent_objects(av.actor.position),
+                             key=lambda o: (o.spec.tile != av.actor.position, o.spec.id))
             if objects:
                 obj = objects[0]
                 if obj.spec.kind == 'bank' or obj.spec.id in self.caches or obj.spec.params.get('vendor'):

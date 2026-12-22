@@ -277,20 +277,16 @@ class Dialogue:
         #355: the distance is checked before the template and bundle checks,
         so a crowded zone costs only its nearby entries (same result).
         """
-        def far(tile: tuple[int, int]) -> bool:
-            return around is not None and (abs(tile[0]-around[0]) > 1 or abs(tile[1]-around[1]) > 1)
         found = []
-        for obj in zone.objects.values():
-            if far(obj.spec.tile):
-                continue
+        objects = zone.objects.values() if around is None else zone.adjacent_objects(around)
+        for obj in objects:
             did = obj.spec.params.get('dialogue')
             if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
                     and self.content.active('dialogue', did)):
                 found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile,
                                      office=bool(obj.spec.params.get('timetable'))))
-        for actor in zone.actors.values():
-            if far(actor.position):
-                continue
+        actors = zone.actors.values() if around is None else zone.adjacent_actors(around)
+        for actor in actors:
             template = self.content.npcs.get(actor.behaviour.get('template'))
             if template and template.dialogue in self.content.dialogue and actor.health > 0:
                 did = template.dialogue

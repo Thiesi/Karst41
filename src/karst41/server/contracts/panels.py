@@ -1184,8 +1184,7 @@ class Panels:
         return False
 
     def world_objects(self, actor: Any) -> list[Any]:
-        return [obj for obj in self.owner.world.zones[actor.zone].objects.values()
-                if max(abs(obj.spec.tile[0]-actor.x), abs(obj.spec.tile[1]-actor.y)) <= 1]
+        return self.owner.world.zones[actor.zone].adjacent_objects(actor.position)
 
     def tick(self, tick: int) -> None:
         for sid, panel in tuple(self.menus.items()):

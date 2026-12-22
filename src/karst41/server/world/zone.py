@@ -95,6 +95,24 @@ class ZoneInstance:
         if not self.listeners:
             self.wake(tick)
 
+    def adjacent_objects(self, at: Tile) -> list[ObjectState]:
+        """Underfoot and the eight neighbours in current registry order.
+
+        Include covered, empty and locked objects. The caller still decides
+        access and priority. A drop can change the answer between two keys.
+        """
+        x, y = at
+        left, right, top, bottom = x-1, x+1, y-1, y+1
+        return [obj for obj in self.objects.values()
+                if left <= obj.spec.tile[0] <= right and top <= obj.spec.tile[1] <= bottom]
+
+    def adjacent_actors(self, at: Tile) -> list[Actor]:
+        """The same square, including the occupant and private actors."""
+        x, y = at
+        left, right, top, bottom = x-1, x+1, y-1, y+1
+        return [actor for actor in self.actors.values()
+                if left <= actor.x <= right and top <= actor.y <= bottom]
+
     def safety_at(self, tile: Tile) -> str:
         meta = self.template.meta
         return "pocket" if any(region.contains(tile) for region in meta.pockets) else meta.safety

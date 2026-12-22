@@ -209,8 +209,8 @@ class ZoneSimulation:
             return Interaction(focus, ex, ex.tile)
         if not street:
             # #211: an empty salvage node is not an E target here either.
-            objects = sorted((obj for obj in zone.objects.values() if adjacent(obj.spec.tile)
-                              and not (obj.spec.kind == 'salvage_node' and obj.state.get('units', 0) < 1)),
+            objects = sorted((obj for obj in zone.adjacent_objects(actor.position)
+                              if not (obj.spec.kind == 'salvage_node' and obj.state.get('units', 0) < 1)),
                              key=lambda obj: (obj.spec.tile != actor.position, obj.spec.id))
             if objects:
                 obj = objects[0]

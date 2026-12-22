@@ -215,13 +215,13 @@ class Fabrication:
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.id in self.menus:
             return Interaction()
-        if (not self.commerce.ready(session) or session.id in self.sim.external_views
-                or session.pending_prompts or not interact(frame)):
+        if (not interact(frame) or session.pending_prompts or session.id in self.sim.external_views
+                or not self.commerce.ready(session)):
             return None
         actor = self.sim.avatars[session.user_id].actor
         # #211: an empty node is not an E target; E passes to whatever else is in reach.
-        nearby = sorted((obj for obj in self.game.world.zones[actor.zone].objects.values()
-            if obj.spec.kind != 'salvage_field' and max(abs(obj.spec.tile[0]-actor.x), abs(obj.spec.tile[1]-actor.y)) <= 1
+        nearby = sorted((obj for obj in self.game.world.zones[actor.zone].adjacent_objects(actor.position)
+            if obj.spec.kind != 'salvage_field'
             and not (obj.spec.kind == 'salvage_node' and obj.state.get('units', 0) < 1)),
             key=lambda obj: (obj.spec.tile != actor.position, obj.spec.id))
         if nearby and nearby[0].spec.kind == 'salvage_node':

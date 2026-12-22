@@ -559,12 +559,12 @@ class Interlock:
             return None
         actor = avatar.actor
         zone = self.game.world.zones[actor.zone]
+        beside = zone.adjacent_objects(actor.position)
         if any(obj.spec.tile == actor.position and (obj.spec.kind in ('bank', 'vendor', 'cache', 'terminal', 'workshop', 'salvage_node')
-                or obj.spec.params.get('vendor')) for obj in zone.objects.values()):
+                or obj.spec.params.get('vendor')) for obj in beside):
             return None
-        apartment_door = next((obj for obj in zone.objects.values() if obj.spec.kind == 'apartment_door'
-            and obj.spec.params.get('apartment_id')
-            and max(abs(actor.x-obj.spec.tile[0]), abs(actor.y-obj.spec.tile[1])) <= 1), None)
+        apartment_door = next((obj for obj in beside if obj.spec.kind == 'apartment_door'
+            and obj.spec.params.get('apartment_id')), None)
         if apartment_door:
             choice = object_interaction(apartment_door, 'inspect')
             return Interaction(choice.focus, ('apartment', apartment_door), choice.tile)

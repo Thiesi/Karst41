@@ -768,17 +768,19 @@ class Npcs:
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.id in self.menus:
             return Interaction()
-        if not self.commerce.ready(session) or session.id in self.sim.external_views or not interact(frame):
+        if not interact(frame) or session.id in self.sim.external_views or not self.commerce.ready(session):
             return None
         actor = self.sim.avatars[session.user_id].actor
         zone = self.world.zones[actor.zone]
-        for other in sorted(zone.actors.values(), key=lambda a: (a.id != actor.target, a.id)):
+        # On the integer grid the nine cells in reach are exactly those
+        # at Euclidean distance <= 1.5. Keep the target and vendor order.
+        for other in sorted(zone.adjacent_actors(actor.position), key=lambda a: (a.id != actor.target, a.id)):
             template = self.content.npcs.get(other.behaviour.get('template'))
-            if other is actor or template is None or distance(actor.position, other.position) > 1.5 or other.stance == 'dead':
+            if other is actor or template is None or other.stance == 'dead':
                 continue
             if template.vendor:
-                counter = next((o for o in zone.objects.values() if o.spec.params.get('vendor') == template.vendor
-                                and distance(actor.position, o.spec.tile) <= 1.5), None)
+                counter = next((o for o in zone.adjacent_objects(actor.position)
+                                if o.spec.params.get('vendor') == template.vendor), None)
                 if counter:
                     choice = object_interaction(counter)
                     return Interaction(choice.focus, ('vendor', counter), counter.spec.tile, kind='vendor')

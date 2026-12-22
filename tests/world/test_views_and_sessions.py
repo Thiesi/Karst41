@@ -29,6 +29,38 @@ def receive(game: HeadlessServer, client: FakeClient, model: Display, ack: bool 
     return frames
 
 
+def test_5_6_reach_is_live_and_preserves_registry_order(game: HeadlessServer) -> None:
+    from karst41.content.schema import ObjectSpec
+    from karst41.server.world.zone import ObjectState
+
+    client = game.connect()
+    world = game.core.world
+    actor = world.actors[client.session.player_id]
+    zone = world.zones[actor.zone]
+    x, y = actor.position
+    # Compare every edge and both diagonals. Two things on the same
+    # square still arrive in insertion order, including a late drop.
+    tiles = [(x+i, y+j) for i in range(-2, 3) for j in range(-2, 3)] + [(x, y)]
+    for i, tile in enumerate(tiles):
+        oid = f"object-{50-i}"
+        zone.objects[oid] = ObjectState(ObjectSpec(oid, tile, 'light'))
+        zone.actors[oid] = replace(actor, id=oid, x=tile[0], y=tile[1])
+
+    def check() -> None:
+        assert zone.adjacent_objects(actor.position) == [
+            item for item in zone.objects.values()
+            if max(abs(x-item.spec.tile[0]), abs(y-item.spec.tile[1])) <= 1]
+        assert zone.adjacent_actors(actor.position) == [
+            a for a in zone.actors.values() if max(abs(a.x-x), abs(a.y-y)) <= 1]
+
+    check()
+    del zone.objects['object-25']
+    zone.actors['object-25'].x += 2
+    zone.objects['object-50'].spec = replace(zone.objects['object-50'].spec, tile=(x, y))
+    zone.actors['object-50'].x, zone.actors['object-50'].y = x, y
+    check()
+
+
 def test_b_sees_a_move_and_visible_name_only_in_nearby(game: HeadlessServer) -> None:
     a = game.connect({"user_id": 1, "handle": "AlphaSecretName界"})
     b = game.connect({"user_id": 2, "handle": "Beta"})
