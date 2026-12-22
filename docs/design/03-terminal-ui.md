@@ -1066,6 +1066,12 @@ there is one. The Tin Halo can also settle the work. On a street
 outside an uncharted shop direct the walker to the signed door.
 The directory can take a caller through that door to a vendor or
 work desk once the counter is in sight.
+For a crew, report an agreed lead and the remaining number or the
+receiving desk. A change of lead tells the previous leader. A signed
+pickup with no public receipt can announce the parcel to the crew
+without sending anyone the private words. Use the committed record
+in each case. An unsuccessful key neither queues a takeover nor
+claims a copy.
 For a job in a core room, mark a named local alternative to the
 posted jack when the directory already lists it. This is a fixed
 address only. The caller still has to get close and use the jack.

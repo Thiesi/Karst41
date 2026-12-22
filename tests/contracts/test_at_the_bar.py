@@ -9,6 +9,28 @@ from tests.presentation.test_crew_paper import Table, tree
 from tests.server.test_316_stumble_batch import beside_vesper
 
 
+def test_crew_can_hear_about_the_envelope_without_hearing_the_words(tree: ContentTree) -> None:
+    t = Table(tree, 1)
+    iid = t.start()
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    place(t.game, t.a, 'sodium-tin-halo', (34, 9))
+    place(t.game, t.b, 'sodium-tin-halo', (35, 9))
+    owner = t.owner
+    for error in (True, False):
+        stage = owner.state.engine.instances[iid].stages[0]
+        owner.actions.perform(t.one, iid, stage.targets[0])
+        with pytest.raises(ValueError, match="No change from that key"):
+            owner.actions.perform(t.two, iid, stage.targets[0])
+        assert not any('Guard the carrier' in d['text'] for d in t.two.log_ring)
+        assert t.game.commit_commerce(error=error)
+    reports = [d for d in t.two.log_ring if 'Guard the carrier' in d['text']]
+    assert len(reports) == 1 and reports[0]['text'].startswith("Crew report: Vesper's envelope")
+    assert stage.stage.speech and not any(stage.stage.speech in d['text'] for d in t.two.log_ring)
+    assert owner.actions.carried(owner.game.players[t.pa], iid, 'story_vesper_envelope')
+    assert not owner.actions.carried(owner.game.players[t.pb], iid, 'story_vesper_envelope')
+
+
 def waiting(tree: ContentTree) -> tuple[Table, str]:
     t = Table(tree)
     iid = t.start()

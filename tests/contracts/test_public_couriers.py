@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import pytest
+
 from karst41.content.loader import ContentTree
 from karst41.server.contracts.panels import Panel
 from karst41.server.protocol import Frame
@@ -35,9 +37,13 @@ def test_only_the_commit_moves_the_arrow_to_the_receiving_desk(tree: ContentTree
 
     for error in (True, False):
         assert owner.actions.interact_npc(t.one, iid)
+        with pytest.raises(ValueError, match="No new lead"):
+            owner.actions.interact_npc(t.two, iid)
+        assert not any('A courier falls in' in d['text'] for d in t.two.log_ring)
         assert objective(t) == start
         t.game.commit_commerce(error=error)
         assert (objective(t) == start) == error
+    assert sum('A courier falls in. Still to meet: 1.' in d['text'] for d in t.two.log_ring) == 1
     assert objective(t, one.id, two.id)['marks'] == [list(two.position)]
     assert '1 left' in objective(t)['next_action']
     assert objective(t, one.id) == objective(t)  # No unseen unit position.
@@ -45,6 +51,7 @@ def test_only_the_commit_moves_the_arrow_to_the_receiving_desk(tree: ContentTree
     assert t.game.commit_commerce()
     assert one.behaviour.get('escort') == t.pa
     assert two.behaviour.get('escort') == t.pb
+    assert any("Last courier away. Meet at Vantongeren's desk" in d['text'] for d in t.one.log_ring)
     road = objective(t)
     assert road['target'] == 'vantongeren-desk' and road['route'] == 'Wake Hall'
     assert road['marks'][0][:2] == [2, 2]
@@ -104,6 +111,27 @@ def test_only_the_commit_moves_the_arrow_to_the_receiving_desk(tree: ContentTree
     assert (11, 13) in path_home and (12, 12) in path_home and not av.walking
     assert owner.sim.street_body(t.one)['focus']['id'] == 'clinic-public-west'
     assert objective(t)['marks'][0][:2] == [17, 8]  # Now in sight.
+
+
+def test_changing_a_lead_tells_the_old_leader_after_commit(tree: ContentTree) -> None:
+    t = Table(tree, 4)
+    post(t, 'sablier-commission-escort')
+    iid = t.start()
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    place(t.game, t.a, 'vatside-clinics', (17, 7))
+    place(t.game, t.b, 'vatside-clinics', (18, 7))
+    t.game.step(4)
+    t.game.commit_commerce()
+    for worker in (t.one, t.two):
+        assert t.owner.actions.interact_npc(worker, iid)
+        assert t.game.commit_commerce()
+    for error in (True, False):
+        assert t.owner.actions.interact_npc(t.one, iid)
+        assert not any('from you' in d['text'] for d in t.two.log_ring)
+        assert t.game.commit_commerce(error=error)
+    assert sum('takes the lead from you' in d['text'] for d in t.two.log_ring) == 1
+    assert not any('takes the lead' in d['text'] for d in t.one.log_ring)
 
 
 def test_a_chosen_exit_passes_only_the_optional_change_of_escort(tree: ContentTree) -> None:

@@ -317,7 +317,7 @@ class Actions:
                 granted: bool = False, speaker: bool = False) -> None:
         owner = self.owner
         if not owner.commerce.ready(session) or owner.commerce.pending:
-            raise ValueError('Return to the objective when the current action settles.')
+            raise ValueError('Busy. No change from that key. Q shows the job.')
         player = self.game.players[session.player_id]
         instance = owner.state.engine.instances[iid]
         if (instance.state != 'active' or player.id in instance.withdrawn
@@ -396,9 +396,10 @@ class Actions:
                 if not actor.behaviour.get('willing'):
                     raise ValueError('That person has not agreed to follow.')
                 if owner.commerce.pending:
-                    raise ValueError('The city is busy. Try again.')
+                    raise ValueError('No new lead. Check Q before you try again.')
                 draft = owner.state.fork()
                 record = draft.engine.instances[iid].runtime.setdefault('actors', {}).setdefault(actor.id, {})
+                previous = record.get('escort')
                 record['escort'] = pid
                 def committed(success: bool, body: Any = actor) -> None:
                     if success:
@@ -413,6 +414,14 @@ class Actions:
                             else:
                                 line = 'The willing escort follows you. Lead them to the marked destination.'
                             owner.log(pid, line)
+                            if waiting is not None and len(saved.roster) > 1:
+                                if previous and previous not in saved.withdrawn:
+                                    owner.report(saved, pid, 'A crewmate takes the lead from you.', only=previous)
+                                elif waiting:
+                                    owner.report(saved, pid, f'A courier falls in. Still to meet: {len(waiting)}.')
+                                elif stage and stage.stage.destination:
+                                    desk = owner.panels.place(stage.stage.destination)
+                                    owner.report(saved, pid, 'Last courier away. Meet at '+desk+'.')
                     else:
                         owner.log(pid, 'No agreement on file. Ask the courier again.')
                 owner.write(draft, callback=committed)

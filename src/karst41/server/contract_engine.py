@@ -788,6 +788,18 @@ class Contracts:
                 self.paced.update(pacing)
         effect['callback'] = committed
 
+    def report(self, job: Instance, actor: str, words: str, *, only: str = '') -> None:
+        """A committed change to the signed work, never a worker's position,
+        inventory or words overheard. Leave the other caller's keys alone.
+        """
+        for worker in job.roster:
+            pid = worker.player
+            if pid == actor or pid in job.withdrawn or pid in self.game.deleting or (only and only != pid):
+                continue
+            if session := self.game.combat.session(pid):
+                session.emit('Crew report: '+words, kind='place', channel='zone', role='chan_zone',
+                             at=self.clock.now_utc().isoformat(), receipt=True)
+
     def completion_lines(self, before: dict[str, tuple[str, int, int]], pacing: dict[str, Session]) -> None:
         """#316 G1: each stage this commit completed logs its `receipt_line` to
         every participant. Its `speech` (as its NPC) goes only to the player
@@ -827,6 +839,11 @@ class Contracts:
                                  at=self.clock.now_utc().isoformat(), receipt=True)
             for progress in done:
                 stage = progress.stage
+                if (actor and len(instance.roster) > 1 and not stage.receipt_line
+                        and stage.completion == 'carried' and stage.target.item
+                        and self.content.contracts[instance.template].signing):
+                    item = self.content.items[stage.target.item]
+                    self.report(instance, actor, item.name+' is out. Guard the carrier or take another copy.')
                 if not stage.speech and not stage.receipt_line:
                     continue
                 for pid in sorted({p.player for p in instance.roster} - instance.withdrawn):
