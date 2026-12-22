@@ -28,7 +28,7 @@ arrow keys change scenes. This viewer needs no server or network.
 All pairs in this section are 120 by 36 in 256 colours. Before is
 the original build, `5e7176d5`. The visits are successive stages
 of the experiment. Ink used `f1317090`, Wick used `8231e756`, Lilt
-and Clamp used `b6aad354`. The filenames record the visits. Later
+and Clamp used `b6aad354`. Wire used `4a1e15ac`. Later
 work changed details, including the miniatures, signs and keys.
 
 | Place or action | Tern | Another caller |
@@ -40,7 +40,7 @@ work changed details, including the miniatures, signs and keys.
 | Sodium Row | [Stair](before/row.png), [halfway](before/row-middle.png) | [Stair](after/row.png), [halfway](after/row-middle.png) |
 | The Tin Halo | [Inside](before/halo.png), [Vesper](before/vesper.png) | [Inside](after/halo.png), [Vesper](after/hello-vesper.png) |
 | The Lattice | [Under the Halo](before/lattice.png) | [Under the Halo](mid/under.png), [Plaza Exchange](final/lattice.png) |
-| Central Tram Hub | [Entrance](before/hub.png), [ride](before/ride.png) | [Entrance](final/hub.png), [boarding](final/board.png), [ride](final/ride.png) |
+| Central Tram Hub | [Entrance](before/hub.png), [ride](before/ride.png) | [Entrance](wire/hub.png), [boarding](wire/last.png), [ride](wire/ride.png) |
 | Block Street | [From the Plaza](before/blocks.png) | [From the Plaza](mid/street.png), [by tram](final/blocks.png) |
 
 ## Work, with spoilers

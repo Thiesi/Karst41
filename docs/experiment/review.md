@@ -67,6 +67,7 @@ or give a neighbour access to your file.
 | [Wick](walk-five.md) | A new ending, the clerk's shift and a real forecast coming due. |
 | [Lilt and Clamp](walk-six.md) | Two people on one train. A shared switch, separate pay, a Curfew, a Surge and a restart. |
 | [Fuse and Pin](walk-seven.md) | Two missing letters, a joke on the street, a queue and an admission. |
+| [Lamp and Wire](walk-eight.md) | Sharing the last tram, the fight and the pay. Who got the pen? |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what
