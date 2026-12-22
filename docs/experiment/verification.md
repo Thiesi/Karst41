@@ -225,6 +225,69 @@ for attributing that difference to the changes in the code.
   Measure in full on doubt. A separate local comparison matched
   12,000 edits or unchanged pairs and 1,715 frame decisions.
 
+### Through the BBS
+
+I also [ran the native door](play.md#several-keyboards) with five
+and then eight callers in as many zones, on a private NetBBS node
+using Telnet. This is a scripted rehearsal, separate from the
+walks above. The service and writer run in real time. No clock jumps by
+the driver, fixtures in the street, or moving an obstruction out
+of somebody's way. The driver looks at the service to choose
+arrows to reach a starting spot. Everybody wakes, walks, signs
+and goes out by key. The BBS node and the proof reader
+share the service event loop in this setup. Each stdio door runs
+in its own process.
+
+I let arrivals settle, took about 85 seconds of readings, brought
+three more people in and repeated. They use different sizes, colours
+and key intervals. There's time to read, look at papers, walk,
+talk and try the wire. A moving person can change who answers.
+The script checks player count and identity at the end of
+each window. The readings exclude the walks to get there.
+
+| Build | Extra screen copy | People | Steps | p50 ms | p95 ms | p99 ms | Max ms | Over 40 | Gaps |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `a5b31afc` | live | 5 | 842 | 14.335 | 23.371 | 29.626 | 41.201 | 1 | 11 |
+| `a5b31afc` | live | 8 | 837 | 24.256 | 36.438 | 46.859 | 95.527 | 29 | 17 |
+| `71e30585` | live | 5 | 846 | 14.185 | 23.289 | 29.036 | 51.460 | 1 | 6 |
+| `71e30585` | live | 8 | 847 | 24.202 | 36.964 | 44.808 | 58.839 | 26 | 6 |
+| `71e30585` | later | 5 | 850 | 14.196 | 22.244 | 28.477 | 37.366 | 0 | 0 |
+| `71e30585` | later | 8 | 853 | 23.755 | 35.610 | 46.201 | 59.800 | 20 | 0 |
+| `900f39ac` | later | 5 | 852 | 14.526 | 22.991 | 28.321 | 35.749 | 0 | 0 |
+| `900f39ac` | later | 8 | 853 | 24.385 | 36.833 | 46.778 | 72.277 | 21 | 0 |
+
+* The service measures stepping, including preparing views and
+  character writes. There is also work to get the input, encode and
+  carry output, draw and save. These figures cannot tell you how
+  long a key takes to appear on a caller's screen.
+* A gap counts successive steps whose clock numbers differ by
+  more than one. The service runs at ten steps per second and can
+  miss a boundary. The writer reported zero paused ticks in these
+  windows. Counting pauses alone would miss this problem.
+* On the first build the I/O driver waited up to another 50 ms
+  after doing work. On `71e30585` the real clock can wake it
+  sooner, at the next boundary. It still yields to sockets and
+  listens for the writer. Tests also cover manual time, slow work
+  and a paused simulation.
+* The remaining twelve gaps in that live run coincided with
+  59–101 ms each of drawing extra proof screens in the same event
+  loop. With **later** selected, every door still draws, transmits and has
+  its output read as usual. The test reader interprets its own
+  copy of the ANSI bytes after stopping. Both options are in
+  [the script](../../scripts/measure_connected_evening.py).
+  The first three runs used development versions of it.
+* On `900f39ac` five met 40 ms. Eight missed it at p99.
+  All eight returned to NetBBS. After closing and restarting I compared
+  the names and eight distinct accounts, zone, tile, chits on
+  hand and in the bank, XP, inventory IDs, people met, replies
+  and visited streets. All matched. The
+  [report](connected.json) leaves out account IDs and choices.
+
+Keep the one-hour load exercise separate. This is a sample from
+one development machine including a local BBS, with the three
+supported colour tiers in use together. It can't certify long
+runs, power failure recovery or a remote caller's connection.
+
 ### A last item on the shelf
 
 In the [market race](../../tests/server/test_market_rush.py)
@@ -417,6 +480,12 @@ there are just **366 bytes** free in the expanded public album
 under the separate 512 KiB limit. Do not add a neighbourhood to
 this pack without rethinking distribution. No increase to either
 limit is part of the experiment.
+
+After opening the roof at Central, 253,746 and 253,742 bytes
+respectively. Both albums unpacked intact. The reserve survives
+by **206** bytes on 3.12.10 and **210** on 3.14.10. Expanded
+headroom remains 366. The 202 selected tests of navigation,
+pictures, clocks, lamps and terminal presentation passed.
 
 ## Looking at the evidence
 

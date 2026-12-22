@@ -2430,3 +2430,28 @@ one voice for the room, even if you're already waiting for Three.
 Hold a car and its line breaks. The other announcement still goes
 out. No extra clock and no queue of notices to dismiss. Keep a
 personal exchange or something you're reading ahead of the grille.
+
+I wanted someone arriving by the Plaza to feel the height of the
+shed. The leading edge of its roof is now a second rib seen through
+the glass, with the two lines out in front of it. Follow the floor
+lights under the clock. Hold is a broken line with its own colour.
+A body or a door can interrupt the light. The count survives on
+the board. A foot in the last shaft of light is still your foot.
+
+## Waiting for a real second
+
+At the same time I measured a [busy evening](verification.md#through-the-bbs).
+Counting how long a step takes missed a second question. When
+does the next one start? The service used to wait for the writer
+up to half a tick even after work that used most of a tick. On
+the real clock, wait only until the next boundary if closer. The
+writer can still wake the task early. Keep the existing rules for
+a pause and late work.
+
+The first run also put up to eight extra test terminals on the
+game loop. Keep the actual traffic and use a switch to draw the
+test copies afterwards. I played the same captures through the
+test terminal both whole and in small pieces. On the 2.3 MB
+session the second reading took about five seconds. The first
+took over four minutes copying tails. No change to a caller's
+terminal, colour, or input.
