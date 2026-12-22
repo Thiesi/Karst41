@@ -345,6 +345,9 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                     or not all((kind := tile_type(at)) and wall(kind) for at in tiles)):
                 report('looks', zid, 'facades occupy only unbroken public walls, without overlap')
             painted.update(tiles)
+        shared = {at for entries in look.entrances.values() if len(entries) > 1
+                  for at in entries if at in doors}
+        thresholds = {obj.tile for obj in zone.meta.objects if obj.kind == 'door'}
         for x, y, image in look.canopies:
             picture = tree.pictures.get(image)
             if not picture or picture.small or picture.lettering or picture.cutout or image.startswith('face-'):
@@ -356,13 +359,17 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             outside = s.Region(x-1, y-1, w+2, h+2)
             inside = set(s.Region(x, y, w, h).tiles())
             shell = set(outside.tiles()) - inside
-            doors = {obj.tile for obj in zone.meta.objects if obj.kind == 'door'}
-            if (not any((p.x, p.y, p.w, p.h) == (x-1, y-1, w+2, h+2) for p in zone.meta.pockets)
-                    or zone.meta.instanced or inside & (public | painted) or not shell <= public
-                    or not shell & lettering or not shell & doors or (shell | inside) & exits
+            # A signed vestibule can have a public through door to a
+            # shared lobby. No private, hidden or interior exit qualifies.
+            portals = shell & exits
+            shop = not portals and any((p.x, p.y, p.w, p.h) == (x-1, y-1, w+2, h+2)
+                                       for p in zone.meta.pockets)
+            lobby = len(portals) == 1 and portals <= (shared & thresholds)
+            if (not (shop or lobby) or zone.meta.instanced or inside & (public | painted | exits)
+                    or not shell <= public or not shell & lettering or not shell & thresholds
                     or any(obj.kind == 'apartment_door' for obj in zone.meta.objects)
-                    or not all((kind := tile_type(at)) and wall(kind) for at in shell - doors)):
-                report('looks', zid, 'a canopy must match the public outline of a signed shop')
+                    or not all((kind := tile_type(at)) and wall(kind) for at in shell - thresholds)):
+                report('looks', zid, 'a canopy must match the public outline of a signed shop or shared entrance')
             painted.update(inside)
         destinations = {obj.id for obj in zone.meta.objects}
         destinations.update(ex.id for ex in zone.meta.exits if not ex.hidden)

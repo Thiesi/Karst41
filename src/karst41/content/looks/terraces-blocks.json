@@ -24,6 +24,13 @@
     [1, 9, "block-rail"],
     [2, 20, "block-wet"]
   ],
+  "canopies": [
+    [9, 21, "porch-pots"],
+    [28, 21, "porch-vent"],
+    [47, 21, "porch-wash"],
+    [66, 21, "porch-stair"],
+    [85, 21, "porch-rent"]
+  ],
   "map_cell": [
     2,
     1
@@ -53,16 +60,16 @@
     {"rect": [102, 8, 7, 5], "theme": "sodium-lamp"}
   ],
   "signs": [
-    {"at": [8, 7], "text": "  BALCONIES  ", "role": "thing_sign_pink"},
-    {"at": [8, 24], "text": " LOBBY ", "role": "thing_sign_pink"},
-    {"at": [27, 7], "text": "   HEAT OUT  ", "role": "thing_sign_blue"},
-    {"at": [27, 24], "text": " LOBBY ", "role": "thing_sign_blue"},
-    {"at": [46, 7], "text": "   LAUNDRY   ", "role": "thing_sign_orange"},
-    {"at": [46, 24], "text": " LOBBY ", "role": "thing_sign_orange"},
-    {"at": [65, 7], "text": " STAIRWELL C ", "role": "thing_sign_amber"},
+    {"at": [8, 7], "text": "01 BALCONIES ", "role": "thing_sign_pink"},
+    {"at": [8, 24], "text": "01 LOBBY", "role": "thing_sign_pink"},
+    {"at": [27, 7], "text": "02 HEAT OUT  ", "role": "thing_sign_blue"},
+    {"at": [27, 24], "text": "02 LOBBY", "role": "thing_sign_blue"},
+    {"at": [46, 7], "text": "03 LAUNDRY   ", "role": "thing_sign_orange"},
+    {"at": [46, 24], "text": "03 LOBBY", "role": "thing_sign_orange"},
+    {"at": [65, 7], "text": "04 / STAIR C ", "role": "thing_sign_amber"},
     {"at": [65, 24], "text": "HATCH", "role": "thing_sign_amber"},
-    {"at": [84, 7], "text": "     RENT    ", "role": "thing_sign_street"},
-    {"at": [84, 24], "text": " LOBBY ", "role": "thing_sign_street"},
+    {"at": [84, 7], "text": "05 RENT      ", "role": "thing_sign_street"},
+    {"at": [84, 24], "text": "05 LOBBY", "role": "thing_sign_street"},
     {"at": [4, 0], "text": " TRAM HUB ", "role": "thing_sign_cyan"},
     {"at": [38, 0], "text": " MERIDIAN PLAZA ", "role": "thing_sign_amber"},
     {"at": [74, 0], "text": " VAT ROW ", "role": "thing_sign_sablier"},

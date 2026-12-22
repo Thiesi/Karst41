@@ -44,6 +44,30 @@ def test_arch_5_5_5_print_only_the_public_outline_of_the_shop(city: ContentTree)
                    for p in validate(replace(city, looks={**city.looks, ROW: bad})))
 
 
+def test_only_the_shared_public_door_can_carry_a_block_front(city: ContentTree) -> None:
+    name = 'terraces-blocks'
+    zone = city.zones[name]
+    look = city.looks[name]
+    public = public_tiles(zone)
+    outside = masked(city, zone, public, set(), viewport=(0, 0, zone.width, zone.height))
+    assert outside and outside['canopies'] == [list(v) for v in look.canopies]
+    assert len(look.canopies) == 5
+    for x, y, image in look.canopies:
+        assert (x, y) not in public
+        first = masked(city, zone, public | {(x, y)}, set(), viewport=(0, 0, zone.width, zone.height))
+        assert first and first['canopies'] == [list(v) for v in look.canopies if v[2] != image]
+    # The drawing is no licence to expose an apartment, an interior
+    # threshold or another route with a secret destination.
+    def refused(tree: ContentTree) -> bool:
+        return any('public outline' in p.message for p in validate(tree))
+
+    assert refused(replace(city, looks={**city.looks, name: replace(look, entrances={})}))
+    first_door, *others = zone.meta.exits
+    for door in (replace(first_door, hidden=True), replace(first_door, tile=(10, 22))):
+        meta = replace(zone.meta, exits=(door, *others))
+        assert refused(replace(city, zones={**city.zones, name: replace(zone, meta=meta)}))
+
+
 def arrive(city: ContentTree, at: tuple[int, int], size: tuple[int, int]) -> Reader:
     r = Reader(city, ROW, at, size, residents=True)
     r.player.progress.update(opening={'hints': [], 'done': True},
