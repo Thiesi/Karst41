@@ -800,6 +800,13 @@ Vendor: `id, name, tier (list, member, restricted), stock[] (item,
 standing), faction, zone`. Hymn: `id, name, kind (hymn, dissonance),
 tier, cast_seconds, cooldown_seconds, effect, description`.
 
+In the local experiment a hymn can also carry a `refrain` and
+`score`. Both or neither. Two nonblank lines of at most 38 cells
+give the call and its answer. The tune is 16 places on a five-line
+staff. Use 1 for the bottom line, 5 for the top, 0 for a rest.
+At least one note. The page carries only the chosen tune. It has
+no bearing on timing, strength or access.
+
 S12 vendor records also name `object_id`, optional acquisition faction
 and archetype gates, price/salvage multipliers, and daily rotation. Stock
 rows can narrow faction/archetype access and set a price multiplier.

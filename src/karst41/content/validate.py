@@ -1629,6 +1629,14 @@ class _Validator:
             if hymn.cast_seconds < 0 or hymn.cooldown_seconds <= 0:
                 self.report("hymns",hid,"cast must be nonnegative and cooldown positive")
             for iid in hymn.requires_one_of: self.ref("items",iid,("hymns",hid),"required resonance implant")
+            if hymn.refrain or hymn.score:  # Entities 1.18
+                if len(hymn.refrain) != 2 or any(
+                        not line.strip() or not line.isprintable() or text_width(line) > 38
+                        for line in hymn.refrain):
+                    self.report("hymns", hid, "refrain needs two printable lines of up to 38 cells")
+                if (len(hymn.score) != 16 or not set(hymn.score) <= set("012345")
+                        or not hymn.score.strip("0")):
+                    self.report("hymns", hid, "score needs 16 beats from 0 to 5 and at least one note")
 
     def _check_scene(self, owner: tuple[str, str], obj: s.ObjectSpec) -> None:
         """#316 G7: a table scene's shape (entities 1.2)."""

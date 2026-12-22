@@ -1097,6 +1097,8 @@ class HymnTemplate:
     description: str = ""
     requires_one_of: tuple[str, ...] = ()
     schema: int = CONTENT_SCHEMA
+    refrain: tuple[str, ...] = ()
+    score: str = ""
 
 
 VendorTier = Literal["list", "member", "restricted"]
