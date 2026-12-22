@@ -7,6 +7,15 @@ started the simple console route with Python 3.14.10 at 80 by 24,
 tried E, V, B and movement and left with Ctrl-X and Y. It returned
 zero and removed the visit.
 
+I then used `--keep` in the same Windows console. I left the first
+time while I still had a number. On returning, I took the
+Halvard-Ostrom card, passed the drone and signed as Gauze, a Hardline.
+I went out onto Clinic Row, gained 25 XP and quit there. On a
+third launch the band read Gauze. P showed the card, template,
+25 XP, 130 HP and 200 chits. I still had the way to the bar.
+All three used 80 by 24. I changed the colour setting from 16 to
+truecolour to 256 and stopped the service between visits.
+
 ## Actual play
 
 See the [walks](review.md) for what happened, the [comparison
@@ -89,13 +98,14 @@ comparison were in progress.
 
 ## Size and framing
 
-A fresh installation on `95cd5507` has 354 drawings. The measured
-populated welcome in the frame check was 253,082 bytes including
-the header, leaving 9,062 bytes within 256 KiB. That includes the
-8 KiB reserve. The expanded public album has only 1,957 bytes free
-under the separate 512 KiB limit. Do not add a neighbourhood to
-this pack without rethinking distribution. No increase to either
-limit is part of the experiment.
+With the five Block Street porches there are 360 drawings. In the
+populated welcome check, including the header, I measured 253,850
+bytes on Python 3.12.10 and 253,846 on 3.14.10. This leaves 8,294
+and 8,298 bytes within 256 KiB. Only 102 and 106 bytes beyond the
+required 8 KiB reserve. The expanded public album has only 1,616
+bytes free under the separate 512 KiB limit. Do not add a
+neighbourhood to this pack without rethinking distribution. No
+increase to either limit is part of the experiment.
 
 ## Looking at the evidence
 

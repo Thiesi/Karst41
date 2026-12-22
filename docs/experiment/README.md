@@ -7,8 +7,9 @@ root of this worktree with Python 3.12 or newer, run
 python scripts/play_local.py
 ```
 
-Try 120 columns by 36 rows. Each visit uses a new city and ends when
-you leave. [First keys, colours and how to keep a character](play.md).
+Try 120 columns by 36 rows. That command starts fresh each time.
+To come back to this character, add `--keep` from your first visit.
+[First keys, colours and how the visit works](play.md).
 There is no need to read anything else before playing.
 
 ![The Tin Halo seen from the door](after/halo.png)

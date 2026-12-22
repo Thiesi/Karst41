@@ -22,10 +22,11 @@ they go down into the Blacksite together.
 ## Play the experimental opening
 
 From this checkout in a UTF-8 terminal with Python 3.12 or newer,
-run `python scripts/play_local.py`. Each visit starts fresh and ends
-without a save. Try 120×36. The [player guide](docs/experiment/play.md)
-includes controls and a separate route for persistent play on a private
-NetBBS node. This branch is for local review.
+run `python scripts/play_local.py` for a fresh, disposable visit.
+Add `--keep` from the start to keep one local caller. Try 120×36.
+The [player guide](docs/experiment/play.md) includes controls and
+a separate route for multiplayer on a private NetBBS node. This
+branch is for local review.
 
 The [experiment guide](docs/experiment/README.md) includes the
 [screen pairs](docs/experiment/screens.md), the

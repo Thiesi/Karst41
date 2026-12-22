@@ -1,13 +1,14 @@
-"""Play a fresh, disposable Karst 41 caller from this checkout.
+"""Play Karst 41 locally. Start fresh unless you ask to keep a visitor.
 
 This development host replaces NetBBS's drop file and launch only.
 The foreground service and the unprivileged door are separate processes.
-No deployed install, player record, package install or special game command.
+No deployed install, package install or special game command.
 """
 
 import argparse
 from collections.abc import Iterator
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -43,6 +44,44 @@ def sandbox(root: Path) -> Iterator[Path]:
         shutil.rmtree(home)
 
 
+def visit_build(root: Path) -> str:
+    """The installer keeps local content on a same-version restart (#394)."""
+    src = root / 'src' / 'karst41'
+    files = sorted(path for path in src.rglob('*') if path.suffix in
+                   ('.py', '.json', '.map', '.txt', '.md') and path.is_file())
+    if not files:
+        raise RuntimeError(f'Missing local game under {src}.')
+    build = hashlib.sha256()
+    for path in files:
+        build.update(path.relative_to(src).as_posix().encode('utf-8') + b'\0')
+        build.update(hashlib.sha256(path.read_bytes()).digest())
+    return 'Karst 41 local visitor 1\n' + build.hexdigest() + '\n'
+
+
+def saved_city(root: Path) -> Path:
+    """One explicitly kept installation, never a path supplied on the command line."""
+    folder = root / '.karst41-visit'
+    world = folder / 'world'
+    note = folder / 'visit.txt'
+    stamp = visit_build(root)
+    try:
+        folder.mkdir(mode=0o700)
+    except FileExistsError:
+        for path in (folder, note, world, world / 'run'):
+            if path.is_symlink() or path.is_junction() or path.resolve() != path:
+                raise RuntimeError(f'The private visit cannot use a link at {path}.')
+        if not note.is_file() or note.stat().st_size != len(stamp) or note.read_bytes() != stamp.encode('ascii'):
+            raise RuntimeError(f'{folder} is not a visit for this build. Use the original build '
+                               'or move the stopped visit to a safe place before starting another.')
+        run = world / 'run'
+        if any(os.path.lexists(run / item) for item in ('karst41.pid', 'port', 'karst41.sock')):
+            raise RuntimeError(f'Check for a running local service at {world} before returning.')
+    else:
+        with note.open('xb') as marker:
+            marker.write(stamp.encode('ascii'))
+    return world
+
+
 @contextmanager
 def console() -> Iterator[None]:
     """Windows os.write needs both UTF-8 output and VT processing."""
@@ -68,7 +107,7 @@ def console() -> Iterator[None]:
         api.SetConsoleMode(output, mode.value)
 
 
-def host_environment(home: Path, width: int, height: int, colour: str) -> dict[str, str]:
+def host_environment(home: Path, width: int, height: int, colour: str, world: Path) -> dict[str, str]:
     drop = home / 'door_info.json'
     drop.write_text(json.dumps({
         'user_id': 1, 'handle': 'Guest', 'node_name': 'Local',
@@ -77,14 +116,14 @@ def host_environment(home: Path, width: int, height: int, colour: str) -> dict[s
     }), encoding='utf-8')
     env = {k: v for k, v in os.environ.items()
            if not k.upper().startswith(('KARST41_', 'DOOR_', 'NETBBS_', 'PYTHON'))}
-    return dict(env, NETBBS_DOOR_INFO=str(drop), DOOR_KARST41_INSTALL_DIR=str(home / 'world'),
+    return dict(env, NETBBS_DOOR_INFO=str(drop), DOOR_KARST41_INSTALL_DIR=str(world),
                 PYTHONPATH=str(ROOT / 'src'), PYTHONNOUSERSITE='1')
 
 
-def play(home: Path, width: int, height: int, colour: str) -> int:
-    env = host_environment(home, width, height, colour)
+def play(home: Path, width: int, height: int, colour: str, *, saved: Path | None = None) -> int:
+    world = saved if saved is not None else home / 'world'
+    env = host_environment(home, width, height, colour, world)
     python = [sys.executable, '-B', '-X', 'utf8', '-m']
-    world = home / 'world'
     install = ['--install-dir', str(world)]
     options = dict(cwd=ROOT, env=env)
     server = subprocess.Popen(
@@ -96,8 +135,8 @@ def play(home: Path, width: int, height: int, colour: str) -> int:
     try:
         deadline = time.monotonic() + 90
         # A Windows venv starts the interpreter through a redirector.
-        # Its PID differs from the listener's. This run directory started
-        # empty and belongs solely to the newly launched service.
+        # Its PID differs from the listener's. We start without a PID
+        # or endpoint and hold the exclusive launcher directory.
         while not (pid.is_file() and pid.read_text('ascii').isdecimal()):
             if server.poll() is not None:
                 raise RuntimeError('The local service failed to start.')
@@ -134,6 +173,8 @@ def play(home: Path, width: int, height: int, colour: str) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--colour', choices=('16', '256', 'truecolor'), default='256')
+    parser.add_argument('--keep', action='store_true',
+                        help='Keep or resume one private visit in .karst41-visit in this checkout.')
     args = parser.parse_args()
     if sys.version_info < (3, 12):
         parser.error('Use Python 3.12 or newer.')
@@ -142,10 +183,17 @@ def main() -> int:
     width, height = os.get_terminal_size()
     if width < 80 or height < 24:
         parser.error(f'This window is {width}x{height}. Enlarge it to at least 80x24.')
-    print('Opening a fresh city. Ctrl-X then Y leaves and discards this session.', flush=True)
+    world = saved_city(ROOT) if args.keep else None
+    if args.keep:
+        print('Opening your private city. Ctrl-X then Y leaves. Use --keep again to return.', flush=True)
+    else:
+        print('Opening a fresh city. Ctrl-X then Y leaves and discards this session.', flush=True)
     with console(), sandbox(ROOT) as home:
-        code = play(home, width, height, args.colour)
-    print('Local play ended. This temporary session has no save. The next run starts fresh.')
+        code = play(home, width, height, args.colour, saved=world)
+    if args.keep:
+        print('Local service stopped. Use --keep again in this checkout to return.')
+    else:
+        print('Local play ended. This temporary session has no save. The next run starts fresh.')
     return code
 
 

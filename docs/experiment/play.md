@@ -24,12 +24,35 @@ makes a local drop file for one new caller, then runs the real door
 with console input. It never advances the clock or plays a key for you.
 Ctrl-X then Y leaves. The host drains the service and discards this
 private city including your character. You start over next time.
-Use the NetBBS route below for a return visit.
-
-It runs in `.test-tmp/play-local` in this worktree. If a failed run
+The launcher runs in `.test-tmp/play-local` in this worktree. If a failed run
 left it behind, first check for a live game and preserve the logs.
 Only move the abandoned directory aside once its processes have
 stopped. The host won't reuse it or attach to another game.
+
+## Come back tomorrow
+
+For a single returning visitor, use this **from the first session**.
+
+```powershell
+python scripts/play_local.py --keep
+```
+
+Use the same command in the same checkout to return. You can change
+your window size and colour setting between visits. Ctrl-X then Y
+ends the session. Wait for the service to close before restarting.
+
+The city and its one local caller live in `.karst41-visit` under this
+worktree. Keep that folder private. It contains service credentials.
+It's excluded from Git. The disposable command never uses it. Keep
+the game files unchanged while you're playing a saved visit. The
+launcher recognises the files it used to install the city and
+refuses to open it on a different build.
+
+To keep a visit before removing the worktree, move the **stopped**
+folder and keep a copy of the matching checkout. To start over with
+a new saved visitor, move the old folder aside first. Never point
+another service at this installation. Use the private NetBBS route
+below for two or more players.
 
 ## Your first few keys
 
