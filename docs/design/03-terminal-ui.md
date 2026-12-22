@@ -669,6 +669,9 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   Esc. Take away E until arrival. For a public link show the time an
   early arrow can wait, then the actual following stop if selected.
   The rig, job and threat rows still describe the current room.
+  Offer Record on the current survey address until it clears.
+  A call, entrance or district link there can have the key back
+  after the inspection.
 - Black ICE hits flash the whole border red for one frame at every tier.
 - With a job, the hint row follows the street's rule (11): `Next:` first,
   then the E/B/J context, then whole key-help groups. While live ICE is

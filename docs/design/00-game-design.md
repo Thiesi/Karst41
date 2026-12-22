@@ -923,6 +923,10 @@ rules, and a room in the contested Courts gives no cover from attack.
   lost link or changed route. No such input through a district change,
   Redline, gate, hidden cell or room. E waits for a new press after
   arrival. Esc cancels both the move and any waiting direction.
+  At a sector address still due on a survey, Interact records it.
+  No district transfer or call on that key. Only after a successful
+  save can a new press reach the uplink, core entrance or phone.
+  Inside a core, inspecting the room still opens its menu.
 - A runner in the Lattice is a **presence** with its own health analog,
   **integrity** (100), and a **trace** meter (0 to 100). Integrity 0 means
   forced jack-out with shock 100 and, if black ICE did it, real damage.

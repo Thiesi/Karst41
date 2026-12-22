@@ -47,8 +47,24 @@ def test_game_9_1_network_survey_inspects_three_actual_distinct_cells_atomically
     assert not owner.state.engine.instances[iid].stages[0].counts
     for index, cell in enumerate(cells):
         presence.cell = cell
+        lat = game.core.lattice
+        session = caller.session
+        entry = lat.sectors.cells[presence.sector][cell]
+        if index == 1:  # Fail on the uplink, too. The retry stays here.
+            inspect(game, caller)
+            assert game.commit_commerce(error=True)
+            assert not presence.destination
+        key = Frame('key', {'k': 'e', 't': 0})
+        assert lat.interaction(session, key).kind == 'survey'
+        _, view = lat.encounters.view(session, presence, lat.view(session, presence))
+        assert view['survey_key'] == 'E' and 'E record' in view['hint']
         inspect(game, caller)
-        game.commit_commerce()
+        assert not presence.destination
+        assert sum(owner.state.engine.instances[iid].stages[0].counts.values()) == index
+        assert game.commit_commerce()
+        assert sum(owner.state.engine.instances[iid].stages[0].counts.values()) == index+1
+        _, done = lat.encounters.view(session, presence, lat.view(session, presence))
+        assert 'survey_key' not in done
         inspect(game, caller)
         game.commit_commerce()
         assert sum(owner.state.engine.instances[iid].stages[0].counts.values()) == index+1
@@ -60,6 +76,11 @@ def test_game_9_1_network_survey_inspects_three_actual_distinct_cells_atomically
             assert call.contact.lattice and not presence.destination
             act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
             assert caller.session.id not in owner.dialogue.menus
+        else:
+            assert presence.destination == (entry.uplink.sector, entry.uplink.cell)
+            # Finish with this stop before placing the next one.
+            act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+            assert not presence.destination and presence.cell == cell
     assert owner.state.engine.instances[iid].state == 'complete'
     assert presence.procedure is None
 

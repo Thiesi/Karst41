@@ -303,10 +303,9 @@ class Dialogue:
                 and self.content.active('dialogue', voice.id) else None)
 
     def call_available(self, session: Session, presence: Any) -> bool:
-        """A street call cannot displace an open menu, lesson or survey."""
+        """Open menus, lessons and surveys already have the interact key."""
         return (not presence.destination and not presence.escape
-                and not self.core.lattice.encounters.interaction(session, presence)
-                and not self.core.contracts.actions.inspections(presence))
+                and not self.core.lattice.encounters.interaction(session, presence))
 
     def lines_on_map(self, session: Session, presence: Any, body: dict[str, Any]) -> None:
         """Label known public connections. Only the occupied one gives a voice."""

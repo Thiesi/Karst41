@@ -124,6 +124,7 @@ class Encounters:
         self.contract_rows: Callable[[Presence], list[dict[str, Any]]] = lambda presence: []
         self.start_contract_plant: Callable[[Presence, str], None] = lambda presence, job: None
         self.finish_contract_plant: Callable[[Presence, Procedure], None] = lambda presence, procedure: None
+        self.needs_record: Callable[[Presence], bool] = lambda presence: False
         self.inspect_contract: Callable[[Presence], None] = lambda presence: None
 
     def known_programs(self, player: Player) -> set[str]:
@@ -1438,6 +1439,8 @@ class Encounters:
             room = self.core(presence).graph.room(presence.room)
             focus = Focus(presence.instance+':'+room.id, room.label, 'inspect') if room.label else None
             return Interaction(focus, room, kind='encounter')
+        if self.needs_record(presence):
+            return Interaction(Focus(presence.sector+':'+cell.id, cell.label, 'record'), cell, kind='survey')
         if cell.core_id or cell.kind == 'descent' or self.can_enter(presence, 'lat-wake-hall'):
             return Interaction(Focus(presence.sector+':'+cell.id, cell.label, 'inspect'), cell, kind='encounter')
         return None
@@ -1501,8 +1504,10 @@ class Encounters:
             presence.cast = presence.procedure = None
             presence.destination = presence.room_destination = None
         elif action == "interact" or key in ("e", "E"):
-            self.inspect_contract(presence)
             choice = interaction or self.interaction(session, presence)
+            self.inspect_contract(presence)
+            if choice and choice.kind == 'survey':
+                return True  # Never take an uplink on the key that recorded it.
             if choice and choice.kind == 'encounter':
                 self.menus[session.id] = EncounterMenu("room")
             else:

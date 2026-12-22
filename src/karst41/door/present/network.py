@@ -262,6 +262,8 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
             rows.append(("E   Inspect the room", CURRENT))
         if room.get('ice') and not me.get('target'):
             rows.append(("Tab   Target a defender", "warning"))
+    elif survey := body.get('survey_key'):
+        rows = [('Survey', 'text'), (survey+'   Record here', CURRENT)]
     elif phone := body.get('handset'):
         rows = [(phone['title'] or cell['label'], 'paper_light'),
                 ("A receiver clicks.", "text")]
