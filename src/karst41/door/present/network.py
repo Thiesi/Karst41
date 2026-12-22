@@ -8,6 +8,7 @@ share the same edges. The surrounding view keeps the danger and trace rules.
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.chrome import panel_names
 from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
 from karst41.door.views import lattice as wire
@@ -199,7 +200,7 @@ def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool
     name = str(cell.get("badge") or cell.get('label', ''))
     if display_width(name) > width-(2 if cell.get('dial') else 1):
         name = str(cell.get("stamp") or '')
-    if display_width(name) > width-1:
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
         name = ''
     if cell.get('dial'):
         icon = cell['dial'] if display_width(cell['dial']) == 1 else '+'
@@ -276,7 +277,7 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
         if not example:
             return
         rows = [(glyphs['lattice-cell-uplink'] + ' Uplink   ' + glyphs['lattice-cell-gated'] + ' Gated', 'text'),
-                (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+' Core  E Inspect', CURRENT)]
+                (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+' E at core', CURRENT)]
     drawing = cell.get('drawing') if room else None
     if not rows:
         if paint and drawing:
@@ -480,9 +481,15 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
     x0 = max(x+w for x, y, w, h in boxes.values() if y == last) + 4
     key(buf, body, Rect(x0, last, rect.right-x0, rect.bottom-last), palette, glyphs, paint)
     ink = light(body, palette)
-    for cid, (x, y, w, h) in boxes.items():
+    # Share the side panel's whole-word and collision rules. Leave the
+    # full address with the links. A visitor never covers the last letter.
+    peers = {cid: presence(body, cid) for cid in boxes}
+    names = [str(body.get('label') if cid == here else cells[cid].get('label', '')).upper()
+             for cid in boxes]
+    budgets = [box[2] - 2 - int(bool(peers[cid])) - (2 if cid == here else 0)
+               for cid, box in boxes.items()]
+    for (cid, (x, y, w, h)), name in zip(boxes.items(), panel_names(names, budgets)):
         cell, active = cells[cid], here == cid
-        name = str(body.get("label") if active else cell.get("label", ""))
         fg = CURRENT if active else ink
         fill = 'wire_slot' if active else SLOT
         rim = (palette.style('objective_mark_fg', bg='objective_mark') if cid in marked
@@ -493,9 +500,9 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
         for i in range(1, h-1):
             buf.put(x, y+i, '▌', rim)
             buf.put(x+w-1, y+i, '▐', rim)
-        title = ('@ ' if active else '') + name.upper()
+        title = ('@ ' if active else '') + name
         letter = CURRENT if palette.tier == '16' else fg
-        peer = presence(body, cid)
+        peer = peers[cid]
         label = centered(title, w-2-int(bool(peer)))
         buf.put(x+1, y, label, palette.style(letter, bg=fill, reverse=active))
         if peer:

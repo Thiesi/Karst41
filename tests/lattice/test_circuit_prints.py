@@ -207,6 +207,17 @@ def test_the_five_drawers_fit_before_the_public_caption(content: Any, monkeypatc
     assert '→ Registry foyer' in term.screen_text() and '↓ Hall panel' in term.screen_text()
     assert term.cell(119, 35) == ' '
 
+    # Sill saw PUBLIC INDE, REGISTRY FOYE and SERVICE CREDI on this cut.
+    mid = display(content, 96, 27, tier='256')
+    mid.paint.pictures.sources = content.pictures
+    mid.receive(Frame('view', index), 1)
+    screen = FakeTerminal(96, 27)
+    screen.write(mid.render(2)[0])
+    text = screen.screen_text()
+    assert all(t in text for t in ('@ INDEX', 'FOYER', 'RECORDS', 'CREDIT', 'HALL PANEL'))
+    assert 'Public index' in text and '→ Registry foyer' in text and '↓ Hall panel' in text
+    assert screen.cell(95, 26) == ' '
+
 
 def test_the_bar_under_the_bar_gives_a_live_price_not_the_page(content: Any) -> None:
     game = HeadlessServer(content, character_state={})
