@@ -155,11 +155,11 @@ def test_381_a_crewmate_who_did_not_press_e_keeps_their_pace(info, content):
     door.client.send(Frame('key', {'k': 'e', 't': 0}))
     door.step(3)
     assert owner.state.engine.instances[iid].state == 'complete'
-    assert session.pace is theirs and waiting(session) == ['Crew test beat.', RECEIPT]  # No turn-in notice: not hers.
+    assert session.pace is theirs and waiting(session) == ['Crew test beat.', 'Crew report: '+RECEIPT]  # No turn-in notice: not hers.
     assert 'Crew test beat.' not in [line['text'] for line in session.log_ring]
     door.step(int((5 + sum(pace_seconds(w) for w in WORDS)) * TICK_HZ))
     ring = [line['text'] for line in session.log_ring]
-    assert ring[ring.index('Crew test beat.'):][:2] == ['Crew test beat.', RECEIPT]
+    assert ring[ring.index('Crew test beat.'):][:2] == ['Crew test beat.', 'Crew report: '+RECEIPT]
     assert COMPLETED not in ring
 
 

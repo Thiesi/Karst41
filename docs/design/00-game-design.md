@@ -2022,6 +2022,13 @@ can do the same work again to open it. No duplicate progress. The
 cabinet has no trace monitor. Vesper's four paid slips can carry
 personal replies. They change no wages, standing or lease terms.
 
+On a shared job, label what another worker saw as a crew report.
+Keep its delivery order. If a conversation is still open to an
+unanswered stage greeting when the crew advances the same job,
+let the speaker give the current definite stage line. Wait out
+paced speech and saves. Never replace an answer, draw a chance
+line, count another meeting or speak in another room.
+
 A crew member at a delivery without the article can still talk to
 the recipient. If another copy is available the card says where.
 Reaching a shut, validated shelf for a replacement can reopen it.

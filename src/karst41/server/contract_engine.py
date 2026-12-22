@@ -819,7 +819,12 @@ class Contracts:
                         paced.begin(session, stage.speech)
                         pacing[session.id] = session
                     if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.
-                        session.emit(stage.receipt_line, kind='place', channel='zone', role='chan_zone',
+                        line = stage.receipt_line
+                        if actor and pid != actor:
+                            # Credit the crew without naming a caller or
+                            # suggesting a sound or sight in this room.
+                            line = 'Crew report: ' + line
+                        session.emit(line, kind='place', channel='zone', role='chan_zone',
                                      at=self.clock.now_utc().isoformat(), receipt=True)
                         if pid == actor and session.pace is None:
                             # No speech: the receipt is the lead, and the commit's

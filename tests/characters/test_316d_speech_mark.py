@@ -306,8 +306,7 @@ def test_after_her_one_time_after_run_line_vespers_mark_stays_off(vesper_only) -
 
 
 def test_twin_lines_with_the_same_words_are_heard_together(vesper_only) -> None:
-    """Her `job-in-hand-0`..`-3` say the same words at each contract stage: a new
-    stage is no news."""
+    """Checking a latch is no news. Getting the bolt back is."""
     game, (noor,) = world(deepcopy(vesper_only))
     talk_vesper(game, noor)
     give_job(game, noor)
@@ -321,4 +320,9 @@ def test_twin_lines_with_the_same_words_are_heard_together(vesper_only) -> None:
     assert not vesper_mark(game, noor)
     talk_vesper(game, noor)  # `job-in-hand-1`: words already heard, so nothing to keep.
     assert player_of(game, noor).progress['heard_lines']['vesper'].count(said(game, 'vesper', 'job-in-hand-0')) == 1
+    assert not vesper_mark(game, noor)
+    job.index = 2
+    game.core.characters.touch(noor.session.player_id)
+    assert vesper_mark(game, noor)
+    assert talk_vesper(game, noor) == 'job-in-hand-2'
     assert not vesper_mark(game, noor)

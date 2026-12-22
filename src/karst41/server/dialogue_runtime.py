@@ -55,6 +55,8 @@ class TalkerMenu:
     said: str = ''
     asked: str = ''
     topic: str = ''
+    job: tuple[str, int] | None = None  # Only an unanswered, definite stage greeting.
+    checked: int = -1
 
 
 StreetKey = tuple[str, int, int, bool, bool, str]
@@ -401,13 +403,14 @@ class Dialogue:
         if avatar:
             self.sim.reset_view(session, avatar)
 
-    def show(self, session: Session, contact: Contact, text: str, tick: int) -> bool:
+    def show(self, session: Session, contact: Contact, text: str, tick: int,
+             greeting: DialogueLine | None = None) -> bool:
         if session.closed or self.contact(session, contact.target) is None:
             return False
         caller = self.sim.avatars[session.user_id].actor
         self.menus[session.id] = TalkerMenu(contact, text, tick, caller.zone,
                                           caller.position, int(caller.behaviour.get('hit_serial', 0)))
-        self.reply(session, text)
+        self.reply(session, text, greeting=greeting)
         # A refused or failed introduction, or walking away during
         # the write, is not a meeting. Only a page can end the errand.
         self.game.lesson(self.game.players[session.player_id], "talk_opened", contact.talker)
@@ -475,7 +478,7 @@ class Dialogue:
         if met and not counting and not used:
             # A talk that writes nothing else never waits on a settle: the page
             # shows first, and the heard line is kept only if one can start.
-            if self.show(session, contact, line, tick) and heard is not None:
+            if self.show(session, contact, line, tick, chosen) and heard is not None:
                 self.keep_heard(player, heard)
             return
         player = self.game.players[session.player_id]
@@ -485,7 +488,7 @@ class Dialogue:
             if talker.id not in wake.met:
                 wake.met.append(talker.id)
             player.progress['met_talkers'] = sorted(set(wake.met))
-            shown = self.show(session, contact, line, tick)
+            shown = self.show(session, contact, line, tick, chosen)
             if shown and used:
                 self.use_runs(player.progress, used, facts)  # Held live, like its meetings.
             if shown and heard is not None:
@@ -512,7 +515,7 @@ class Dialogue:
                 external = self.sim.external_views.get(session.id)
                 if ((external is None or contact.lattice and external[0] == 'lattice')
                         and session.id not in self.commerce.menus):
-                    if self.show(session, contact, line, tick):
+                    if self.show(session, contact, line, tick, chosen):
                         return
                 self.undo_meeting(player, talker.id, forget=not met, visits=seen if counting else None,
                                   runs=before)
@@ -1068,8 +1071,51 @@ class Dialogue:
         obj = self.world.zones[contact.zone].objects.get(contact.target)
         return bool(contact.office or talker.stitches or obj and obj.spec.kind == 'fixture')
 
+    @staticmethod
+    def job_line(greeting: DialogueLine | None) -> tuple[str, int] | None:
+        """Follow a definite job greeting, never a chance or one-use line."""
+        if greeting and greeting.required and not runs_used(greeting):
+            for condition in greeting.when:
+                if condition.startswith('contract_stage '):
+                    _, job, index = condition.split()
+                    return job, int(index)
+        return None
+
+    def change_of_job(self, session: Session, screen: TalkerMenu) -> bool:
+        """Game 13.4. Someone else may bring in the parcel while you talk.
+
+        Only the ordinary current page for a later step of this same job
+        can replace a greeting. Don't interrupt an answer or a reading.
+        Never draw a random line or consume a visit on the caller's behalf.
+        """
+        if (not screen.job or session.id in self.reading or session.pending_prompts
+                or session.pace or self.commerce.pending):
+            return False
+        revision = self.game.facts_revision.get(session.player_id, 0)
+        if screen.checked == revision:
+            return False
+        screen.checked = revision
+        talker = self.content.dialogue[screen.contact.talker]
+        facts = self.facts(session, talker)
+        job, index = screen.job
+        step = facts.contracts.get(job, -1)
+        if step <= index:
+            return False
+        next_line = page_line(talker, facts)
+        if not next_line or self.job_line(next_line) != (job, step):
+            return False
+        words = self.words(session, next_line)
+        if words == screen.line:
+            screen.job = job, step
+            return False
+        self.reply(session, words, greeting=next_line)
+        player = self.game.players[session.player_id]
+        if heard := self.heard_after(player, talker, facts):
+            self.keep_heard(player, heard)
+        return True
+
     def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
-              asked: str = '', topic: str = '') -> None:
+              asked: str = '', topic: str = '', greeting: DialogueLine | None = None) -> None:
         """The talker's answer to an offer: it replaces the page line and enters the log."""
         screen = self.menus.get(session.id)
         if screen is None:
@@ -1077,6 +1123,7 @@ class Dialogue:
         talker = self.content.dialogue[screen.contact.talker]
         screen.line, screen.printout = text, printout
         screen.topic = topic if topic and any(o.follow == topic for o in talker.offers) else ''
+        screen.job = self.job_line(greeting)
         before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None and not screen.contact.lattice:
@@ -1183,5 +1230,7 @@ class Dialogue:
                                  kind='system', channel='system', role='muted',
                                  at=self.clock.now_utc().isoformat())
                 self.close(session)
-            else:
+            elif contact.talker != screen.contact.talker:
+                self.close(session)
+            elif not self.change_of_job(session, screen):
                 self.publish(session)

@@ -86,7 +86,7 @@
     },
     {
       "id": "job-in-hand-2",
-      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "text": "Reach under the shelf when the bolt draws back. Brown paper. HALO in pencil. Mind the string.",
       "when": [
         "contract_stage vesper-first-thing 2"
       ],
@@ -94,7 +94,7 @@
     },
     {
       "id": "job-in-hand-3",
-      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "text": "Whoever's carrying the parcel, put it here. String and all. If it's gone missing, ask for a copy at the hatch in Stairwell C.",
       "when": [
         "contract_stage vesper-first-thing 3"
       ],
@@ -168,7 +168,7 @@
     },
     {
       "id": "paper-due",
-      "text": "My parcel's in. Come and get paid. Work board, then turn it in. I want to show you what your name looks like in print.",
+      "text": "My parcel's in. See who's on the pay sheet? Work board. Turn it in there. I want to show you what your name looks like in print.",
       "when": [
         "contract_stage vesper-first-thing 4"
       ],

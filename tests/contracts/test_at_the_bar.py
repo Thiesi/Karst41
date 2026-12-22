@@ -1,0 +1,75 @@
+"""Game §§9 and 13.4. One asks the questions, the other carries the parcel."""
+
+import pytest
+
+from karst41.content.loader import ContentTree
+from karst41.server.protocol import Frame
+from tests.character_helpers import place
+from tests.presentation.test_crew_paper import Table, tree
+from tests.server.test_316_stumble_batch import beside_vesper
+
+
+def waiting(tree: ContentTree) -> tuple[Table, str]:
+    t = Table(tree)
+    iid = t.start()
+    t.key(t.one, 'b')
+    t.key(t.two, 'b')
+    g, owner = t.game, t.owner
+    place(g, t.b, 'terraces-blocks', (71, 25))
+    for index in range(3):
+        if index == 2:
+            place(g, t.b, 'terraces-blocks', (72, 24))
+        step = owner.state.engine.instances[iid].stages[index]
+        owner.actions.perform(t.two, iid, step.targets[0])
+        if index == 1:
+            g.step(50)
+        g.commit_commerce()
+        assert owner.state.engine.instances[iid].index == index + 1
+        report = step.stage.receipt_line
+        assert report and any(line['text'] == 'Crew report: ' + report for line in t.one.log_ring)
+        assert any(line['text'] == report for line in t.two.log_ring)
+    place(g, t.b, 'sodium-tin-halo', (35, 11))
+    g.step(33)
+    g.commit_commerce()
+    beside_vesper(g, t.a)
+    for client in (t.a, t.b):
+        g.frames_for(client)
+    return t, iid
+
+
+def press(t: Table, key: str, *, carrying: bool = False) -> None:
+    client = t.b if carrying else t.a
+    client.send(Frame('key', {'k': key, 't': 0}))
+    t.game.step()
+
+
+@pytest.mark.parametrize('reply', ['open', 'asked', 'failed', 'closed'])
+def test_only_the_original_greeting_follows_a_successful_delivery(tree: ContentTree, reply: str) -> None:
+    t, iid = waiting(tree)
+    g = t.game
+    menus = g.core.dialogue.menus
+    press(t, 'e')
+    g.commit_commerce()
+    page = menus[t.one.id]
+    assert 'carrying the parcel' in page.line
+    if reply == 'asked':
+        press(t, 'r')
+        assert page.asked
+    elif reply == 'closed':
+        press(t, 'escape')
+    before = page.line
+    press(t, 'e', carrying=True)
+    assert page.line == before
+    assert g.commit_commerce(error=reply == 'failed')
+    for _ in range(4):
+        g.step()
+        g.commit_commerce()
+    assert (t.owner.state.engine.instances[iid].state == 'complete') == (reply != 'failed')
+    assert (t.one.id in menus) == (reply != 'closed')
+    if reply == 'open':
+        assert "My parcel's in." in page.line
+        assert sum(page.line in line['text'] for line in t.one.log_ring) == 1
+        assert page.line in t.owner.game.players[t.pa].progress['heard_lines']['vesper']
+    else:
+        assert page.line == before
+    assert not any('My parcel. That hatch' in l['text'] for l in t.one.log_ring)

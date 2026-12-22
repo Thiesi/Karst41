@@ -353,7 +353,7 @@ def test_g1_a_crewmate_elsewhere_gets_the_receipt_at_once_without_speech_or_pace
     deliverer.step(3)
     crewmate.drain()
     mine = [text for _, text in crewmate.lines()]
-    assert RECEIPT in mine and SPEECH not in mine, mine
+    assert mine.count('Crew report: '+RECEIPT) == 1 and RECEIPT not in mine and SPEECH not in mine, mine
     assert crewmate.client.session.pace is None  # Nothing held for the crewmate.
     assert deliverer.client.session.pace is not None  # The deliverer's beat is running.
     deliverer.step(int(sum(pace_seconds(w) for w in WORDS) * TICK_HZ) + 20)
