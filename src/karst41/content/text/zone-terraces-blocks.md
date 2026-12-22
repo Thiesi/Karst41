@@ -1,3 +1,2 @@
-You pass balconies hung with washing. Two hooks for uniforms and a
-charging pad for a drone at the outpost. At the end of the last block,
-the lights stop. The alley goes on.
+You pass balconies hung with washing. At the outpost, two coat hooks
+and a drone pad. The lights stop. The alley goes on.

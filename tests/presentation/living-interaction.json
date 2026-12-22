@@ -133,7 +133,7 @@
     ]
   },
   "expected": {
-    "sha256": "a4ee25fc644c2678cac7ea67d584b566d138934fa0f10b03c6cae0d100c63162",
+    "sha256": "056549c0f2186b7a928918da85a1f6186bc7e82412cd800cc43346a55b88a4d5",
     "cases": 11528,
     "zones": [
       "core-plaza",
