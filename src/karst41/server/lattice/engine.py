@@ -12,12 +12,12 @@ from collections.abc import Callable
 from math import ceil
 from typing import Any
 
-from karst41.content.schema import LATTICE_CELL_GLYPHS
+from karst41.content.schema import LATTICE_CELL_GLYPHS, Tile
 from karst41.server.combat.engine import Combat
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import (
-    ESCAPE_SECONDS, INTEGRITY_MAX, INTEGRITY_PER_SECOND,
-    EscapeChannel, Presence, directional_neighbour,
+    ESCAPE_SECONDS, INTEGRITY_MAX, INTEGRITY_PER_SECOND, NEXT_ARROW_TICKS,
+    EscapeChannel, NextArrow, Presence, directional_neighbour,
 )
 from karst41.server.lattice.sectors import Credentials, Sectors, access, permitted, requirement_label
 from karst41.server.loop import TickContext
@@ -404,6 +404,48 @@ class Lattice:
             self.jack_out(session)
         return not presence.link_failed
 
+    def neighbour(self, presence: Presence, start: str, vector: Tile) -> str | None:
+        source = self.sectors.cells[presence.sector][start]
+        seen = self.found(self.game.players[presence.player_id], presence.sector)
+        known = self.sectors.known(presence.sector, seen)
+        return directional_neighbour(source.pos, {c.id: c.pos for c in known if c.id in source.neighbours}, vector)
+
+    def public_link(self, presence: Presence) -> bool:
+        to = presence.destination
+        return bool(to and to[0] == presence.sector and self.public(presence)
+                    and access(self.sectors.cells[to[0]][to[1]]) == "public"
+                    and not presence.redline_move and not presence.link_failed)
+
+    def keep_arrow(self, presence: Presence, tick: int, vector: Tile) -> bool:
+        """A single late direction, never a second active move (game 6.1)."""
+        to = presence.destination
+        if (not to or not self.public_link(presence) or tick <= presence.move_started
+                or not 0 <= presence.move_until - tick <= NEXT_ARROW_TICKS):
+            return False
+        goal = self.neighbour(presence, to[1], vector)
+        if not goal or access(self.sectors.cells[to[0]][goal]) != "public":
+            return False
+        presence.next_arrow = NextArrow(to, vector, goal, presence.move_until,
+                                        self.encounters.hit_serial(presence))
+        return True
+
+    def continue_link(self, session: Session, presence: Presence, tick: int) -> None:
+        """Only after the actual arrival, including discovery, damage and trace."""
+        arrow, presence.next_arrow = presence.next_arrow, None
+        if (not arrow or tick != arrow.due or arrow.landing != (presence.sector, presence.cell)
+                or session.closed or session.pending_prompts or session.id in self.encounters.menus
+                or self.social_overlay(session) or not self.public(presence) or presence.link_failed
+                or self.encounters.hit_serial(presence) != arrow.hit_serial
+                or self.encounters.pending_hit(presence.player_id)
+                or presence.effects.has("prg_redline", tick)
+                or access(self.sectors.cells[presence.sector][arrow.cell]) != "public"
+                or self.neighbour(presence, presence.cell, arrow.vector) != arrow.cell):
+            return
+        try:
+            self.move(session, presence.sector, arrow.cell)
+        except ValueError as exc:
+            self.log(session, str(exc), True)
+
     def move(self, session: Session, sector: str, cell: str) -> None:
         presence = self.presences[session.player_id]
         if not self.encounters.idle(presence):
@@ -493,6 +535,8 @@ class Lattice:
                 return Interaction()
             if action == 'jack':
                 return Interaction(Focus(actor.id, '', 'jack out'), actor, actor.position)
+            if presence.destination or presence.room_destination:
+                return Interaction()  # E cannot inspect the place we are leaving.
             choice = self.encounters.interaction(session, presence)
             if choice:
                 return choice
@@ -553,6 +597,14 @@ class Lattice:
                 if action == "jack" or name == "lat.jack_out":
                     self.encounters.menus.pop(session.id, None)
                     self.jack_out(session)
+                elif (key and (presence.destination or presence.room_destination)
+                      and session.id not in self.encounters.menus
+                      and (action.startswith("move_") or action == "interact" or key in ("e", "E"))):
+                    vector = direction(action[5:]) if action.startswith("move_") else None
+                    if vector and self.keep_arrow(presence, tick, vector):
+                        return True
+                    if session.allow("link_in_progress", tick, 1, 1):
+                        self.log(session, "Still on the link. Wait for @ to land or press Esc to cancel.")
                 elif self.encounters.input(session, presence, name, action, key, args,
                                            frame.data.get("expected_revision"), interaction=interaction):
                     pass
@@ -563,9 +615,7 @@ class Lattice:
                     self.move(session, sector, cell)
                 elif action.startswith("move_") or name == "move":
                     vector = direction(action[5:] if action.startswith("move_") else args.get("dir", ""))
-                    source = self.sectors.cells[presence.sector][presence.cell]
-                    neighbours = {c.id: c.pos for c in self.sectors.known(presence.sector, self.found(self.game.players[presence.player_id], presence.sector)) if c.id in source.neighbours}
-                    target = directional_neighbour(source.pos, neighbours, vector) if vector else None
+                    target = self.neighbour(presence, presence.cell, vector) if vector else None
                     if target:
                         self.move(session, presence.sector, target)
                 elif action == "interact" or key in ("e", "E"):
@@ -680,7 +730,20 @@ class Lattice:
                 "hit_serial": actor.behaviour.get("hit_serial", 0), **self.sim.place_context(actor)},
             "room": None, "label": cell.label,
             "body_safety": zone.safety_at(actor.position), "body_zone": zone.template.meta.name,
-            "hint": "Arrows links  E uplink / enter  "+self.jack_key(session)+" jack out  Tab target  1-7 cast  R rig"}
+            "hint": self.link_hint(session, presence)}
+
+    def link_hint(self, session: Session, presence: Presence) -> str:
+        jack = self.jack_key(session) + " jack out"
+        if not presence.destination:
+            return "Arrows links  E uplink / enter  " + jack + "  Tab target  1-7 cast  R rig"
+        if self.public_link(presence):
+            if arrow := presence.next_arrow:
+                label = self.sectors.cells[presence.sector][arrow.cell].label
+                return "Then " + label + "  Esc drops both  " + jack
+            left = presence.move_until - self.clock.now_tick()
+            when = "now" if left <= NEXT_ARROW_TICKS else f"in the last {NEXT_ARROW_TICKS / TICK_HZ:g} s"
+            return "Tap a direction " + when + " for a public link  " + jack
+        return "Esc cancels  " + jack
 
     def move_view(self, presence: Presence) -> dict[str, Any]:
         """#360 (owner-approved look 7361766491): a link or room move's
@@ -733,6 +796,7 @@ class Lattice:
                 locked = access(cell) != "public" and self.sources.locked(self.game.players[pid].bbs_user_id, target_sector, self.clock.now_utc().timestamp())
                 if locked or not (self.accepts(self.game.players[pid], presence, cell, requirements[0]) and
                         all(self.accepts(self.game.players[pid], presence, source, r) for r in requirements[1:])):
+                    presence.next_arrow = None
                     presence.destination = None
                     self.log(session, "The link no longer accepts your credentials.", True)
                 else:
@@ -754,6 +818,8 @@ class Lattice:
                     self.game.progression.record_discovery(pid, "cell", presence.sector+"/"+presence.cell)
                     self.sense_hidden(presence)
                     self.notify(presence, self.game.players[pid].name+" arrives.", exclude=pid)
+                    if presence.next_arrow:
+                        self.continue_link(session, presence, ctx.tick)
             body = self.view(session, presence)
             transition = self.transitions.get(session.id)
             if transition:

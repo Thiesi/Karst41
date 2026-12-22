@@ -1699,6 +1699,8 @@ class Encounters:
             body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4], floor_plan=getattr(graph.spec, "floor_plan", False),
                 label=graph.room(presence.room).label,
                 hint=self.lat.jack_key(session)+" escape  B retreat  E room  Tab target  1-7 cast  R rig")
+            if presence.room_destination:
+                body["hint"] = self.lat.jack_key(session) + " escape  Esc cancels link  Tab target  R rig"
             body["cells"] = [{"id": room.id, "x": room.pos[0], "y": room.pos[1], "kind": "room",
                 "label": room.label, "place": self.place_line(room, graph.spec),
                 "owner": "private" if graph.spec.owner_kind == "private" else graph.spec.owner,

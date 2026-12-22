@@ -499,6 +499,10 @@ class Core:
             if frame.type == 'key' and self._opening_keys[session.id] == frame.data['k']:
                 return  # A held key gets only one place.
             self._opening_keys[session.id] = ''
+        if self.lattice and (runner := self.lattice.presences.get(session.player_id)):
+            # An unrelated key can be consumed before it gets to the
+            # Lattice. Drop any waiting direction before dispatch.
+            runner.next_arrow = None
         routes = self.routes_for(session)
         action = key_action(self.keymap, session, frame)
         street = self.characters.sim if self.characters else self.simulation

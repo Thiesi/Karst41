@@ -899,6 +899,15 @@ rules, and a room in the contested Courts gives no cover from attack.
   rounded up to ticks after modifiers, with the same 0.2 s floor.
   Lifting data or flipping a control takes 3 s. Integrity recovers 5 per
   second after jacking out.
+- **Local experiment only, pending adoption.** During the last three
+  ticks of a public link an arrow can name one following public cell
+  in the same sector. No second step on the same input tick as the
+  first. Only one direction waits. Another key replaces or cancels
+  it. Recheck the direction after arrival and discovery. Apply full
+  movement time again. Drop the key on a hit, menu, interruption,
+  lost link or changed route. No such input through a district change,
+  Redline, gate, hidden cell or room. E waits for a new press after
+  arrival. Esc cancels both the move and any waiting direction.
 - A runner in the Lattice is a **presence** with its own health analog,
   **integrity** (100), and a **trace** meter (0 to 100). Integrity 0 means
   forced jack-out with shock 100 and, if black ICE did it, real damage.

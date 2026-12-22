@@ -652,6 +652,10 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   ROOM (data, controls, ICE bars).
 - Inside a core, the viewport shows the core's room graph the same way,
   and the current room's contents as a short list beneath it.
+- In the city experiment the moving header keeps the countdown and
+  Esc. Take away E until arrival. For a public link show the time an
+  early arrow can wait, then the actual following stop if selected.
+  The rig, job and threat rows still describe the current room.
 - Black ICE hits flash the whole border red for one frame at every tier.
 - With a job, the hint row follows the street's rule (11): `Next:` first,
   then the E/B/J context, then whole key-help groups. While live ICE is

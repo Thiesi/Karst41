@@ -226,17 +226,26 @@ def test_the_arrow_travels_a_node_view_cores_line(info, content, size):
     assert heads == sorted(heads) and heads[-1] > heads[0]
 
 
-def test_a_link_out_of_the_district_shows_link_but_no_caption_or_arrow(info, content):
+@pytest.mark.parametrize("presentation", [False, True], ids=["legacy", "presentation"])
+def test_a_link_out_of_the_district_shows_link_but_no_caption_or_arrow(info, content, presentation):
     runner = make_runner(core=None)
-    _, game, _, lat, presence = runner
+    _, game, caller, lat, presence = runner
     presence.destination = ('lat-terraces', 'lat-terraces-c01')
     presence.move_started, presence.move_until = game.clock.now_tick(), game.clock.now_tick()+9
     body = view(runner)
-    display = display_for(info, content, 80, 24, False)
+    display = display_for(info, content, 80, 24, presentation)
     text = screen(display, body, 1, 80, 24)
-    assert 'LINK 0.9s' in text and 'Esc cancels' not in text
+    assert 'LINK 0.9s' in text
+    # The footer now advertises the working cancel key even on an
+    # uplink. No caption, destination or arrow for a district off-screen.
+    assert 'Esc cancels' in text.splitlines()[-2]
+    assert text.count('Esc cancels') == 1 and 'public link' not in text
+    assert body['me']['move_to'] is None and move_caption(body, 80) is None
     field = text.splitlines()[1:15]
     assert not any(glyph in row[:56] for row in field for glyph in ARROW_GLYPHS)
+    act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+    game.step(10)
+    assert presence.destination is None and presence.sector == 'lat-sodium-row'
 
 
 @pytest.mark.parametrize('keymap', ['arrows', 'vi'])
