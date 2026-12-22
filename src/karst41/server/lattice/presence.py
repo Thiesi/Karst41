@@ -66,6 +66,7 @@ class Procedure:
     generation: int = 0
     source: str = ""
     relay_claim: str = ""
+    message: str = ""
 
 
 @dataclass

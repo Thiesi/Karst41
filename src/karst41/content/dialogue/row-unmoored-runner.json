@@ -40,6 +40,12 @@
       "required": true
     },
     {
+      "id": "red-glass",
+      "text": "Both Rs. I know. Get on the wire here. Find House Lights. There's a ticket in the tube rack. You can put a line of your own on the Row at the press. Stay out of the pay box.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "ask-jack",
       "text": "Any public terminal. The Row's got three. Arrows follow the links, J brings you back. Trace down here is Sable's, so jack light.",
       "when": [],
@@ -65,6 +71,16 @@
       "hotkey": "a",
       "ref": "ask-jack",
       "asks": "Where do I jack in?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Tell them about the sign",
+      "hotkey": "r",
+      "ref": "red-glass",
+      "asks": "You've got two letters out.",
       "when": [
         "not_marked"
       ]

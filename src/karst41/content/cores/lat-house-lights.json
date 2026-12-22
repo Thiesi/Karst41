@@ -6,6 +6,8 @@
   "owner_kind": "neutral",
   "tier": 3,
   "trace_policy": "black",
+  "floor_plan": true,
+  "seal": "wire-voltage",
   "hardware": [
     {
       "zone": "sodium-row",
@@ -21,7 +23,9 @@
   "rooms": [
     {
       "id": "entry",
-      "label": "Entry",
+      "label": "Ballast",
+      "drawing": "under-feed",
+      "lore": ["lattice-sign-feed"],
       "pos": [
         0,
         0
@@ -36,7 +40,10 @@
     },
     {
       "id": "room-1",
-      "label": "Index",
+      "label": "Tube rack",
+      "drawing": "under-glass",
+      "lore": ["lattice-sign-glass", "sign-glass-note"],
+      "insert": "scene-glass-note",
       "pos": [
         1,
         0
@@ -52,7 +59,9 @@
     },
     {
       "id": "room-2",
-      "label": "Service room 2",
+      "label": "Catwalk",
+      "drawing": "under-grid",
+      "lore": ["lattice-sign-grid"],
       "pos": [
         2,
         0
@@ -67,7 +76,10 @@
     },
     {
       "id": "room-3",
-      "label": "Service room 3",
+      "label": "Offcuts",
+      "drawing": "under-scrap",
+      "lore": ["lattice-sign-scrap", "sign-scrap-note"],
+      "insert": "scene-sign-mum",
       "pos": [
         0,
         1
@@ -82,7 +94,9 @@
     },
     {
       "id": "room-4",
-      "label": "Service room 4",
+      "label": "Sign press",
+      "drawing": "under-press",
+      "lore": ["lattice-sign-press"],
       "pos": [
         1,
         1
@@ -98,6 +112,7 @@
         {
           "id": "sign-grid",
           "label": "Sign grid",
+          "messages": ["STILL ME", "DAY OFF", "HI MUM"],
           "target": {
             "zone": "sodium-row",
             "object": "house-lights-sign-grid"
@@ -112,7 +127,9 @@
     },
     {
       "id": "room-5",
-      "label": "Archive",
+      "label": "Pay box",
+      "drawing": "under-roll",
+      "lore": ["lattice-sign-roll"],
       "pos": [
         2,
         1

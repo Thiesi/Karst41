@@ -260,6 +260,23 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                         or max(abs(at[0] - anchor[0]), abs(at[1] - anchor[1])) > 1):
                     report('looks', zid, f'{label} needs safe public standing room by the sign')
 
+        if board := look.marquee:
+            controls = [c for core in tree.cores.values() for room in core.rooms for c in room.controls
+                        if c.target.zone == zid and c.target.object == board.terminal and c.messages]
+            if len(controls) != 1 or set(controls[0].messages) != set(board.posters):
+                report('looks', zid, 'match the posters to one sign control')
+            x, y, w, h = board.street
+            if min(x, y) < 0 or min(w, h) <= 0 or x+w > zone.width or y+h > zone.height:
+                report('looks', zid, 'stand within the street to see the signs')
+            faces = {sign.at: len(sign.text) for sign in look.signs}
+            if (not board.signs or not board.posters or len(set(board.signs)) != len(board.signs)
+                    or any(faces.get(at, 0) < len(text) for at in board.signs for text in board.posters)):
+                report('looks', zid, 'the lettering must fit every sign on the circuit')
+            for name in board.posters.values():
+                pic = tree.pictures.get(name)
+                if (not pic or not name.startswith('scene-') or not pic.small or pic.foreground
+                        or pic.cutout or any('{' in tag for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering))):
+                    report('looks', zid, f'expected a static sign picture in two sizes for {name}')
         lettering: set[s.Tile] = set()
         for sign in look.signs:
             good_role = role_ok(sign.role, 'looks', zid)

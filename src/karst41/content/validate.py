@@ -67,6 +67,7 @@ ITEM_TIER = (1, 3)
 LATTICE_TIER = (1, 5)
 # 00-game-design.md section 6.4: ordinary controls reset in 5-30 minutes.
 CONTROL_RESET_SECONDS = (300, 1800)
+SIGN_CELLS = 20  # Game §6.4, world Lattice §3.9. Only fixed plates.
 CONTROL_LABEL_CELLS = 21  # #316 batch 2b: "Flip " + label + 2 + "waiting for safe closure" = 52.
 # 00-game-design.md sections 7.5 and 12: hazards warn at least 5 s ahead.
 HAZARD_WARNING_SECONDS = 5
@@ -1268,6 +1269,17 @@ class _Validator:
                 self.report(*owner, f"{label}: object {c.target.object!r} does not exist in {c.target.zone}", c.id)
             return
         zone = self.t.zones[c.target.zone]
+        if c.messages:
+            look = self.t.looks.get(c.target.zone)
+            board = look.marquee if look else None
+            if (obj.kind != 'terminal' or c.action != 'toggle' or c.scope != 'public'
+                    or c.permission != 'public' or c.warning_seconds or c.owner_policy
+                    or c.safety_policy != 'none' or not board or board.terminal != obj.id):
+                self.report(*owner, f"{label}: lettering needs a public sign grid", c.id)
+            if (len(set(c.messages)) != len(c.messages)
+                    or any(not re.fullmatch(r"[A-Z0-9' -]+", msg) or msg.strip() != msg
+                           or len(msg) > SIGN_CELLS for msg in c.messages)):
+                self.report(*owner, f"{label}: use distinct short sign messages", c.id)
         if obj.essential and c.action in _CLOSING_ACTIONS:
             self.report(*owner, f"{label}: cannot {c.action} essential object {obj.id!r}", c.id)
             return

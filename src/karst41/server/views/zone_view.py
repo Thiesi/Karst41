@@ -115,6 +115,39 @@ def _survey(p: Perception, zone: ZoneInstance, viewport: dict[str, int],
     p.grid_revision += 1
 
 
+def _light_signs(zone: ZoneInstance, content: ContentTree, here: Tile, visible: set[Tile],
+                 result: dict[str, Any]) -> None:
+    """Replace only lettering the caller can see with their own eyes.
+
+    The static plan (including distant sign text) is cached across ticks.
+    Never write today's message into that cache or an explored map.
+    """
+    board = content.looks[zone.id].marquee
+    if not board or not result.get("looks"):
+        return
+    terminal = zone.objects.get(board.terminal)
+    word = terminal.state.get("message") if terminal else None
+    if not word or word not in board.posters:
+        return
+    signs = list(result["looks"]["signs"])
+    changes = False
+    for i, face in enumerate(signs):
+        x, y = face["at"]
+        width = len(face["text"])
+        if (x, y) in board.signs and any((x+j, y) in visible for j in range(width)):
+            signs[i] = {**face, "text": word.center(width)}
+            changes = True
+    if changes:
+        result["looks"] = {**result["looks"], "signs": signs}
+        street = result["street"]
+        # On the strip, look up. From a bar or the pit keep the room,
+        # even if a large window also catches a sign outside.
+        x, y, w, h = board.street
+        if x <= here[0] < x+w and y <= here[1] < y+h and not street.get("personal"):
+            street["scene"] = board.posters[word]
+            street["line"] = f'You look up. Every sign reads "{word}".'
+
+
 def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: ContentTree,
           width: int, height: int, clock: str, night: bool, tick: int,
           scouted: set[tuple[int,int]] | None = None, scouted_actors: set[str] | None = None,
@@ -286,6 +319,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
             if heat:
                 result['me']['heat_seconds'] = heat
             by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)
+            _light_signs(zone, content, actor.position, body_visible, result)
         # Add class metadata only for the new place layer. The old no-look
         # legend and switch-off rendering retain their bytes.
         result['legend'] = [{**entry, 'wall': wall(content.tiles[entry['id']]),

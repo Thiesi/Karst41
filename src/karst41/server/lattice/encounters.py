@@ -1331,7 +1331,16 @@ class Encounters:
         for ice in self.defenders(presence):
             if ice.template.class_ == "liar" and instance.id not in presence.verified_maps:
                 rows.append({"id": "bait:"+ice.id, "cells": ["UNVERIFIED data room", "suspect", "10s dead end / 15 trace"]})
-        rows += [self.lat.interlock.control_row(presence.core, control, budget) for control in room.controls]
+        for control in room.controls:
+            if control.messages:
+                # These ids are checked against the live room on input.
+                # A plate number can never carry a caller-supplied line.
+                rows.extend({"id": f"post:{i}:{control.id}", "cells": ["Put up", text]}
+                            for i, text in enumerate(control.messages))
+                if self.lat.interlock.control_view(presence.core, control)["state"] == "off":
+                    rows.append({"id": "control:"+control.id, "cells": ["Restore shop names"]})
+            else:
+                rows.append(self.lat.interlock.control_row(presence.core, control, budget))
         rows += self.lat.interlock.private.rows(presence)
         if presence.descent:
             rows += [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]},
@@ -1414,6 +1423,9 @@ class Encounters:
                 self.location(presence)[0], self.hit_serial(presence))
             self.trace(presence, 15)
             self.log(presence, "You follow an unverified route. Esc withdraws; spent trace remains.", True)
+        elif row.startswith("post:"):
+            _, plate, cid = row.split(":", 2)
+            self.lat.interlock.start_flip(presence, cid, plate=int(plate))
         elif row.startswith("control:"):
             self.lat.interlock.start_flip(presence, row[8:])
         self.menus.pop(session.id, None)
@@ -1804,8 +1816,12 @@ class Encounters:
                 detail = self.inspection(presence, rows[screen.cursor] if rows else None,
                                          body['room'] if instance else {})
                 selected = rows[screen.cursor]['id'] if rows else ''
-                control = next((c for c in room.controls if selected == "control:"+c.id), None) if instance else None
-                if control:
+                cid = (selected.split(":", 2)[2] if selected.startswith("post:")
+                       else selected.removeprefix("control:"))
+                control = next((c for c in room.controls if c.id == cid), None) if instance else None
+                if control and control.messages:
+                    detail = self.lat.interlock.sign_detail(presence.core, control)
+                elif control:
                     # #316 batch 2b: the selected control's full values, which
                     # the fitted row may not show, replace the guidance line.
                     detail = '  '.join(self.lat.interlock.control_cells(presence.core, control))

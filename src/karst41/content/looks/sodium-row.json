@@ -11,6 +11,16 @@
     "One tune gets into all six bars."
   ],
   "theme": "sodium-street",
+  "marquee": {
+    "terminal": "house-lights-sign-grid",
+    "street": [1, 9, 91, 7],
+    "signs": [[5, 8], [21, 8], [39, 8], [58, 8], [71, 8], [82, 10]],
+    "posters": {
+      "STILL ME": "scene-sign-still",
+      "DAY OFF": "scene-sign-day",
+      "HI MUM": "scene-sign-mum"
+    }
+  },
   "regions": [
     {"theme": "sodium-alley", "rect": [6, 24, 84, 2]},
     {"theme": "sodium-alley", "rect": [17, 17, 2, 7]},

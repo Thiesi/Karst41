@@ -137,14 +137,23 @@ class Interlock:
         spec = self.content.cores[core]
         return 0 if core_policy(spec) == 'none' else FLIP_TRACE
 
-    def start_flip(self, presence: Presence, cid: str) -> None:
+    def start_flip(self, presence: Presence, cid: str, *, plate: int | None = None) -> None:
         control = self.control(presence, cid)
+        message = ""
+        if plate is not None:
+            if not 0 <= plate < len(control.messages):
+                raise ValueError("That sign is not on this circuit.")
+            message = control.messages[plate]
+        elif control.messages and self.control_view(presence.core, control)["state"] == "on":
+            # A plain flip (including older clients) takes the first plate
+            # or restores the ordinary names. The room lists every choice.
+            message = control.messages[0]
         if not self.lat.encounters.idle(presence):
             raise ValueError("Finish or cancel your current action first.")
         layout = self.check_effect(control, presence.player_id, presence.core)
         presence.procedure = Procedure("flip", cid, self.clock.now_tick()+FLIP_SECONDS*TICK_HZ,
             presence.instance, self.lat.encounters.hit_serial(presence), control.revision, layout or "",
-            self.claim_of(presence.player_id, presence.core, cid))
+            self.claim_of(presence.player_id, presence.core, cid), message=message)
         charge = self.flip_trace(presence.core)
         cost = f"+{charge} base trace on completion" if charge else "no trace"
         self.lat.encounters.log(presence, f"{control.label}: {FLIP_SECONDS}s, {cost}. Esc cancels.")
@@ -205,6 +214,14 @@ class Interlock:
             "enabled": not enabled if control.action == "toggle" else control.action not in ("close", "disable"),
             "expires": None if persistent else self.now()+control.warning_seconds+control.reset_seconds,
             "serial": proposal["serial"], "actor": player.id, "starts": self.now()+control.warning_seconds}
+        if control.messages:
+            # Intent survives another runner using the switch in the same
+            # three seconds. A requested plate never means "toggle theirs".
+            if procedure.message and procedure.message not in control.messages:
+                raise ValueError("The lettering changed. Inspect the signs again.")
+            proposal["effects"][key]["enabled"] = not procedure.message
+            if procedure.message:
+                proposal["effects"][key]["message"] = procedure.message
         apartment = self.private.apartment(presence.core)
         if apartment and apartment.get("unit") and control.id == "apartment-door":
             proposal["apartments"][apartment["id"]].setdefault("vestibule_access_until", {})[player.id] = self.now()+control.reset_seconds
@@ -227,7 +244,8 @@ class Interlock:
             if self.lat.presences.get(presence.player_id) is presence:
                 self.lat.encounters.trace(presence, FLIP_TRACE)
             self.zone_log(control.target.zone, self.effect_line(control))
-            self.lat.encounters.log(presence, f"{control.label} changes. {max(0, presence.trace-before):g} trace.")
+            change = f'The signs read "{procedure.message}"' if procedure.message else f"{control.label} changes"
+            self.lat.encounters.log(presence, f"{change}. {max(0, presence.trace-before):g} trace.")
         self.commit(proposal, applied)
         if hasattr(self.game, 'contracts'):
             from karst41.content.schema import StageTarget
@@ -274,6 +292,9 @@ class Interlock:
 
     def effect_line(self, control: ControlSpec) -> str:
         obj = self.game.world.zones[control.target.zone].objects[control.target.object]
+        if control.messages:
+            return ("You hear six starters kick at once." if obj.state.get("message")
+                    else "The signs flicker. The names come back.")
         if obj.state.get("pending"):
             return "The latch waits for the floor and return route to clear."
         key = "interlock-"+obj.spec.kind.replace("_", "-")+("-enabled" if obj.state.get("enabled", True) else "-disabled")
@@ -307,6 +328,11 @@ class Interlock:
             if layers:
                 value.update(enabled=layers[-1][1]["enabled"], actor=layers[-1][1]["actor"],
                              warning=layers[-1][1]["starts"] > now, serial=layers[-1][1]["serial"])
+                _, effect, control = layers[-1]
+                message = effect.get("message")
+                if (control and message and message in control.messages
+                        and not value["enabled"] and not value["warning"]):
+                    value["message"] = message
             pending = False
             if obj.spec.kind in ("door", "apartment_door", "gate", "shutter") and (layers or (zid, oid) in self.applied):
                 if self.applied.get((zid, oid)) != value:
@@ -332,6 +358,15 @@ class Interlock:
         return {"state": "waiting for safe closure" if obj.state.get("pending") else "on" if enabled else "off",
                 "cast_seconds": FLIP_SECONDS, "trace_cost": self.flip_trace(core),
                 "reset_in": ceil(max(0, effect["expires"]-self.now())) if active and effect["expires"] else None}
+
+    def sign_detail(self, core: str, control: ControlSpec) -> str:
+        """Show the current lettering and quote a fresh whole posting."""
+        obj = self.game.world.zones[control.target.zone].objects[control.target.object]
+        view = self.control_view(core, control)
+        _, _, _, price = self.control_cells(core, control)
+        line = obj.state.get("message", "")
+        current = f'{line} ({view["reset_in"]}s remaining)' if line and view["reset_in"] else 'shop names'
+        return f'{control.label}: {current}. All signs for {control.reset_seconds}s. {price}.'
 
     def control_cells(self, core: str, control: ControlSpec) -> list[str]:
         """A control's full values: "Flip <label>", the state, the reset, the cost."""

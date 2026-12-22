@@ -168,6 +168,16 @@ class Bystander:
 
 
 @dataclass(frozen=True)
+class Marquee:
+    """The sign faces on one public circuit and the notices they can carry."""
+
+    terminal: str
+    signs: tuple[Tile, ...]
+    street: tuple[int, int, int, int]
+    posters: dict[str, str]
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -205,6 +215,7 @@ class Look:
     counters: dict[str, str] = field(default_factory=dict)
     """Continue through a posted door to this vendor once it is in sight."""
     people: dict[str, Bystander] = field(default_factory=dict)
+    marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA
 
 
@@ -620,6 +631,8 @@ class ControlSpec:
     alternate_route: str | None = None
     """Exit id in the target zone that stays open while this one is shut."""
     revision: int = 1
+    messages: tuple[str, ...] = ()
+    """Fixed lettering on a public sign grid. Game §6.4."""
 
 
 @dataclass(frozen=True)
