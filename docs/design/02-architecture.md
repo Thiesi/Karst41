@@ -493,6 +493,17 @@ on sign faces in direct sight only, after the interlock commits.
 Far directions keep the name in quieter ink. Neither the message
 nor the ink change goes into memory.
 
+A recollection may supply `fill_blank`. It carries one printable
+ASCII letter and an offset into the first line of static lettering.
+It needs a blank at that offset on both cuts. Draw it on the final
+buffer only. Keep the public sign and cached picture unchanged.
+The sign circuit can replace the entire view, letter included.
+
+The crew panel may supply a guard's own reading, on foot and in
+direct sight of the guarded body. It is absent for a private or
+inaccessible crewmate or another instance of the Silt. A guard
+reading never uses the beacon or substitutes for a signed step.
+
 In flight, an optional list of fellow passengers is assembled at
 publication under game §5.6. No persisted roster. No invented NPCs.
 A service may name three unlabelled strips of passing scenery. A

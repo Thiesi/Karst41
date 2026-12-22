@@ -936,6 +936,21 @@ news), newest first. They are shown on the hint line when they arrive
 
 ## 11. Playable information, journals and decisions
 
+**Local experiment only, pending adoption.** G lists crewmates once,
+including the caller, with room for an invitation. The larger layout
+shows five places. A guard reading refers to the person beside you.
+The work board keeps solo and crew signatures distinct. C proposes
+crew work. It cannot turn into a solo start. Signatures, missing
+names, risk, rates and helper terms go on the same paper. A worker
+can decline a pending paper with X. Once everyone signs, only the
+proposer can start it with S and the final Y.
+
+N on a current opening job switches back to the pitch. Show a paid
+worker's own slip on settlement if looking at that job at the
+counter. Leave other pages alone. Q then D selects the latest such
+copy. Q then J keeps the prints in the order they came in. N there
+goes to the last print.
+
 The default play screen answers four questions without scrollback:
 what is dangerous now, what action advances the job, what it costs,
 and how to leave. Vitals and safety remain visible when an objective or

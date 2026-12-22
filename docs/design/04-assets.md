@@ -15,6 +15,14 @@ their sources](../experiment/art-direction.md). The PNG files in the
 review notes are evidence. The door draws every cell from the public
 art and the caller's own view.
 
+A canopy illustrates the exterior of a charted, signed opening. The
+rectangle inside stays off the public chart. A shop has no exit in
+that rectangle or its frame. A vestibule can have one threshold on
+the frame, on a signed public route shared with another door to the
+same room. No apartment, hidden door or private interior qualifies.
+First sight of any tile inside lifts the picture, even on recall.
+The picture itself does not depend on the contents of the room.
+
 ---
 
 ## 1. Lore and text (written, convert in slice S02/S27)

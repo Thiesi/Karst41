@@ -50,7 +50,8 @@ and around the corner. You can try out a body before signing for it.
 | . | Walk to your current mark, or to the person you're studying. |
 | > | During a guided walk, run while stamina lasts. Press again to walk. |
 | M then W | Find places on this street. Choose a sign and press Enter. |
-| Q | Check your work. J inside the book opens the journal. |
+| G | See who's with you, invite someone or answer an invitation. |
+| Q | Check your work. J inside opens the journal. D shows past work. |
 | P | Check your papers. Look for what you took from the rack. |
 | I | Check what you're carrying. |
 | J | Use a jack. Your body stays behind. |
@@ -65,6 +66,12 @@ keys on that page.
 
 For work, find Vesper at the far end of the bar in the Tin Halo. It's
 worth hearing what the other people in the room have to say first.
+
+With a friend, try G first. At the board A is for solo work.
+C puts the job to the crew. The others can read it in Q and
+sign with A or decline with X. The person who proposed it uses
+S then Y to start when everyone has signed. After payment, try
+Q then D to see your own copy.
 
 ## A persistent local NetBBS door
 

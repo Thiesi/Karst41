@@ -930,6 +930,12 @@ and 60-second reset apply. No message can carry arbitrary input.
 The other lighting control still cuts the stage for 30 seconds. The
 design for stealth across the whole street remains outstanding.
 
+The apprentice can show someone who has been inside how to bend an
+R. Remember the question and the lesson separately. A wire held at
+arm's length lines up with one of two gaps as the caller crosses the
+street. This is a private view. The shop names on the plan stay as
+they were. A message on the circuit still has priority.
+
 - Each control in a core maps to one object in one zone. The one
   exception is Grid's `yard lights`, which targets the yard lamp group
   once Grid is built (section 7.5, planned, #119); while Grid is in
@@ -1960,6 +1966,20 @@ can do the same work again to open it. No duplicate progress. The
 cabinet has no trace monitor. Vesper's four paid slips can carry
 personal replies. They change no wages, standing or lease terms.
 
+A crew member at a delivery without the article can still talk to
+the recipient. If another copy is available the card says where.
+Reaching a shut, validated shelf for a replacement can reopen it.
+Issuing a copy never advances the job. All copies expire together.
+
+At the Civic Ledger the public count can be enough. In that case the
+reader says so and points to the journal. Nothing requires a theft.
+
+One inscription on the last slip can lead back to Stair C. A second
+signature gives the caller a way to knock. There is a place to sit,
+a print for the book and a chance to take the sound back to the
+test glass. A reply there still precludes the other two. Only the
+caller who hears three knocks can take that answer to the landing.
+
 | Job | Preparation and field action | Decision and observable result |
 |---|---|---|
 | Vesper's first thing | inspect the stair latch at Block 4; use a 5 s manual release or jack at the adjacent loan terminal for a 3 s flip; both routes are sheltered from NPC fire | carry the package via the longer lit stair or the short dark landing; same 200 chits, 100 XP, explicit +5 to each faction; no moral quiz or surprise duel |
@@ -1995,6 +2015,13 @@ referenced content. Seasons 2 and 3 remain design
 specifications until separately authored and accepted.
 
 ## 10. Crews
+
+**Local experiment only, pending adoption.** The crew panel can show
+a guard the time remaining beside a crewmate on the ground, or that
+the guard is ready. This needs direct sight. Neither a beacon nor
+another person's view is enough. An eligible step must still happen
+for the work to count. The panel does not award credit. The existing
+distances and times below apply.
 
 - A crew is 2 to 5 players. Invite, accept, leave, kick by leader.
 - Crew chat, crew list in the side panel with health and zone, a

@@ -1985,3 +1985,64 @@ The shared car takes T2 and T6 from the proposal. We keep the original
 90-second UTC timetable and ten-second ride, exactly one destination
 and the existing arrival message. No additional riders appear as
 flavour text. The car doesn't have a people menu.
+
+## Two wages, two evenings
+
+[Walk eight](walk-eight.md), kept in `65c6807d`, is the reason for
+these changes. I played four jobs as two people sharing the work.
+The difference between looking at a board and taking part became
+painfully clear. Both people had to be able to make a decision.
+
+* `083d91ab` keeps forward selection on a visible threat after
+  fire breaks off. One of us nearly shot the woman at the letting
+  office. Keep the deliberate reverse cycle through other people.
+* `78f0d466` puts names, the brief, personal terms and a way to
+  decline on the same paper. C with nobody to invite explains G.
+  Two simultaneous offers of the same job bring up the same
+  proposal. Seeing it is no signature. The proposer can start only
+  once all have agreed. A paid worker looking at the same work at
+  the counter gets their own copy. At a distance Q then D opens it.
+  The pen is personal. A helper still has no claim on the wages.
+* `b9d7ff65` distinguishes the person with the parcel from the one
+  without it. You can speak to someone while waiting for the
+  carrier. A second worker may take a spare if the terms permit,
+  including from the sliding shelf. Recheck access, eligibility, reach
+  and the latch. A spent order cannot supply a second wage.
+* `cddb54eb` changes the three Wake Hall departure references. The
+  floor, route and corner stay the same. The record counter offers
+  E to read and J to practise. I checked the text and style changes
+  together.
+* `57405bc6` gives a crew a place for each member, an invitation
+  and an honest reading of a guard's time. One person appeared
+  twice on the old small screen. The finished step still determines
+  credit. No guard reading through a beacon or across the wire.
+* `b3a0fa2e` makes space under the Civic Ledger circuit for the
+  print. In smaller windows a line stays with the room. When the
+  two public lines are enough, it says so. The job still works in
+  a smaller terminal and the journal keeps the copy.
+* `4e632a0d` gives the runner a memory of the lesson once the
+  street returns to the shop names. `bd473e4f` lets the pupil hold
+  the letter up. In one place it fits SPARE. Move a little and
+  PARTS comes together. The gap on the plan stays open. I checked
+  two sets of eyes on it while someone else operated the press.
+* `a8cbf6f1` answers the invitation over the fourth slip. There's
+  a chip on your cup and a stain across both signatures. The knock
+  goes to the test glass on Vat Row. You can bring the answer
+  home. One print at a time, only on settlement. A declined write
+  leaves the invitation open, even at 80 columns.
+* `00c99182` puts the cup inside the same limits on both Pythons.
+  On 3.14.10 with zlib-ng, compression level seven had left 7,994
+  bytes in the login frame, below the required 8 KiB reserve.
+  Level nine left 8,814 on both runtimes before trimming. In seven
+  timed repetitions the median extra one-time packing cost was
+  16.4 ms on 3.12.10 and 15.1 ms on 3.14.10. I removed 1,824 bytes
+  of solid, empty margin from the two prints at the photographer's.
+  I checked 306 pairs including a wide name. Both photographs keep
+  all their cells. An odd window between the two widths centres a
+  half-cell the other way.
+* `e634a442` numbers the buildings at the near and far sides and
+  takes the five street fronts down to the doors. On the south side,
+  the vents and the plant pots are drawn over the public outline.
+  The drawing lifts on sight of any part of the recess. The test
+  tries to take the sign down, hide the exit or move it inside the
+  rectangle. All three are refused. No change to the floor.
