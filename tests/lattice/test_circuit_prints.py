@@ -39,6 +39,46 @@ def drawn(content: Any, document: dict[str, Any], needles: tuple[str, ...]) -> N
                 assert style.foreground != style.background, (tier, x, y, char, style, screen)
 
 
+def test_the_latch_is_shared_but_both_orders_need_a_release(repo_root: Path) -> None:
+    game, reader, owner, first = first_job(repo_root)
+    place(game, reader, 'terraces-blocks', (72, 26))
+    neighbour = game.connect({'user_id': 2, 'handle': 'Clamp', 'node_name': 'test'})
+    create(game, neighbour, archetype=2, card='none')
+    pid = neighbour.session.player_id
+    owner.game.players[pid].progress['wake_combat'] = 'skipped'
+    place(game, neighbour, 'sodium-tin-halo', (34, 9))
+    proposal = owner.propose(pid, owner.offer('vesper-first-thing', pid, 'vesper'), (pid,))
+    owner.consent(proposal.id, pid)
+    owner.start(proposal.id, pid)
+    game.commit_commerce()
+    second, = (i for i in owner.state.engine.instances if i != first)
+    place(game, neighbour, 'terraces-blocks', (71, 25))
+    job = owner.state.engine.instances[second]
+    owner.actions.perform(neighbour.session, second, job.stages[0].targets[0])
+    game.commit_commerce()
+
+    lat = game.core.lattice
+    lat.jack_in(reader.session, 'stairwell-c-loan')
+    game.commit_commerce()
+    p = lat.presences[reader.session.player_id]
+    intent(game, reader, 'lat.enter', core='lat-stairwell-c')
+    job = owner.state.engine.instances[second]
+    owner.actions.perform(neighbour.session, second, job.stages[1].targets[0])
+    game.step(50)
+    game.commit_commerce()
+    game.step(2)
+    assert owner.state.engine.instances[second].index == 2
+    assert owner.state.engine.instances[first].index == 1
+    drawn(owner.content, view(game, reader, p), ('OPEN', 'Inspect your order'))
+    intent(game, reader, 'interact')
+    button = view(game, reader, p)
+    drawn(owner.content, button, ('your own parcel', 'Release your order', '3s / no trace'))
+    intent(game, reader, 'menu_select', row='control:parcel-release')
+    game.step(p.procedure.until-game.clock.now_tick())
+    game.commit_commerce()
+    assert owner.state.engine.instances[first].index == owner.state.engine.instances[second].index == 2
+
+
 def test_latch_in_the_wall_opens_only_on_commit_and_changes_the_panel(repo_root: Path) -> None:
     game, client, owner, _ = first_job(repo_root)
     lat = game.core.lattice

@@ -1602,6 +1602,8 @@ class Encounters:
             quote = '  '.join(self.lat.interlock.control_cells(presence.core, control))
             if cut.get("permitted"):
                 action = "Enter   Start release"
+                if control.permission == 'contract' and occupied['controls'][0]['state'] == 'on':
+                    action = 'Enter   Release your order'
             else:
                 result['actions'] = []
                 action = 'Work order required'
@@ -1627,7 +1629,8 @@ class Encounters:
             if c['reset_in'] is not None:
                 state += f"  {c['reset_in']}s"
             if permit:
-                hint = key + "   Inspect switch"
+                hint = key + ("   Inspect your order" if opened and c['permission'] == 'contract'
+                              else "   Inspect switch")
             elif opened:
                 hint = self.keys(presence, "{jack}   Escape to the street")
             else:
