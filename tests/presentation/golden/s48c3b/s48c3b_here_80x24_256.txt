@@ -20,5 +20,5 @@
 ║» You wake on a gurney under a number.                                        ║
 ║                                                                              ║
 ║                                                                              ║
-║E/J jack in at Public terminal (Plaza 1)  ? help  ↑↓←→ walk  . places  Q jobs ║
+║E/J jack in at Public terminal (Plaza 1)  ? help  F9 services  ↑↓←→ walk      ║
 ╚══════════════════════════════════════════════════════════════════════════════

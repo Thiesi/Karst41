@@ -88,16 +88,16 @@ def hint_row(game, caller, raw, width, height, keymap, presentation) -> str:
 ROWS = {
     # Arrows. Both presentations keep the original two prices.
     (80, 24, 'arrows', False): 'Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s  ? help',
-    (80, 24, 'arrows', True): 'E by hand 5s  J loan terminal 3s  Q jobs  ? help  M W places  I kit',
+    (80, 24, 'arrows', True): 'E by hand 5s  J loan terminal 3s  F9 services  Q jobs  ? help  M W places',
     (132, 50, 'arrows', False): ('Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s  ? help  Q jobs  '
                                  'F8 relays  F9 services'),
-    (132, 50, 'arrows', True): 'E by hand 5s  J loan terminal 3s  Q jobs  ? help  M W places  I kit',
+    (132, 50, 'arrows', True): 'E by hand 5s  J loan terminal 3s  F9 services  Q jobs  ? help  M W places  I kit',
     # Vi: the J way is Ctrl-O, and the 132x50 legacy row no longer repeats the jack-in key.
     (80, 24, 'vi', False): 'Next: Release the parcel hatch  E by hand 5s  Ctrl-O loan terminal 3s  ? help',
-    (80, 24, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  q jobs  ? help  M W places  i kit',
+    (80, 24, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  F9 services  q jobs  ? help  M W places',
     (132, 50, 'vi', False): ('Next: Release the parcel hatch  E by hand 5s  Ctrl-O loan terminal 3s  ? help  Q jobs  '
                              'F8 relays  F9 services'),
-    (132, 50, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  q jobs  ? help  M W places  i kit',
+    (132, 50, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  F9 services  q jobs  ? help  M W places  i kit',
 }
 
 
