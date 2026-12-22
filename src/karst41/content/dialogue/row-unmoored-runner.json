@@ -8,18 +8,36 @@
   "machine_mind": false,
   "lines": [
     {
-      "id": "member",
-      "text": "Terminal's behind the counter. Trace down here is Sable's, so jack light.",
-      "when": [
-        "member_of unmoored"
-      ],
-      "required": true
-    },
-    {
       "id": "enemy",
       "text": "Truce holds. Doesn't mean we talk.",
       "when": [
         "enemy_of_me"
+      ],
+      "required": true
+    },
+    {
+      "id": "test-strip",
+      "text": "My first test strip. She waved. For a month she came down every night to see if I'd done it again.",
+      "when": ["sign_reads HI_MUM"],
+      "required": true
+    },
+    {
+      "id": "nothing-due",
+      "text": "Watch the hands. Everybody stops for a second to see if it means them. I just did.",
+      "when": ["sign_reads DAY_OFF"],
+      "required": true
+    },
+    {
+      "id": "home-again",
+      "text": "I put that up the night I came back from the vat. My brother saw it from the stair. He let me in.",
+      "when": ["sign_reads STILL_ME"],
+      "required": true
+    },
+    {
+      "id": "member",
+      "text": "Terminal's behind the counter. Trace down here is Sable's, so jack light.",
+      "when": [
+        "member_of unmoored"
       ],
       "required": true
     },
@@ -38,6 +56,12 @@
         "completed_contract vesper-first-thing"
       ],
       "required": true
+    },
+    {
+      "id": "cut-outs",
+      "text": "I bent that glass. My thumb split the first week. The second week I learnt to turn the tube with two fingers. Here. Give me your hand.",
+      "when": [],
+      "required": false
     },
     {
       "id": "red-glass",
@@ -77,13 +101,21 @@
     },
     {
       "kind": "ask",
-      "label": "Tell them about the sign",
+      "label": "Ask about the missing Rs",
       "hotkey": "r",
       "ref": "red-glass",
-      "asks": "You've got two letters out.",
+      "asks": "What happened to the Rs in Spare Parts?",
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "Who made those letters?",
+      "hotkey": "l",
+      "ref": "cut-outs",
+      "asks": "Who made the letters in the rack?",
+      "when": ["core_ran lat-house-lights", "not_marked"]
     },
     {
       "kind": "ask",

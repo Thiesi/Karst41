@@ -2254,6 +2254,10 @@ class _Validator:
                 self.ref("dialogue", arg, owner, label, name)
             elif kind == "CARD":
                 self.ref("wake_cards", arg, owner, label, name)
+            elif kind == "PLATE":
+                if not any(look.marquee and arg.replace('_', ' ') in look.marquee.posters
+                           for look in self.t.looks.values()):
+                    self.report(*owner, f"{label}: no sign reads {arg!r}", name)
             elif kind == "REPLY" and (speaker := self.t.dialogue.get(args[0])):
                 if arg not in {o.ref for o in speaker.offers if o.kind == "tell"}:
                     self.report(*owner, f"{label}: {args[0]} has no tell reply {arg!r}", name)

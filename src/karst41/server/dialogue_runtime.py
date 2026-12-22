@@ -56,7 +56,7 @@ class TalkerMenu:
     topic: str = ''
 
 
-StreetKey = tuple[str, int, int, bool, bool]
+StreetKey = tuple[str, int, int, bool, bool, str]
 
 
 NO_MARKS: frozenset[str] = frozenset()
@@ -155,6 +155,15 @@ class Dialogue:
         avatar = self.sim.avatars.get(session.user_id)
         return bool(avatar and avatar.actor.health < avatar.actor.health_max)
 
+    def visible_plate(self, session: Session) -> str:
+        avatar = self.sim.avatars.get(session.user_id)
+        if avatar and not avatar.travel:
+            actor = avatar.actor
+            look = self.content.looks.get(actor.zone)
+            if look and look.marquee:
+                return looks.lit_signs(look, self.world.zones[actor.zone], actor.visible)[0]
+        return ''
+
     def facts(self, session: Session, talker: DialogueNode | None) -> Facts:
         """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
@@ -183,6 +192,7 @@ class Dialogue:
             copies=frozenset(copies(player, self.content)),
             shipped=any(not note for note in player.progress.get('freight', {}).values()),
             card=player.progress.get('introduction', ''),
+            plate=self.visible_plate(session),
             hurt=self.hurt(session), reprinted=bool(player.progress.get('last_decant')),
             inscriptions=dict(player.progress.get('inscriptions', {})),
             told=dict(player.progress.get('told', {})),
@@ -482,7 +492,7 @@ class Dialogue:
         marked = self.game.players[session.player_id].marked_until
         under_mark = bool(marked and datetime.fromisoformat(marked) > self.clock.now_utc())
         return (session.player_id, self.game.facts_revision.get(session.player_id, 0), minute,
-                self.hurt(session), under_mark)
+                self.hurt(session), under_mark, self.visible_plate(session))
 
     def street_read(self, session: Session, key: StreetKey) -> Facts:
         """One snapshot for the speech marks and the highlighted question.
@@ -499,8 +509,8 @@ class Dialogue:
 
         `present` is the heard talkers in NEARBY; None reuses the last set.
         Recomputed only when the caller's facts revision, the minute (marks,
-        events and recent runs expire with time), injury flag or `present` changes, never
-        per publish (technical lead's constraint i).
+        events and recent runs expire with time), injury flag, visible lettering or
+        `present` changes. No dialogue evaluation per publish.
         """
         player = self.game.players.get(session.player_id)
         if player is None:

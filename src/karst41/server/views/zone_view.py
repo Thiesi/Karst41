@@ -122,21 +122,24 @@ def _light_signs(zone: ZoneInstance, content: ContentTree, here: Tile, visible: 
     The static plan (including distant sign text) is cached across ticks.
     Never write today's message into that cache or an explored map.
     """
-    board = content.looks[zone.id].marquee
+    look = content.looks[zone.id]
+    board = look.marquee
     if not board or not result.get("looks"):
         return
-    terminal = zone.objects.get(board.terminal)
-    word = terminal.state.get("message") if terminal else None
-    if not word or word not in board.posters:
+    word, lit = looks.lit_signs(look, zone, visible)
+    if not word:
         return
     signs = list(result["looks"]["signs"])
     changes = False
     for i, face in enumerate(signs):
-        x, y = face["at"]
-        width = len(face["text"])
-        if (x, y) in board.signs and any((x+j, y) in visible for j in range(width)):
-            signs[i] = {**face, "text": word.center(width)}
+        at = tuple(face["at"])
+        if at in lit:
+            signs[i] = {**face, "text": word.center(len(face["text"]))}
             changes = True
+        elif at in board.signs:
+            # Directions in chalk. Don't light up a second, incompatible
+            # set of shop names beyond the caller's own line of sight.
+            signs[i] = {**face, "role": "paint"}
     if changes:
         result["looks"] = {**result["looks"], "signs": signs}
         street = result["street"]
@@ -145,7 +148,7 @@ def _light_signs(zone: ZoneInstance, content: ContentTree, here: Tile, visible: 
         x, y, w, h = board.street
         if x <= here[0] < x+w and y <= here[1] < y+h and not street.get("personal"):
             street["scene"] = board.posters[word]
-            street["line"] = f'You look up. Every sign reads "{word}".'
+            street["line"] = f'The wet street says "{word}" upside down.'
 
 
 def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: ContentTree,

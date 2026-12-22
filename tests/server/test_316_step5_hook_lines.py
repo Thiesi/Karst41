@@ -62,8 +62,14 @@ def test_the_runner_names_ninety_nine_only_after_the_first_job(content):
     assert line(content, 'row-unmoored-runner')[0] == 'greeting'
     assert line(content, 'row-unmoored-runner', completed=frozenset({FIRST_JOB})) == ('ninety-nine', RUNNER)
     ids = [ln.id for ln in content.dialogue['row-unmoored-runner'].lines]
-    # member, enemy, ghost stay first; step 2's ask answers (#316 7426312864) never show as page lines.
-    assert ids == ['member', 'enemy', 'ghost', 'ninety-nine', 'ask-jack', 'ask-oldworks', 'greeting']
+    # A lit sign gives the runner something to say, including to a fellow member.
+    # An enemy still gets a refusal. Ask answers never become greeting lines.
+    assert ids == ['enemy', 'test-strip', 'nothing-due', 'home-again', 'member', 'ghost',
+                   'ninety-nine', 'cut-outs', 'red-glass', 'ask-jack', 'ask-oldworks', 'greeting']
+    assert line(content, 'row-unmoored-runner', plate='DAY OFF', enemy=True)[0] == 'enemy'
+    assert line(content, 'row-unmoored-runner', plate='DAY OFF', faction='unmoored')[0] == 'nothing-due'
+    assert line(content, 'row-unmoored-runner', plate='HI MUM', archetype='ghost')[0] == 'test-strip'
+    assert line(content, 'row-unmoored-runner', plate='STILL ME')[0] == 'home-again'
     assert line(content, 'row-unmoored-runner', completed=frozenset({FIRST_JOB}), faction='unmoored')[0] == 'member'
 
 

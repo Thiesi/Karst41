@@ -146,6 +146,9 @@ def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast
         for condition in [c for line in talker.lines for c in line.when] + [c for offer in talker.offers for c in offer.when]:
             name, *args = condition.split()
             for kind, arg in zip(DIALOGUE_CONDITIONS[name], args, strict=True):
+                if kind == 'PLATE':
+                    assert any(look.marquee and arg.replace('_', ' ') in look.marquee.posters
+                               for look in cast.looks.values())
                 if kind == 'REPLY':
                     assert arg in {o.ref for o in cast.dialogue[args[0]].offers if o.kind == "tell"}
                 if kind in kinds:

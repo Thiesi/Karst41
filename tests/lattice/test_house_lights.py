@@ -5,6 +5,7 @@ from typing import Any
 
 from karst41.content.validate import SIGN_CELLS, validate
 from karst41.server.clock import TICK_HZ
+from karst41.server.dialogue import eligible_offers, page_line
 from karst41.server.interlock import FLIP_SECONDS
 from karst41.server.lattice.presence import Presence
 from karst41.server.protocol import Frame
@@ -84,6 +85,17 @@ def test_a_minute_on_six_doors(runners: tuple[Any, ...]) -> None:
     before = see(b)
     assert "TIN HALO" in signs(before)
     assert not any(o["id"] == "house-lights-sign-grid" for o in before["objects"])
+    dialogue = game.core.dialogue
+    contact = game.core.world.content.dialogue["row-unmoored-runner"]
+
+    def words(client: FakeClient) -> str:
+        key = dialogue.street_key(client.session)
+        cached = dialogue.street_read(client.session, key)
+        facts = dialogue.facts(client.session, contact)
+        assert facts.plate == cached.plate
+        return page_line(contact, facts).id
+
+    assert words(b) == words(c) == "greeting"
     intent(game, a, "menu_select", row="post:1:sign-grid")
     assert press.procedure and press.procedure.message == "DAY OFF"
     game.step(press.procedure.until - game.clock.now_tick())
@@ -98,6 +110,15 @@ def test_a_minute_on_six_doors(runners: tuple[Any, ...]) -> None:
     assert "TIN HALO" not in signs(now) and "DAY OFF" in signs(now)
     assert now["street"]["scene"] == "scene-sign-day"
     assert "DAY OFF" not in signs(see(c)) and see(c)["street"].get("scene") != "scene-sign-day"
+    assert 'wet street says "DAY OFF"' in now["street"]["line"]
+    assert any(face["role"] == "paint" for face in now["looks"]["signs"])
+    assert not any(face["role"] == "paint" for face in before["looks"]["signs"])
+    assert words(b) == "nothing-due" and words(c) == "greeting"
+    # A scout's report can show the wall, never its active lettering.
+    data = build(actor(game, c), zone, Perception(), game.core.loop.content,
+                 132, 50, "17:33", False, game.clock.now_tick(), scouted=actor(game, b).visible)
+    assert "DAY OFF" not in signs(data)
+    assert not any(face["role"] == "paint" for face in data["looks"]["signs"])
     # A caller in the pit may see lights at the edge of a large plan.
     # Their eye-level view should stay on the stage.
     pit = build(replace(actor(game, c), x=26, y=19), zone, Perception(), game.core.loop.content,
@@ -110,6 +131,7 @@ def test_a_minute_on_six_doors(runners: tuple[Any, ...]) -> None:
     game.core.lattice.interlock.compose()
     assert signs(see(b)) == signs(before)
     assert see(b)["street"] == before["street"]
+    assert words(b) == "greeting"
 
 
 def test_only_a_committed_plate_lights_up(runners: tuple[Any, ...]) -> None:
@@ -186,6 +208,24 @@ def test_the_ticket_and_the_apprentice_leave_the_liar_alone(runners: tuple[Any, 
     dispute = floor()
     assert "reading" not in dispute and dispute["circuit"]["alarms"]
     assert any("UNVERIFIED" in r["cells"][0] for r in dispute["rows"])
+
+
+def test_the_apprentice_can_talk_about_the_rack_after_any_run(runners: tuple[Any, ...]) -> None:
+    game, a, *_ = runners
+    contact = game.core.world.content.dialogue["row-unmoored-runner"]
+    facts = game.core.dialogue.facts(a.session, contact)
+
+    def hands(**changes: Any) -> bool:
+        return any(o.ref == "cut-outs" for o in eligible_offers(contact, replace(facts, **changes)))
+
+    assert not hands() and not hands(core_runs={"lat-tin-halo": {}})
+    assert hands(core_runs={"lat-house-lights": {}})
+    assert not hands(core_runs={"lat-house-lights": {}}, marked=True)
+    miss = replace(contact.lines[0], when=("sign_reads UNKNOWN",))
+    city = game.core.world.content
+    other = replace(contact, lines=(miss, *contact.lines[1:]))
+    broken = replace(city, dialogue={**city.dialogue, contact.id: other})
+    assert any("no sign reads" in str(e) for e in validate(broken))
 
 
 def test_the_controls_only_offer_printable_plates_that_fit_the_signs(runners: tuple[Any, ...]) -> None:

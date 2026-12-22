@@ -60,6 +60,8 @@ class Facts:
     reprinted: bool = False
     shipped: bool = False
     card: str = ""
+    plate: str = ""
+    """Committed words the caller can see on a local sign, with no identity."""
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
 
@@ -85,6 +87,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.hurt
     if name == 'shipped':
         return facts.shipped
+    if name == 'sign_reads':
+        return facts.plate == args[0].replace('_', ' ')
     if name == 'card':
         return facts.card == args[0]
     if name == 'reprinted':

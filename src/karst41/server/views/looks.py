@@ -7,6 +7,20 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from karst41.content.loader import ContentTree
 from karst41.content import schema as s
 from karst41.content.places import DEFAULT_THEME, mark_cells, region_tiles, theme_over
+from karst41.server.world.zone import ZoneInstance
+
+
+def lit_signs(look: s.Look, zone: ZoneInstance, visible: set[s.Tile]) -> tuple[str, set[s.Tile]]:
+    """One street circuit. Only direct sight can read it or start a conversation."""
+    if not (board := look.marquee):
+        return "", set()
+    terminal = zone.objects.get(board.terminal)
+    word = terminal.state.get("message") if terminal else None
+    if not word or word not in board.posters:
+        return "", set()
+    lit = {face.at for face in look.signs if face.at in board.signs
+           and any((face.at[0] + i, face.at[1]) in visible for i in range(len(face.text)))}
+    return (word if lit else ""), lit
 
 
 def applies(sight: s.Observation, here: s.Tile, told: Mapping[str, Sequence[str]] | None,
