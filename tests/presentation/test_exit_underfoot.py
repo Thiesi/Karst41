@@ -30,9 +30,10 @@ def test_game_5_6_predicted_equals_dispatched_and_j_equals_main(
     actual = json.loads(json.dumps(actual))
     baseline = json.loads(Path(__file__).with_name('exit-underfoot-baseline.json').read_text())[case][key]
     if key == 'e' and case == 'board':
-        # No submitted answer, writing action or journal return selected
-        # on arrival. Everything else in the original outcome still matches.
-        baseline['outcome']['menus']['contracts'].update(submitted='', writing='', return_row=0)
+        # No submitted answer, receipt, pitch, writing action or journal
+        # return selected on arrival. Retain the full original record.
+        baseline['outcome']['menus']['contracts'].update(
+            submitted='', reading='', brief='', writing='', return_row=0)
     if key == 'j':
         # E focus may intentionally change even in a run that presses J.
         assert actual['predicted'] == baseline['predicted']

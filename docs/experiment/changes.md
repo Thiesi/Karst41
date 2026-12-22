@@ -2057,3 +2057,14 @@ painfully clear. Both people had to be able to make a decision.
   A door is still an exception to the wall plan and live geometry
   still takes precedence. I checked the actual encoded stream from
   sixteen callers and all 272 focused tests.
+* `81defcc2` keeps the timing comparison reproducible. The original
+  archive used its own game and harness for both sizes.
+* I also repeated the 11,528 dispatches with the current work board.
+  The change since the Block Street paragraph is confined to 72
+  board openings. Each menu now has two empty fields, `brief` and
+  `reading`, for switching between its pitch and a receipt. 36 at
+  the Halo, 18 at the precinct and 18 on Clinic Row. With just these
+  fields removed the entire output gives the previous digest
+  `056549c0f2186b7a`. With them it gives `a58d53ef803455b5`. No
+  changes to the verbs, labels, handlers, actions or the original
+  reference. The branch continues to check the full result.
