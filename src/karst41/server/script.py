@@ -827,9 +827,11 @@ class Opening:
             return
         avatar = self.game.sim.avatars.get(session.user_id)
         zone = avatar.actor.zone if avatar else None
-        once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else ""
+        once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else None
         if once:
-            body["lesson"] = {"text": resolve_keys(once, keymap)}
+            body["lesson"] = {"text": resolve_keys(once.text, keymap)}
+            if once.short:
+                body["lesson"]["short"] = resolve_keys(once.short, keymap)
         # A paid detour can come before the first appointment. Keep
         # the card in the pocket until the job gives up the address.
         if player.progress.get("errand") and not body.get("objective"):
@@ -850,7 +852,7 @@ class Opening:
                         body["lesson"]["marks"] = where.mark_list()
                         body["lesson"]["route"] = where.route or errand.short
 
-    def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> str:
+    def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> s.OnceHint | None:
         """One-time rows, kept as per-character flags (creative lead): never runner state."""
         seen = player.progress.setdefault("hints_seen", [])
         if READ_BACK in (player.progress.get("opening") or {}).get("hints", []) and READ_BACK not in seen:
@@ -860,13 +862,13 @@ class Opening:
         if showing:
             hint_id, until = showing
             if tick < until:
-                return next(h.text for h in self.script.hints if h.id == hint_id)
+                return next(h for h in self.script.hints if h.id == hint_id)
             self.showing.pop(session.id, None)
         for hint in self.script.hints:
             if hint.id in seen:
                 continue
             if hint.zone and hint.zone != zone:
-                return ""
+                return None
             if hint.steps:
                 walked = self.walked.setdefault(session.id, [None, 0])
                 pos = (zone, avatar.actor.position) if avatar else None
@@ -874,13 +876,13 @@ class Opening:
                     walked[1] += 1
                 walked[0] = pos
                 if walked[1] < hint.steps:
-                    return ""
+                    return None
             if hint.zone or any(h.id in seen for h in self.script.hints if h is not hint):
                 seen.append(hint.id)
                 self.showing[session.id] = hint.id, tick + max(1, hint.seconds or 8) * TICK_HZ
-                return hint.text
-            return ""
-        return ""
+                return hint
+            return None
+        return None
 
     # --- hints ----------------------------------------------------------
 

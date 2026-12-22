@@ -1041,6 +1041,11 @@ Show the caller's walk key and the M, G alternative on the city
 route. Keep a card in the pocket while a paid job has the address
 row. The errand can resume when that job no longer needs it.
 
+First-visit reminders can have a short form. Resolve the caller's
+keys on both. Use the short form if the live actions at a public
+desk would otherwise disappear. A reminder may temporarily borrow
+the address line. The mark keeps its route.
+
 G lists crewmates once, including the caller, with room for an invitation.
 The larger layout
 shows five places. A guard reading refers to the person beside you.

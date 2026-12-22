@@ -1824,6 +1824,7 @@ class OnceHint:
     zone: str = ""
     steps: int = 0
     seconds: int = 0
+    short: str = ""
 
 
 @dataclass(frozen=True)

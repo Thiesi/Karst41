@@ -106,6 +106,29 @@ def test_a_passer_by_keeps_the_route_and_all_three_keys(
 
 
 @pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+@pytest.mark.parametrize("keymap,jack", [("arrows", "J"), ("vi", "Ctrl-O")])
+def test_both_first_visit_tips_keep_the_live_clinic_keys(
+        city: ContentTree, size: tuple[int, int], keymap: str, jack: str) -> None:
+    r = Reader(city, "vatside-clinics", (17, 7), size, errand=True)
+    r.session.keymap_id = r.display.selected_keymap = keymap
+    r.player.progress.update(opening={"hints": [], "done": True}, hints_seen=[])
+    # The twelfth step ends at the desk. The second tip follows after 8 s.
+    opening = r.game.core.opening
+    opening.walked[r.session.id] = [(r.actor.zone, (16, 7)), 11]
+    for name in ("Shift", "Ctrl-P"):
+        r.session.needs_full_view = True
+        r.advance()
+        row = r.screen().splitlines()[-2]
+        assert all(t in row for t in (name, "E open Public terminal", jack + " jack in", "F9 services"))
+        assert r.display.body["lesson"]["marks"] and "..." not in row
+        if size[0] == 132:
+            assert r.display.body["lesson"]["text"] in row
+        if name == "Shift":
+            for _ in range(79):
+                r.advance()
+
+
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
 def test_card_distinguishes_the_way_in_from_the_way_out(
         city: ContentTree, size: tuple[int, int]) -> None:
     r = Reader(city, "sodium-tin-halo", (7, 10), size, errand=True, residents=True)

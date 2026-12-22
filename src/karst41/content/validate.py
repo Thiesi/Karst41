@@ -2716,6 +2716,8 @@ class _Validator:
                     self.report(*owner, f"errand {errand.zone}: short form, longest E label and ? help exceed {s.HINT_ROW_MAX}")
             for hint in script.hints:
                 self.check_script_hint(owner, hint.text, keymaps, f"hint {hint.id}")
+                if hint.short:
+                    self.check_script_hint(owner, hint.short, keymaps, f"hint {hint.id} short")
                 if hint.zone:
                     self.ref("zones", hint.zone, owner, f"hint {hint.id}: zone")
             if script.late_card and len(word_wrap(script.late_card, log_width, continuation=0)) > 2:
