@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from math import ceil
 from typing import TYPE_CHECKING
 
 from karst41.content.schema import Exit
@@ -37,6 +38,35 @@ class Manifest:
 
 
 def waybill(owner: Events, session: Session, exit: Exit, plan: str, ends: float) -> Manifest | None:
+    """An appointment to come back later is never a travel credential."""
+    player = owner.game.players.get(session.player_id)
+    if not player or _heat(player) > owner.now():
+        return None
+    return _application(owner, session, exit, plan, ends)
+
+
+def _heat(player: Player) -> float:
+    return datetime.fromisoformat(player.warden_heat_until).timestamp() if player.warden_heat_until else 0
+
+
+def freight_wait(owner: Events, session: Session, exit: Exit, plan: str, ends: float) -> str:
+    """On a real refusal, give a shorter wait only if this job would qualify."""
+    player = owner.game.players.get(session.player_id)
+    avatar = owner.sim.avatars.get(session.user_id)
+    if not player or not avatar or avatar.actor.marked:
+        return ''
+    clears, now = _heat(player), owner.now()
+    if not now < clears < ends or (player.marked_until and
+                                  datetime.fromisoformat(player.marked_until).timestamp() > now):
+        return ''
+    if not _application(owner, session, exit, plan, ends):
+        return ''
+    seconds = ceil(clears - now)
+    when = f'{seconds}s' if seconds < 60 else f'{seconds//60}m {seconds%60:02d}s'
+    return f'Warden heat. Ask for freight again in {when}.'
+
+
+def _application(owner: Events, session: Session, exit: Exit, plan: str, ends: float) -> Manifest | None:
     """Reached only on the inbound side of an active entry restriction.
 
     The caller must be doing the errand, a signed job or its payable
@@ -47,8 +77,7 @@ def waybill(owner: Events, session: Session, exit: Exit, plan: str, ends: float)
     player = owner.game.players.get(session.player_id)
     if (exit.kind != 'street' or exit.hidden or exit.requirement or exit.relay
             or not avatar or not player or player.legal_at or avatar.actor.zone != avatar.zone
-            or avatar.actor.id != player.id or not owner.commerce.ready(session)
-            or player.warden_heat_until and datetime.fromisoformat(player.warden_heat_until).timestamp() > owner.now()):
+            or avatar.actor.id != player.id or not owner.commerce.ready(session)):
         return None
     content = owner.content
     jobs = owner.core.contracts

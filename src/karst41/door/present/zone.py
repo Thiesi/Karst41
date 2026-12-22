@@ -738,7 +738,9 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
         if not street.job_line(body, layout):
             chrome.song(buffer, layout, paint, song)
         elif plan.area.y > layout.viewport.y and not body.get('_observe') and not body.get('boarding'):
-            # Both the promise and the current beat fit. Use the picture
-            # caption for the music. A full battle plan keeps every row.
-            chrome.song(buffer, layout, paint, song, caption=plan.area.y-1)
+            # Keep the music in the edges when it's someone's turn to
+            # speak or the checkpoint clerk has instructions for this job.
+            place = body['street']
+            caption = place.get('glance') or (place.get('line') if place.get('personal') else '')
+            chrome.song(buffer, layout, paint, song, caption=plan.area.y-1, local=caption or '')
     head(buffer, body, layout, paint, notice=notice)

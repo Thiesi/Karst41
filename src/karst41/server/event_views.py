@@ -15,7 +15,7 @@ from karst41.server.event_forecasts import remember
 from karst41.server.factions import perk
 from karst41.server.items import ItemInstance
 from karst41.server.loop import TickContext
-from karst41.server.manifest import INBOUND, Manifest
+from karst41.server.manifest import INBOUND, Manifest, freight_wait
 from karst41.content.schema import Exit
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
@@ -73,17 +73,22 @@ class Views:
         elif exit.kind == 'tram':
             line = 'No passengers. Try the Plaza gate on foot.'
         else:
-            line = 'Gate opens '+self.remaining(plan.ends_at)+'.'
+            line = (freight_wait(owner, session, exit, plan.id, plan.ends_at)
+                    or 'Gate opens '+self.remaining(plan.ends_at)+'.')
         street.update(scene='scene-checkpoint', glance=line)
 
     def checkpoint(self, session: Session, exit: Exit, reason: str) -> None:
         """Only attempting the actual crossing can offer a form."""
         owner = self.owner
-        if reason == INBOUND and (form := owner.inbound(session, exit)[1]):
-            self.menus[session.id] = Panel(owner.clock.now_tick(), freight=form,
-                                           before_form=session.view_revision)
-        else:
-            owner.sim.log(session, reason)
+        if reason == INBOUND:
+            plan, form = owner.inbound(session, exit)
+            if form:
+                self.menus[session.id] = Panel(owner.clock.now_tick(), freight=form,
+                                               before_form=session.view_revision)
+                return
+            if plan and (wait := freight_wait(owner, session, exit, plan.id, plan.ends_at)):
+                reason = "Curfew. " + wait
+        owner.sim.log(session, reason)
 
     def verify(self, session: Session, form: Manifest) -> bool:
         owner = self.owner

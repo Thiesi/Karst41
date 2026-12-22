@@ -48,7 +48,7 @@ def frame(buffer: CellBuffer, layout: Layout, paint: Paint, safety: str, *,
 
 
 def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any],
-         caption: int | None = None) -> None:
+         caption: int | None = None, *, local: str = '') -> None:
     """Let the instrument cross the street. Preserve the divider junction,
     every sight line and the two ends of the safety frame.
     """
@@ -60,7 +60,7 @@ def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any],
     phase = song['beat'] * 3
     fields = ((layout.viewport, song['line']), (layout.side, 'CHOIR SURGE'))
     if caption is not None:
-        fields = ((layout.viewport, 'Choir / ' + song['line']),)
+        fields = ((layout.viewport, local or 'Choir / ' + song['line']),)
     for area, words in fields:
         text = ' ' + truncate(words, area.width-(2 if caption else 8)) + ' '
         gap = (area.width - display_width(text)) // 2

@@ -142,6 +142,38 @@ def test_bill_cannot_be_forged_or_used_against_a_ban(city: ContentTree) -> None:
     assert r.actor.zone == CLINIC and r.player.progress['freight']['introduction'] == form
 
 
+def test_the_first_job_is_on_hold_for_heat_not_the_full_hour(city: ContentTree) -> None:
+    r = checkpoint(city)
+    ev = r.game.core.events
+    entry = next(e for e in city.zones[CLINIC].meta.exits if e.target_zone == PLAZA)
+    r.player.warden_heat_until = (r.game.clock.now_utc()+timedelta(seconds=36)).isoformat()
+    r.session.needs_full_view = True
+    for _ in range(5):
+        r.advance()
+    assert 'Warden heat. Ask for freight again in 36s.' in r.screen()
+    assert not ev.inbound(r.session, entry)[1] and ev.travel_refusal(r.session, entry) == INBOUND
+    screen = press(r, 'e')
+    assert 'Curfew. Warden heat.' in screen and r.session.id not in ev.views.menus
+    assert r.actor.zone == CLINIC and not r.player.progress.get('freight')
+    for hold in ('mark', 'no errand', 'long heat'):
+        if hold == 'mark':
+            r.actor.marked = True
+        elif hold == 'no errand':
+            r.actor.marked = False
+            r.player.progress['errand'] = False
+        else:
+            r.player.progress['errand'] = True
+            r.player.warden_heat_until = (r.game.clock.now_utc()+timedelta(hours=2)).isoformat()
+        body = {'focus': {'id': entry.id}, 'street': {'line': ''}, 'escape': {'routes': [entry.id]}}
+        ev.views.grille(r.session, body)
+        assert 'Gate opens' in body['street']['glance']
+    r.player.warden_heat_until = (r.game.clock.now_utc()+timedelta(seconds=1)).isoformat()
+    advance(r.game, 2)
+    for _ in range(5):
+        r.advance()
+    assert 'Sign as freight' in press(r, 'e')
+
+
 def test_waiting_for_the_gate_to_open_does_not_spend_your_form(city: ContentTree) -> None:
     r = checkpoint(city)
     ev = r.game.core.events

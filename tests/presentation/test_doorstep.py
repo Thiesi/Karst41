@@ -76,6 +76,29 @@ def test_a_song_moves_to_the_caption_with_a_job_and_does_not_replace_the_ways(ci
     assert display_width(keys) == 80
 
 
+@pytest.mark.parametrize("size", [(80, 24), (94, 29), (132, 50)])
+@pytest.mark.parametrize("local,caption", [
+    ("glance", "The clerk points to a line marked FREIGHT."),
+    ("line", "A flower with silver petals. Inside a zero."),
+])
+def test_a_song_leaves_the_caption_with_the_right_picture(
+        city: ContentTree, size: tuple[int, int], local: str, caption: str) -> None:
+    r = street(city, size)
+    d = r.display
+    b = d.body = deepcopy(d.body)
+    b['objective'] = {'next_action': 'Open the hatch', 'compact_hint': True,
+                      'marks': [[34, 10, '$']]}
+    b['street'].pop('glance', None)
+    b['street'].update({local: caption, 'personal': local == 'line'})
+    b['event'] = {'song': {'line': 'One note sounds in six glasses.', 'beat': 1},
+                  'plans': [{'summary': 'Choir Surge 7m'}]}
+    d.dirty = True
+    screen = r.screen()
+    assert caption in screen and 'Open the hatch' in screen
+    assert 'Choir Surge 7m' in screen or 'CHOIR SURGE' in screen
+    assert screen.splitlines()[d.layout.separator.y][d.layout.divider.x] == '┴'
+
+
 def test_the_name_at_the_halo_wall_is_the_visible_persons_own(city: ContentTree) -> None:
     r = street(city, (80, 24))
     d = r.display
