@@ -151,6 +151,25 @@ def test_4_the_last_shot_is_not_a_request_for_another_target(ward: ContentTree) 
     wake = game.core.characters.wakes[caller.session.id]
     assert wake.punches().endswith("H")
     assert "grip" not in view(game, caller)["street"]
+    street = view(game, caller)["street"]
+    assert street["range_copy"] == wake.punches()
+    assert sum("strip of paper" in line for line in lines) == 1
+
+    from tests.fake_terminal import FakeTerminal
+    from tests.presentation.test_client_foundations import display
+    model = display(ward, 80, 24, tier='16')
+    terminal = FakeTerminal(80, 24)
+    for frame in game.frames_for(caller):
+        model.receive(frame, 20)
+    terminal.write(model.render(20.3)[0])
+    page = terminal.screen_text()
+    marks = ''.join('■' if mark == 'H' else '│' for mark in wake.punches())
+    assert 'PAPER  ' + marks in page and '■ hit   │ miss' in page
+    assert 'DRONE DOWN' in page and 'Full HP at signing' in page
+    assert 'YOU CAN STOP' not in page and 'picks the drone' not in page
+    place(game, caller, HALL, (6, 6))
+    game.step(2)
+    assert 'range_copy' not in view(game, caller)["street"]
 
 
 @pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
@@ -210,6 +229,12 @@ def test_4_the_pistol_knows_before_you_sign(
     game.step(2)
     assert any("strip of paper" in line["text"] for line in caller.session.log_ring)
     assert "grip" not in view(game, caller)["street"]
+    assert view(game, caller)["street"]["range_copy"] == "MH"
+    assert "range_copy" not in view(game, neighbour)["street"]
+    for frame in game.frames_for(caller):
+        model.receive(frame, 21)
+    terminal.write(model.render(21.3)[0])
+    assert "PAPER  │■" in terminal.screen_text() and "YOU CAN STOP" not in terminal.screen_text()
     assert drone_of(game, pid) is None and drone_of(game, neighbour.session.player_id)
     assert not any("strip of paper" in line["text"] for line in neighbour.session.log_ring)
     restored = Wake.restore(manager.identities[caller.session.user_id]["wake"])

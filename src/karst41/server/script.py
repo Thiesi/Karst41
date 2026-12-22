@@ -793,6 +793,9 @@ class Opening:
                     continue
             if sign.region.contains(avatar.actor.position) and flags.issuperset(sign.when):
                 street["direction"] = [resolve_keys(line, keymap) for line in (sign.heading, *sign.lines)]
+                if (("down" in sign.when or "passed" in sign.when)
+                        and held and (strip := held.punches())):
+                    street["range_copy"] = strip
                 break
         if held and held.card in self.game.content.wake_cards:
             street["held"] = self.game.content.wake_cards[held.card].name

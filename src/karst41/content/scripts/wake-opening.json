@@ -265,7 +265,7 @@
           "text": "You open your hand. The grip spits out a strip of paper.",
           "kind": "system",
           "requires": ["fired"],
-          "when": [{"name": "drone_skipped"}]
+          "when": [{"name": "drone_down"}, {"name": "drone_skipped"}]
         },
         {
           "id": "6.8",

@@ -499,11 +499,12 @@ Build this once per loaded world. The door retains the exact same
 decoder, per-drawing checks, expansion bounds and frame limit.
 
 Keep the practice strip in the provisional Wake's existing lessons
-record. The owner alone receives `street.grip` during the live lesson
-and `band.grip` at naming. Both carry the same optional string, up to
-twelve H or M marks in order (game design §4). Send no odds, rolls
-or other identity. An older record with only the fired flag has no
-strip. Retain the existing write for each fired shot.
+record. The owner alone receives `street.grip` during the live lesson,
+`street.range_copy` at the pistol return sign and `band.grip` at
+naming. These are the same optional string, up to twelve H or M marks
+in order (game design §4). A paper copy offers no target or shot.
+Send no odds, rolls or other identity. An older record with only the
+fired flag has no strip. Retain the existing write for each fired shot.
 
 A recollection may supply `fill_blank`. It carries one printable
 ASCII letter and an offset into the first line of static lettering.

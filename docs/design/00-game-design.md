@@ -263,7 +263,8 @@ each resolved shot at your own training drone. Keep the last twelve
 hits and misses, including attempts before a redial. The strip fits
 beside the result on a short terminal. Merely raising the weapon
 leaves it blank. Returning the pistol after shooting is a way to end
-the lesson without finishing the drone. The clerk has a copy by
+the lesson without finishing the drone. Both outcomes print the
+same strip on the way out of the range. The clerk has a copy by
 the time you choose a name. The marks have no effect on a roll,
 the outcome of the lesson, the template or the player record.
 

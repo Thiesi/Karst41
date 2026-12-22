@@ -547,6 +547,9 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         if strip := street_data.get('grip'):
             latest = 'HIT' if strip[-1] == 'H' else 'MISS'
             line(records.perforations(strip) + '  ' + latest, 'paper_light')
+        elif strip := street_data.get('range_copy'):
+            line('PAPER  ' + records.perforations(strip), 'paper_light', bold=True)
+            line('■ hit   │ miss', 'panel_label')
         if card := street_data.get("held"):
             line(card + " card", "log_reward")
     services = body.get('timetable')
@@ -768,7 +771,8 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     plan = street.frame(buffer, body, layout.viewport, paint)
     walk = layout if plan.area == layout.viewport else replace(layout, viewport=plan.area)
     terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
-    if strip := body.get('street', {}).get('grip'):
+    card = body.get('street', {})
+    if strip := card.get('grip') or card.get('range_copy'):
         area = plan.area
         margin = Rect(area.x, area.y, area.width, plan.origin[1]-area.y)
         records.platen(buffer, margin, strip, paint)
