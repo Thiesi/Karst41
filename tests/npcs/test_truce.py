@@ -421,7 +421,12 @@ def test_ui_2_1_tab_respects_warden_cover_and_distance(row, alert, closer, revea
     game.core.combat.select(source)
     assert source.target == first.id
     game.core.combat.select(source)
-    assert source.target == second.id
+    # The experimental forward key stays on a disclosed hostile. A
+    # covered warden still enjoys exactly the ordinary distance order.
+    assert source.target == (first if revealed else second).id
+    if revealed:
+        game.core.combat.select(source, backwards=True)
+        assert source.target == regular.id
     game.core.combat.select(source, backwards=True)
     assert source.target == first.id
     assert (source.id in warden.revealed_to) is revealed

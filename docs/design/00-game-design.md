@@ -331,10 +331,12 @@ chosen destination may survive a street crossing.
 
 Real time, cooldown-based, server-resolved.
 
-**Local experiment only, pending adoption.** During an exchange
-forward cycling prefers the visible hostile set and cannot go on to
-a bystander when that set empties. Reverse cycling remains available.
-A held trigger does not follow a change of target.
+**Local experiment only, pending adoption.** On foot, forward cycling
+stays on visible hostiles even between exchanges or out of weapon
+range. Use the disposition shown under TARGET, respecting cover. With
+no hostile in sight, forward cycling clears during an exchange and
+selects normally when the exchange ends. Reverse cycles everyone in
+reach of your own sight. A held trigger never follows a target change.
 
 - **Target** the nearest hostile or cycle. Fire with one key. A weapon has
   range, base damage, cooldown (0.5 to 3.0 s), accuracy, ammo type, and

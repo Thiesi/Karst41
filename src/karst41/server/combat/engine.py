@@ -190,14 +190,23 @@ class Combat:
             return line_of_sight(zone, actor.position, target.position)
         return sees_actor(actor, target, visible_tiles(actor, zone, radius), radius)
 
-    def select(self, actor: Actor, backwards: bool = False, *, threats_only: bool = False) -> None:
-        candidates = sorted((a for a in self.world.zones[actor.zone].actors.values()
-            if a is not actor and a.stance not in ("down", "dead") and self.visible(actor, a)
-            and not (a.behaviour.get("training") and a.behaviour.get("inert"))
-            and (not threats_only or self.presented_relation(actor, a) == "hostile")),
-            key=lambda a:(self.presented_relation(actor, a)!="hostile",
-                          rules.distance(actor.position, a.position), a.id))
-        ids = [a.id for a in candidates]
+    @staticmethod
+    def selectable(other: Actor) -> bool:
+        return (other.stance not in ("down", "dead")
+                and not (other.behaviour.get("training") and other.behaviour.get("inert")))
+
+    def select(self, actor: Actor, backwards: bool = False, *, fighting: bool = False) -> None:
+        # Game 5.3. Never walk off the end of a flight of drones onto a
+        # bystander just because ten seconds have elapsed between shots.
+        # Disposition is public TARGET information, including under cover.
+        candidates = sorted(
+            (self.presented_relation(actor, other) != "hostile",
+             rules.distance(actor.position, other.position), other.id)
+            for other in self.world.zones[actor.zone].actors.values()
+            if other is not actor and self.selectable(other) and self.visible(actor, other)
+        )
+        threats_only = not backwards and (fighting or any(not safe for safe, _, _ in candidates))
+        ids = [aid for safe, _, aid in candidates if not threats_only or not safe]
         if not ids: actor.target = None
         elif actor.target not in ids: actor.target = ids[-1 if backwards else 0]
         else: actor.target = ids[(ids.index(actor.target) + (-1 if backwards else 1)) % len(ids)]
@@ -329,7 +338,15 @@ class Combat:
             ammo = sum(item.stack for i in player.inventory if (item := self.commerce.items.get(i))
                        and item.owner == actor.id and item.template == weapon.ammo)
         spread = weapon and (weapon.cone or weapon.targets > 1)
-        use = key("target_next", "threats" if fighting else "target")
+        # A scouting feed does not extend the sight. NEARBY marks a
+        # pursuer. Tab uses the disposition shown when picked (S42).
+        threats = fighting or any(
+            self.selectable(other) and self.presented_relation(actor, other) == "hostile"
+            for entry in body.get("actors", ())
+            if entry["id"] != actor.id and not entry.get("relay")
+            and (other := self.world.actors.get(entry["id"])) is not None
+        )
+        use = key("target_next", "threats" if threats else "target")
         tip = ""
         if knock:
             tip = f"Down {knock * rules.TICK_SECONDS:.1f}s"
@@ -362,7 +379,7 @@ class Combat:
             patch = f"Patch in {delay}s" if delay else key("quick_1", "patch")
         cues = [tip, "Spread" if spread and target else "", use,
                 patch,
-                "Esc clear" if target else "", key("target_prev", "all") if fighting else "",
+                "Esc clear" if target else "", key("target_prev", "all") if threats else "",
                 key("weapon_cycle", "weapon"), key("abilities", "abilities"), key("help", "help")]
         note = actor.behaviour.get("last_shot")
         result = ""
@@ -1151,7 +1168,7 @@ class Combat:
             if session.id in self.game.screens or session.id in self.sim.maps or session.id in self.commerce.menus or session.id in self.commerce.prompts: return False
             if action in ("target_next", "target_prev"):
                 previous = action == "target_prev"
-                self.select(actor, previous, threats_only=not previous and tick < actor.cooldowns.get("combat", 0))
+                self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
                 return True
             if action == "target_clear":
                 actor.target = None

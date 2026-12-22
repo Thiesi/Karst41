@@ -87,6 +87,35 @@ def test_5_3_forward_threats_previous_anyone(street: ContentTree) -> None:
     assert "Ivey" in c.display.body["target"]["name"] and c.display.body["target"]["relation"] == "neutral"
 
 
+def test_5_3_slow_return_fire_keeps_the_civilian_out_of_the_cycle(street: ContentTree) -> None:
+    c = runner(street, 120, 36)
+    core = c.game.core
+    actor = c.avatar.actor
+    # Leave only one drone. It has withdrawn well beyond the sidearm's
+    # reach by the time the exchange expires. Ivey is much closer.
+    for i in range(3):
+        core.world.leave(core.world.actors[f"drone{i}"])
+    tile = (101, 19)
+    drone = make_actor(street.npcs["npc-maintenance-drone"], "flight", {"home": tile, "spawner": "office"})
+    core.world.enter(drone, actor.zone, tile)
+    drone.target = actor.id
+    actor.cooldowns["combat"] = c.game.clock.now_tick()
+    for _ in range(3):
+        frame = play(c, "tab", 2)
+        assert actor.target == drone.id
+        assert c.display.body["target"]["range"] > 6 and "Too far" in frame
+        assert "Tab threats" in frame and "Shift-Tab all" in frame
+        assert actor.cooldowns.get("combat", 0) <= c.game.clock.now_tick()
+    play(c, "shift-tab", 2)
+    assert "Ivey" in c.display.body["target"]["name"]
+    assert c.display.body["target"]["relation"] == "neutral"
+    play(c, "tab", 2)
+    assert actor.target == drone.id
+    core.world.leave(drone)
+    assert "Tab target" in play(c, "tab", 2)
+    assert "Ivey" in c.display.body["target"]["name"]
+
+
 def test_5_3_a_held_trigger_does_not_drown_out_the_outcome(street: ContentTree) -> None:
     c = runner(street)
     play(c, 'tab', 2)
