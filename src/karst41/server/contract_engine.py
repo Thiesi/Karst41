@@ -1134,8 +1134,15 @@ class Contracts:
                     recipient = self.game.players[payout.player]
                     self.game.factions.refresh(recipient)
                     self.progression.sync_actor(recipient)
-                self.log(payout.player, f'Contract settled: {payout.payment.chits} chits, {payout.payment.xp} XP.'
-                    if success else 'The reward could not be saved. Your turn-in remains available.')
+                    job = self.state.engine.instances[iid]
+                    shared = len(job.roster) > 1 and self.content.contracts[job.template].afterword
+                    message = f'Contract settled: {payout.payment.chits} chits, {payout.payment.xp} XP.'
+                    if shared and player != payout.player:
+                        self.panels.deliver(payout.player, iid)
+                        message += ' Q then D for your copy.'
+                    self.log(payout.player, message)
+                else:
+                    self.log(payout.player, 'The reward could not be saved. Your turn-in remains available.')
         self.write(draft, patches, identities, items, serial, committed)
 
     def disconnect(self, session: Session) -> None:

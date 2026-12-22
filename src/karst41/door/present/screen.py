@@ -88,9 +88,9 @@ def menu(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
             if not line:
                 paragraph = 'panel_text'
         role = paragraph
-        if line.startswith(('Your solo reward:', 'Your reward:', 'Paid:')):
+        if line.startswith(('Your solo reward:', 'Your reward:', 'Paid:', 'Your rate:', 'Your work is')):
             role = 'log_reward'
-        elif line.startswith(('Commit ', 'Next:', 'Requires:', 'Action:', 'Cost:', 'Route:', 'Deadline:')):
+        elif line.startswith(('Commit ', 'Waiting for', 'No step', 'Helper.', 'Nothing on', 'Next:', 'Requires:', 'Action:', 'Cost:', 'Route:', 'Deadline:')):
             role = 'paper_light'
         buffer.put(shape.detail.x, first_line + index, line, paint(role))
     renderer = slips.keys if contracts else key_row

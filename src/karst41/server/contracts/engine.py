@@ -502,6 +502,11 @@ class Engine:
             payment = Payment.read(instance.options[option]['reward'])
         return payment.scaled(len(instance.roster), instance.scaling, participant.archetype == 'operator')
 
+    def earners(self, instance: Instance, excluded: Iterable[str] = ()) -> set[str]:
+        """Game 9.1. The claim and each reader's slip use the same test."""
+        blocked = instance.withdrawn | instance.paid | set(excluded)
+        return {p.player for p in instance.roster if not self.helper(instance, p)} & instance.contributions - blocked
+
     def claim(self, iid: str, caller: str, now: float, option: str | None = None,
               excluded: Iterable[str] = ()) -> tuple[Payout, ...]:
         instance = self.instances[iid]
@@ -511,8 +516,7 @@ class Engine:
             return ()
         if instance.state != 'complete' or instance.expires_at is not None and now >= instance.expires_at:
             raise ValueError('Finish the current objective before its deadline.')
-        blocked = instance.withdrawn | instance.paid | set(excluded)
-        eligible = {p.player for p in instance.roster if not self.helper(instance, p)} & instance.contributions - blocked
+        eligible = self.earners(instance, excluded)
         if not eligible:
             instance.state = 'turned_in'
             self.revision += 1

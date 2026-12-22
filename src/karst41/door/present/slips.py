@@ -23,12 +23,18 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     picture = paint.pictures.get(name, area.height)
     gap = 4 if area.width > 90 else 2
     art = min(34 if area.width < 88 else 40, picture.width) if picture else 0
+    if pending and pending.get('crew') and area.width < 94:
+        small = paint.pictures.whole(name, area.width - 55, area.height)
+        if small:
+            art = small.width
     width = min(58, area.width - gap - art)
     if not picture or width < 32 or area.height < picture.height - 1:
         return False
     title = str(pending['job'] if pending else body['rows'][0]['cells'][-1])
     payee = (('SIGN' if pending['verb'] == 'start' else 'COLLECT')+'   /   '+str(pending['worker'])
              if pending else 'PAID   /   '+str(ticket['name']))
+    if pending and pending.get('crew'):
+        payee = ('START' if pending['verb'] == 'start' else 'TURN IN')+'   /   '+str(pending['worker'])
     if max(display_width(title), display_width(payee)) > width:
         return False
     chunks = [wrap_text(p, width) for p in ticket['paragraphs']]
@@ -47,6 +53,8 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     for i, lines in enumerate(chunks):
         role = 'log_reward' if i == len(chunks)-1 else (
             'log_speech' if lines and lines[0].startswith('"') else 'panel_text')
+        if lines and lines[0].startswith(('No step', 'Helper.', 'Nothing on', 'Nobody earned')):
+            role = 'paper_light'
         for line in lines:
             # Keep each faction and its standing together until the very last wrap.
             label(buffer, x, y, width, line.replace('\xa0', ' '), role, paint)
@@ -73,9 +81,9 @@ def counterfoil(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pai
         lines: list[tuple[str, str]] = []
         for i, part in enumerate(parts):
             role = 'panel_text'
-            if part.startswith(('Next:', 'Action:', 'Progress:')):
+            if part.startswith(('Next:', 'Action:', 'Progress:', 'In hand:', 'Empty-handed.')):
                 role = 'paper_light'
-            elif part.startswith(('Your reward:', 'Paid:')):
+            elif part.startswith(('Your reward:', 'Paid:', 'Your rate:', 'Your work is')):
                 role = 'log_reward'
             elif part.startswith('"') or i == body.get('hand'):
                 role = 'log_speech'
