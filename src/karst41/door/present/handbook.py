@@ -87,7 +87,7 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         controls.append((jack, 'jack in or out'))
     if signed:
         controls += [(key('contracts'), 'work and journal'), (key('inventory'), 'kit and supplies'),
-                     (travel, 'city map'), (key('character'), 'your record')]
+                     (travel, 'city map'), (key('character'), 'your record'), (key('crew'), 'crew or invite')]
     controls.append((key('scrollback'), 'read the log'))
     keys = tuple((k, label) for k, label in controls if k)
     if direction := place.get('direction'):
@@ -170,4 +170,7 @@ def draw(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int
         role = 'log_place' if i == bottom+1 else 'panel_text'
         buf.put(x, i, truncate(line, width), paint(role))
     buf.put(x, bottom+2, guide.safety, paint('word_' + guide.safety.lower(), bold=True))
-    buf.put(x, area.bottom, f'Page 1/{count}   PgDn  Getting around', paint('panel_label'))
+    footer = f'Page 1/{count}   PgDn  Getting around'
+    for k, action in guide.keys[bottom-first+1:]:  # At 80x24 the log key can share the last row.
+        footer += '    ' + k + '  ' + action
+    buf.put(x, area.bottom, truncate(footer, width), paint('panel_label'))

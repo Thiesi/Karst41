@@ -478,7 +478,11 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     vitals = 5 if has_sheet else 4  # 2.4: no Signatory XP row at either size.
     vy = bottom - vitals + 1
     y = top
-    crew = body.get('crew', [])
+    crew = [r for r in body.get('crew', []) if not r.get('self')]
+    crew.sort(key=lambda r: not r.get('beacon'))  # UI 2.4.6 first, even at the floor.
+    route = (crew[0].get('direction') if crew and crew[0].get('beacon') else '')
+    if route in ('here', 'elsewhere'):
+        route = ''
     # UI 2: reserve a target and one crew member before optional nearby rows.
     crew_reserve = 3 if crew else 0
     live = bool(body.get('street'))
@@ -596,6 +600,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             line("with " + me["weapon"], "panel_label")
     elif not live:
         line("none   Tab picks", "panel_dim")
+    if route and y < limit:
+        limit -= 1  # Use a NEARBY row, never a warning.
     nearby = body.get("nearby", [])
     suffixes: dict[int, str] = {}
     if nearby and y < limit - 2:
@@ -644,12 +650,18 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         buffer.put(nx, ny, text + suffixes.get(ny, ''), style)
     limit = vy - 1
     if crew and y < limit - 1:
-        section("CREW")
+        guard = crew[0].get('guard')
+        signal = ('On guard' if guard == 'ready' else 'Guard ' + guard.split()[0]) if guard else 'G'
+        section("CREW  " + signal, "log_reward" if guard == 'ready' else "panel_label")
         for member in crew:
+            if y > limit - 2:
+                break  # Only whole pairs. G has the rest.
             suffix = f" {member['hp_pct']}%" + (' jacked' if member.get('jacked') else '')
             mark = "♦" if member.get("beacon") else "+" if member.get("leader") else " "
             line(mark + truncate(member["name"], w - 3 - len(suffix)) + suffix, "player_crew")
             line("  " + str(member["zone"]), "panel_label")
+            if member.get('beacon') and route:
+                line("→ " + word_prefix(route, w - 3), "key_text")
     if aiming and y < limit:
         rounds = aiming.get("rounds")
         if me.get("weapon") and me["weapon"] != "None" and y < limit - 2:
