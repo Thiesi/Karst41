@@ -461,7 +461,7 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
         seconds = gate['seconds']
         closed = gate['held']
         live = 0 < seconds <= n and not closed
-        charge = paint('log_danger' if closed else mark['role'], 'ground_black', bold=True)
+        charge = paint('word_open' if closed else mark['role'], 'ground_black', bold=True)
         for i in range(n):
             sx = plan.origin[0] + (x + i - vp['x']) * plan.pitch
             if not left <= sx <= right:
@@ -489,7 +489,7 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
         notice = 'HOLD' if row['held'] else str(row['seconds']) + 's'
         text = f" {row['gate']} {notice:>4} "
         if len(text) == 8 and text.isascii() and text.isprintable():
-            buffer.put(sx, sy, text, paint('log_danger' if row['held'] else 'log_place', 'ground_black'))
+            buffer.put(sx, sy, text, paint('word_open' if row['held'] else 'log_place', 'ground_black'))
 
 
 def sight(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:

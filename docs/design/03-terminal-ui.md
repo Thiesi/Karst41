@@ -1019,9 +1019,10 @@ smallest window even on the way out of the Hall.
 At Central the flaps, two banks of ten lights on the concourse
 floor and the Dispatcher use the same public board as the gates.
 Each lit block is one second left once the flaps read LAST CALL.
-A red broken line means HOLD. These are marks on already known
-floor beneath every caller, sign, destination and danger. Only one
-call at a time. In the last ten seconds of two services give the
+A broken line means HOLD. Use red in the default palette and
+magenta in the deutan and protan variants. These are marks on
+already known floor beneath people, signs, destinations and danger.
+Only one call at a time. In the last ten seconds of two services give the
 first half to Two and the second to Three. With a hold, only the
 other speaks. The call is a caption, absent when reading a notice,
 studying someone or being personally addressed. It puts nothing

@@ -98,9 +98,47 @@ def test_one_light_for_each_second_in_last_call(
         assert left.count('▄') == (n if 3 < n <= 10 else 0)
         assert right.count('▄') == (n if n <= 10 else 0)
         assert ('·─·─·─·─·─' in left) == (0 < n <= 3)
+        if 0 < n <= 3:
+            row = caller.display.previous.cells[lines.index(lamps)]
+            flag = caller.display.paint('word_open', 'ground_black', bold=True)
+            assert all(row[left.index('·─·─·─·─·─') + i].style == flag for i in range(1, 10, 2))
+            assert flag.fg not in {caller.display.paint(role).fg for role in ('guide_blue', 'guide')}
         assert ('Dispatcher / Two. First door for stretchers.' in screen) == (5 < n <= 10)
         assert ('Dispatcher / Three. Little hands well inside.' in screen) == (0 < n <= 5)
         assert 'Dispatcher' not in '\n'.join(lines[-4:])
+
+
+def test_a_last_call_does_not_cover_a_person_or_draw_on_unknown_floor(
+        content_tree: ContentTree) -> None:
+    caller = Caller(content_tree, 80, 24, '16', HUB, presentation=True, start=(23, 22))
+    clock = caller.game.clock
+    bell = 90 * (int(clock.now_utc().timestamp()) // 90 + 2)
+    clock.advance(round((bell - 10 - clock.now_utc().timestamp()) * TICK_HZ) - 1)
+    caller.tick(1)
+    caller.draw(1)
+    display = caller.display
+    body = display.body
+
+    def rail() -> str:
+        return next(line for line in display.previous.screen_text().splitlines() if '╞═══╡' in line)
+
+    assert '▄▄▄@' in rail()
+    # Withhold one of the apron squares in all sources. Simulate an
+    # interrupted tread without editing the received map in place.
+    vp = body['viewport']
+    for name in ('tiles', 'charted'):
+        body[name] = [row.copy() for row in body[name]]
+        body[name][22-vp['y']][21-vp['x']] = -1
+    body['street'] = {**body['street'], 'personal': True, 'line': 'I remember you.'}
+    display.dirty = True
+    caller.draw(1.5)
+    assert 'I remember you.' in display.previous.screen_text()
+    assert 'Dispatcher' not in display.previous.screen_text()
+    assert '▄▄▄@' not in rail() and '▄@' in rail()
+    body['me'] = {**body['me'], 'hunted': True}
+    display.dirty = True
+    caller.draw(2)
+    assert '▄' not in rail()
 
 
 def test_lamps_need_their_own_gate_and_a_short_call(content_tree: ContentTree) -> None:
