@@ -109,6 +109,7 @@ def _field(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
     visible: set[Tile] = set()
     blocked: set[Tile] = set()
     limit = radius * radius
+    opaque = zone.barriers()
     for distance, offset, beyond in _RAYS:
         if distance > limit:
             break
@@ -116,9 +117,10 @@ def _field(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
         if 0 <= x < width and 0 <= y < height:
             # All intervening cells are strictly closer. Even an unseen
             # wall must still cast its shadow on other, non-collinear rays.
+            tile = x, y
             if offset not in blocked:
-                visible.add((x, y))
-            if beyond and zone.opaque((x, y)):
+                visible.add(tile)
+            if beyond and tile in opaque:
                 blocked.update(beyond)
     return visible
 

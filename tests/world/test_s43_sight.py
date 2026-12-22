@@ -90,6 +90,24 @@ def test_game_5_2_walk_sight_matches_every_reference_ray_on_live_obstructions(wo
                 assert visible_tiles(actor, zone, radius) == reference_visible(actor, zone, radius)
 
 
+def test_game_5_2_geometry_masks_closed_doors_and_can_unmask_them_again(world: World) -> None:
+    zone = world.zones["vatside-wake-hall"]
+    edge, centre = (0, 4), (7, 5)
+    solid = next(key for key, tile in zone.tiles.items() if tile.opaque)
+    clear = next(key for key, tile in zone.tiles.items() if not tile.opaque)
+    latch = ObjectState(ObjectSpec("test", centre, "door"), open=False)
+    zone.doors[centre] = latch
+    assert {edge, centre} <= zone.barriers()
+    zone.geometry.update({centre: clear, edge: clear})
+    assert {edge, centre}.isdisjoint(zone.barriers())
+    latch.open = True
+    zone.geometry[centre] = solid
+    assert centre in zone.barriers()
+    zone.geometry.clear()
+    assert edge in zone.barriers() and centre not in zone.barriers()
+    assert all((tile in zone.barriers()) == zone.opaque(tile) for tile in (edge, centre))
+
+
 def render(actor: Actor, zone: ZoneInstance, content: ContentTree, p: Perception,
            width: int, *, scouted: set[Tile] | None = None) -> dict:
     body = build(actor, zone, p, content, width, 24 if width == 80 else 50,

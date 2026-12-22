@@ -2,7 +2,7 @@
 
 from collections import deque
 from dataclasses import dataclass, field
-from collections.abc import Callable
+from collections.abc import Callable, Set
 from typing import Any
 import random
 
@@ -190,6 +190,23 @@ class ZoneInstance:
             return self.tiles[self.geometry[tile]].opaque
         door = self.doors.get(tile)
         return door.open is False if door is not None else tile in self.base_opaque
+
+    def barriers(self) -> Set[Tile]:
+        """Opaque cells inside the grid for one field of view.
+
+        Only doors and geometry can disagree with the template. Consult
+        opaque() for those exceptions, including a layer over a door.
+        Never retain the result across a move, a latch or a layer change.
+        """
+        if not self.geometry and not self.doors:
+            return self.base_opaque
+        walls = self.base_opaque.copy()
+        for tile in self.doors.keys() | self.geometry.keys():
+            if self.opaque(tile):
+                walls.add(tile)
+            else:
+                walls.discard(tile)
+        return walls
 
     def set_door(self, object_id: str, opened: bool) -> bool:
         obj = self.objects[object_id]
