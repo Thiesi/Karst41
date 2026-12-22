@@ -798,11 +798,7 @@ class Commerce:
             if screen.kind == 'cache':
                 actions = [{"key": "enter", "label": "take"}]
                 cache = self.caches.get(screen.target, {})
-                turn = self.game.crews.offer_label(cache.get('crew_offer', {}))
-                if turn:
-                    detail += '\n'+turn
-                if player.id == cache.get('victim'):
-                    detail += '\nYou can recover your own goods during that turn.'
+                detail += '\n' + self.game.crews.recovery(player.id, cache)
             if screen.kind == "inventory":
                 actions = [{"key":k,"label":v} for k,v in (("q","equip"),("f","slot"),("e","equipment"),("s","secure"),("d","drop"),("x","split"),("u","use"))]
         screen.cursor = max(0, min(screen.cursor, len(rows)-1))

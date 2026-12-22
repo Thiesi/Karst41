@@ -8,6 +8,7 @@ import pytest
 
 from karst41.content.loader import load_content
 from karst41.content.schema import Faction
+from karst41.server.commerce import CommerceMenu
 from karst41.server.items import make_item
 from karst41.server.inventory import Inventory
 from karst41.server.protocol import Frame
@@ -193,6 +194,9 @@ def test_game_10_actual_victim_recovers_cache_before_killer_crew_window_ends(due
     game.commit_commerce()
     place(game, victim, 'vatside-clinics', (27, 4))
     assert game.clock.now_utc().timestamp() < cache['private_until']
+    details = game.core.commerce.body(victim.session, CommerceMenu('cache', cid))
+    assert 'Your old kit.' in details['kit']['facts']
+    assert 'turn' not in details['detail'].split('Quality')[0]  # The crew window closed.
     iid = cache['items'][0]
     game.core.commerce.propose(victim.session, 'inv.pickup', {'target': cid, 'item': iid})
     game.commit_commerce()
@@ -206,10 +210,28 @@ def test_design_5_4_cache_victim_killer_and_third_party_after_sixty_seconds(duel
     cid,cache=next(iter(game.core.commerce.caches.items()))
     c=game.connect({"user_id":3,"handle":"Third","node_name":"test"});create(game,c,name="Third",card="none")
     place(game,c,"vatside-clinics",(27,4))
+    from karst41.server.sessions import choice_state
+
+    panel = CommerceMenu('cache', cid)
+
+    def shown() -> Frame:
+        return Frame('view', {'kind': 'menu', 'body': game.core.commerce.body(c.session, panel)})
+
+    held = shown()
+    facts = held.data['body']['kit']['facts']
+    game.step(10)
+    game.commit_commerce()
+    changed = shown()
+    assert held != changed and choice_state(held) == choice_state(changed)
+    assert 'Others first. Reservation:' in facts and 'Expiry:' in facts
+    assert 'turn' not in facts.split('Quality')[0]
     item=next(i for i in cache["items"] if game.core.commerce.items[i].template=="con_kestrel_ration")
     act(game,c,Frame("intent",{"name":"inv.pickup","args":{"target":cid,"item":item}}))
     assert not game.commit_commerce()
-    game.step(600);game.commit_commerce()
+    game.step(590)  # 600 in all, including the second spent at the panel.
+    game.commit_commerce()
+    assert 'Open to you.' in shown().data['body']['kit']['facts']
+    assert choice_state(held) != choice_state(shown())
     act(game,c,Frame("intent",{"name":"inv.pickup","args":{"target":cid,"item":item}}))
     assert game.commit_commerce()
     assert count(game,c,"con_kestrel_ration")==3

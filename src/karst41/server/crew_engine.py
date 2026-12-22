@@ -306,6 +306,29 @@ class Crews:
         return (player in offer['members'] or player == cache.get('killer')
                 or now >= cache.get('private_until', 0))
 
+    def recovery(self, player: str, cache: dict[str, Any]) -> str:
+        """Describe this caller's rights at the cache, before capacity checks."""
+        now = self.clock.now_utc().timestamp()
+        expires = cache.get('expires', 0)
+        if now >= expires:
+            return 'Too late. These goods are gone.'
+        offer = cache.get('crew_offer') or {}
+        turn = self.offer_label(offer)
+        if player == cache.get('victim'):
+            rights = 'Your old kit. No need to wait.'
+        elif self.cache_permits(player, cache, now):
+            rights = 'Open to you.'
+        else:
+            # A crew member's turn can end before the cache opens to everyone.
+            # Ask the very same rule used by inv.pickup at each boundary.
+            changes = sorted((offer.get('until', 0), cache.get('private_until', 0)))
+            opens = next((t for t in changes if now < t < expires and
+                          self.cache_permits(player, cache, t)), None)
+            rights = f'Others first. Reservation: {ceil(opens - now)} s' if opens else 'Reserved.'
+        # The named clocks already survive a round trip across a second
+        # boundary. Their appearance, the holder and the right still matter.
+        return '\n'.join(filter(None, (turn, rights, f'Expiry: {ceil(expires - now)} s')))
+
     def data_offer(self, player: str, unit: str) -> LootOffer | None:
         offers = self.lat.sources.crew_offers
         saved = offers.get(unit)
