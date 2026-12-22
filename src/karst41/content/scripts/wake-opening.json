@@ -597,6 +597,7 @@
         {
           "id": "10.1",
           "text": "Vesper, at the Tin Halo on Sodium Row, pays on time. Her card's the one I put on top.",
+          "call_name": true,
           "speaker": "vantongeren",
           "anchor": true,
           "after": "9.11",

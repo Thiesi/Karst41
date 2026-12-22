@@ -1595,6 +1595,13 @@ FORECAST_LINES = ("forecast-plan", "forecast-quiet", "forecast-held")
 the quiet read, the caller already holds the current read. Like an ask's
 answer, ordinary selection never picks them."""
 
+CHARACTER_NAME_MAX = 24  # Game design 4, cells. Also bounds private spoken greetings.
+
+
+def addressed(text: str, name: str) -> str:
+    """One literal, personal salutation. Neither string is a format string."""
+    return f"{name}. {text}" if name else text
+
 
 @dataclass(frozen=True)
 class DialogueLine:
@@ -1604,6 +1611,8 @@ class DialogueLine:
     tag: VoiceTag | None = None
     required: bool = False
     """Never skipped by the balance weighting (00-game-design.md 13.4)."""
+    call_name: bool = False
+    """In this caller's conversation only, say their name if they have signed."""
 
 
 @dataclass(frozen=True)
@@ -1730,6 +1739,8 @@ class ScriptLine:
     technical lead 2026-11-29)."""
     requires: tuple[str, ...] = ()
     unless: tuple[str, ...] = ()
+    call_name: bool = False
+    """A private line of speech can call the signed player by name."""
 
 
 @dataclass(frozen=True)

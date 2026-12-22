@@ -505,24 +505,28 @@ class Opening:
         """The speaker's label: an explicit name, else its NPC's display name (#317)."""
         return ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
 
-    def chained_fit(self, ln: s.ScriptLine) -> bool:
-        """#317 ruling: a speech line chained to a speech line keeps its
-        authored delay when both fit the 80x24 log together (`karst41.pace`)."""
-        if ln.id not in self.chain_fits:
-            lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
-            self.chain_fits[ln.id] = bool(
-                lead is not None and lead.kind == ln.kind == "speech"
-                and chain_keeps_delay(f"{self.label(lead)}: {self.text(lead)}", f"{self.label(ln)}: {self.text(ln)}"))
-        return self.chain_fits[ln.id]
+    def chained_fit(self, ln: s.ScriptLine, called: str = "") -> bool:
+        """#317. A personal salutation can change the fit for just one caller."""
+        if ln.id in self.chain_fits:
+            return self.chain_fits[ln.id]
+        lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
+        if lead is None or lead.kind != "speech" or ln.kind != "speech":
+            return False
+        fits = chain_keeps_delay(f"{self.label(lead)}: {self.text(lead, called)}",
+                                 f"{self.label(ln)}: {self.text(ln, called)}")
+        if not (lead.call_name or ln.call_name):
+            self.chain_fits[ln.id] = fits
+        return fits
 
-    def text(self, ln: s.ScriptLine) -> str:
+    def text(self, ln: s.ScriptLine, called: str = "") -> str:
         """`{item:<id>}` and `{hymn:<id>}` take the content's own name (creative lead)."""
         content = self.game.content
         def name(match: re.Match[str]) -> str:
             kind, ref = match.group(1), match.group(2)
             table = content.items if kind == "item" else content.hymns
             return table[ref].name
-        return NAMED.sub(name, ln.text)
+        result = NAMED.sub(name, ln.text)
+        return s.addressed(result, called) if ln.call_name else result
 
     def say(self, session: Session, state: dict[str, Any], ln: s.ScriptLine) -> None:
         at = self.core.clock.now_utc().isoformat()
@@ -532,7 +536,7 @@ class Opening:
             # reaching the clinic step: "Dr. Ilse Vantongeren (hall)" (technical
             # lead, presentation lead 2026-11-29). Inside the hall, unchanged.
             name = self.label(ln) if self.in_hall(session) else f"{self.label(ln)} (hall)"
-            text = self.text(ln)
+            text = self.text(ln, self.game.signed_name(session) if ln.call_name else '')
             session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
             session.voice_tick = self.core.clock.now_tick()  # P8 stays quiet behind it.
@@ -573,7 +577,8 @@ class Opening:
             # line chained to it keeps its authored delay when the two fit the
             # 80x24 log together; behind any other source's line (a bark), the
             # four-second floor.
-            if spoken != session.voice_tick or (ln.after == lead and self.chained_fit(ln)):
+            if spoken != session.voice_tick or (ln.after == lead and
+                    self.chained_fit(ln, self.game.signed_name(session))):
                 gap = GAP_SECONDS * TICK_HZ
             if tick - session.voice_tick < gap:
                 return True

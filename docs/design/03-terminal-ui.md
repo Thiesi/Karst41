@@ -936,8 +936,14 @@ news), newest first. They are shown on the hint line when they arrive
 
 ## 11. Playable information, journals and decisions
 
-**Local experiment only, pending adoption.** G lists crewmates once,
-including the caller, with room for an invitation. The larger layout
+**Local experiment only, pending adoption.** The doctor can call
+the character by name in a private conversation and in the parting
+speech after signing. The delay before another voice includes the
+words that particular caller heard. Count the greeting in the
+smallest window even on the way out of the Hall.
+
+G lists crewmates once, including the caller, with room for an invitation.
+The larger layout
 shows five places. A guard reading refers to the person beside you.
 The work board keeps solo and crew signatures distinct. C proposes
 crew work. It cannot turn into a solo start. Signatures, missing

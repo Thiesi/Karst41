@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any
 import zlib
 
-from karst41.content.schema import DialogueNode, Exit, Keepsake, Offer
+from karst41.content.schema import DialogueLine, DialogueNode, Exit, Keepsake, Offer, addressed
 from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
@@ -408,6 +408,9 @@ class Dialogue:
             # its first line. Never bypass durability to repair live state.
             pass
 
+    def words(self, session: Session, line: DialogueLine) -> str:
+        return addressed(line.text, self.game.signed_name(session)) if line.call_name else line.text
+
     def open(self, session: Session, contact: Contact, tick: int) -> None:
         # S48b: a talker who is also a counter (Vesper) refuses on E exactly
         # as the counter would, so no page opens and no meeting is recorded.
@@ -424,7 +427,7 @@ class Dialogue:
         player = self.game.players.get(session.player_id)
         facts = self.facts(session, talker)
         chosen = evaluate(talker, facts, self.world.zones[contact.zone].rng)
-        line = chosen.text
+        line = self.words(session, chosen)
         # #350 4e: an after-run line is said once per run, so its open writes.
         used = runs_used(chosen)
         # S48c3c-2: a counting talker (its lines use `visits_below`) advances
@@ -901,7 +904,7 @@ class Dialogue:
             # answer as the talker's, which replaces the page line. Grants nothing.
             screen = self.menus[session.id]
             talker = self.content.dialogue[screen.contact.talker]
-            answer = next(line.text for line in talker.lines if line.id == offer.ref)
+            answer = self.words(session, next(line for line in talker.lines if line.id == offer.ref))
             player = self.game.players[session.player_id]
             asked = self.ask(session, screen, offer, player.name)
             self.reply(session, answer, asked=asked, topic=offer.ref)
@@ -930,7 +933,7 @@ class Dialogue:
         if not contact or contact.talker != screen.contact.talker:
             raise ValueError('Catch up to them first.')
         talker = self.content.dialogue[contact.talker]
-        answer = next(line.text for line in talker.lines if line.id == offer.ref)
+        answer = self.words(session, next(line for line in talker.lines if line.id == offer.ref))
         player = self.game.players[session.player_id]
 
         def spoken(success: bool, *, already: bool = False) -> None:

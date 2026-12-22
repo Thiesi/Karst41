@@ -123,6 +123,14 @@ class Characters:
         """An unread body: a Wake that has not yet read its decant record (S48)."""
         return pid in self.unread_ids
 
+    def signed_name(self, session: Session) -> str:
+        """For private speech only. Never read a proposed name or a BBS handle."""
+        pid = session.player_id
+        if not pid or self.unread(pid):
+            return ""
+        player = self.players.get(pid)
+        return player.name if player and player.archetype and rules.valid_name(player.name) else ""
+
     def owned(self, user: str) -> list[Player]:
         return sorted((p for p in self.players.values() if p.bbs_user_id == user and p.origin == self.sessions.origin
                        and p.id not in self.unread_ids), key=lambda p: p.id)

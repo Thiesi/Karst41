@@ -10,6 +10,7 @@
     {
       "id": "marked",
       "text": "You've a mark on you. I don't ask why. But the Wardens will, and they ask with the safety off.",
+      "call_name": true,
       "when": [
         "marked"
       ],
@@ -18,6 +19,7 @@
     {
       "id": "enemy",
       "text": "You've chosen the people who break into my vats for the templates. I'll treat you anyway. That's the job.",
+      "call_name": true,
       "when": [
         "enemy_of_me"
       ],
@@ -34,8 +36,10 @@
     },
     {
       "id": "first",
-      "text": "Open your eyes slowly. The light's cheap and it stays on. I'm Vantongeren. I was decanted here too.",
+      "text": "We use a pattern for the larynx. I can tell you what you'll sound like. I've never guessed a name right.",
+      "call_name": true,
       "when": [
+        "named",
         "first_meeting"
       ],
       "required": true
@@ -43,6 +47,7 @@
     {
       "id": "wake",
       "text": "Your lease still runs. You'll find the days on your record. They count without you.",
+      "call_name": true,
       "when": [
         "is_wake"
       ],
@@ -51,6 +56,7 @@
     {
       "id": "finale",
       "text": "There's a settled record from down there. I'll read it. I won't call it a diagnosis.",
+      "call_name": true,
       "when": [
         "season_stage finale_done"
       ],
@@ -87,8 +93,16 @@
       "required": true
     },
     {
+      "id": "ask-name",
+      "text": "The first time somebody said Ilse I looked round for her. They had to say it twice.",
+      "call_name": true,
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Still here. Good. Most aren't, and I don't say that to be cruel.",
+      "call_name": true,
       "when": [],
       "required": true
     }
@@ -132,7 +146,19 @@
       "hotkey": "i",
       "ref": "ask-band",
       "asks": "Who puts the name on the band?",
-      "when": []
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Say it again",
+      "hotkey": "s",
+      "ref": "ask-name",
+      "asks": "My name. Will you say it again?",
+      "when": [
+        "named"
+      ]
     },
     {
       "kind": "ask",

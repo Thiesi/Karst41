@@ -162,7 +162,10 @@ def gap_before(game: HeadlessServer, lid: str) -> int:
     opening = game.core.opening
     ln = opening.lines[lid][1]
     lead = opening.lines[ln.after][1]
-    return GAP_SECONDS * TICK_HZ if opening.chained_fit(ln) else pace_ticks(opening.text(lead))
+    # The fixture signs as Noor. Include the name in the reading time,
+    # independently of the server's salutation helper.
+    words = ("Noor. " if lead.call_name else "") + opening.text(lead)
+    return GAP_SECONDS * TICK_HZ if opening.chained_fit(ln, "Noor") else pace_ticks(words)
 
 
 def script_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
@@ -181,7 +184,10 @@ def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: H
     lines (fix 1, second amendment: 10.1 2.5 s after 9.11, 10.2 after 10.1's
     pace, since the two don't fit together)."""
     client = game.connect()
-    heard = script_lines(take_kit(game, client, 0, ticks=300))
+    record = take_kit(game, client, 0, ticks=300)
+    called = next(line for _, line in record if line.get("script") == "10.1")
+    assert called["text"] == "Dr. Ilse Vantongeren: Noor. " + game.core.opening.lines["10.1"][1].text
+    heard = script_lines(record)
     assert [lid for _, lid in heard] == ["9.8", "9.9", "9.10", "9.10h", "9.11", "10.1", "10.2"]
     start, nine = heard[0][0], gap_before(game, "9.9")
     assert nine == 40 and gap_before(game, "10.2") > 40

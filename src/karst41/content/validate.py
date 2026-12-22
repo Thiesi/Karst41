@@ -2592,6 +2592,10 @@ class _Validator:
                             self.report(*owner, f"{where}: unknown {kind} {ref!r}")
                         else:
                             shown = shown.replace("{" + kind + ":" + ref + "}", table[ref].name)
+                    if ln.call_name:
+                        if ln.kind != "speech":
+                            self.report(*owner, f"{where}: only a speech line can call a name")
+                        shown = s.addressed(shown, "W" * s.CHARACTER_NAME_MAX)
                     if ln.after and ln.after not in ids:
                         self.report(*owner, f"{where}: after {ln.after!r} names no line")
                     if ln.adjacent and (not ln.after or ln.kind != "speech"):
@@ -2759,9 +2763,14 @@ class _Validator:
             if len({ln.id for ln in node.lines}) != len(node.lines):
                 self.report(*owner, "line ids are not unique")
             for ln in node.lines:
-                if len(ln.text) > DIALOGUE_LINE_MAX:
+                shown = ln.text
+                if ln.call_name:
+                    if node.terminal or node.machine_mind or ln.id in s.FORECAST_LINES:
+                        self.report(*owner, f"line {ln.id}: a name needs a private conversation", ln.id)
+                    shown = s.addressed(shown, "W" * s.CHARACTER_NAME_MAX)
+                if len(shown) > DIALOGUE_LINE_MAX:
                     self.report(*owner, f"line {ln.id}: longer than {DIALOGUE_LINE_MAX} characters", ln.id)
-                if (rows := len(wrap_text(ln.text, TALK_WIDTH))) > TALK_LINE_ROWS:
+                if (rows := len(wrap_text(shown, TALK_WIDTH))) > TALK_LINE_ROWS:
                     self.report(*owner, f"line {ln.id}: wraps to {rows} rows on the 80x24 talk page "
                                 f"({TALK_WIDTH} cells); at most {TALK_LINE_ROWS}", ln.id)
                 for cond in ln.when:

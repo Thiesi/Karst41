@@ -609,6 +609,14 @@ floor sign with `focus` requires the current E target to be that
 fixture. The client never chooses reach. See
 [experimental decisions](../experiment/adoption.md).
 
+Under the same proposal, a human dialogue line or a speech line in
+the Wake script can set `call_name`. The two strings stay literal.
+Only the caller sees their settled name, followed by a stop, a space
+and the line. An unsigned body hears just the line. Allow for all 24
+cells when checking the layout. Neither a bark nor a machine speaks
+the greeting. A conversation stores the same unexpanded page text in
+`heard_lines` as before.
+
 Lines are ordered records: `id, text (at most 200 characters), when[]`
 (closed condition strings), `tag (CUST, TEN, or null), required`. The
 first eligible line wins, subject only to game 13.4's optional opposing
