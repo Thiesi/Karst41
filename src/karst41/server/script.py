@@ -781,6 +781,9 @@ class Opening:
             flags.add("passed")
         elif "drone_woke" in facts and self.game.training_drone_can_act(player.id):
             flags.add("armed")
+            if held and (strip := held.punches()):
+                street["grip"] = strip
+                flags.add("punched")
         for sign in self.script.signs:
             if sign.focus and sign.focus != (body.get("focus") or {}).get("id"):
                 continue

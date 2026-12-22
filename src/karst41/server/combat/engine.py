@@ -556,7 +556,9 @@ class Combat:
         def resolved(success: bool) -> None:
             if not success: self.log(actor,"The shot did not settle. Try again.",True); return
             if actor.stance in ("down","dead","sleeper") or actor.zone is None: return
-            if actor.zone == "vatside-wake-hall":
+            # The private pistol is recorded at the roll. A cancelled
+            # queued shot must not leave a mark on the strip.
+            if not training and actor.zone == "vatside-wake-hall":
                 self.game.lesson(player, "fired", True)
             actor.cooldowns["weapon"] = rules.cooldown_deadline(self.clock.now_tick(), seconds,
                                                                actor.cooldowns.get("weapon", 0))
@@ -652,6 +654,9 @@ class Combat:
         hit = roll < chance
         viewer = self.world.actors.get(source.owner or '', source) if source.behaviour.get('player_drone') else source
         label = presentation.name(target, viewer, self.content)
+        if (target.behaviour.get("training") and target.owner == source.id
+                and source.id in self.training_arms and source.id in self.game.players):
+            self.game.lesson(self.game.players[source.id], "fired", True, shot_hit=hit)
         if source.kind == "player" and source.target == target.id:
             # One ephemeral result per trigger. A burst which lands a
             # hit keeps it. Do not copy the roll or enemy timers into

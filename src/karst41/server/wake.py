@@ -93,6 +93,7 @@ def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool 
 
 
 # S48 (#220): the stages that show a menu over the hall; `hall` is play.
+GRIP_MARKS = 12  # Game 4. The last twelve punches fit beside an outcome at 80 columns.
 MENU_STAGES = ("record", "name", "saving")
 SAVED = ("stage", "archetype", "name", "cursor", "screen", "page", "serial", "card", "lessons", "met", "visits", "tile", "source",
          "opening")
@@ -142,6 +143,14 @@ class Wake:
 
     def saved(self) -> dict[str, Any]:
         return {key: deepcopy(getattr(self, key)) for key in SAVED}
+
+    def punches(self) -> str:
+        """Only settled shots in this Wake's practice, including after redial."""
+        strip = self.lessons.get('grip', '')
+        return strip[-GRIP_MARKS:] if isinstance(strip, str) and set(strip) <= {'H', 'M'} else ''
+
+    def punch(self, hit: bool) -> None:
+        self.lessons['grip'] = (self.punches() + ('H' if hit else 'M'))[-GRIP_MARKS:]
 
     def body(self, content: ContentTree, handle: str, width: int, height: int) -> dict[str, Any]:
         layout = screen_layout(width, height)
@@ -195,6 +204,8 @@ class Wake:
                     "days": rules.LEASE_DAYS,
                     "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
                 }
+                if strip := self.punches():
+                    body["band"]["grip"] = strip
                 if card := content.wake_cards.get(self.card or ""):
                     body["band"]["card"] = f"{card.name}   /   +{rules.CARD_STANDING} standing"
             if self.stage == "briefing":

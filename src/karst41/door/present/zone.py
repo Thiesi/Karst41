@@ -17,10 +17,11 @@ from karst41.door.chrome import here_label, objective_rows, panel_names, word_pr
 from karst41.door import marks
 from karst41.door.layout import Layout
 from karst41.door.palette import Style
-from karst41.door.present import chrome, street
+from karst41.door.present import chrome, records, street
 from karst41.door.present.street import lease_row
 from karst41.door.present.places import for_frame
 from karst41.door.present.paint import Paint
+from karst41.layout import Rect
 from karst41.place import CHARTED_GROUND
 
 # Things you can use: one fixed shape and one colour family per kind.
@@ -543,6 +544,9 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         section(direction[0], "log_place")
         for i, words in enumerate(direction[1:]):
             line(words, "key_text" if not i else "panel_text", bold=not i)
+        if strip := street_data.get('grip'):
+            latest = 'HIT' if strip[-1] == 'H' else 'MISS'
+            line(records.perforations(strip) + '  ' + latest, 'paper_light')
         if card := street_data.get("held"):
             line(card + " card", "log_reward")
     services = body.get('timetable')
@@ -764,6 +768,10 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     plan = street.frame(buffer, body, layout.viewport, paint)
     walk = layout if plan.area == layout.viewport else replace(layout, viewport=plan.area)
     terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    if strip := body.get('street', {}).get('grip'):
+        area = plan.area
+        margin = Rect(area.x, area.y, area.width, plan.origin[1]-area.y)
+        records.platen(buffer, margin, strip, paint)
     if body.get('timetable'):
         street.departures(buffer, body, plan, paint)
     people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)

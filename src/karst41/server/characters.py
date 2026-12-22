@@ -314,7 +314,7 @@ class Characters:
         if drone.zone in self.world.zones:
             self.world.zones[drone.zone].revision += 1
 
-    def lesson(self, player: Player, key: str, value: Any) -> None:
+    def lesson(self, player: Player, key: str, value: Any, *, shot_hit: bool | None = None) -> None:
         """A Wake lesson fact (S48c1b, D2).
 
         An unread body's facts live in the wake record, applied at creation;
@@ -326,6 +326,8 @@ class Characters:
         wake = self.wakes.get(session.id) if session else None
         from karst41.content.schema import LESSON_FACTS
         if self.unread(player.id) and wake is not None and (key in ("drone", "lifted") or key in LESSON_FACTS):
+            if key == "fired" and shot_hit is not None:
+                wake.punch(shot_hit)
             wake.lessons[key] = value
             self.identities[player.bbs_user_id]["wake"] = wake.saved()
             self.queue("identity", player.bbs_user_id)

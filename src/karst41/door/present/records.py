@@ -100,6 +100,29 @@ def record(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> b
     return True
 
 
+def perforations(strip: str) -> str:
+    return ''.join('■' if mark == 'H' else '│' for mark in strip)
+
+
+def platen(buf: CellBuffer, space: Rect, strip: str, paint: Paint) -> None:
+    """The paper runs between two black rollers, above the map only."""
+    if space.height < 4 or space.width < 62:
+        return
+    x = space.x + (space.width-58)//2
+    y = space.y + (space.height-4)//2
+    roller = paint('panel_label', 'wall_dark')
+    stock = paint('paper_light', 'wall_dark', reverse=True)
+    red = paint('log_danger', 'wall_dark')
+    buf.put(x, y, ' ▄▄█▀▀'+'▄'*46+'▀▀█▄▄ ', roller)
+    for i, words in enumerate(('S A B L I E R    /    TRIGGER RECORD',
+                               ' '.join(perforations(strip)).ljust(24)+'   ■ HIT   │ MISS')):
+        buf.put(x, y+1+i, '░▒▓█▌ ', roller)
+        buf.put(x+6, y+1+i, '· '+words.center(42)+' ·', stock)
+        buf.put(x+52, y+1+i, ' ▐█▓▒░', roller)
+    buf.put(x+1, y+3, '▀▀▀▀▀'+'░'*46+'▀▀▀▀▀', roller)
+    buf.put(x+48, y+3, '▀▀', red)
+
+
 def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
     data = body.get('band')
     if not data:
@@ -129,7 +152,12 @@ def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bo
         buf.put(right, top + dy, truncate(text, width - 25), paint(role, 'wall_dark'))
     if card := data.get('card'):
         buf.put(right, top + 3, truncate("CARD    " + card, width - 25), paint('log_reward', 'wall_dark'))
-    buf.put(left, top + 7, 'The band is warm. They have filled in their half.', paint('log_speech'))
+    words = 'The band is warm. They have filled in their half.'
+    if strip := data.get('grip'):
+        punches = perforations(strip).ljust(12)
+        buf.put(right, top+1, 'RANGE   '+punches+'    ■ HIT   │ MISS', paint('paper_light', 'wall_dark'))
+        words = "You haven't told them your name. They know how you shoot."
+    buf.put(left, top+7, words, paint('log_speech'))
     for i, row in enumerate(lines):
         role = 'log_danger' if i == len(lines)-1 and row else 'panel_text'
         buf.put(left, top + 9 + i, row, paint(role))

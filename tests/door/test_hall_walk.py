@@ -148,6 +148,89 @@ def test_4_the_last_shot_is_not_a_request_for_another_target(ward: ContentTree) 
     lines = [line["text"] for line in caller.session.log_ring]
     assert not any("Select a visible target" in text for text in lines)
     assert game.core.characters.wakes[caller.session.id].lessons["drone"] == "done"
+    wake = game.core.characters.wakes[caller.session.id]
+    assert wake.punches().endswith("H")
+    assert "grip" not in view(game, caller)["street"]
+
+
+@pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
+def test_4_the_pistol_knows_before_you_sign(
+        ward: ContentTree, w: int, h: int, tier: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    from karst41.server.wake import Wake
+    from tests.characters.test_s48c1b_lessons import drone_of
+    from tests.fake_terminal import FakeTerminal
+    from tests.presentation.test_client_foundations import display
+
+    game = HeadlessServer(ward, character_state={})
+    caller = game.connect(width=w, height=h)
+    neighbour = game.connect({"user_id": 2, "handle": "Hatch界"}, width=w, height=h)
+    game.step(2)
+    approach(game, caller)
+    place(game, neighbour, HALL, (24, 14))
+    game.step(3)
+    manager = game.core.characters
+    pid = caller.session.player_id
+    actor = game.core.world.actors[pid]
+    wake = manager.wakes[caller.session.id]
+    assert drone_of(game, neighbour.session.player_id)
+    actor.target = drone_of(game, pid).id
+    combat = game.core.combat
+    combat.fire(pid)
+    assert not wake.punches() and not wake.lessons.get('fired')
+    assert "grip" not in view(game, caller)["street"]
+    game.step(20)
+    # Force just our two rolls. The rest of the zone runs normally.
+    for roll, expected in ((.999, "M"), (0., "MH")):
+        for tick in range(60):
+            with monkeypatch.context() as mp:
+                mp.setattr(game.core.world.zones[HALL].rng, 'random', lambda: roll)
+                combat.fire(pid)
+            game.step()
+            if wake.punches() == expected:
+                break
+        assert wake.punches() == expected
+        assert actor.behaviour["last_shot"][-1] == ("Hit" if expected.endswith('H') else "Miss")
+    game.step(2)
+    assert view(game, caller)["street"]["grip"] == "MH"
+    assert "grip" not in view(game, neighbour)["street"]
+    assert "PISTOL / LOAN" in view(game, neighbour)["street"]["direction"]
+    assert not manager.wakes[neighbour.session.id].punches()
+
+    model = display(ward, w, h, tier=tier)
+    terminal = FakeTerminal(w, h)
+    for frame in game.frames_for(caller):
+        model.receive(frame, 20)
+    terminal.write(model.render(20.3)[0])
+    page = terminal.screen_text()
+    assert "│■  HIT" in page and "YOU CAN STOP" in page and "B return pistol" in page
+    assert "picks the drone" not in page
+    if h == 50:
+        assert "TRIGGER RECORD" in page
+    press(game, caller, "b")
+    game.step(2)
+    assert any("strip of paper" in line["text"] for line in caller.session.log_ring)
+    assert "grip" not in view(game, caller)["street"]
+    assert drone_of(game, pid) is None and drone_of(game, neighbour.session.player_id)
+    assert not any("strip of paper" in line["text"] for line in neighbour.session.log_ring)
+    restored = Wake.restore(manager.identities[caller.session.user_id]["wake"])
+    assert restored.punches() == "MH" and restored.lessons["drone"] == "skipped"
+    restored.stage = "name"
+    restored.card = "halvard"
+    model.receive(Frame("view", {"rev": 999, **restored.body(ward, "Hatch界", w, h)}), 22)
+    terminal.write(model.render(22.5)[0])
+    paper = " ".join(terminal.screen_text().split())
+    assert "RANGE │■" in paper and "They know how you shoot." in paper
+    assert all(text in paper for text in ("HIT", "MISS", "CARD Halvard-Ostrom", "90 days", "NAME"))
+
+
+def test_4_the_last_twelve_are_all_the_band_keeps() -> None:
+    from karst41.server.wake import Wake
+
+    wake = Wake.restore({"lessons": {"fired": True}})
+    assert not wake.punches()
+    for hit in [True] * 22 + [False] * 7:
+        wake.punch(hit)
+    assert wake.punches() == "H" * 5 + "M" * 7
 
 
 def test_4_ghost_can_tell_their_own_rig_from_the_hall_terminal(ward: ContentTree) -> None:

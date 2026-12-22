@@ -253,11 +253,19 @@
           "id": "6.7",
           "text": "You walk past it. It keeps trying.",
           "kind": "system",
+          "unless": ["fired"],
           "when": [
             {
               "name": "drone_skipped"
             }
           ]
+        },
+        {
+          "id": "6.7a",
+          "text": "You open your hand. The grip spits out a strip of paper.",
+          "kind": "system",
+          "requires": ["fired"],
+          "when": [{"name": "drone_skipped"}]
         },
         {
           "id": "6.8",
@@ -281,11 +289,13 @@
       "hints": [
         {
           "text": "{target_next} picks the drone.  B walks past it",
-          "key": "target_next"
+          "key": "target_next",
+          "until": "fired"
         },
         {
           "text": "{fire} raises. Wait 2s. {fire} fires.  B walks past it",
-          "key": "fire"
+          "key": "fire",
+          "until": "fired"
         }
       ]
     },
@@ -753,6 +763,12 @@
     }
   ],
   "signs": [
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["armed", "punched"],
+      "heading": "YOU CAN STOP",
+      "lines": ["B return pistol", "{fire} fire  {target_next} target"]
+    },
     {
       "region": {"x": 0, "y": 0, "w": 40, "h": 20},
       "when": ["armed"],
