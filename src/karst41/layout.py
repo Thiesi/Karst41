@@ -8,6 +8,8 @@ from dataclasses import dataclass, replace
 import textwrap
 from typing import Literal
 
+from karst41.content.ids import display_width as cell_width
+
 LayoutTier = Literal["current"]
 MIN_LOG_WIDTH = 4  # Terminal UI 6: two continuation cells plus a two-cell glyph.
 
@@ -180,6 +182,36 @@ def wrapped(text: str, width: int, hyphens: bool = True) -> list[str]:
     """
     return [line for paragraph in text.split("\n\n")
             for line in [*textwrap.wrap(paragraph.replace("\n", " "), max(12, width), break_on_hyphens=hyphens), ""]]
+
+
+def paper_lines(paragraph: str, width: int) -> list[str]:
+    """Preserve the standard wrap and allow for wide names before paging.
+
+    Once a page is full the door cannot recover a line wrapped off the
+    bottom. Split only lines that would overflow the actual cell count.
+    """
+    if width < 2:
+        raise ValueError("A line must fit a wide glyph")
+    lines = textwrap.wrap(paragraph, width) or ['']
+    if paragraph.isascii():
+        return lines
+    rows: list[str] = []
+    for line in lines:
+        while line:
+            occupied = 0
+            for index, char in enumerate(line):
+                occupied += cell_width(char)
+                if occupied > width:
+                    break
+            else:
+                rows.append(line)
+                break
+            cut = line.rfind(' ', 0, index + 1)
+            if cut <= 0:
+                cut = index
+            rows.append(line[:cut].rstrip(' '))
+            line = line[cut:].lstrip(' ')
+    return rows or ['']
 
 
 def card_detail(text: str, width: int, height: int) -> list[str]:

@@ -4,13 +4,12 @@ from karst41.server.interaction import Interaction, interact, object_interaction
 from dataclasses import dataclass
 from math import ceil
 from collections import Counter
-import textwrap
 from types import SimpleNamespace
 from typing import Any
 
 from karst41.content.schema import ContractTemplate, Inscription, Keepsake
 from karst41.hints import keymap_named, resolve_keys
-from karst41.layout import compute as screen_layout
+from karst41.layout import compute as screen_layout, paper_lines
 from karst41.server.contracts import crew_paper
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
@@ -23,7 +22,6 @@ from karst41.server.wake import menu
 from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
 from karst41.server.clock import TICK_HZ
 from karst41.server.crews import GUARD_SECONDS
-from karst41.server.rules.character import display_width
 from karst41.server.npcs.templates import SUBDUE_SHOCK
 
 
@@ -65,28 +63,6 @@ def takes_turnin(handler: str, instance: Instance) -> bool:
 # S48e (presentation lead, ruling (a)): a faction's name and its number stay on
 # one row. The detail wrap keeps this space whole and shows a plain space.
 KEEP = chr(0xA0)  # A no-break space.
-
-
-def paper_lines(paragraph: str, width: int) -> list[str]:
-    """Count wide characters before paging. The client cannot recover a
-    line pushed off the bottom of a full page by a second, wider wrap.
-    """
-    lines = textwrap.wrap(paragraph, width) or ['']
-    if paragraph.isascii() or all(display_width(line) <= width for line in lines):
-        return lines
-    rows: list[str] = []
-    for line in lines:
-        while display_width(line) > width:
-            fit = width
-            while display_width(line[:fit]) > width:
-                fit -= 1
-            cut = line.rfind(' ', 0, fit + 1)
-            if cut <= 0:
-                cut = fit
-            rows.append(line[:cut].rstrip(' '))
-            line = line[cut:].lstrip(' ')
-        rows.append(line)
-    return rows
 
 
 def payment(payment: Payment, content: Any) -> str:
@@ -708,7 +684,7 @@ class Panels:
                 detail += ['', 'Now on the back: '+previous.line]
             label = 'write this line'
         width = screen_layout(session.caps['width'], session.caps['height']).contracts.width
-        lines = [s for paragraph in detail for s in (textwrap.wrap(paragraph, width) or [''])]
+        lines = [s for paragraph in detail for s in paper_lines(paragraph, width)]
         body = menu('THE BACK OF YOUR COPY', rows, panel.cursor, '\n'.join(lines),
                     'Up/down chooses a line. Esc/B puts the pen down.')
         body.update(kind='contracts', illustration=job.illustration, page=1, pages=1,
@@ -773,7 +749,8 @@ class Panels:
         else:
             rows = self.rows(session, panel)
         if not rows:
-            rows = [{'id': '', 'cells': ['No records yet']}]
+            empty = 'No current jobs' if panel.tab == 'jobs' else 'No records yet'
+            rows = [{'id': '', 'cells': [empty]}]
         panel.cursor = max(0, min(panel.cursor, len(rows)-1))
         selected = rows[panel.cursor]['id'] if rows else ''
         card_target = panel.confirmation[1] if panel.confirmation else selected

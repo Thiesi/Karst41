@@ -171,7 +171,10 @@ def test_shared_receipts_arrive_only_at_commit_and_at_the_right_table(tree: Cont
     assert t.game.commit_commerce()
     assert 'JOURNAL' in t.board(t.two)['title']
     assert any('Q then D' in line['text'] for line in t.two.log_ring)
-    t.key(t.two, 'b', 'q', 'd')
+    t.key(t.two, 'b', 'q')
+    assert 'No current jobs' in t.picture(t.two)
+    assert 'D opens your last paid story' in t.words(t.two)
+    t.key(t.two, 'd')
     assert 'Paid: 150 chits' in t.words(t.two)
     assert 'choose to come back' in t.words(t.two)
 
@@ -201,7 +204,7 @@ def test_an_unpaid_worker_can_submit_without_promising_a_personal_wage(
 @pytest.mark.parametrize('width', [50, 66])
 def test_every_name_fits_when_the_whole_crew_uses_wide_characters(width: int) -> None:
     from karst41.door.cells import display_width
-    from karst41.server.contracts.panels import paper_lines
+    from karst41.layout import paper_lines
 
     names = [glyph * 7 for glyph in '星花月夜雨']
     for prefix in ('Waiting for ', 'Crew: ', 'Roster: '):
