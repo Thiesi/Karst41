@@ -45,6 +45,8 @@ class Walk:
     counter: str = ''  # Server only. Walk to the posted door until the vendor is in sight.
     yielded: bool = False  # The last legal-looking step was refused.
     desks: tuple[str, ...] = ()  # Fixed counters served by this posted job entrance.
+    crowd: frozenset[Tile] = frozenset()  # Disclosed feet blocking the only route.
+    wait_until: int = 0
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -307,7 +309,11 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
         if not any(t in occupied and t in actor.visible for t in ((nx, ny), (nx, actor.y), (actor.x, ny))):
             return None
         walk.yielded = False
+    if walk.crowd and walk.crowd.issubset(occupied):
+        return None  # The same feet still block the way. Don't search again.
+    walk.crowd = frozenset()
     opened = set()
+    closed = set()
     for entry in body['objects']:
         if entry['kind'] in ('gate', 'door', 'apartment_door', 'shutter'):
             tile = entry['x'], entry['y']
@@ -315,6 +321,7 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
                 opened.add(tile)
             else:
                 occupied.add(tile)
+                closed.add(tile)
     if walk.steps:
         nx, ny = walk.steps[0][0]
         if (occupied.isdisjoint(((nx, ny), (nx, actor.y), (actor.x, ny)))
@@ -324,4 +331,12 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
         if walk.detours > 6:
             return None
     walk.steps = path(zone, perception, walk, occupied, frozenset(opened))
-    return walk.steps[0] if walk.steps else None
+    if walk.steps:
+        return walk.steps[0]
+    # No room to go round. Only pause if a visible neighbour is
+    # actually in the way. Never use that second route as a plan.
+    people = frozenset(t for t in occupied if t in actor.visible and t not in closed
+                       and distance(t, walk.here) <= 1)
+    if people and path(zone, perception, walk, occupied - people, frozenset(opened)):
+        walk.crowd = people
+    return None

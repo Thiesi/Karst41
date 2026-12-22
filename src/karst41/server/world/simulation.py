@@ -515,6 +515,20 @@ class ZoneSimulation:
             return
         zone = self.world.zones[walk.zone]
         step = on_foot.next_step(zone, avatar.perception, actor, walk, body)
+        if walk.crowd:
+            # Game 5.2. Hold for up to one second on the pavement.
+            # No reserved step. On any opening, recheck as usual.
+            if not walk.wait_until:
+                walk.wait_until = tick + TICK_HZ
+                self.published.pop(session.id, None)
+            if tick < walk.wait_until:
+                return
+            self.stop_walking(session)
+            self.log(session, "Still crowded. Try again when there's room.")
+            return
+        if walk.wait_until:
+            walk.wait_until = 0
+            self.published.pop(session.id, None)
         if (not step or step[0] not in actor.visible or zone.tiles[zone.tile_id(step[0])].hazard
                 or zone.safety_at(step[0]) == 'open'):
             self.stop_walking(session)
@@ -643,6 +657,8 @@ class ZoneSimulation:
         if walk := avatar.walking:
             body["walking"] = {"title": walk.title,
                                "trail": [list(tile) for tile, _ in walk.steps[:7]]}
+            if walk.crowd:
+                body["walking"]["waiting"] = True
             if pace := keymap.bindings.get("walk_pace"):
                 body["walking"].update(pace=key_name(pace[0]), running=walk.running)
 

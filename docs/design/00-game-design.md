@@ -336,6 +336,12 @@ at the next street view. Only detour if the caller now sees a body
 on the step or across its diagonal. Otherwise stop. Keep the same
 limit of six detours on a walk. No swaps or extra steps.
 
+If the route is blocked only by a visible neighbour within one
+step, allow one second (ten ticks) for room. Show the wait. Keep
+the same interrupts including Esc and damage. Never reserve a
+step. Reconsider the route on a gap and take only a legal step.
+If the wait expires, hand movement back to the caller.
+
 ### 5.3 Combat
 
 Real time, cooldown-based, server-resolved.

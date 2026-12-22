@@ -843,6 +843,8 @@ class Display:
                         controls = f"{shown['me']['sta']:g} stamina   {pace} walk   Esc stops"
                     else:
                         controls = f"{pace} run (uses stamina)   Esc stops"
+                if walk.get("waiting"):
+                    moving = "Waiting for room"
                 room = self.layout.hint.width - display_width(moving + controls) - 6
                 title = truncate(str(walk["title"]), max(0, room))
                 hint = f"{moving} / {title}   {controls}"

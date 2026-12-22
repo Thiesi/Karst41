@@ -1,4 +1,4 @@
-"""On foot. Design §3.1 still owns every step. Architecture §5.4 owns the route."""
+"""On foot. Design §5.2 still owns every step. Architecture §5.4 owns the route."""
 
 from pathlib import Path
 from typing import Any
@@ -422,6 +422,42 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
             body = r.display.body
             found = {(body.get(key) or {}).get("label") for key in ("focus", "jack_focus")}
             assert found.intersection(want if isinstance(want, tuple) else (want,)), (name, label, found)
+
+
+@pytest.mark.parametrize('outcome', ['room', 'wait', 'escape', 'hurt'])
+def test_5_2_only_a_visible_neighbour_can_hold_a_walk_for_one_second(city: ContentTree, outcome: str) -> None:
+    zone = 'vatside-clinics'
+    r = Reader(city, zone, (12, 13))
+    peer = r.game.connect({'user_id': 2, 'handle': 'Queue', 'node_name': 'P2'})
+    create(r.game, peer, name='Queue', card='none')
+    place(r.game, peer, zone, (12, 12))
+    for _ in range(3):
+        r.advance()
+    for key in ('m', 'w', '9', 'enter'):
+        r.go(key)
+    r.advance()
+    assert r.avatar.walking and r.avatar.walking.wait_until == r.game.clock.now_tick() + 10
+    assert 'Waiting for room' in r.screen() and 'Esc stops' in r.screen()
+    for _ in range(3):
+        r.advance()
+    assert r.actor.position == (12, 13) and r.display.body['walking']['waiting']
+    if outcome == 'wait':
+        for _ in range(7):
+            r.advance()
+        assert 'Still crowded' in r.screen()
+    elif outcome == 'hurt':
+        r.actor.health -= 1
+        r.advance()
+    elif outcome == 'escape':
+        r.go('escape')
+    place(r.game, peer, zone, (10, 13))
+    for _ in range(40):
+        r.advance()
+    assert not r.avatar.walking
+    if outcome == 'room':
+        assert r.display.body['focus']['id'] == 'clinic-public-west'
+    else:
+        assert r.actor.position == (12, 13)
 
 
 @pytest.mark.parametrize('x', [12, 47])
