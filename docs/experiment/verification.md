@@ -127,11 +127,15 @@ latency, socket, final encoding or terminal time in these numbers.
 | `5e7176d5` | 80 by 24 | 2,100 | 137.764 | 161.518 | 167.652 | 178.165 |
 | `500071a3` | 80 by 24 | 2,090 | 102.510 | 117.129 | 122.232 | 138.053 |
 | `7abbcfd8` | 80 by 24 | 2,090 | 85.951 | 97.922 | 102.248 | 123.210 |
+| `fd237dff` | 80 by 24 | 2,090 | 81.568 | 98.507 | 105.559 | 108.469 |
+| `f5887580` | 80 by 24 | 2,090 | 71.479 | 84.670 | 92.615 | 101.031 |
 | `5e7176d5` | 132 by 50 | 2,100 | 194.105 | 225.272 | 256.471 | 272.913 |
 | `500071a3` | 132 by 50 | 2,090 | 113.824 | 126.921 | 132.442 | 141.430 |
 | `7abbcfd8` | 132 by 50 | 2,090 | 95.933 | 107.118 | 110.300 | 114.530 |
+| `fd237dff` | 132 by 50 | 2,090 | 95.201 | 110.378 | 116.943 | 118.278 |
+| `f5887580` | 132 by 50 | 2,090 | 81.434 | 93.748 | 100.524 | 105.180 |
 
-The two experimental builds agreed on positions and health at every
+The experimental builds agreed on positions and health at every
 step (digest starts `7077359413a03253815f`). The **entire encoded
 stream** also matched at each size, including 3,003 deltas and no
 full view replacements. Frame digests start `521e1a414bfb6d30d23c`

@@ -2279,3 +2279,69 @@ I wanted the next trip to the Hall to contain something of my own.
   confirmation and the service's check on the price. Use the actual
   bid, hold and sale. The planned population switch for auctions
   remains outside this experiment.
+
+## What Reed and Tack changed
+
+Reed took a cup from Complaints back to a real place. Tack got as
+far as the last point of health in Wake Hall, where the drone
+was still telling him how much damage it did. At the same time
+I had both sets of keys in my hands. [The walk](walk-eleven.md)
+makes a good test for what the house should tell each caller.
+
+* Give the drone its safety stop. Leave the shock and the
+  interruption. Report only health actually taken. If you hit a
+  quick key with a pure instant heal on it at full health you keep
+  the dose. Explicit use from the bag still works.
+* Let the clerk remember if they told you about the cup. When two
+  callers speak or jack in at once, one personal reply or first
+  link can wait up to one second behind the other save. Recheck
+  the original request, position, eligibility and hit count.
+  Walking away or changing your mind drops the key. Keep sale,
+  combat and consent behind their existing checks.
+* Keep the actual goods under the glass on the market's last page.
+  Show what you have already put down, the rest to pay and what
+  you will have left. Bind Y to the terms you saw. If another bid
+  comes in or your balance changes, take that offer off the glass.
+  Check again on the way through the write queue.
+* The audit paid Tack before he had even met Vesper. Thirty timed
+  postings now have people who need the work done, an address or
+  destination list before you agree, and an answer at the far end.
+  The list comes from the same draw used to issue the work. On a
+  crew, check the size again at signature. Put the receipt on a
+  paid member's copy only once the work has cleared.
+* On Clinic Row I found a courier circling a wall. Let the
+  escort see when a worker will go with them. Use the existing
+  street route around the wall. Let two members take one each.
+  Track actual arrival at the doctor's desk. Put the posting
+  desk inside the right door and put the address for payment
+  where you can see it on the way back.
+* Put the walk key on Vesper's card. All five lobby doors on Block
+  Street serve the city map. An explicit trip through the streets
+  you know can keep an address after crossing, if there is no more
+  urgent use of the space. Each crossing still belongs to you.
+* Give the wire the last three ticks of a public link to take one
+  early direction. Keep the second movement's full cost. Recheck
+  after arrival. A gate, hit, interruption or district boundary
+  can stop it. E can no longer reach back into the previous room.
+  Even on a crossing with no destination on the map, the footer
+  keeps the working Esc key.
+
+## The cost of the same view
+
+On six busy streets, avoid relearning the centre of the field
+each step. The wall masks are still the inversions of the exact
+reciprocal sight lines. The camera, memory, geometry and visible
+names are still personal. Check against a fresh view at every step
+including the turn, the scout, a new wall and a change of window.
+
+Measure a row as one small piece of JSON. One direct replacement can
+be cheaper by inspection. A singleton list ties. The whole list wins
+that tie. Keep a failed encoding check when reusing the measurement
+in that publication. Previously the size check alone could accept a
+premeasured nonfinite number. Final encoding would still refuse it.
+
+The [six-street run](verification.md#six-busy-streets) compares
+actual positions, health and all bytes sent. A separate local scratch
+check against the project's reference made 12,000 combinations of
+escaped keys, lists, trees, edits and unchanged values. 11,755
+changes. All matched, as did 1,715 full and delta frame pairs.
