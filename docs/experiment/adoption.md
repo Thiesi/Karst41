@@ -1,0 +1,74 @@
+# Decisions before adoption
+
+The baseline is `5e7176d5`. This is a local experiment. It combines
+work that would ordinarily need several slices, reviews and owner
+decisions. Changes marked experimental in the design documents and
+the proposals here need that review. **No approval, merge, production
+upgrade, layout acceptance or independent playtest is implied.**
+
+## What was already in the game
+
+The original walk found four real Vesper commissions, a generated
+board, staff and patrols, scheduled trams, faction encounters,
+commerce, theft and trace, a lethal encounter, banked money,
+replacement bodies, and a working persistent world. A successful
+lift could already affect the way Vesper spoke. It could also leave
+the reader's journal blank. A timed train did run from Central.
+The player could enter Central without seeing any part of a station.
+
+The street plan and the current story had real limits. Ten active
+physical maps cover only part of Karst. Three of the five Hub gates
+are closed. The five Block Street entrances still lead to one shared
+lobby. A private housing fixture is no proof of available flats.
+Eight introductions fit the current rack. There is no new faction,
+playable next season, completed descent or open end to the city here.
+Read [Tern's walk](field-notes.md) for what it actually felt like.
+
+I compared the game with the [public description of Karst
+41](https://www.netbbs.org/karst41.html) and its promise of a city
+built to keep something in. For the order of the Wake, the legal
+clock, the workers and the streets, the [bible](../world/00-bible.md)
+and [game rules](../design/00-game-design.md) take precedence.
+You meet the body before signing. Reaching Signatory and gaining
+personhood remain separate. Only ninety real days end the lease.
+
+## Decisions for the owner
+
+| Decision | Change and reason to review it |
+| --- | --- |
+| The view | Replace the default quiet street composition with two distances, portraits and close work. Change the camera cut, colours, legend, logs, priority of notices, HUD, forms, Lattice stamps and tram views. Keep a full plan and the prior rendering path. Review against terminal UI §§2–6, prior P6/P7 and S25 decisions, and on actual caller terminals. |
+| Public ground | Chart landmarks, facades, fixed outlines and street signs. Illustrate the outside of marked shops even before looking inside. Recheck sight, memory, sealed gates and line of fire on changed ground. First sight lifts a shop drawing. Live contents require disclosure. |
+| Getting around | Allow server-side walking by address, known route, current objective or visible person, and optional sprint under game §5.2. The city plan grows with visits. Review route discovery, body and drone conflicts, contested approaches and the new combat targeting order. No automatic travel, firing, spending or consent. |
+| On the tram | Review T2 and T6 of the [tram proposal](../design/proposals/tram-ride.md). A connected rider can now see someone on that same departure, including a stealthed passenger. This gives up to ten seconds of advance warning. Names and public Marks only. Private or mission isolation still applies. The arrival log keeps to the place. No fake riders, longer rides or intermediate stops. |
+| Work | Give the first four contracts addresses, signing terms, personal receipts, a shelf you can reach, and a way to operate the same latch after reset. The Ledger now presents evidence. Preserve the difference between a paid member and a helper. Review against §9.4 and the approved #316 and #350 text. |
+| Speaking and remembering | Review the new dialogue, machine pages, clerk's story, chance encounters, songs and three responses on the final notice. Some exchanges are remembered, including after reprinting. They change later invitations and keep papers. A public quilt square is optional, one per character, counted without a name. A person standing there could still infer who added it. |
+| Street life | Agree the altered ground, working counters, civilian errands and pause behaviour. There are new customers and workers at real positions, plus a dispensary, drinks, apples and noodles with real stock or budget effects. Review prices, guards and the live CPU cost of these rounds. |
+| Curfew | A new partial exception to the inbound restriction. Under lease, sign yourself through as goods on a qualifying introduction or job leg. See game §12. Real heat and marking still matter. The player can use the Core for other business once inside. Decide whether this is worth the reduction in the value of a full pass. |
+| House Lights | Three fixed plates on the six shop signs. In direct sight you can read the words. A runner can tell you who bent the glass. A later committed flip can replace them. The 60-second timer, 3-second action and base trace of 10 are unchanged. Review this use of §6.4 and the new public floor plan. Free typing would need separate moderation work. The separate stage switch affects the pit. A Row-wide stealth rule remains unbuilt. |
+| Service and saves | Review the public drawing pack in the local welcome, optional view/interaction fields, status caches, content validators and saved conversation, print, inscription and waybill facts. No new runtime package or database table. Check a matching door and service and plan a real instance migration separately. |
+
+A figure's pose is an artist's interpretation. The floor, schedule, menu
+selection, offers, prices, threats, visible people and active lights
+come from what that caller is entitled to know. The same game service
+still resolves each action. Public art ships on the local connection.
+Only terminal cells and control sequences go to the BBS.
+
+## Review a build safely
+
+1. Try it without the notes. Compare [actual screens](screens.md)
+   and the [later walks](review.md) after playing.
+2. Check the [verification record](verification.md) and
+   [chronological implementation notes](changes.md). Those include
+   the cost and scope of updating the reference screens. The archived
+   S43 evidence is still separate from the [experimental view
+   digests](street-views.json).
+3. Review the content as a proposal. A change in the public chart,
+   collision or positions needs a plan for saves, service layout
+   overrides and map memory. This work assumes a fresh installation.
+   Under [#394](https://github.com/Thiesi/Karst41/issues/394) an
+   install at the same package version can retain old content. Never
+   point this branch at an existing installation to try it out.
+4. The normal project reviews and human gates still belong to the
+   canonical project. The scripts and developer walks on this branch
+   give reviewers specific things to try. No platform change or
+   NetBBS release is part of this experiment.

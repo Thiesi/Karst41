@@ -9,6 +9,12 @@ consumes it. "Written" means the asset already exists as prose in
 Model and tool recommendations use the labels in
 `docs/plan/00-roadmap.md` §3.
 
+**Local experiment only, pending adoption.** The opening has original
+terminal art in the content pack. See [the working compositions and
+their sources](../experiment/art-direction.md). The PNG files in the
+review notes are evidence. The door draws every cell from the public
+art and the caller's own view.
+
 ---
 
 ## 1. Lore and text (written, convert in slice S02/S27)

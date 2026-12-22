@@ -1915,3 +1915,73 @@ see in the short walks.
 The S48e native acceptance at this point used the smallest size
 and basic colour. Both routes passed on the actual NetBBS door.
 See [verification](verification.md) for the limits of that evidence.
+
+## Out on the glass
+
+- `1c202053` fits eleven more pictures in the existing welcome. Two
+  six-bit digits now identify each colour of the shared palette.
+  Keep all the older readers, the framing ceiling, the bound on
+  expansion and the 8 KiB reserve. With the new illustrations the
+  previous packing left only 5,843 bytes free in the measured case.
+- `261cc861` gives the House Lights core a circuit, six miniatures,
+  a drawer of letters, an apprentice's first test and a press.
+  The control already had a real counterpart upstairs. The three
+  short plates go through the ordinary timed action, trace,
+  interlock and commit. Each press starts a new minute. The stage
+  circuit keeps its own thirty seconds. Neither is free text. The
+  guarded room can still lie and loses the identifying drawing.
+  The native S48e runs at 132 by 50 passed here.
+- `ac08bc84` makes room at a staffed counter. If the caller can see
+  a worker and every customary place is taken, try the side. The
+  step must still be legal, safe, public and within reach of all
+  the places. Both ways to Vesper work under contention. Neither
+  talks for you.
+- `008f8c36` ties the key on a sign to the same E choice the service
+  would make. This matters at the rack and where the record and
+  jack overlap. The Unmoored recruiter now says "twenty-four" in
+  one word. The recruiter's claim is their own, from
+  [the pitch](../world/02-factions.md). The runner's "Was a
+  runner once" still belongs to the later shutter conversation.
+- [Fuse and Pin](walk-seven.md) found the full counter, the rack
+  and another problem. Neither the runner nor the old shop names
+  on the map reacted quite convincingly to the new words.
+- `a270773a` gives the runner something distinct to say for each
+  plate, with an extra question about the work after going in.
+  Their greeting and speech mark can see the same lettering as
+  the caller. No accusation or identity. A current sign in direct
+  sight turns the other public names to chalk. The close view of
+  HI MUM has white tubing on the small screen. The bottle line
+  lost its extra words to fit the 53-cell minimum composition.
+
+## On the same tram
+
+Lilt and Clamp read different pages at the stop and got on together.
+Both saw an empty car. I went back to
+[the earlier proposal](../design/proposals/tram-ride.md) on this.
+
+* `d4a2a25e` fills the car from this departure at this stop, after
+  applying the hold. A seat can empty and fill again on a disconnect
+  and return. Use connected callers actually in transit. Apply private
+  and mission tests both ways. Old terminal names, targets and private
+  associations have no place here. A public Mark does. The name strip
+  shows whole entries and a count for overflow, Marks first. Up to four
+  people appear in front of the glass.
+* `6ea05317` puts ten seconds of the actual journey behind the seats.
+  Two compositions of the carriage. Five strips of city, spooled in
+  a different order each way on each line. Look at the kitchen again
+  on the way back. The carriage uses only already measured cells from
+  the scenery. No clock in the client. A late ride is the same ride.
+  I increased the server's one-time zlib packing from six to seven.
+  On this tree it saved 544 bytes across the scans at a cost of
+  about three milliseconds when making the album. Going to nine
+  would have cost about 23 ms to save 1,004 bytes.
+* `95cd5507` brings both split flaps within the centre cut. They
+  say which gate, then the destination, LAST CALL in the final ten
+  seconds, or HELD. The real seconds are on the gate and at the side.
+  A 94 by 29 terminal lost the entire right board on the first attempt.
+  The revised shed has both, even at 80 by 50.
+
+The shared car takes T2 and T6 from the proposal. We keep the original
+90-second UTC timetable and ten-second ride, exactly one destination
+and the existing arrival message. No additional riders appear as
+flavour text. The car doesn't have a people menu.

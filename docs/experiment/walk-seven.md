@@ -18,7 +18,7 @@ go of the nurse. Pin turned the wrist over. I took a Warden card
 and an Unmoored card, passed the drone on the first body and shot
 it on the second. Both read Ghost on the record. Pin went to
 [the pharmacy](spark/chemist.png). This time the sign took me
-[inside](spark/counter.png), with [a patch for 40](spark/pharmacy.png).
+[inside](spark/counter.png), with a patch for 40.
 The overhead view still described a chain on the doors. I took a
 note about that.
 

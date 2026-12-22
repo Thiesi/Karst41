@@ -478,6 +478,28 @@ snapshots for unusually large terminals. Usual layout dimensions and
 four-tile scrolling are unchanged. Camera changes send a full snapshot;
 other updates use the JSON-pointer operations in section 5.3.
 
+**Local experiment only, pending adoption.** A welcome may also carry
+a bounded public dictionary of terminal pictures. Content validation
+and a matching client decode and check the artwork independently.
+Images contain no actor state, commands, file names or private data.
+The street view supplies public fixed materials and signs separately
+from currently visible actors and controls. The illustrated view may
+cut to a new camera position with a terminal diff. A protocol resync
+still forces a repaint. Ink references with a `!:` prefix have one
+key and two base64 digits per colour. Keep both the 256 KiB frame
+limit and the 512 KiB cap on expanded picture rows. On the sign
+circuit a server-issued choice selects a plate. Publish the words
+on sign faces in direct sight only, after the interlock commits.
+Far directions keep the name in quieter ink. Neither the message
+nor the ink change goes into memory.
+
+In flight, an optional list of fellow passengers is assembled at
+publication under game §5.6. No persisted roster. No invented NPCs.
+A service may name three unlabelled strips of passing scenery. A
+percentage within each leg comes from the ride deadline. The door
+shows that view inside the clear window cells of the carriage.
+No view advances map discovery. See [adoption](../experiment/adoption.md).
+
 S07 adds `me.grade`, `chits`, `lease_days`, `legal_at`, `xp` and
 `discharge_xp`. Since 2026-11-12 `discharge_xp` carries the grade 5
 Signatory XP target (game design §3.4); the field keeps its name. Lease

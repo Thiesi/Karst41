@@ -596,6 +596,19 @@ Lattice cells may bind that terminal record through `dialogue`. The
 viewing presence must occupy the cell; delivery uses the Lattice colour
 role. Ninety-Nine's authored lines retain their `//99` suffix.
 
+**Local experiment only, pending adoption.** An offer can carry the
+caller's question, a single follow-up page, or a keepsake. A saved
+`tell` can satisfy a condition on another page. Show an answer as
+remembered only after a successful transaction. The lobby stitch
+opt-in in game §13.4 publishes only the three counts. A control can
+carry a fixed list of sign messages. Its marquee connects each plate
+to one public illustration and the shopfronts to light. Keep the
+chosen words in the timed effect. A talker can answer the words in
+sight with `sign_reads PLATE` (write a space as an underscore). A
+floor sign with `focus` requires the current E target to be that
+fixture. The client never chooses reach. See
+[experimental decisions](../experiment/adoption.md).
+
 Lines are ordered records: `id, text (at most 200 characters), when[]`
 (closed condition strings), `tag (CUST, TEN, or null), required`. The
 first eligible line wins, subject only to game 13.4's optional opposing
@@ -863,6 +876,13 @@ and retains this record. Lease days use the identity's first decant;
 character `created_at` is its own creation time. The world setting
 `character_cap` defaults to one; raising it exposes an owned-character
 selection menu on login. Only one body per identity is connected at once.
+
+**Local experiment only, pending adoption.** New answers, the order
+of prints, writing on paid slips and freight signatures live with
+the character in `progress`. A position in the order list cannot
+grant a print. A paper shown from a copy requires the original
+source and the character's copy record. These facts are private.
+The account's ninety-day clock is independent.
 
 Remembered terrain stores a visibility bitmap (20,000 bits for a 200x100
 zone), a tile-ID legend and the last-seen indices, compressed together in

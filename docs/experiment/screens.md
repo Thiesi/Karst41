@@ -1,0 +1,85 @@
+# At the terminal
+
+The pictures below are unretouched captures of real NetBBS Telnet
+sessions in the board's xterm.js in Edge. Each time I created an
+ordinary caller, entered the native stdio door and played by sending
+keys. No map preview, operator travel or scene placement. Pictures
+show different people, times, events and decisions. The study pages
+in [art direction](art-direction.md) are the separate composition
+experiments.
+
+Open [the local comparison](gallery.html) in a browser for 18 pairs
+at the same size. Use **Original**, **Experiment** or **Both**. Tap
+a picture for its original file. **V** switches versions and the
+arrow keys change scenes. This viewer needs no server or network.
+
+## The same doorway
+
+[Before](before/halo.png), Tern, 120 by 36 in 256 colours
+
+![An unfamiliar bar with a handful of symbols](before/halo.png)
+
+[After](after/halo.png), Ink, same size and colour tier
+
+![The tin ring, Dolf's counter and the far end of the bar](after/halo.png)
+
+## First impressions
+
+All pairs in this section are 120 by 36 in 256 colours. Before is
+the original build, `5e7176d5`. The visits are successive stages
+of the experiment. Ink used `f1317090`, Wick used `8231e756`, Lilt
+and Clamp used `b6aad354`. The filenames record the visits. Later
+work changed details, including the miniatures, signs and keys.
+
+| Place or action | Tern | Another caller |
+| --- | --- | --- |
+| Wake Hall | [Gurney](before/wake.png) | [Ward](final/wake.png), [reach for the rail](final/rail.png) |
+| The template and the name | [Body](before/templates.png), [name](before/name.png) | [Body](after/templates.png), [wristband](after/name.png) |
+| Clinic Row | [Street](before/clinic.png) | [Street](after/clinic.png), [queue](after/queue.png) |
+| Meridian Plaza | [Arrival](before/plaza.png) | [Screen](after/plaza.png), [at the water](final/photo.png) |
+| Sodium Row | [Stair](before/row.png), [halfway](before/row-middle.png) | [Stair](after/row.png), [halfway](after/row-middle.png) |
+| The Tin Halo | [Inside](before/halo.png), [Vesper](before/vesper.png) | [Inside](after/halo.png), [Vesper](after/hello-vesper.png) |
+| The Lattice | [Under the Halo](before/lattice.png) | [Under the Halo](mid/under.png), [Plaza Exchange](final/lattice.png) |
+| Central Tram Hub | [Entrance](before/hub.png), [ride](before/ride.png) | [Entrance](final/hub.png), [boarding](final/board.png), [ride](final/ride.png) |
+| Block Street | [From the Plaza](before/blocks.png) | [From the Plaza](mid/street.png), [by tram](final/blocks.png) |
+
+## Work, with spoilers
+
+| Situation | Tern | Another caller |
+| --- | --- | --- |
+| Taking work | [Board](before/board.png) | [Signing](after/board.png), [next offer](after/offer2.png) |
+| The hatch | [In reach](before/hatch.png), [open](before/open.png) | [In reach](final/hatch.png), [inside the latch](final/switch.png), [open](after/open.png) |
+| Wages | [First pay](before/paid.png) | [On the bar](final/paid.png), [what to do with it](final/first-hand.png) |
+| The envelope | [Her reply](before/letter-reply.png) | [Her reply](after/letter-reply.png), [a spare](after/copy.png) |
+| Civic Ledger | [Inside](before/civic.png), [a ration](before/ration.png) | [Inside](final/civic.png), [count twice](final/two-tallies.png), [call back](final/carrot.png) |
+| Danger | [Street](before/attack.png), [firing](before/fire.png) | [Street](final/fight.png), [baton](final/baton.png), [afterwards](final/aftermath.png) |
+| Last collection | [Paid](before/last-pay.png), [next time](before/epilogue.png) | [Paid](final/last-pay.png), [a pen](final/witness.png), [something to do with it](final/held.png) |
+
+## The same city at different sizes
+
+| Encounter | 80 by 24, ANSI 16 | 132 by 50, truecolour |
+| --- | --- | --- |
+| Ward | [Two callers](small/pair.png) | [The other bed](tall/wake.png) |
+| The Halo | [Lilt](small/halo.png) | [Clamp](tall/halo.png) |
+| The public wire | [On the link](small/wired.png) | [Sharing that link](tall/wired.png) |
+| A private decision | [Archive](small/archive.png) | [Archive](tall/archive.png) |
+| Central | [Entrance](small/hub.png), [seat](small/ride.png) | [Gates](tall/hub.png), [same train](tall/ride.png) |
+| The Terraces | [Street](small/blocks.png) | [Street](tall/blocks.png) |
+| A remembered gesture | [Wick's book](final/smheld.png) | [Wick's book](final/bigbook.png) |
+
+Also at **94 by 29, 256 colours**, after a full service restart,
+[where Lilt signed out](mid/reopen.png), [the file](mid/file.png)
+and [ink on a slip](mid/ink2.png).
+
+## A minute shared
+
+Two ordinary Ghosts on `261cc861`. Follow
+[the whole detour](walk-seven.md) including the changes it prompted.
+
+| At the public jack, 120 by 36 | Out on the street, 80 by 24 |
+| --- | --- |
+| [Down the steps](spark/arrival.png) | [Outside Long Shift](fuse/quiet.png) |
+| [Behind the signs](spark/breaker.png), [at the press](spark/choices.png) | [The lights come on](fuse/day.png) |
+| [Back in the body](spark/day.png) | [Along the street](fuse/next.png) |
+| [Time up](spark/back.png) | [The old names](fuse/back.png) |
+| [Remembered words](spark/coaster.png) | [Same desk, same moment](fuse/outsider.png) |

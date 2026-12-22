@@ -317,9 +317,24 @@ only, never PvP. Tutorial simulation is the bounded exception in §4.
   the public spawn. Recovery respects private entry permissions; it
   cannot place a returning outsider inside someone else's apartment.
 
+**Local experiment only, pending adoption.** A guided walk uses only
+the public chart, the caller's own memory and things in sight. Press
+`.` for a mark or a person under study, or pick a posted sign or
+known route. Each step uses the ordinary movement checks and costs.
+`>` switches pace on this walk. Drop to a walk on insufficient
+stamina. Stop for direct input, Esc, damage or visible danger. Allow
+no more than one guided step per tick. The walk cannot use an exit,
+board, fight, agree to terms or continue across a disconnect. Only a
+chosen destination may survive a street crossing.
+
 ### 5.3 Combat
 
 Real time, cooldown-based, server-resolved.
+
+**Local experiment only, pending adoption.** During an exchange
+forward cycling prefers the visible hostile set and cannot go on to
+a bystander when that set empties. Reverse cycling remains available.
+A held trigger does not follow a change of target.
 
 - **Target** the nearest hostile or cycle. Fire with one key. A weapon has
   range, base damage, cooldown (0.5 to 3.0 s), accuracy, ammo type, and
@@ -810,6 +825,17 @@ flight preserves the destination and arrival deadline; reconnecting
 continues the same ride. There is no physical body in either zone during
 the ride. After offline arrival, ordinary destination logout rules apply.
 
+**Local experiment only, pending adoption.** As in
+[the tram proposal](proposals/tram-ride.md) T2 and T6, visibility
+on a departing car replaces street range. Only connected callers
+from that origin on the same exit and actual departure can see one
+another. A public Mark shows, and stealth does not hide a rider.
+Private, mission and training isolation still apply. The car shares
+names, never targets, hunt relationships, handles or identities for
+actions. An absent rider vanishes. Reconnecting can restore them
+until the scheduled arrival. The ride has the same length as before.
+No names carry into the log at the stop.
+
 **Rooms by the hour** (Warmwater). A room at a Compact counter is a paid
 scene: the caller pays, a line of description plays, and the scene fades
 out before anything is shown (bible §2). It has no mechanical effect: no
@@ -892,6 +918,15 @@ real encounter. District gate counts and public uplinks remain intact.
   are.
 
 ### 6.4 Interlock rules
+
+**Local experiment only, pending adoption.** House Lights now lets a
+runner choose a line from the sign press. The Row uses fixed plates
+that fit its shortest wired shopfront. The upper limit remains 20
+columns (world Lattice §3.9). A later committed choice can replace a
+plate or restore the names. The same three-second flip, base trace
+and 60-second reset apply. No message can carry arbitrary input.
+The other lighting control still cuts the stage for 30 seconds. The
+design for stealth across the whole street remains outstanding.
 
 - Each control in a core maps to one object in one zone. The one
   exception is Grid's `yard lights`, which targets the yard lamp group
@@ -1915,6 +1950,14 @@ an eight-faction introduction (nine once the Lamp Compact is built, planned, #90
 
 ### 9.4 Authored jobs that establish the game
 
+**Local experiment only, pending adoption.** In the opening, everyone
+sees the same bolt at Stair C but the order belongs to the job.
+A release brings the shelf forward into reach from either side. If
+the latch resets after two minutes before collection, the holder
+can do the same work again to open it. No duplicate progress. The
+cabinet has no trace monitor. Vesper's four paid slips can carry
+personal replies. They change no wages, standing or lease terms.
+
 | Job | Preparation and field action | Decision and observable result |
 |---|---|---|
 | Vesper's first thing | inspect the stair latch at Block 4; use a 5 s manual release or jack at the adjacent loan terminal for a 3 s flip; both routes are sheltered from NPC fire | carry the package via the longer lit stair or the short dark landing; same 200 chits, 100 XP, explicit +5 to each faction; no moral quiz or surprise duel |
@@ -2355,6 +2398,18 @@ from every district. Pass holders may enter; Marked pass holders use
 other shelters. It does not imprison a player in the Core or cancel a
 journey already underway. NPC transit permits in historical reports are
 not necessarily Curfew Passes.
+
+**Local experiment only, pending adoption.** A Wake under lease can
+offer to sign as freight when an inbound street gate refuses entry.
+The signing costs nothing. One crossing for the introduction, then
+one per outward or payable return leg of each of the four opening
+jobs marked for freight. The current task must actually require that
+approach. A live mark or Warden heat rules it out. A regular pass
+takes priority. A signature is for one character, leg and street.
+Check again at departure. A tram, a shutter and an exit needing a
+credential never accept this form. Only an actual restricted crossing
+spends it. The labour record keeps the count. Once inside, ordinary
+Core rules apply, even if the caller changes their mind.
 
 Surge swaps only compatible non-black variants of equal or lower tier.
 

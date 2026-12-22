@@ -167,6 +167,9 @@ data, controls and ICE, with a tier and a physical hardware location.
 **Core, the (district)** — Downtown Karst: the safe zone under the Civic
 Authority, the social hub. (bible §4.2)
 
+**Corner grocer** — The counter on Block Street that sells apples
+by the slice. (catalog, local experiment)
+
 **Corpse cache** — Unsecured inventory dropped at the death tile for five
 minutes in contested and open zones. (design §5.4)
 
@@ -339,6 +342,9 @@ persists ten minutes. (design §5.5)
 **Heavy weapon** — a weapon class only Hardlines can carry. (catalog)
 
 **Hound** — hunter ICE spawned at trace 100 in a corporate core. (lattice)
+
+**House Lights** — The Sable-enforced core behind the marquee
+and the stage on Sodium Row. (Lattice §3.9)
 
 **Hub noodles** — Takeaway bowls at Central. Each shift starts from
 the last shift's broth. (design §17.1)

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Karst 41 · Terminal walks</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f7f1df;--soft:#adc1c9;--light:#75e3ef;--lamp:#ffce72;--rule:#283339;--night:#0b0f13;
+  font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--night)}
+body{margin:0}
+a{color:var(--light);text-underline-offset:.25em}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;
+  border:1px solid var(--rule);padding:.38rem .8rem;min-height:2.5rem}
+button:hover,a:hover{color:white;background:#20282c}
+:focus-visible{outline:2px solid white;outline-offset:3px;z-index:2}
+button[aria-pressed=true]{color:var(--night);background:var(--lamp);border-color:var(--lamp);font-weight:600}
+.mono,aside button:before,.chapter,small,.count{font:500 .84rem/1.5 Consolas,monospace}
+main{max-width:118rem;margin:auto;height:100dvh;min-height:38rem;
+  display:grid;grid-template-columns:14.5rem minmax(0,1fr);grid-template-rows:1fr}
+aside{display:flex;flex-flow:column;padding:1.55rem 0 1.1rem;border-right:1px solid var(--rule);min-height:0}
+.brand{font:bold 1.85rem/1 Consolas,monospace;letter-spacing:-.045em;padding-left:1.1rem}
+.brand b{color:var(--lamp)}
+.brand span{display:block;color:var(--soft);font-size:.87rem;letter-spacing:.065em;margin-top:.62rem}
+nav{flex:1;overflow:auto;scrollbar-width:thin;margin:.9rem 0;padding-right:.3rem}
+.chapter{color:var(--soft);text-transform:uppercase;letter-spacing:.1em;
+  padding:1rem 1rem .42rem}
+nav button{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;
+  padding:.42rem .45rem .42rem .9rem;font-size:.94rem;min-height:2.02rem;white-space:nowrap}
+nav button:before{content:attr(data-n);margin-right:.72rem;color:#89a2ad}
+nav button[aria-current=true]{border-left-color:var(--light);background:#15282e;color:var(--light)}
+nav button[aria-current=true]:before{color:inherit}
+nav button:focus-visible{outline-offset:-3px}
+aside small{padding:0 1rem;color:var(--soft)}
+section{padding:1.1rem clamp(.8rem,2.4vw,2.8rem) 1.35rem;display:flex;flex-flow:column;min-width:0;gap:1rem}
+header,.info,.end{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+h1{font-size:clamp(1.48rem,2.35vw,2.3rem);line-height:1.17;letter-spacing:-.035em;margin:0;font-weight:580}
+.tools,.pager{display:flex;align-items:center}
+.tools button+button,.pager button+button{border-left:0}
+.stage{display:flex;align-items:stretch;justify-content:center;flex:1 1 0;gap:1rem;min-height:0}
+figure{margin:0;display:flex;min-width:0;min-height:0;flex-flow:column;justify-content:center;flex:1 1 0}
+figure[hidden]{display:none}
+.shot{flex:0 1 auto;width:100%;min-height:0;aspect-ratio:3/2;display:grid;grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);background:#05070a}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.shot:hover{background:#05070a;cursor:zoom-in}
+figcaption{color:var(--soft);margin-top:.55rem;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:.1rem .5rem}
+figcaption span{color:var(--light)}
+#then span{color:var(--lamp)}
+.end{border-top:1px solid var(--rule);padding-top:.95rem;flex-wrap:nowrap}
+p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
+.count{color:var(--soft);padding:0 .88rem;white-space:nowrap}
+.pager button{font-size:1.3rem;padding:.13rem .95rem}
+#places{display:none}
+@media(min-width:1000px) and (max-aspect-ratio:7/5){
+  .stage{flex-direction:column}
+}
+@media(max-width:999px){
+  main{display:block;height:auto;min-height:0}
+  aside{display:none}
+  #places{display:block;width:100%;background:#121c22;color:var(--light);padding:.6rem;min-height:2.8rem}
+  section{padding-top:.8rem}
+  .stage{display:block;flex:none}
+  figure+figure:not([hidden]){margin-top:1rem}
+  .shot{display:block;flex:none}
+  img{height:auto}
+  .end{align-items:flex-start;flex-wrap:wrap}
+  p{font-size:1rem}
+  .pager{margin-left:auto}
+}
+@media(max-width:520px){
+  .tools{width:100%}.tools button{flex:1;padding:.45rem}
+  .mono,.count{font-size:.8rem}
+}
+</style>
+<main>
+<aside>
+  <div class="brand">KARST <b>41</b><span>TERMINAL WALKS</span></div>
+  <nav aria-label="Scenes"></nav>
+  <small>← → change scene<br>V switches versions<br>Open a shot for full size</small>
+</aside>
+<section aria-label="Terminal captures">
+  <select id="places" aria-label="Choose a scene"></select>
+  <header>
+    <h1 aria-live="polite">The Tin Halo</h1>
+    <div class="tools" role="group" aria-label="Version">
+      <button data-mode="old" aria-pressed="false">Original</button>
+      <button data-mode="new" aria-pressed="true">Experiment</button>
+      <button data-mode="both" aria-pressed="false">Both</button>
+    </div>
+  </header>
+  <div class="stage">
+    <figure id="then" hidden>
+      <a class="shot" target="_blank" rel="noopener"><img alt=""></a>
+      <figcaption class="mono"><span>Original · Tern</span>120 × 36 · 256 colours</figcaption>
+    </figure>
+    <figure id="now">
+      <a class="shot" href="after/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo during Ink’s walk"></a>
+      <figcaption class="mono"><span>Experiment · Ink</span>120 × 36 · 256 colours</figcaption>
+    </figure>
+  </div>
+  <div class="end">
+    <p id="caption">Actual NetBBS Telnet sessions. The captions give away story events.</p>
+    <div class="pager">
+      <span class="count"></span>
+      <button aria-label="Previous scene">←</button>
+      <button aria-label="Next scene">→</button>
+    </div>
+  </div>
+  <noscript>For the full set open <a href="screens.md">the screen list</a>.</noscript>
+</section>
+</main>
+<script>
+"use strict";
+const scenes = [
+  ["The Tin Halo","halo","after/halo","Tin cans catch the counter light. The work board is just inside the door. Vesper sits at the far end, past Dolf."],
+  ["Wake Hall","wake","final/wake","Start with the body. Move before choosing a name. The rail and the voice beside it give you something to do with your hands."],
+  ["Choosing a body","templates","after/templates","The template is a decision about how to go out into the city. Read the changes before signing."],
+  ["Clinic Row","clinic","after/clinic","Follow the blue route out of the ward. The dispensary serves an actual queue."],
+  ["Meridian Plaza","plaza","after/plaza","Look up at the screens over the water. In the square there is a way to get your picture taken."],
+  ["Sodium Row","row-middle","after/row-middle","Walk along the strip. Look for the six places to drink, the gaps in the letters and the stairs to the pit."],
+  ["At Vesper’s table","vesper","after/hello-vesper","Sit at the counter. Ask her about the work."],
+  ["The public wire","lattice","mid/under","The street folds down to a set of addresses and wires. Find the back of the same bar."],
+  ["Central Tram Hub","hub","final/hub","Kestrel runs two services here. The other three gates still face a city you cannot ride to."],
+  ["In transit","ride","final/ride","A real departure on the board, ten seconds in the car, one stop."],
+  ["Block Street","blocks","mid/street","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens."],
+  ["On the board","board","after/board","Read where, what, for how much and what could get in your way before agreeing."],
+  ["The hatch","hatch","final/hatch","At Stair C two different approaches turn the same latch. See what the order says before using the terminal."],
+  ["Wages","paid","final/paid","What you were owed is now in your hand. A paid slip can have a life of its own."],
+  ["The envelope","letter-reply","after/letter-reply","Speak to someone in the next street about what a name on a piece of paper can cost."],
+  ["The Civic Ledger","civic","final/civic","Two lines. The same number. You can take the question to the clerk."],
+  ["The machines","fire","final/baton","When a fight starts, the floor takes priority. Check your reach before swinging."],
+  ["A last signature","last-pay","final/last-pay","The last wage is only one part of the ending. Take your answer back to the ward."]
+];
+const visitors = { after:"Ink", final:"Wick", mid:"Lilt", spark:"Pin", wire:"Wire" };
+const find = s => document.querySelector(s);
+const number = i => String(i).padStart(2, "0");
+const menu = find("#places");
+const rail = find("nav");
+const versions = [...document.querySelectorAll(".tools button")];
+const buttons = [];
+const chapters = { 0:"At the door", 1:"Through the city", 11:"Work · spoilers" };
+let group, current, version;
+scenes.forEach(([title, code], i) => {
+  if (chapters[i]) {
+    const label = document.createElement("div");
+    label.className = "chapter";
+    label.textContent = chapters[i];
+    rail.append(label);
+    group = document.createElement("optgroup");
+    group.label = chapters[i];
+    menu.append(group);
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.n = number(i + 1);
+  button.textContent = title;
+  button.onclick = () => choose(i);
+  rail.append(button);
+  group.append(new Option(number(i + 1) + "   " + title, String(i)));
+  buttons.push(button);
+});
+function picture(id, path, alt) {
+  const fig = find(id);
+  fig.querySelector("a").href = path + ".png";
+  const image = fig.querySelector("img");
+  image.alt = alt;
+  image.src = path + ".png";
+}
+function page(i) {
+  current = (i + scenes.length) % scenes.length;
+  const [title, code, path, caption] = scenes[current];
+  const name = visitors[path.split("/")[0]];
+  find("h1").textContent = title;
+  find(".count").textContent = number(current + 1) + " / " + number(scenes.length);
+  find("#caption").textContent = caption;
+  find("#now span").textContent = "Experiment · " + name;
+  picture("#then", "before/" + code, "Original walk with Tern. " + title);
+  picture("#now", path, "Experiment with " + name + ". " + caption);
+  menu.value = String(current);
+  buttons.forEach((b, n) => b.setAttribute("aria-current", n === current));
+  if (rail.offsetParent) buttons[current].scrollIntoView({ block:"nearest" });
+  document.title = title + " · Karst 41";
+}
+function choose(i) {
+  const next = (i + scenes.length) % scenes.length;
+  location.hash = scenes[next][1];
+  if (next !== current) page(next);
+}
+function show(mode) {
+  version = mode;
+  versions.forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  find("#then").hidden = mode === "new";
+  find("#now").hidden = mode === "old";
+}
+function openScene() {
+  const i = Math.max(0, scenes.findIndex(([, key]) => key === location.hash.slice(1)));
+  if (current !== i) page(i);
+}
+window.addEventListener("hashchange", openScene);
+menu.onchange = () => choose(Number(menu.value));
+versions.forEach(b => b.onclick = () => show(b.dataset.mode));
+const [prev, next] = document.querySelectorAll(".pager button");
+prev.onclick = () => choose(current - 1);
+next.onclick = () => choose(current + 1);
+window.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.target === menu) return;
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    choose(current + (event.key === "ArrowRight" ? 1 : -1));
+    if (rail.contains(document.activeElement)) buttons[current].focus({preventScroll:true});
+  }
+  if (event.key === "v" || (event.key === " " && !event.target.closest("button,a"))) {
+    event.preventDefault();
+    if (!event.repeat) show(version === "new" ? "old" : "new");
+  }
+});
+openScene();
+show("new");
+</script>
+</html>

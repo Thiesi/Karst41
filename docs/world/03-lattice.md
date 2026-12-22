@@ -350,6 +350,12 @@ and when; a contract staple). Controls: `Row lighting @ sodium-row`
 (displays a runner-chosen 20-display-column message on every sign for 60 s;
 the Row's favourite prank). ICE: Tripwire, Shiv, Liar, Glasshouse.
 
+**Local experiment only.** This cabinet has a ballast, a rack of
+tubes, a catwalk, a bin of offcuts, the press and a pay box. The two
+missing Rs from Spare Parts are in the rack. The sign press has
+three short plates. The six doors on the main strip take all three.
+See [the limits of this trial](../design/00-game-design.md#64-interlock-rules).
+
 ### 3.10 Undercity
 
 **Pumphouse** (`lat-pumphouse`) — Civic, abandoned, tier 3, 6 rooms. Hardware: pump panel

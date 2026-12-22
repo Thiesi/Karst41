@@ -1,0 +1,50 @@
+# Karst 41 • The first evening
+
+**Start here to play.** In an interactive UTF-8 terminal, from the
+root of this worktree with Python 3.12 or newer, run
+
+```powershell
+python scripts/play_local.py
+```
+
+Try 120 columns by 36 rows. Each visit uses a new city and ends when
+you leave. [First keys, colours and how to keep a character](play.md).
+There is no need to read anything else before playing.
+
+![The Tin Halo seen from the door](after/halo.png)
+
+## What to look for
+
+A name is the first thing you get to write. See who has already signed.
+Find out who works the other side of a counter. Carry a question out of
+one building and into another. Try asking about a job after it's paid.
+
+At eye level the city is taller than the screen. Under it is the floor
+you can walk on. The people you see belong to that floor. You can ask
+about one, approach them, cross a street by hand, or let the signs take
+you up to a door. You still decide what to do there. The street gets
+the whole screen back when you need to fight. Try **=** at any time
+on a quiet street to look around.
+
+In the Lattice an address is a way in. Read across the wires and find
+the back of the place where you left your body. Sometimes you can make
+something happen upstairs. Some of the things you find will come back
+up with you. **Q** then **J** opens the book.
+
+## The experiment
+
+* [The studies and the choice of viewpoint](art-direction.md)
+* [Open the screen comparison offline](gallery.html) in a browser.
+  Choose a place. Use **V** to switch, **←** and **→** to turn
+  the page, or click the picture for full size.
+* [The screen pairs and the different terminal sizes](screens.md)
+* [What I found in the original game](field-notes.md)
+* [What changed after the first pass](review.md)
+* [Changes in the game and decisions for adoption](adoption.md)
+* [Verification and limits](verification.md)
+* [Development record, including changes to the references](changes.md)
+
+The notes and later screens give away story events. The branch is
+`experiment/living-karst`, based on `5e7176d5`. It is for local
+play and independent review. Use a fresh private installation and
+matching service and door. Keep existing worlds on their own builds.

@@ -27,6 +27,12 @@ without a save. Try 120×36. The [player guide](docs/experiment/play.md)
 includes controls and a separate route for persistent play on a private
 NetBBS node. This branch is for local review.
 
+The [experiment guide](docs/experiment/README.md) includes the
+[screen pairs](docs/experiment/screens.md), the
+[changes after playing](docs/experiment/review.md) and
+[what needs checking before adoption](docs/experiment/adoption.md).
+The later screens and notes give away story events.
+
 ## Status
 
 **S01-S24 implemented; M0-M4 are closed.** S25 is split under the
@@ -54,7 +60,8 @@ vendors remain staged for
 S25; the playable city stays the ten-zone hub. The
 [deployment guide](deploy/README.md) covers service units and operator
 commands. See `docs/plan/00-roadmap.md` for the plan and the
-[issues](../../issues) for what is being worked on. The foreground
+[issues](https://github.com/Thiesi/Karst41/issues) for what is
+being worked on. The foreground
 [server smoke test](docs/ops/server-core.md) documents the current tools.
 The [door client guide](docs/ops/door-client.md) covers registration and
 transport acceptance.

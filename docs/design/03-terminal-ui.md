@@ -5,6 +5,14 @@ present: Telnet, SSH, and the web (xterm.js) transport, from 80×24 up.
 The client (`karst41.door`) implements this document; the server sends
 view models (`02-architecture.md` §5.4) and never escape sequences.
 
+**Local experiment only, pending adoption.** In this worktree the
+[illustrated street](../experiment/art-direction.md), the full plan
+on demand, close conversation, body record, tram, contract pages
+and Lattice diagram amend the compositions and controls below.
+Read the [branch rules and limits](../experiment/adoption.md) with
+this document. They leave the terminal floor and reserved corner
+intact.
+
 ---
 
 ## 1. Capability tiers
