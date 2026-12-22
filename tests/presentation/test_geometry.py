@@ -40,6 +40,20 @@ def test_current_tier_preserves_legacy_shapes_and_page_policies(width: int, heig
         assert 0 <= area.y < area.bottom <= layout.frame.bottom
 
 
+def test_every_contract_page_fits_the_actual_detail_column() -> None:
+    for height in (24, 25, 30, 36, 50):
+        for width in range(80, 161):
+            layout = compute(width, height)
+            shape = layout.menu_for(True)
+            assert shape.detail.width >= layout.contracts.width
+            assert shape.detail.height == layout.contracts.rows
+            assert shape.detail.bottom == shape.actions.y
+            assert shape.detail.right == shape.actions.right
+            if layout.wide:
+                assert shape.columns.right == shape.listing.right == shape.detail.x-1
+                assert shape.listing.width >= 39
+
+
 def test_only_current_layout_tier_and_supported_terminal_sizes() -> None:
     with pytest.raises(ValueError, match='layout tier'):
         compute(80, 24, 'future')  # type: ignore[arg-type]

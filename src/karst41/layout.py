@@ -149,10 +149,22 @@ def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
     menu = MenuLayout(columns, Rect(overlay.x + 2, overlay.y + 2, list_width,
                                    menu_height - (5 if wide else 8)),
                       detail, actions, cursor_page, talk)
-    contract_menu = menu if wide else MenuLayout(columns,
-        Rect(overlay.x + 2, overlay.y + 2, list_width, 1),
-        Rect(overlay.x + 2, overlay.y + 4, detail_width, max(0, menu_height - 6)),
-        actions, cursor_page, talk)
+    # A wide contract arrives in lines of 50. At 100-109 columns the
+    # normal split would rewrap those lines, losing terms before ].
+    page_width = 50 if wide else detail_width
+    if not wide:
+        contract_menu = MenuLayout(columns,
+            Rect(overlay.x + 2, overlay.y + 2, list_width, 1),
+            Rect(overlay.x + 2, overlay.y + 4, detail_width, menu_height - 6),
+            actions, cursor_page, talk)
+    elif detail.width < page_width:
+        lend = page_width - detail.width
+        contract_menu = replace(menu,
+            columns=replace(columns, width=columns.width-lend),
+            listing=replace(menu.listing, width=list_width-lend),
+            detail=replace(detail, x=detail.x-lend, width=page_width))
+    else:
+        contract_menu = menu
     return Layout(
         width=width, height=height, tier=tier, frame=Rect(0, 0, width, height),
         header=Rect(2, 0, width - 8, 1),
@@ -168,7 +180,7 @@ def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
         overlay=overlay, wide=wide, menu=menu, contract_menu=contract_menu,
         briefing=Page(width - 29, max(1, viewport.height - 3)),
         city=Page(width - 28, max(1, height - 10)),
-        contracts=Page(50 if wide else 66, max(1, menu_height - 6) + (3 if wide else 0)),
+        contracts=Page(page_width, contract_menu.detail.height),
         wake_detail_width=(min(width - 6, 110) - 5) // 2 if wide else min(width - 10, 66),
         encounter_width=max(20, width // 2 - 12 if wide else width - 16),
         private_core_width=52 if wide else 66)
