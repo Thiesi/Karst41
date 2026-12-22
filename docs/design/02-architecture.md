@@ -493,6 +493,11 @@ on sign faces in direct sight only, after the interlock commits.
 Far directions keep the name in quieter ink. Neither the message
 nor the ink change goes into memory.
 
+The local packer can try a second zlib window (9 bits, 512 bytes)
+on scans larger than that window. Send just the shorter stream.
+Build this once per loaded world. The door retains the exact same
+decoder, per-drawing checks, expansion bounds and frame limit.
+
 A recollection may supply `fill_blank`. It carries one printable
 ASCII letter and an offset into the first line of static lettering.
 It needs a blank at that offset on both cuts. Draw it on the final

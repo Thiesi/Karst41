@@ -195,6 +195,7 @@ def _labels(raw: object) -> tuple[tuple[int, int, str, str, str], ...]:
 # text, commands, object counts or JSON. The frame limit still applies.
 DRAWING_BYTES = 2 * 80 * (160 + 1)  # two drawings, max scanlines + separators
 ALBUM_BYTES = 512 * 1024  # uncompressed ink keys across the whole welcome
+LOCAL_WINDOW_BITS = 9  # A 512-byte zlib window for nearby repetitions (architecture §5.4).
 
 
 def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
@@ -225,7 +226,12 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
                 fields["night"] = _record(picture.night)
         # The service does this once. Both zlib and zlib-ng need to leave
         # room for the rest of the welcome at the supported Python versions.
-        fields["scan"] = b64encode(zlib.compress(raw, 9)).decode("ascii")
+        # A local window often gives a tighter code for small repeated
+        # features. The two streams have identical bounds and readers.
+        scan = zlib.compress(raw, 9)
+        if len(raw) > 1 << LOCAL_WINDOW_BITS:
+            scan = min(scan, zlib.compress(raw, 9, wbits=LOCAL_WINDOW_BITS), key=len)
+        fields["scan"] = b64encode(scan).decode("ascii")
         result[name] = fields
     return result
 

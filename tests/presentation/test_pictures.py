@@ -253,6 +253,23 @@ def test_only_one_complete_bounded_stream_of_ink_keys_per_picture() -> None:
         assert from_wire(packed) == {"other": other}
 
 
+def test_album_uses_a_short_window_only_if_it_helps_and_still_round_trips() -> None:
+    from base64 import b64decode
+    import zlib
+    from karst41.picture import LOCAL_WINDOW_BITS, album
+
+    assert 1 << LOCAL_WINDOW_BITS == 512
+    content = load_content(Path(__file__).resolve().parents[2] / "src/karst41/content")
+    pictures = content.pictures
+    packed = album(pictures)
+    assert from_wire(packed) == pictures
+    for name, picture in pictures.items():
+        raw = ("\n".join(picture.rows) + "\n\n" + "\n".join(picture.small)).encode("ascii")
+        scan = b64decode(packed[name]["scan"], validate=True)
+        assert zlib.decompress(scan) == raw
+        assert len(scan) <= len(zlib.compress(raw, 9))
+
+
 def test_full_size_plates_and_total_scanline_limit() -> None:
     from karst41.picture import ALBUM_BYTES, DRAWING_BYTES, album
 
