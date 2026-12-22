@@ -2693,10 +2693,13 @@ the doctor's reply belong to this character. Waiting leaves both
 answers open. Each choice keeps one signed cup in the journal.
 No other character inherits the preference.
 
-In the same experiment a first conversation or a jack key at a
-fixed public terminal may wait one second behind another caller's
-personal save. An intervening key, hit or step cancels the wait.
-No delayed jack via a portable rig, Relay or training unit.
+In the same experiment a first conversation or a direct jack key
+at a fixed terminal may wait one second behind another caller's
+personal save. Include the Hall training chair for a named caller.
+No delayed jack via a portable rig or Relay. A bound story
+delivery can also wait if the recipient takes it in one action.
+Require the same carrier, item, order, attempt and point of
+handover. An intervening key, hit or step cancels the wait.
 
 **Local experiment only, pending adoption.** One optional public
 square per character on the lobby quilt. Wait for me, come back safe

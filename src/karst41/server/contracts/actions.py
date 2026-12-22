@@ -58,6 +58,31 @@ class Actions:
                     and self.owner.content.contracts[instance.template].signing
                     and not self.carried(player, instance.id, self.required(stage)))
 
+    def handover(self, session: Session, choice: Interaction) -> tuple[str, int, str] | None:
+        """A fingerprint for a momentarily busy recipient, never a grant.
+
+        Only the holder of a bound story delivery waiting on a personal
+        write can use it. All mission, range and custody checks still run
+        at the point of delivery.
+        """
+        if choice.kind not in ('contract_speaker', 'contract_action') or session.id in self.channels:
+            return None
+        iid, target = choice.value
+        owner = self.owner
+        pid = session.player_id
+        for instance, progress in owner.current_jobs(pid):
+            if instance.id != iid or target not in progress.targets:
+                continue
+            stage = progress.stage
+            if (stage.verb != 'fetch' or stage.completion != 'delivered'
+                    or not owner.content.contracts[instance.template].signing or owner.duration(pid, stage)):
+                return None
+            player = self.game.players[pid]
+            item = self.carried(player, iid, self.required(stage))
+            if item and item.bound and item.stack == 1:
+                return stage.id, progress.attempt, item.id
+        return None
+
     def supplies(self, instance: Instance) -> tuple[StageTarget, ...]:
         stage = instance.stages[instance.index].stage
         need = self.required(stage)

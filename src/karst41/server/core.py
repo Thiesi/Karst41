@@ -412,7 +412,7 @@ class Core:
 
     def _wait_to_open(self, session: Session, frame: Frame, selected: ResolvedInteraction,
                       action: str, tick: int) -> bool:
-        """Queue one introduction or fixed jack behind another caller's personal save.
+        """Queue one introduction, fixed jack or bound story delivery.
 
         Keep no proposed result. A new key cancels while we wait. Re-run
         the whole choice, including the other services that could now
@@ -430,14 +430,18 @@ class Core:
             return False
         actor = avatar.actor
         choice = selected.choice
+        parcel = None
         if choice.kind == 'dialogue' and selected.route.name == 'contracts':
             # Only authored contacts. A plain NPC has no meeting to save.
             if choice.value.talker in game.players[pid].progress.get('met_talkers', ()):
                 return False
+        elif action == 'interact' and selected.route.name == 'contracts':
+            parcel = self.contracts.actions.handover(session, choice)
+            if parcel is None:
+                return False
         elif action == 'jack' and selected.route.name == 'lattice':
             choice = self.lattice.jack_target(session)
-            if (not choice.focus or choice.actor_id or not choice.value
-                    or choice.value.spec.params.get('training_core')):
+            if not choice.focus or choice.actor_id or not choice.value:
                 return False  # Never queue a portable rig or a moving Relay.
         else:
             return False
@@ -464,6 +468,7 @@ class Core:
             current = self.resolve_interaction(session, frame)
             if (now - tick > TICK_HZ or not current or current.route.name != selected.route.name
                     or current.choice != choice
+                    or parcel is not None and parcel != self.contracts.actions.handover(session, current.choice)
                     or before != (actor.zone, actor.position, actor.stance, actor.behaviour.get('hit_serial'))):
                 self.commerce.toast(session, 'The moment passed. Try again.')
                 return

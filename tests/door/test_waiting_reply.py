@@ -152,6 +152,23 @@ def neighbours(city: ContentTree, key: str) -> tuple[Caller, FakeClient]:
     return c, peer
 
 
+def test_the_hall_training_chair_is_also_a_fixed_jack(city: ContentTree) -> None:
+    c, peer = neighbours(city, 'j')
+    g = c.game
+    place(g, peer, 'vatside-wake-hall', (35, 16))
+    g.step(4)
+    g.commit_commerce()
+    c.key('j', g.clock.now_tick() * .101)
+    peer.send(Frame('key', {'k': 'j', 't': 0}))
+    g.step()
+    assert g.core.commerce.record_owner == c.client.session.player_id
+    assert g.core.commerce.player_queued() == 1
+    g.commit_commerce()
+    g.step(5)
+    assert g.core.lattice.presences[peer.session.player_id].core == 'lat-wake-hall'
+    assert g.core.lattice.presences[c.client.session.player_id].sector == 'lat-core'
+
+
 @pytest.mark.parametrize("key", ["j", "e"])
 @pytest.mark.parametrize("first", ["success", "failed"])
 def test_open_on_the_same_tick_as_another_personal_save(city: ContentTree, key: str, first: str) -> None:

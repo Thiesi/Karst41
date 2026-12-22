@@ -73,3 +73,40 @@ def test_only_the_original_greeting_follows_a_successful_delivery(tree: ContentT
     else:
         assert page.line == before
     assert not any('My parcel. That hatch' in l['text'] for l in t.one.log_ring)
+
+
+@pytest.mark.parametrize('change', ['counter', 'speaker', 'attempt', 'key', 'delay', 'hit'])
+def test_only_the_same_bound_handover_can_follow_an_introduction(tree: ContentTree, change: str) -> None:
+    t, iid = waiting(tree)
+    game = t.game
+    writer = game.core.commerce
+    job = t.owner.state.engine.instances[iid]
+    if change == 'speaker':
+        vesper = game.core.world.actors[t.owner.sim.street_body(t.one)['focus']['id']]
+        place(game, t.b, vesper.zone, (vesper.x-1, vesper.y+1))
+        game.step(2)
+        assert t.owner.sim.street_body(t.two)['focus']['id'] == vesper.id
+    item = next(i.id for i in writer.items.values() if i.owner == t.pb and i.mission == iid)
+    press(t, 'e')
+    assert writer.record_owner == t.pa
+    press(t, 'e', carrying=True)
+    assert writer.player_queued() == 1 and job.index == 3 and item in writer.items
+    press(t, 'e', carrying=True)
+    assert writer.player_queued() == 1
+    if change == 'key':
+        press(t, 'escape', carrying=True)
+    elif change == 'hit':
+        game.core.world.actors[t.pb].behaviour['hit_serial'] = 7
+    elif change == 'attempt':
+        job.stages[3].attempt += 1
+    elif change == 'delay':
+        game.step(11)
+    assert game.commit_commerce()
+    for _ in range(5):
+        game.step()
+        game.commit_commerce()
+    delivered = change in ('counter', 'speaker')
+    assert (t.owner.state.engine.instances[iid].index == 4) == delivered
+    assert (item in writer.items) != delivered
+    assert not writer.pending and not writer.player_queued()
+    assert ('pay sheet' in game.core.dialogue.menus[t.one.id].line) == delivered
