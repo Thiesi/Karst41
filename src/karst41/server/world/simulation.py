@@ -11,6 +11,7 @@ from karst41.server.world import on_foot
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame, LogKind
+from karst41.server.guidance import marked
 from karst41 import truce_text
 from karst41.server.sessions import Session, Sessions
 from karst41.server.views.delta import ViewStore
@@ -581,6 +582,30 @@ class ZoneSimulation:
             self.bookmarks[session.id] = path[-1]
             self.start_walk(session, avatar, sign)
 
+    def journey(self, session: Session, avatar: Avatar, body: dict[str, Any], goal: str) -> None:
+        """Fill an empty address slot from the same visited chart as M, G.
+
+        The caller gets a fresh mark in each street. A job, Vantongeren's
+        card or a danger always takes precedence. Nothing starts a step.
+        """
+        if body.get("objective") or body.get("lesson") or on_foot.interrupted(body):
+            return
+        content = self.world.content
+        known = stops(content, avatar.zone, avatar.seen_zones)
+        if goal not in known:
+            return
+        path = itinerary(connections(content, known), avatar.zone, goal)
+        if sign := first_sign(content, avatar.zone, path, self.ways(avatar.zone, session)):
+            title = content.zones[goal].meta.name
+            lead = title + " via " + sign[2] if len(path) > 2 else "To " + title
+            # A personal trip is another address, with the same public
+            # tile, edge arrow and explicit walk key as the first card.
+            body["lesson"] = {
+                "text": lead + "  Esc clears", "short": "To " + title,
+                "marks": marked(self.world, avatar.zone, (sign[:2],)).mark_list(),
+                "route": sign[2], "trip": True,
+            }
+
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
         if not body.get("street") or avatar.travel or not self.can_guide(session):
             return
@@ -588,6 +613,8 @@ class ZoneSimulation:
         keys = keymap.bindings.get("walk_route", ()) if keymap else ()
         if not keys:
             return
+        if goal := self.bookmarks.get(session.id):
+            self.journey(session, avatar, body, goal)
         marks = mark_tiles(body)
         local = self.ways(avatar.zone)
         if marks or local:
@@ -597,7 +624,7 @@ class ZoneSimulation:
                 # The first press beside a mark can switch E away from
                 # a bystander. Do not keep inviting the same press.
                 stop = self.arrival(session)
-                if stop and stop.following and stop.goals == walk.goals:
+                if stop and stop.goals == walk.goals and (stop.following or (body.get("lesson") or {}).get("trip")):
                     body["on_foot"]["reached"] = True
                 else:
                     body["on_foot"]["close"] = True
@@ -656,7 +683,10 @@ class ZoneSimulation:
                 delta = -1 if key in ("pageup", "pgup", "up") else 1
                 self.maps[session.id] = (cursor, max(0, page + delta))
             return "other"
-        if action == "walk_near":
+        if key == "escape" and (self.street_body(session).get("lesson") or {}).get("trip"):
+            self.bookmarks.pop(session.id, None)
+            self.published.pop(session.id, None)
+        elif action == "walk_near":
             self.toward(session, avatar, frame.data.get("args", {}).get("target"))
         elif action == "walk_route":
             self.follow(session, avatar)

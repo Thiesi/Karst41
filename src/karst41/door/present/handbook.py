@@ -120,6 +120,7 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         second.append(f'On the way, {pace} runs until you tire. Press it again to walk.')
     if foot.get('map'):
         second.append(f"{foot['map']} then W lists places even during a job. Enter walks.")
+        second.append("G on the map picks a trip. Follow each new mark. Esc clears the trip.")
     if not signed:
         second.extend(['', 'You have a number. Follow the painted line to the desk for a name.',
                        'The rack holds cards. Taking one lets you ask. It binds you to no one.',

@@ -164,6 +164,73 @@ def test_chosen_destination_survives_a_crossing_and_does_not_walk_by_itself() ->
     assert r.session.id not in r.manager.sim.bookmarks
 
 
+def first_crossing(size: tuple[int, int], *, errand: bool = False) -> Reader:
+    r = Reader(CITY, HALO, (8, 11), size, errand=errand)
+    r.avatar.seen_zones.update((ROW, HALO, PLAZA, CLINIC, WAKE))
+    r.go("m")
+    for _ in range(len(r.display.body["rows"])):
+        if r.display.body["rows"][r.display.body["cursor"]]["id"] == WAKE:
+            break
+        r.go("down")
+    assert r.display.body["chart"]["route"] == [HALO, ROW, PLAZA, CLINIC, WAKE]
+    r.go("g")
+    assert r.actor.zone == HALO and not r.avatar.travel
+    assert r.display.body["focus"]["label"] == "Sodium Row"
+    r.go("e")
+    assert r.actor.zone == ROW and not r.avatar.walking
+    return r
+
+
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_turns_home_stop_at_each_street(size: tuple[int, int]) -> None:
+    r = first_crossing(size)
+    for zone, toward, name in [(ROW, PLAZA, "Meridian Plaza"), (PLAZA, CLINIC, "Clinic Row"),
+                               (CLINIC, WAKE, "Wake Hall")]:
+        here = r.actor.position
+        for _ in range(5):
+            r.advance()
+        assert r.actor.position == here and not r.avatar.walking
+        row = r.screen().splitlines()[-2]
+        assert "Wake Hall" in row and "[.] walk" in row
+        assert r.display.body["lesson"]["route"] == name
+        r.go(".")
+        assert r.avatar.walking and r.avatar.walking.title == name
+        r.go(">")
+        for _ in range(300):
+            if not r.avatar.walking:
+                break
+            r.advance()
+        assert not r.avatar.walking and r.actor.zone == zone and not r.avatar.travel
+        assert "[.] walk" not in r.screen().splitlines()[-2]
+        assert r.display.body["focus"]["label"] == name
+        r.go("e")
+        assert r.actor.zone == toward
+    assert r.session.id not in r.manager.sim.bookmarks
+    assert not (r.display.body.get("lesson") or {}).get("trip")
+    assert not r.display.body["on_foot"]["mark"]
+
+
+def test_a_trip_can_be_folded_away_on_the_pavement() -> None:
+    r = first_crossing((80, 24))
+    assert r.display.body["lesson"]["trip"]
+    r.go("escape")
+    assert r.session.id not in r.manager.sim.bookmarks and not r.display.body.get("lesson")
+    r.go(".")
+    assert r.display.body.get("directory") and not r.avatar.walking
+
+
+def test_personal_directions_cannot_steal_a_mark_or_start_a_fight() -> None:
+    r = first_crossing((80, 24), errand=True)
+    assert r.display.body["lesson"]["route"] == "The Tin Halo"
+    assert not r.display.body["lesson"].get("trip")
+    for barrier in ({"objective": {"next_action": "Find your way"}},
+                    {"lesson": {"text": "Test"}}, {"target": {"id": "test"}},
+                    {"nearby": [{"relation": "!"}]}, {"boarding": "Clinic Row"}, {}):
+        body = {"me": {}, **barrier}
+        r.manager.sim.journey(r.session, r.avatar, body, WAKE if barrier else HUB)
+        assert body == {"me": {}, **barrier}
+
+
 def test_fake_row_stale_revision_and_unvisited_name_cannot_start_a_walk() -> None:
     r = Reader(CITY, PLAZA)
     r.avatar.seen_zones.update((ROW, PLAZA))

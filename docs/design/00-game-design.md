@@ -325,7 +325,10 @@ known route. Each step uses the ordinary movement checks and costs.
 stamina. Stop for direct input, Esc, damage or visible danger. Allow
 no more than one guided step per tick. The walk cannot use an exit,
 board, fight, agree to terms or continue across a disconnect. Only a
-chosen destination may survive a street crossing.
+chosen destination may survive a street crossing. With no active job, lesson or
+danger, mark the next posted way on the caller's own visited map.
+Use the normal mark key for each stretch. Esc clears a displayed
+trip. Choosing a local sign or arriving also releases it.
 
 If another walker is in the way, prefer the right side between
 otherwise equal first steps. If an ordinary move is refused, look

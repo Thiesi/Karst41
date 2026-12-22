@@ -733,7 +733,11 @@ only from what this caller may know. For presentation that means:
   local observation selects the cloth. Never send anyone else's reply
   record, name, or order of arrival with the counts.
 - **City Map.** Only districts and zones the caller has visited are
-  named.
+  named. In the city experiment the caller can carry one destination
+  from that map. The server rebuilds its way through visited public
+  stops. On a quiet street it can lend the address slot to the next
+  posted exit (`lesson.trip`). This discloses no live lock, occupancy,
+  private address or position of an actor. It consumes no lesson.
 - **Client memory.** The door may keep what views have sent this caller
   in this zone (for example to cache pictures), and nothing else. It
   discards it on a zone change.
