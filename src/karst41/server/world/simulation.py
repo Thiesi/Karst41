@@ -505,10 +505,12 @@ class ZoneSimulation:
         zone = self.world.zones[walk.zone]
         step = on_foot.next_step(zone, avatar.perception, actor, walk, body)
         if (not step or step[0] not in actor.visible or zone.tiles[zone.tile_id(step[0])].hazard
-                or zone.safety_at(step[0]) == 'open'
-                or not move(actor, zone, step[1], tick, sprint=walk.running)):
+                or zone.safety_at(step[0]) == 'open'):
             self.stop_walking(session)
             self.log(session, "No clear path from here. Pick your next step.")
+            return
+        if not move(actor, zone, step[1], tick, sprint=walk.running):
+            walk.yielded = True  # Check the caller's next view before giving up.
             return
         # Game §§3.1, 5.2. Movement already spent the actual cost or
         # took an ordinary step. Don't spend freshly recovered stamina

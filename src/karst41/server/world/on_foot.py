@@ -43,6 +43,7 @@ class Walk:
     person: str = ''
     running: bool = False
     counter: str = ''  # Server only. Walk to the posted door until the vendor is in sight.
+    yielded: bool = False  # The last legal-looking step was refused.
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -205,6 +206,14 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
         return min(distance(tile, t) for t in (walk.landings or walk.goals))
 
     start = walk.here
+    first = DIRECTIONS
+    if walk.steps and walk.steps[0][0] in occupied:
+        # Facing someone, break equal-cost ties to our right. The
+        # opposite walker will then prefer the opposite side. Never
+        # change the cost of a step or force either body to give way.
+        nx, ny = walk.steps[0][0]
+        dx0, dy0 = nx - start[0], ny - start[1]
+        first = tuple(sorted(DIRECTIONS, key=lambda d: dy0*d[0] - dx0*d[1]))
     costs = {start: 0}
     previous: dict[Tile, Step] = {}
     queue = [(remaining(start), 0, 0, start)]
@@ -227,7 +236,7 @@ def path(zone: ZoneInstance, perception: Perception, walk: Walk,
             return tuple(reversed(steps))
         x, y = here
         cost = costs[here] + 1
-        for dx, dy, direction in DIRECTIONS:
+        for dx, dy, direction in (first if here == start else DIRECTIONS):
             tile = x + dx, y + dy
             if (costs.get(tile, cost + 1) <= cost or not free(tile)
                     or dx and dy and (not free((x + dx, y)) or not free((x, y + dy)))):
@@ -243,6 +252,16 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
               walk: Walk, body: dict[str, Any]) -> Step | None:
     """Adjust to pedestrians in sight. Collision still belongs to move()."""
     occupied = {(a['x'], a['y']) for a in body['actors'] if a['id'] != actor.id}
+    if walk.yielded:
+        # A step can lose a race after the caller's last view. Replan
+        # only if the *next* view shows a person on the step or across
+        # its diagonal. No retry through an unexplained obstruction.
+        if not walk.steps:
+            return None
+        nx, ny = walk.steps[0][0]
+        if not any(t in occupied and t in actor.visible for t in ((nx, ny), (nx, actor.y), (actor.x, ny))):
+            return None
+        walk.yielded = False
     opened = set()
     for entry in body['objects']:
         if entry['kind'] in ('gate', 'door', 'apartment_door', 'shutter'):

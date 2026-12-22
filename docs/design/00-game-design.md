@@ -327,6 +327,12 @@ no more than one guided step per tick. The walk cannot use an exit,
 board, fight, agree to terms or continue across a disconnect. Only a
 chosen destination may survive a street crossing.
 
+If another walker is in the way, prefer the right side between
+otherwise equal first steps. If an ordinary move is refused, look
+at the next street view. Only detour if the caller now sees a body
+on the step or across its diagonal. Otherwise stop. Keep the same
+limit of six detours on a walk. No swaps or extra steps.
+
 ### 5.3 Combat
 
 Real time, cooldown-based, server-resolved.
