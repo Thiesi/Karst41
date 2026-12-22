@@ -8,6 +8,7 @@ from typing import Any
 from karst41.hints import focus_context
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door import chrome
+from karst41.door.directions import Directions
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.layout import compute
 from karst41.door.palette import Palette, resolve_tier
@@ -40,6 +41,8 @@ class Display:
         self.plan_only = False
         self.platform_page = 0
         self.observing: str | None = None
+        self.directions: Directions | None = None
+        self.street_id = ''
         self.paint = Paint(self.palette)
         self.context = Context()
         self.body_safety: str | None = None
@@ -98,6 +101,7 @@ class Display:
 
     def resize(self, info: DoorInfo) -> None:
         self.info = info
+        self.directions = None
         self.layout = compute(info.width, info.height)
         self.previous = None
         self.force_full = self.dirty = True
@@ -112,7 +116,10 @@ class Display:
         old_zone = self.body.get("me", {}).get("zone")
         data = frame.data
         result: list[Frame] = []
+        if frame.type in ('welcome', 'bye', 'prompt', 'toast'):
+            self.directions = None
         if frame.type == "welcome":
+            self.street_id = ''
             self.observing = None
             self.connected = True
             self.release_seen = None  # #253: a new connection starts with no stamp; the server re-sends.
@@ -136,6 +143,7 @@ class Display:
             self.force_full = True
         elif frame.type == "view":
             if data["kind"] not in VIEW_KINDS:
+                self.directions = None
                 self.unsupported_view = True
                 return []
             # A complete *protocol* snapshot still describes the same
@@ -160,6 +168,7 @@ class Display:
                 if not isinstance(document.get("body"), dict) or not isinstance(document.get("kind"), str) or not document["kind"]:
                     raise ValueError("invalid patched view")
                 if document["kind"] not in VIEW_KINDS:
+                    self.directions = None
                     self.unsupported_view = True
                     return []
                 self.kind, self.body, self.revision = document["kind"], document["body"], data["rev"]
@@ -205,6 +214,7 @@ class Display:
         new_hit = self.body.get("me",{}).get("hit_serial")
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
+            self.directions = None
         if self.platform_page and (self.kind != 'zone' or frame.type in ('bye', 'prompt')
                                    or not self.body.get('boarding') or not self.body.get('notices')
                                    or old_zone != self.body.get('me', {}).get('zone')
@@ -229,8 +239,11 @@ class Display:
             self.header_facts = {}
         if self.kind == 'zone':
             me = self.body.get('me', {})
+            self.street_id = me.get('zone', '')
             self.header_facts = {key: me.get(key) for key in presentation_screen.FACTS}
         self.dirty = True
+        if self.directions and frame.type in ('view', 'delta'):
+            result.extend(self._resume_directions(now))
         return result
 
     @staticmethod
@@ -468,11 +481,47 @@ class Display:
             "Press any key to leave."], "page": 1, "pages": 1}
         self.dirty = self.force_full = True
 
+    def _resume_directions(self, now: float) -> list[Frame]:
+        waiting = self.directions
+        self.directions = None
+        if (not waiting or now >= waiting.deadline or not self.connected or self.resync_pending
+                or self.unsupported_view or self.prompt or self.key_prompt or self.confirm_exit
+                or self.local is not None or self.leaving):
+            return []
+        ready = waiting.ready(self.kind, self.body)
+        if ready is None:
+            self.directions = waiting
+            return []
+        if not ready:
+            return []
+        result = []
+        while waiting.keys:
+            key = waiting.keys.pop(0)
+            sent = self.key(key, now)
+            if not sent or sent[0].data.get('name') == 'walk_stop':
+                break
+            result.extend(sent)
+            if self.directions:
+                self.directions.keys = waiting.keys
+                self.directions.deadline = waiting.deadline
+                break
+            # A number on the already selected row needs no new view.
+            if not (key.isdigit() and sent[0].data.get('name') == 'menu_select'):
+                break
+        return result
+
     def key(self, key: str, now: float) -> list[Frame]:
         # Help, scrollback and the plan stay local. Tell the service to
         # stop even if their key follows the walk key in the same read.
         local = self.local is None and not self.confirm_exit and not self.prompt and not self.key_prompt
+        if self.directions:
+            if self.connected and local and self.directions.hold(key, now):
+                return []
+            self.directions = None
         frames = self._key(key, now)
+        if (self.presentation and self.connected and local and len(frames) == 1
+                and not self.resync_pending and not self.unsupported_view):
+            self.directions = Directions.after(self.kind, self.body, self.street_id, key, frames[0], now)
         if (not frames and local and self.connected
                 and (self.body.get("on_foot") or self.body.get("walking")
                      or self.body.get("directory"))):
@@ -787,10 +836,17 @@ class Display:
             elif zone_hint and self.observing:
                 hint = self._observe_hint(shown)
             elif (zone_hint or shown_kind == 'lattice' and self.local is None and not primary) and shown.get('lesson'):
-                hint = chrome.lesson_hint(shown['lesson'], self.layout.hint.width, context)
+                lesson, width = shown['lesson'], self.layout.hint.width
+                hint = chrome.lesson_hint(lesson, width, context)
                 if zone_hint and (services := self._services(shown)):
                     offered = hint + '  ' + services
-                    if display_width(offered) <= self.layout.hint.width:
+                    if (len(context) == 2
+                            and (display_width(offered) > width or context[0][1] not in hint)
+                            and shown['focus']['id'] == shown['jack_focus']['id']
+                            and context[0][1] == context[1][1]
+                            and shown['jack_focus']['verb'] == 'jack in at'):
+                        offered = chrome.desk_hint(lesson, width, context, services) or offered
+                    if display_width(offered) <= width:
                         hint = offered
             elif zone_hint and shown.get("aim"):
                 hint = chrome.focus_hint(shown["aim"]["keys"], self.layout.hint.width, [],

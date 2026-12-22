@@ -196,6 +196,38 @@ def test_ui_2_5_scripted_lines_never_merge_and_merged_sentences_join_with_a_spac
     assert chrome.join_merged('"Ammo"', 'Rations') == '"Ammo"; Rations'
 
 
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+def test_the_doctor_finishes_her_thought(content, size):
+    speaker = "Dr. Ilse Vantongeren"
+    before, last = content.scripts["wake-opening"].beats[0].lines[1:]
+    lines = [{"kind": "speech", "script": line.id, "speaker": speaker,
+              "speaker_role": "service", "text": speaker + ": " + line.text}
+             for line in (before, last)]
+    model = display(content, *size)
+    model.receive(Frame("log", {"lines": lines}), 0)
+    screen = FakeTerminal(*size)
+    screen.write(model.render(1)[0])
+    area = model.layout.log
+    rows = screen.screen_text().splitlines()[area.y:area.bottom]
+    text = " ".join(" ".join(row[3:-1] for row in rows).split())
+    assert before.text in text and last.text in text
+    assert model.log_whole == {1, 2} and not model.take_outbox()
+    assert [entry.text for entry in chrome.digest(list(model.logs))] == [line["text"] for line in lines]
+    assert screen.cell(size[0] - 1, size[1] - 1) == ' '
+
+    # A new voice, another beat, a reply upstairs or a protected
+    # warning ends the paragraph. The word 'I' cannot change hands.
+    for changes in ({"script": "2.1"}, {"speaker": "Other"}, {"speaker_role": "warden"}):
+        assert not chrome.continuation(chrome.digest([lines[0], {**lines[1], **changes}]), 76, 3)
+    warning = {"kind": "danger", "_arrived": 1, "text": "Duck."}
+    for extra, quote in (([warning], set()), ([], {1})):
+        whole = set()
+        rows = chrome.visible_rows(extra + list(model.logs), 78, 3, 1, whole=whole, quoted=quote)
+        assert not any("decanted" in row[1] for row in rows)
+        if extra:
+            assert rows[0][1] == "Duck." and whole == {2}
+
+
 def test_p5_context_is_pure_map_only_and_keys_keep_their_meaning(content):
     bodies = [{}, {'me': {'zone': 'core-plaza'}, 'target': {'id': 'x'}, 'hazards': [{'tiles': [[1, 1]]}]},
               {'nearby': [{'relation': '!'}], 'place': {'places': ['ignored']}, 'me': {'walking': [1, 1]}}]

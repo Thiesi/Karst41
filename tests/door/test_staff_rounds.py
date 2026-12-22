@@ -88,6 +88,70 @@ def test_the_clocks_can_disagree_and_enter_does_not_change_places(city: ContentT
     assert r.avatar.walking and r.avatar.walking.goals == ((43, 6),)
 
 
+@pytest.mark.parametrize("wait", [(0, 0, 0, 0, 0), (0, 1, 2, 1, 1), (0, 3, 2, 1, 1),
+                                  (1, 1, 1, 0, 1), (1, 1, 1, 1, 1)])
+def test_the_walk_out_of_the_kitchen_cannot_become_a_chat_line(
+        city: ContentTree, wait: tuple[int, ...]) -> None:
+    r = Reader(city, HUB, (67, 5), residents=True)
+    for k in ('', 'e', 's', 'c'):
+        if k:
+            r.go(k)
+        for _ in range(10):
+            r.advance()
+    assert "R for rounds" in r.screen()
+    for key, delay in zip(('b', 'm', 'r', '4', 'enter', '>'), (*wait, 12)):
+        for f in r.display.key(key, r.now()):
+            r.client.send(f)
+        for _ in range(delay):
+            r.advance()
+            assert r.display.prompt is None and not r.session.pending_prompts
+    assert r.display.kind == 'zone' and r.display.body['walking']['title'] == 'Gate on Three'
+    assert r.avatar.walking and r.avatar.walking.running
+    assert r.avatar.walking.goals == (tram.round_stops(city, HUB)[3][:2],)
+
+
+@pytest.mark.parametrize('stop', ['key', 'timeout', 'prompt', 'zone', 'point', 'terms', 'revision'])
+def test_drop_the_waiting_enter_on_any_change_of_destination(city: ContentTree, stop: str) -> None:
+    r = Reader(city, HUB, (67, 5))
+    r.go('m')
+    r.go('r')
+    model = r.display
+    assert len(model.key('4', r.now())) == 1
+    assert model.key('enter', r.now()) == []
+    assert model.directions
+    body = deepcopy(model.body)
+    body['cursor'] = 3
+    if stop == 'key':
+        assert model.key('escape', r.now())[0].data['name'] == 'menu_close'
+    elif stop == 'prompt':
+        model.receive(Frame('prompt', {'kind': 'line', 'id': 'new', 'max_len': 10, 'label': 'Name'}), r.now())
+    elif stop == 'zone':
+        body['plan']['zone'] = 'elsewhere'
+    elif stop == 'point':
+        body['plan']['points'][3] = [1, 2]
+    elif stop == 'terms':
+        body['rows'][3]['cells'][-1] += ' changed'
+    elif stop == 'revision':
+        model.receive(Frame('delta', {'base': -1, 'rev': 0, 'ops': []}), r.now())
+    later = 3 if stop == 'timeout' else 0
+    reply = model.receive(Frame('view', {'kind': 'menu', 'body': body, 'rev': model.revision+1}), r.now()+later)
+    assert not reply and not model.directions and not r.avatar.walking
+
+
+def test_the_directory_only_holds_walking_keys(city: ContentTree) -> None:
+    r = Reader(city, HUB, (67, 5))
+    r.advance(('m', 'w', 'r', '1', 'enter'))
+    for _ in range(10):
+        r.advance()
+    assert r.avatar.walking and r.avatar.walking.goals == (tram.round_stops(city, HUB)[0][:2],)
+    r.go('escape')
+    r.go('m')
+    r.go('w')
+    assert r.display.key('2', r.now())[0].data['name'] == 'menu_select'
+    r.display.key('y', r.now())
+    assert not r.display.directions
+
+
 def test_lost_property_round_trip_in_a_live_crowd(city: ContentTree) -> None:
     r = Reader(city, HUB, (67, 5), residents=True)
     for _ in range(10):

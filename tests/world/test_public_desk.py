@@ -73,6 +73,20 @@ def test_a_desk_choice_cannot_be_carried_away(city: ContentTree, blocked: str) -
     assert not core.market.views.menus and not core.lattice.presences
 
 
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+@pytest.mark.parametrize("keymap,jack", [("arrows", "J"), ("vi", "Ctrl-O")])
+def test_one_market_board_three_actions_even_with_the_card(
+        city: ContentTree, size: tuple[int, int], keymap: str, jack: str) -> None:
+    r = Reader(city, "sodium-tin-halo", (8, 14), size, errand=True)
+    r.display.selected_keymap = keymap
+    row = r.screen().splitlines()[-2]
+    assert r.display.body.get("lesson")
+    assert all(group in row for group in ("Card:", "E open Halo market board",
+                                          jack + " jack in", "? help", "F9 services"))
+    if size[0] <= 96:
+        assert row.count("Halo market board") == 1
+
+
 @pytest.mark.parametrize("errand", [False, True])
 def test_the_notices_key_survives_the_end_of_the_row(city: ContentTree, errand: bool) -> None:
     r = Reader(city, "core-plaza", (68, 29), errand=errand)

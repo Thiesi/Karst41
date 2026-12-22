@@ -247,6 +247,21 @@ def _text(entry: LogEntry) -> str:
     return text
 
 
+def continuation(entries: list[LogEntry], width: int, height: int) -> list[str]:
+    """Recover the lead-in to the last thought under one name (UI 2.5)."""
+    if len(entries) < 2:
+        return []
+    a, b = entries[-2:]
+    beat, dot, _ = a.script.partition('.')
+    if (not dot or not beat or not b.script.startswith(beat + '.') or a.script == b.script
+            or a.kind != 'speech' or b.kind != 'speech' or not a.speaker
+            or a.speaker != b.speaker or a.speaker_role != b.speaker_role):
+        return []
+    words = _text(b).removeprefix(b.speaker + ': ')
+    rows = word_wrap(_text(a) + ' ' + words, width, continuation=0)
+    return rows if len(rows) <= height else []
+
+
 def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
                  now: float, release: float | None = None,
                  whole: set[int] | None = None, pad: list[int] | None = None, *,
@@ -304,6 +319,14 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         return entry.receipt and 0 <= now - entry.arrived < pace_seconds(entry.text)
 
     shown = select_lazy(len(entries), rows_of, protected, height, first=receipt)
+    # No other selected line (especially combat or a receipt) can
+    # yield its place. Don't jump over a line quoted on another panel.
+    if len(shown) == 1 and not quoted and (rows := continuation(entries, width - 2, height)):
+        if whole is not None:
+            whole.update(entries[-2].lines + entries[-1].lines)
+        if pad is not None:
+            pad.append(blank_above(len(rows), height, start > 0 or len(entries) > 2))
+        return [(entries[-1], text, i == 0) for i, text in enumerate(rows)]
     if whole is not None:  # S48c3b: raw lines drawn whole, for the Ctrl-P read-back.
         whole.update(line for index, rows in shown.items() if rows >= len(wrapped[index])
                      for line in entries[index].lines)

@@ -296,6 +296,19 @@ def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str
     return head
 
 
+def desk_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]], services: str) -> str:
+    """Two verbs on one desk. Keep the name and all three keys."""
+    (act, label), (jack, _) = context
+    tail = [act + ' ' + clean_text(label), jack.removesuffix(' at'), services, '? help']
+    for head in (lesson.get('text'), lesson.get('short')):
+        if head:
+            for space in ('  ', ' '):
+                row = space.join([clean_text(head), *tail])
+                if display_width(row) <= width:
+                    return row
+    return ''
+
+
 def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
                objective: dict[str, Any] | None = None, *,
                fit_all: bool = False, primary: bool = False,
