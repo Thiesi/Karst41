@@ -2100,3 +2100,10 @@ painfully clear. Both people had to be able to make a decision.
   you stand on a live contact, a neighbour picks up a different
   line, the cabinet closes and you enter the core. At 80 columns
   both rows of links and the job mark can displace an inscription.
+* `082386b3` hangs the mark among the cut ends if the last bank
+  is full. A Choir Surge takes that space back. The two P5
+  reference screens at all three colour depths gain exactly one
+  line in a blank row, "An ear on every line. Try the operator."
+  That's row 18 at 80 columns, row 39 at 132, counting from one.
+  I compared every glyph and resolved colour outside that row.
+  All six are identical elsewhere.
