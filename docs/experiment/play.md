@@ -70,21 +70,19 @@ and around the corner. You can try out a body before signing for it.
 | = | Trade the drawing for the full plan. Press again to return. |
 | ? | Read the keys and symbols here. PgDn and PgUp turn the pages. |
 | Esc or B | Put a page away. Esc also stops a walk. |
-| . | Walk to your current mark, or to the person you're studying. |
+| . | Walk to the mark or the person you're studying. Without either, see local places. |
 | > | During a guided walk, run while stamina lasts. Press again to walk. |
 | M then W | Find places on this street. Choose a sign and press Enter. |
-| M then R | Read the duty sheet at Central and on Clinic Row. You can walk to a post. |
-| M then R | Read the staff rounds at Central or on Clinic Row. |
+| M then R | See staff rounds at Central or on Clinic Row and walk to a post. |
+| M then arrows, G | Pick a place you've visited. Walk to the first crossing. |
 | G | See who's with you, invite someone or answer an invitation. |
 | Q | Check your work. J inside opens the journal. D shows past work. |
 | P | Check your papers. Look for what you took from the rack. |
-| F9 | Read the services at a public terminal. |
-| Tab | Pick a target. Esc clears it. Shift-Tab can also select bystanders. |
-| I | Check what you're carrying. |
+| I | See what's in your pockets. |
+| F9 | At a public terminal, check notices, offers or deliveries. |
+| Tab | Pick a target. Esc clears it. After firing at a hostile, Tab stays on threats. |
+| Shift-Tab | Include other people in the cycle. |
 | J | Use a jack. Your body stays behind. |
-| F9 | Public services at a terminal. Look for notices or offers. |
-| Tab | Pick a target. After firing at a hostile, stay on threats. |
-| Shift-Tab | Deliberately include other people in the cycle. |
 | Ctrl-P | Read back what you missed. |
 
 Some controls appear only once you've signed. The street is live while
@@ -93,6 +91,15 @@ fire a shot or sign for you. If another person stands in your way,
 take a step round them or wait for them to pass. When two things are
 in reach, read the action line before using E. In menus, follow the
 keys on that page.
+
+On a longer trip the next crossing can take the mark. Use **.**
+again to walk there. Esc clears the directions. If you have a job or
+a card with its own address, **M** then **G** resumes your trip.
+
+On the wire, arrows follow links. The caption shows the time to
+the next stop. For a public link in the same district you can tap
+one direction in the last three tenths of a second to keep going.
+Esc cancels both. Wait for arrival before you use **E**.
 
 For work, find Vesper at the far end of the bar in the Tin Halo. It's
 worth hearing what the other people in the room have to say first.
