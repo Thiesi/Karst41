@@ -317,6 +317,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
         for mark in look.marks:
             role_ok(mark.role, 'looks', zid)
             points = [mark.at] if mark.at is not None else list(mark.line or ())
+            if mark.lamps:
+                line = look.services.get(mark.lamps)
+                if (not line or not line.gatehouse or not line.last_call or not mark.at
+                        or mark.text != '··········' or mark.role not in ('guide', 'guide_blue')):
+                    report('looks', zid, 'floor lamps need ten dots and a guide colour for a working gatehouse')
             if any(zone.tile_at(at) is None for at in points):
                 report('looks', zid, 'mark is outside the map')
                 continue
@@ -439,6 +444,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                                     or sum(map(display_width, service.address)) > 54
                                     or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', service.address, re.I)):
                 report('looks', zid, 'a public address line must fit the ride in the city voice')
+            call = service.last_call
+            if call and (not service.gatehouse or not call.isprintable() or '—' in call
+                         or sum(map(display_width, call)) > 52
+                         or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', call, re.I)):
+                report('looks', zid, 'a last call needs a gatehouse and one line in the city voice')
             if service.apron:
                 drawing = tree.pictures.get(service.apron)
                 if not service.apron.startswith('scene-') or not drawing or not drawing.small:

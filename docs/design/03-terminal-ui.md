@@ -1016,6 +1016,19 @@ speech after signing. The delay before another voice includes the
 words that particular caller heard. Count the greeting in the
 smallest window even on the way out of the Hall.
 
+At Central the flaps, two banks of ten lights on the concourse
+floor and the Dispatcher use the same public board as the gates.
+Each lit block is one second left once the flaps read LAST CALL.
+A red broken line means HOLD. These are marks on already known
+floor beneath every caller, sign, destination and danger. Only one
+call at a time. In the last ten seconds of two services give the
+first half to Two and the second to Three. With a hold, only the
+other speaks. The call is a caption, absent when reading a notice,
+studying someone or being personally addressed. It puts nothing
+in the log. On reaching the nominal departure a new arrival sees
+the next bookable car. A passenger waiting on a hold still sees
+the car they chose.
+
 After one shot in the private range, replace the loan instructions
 with the return key and the last result in words beside the marks.
 On a deep screen let paper feed out above the map. Print the same

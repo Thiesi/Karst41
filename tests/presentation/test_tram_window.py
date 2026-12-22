@@ -61,6 +61,61 @@ def test_only_listed_public_services_are_on_the_board(content_tree: ContentTree)
     assert board(private, HUB, holds, 88, None) == []
 
 
+def test_the_grille_addresses_the_room_even_when_the_other_service_is_first(
+        content_tree: ContentTree) -> None:
+    ex = next(e for e in content_tree.zones[HUB].meta.exits if e.id == 'to-terraces-blocks')
+    trip = schedule(ex, 77)
+    holds = DepartureHolds()
+    for now in range(79, 90):
+        street = board(content_tree, HUB, holds, now, None)
+        aboard = board(content_tree, HUB, holds, now, trip)
+        assert street == aboard[::-1] and aboard[0]['gate'] == '3'
+        calls = [s['gate'] for s in street if 'call' in s]
+        assert calls == ([] if now < 80 else ['2'] if now < 85 else ['3'])
+    assert holds.hold((HUB, 'to-terraces-blocks'), 86, 90)
+    assert holds.hold((HUB, 'to-clinics'), 86, 90)
+    assert all(s['held'] and 'call' not in s for s in board(content_tree, HUB, holds, 87, None))
+    assert all(not s['held'] and 'call' not in s for s in board(content_tree, HUB, holds, 91, None))
+
+
+@pytest.mark.parametrize("size,tier", [((80, 24), "16"), ((120, 36), "256"), ((132, 50), "truecolor")])
+def test_one_light_for_each_second_in_last_call(
+        content_tree: ContentTree, size: tuple[int, int], tier: str) -> None:
+    caller = Caller(content_tree, *size, tier, HUB, presentation=True, start=(18, 27))
+    clock = caller.game.clock
+    bell = 90 * (int(clock.now_utc().timestamp()) // 90 + 2)
+    for n in (11, 10, 7, 5, 3, 1, 0):
+        if n == 3:
+            hold(caller.game, bell)
+        clock.advance(round((bell - n - clock.now_utc().timestamp()) * TICK_HZ) - 1)
+        now = (12 - n) / 2
+        caller.tick(now)
+        caller.draw(now)
+        screen = caller.display.previous.screen_text()
+        lines = screen.splitlines()
+        lamps = next(line for line in lines if '╞═══╡' in line)
+        left, right = lamps.split('╞═══╡')
+        assert left.count('▄') == (n if 3 < n <= 10 else 0)
+        assert right.count('▄') == (n if n <= 10 else 0)
+        assert ('·─·─·─·─·─' in left) == (0 < n <= 3)
+        assert ('Dispatcher / Two. First door for stretchers.' in screen) == (5 < n <= 10)
+        assert ('Dispatcher / Three. Little hands well inside.' in screen) == (0 < n <= 5)
+        assert 'Dispatcher' not in '\n'.join(lines[-4:])
+
+
+def test_lamps_need_their_own_gate_and_a_short_call(content_tree: ContentTree) -> None:
+    look = content_tree.looks[HUB]
+    marks = tuple(replace(m, lamps='other') if m.lamps else m for m in look.marks)
+    services = dict(look.services)
+    services['to-clinics'] = replace(services['to-clinics'], last_call='界' * 27)
+    broken = replace(look, services=services, marks=marks)
+    tree = replace(content_tree, looks={**content_tree.looks, HUB: broken})
+    errors: list[str] = []
+    validate_places(tree, lambda _, __, message: errors.append(message))
+    assert any('floor lamps' in x for x in errors)
+    assert any('a last call' in x for x in errors)
+
+
 def test_platform_three_keeps_its_row_across_the_last_ten_seconds(content_tree: ContentTree) -> None:
     r = Reader(content_tree, 'terraces-blocks', (103, 11))
     remaining = r.display.body["timetable"][0]["seconds"]

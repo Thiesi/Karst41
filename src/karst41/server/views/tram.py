@@ -72,6 +72,9 @@ def recognise(tree: ContentTree, zone: str, body: dict[str, Any],
                 return
 
 
+LAST_CALL_SECONDS = 10  # Terminal UI §11, also the length of the row of lamps.
+
+
 def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
           waiting: Travel | None) -> list[dict[str, Any]]:
     """Next bookable services, with a passenger's own, possibly held, car first.
@@ -83,7 +86,8 @@ def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
     look = tree.looks.get(zone)
     if not waiting and not (look and look.services):
         return []
-    result = []
+    result: list[dict[str, Any]] = []
+    due: list[tuple[str, str, dict[str, Any]]] = []
     for ex in tree.zones[zone].meta.exits:
         if ex.kind != 'tram' or ex.hidden or ex.requirement or ex.relay:
             continue
@@ -105,8 +109,18 @@ def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
             result[-1]['short'] = short
         if service and service.gatehouse:
             result[-1]['gatehouse'] = service.gatehouse
+            row = result[-1]
+            if service.last_call and not row['held'] and 0 < row['seconds'] <= LAST_CALL_SECONDS:
+                due.append((service.platform, service.last_call, row))
         if riding:
             result.insert(0, result.pop())
+    # One speaker grille for the room. Keep platform order even for
+    # someone already waiting on the second service, now first above.
+    if due:
+        due.sort(key=lambda slot: slot[0])
+        elapsed = LAST_CALL_SECONDS - due[0][2]['seconds']
+        _, message, chosen = due[elapsed * len(due) // LAST_CALL_SECONDS]
+        chosen['call'] = message
     return result
 
 

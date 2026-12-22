@@ -190,8 +190,12 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                                     fill_blank=street.get('fill_blank'))
                 foreground(buffer, paint.pictures, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
+                call = next((t['call'] for t in body.get('timetable', ()) if t.get('call')), '')
                 if paper:
                     line_text = '[,] read   ' + body['notices'][0][0]
+                elif (call and not street.get('personal') and not street.get('glance')
+                      and not street.get('recognise')):
+                    line_text = call
                 elif street.get('recognise') and body.get('_observe_key') and not body.get('walking'):
                     aid = street['recognise']
                     person = next((p for p in body['actors'] if p['id'] == aid), None)
@@ -440,6 +444,39 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
     if not services or not body.get('street'):
         return
     vp = body['viewport']
+    # The two rails on an apron and by the Plaza stairs are floor
+    # paint in this caller's view. Neither can establish new ground.
+    # No extra redraw clock. The passenger board already ticks.
+    left, top, right, bottom = plan.bounds(vp)
+    quiet = not tactical(body)
+    chart = body.get('charted')
+    for mark in (body.get('looks') or {}).get('marks', ()):
+        if not quiet or not (gate := services.get(mark.get('lamps'))):
+            continue
+        x, y = mark['at']
+        sy = plan.origin[1] + y - vp['y']
+        if not top <= sy <= bottom:
+            continue
+        n = len(mark['text'])
+        seconds = gate['seconds']
+        closed = gate['held']
+        live = 0 < seconds <= n and not closed
+        charge = paint('log_danger' if closed else mark['role'], 'ground_black', bold=True)
+        for i in range(n):
+            sx = plan.origin[0] + (x + i - vp['x']) * plan.pitch
+            if not left <= sx <= right:
+                continue
+            # Require visible, remembered or fully charted floor. The
+            # sixteen-colour tier can thin distant dots to spaces.
+            tx, ty = x + i - vp['x'], y - vp['y']
+            if body['tiles'][ty][tx] == -1 and (not chart or chart[ty][tx] < 0):
+                continue
+            if buffer.cells[sy][sx].glyph not in ('·', ' '):
+                continue
+            if closed and i % 2:
+                buffer.put(sx, sy, '─', charge)
+            elif live and i < seconds:
+                buffer.put(sx, sy, '▄', charge)
     for x, y, image in (body.get('looks') or {}).get('facades', ()):
         if image not in services or not (pic := paint.pictures.sources.get(image)):
             continue

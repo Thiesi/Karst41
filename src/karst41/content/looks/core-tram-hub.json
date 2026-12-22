@@ -249,14 +249,7 @@
       "text": " ↑  ↑  ",
       "role": "guide_blue"
     },
-    {
-      "at": [
-        18,
-        17
-      ],
-      "text": "─ ─ ─ ─ ─ ─ ",
-      "role": "guide_blue"
-    },
+    {"at": [19, 17], "text": "··········", "role": "guide_blue", "lamps": "to-clinics"},
     {
       "at": [
         19,
@@ -289,14 +282,7 @@
       "text": " ↑  ↑  ",
       "role": "guide"
     },
-    {
-      "at": [
-        33,
-        17
-      ],
-      "text": "─ ─ ─ ─ ─ ─ ",
-      "role": "guide"
-    },
+    {"at": [34, 17], "text": "··········", "role": "guide", "lamps": "to-terraces-blocks"},
     {
       "at": [
         34,
@@ -431,22 +417,12 @@
       "glyph": "║",
       "role": "platform"
     },
-    {
-      "at": [
-        23,
-        22
-      ],
-      "text": "══════╦═══════════╗",
-      "role": "platform"
-    },
-    {
-      "at": [
-        29,
-        23
-      ],
-      "text": "↑",
-      "role": "guide_blue"
-    },
+    {"at": [19, 22], "text": "╡", "role": "platform"},
+    {"at": [20, 22], "text": "··········", "role": "guide_blue", "lamps": "to-clinics"},
+    {"at": [30, 22], "text": "╞═══╡", "role": "platform"},
+    {"at": [35, 22], "text": "··········", "role": "guide", "lamps": "to-terraces-blocks"},
+    {"at": [45, 22], "text": "╞", "role": "platform"},
+    {"at": [27, 23], "text": "↑", "role": "guide_blue"},
     {
       "at": [
         41,
@@ -961,6 +937,7 @@
         "All that white light. Your wrist still knows the weight of the tag."
       ],
       "gatehouse": "shed-glass",
+      "last_call": "Dispatcher / Two. First door for stretchers.",
       "notices": [
         [
           "A notice with the corners folded",
@@ -991,6 +968,7 @@
         "In the window your face has a thousand other windows for a body."
       ],
       "gatehouse": "shed-brass",
+      "last_call": "Dispatcher / Three. Little hands well inside.",
       "notices": [
         [
           "An exercise book under the rail",

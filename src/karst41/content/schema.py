@@ -105,6 +105,8 @@ class LookMark:
     text: str = ""
     line: tuple[Tile, Tile] | None = None
     glyph: str = ""
+    lamps: str = ""
+    """A bank of ten lights belonging to a public tram service."""
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,8 @@ class Service:
     """Short text pairs to read on the platform. No ambient log traffic."""
     scenery: tuple[str, str, str] | None = None
     """Unlabelled views through this car's windows, in the same order as the text."""
+    last_call: str = ""
+    """Concourse announcement during the last ten seconds of boarding."""
 
 
 @dataclass(frozen=True)

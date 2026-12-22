@@ -218,7 +218,10 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
         # Text is meaningful whole, like signs. A lane line is tile-local.
         if mark.at is not None:
             if any(at in known for at,ch in cells) and all(dressed(at) for at, ch in cells):
-                result['marks'].append({'at': list(mark.at), 'text': mark.text, 'role': mark.role})
+                floor_mark: dict[str, Any] = {'at': list(mark.at), 'text': mark.text, 'role': mark.role}
+                if mark.lamps and (service := look.services.get(mark.lamps)):
+                    floor_mark['lamps'] = service.gatehouse
+                result['marks'].append(floor_mark)
         else:
             result['marks'].extend({'at': list(at), 'text': ch, 'role': mark.role}
                                    for at, ch in cells if at in known and dressed(at))
