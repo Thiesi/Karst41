@@ -428,9 +428,10 @@
   },
   "services": {
     "to-tram-hub": {
+      "scenery": ["passing-blocks", "passing-bowls", "passing-shed"],
       "windows": [
         "On the glass, a child has drawn a house in the grease.",
-        "You count fifty floors before the next block takes its place.",
+        "Five white bowls. One blue. You want to know whose it is.",
         "The shed roof swallows the house, the blocks and the sky."
       ],
       "notices": [

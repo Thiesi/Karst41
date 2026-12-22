@@ -152,6 +152,8 @@ class Service:
     """The public view from this platform, also on the ticket desk display."""
     notices: tuple[tuple[str, str], ...] = ()
     """Short text pairs to read on the platform. No ambient log traffic."""
+    scenery: tuple[str, str, str] | None = None
+    """Unlabelled views through this car's windows, in the same order as the text."""
 
 
 @dataclass(frozen=True)

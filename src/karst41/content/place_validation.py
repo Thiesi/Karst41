@@ -391,6 +391,13 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 drawing = tree.pictures.get(service.apron)
                 if not service.apron.startswith('scene-') or not drawing or not drawing.small:
                     report('looks', zid, 'a platform view needs a public full and compact drawing')
+            if service.scenery:
+                for shot in service.scenery:
+                    strip = tree.pictures.get(shot)
+                    if (not shot.startswith('passing-') or not strip or strip.lettering or strip.small_lettering
+                            or len(strip.rows) != 14 or len(strip.rows[0]) < 110
+                            or len(strip.small) != 6 or len(strip.small[0]) < 72):
+                        report('looks', zid, 'a tram view needs two unlettered strips for the carriage windows')
             if len(service.notices) > 6:
                 report('looks', zid, 'a platform carries up to six short notices')
             for title, text in service.notices:

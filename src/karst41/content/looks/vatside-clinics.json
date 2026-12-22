@@ -337,6 +337,7 @@
   },
   "services": {
     "to-tram-hub": {
+      "scenery": ["passing-linen", "passing-tunnel", "passing-shed"],
       "windows": [
         "White sleeves on a line. Each one opens as the car goes by.",
         "In the dark glass you look like someone on the other side.",

@@ -877,6 +877,7 @@
   "services": {
     "to-clinics": {
       "platform": "2",
+      "scenery": ["passing-shed", "passing-tunnel", "passing-linen"],
       "windows": [
         "Hot brakes. The last of the noodle steam slides past the glass.",
         "A strip of paint comes off on your sleeve. Four colours under it.",
@@ -906,6 +907,7 @@
     },
     "to-terraces-blocks": {
       "platform": "3",
+      "scenery": ["passing-shed", "passing-bowls", "passing-blocks"],
       "windows": [
         "The shed lets go of the car one iron rib at a time.",
         "Six bowls on a sill. A kitchen small enough to pass in a blink.",

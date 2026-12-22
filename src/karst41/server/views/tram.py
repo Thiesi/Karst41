@@ -107,9 +107,14 @@ def carriage(tree: ContentTree, origin: str, ride: Travel, now: float, night: bo
     left = max(0, ceil(ride.arrival - now))
     index = min(2, max(0, (duration - left) * 3 // duration))
     sight = service.windows[index] if service else ''
+    # A third of the actual journey per view, even on a delayed service.
+    panes = {}
+    if service and service.scenery:
+        progress = max(0, (duration - left) * 3 - index * duration)
+        panes = {'scenery': service.scenery[index], 'pan': min(100, 100 * progress // duration)}
     return {'title': 'The tram hums.',
             'lines': [start + ' to ' + stop, sight, f'Arrival in {left} s.' if left else 'At the platform.'],
             'ride': {'start': start, 'stop': stop, 'seconds': left, 'duration': duration,
                      'window': index, 'night': night, 'line': sight,
-                     'address': service.address if service else ''},
+                     'address': service.address if service else '', **panes},
             'hint': 'Esc shows the log. The journey continues. Ctrl-X leaves.'}

@@ -14,7 +14,8 @@ from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
 from karst41.door.present.pictures import Pictures
 from karst41.door.present.screen import render
-from karst41.layout import compute
+from karst41.door.present.tram import windows
+from karst41.layout import Rect, compute
 from karst41.server.clock import TICK_HZ
 from karst41.server.protocol import Frame
 from karst41.server.views.tram import board, carriage, companions
@@ -401,6 +402,70 @@ def test_other_riders_take_a_seat_and_leave_the_clock_clear(content_tree: Conten
         else:
             single = buf
         previous = buf
+
+
+@pytest.mark.parametrize("size", [(72, 6), (90, 10), (94, 11), (110, 12)])
+def test_only_the_glass_moves_even_with_a_cropped_car(
+        content_tree: ContentTree, size: tuple[int, int]) -> None:
+    w, h = size
+    paint = Paint(Palette({}, "256"))
+    paint.pictures = Pictures("256", content_tree.pictures)
+    rim = content_tree.pictures['tram-car']
+    mask = rim.small if h == 6 else rim.rows
+    holes = [i for i in range(len(mask) // 2) if '@' in mask[i*2]]
+    assert len(holes) == (3 if h == 6 else 7)
+    for i in holes:
+        assert [x == '@' for x in mask[i*2]] == [x == '@' for x in mask[i*2+1]]
+    area = Rect(2, 1, w, h)
+    shell = CellBuffer(w + 4, h + 2)
+    paint.pictures.draw(shell, 'tram-car', area)
+    old = shell
+    for pan in [0, 60, 100]:
+        buf = CellBuffer(w + 4, h + 2)
+        buf.blit(shell, 0, 0, 0, 0, shell.width, shell.height)
+        windows(buf, paint, 'tram-car', area, False, 'passing-bowls', pan)
+        changed = 0
+        for y, row in enumerate(buf.cells):
+            for x, cell in enumerate(row):
+                if cell == old.cells[y][x]:
+                    continue
+                assert area.x <= x < area.right and area.y <= y < area.bottom
+                sx = x - area.x + (len(mask[0]) - w) // 2
+                sy = y - area.y + (len(mask) // 2 - h) // 2
+                assert mask[2*sy][sx] == '@'
+                changed += 1
+        assert changed > 15
+        old = buf
+
+
+def test_the_views_return_in_reverse_order_and_wait_for_the_real_bell(content_tree: ContentTree) -> None:
+    for dest, views in [('vatside-clinics', ['shed', 'tunnel', 'linen']),
+                        ('terraces-blocks', ['shed', 'bowls', 'blocks'])]:
+        for start, end, order in [(HUB, dest, views), (dest, HUB, views[::-1])]:
+            ex = next(e for e in content_tree.zones[start].meta.exits if e.target_zone == end)
+            trip = schedule(ex, 89)
+            held = DepartureHolds()
+            assert held.hold((start, ex.id), 89, 90)
+            held.apply((start, ex.id), trip)
+            trip.departed = True
+            assert trip.departure == 120
+            shots = [carriage(content_tree, start, trip, t, False)['ride'] for t in range(120, 131)]
+            assert [shots[i]['scenery'] for i in (0, 4, 7)] == ['passing-' + scene for scene in order]
+            assert [s['pan'] for s in shots] == [0, 30, 60, 90, 20, 50, 80, 10, 40, 70, 100]
+
+
+def test_an_outside_view_cannot_print_a_sign_or_be_missing(content_tree: ContentTree) -> None:
+    look = content_tree.looks[HUB]
+    services = dict(look.services)
+    services['to-clinics'] = replace(services['to-clinics'], scenery=(
+        'passing-absent', 'passing-shed', 'passing-sign'))
+    bad = replace(content_tree.pictures['passing-shed'], id='passing-sign',
+                  lettering=((0, 0, 'PLACE', '.', '.'),))
+    tree = replace(content_tree, looks={**content_tree.looks, HUB: replace(look, services=services)},
+                   pictures={**content_tree.pictures, bad.id: bad})
+    errors: list[str] = []
+    validate_places(tree, lambda _, __, message: errors.append(message))
+    assert sum('unlettered strips' in message for message in errors) == 2
 
 
 def test_a_second_can_tick_under_enter_but_a_new_hold_changes_the_terms(content_tree: ContentTree) -> None:

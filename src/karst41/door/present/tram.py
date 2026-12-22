@@ -1,5 +1,6 @@
 """A passenger window and a line indicator. No local travel clock."""
 
+import re
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
@@ -32,13 +33,42 @@ def passengers(buf: CellBuffer, area: Rect, people: list[dict[str, Any]], paint:
         x += display_width(label)
 
 
+def windows(buf: CellBuffer, paint: Paint, car: str, area: Rect, night: bool,
+            shot: str, offset: int) -> None:
+    """The city slides past the seats. '@' in the carriage is a clear pane.
+
+    Each passing strip extends to the right of the carriage. Expose one
+    piece at a time behind its fixed sash and straps. Both drawings use
+    full cells in the apertures, so no resampling or per-pixel conversion.
+    """
+    rim = paint.pictures.sources.get(car)
+    if not rim or not (view := paint.pictures.get(shot, area.height - 2, night)):
+        return
+    small = bool(rim.small) and area.height < len(rim.rows) // 2 - 2
+    rows = rim.small if small else rim.rows
+    width, height = len(rows[0]), len(rows) // 2
+    left, top = (width - area.width) // 2, (height - area.height) // 2
+    shift = max(0, view.width - width) * offset // 100
+    sy = 0
+    for y in range(height):
+        upper = rows[y * 2]
+        if '@' not in upper:
+            continue
+        if top <= y < top + area.height:
+            for pane in re.finditer('@+', upper):
+                start, end = max(pane.start(), left), min(pane.end(), left + area.width)
+                if start < end:
+                    buf.blit(view, start + shift, sy, area.x + start - left, area.y + y - top, end - start, 1)
+        sy += 1
+
+
 def ride(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> None:
     data = body['ride']
     stop, start = (truncate(str(data[k]), 21) for k in ('stop', 'start'))
     left, duration = max(0, data['seconds']), max(1, data['duration'])
     title = str(body['title'])
     night = data.get('night', False)
-    name = 'tram-' + str(data['window'])
+    name = 'tram-car' if 'tram-car' in paint.pictures.sources else 'tram-' + str(data['window'])
     budget = min(area.height - 7, 12) if area.width >= 90 else 6
     frame = paint.pictures.get(name, budget, night)
     h = min(frame.height - 1, budget) if frame else 0
@@ -58,6 +88,8 @@ def ride(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> Non
     if h:
         glass = Rect(x, y, width, h)
         paint.pictures.draw(buf, name, glass, night)
+        if data.get('scenery'):
+            windows(buf, paint, name, glass, night, data['scenery'], data['pan'])
         # Keep the middle window clear and leave the names above the car.
         for place, _person in zip((22, 78, 38, 62), people):
             silhouette(buf, paint.pictures, glass, 'figure-caller', x + place * width // 100,
