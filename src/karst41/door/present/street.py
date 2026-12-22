@@ -182,7 +182,8 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                     word = ('HELD' if train.get('held') else 'LAST CALL' if 0 < train['seconds'] <= 10
                             else str(train.get('stop', '')).upper())
                     fields[f'{{flap-{gate}}}'] = f'{gate} {word}'.center(14)
-                paint.pictures.draw(buffer, name, illustration, night, fields=fields)
+                paint.pictures.draw(buffer, name, illustration, night, fields=fields,
+                                    fill_blank=street.get('fill_blank'))
                 foreground(buffer, paint.pictures, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
                 if paper:

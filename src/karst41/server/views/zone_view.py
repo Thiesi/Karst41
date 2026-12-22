@@ -147,6 +147,7 @@ def _light_signs(zone: ZoneInstance, content: ContentTree, here: Tile, visible: 
         # even if a large window also catches a sign outside.
         x, y, w, h = board.street
         if x <= here[0] < x+w and y <= here[1] < y+h and not street.get("personal"):
+            street.pop("fill_blank", None)
             street["scene"] = board.posters[word]
             street["line"] = f'The wet street says "{word}" upside down.'
 

@@ -36,6 +36,15 @@ class Picture:
     """One transparent ink, only for a foreground figure."""
     schema: int = CONTENT_SCHEMA
 
+    def blank(self, offset: int, *, small: bool) -> tuple[int, int] | None:
+        """Locate a space in a literal sign, never a live field or a name."""
+        labels = self.small_lettering if small else self.lettering
+        if labels:
+            x, y, label, *_ = labels[0]
+            if 0 <= offset < len(label) and label[offset] == " " and label.rstrip() not in DISPLAYS:
+                return x + offset, y
+        return None
+
 
 def problems_with(picture: Picture) -> list[str]:
     problems = []

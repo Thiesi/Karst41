@@ -251,3 +251,49 @@ def test_the_controls_only_offer_printable_plates_that_fit_the_signs(runners: tu
     fake_look = replace(look, marquee=replace(look.marquee, signs=((0, 0),)))
     broken = replace(city, looks={**city.looks, look.id: fake_look})
     assert any("fit every sign" in str(e) for e in validate(broken))
+
+
+def test_a_letter_in_the_hand_is_private_and_never_part_of_the_grid(runners: tuple[Any, ...]) -> None:
+    game, a, b, c = runners
+    city = game.core.world.content
+    zone = game.core.world.zones["sodium-row"]
+    speech = game.core.dialogue
+    pid = b.session.player_id
+    speech.game.players[pid].progress["told"] = {"row-unmoored-runner": ["cut-outs", "bend"]}
+    speech.game.touch(pid)
+    press = at_press(game, a)
+    place(game, b, zone.id, (73, 12))
+    place(game, c, zone.id, (74, 12))
+    cache = {b.session.id: Perception(), c.session.id: Perception()}
+
+    def see(client: FakeClient) -> dict[str, Any]:
+        return build(actor(game, client), zone, cache[client.session.id], city, 120, 36,
+                     "17:33", False, game.clock.now_tick(),
+                     remembers=lambda w: speech.remembers(client.session, w))
+
+    earlier = see(b)
+    assert earlier["street"]["fill_blank"] == [4, "R"]
+    assert earlier["street"]["scene"] == "scene-solder"
+    assert "fill_blank" not in see(c)["street"]
+    place(game, b, zone.id, (77, 12))
+    here = see(b)
+    assert here["street"]["fill_blank"] == [10, "R"]
+    assert any(face["text"].strip() == "SPA E PA TS" for face in here["looks"]["signs"])
+    intent(game, a, "menu_select", row="post:1:sign-grid")
+    assert press.procedure
+    game.step(press.procedure.until - game.clock.now_tick())
+    game.commit_commerce()
+    for client in (b, c):
+        current = see(client)
+        assert current["street"]["scene"] == "scene-sign-day"
+        assert "fill_blank" not in current["street"]
+    game.clock.advance(60 * TICK_HZ)
+    game.core.lattice.interlock.compose()
+    assert see(b)["street"]["fill_blank"] == [10, "R"]
+    assert "fill_blank" not in see(c)["street"]
+    look = city.looks[zone.id]
+    first = next(o for o in look.observations if o.fill_blank)
+    for change in ({"fill_blank": (3, "R")}, {"fill_blank": (4, "\x1b")}, {"when": ()}):
+        other = replace(look, observations=(replace(first, **change), *look.observations))
+        edited = replace(city, looks={**city.looks, zone.id: other})
+        assert any("a held letter" in str(e) for e in validate(edited))

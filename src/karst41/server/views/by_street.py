@@ -67,5 +67,5 @@ def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
         street['people'] = people
         # A remembered exchange belongs with its drawing. The
         # onlooker still has a face and a line in the people view.
-        if close and turn % 2 and not street.get('personal'):
+        if close and turn % 2 and not street.get('personal') and not street.get('fill_blank'):
             street['glance'] = close[turn // 2 % len(close)]

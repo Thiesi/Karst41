@@ -58,6 +58,23 @@ def test_short_portraits_keep_the_eyes_and_the_reserved_corner(tier: str) -> Non
         assert len(book._cache) <= 8
 
 
+@pytest.mark.parametrize("tier", ("16", "256", "truecolor"))
+def test_a_held_letter_uses_the_same_sign_in_both_sizes_but_never_the_cache(tier: str) -> None:
+    pic = replace(SAMPLE, rows=SAMPLE.rows * 4, small=SAMPLE.rows,
+                  lettering=((0, 0, "A C", "a", "b"),), small_lettering=((1, 0, "A C", "a", "b"),))
+    book = Pictures(tier, {pic.id: pic})
+    for height in (2, 8):
+        art = book.get(pic.id, height)
+        assert art and "A C" in art.screen_text()
+        buf = CellBuffer(10, height+1)
+        for fill, words in (((1, "B"), "ABC"), ((0, "X"), "A C"),
+                            ((1, "\x1b"), "A C"), (None, "A C")):
+            assert book.draw(buf, pic.id, Rect(0, 0, 10, height), fill_blank=fill)
+            assert words in buf.screen_text() and "A C" in art.screen_text()
+    label = replace(pic, lettering=((0, 0, "{name}  ", "a", "b"),))
+    assert label.blank(6, small=False) is None
+
+
 def test_art_4_rejects_bad_scanlines_inks_and_text() -> None:
     for picture in (
         replace(SAMPLE, rows=()), replace(SAMPLE, rows=("aa",)),

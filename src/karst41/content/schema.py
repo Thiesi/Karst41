@@ -138,6 +138,9 @@ class Observation:
     close_up: str = ""
     """An object whose talk page follows this personal view of the street."""
 
+    fill_blank: tuple[int, str] | None = None
+    """A letter held over a space in the first line of a picture, at this offset."""
+
 
 @dataclass(frozen=True)
 class Service:

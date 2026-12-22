@@ -285,6 +285,26 @@
       "picture": "scene-neon-stair"
     },
     {
+      "rect": [67, 9, 5, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "You hold up your wire R. A step to the right.",
+      "picture": "scene-solder"
+    },
+    {
+      "rect": [72, 9, 4, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "Your wire R fits SPARE. Now for the other one.",
+      "picture": "scene-solder",
+      "fill_blank": [4, "R"]
+    },
+    {
+      "rect": [76, 9, 4, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "It fits PARTS too. You need another hand.",
+      "picture": "scene-solder",
+      "fill_blank": [10, "R"]
+    },
+    {
       "rect": [
         1,
         9,

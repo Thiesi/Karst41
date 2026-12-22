@@ -130,7 +130,7 @@ class Pictures:
         return None
 
     def draw(self, buf: CellBuffer, name: str, area: Rect, night: bool = False, *,
-             fields: Mapping[str, str] | None = None) -> bool:
+             fields: Mapping[str, str] | None = None, fill_blank: tuple[int, str] | None = None) -> bool:
         """Center, never stretch. A short window keeps the horizon and clips the edges."""
         card = self.get(name, area.height, night)
         if not card:
@@ -139,14 +139,22 @@ class Pictures:
         x0, y0 = (card.width - width) // 2, (card.height - 1 - height) // 2
         left, top = area.x + (area.width - width) // 2, area.y + (area.height - height) // 2
         buf.blit(card, x0, y0, left, top, width, height)
-        if fields:
+        if fields or fill_blank:
             # Write only on the caller's final buffer. Never interpolate a
             # name into a shared card or let it spill over the glass.
             pic = self.sources[name]
             small = bool(pic.small) and area.height < len(pic.rows) // 2 - 2
             for x, y, label, *_ in pic.small_lettering if small else pic.lettering:
                 key = label.rstrip()
-                if (key in DISPLAYS and fields.get(key) and x0 <= x and x + len(label) <= x0 + width
+                if (key in DISPLAYS and fields and fields.get(key) and x0 <= x and x + len(label) <= x0 + width
                         and y0 <= y < y0 + height):
                     buf.put(left+x-x0, top+y-y0, truncate(fields[key], len(label)), card.cells[y][x].style)
+            if fill_blank:
+                offset, glyph = fill_blank
+                pos = pic.blank(offset, small=small)
+                if pos and len(glyph) == 1 and '!' <= glyph <= '~':
+                    x, y = pos
+                    if x0 <= x < x0 + width and y0 <= y < y0 + height:
+                        style = card.cells[y][x].style
+                        buf.put(left+x-x0, top+y-y0, glyph, Style(style.fg, style.bg, (4,), self.tier))
         return True

@@ -2206,9 +2206,16 @@ class _Validator:
         for zid, look in self.each("looks"):
             assert isinstance(look, s.Look)
             for sight in look.observations:
+                owner = ('looks', zid)
+                if sight.fill_blank:
+                    offset, glyph = sight.fill_blank
+                    plate = self.t.pictures.get(sight.picture)
+                    if (not sight.when or not plate or len(glyph) != 1 or not '!' <= glyph <= '~'
+                            or not plate.blank(offset, small=False)
+                            or plate.small and not plate.blank(offset, small=True)):
+                        self.report(*owner, 'a held letter needs a memory and a blank on both drawings')
                 if not sight.when:
                     continue
-                owner = ('looks', zid)
                 if (not sight.rect or sight.close_up or sight.disabled or sight.after_tell
                         or sight.open_door or sight.quilt or sight.dispatch):
                     self.report(*owner, 'a recollection needs a stretch of street of its own')
