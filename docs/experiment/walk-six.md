@@ -148,3 +148,38 @@ one body were all still there. The receipt was now on page five.
 [At the counter](mid/reopen.png) · [the file](mid/file.png) ·
 [carbon](mid/stub2.png) · [the receipt](mid/stub3.png) ·
 [on the back](mid/ink2.png).
+
+## On my own time
+
+I signed back in at 120×36. The bar still had twelve minutes of
+Curfew to run when I went down the other wire. I'd seen the House
+Lights name on the way to Vesper. Six rooms, three of them called
+Service Room. Something lied about them. I stayed too long reading.
+Shiv found me, my integrity ran out and I came to on a bar stool
+with 17.5 shock. By the time I'd ordered the sour I was fine. I
+bought it anyway. Twelve chits.
+
+[The bar](mid/sour.png) · [underneath](mid/under.png) ·
+[House Lights](mid/board-lights.png) ·
+[too long](mid/archive-lights.png) · [back upstairs](mid/lights-after.png) ·
+[ordering](mid/order.png).
+
+Someone on the steps had a tram on her sleeve. I'd met the other
+clerk already. The stop called Somewhere Warm is where the cat
+sleeps. I got to introduce them to each other. Six years handing on
+a roll of paper. I drew in A Day Off and went back to hear what the
+night clerk thought of that.
+
+[Outside](mid/night.png) · [a drawing](mid/drawing.png) ·
+[handwriting](mid/met.png) · [punched](mid/day-off.png) ·
+[the sun](mid/afterword.png).
+
+The gate was shut. At 00:17 UTC I saw the Row again where the
+Warden had been. I walked through and heard the announcement. I
+went back to Stairwell C and offered Mrs. Oduya the pen. She wrote
+her name under mine. Two knocks and a pause if I ever want tea.
+
+[Shut](mid/locked.png) · [open](mid/lifting.png) ·
+[the announcement](mid/cross.png) · [back in the street](mid/street.png) ·
+[the pen](mid/offer.png) · [signed](mid/signed.png) ·
+[the water](mid/listen.png).
