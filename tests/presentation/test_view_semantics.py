@@ -183,6 +183,25 @@ def test_arch_5_5_4_disguise_target_speech_and_instance_lifetime(runners, width,
     assert not fresh.revealed_to and template.presents == 'civilian'
 
 
+def test_arch_5_5_4_a_feed_cannot_name_another_callers_private_actor(runners):
+    game, one, two, _ = runners
+    content = game.core.loop.content
+    a, b = actor(game, one), actor(game, two)
+    zone = game.core.world.zones[a.zone]
+    npc = make_actor(content.npcs["npc-warden-response"], "test:private", {})
+    game.core.world.enter(npc, a.zone, game.core.world.free_tile(a.zone, (32, 6)))
+    for facts in ({"private_owner": a.id}, {"training": True}):
+        npc.behaviour.update(facts)
+        npc.owner = a.id
+        for viewer in (a, b):
+            view = build(viewer, zone, Perception(), content, 132, 50, "12:00", False, 0,
+                         scouted={npc.position}, scouted_actors={npc.id})
+            for channel in ("actors", "nearby"):
+                assert any(row["id"] == npc.id for row in view[channel]) == (viewer is a)
+        for key in facts:
+            del npc.behaviour[key]
+
+
 def test_arch_5_5_4_targeting_reveals_to_target_without_waiting_for_shot(runners):
     game, client, _, _ = runners
     content = game.core.loop.content

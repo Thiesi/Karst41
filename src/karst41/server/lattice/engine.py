@@ -501,10 +501,9 @@ class Lattice:
         terminal = self.terminal(actor, target)
         if target is not None and terminal is None:
             return Interaction()
-        if not terminal:
-            slots = max(start_for(self.content, player.archetype).rig_slots or 0, self.carried_slots(player))
-            if not slots:
-                return Interaction()
+        if (not terminal and not start_for(self.content, player.archetype).rig_slots
+                and self.carried_slots(player) <= 0):
+            return Interaction()
         zone = self.game.world.zones[actor.zone]
         sector = terminal.spec.params.get('sector') if terminal else None
         sector = sector or zone.template.meta.sector

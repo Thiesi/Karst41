@@ -197,15 +197,15 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
     actors = []
     direct: set[str] = set()
     for other in sorted(zone.actors.values(), key=lambda a: a.id):
-        if not private_visible(actor, other):
+        if other is not actor and sees_actor(actor, other, body_visible, radius):
+            direct.add(other.id)
+        elif other is not actor and other.id not in (scouted_actors or ()):
             continue
-        if other.behaviour.get("training") and other.owner != actor.id:
+        elif (not private_visible(actor, other)
+              or other.behaviour.get("training") and other.owner != actor.id):
+            # Self and scouting don't use the ordinary sight radius.
+            # Both still respect instancing and ownership.
             continue
-        if other is not actor:
-            if sees_actor(actor, other, body_visible, radius):
-                direct.add(other.id)
-            elif other.id not in (scouted_actors or ()):
-                continue
         entry = {"id": other.id, "x": other.x, "y": other.y,
                  "glyph": glyphs.get("actor-jacked" if other.stance == "jacked" else "actor-self" if other is actor else "actor-drone" if other.kind == "drone" else "actor-npc" if other.kind == "npc" else "actor-player", "@"),
                  "role": "player_self" if other is actor else "npc_"+(other.faction or "neutral") if other.kind != "player" else "player_hostile" if other.marked else content.factions[other.faction].colour if other.faction in content.factions else "player_neutral", "stance": other.stance}

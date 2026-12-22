@@ -140,11 +140,9 @@ def private_visible(observer: Actor, target: Actor) -> bool:
 
 
 def sees_actor(observer: Actor, target: Actor, visible: set[Tile], radius: int) -> bool:
-    if not private_visible(observer, target):
+    if target.position not in visible or not private_visible(observer, target):
         return False
     if target.behaviour.get("training") and target.owner != observer.id:
-        return False
-    if target.position not in visible:
         return False
     limit = detection_limit(radius, target)
     return (observer.x - target.x) ** 2 + (observer.y - target.y) ** 2 <= limit ** 2
