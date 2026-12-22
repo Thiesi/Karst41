@@ -21,6 +21,7 @@ from karst41.server.world.zone import ZoneInstance
 # The largest street chart is 120 by 40. Bound input work independently
 # of the size or shape of an operator-supplied map.
 MAX_VISITS = 4800
+PASSING_TICKS = 2  # Game 5.2. One walking stride per guided walk.
 DIRECTIONS = ((1, 0, 'right'), (-1, 0, 'left'), (0, 1, 'down'), (0, -1, 'up'),
               (1, 1, 'down_right'), (-1, 1, 'down_left'),
               (1, -1, 'up_right'), (-1, -1, 'up_left'))
@@ -47,6 +48,8 @@ class Walk:
     desks: tuple[str, ...] = ()  # Fixed counters served by this posted job entrance.
     crowd: frozenset[Tile] = frozenset()  # Disclosed feet blocking the only route.
     wait_until: int = 0
+    passing: bool = False
+    gave_way: int = 0
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -299,7 +302,9 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
               walk: Walk, body: dict[str, Any]) -> Step | None:
     """Adjust to pedestrians in sight. Collision still belongs to move()."""
     occupied = {(a['x'], a['y']) for a in body['actors'] if a['id'] != actor.id}
-    if walk.yielded:
+    walk.passing = False
+    refused = walk.yielded
+    if refused:
         # A step can lose a race after the caller's last view. Replan
         # only if the *next* view shows a person on the step or across
         # its diagonal. No retry through an unexplained obstruction.
@@ -327,6 +332,16 @@ def next_step(zone: ZoneInstance, perception: Perception, actor: Actor,
         if (occupied.isdisjoint(((nx, ny), (nx, actor.y), (actor.x, ny)))
                 and (nx, ny) in actor.visible and not zone.tiles[zone.tile_id((nx, ny))].hazard):
             return walk.steps[0]
+        # Two people travelling abreast can race to turn in front
+        # of each other at every stride. Let a neighbour get ahead
+        # before changing direction again. Check for a gap each tick.
+        if (not refused and walk.detours and walk.gave_way < PASSING_TICKS
+                and nx != actor.x and ny != actor.y
+                and any(t in occupied and t in actor.visible and t not in closed
+                        for t in ((nx, ny), (nx, actor.y), (actor.x, ny)))):
+            walk.gave_way += 1
+            walk.passing = True
+            return None
         walk.detours += 1
         if walk.detours > 6:
             return None

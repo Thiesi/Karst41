@@ -516,6 +516,9 @@ class ZoneSimulation:
             return
         zone = self.world.zones[walk.zone]
         step = on_foot.next_step(zone, avatar.perception, actor, walk, body)
+        if walk.passing:
+            self.published.pop(session.id, None)
+            return
         if walk.crowd:
             # Game 5.2. Hold for up to one second on the pavement.
             # No reserved step. On any opening, recheck as usual.
@@ -661,7 +664,7 @@ class ZoneSimulation:
         if walk := avatar.walking:
             body["walking"] = {"title": walk.title,
                                "trail": [list(tile) for tile, _ in walk.steps[:7]]}
-            if walk.crowd:
+            if walk.crowd or walk.passing:
                 body["walking"]["waiting"] = True
             if pace := keymap.bindings.get("walk_pace"):
                 body["walking"].update(pace=key_name(pace[0]), running=walk.running)

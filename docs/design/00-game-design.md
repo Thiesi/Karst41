@@ -346,6 +346,12 @@ at the next street view. Only detour if the caller now sees a body
 on the step or across its diagonal. Otherwise stop. Keep the same
 limit of six detours on a walk. No swaps or extra steps.
 
+After one detour, if a visible person crosses the next diagonal,
+give way for up to one walking stride, two ticks in total per
+walk. Check again on each tick. Resume on the first opening or
+take a normal detour at the limit. No waiting on a refused move
+here. Every interrupt above still applies.
+
 If the route is blocked only by a visible neighbour within one
 step, allow one second (ten ticks) for room. Show the wait. Keep
 the same interrupts including Esc and damage. Never reserve a

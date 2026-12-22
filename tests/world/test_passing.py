@@ -1,4 +1,4 @@
-"""Game 5.2. Two guided walks between the same two tram platforms."""
+"""Game 5.2. Two guided walks. Oncoming and bound for the same stairs."""
 from pathlib import Path
 
 import pytest
@@ -91,3 +91,64 @@ def test_dont_probe_an_unexplained_refusal(city: ContentTree, monkeypatch: pytes
     assert r.actor.position == (24, 15) and attempts == 1
     assert not r.avatar.walking
     assert "No clear path" in r.screen()
+
+
+@pytest.mark.parametrize('residents,stop', [
+    (False, ''), (True, ''), (False, 'escape'), (False, 'hurt'),
+])
+def test_5_2_walk_abreast_from_clinic_row_to_the_neon_stair(
+        city: ContentTree, residents: bool, stop: str) -> None:
+    # Walk fourteen. On the outer curve we used to spend all six
+    # detours on each other, even with no one else in the Plaza.
+    r = Reader(city, 'core-plaza', (87, 2), residents=residents, errand=True)
+    g = r.game
+    peer = g.connect({'user_id': 2, 'handle': 'Wax', 'node_name': 'P2'}, width=132, height=50)
+    create(g, peer, name='Wax', card='none')
+    place(g, peer, 'core-plaza', (88, 2))
+    g.commit_commerce()
+    sim = r.manager.sim
+    other = sim.avatars[peer.session.user_id]
+    r.manager.players[peer.session.player_id].progress['errand'] = True
+
+    def step() -> None:
+        a, b = r.actor.position, other.actor.position
+        r.advance()
+        g.frames_for(peer)
+        peer.send(Frame('ack', {'rev': peer.session.view_revision}))
+        assert r.actor.position not in (b, other.actor.position)
+        assert on_foot.distance(r.actor.position, a) <= 1
+        assert on_foot.distance(other.actor.position, b) <= 1
+
+    for _ in range(10):
+        step()
+    r.actor.stamina, other.actor.stamina = 70, 77
+    for caller in (r.client, peer):
+        caller.send(Frame('intent', {'name': 'walk_route', 'args': {}}))
+    step()
+    inside, outside = r.avatar.walking, other.walking
+    assert inside and outside
+    step()
+    for caller in (r.client, peer):
+        caller.send(Frame('intent', {'name': 'walk_pace', 'args': {}}))
+    for _ in range(125):
+        if not (r.avatar.walking or other.walking):
+            break
+        if outside.passing:
+            assert sim.street_body(peer.session)['walking']['waiting']
+            if stop:
+                here = other.actor.position
+                if stop == 'hurt':
+                    other.actor.health -= 1
+                else:
+                    peer.send(Frame('key', {'k': stop, 't': 0}))
+                step()
+                assert not other.walking and other.actor.position == here
+                return
+        step()
+    assert not stop and not (r.avatar.walking or other.walking)
+    assert 0 < outside.gave_way <= 2 and max(inside.detours, outside.detours) <= 6
+    for av, caller in ((r.avatar, r.client), (other, peer)):
+        assert av.actor.zone == 'core-plaza'
+        assert on_foot.distance(av.actor.position, (62, 37)) == 1
+        assert sim.street_body(caller.session)['focus']['label'] == 'Sodium Row'
+        assert not any('No clear path' in item['text'] for item in caller.session.log_ring)
