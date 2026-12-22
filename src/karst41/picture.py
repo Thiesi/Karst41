@@ -223,7 +223,9 @@ def album(pictures: dict[str, Picture]) -> dict[str, dict[str, Any]]:
             fields["inks"] = _record(picture.inks)
             if picture.night:
                 fields["night"] = _record(picture.night)
-        fields["scan"] = b64encode(zlib.compress(raw, 7)).decode("ascii")
+        # The service does this once. Both zlib and zlib-ng need to leave
+        # room for the rest of the welcome at the supported Python versions.
+        fields["scan"] = b64encode(zlib.compress(raw, 9)).decode("ascii")
         result[name] = fields
     return result
 
