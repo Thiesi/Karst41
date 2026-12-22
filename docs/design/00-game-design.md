@@ -2715,6 +2715,12 @@ delivery can also wait if the recipient takes it in one action.
 Require the same carrier, item, order, attempt and point of
 handover. An intervening key, hit or step cancels the wait.
 
+A signed order can close while someone talks to its giver. Keep a
+specific unanswered greeting in step with that order. On settlement,
+give the worker the paid or unpaid reply for their own copy. Leave
+questions, papers and decisions alone. No extra meeting, report of
+another worker's wages or claim on behalf of the listener.
+
 **Local experiment only, pending adoption.** One optional public
 square per character on the lobby quilt. Wait for me, come back safe
 or I'm home. The permanent choice is made at the needles, announced

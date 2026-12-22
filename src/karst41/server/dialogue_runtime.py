@@ -56,6 +56,7 @@ class TalkerMenu:
     asked: str = ''
     topic: str = ''
     job: tuple[str, int] | None = None  # Only an unanswered, definite stage greeting.
+    order: str = ''  # This particular copy, not a previous one on the same board.
     checked: int = -1
 
 
@@ -1081,12 +1082,37 @@ class Dialogue:
                     return job, int(index)
         return None
 
+    def order_for(self, pid: str, talker: DialogueNode, job: tuple[str, int]) -> str:
+        """Bind the giver's greeting to the same worker's open order."""
+        template, index = job
+        spec = self.content.contracts[template]
+        if spec.giver != talker.id or not spec.signing or not spec.signing.paid:
+            return ''
+        for instance in self.core.contracts.state.engine.instances.values():
+            if (instance.template == template and instance.index == index
+                    and instance.state in ('active', 'complete') and pid not in instance.withdrawn
+                    and any(worker.player == pid for worker in instance.roster)):
+                return instance.id
+        return ''
+
+    def at_settlement(self, session: Session, screen: TalkerMenu) -> bool:
+        """Nobody else's wage, and no new meeting, menu or counter action."""
+        order = self.core.contracts.state.engine.instances.get(screen.order)
+        pid = session.player_id
+        if not order or order.state != 'turned_in' or pid in order.withdrawn or pid in self.game.deleting:
+            return False
+        signing = self.content.contracts[order.template].signing
+        if not signing:
+            return False
+        self.reply(session, signing.paid if pid in order.paid else signing.unpaid)
+        return True
+
     def change_of_job(self, session: Session, screen: TalkerMenu) -> bool:
         """Game 13.4. Someone else may bring in the parcel while you talk.
 
-        Only the ordinary current page for a later step of this same job
-        can replace a greeting. Don't interrupt an answer or a reading.
-        Never draw a random line or consume a visit on the caller's behalf.
+        Follow the later step or the committed close of the same job.
+        Don't interrupt an answer or a reading. Never draw a random line
+        or consume a visit on the caller's behalf.
         """
         if (not screen.job or session.id in self.reading or session.pending_prompts
                 or session.pace or self.commerce.pending):
@@ -1099,6 +1125,8 @@ class Dialogue:
         facts = self.facts(session, talker)
         job, index = screen.job
         step = facts.contracts.get(job, -1)
+        if step < 0 and screen.order:
+            return self.at_settlement(session, screen)
         if step <= index:
             return False
         next_line = page_line(talker, facts)
@@ -1124,6 +1152,7 @@ class Dialogue:
         screen.line, screen.printout = text, printout
         screen.topic = topic if topic and any(o.follow == topic for o in talker.offers) else ''
         screen.job = self.job_line(greeting)
+        screen.order = self.order_for(session.player_id, talker, screen.job) if screen.job else ''
         before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None and not screen.contact.lattice:

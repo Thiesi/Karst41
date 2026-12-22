@@ -215,9 +215,10 @@ def test_slips_are_checked_by_the_installed_content_validator() -> None:
                                                               shortcuts={'sodium-tin-halo': 'vesper'})},
                                      pitch=('bad\nline',), afterword=(' ',),
                                      signing=replace(signing, notes={'later': 'bad'},
-                                                     sealed='no-seal'))
+                                                     sealed='no-seal', unpaid=''))
     errors = str(validate(broken))
-    for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal', 'public jack'):
+    for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal',
+                  'public jack', 'settlement lines'):
         assert label in errors
 
 

@@ -1963,6 +1963,10 @@ class _Validator:
                 if not all(line.strip() and line.isascii() and line.isprintable() and len(line) <= limit
                            for line, limit in ((signing.where, 38), (signing.line, 125))):
                     self.report(*owner, "a signing needs short printable directions and a spoken line")
+                if (signing.paid or signing.unpaid) and not all(
+                        line.strip() and line.isascii() and line.isprintable() and len(line) <= 144
+                        for line in (signing.paid, signing.unpaid)):
+                    self.report(*owner, "a signing needs both short settlement lines or neither")
                 if not all(key in {stage.id for stage in con.stages}
                            and line.strip() and line.isascii() and line.isprintable() and len(line) <= 94
                            for key, line in signing.notes.items()):

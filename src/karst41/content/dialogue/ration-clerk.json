@@ -106,7 +106,7 @@
     },
     {
       "kind": "ask",
-      "label": "No print yet",
+      "label": "What if my thumb leaves no mark?",
       "hotkey": "n",
       "ref": "witness",
       "asks": "What if the print won't take?",

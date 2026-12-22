@@ -5,7 +5,7 @@ import pytest
 from karst41.content.loader import ContentTree
 from karst41.server.protocol import Frame
 from tests.character_helpers import place
-from tests.presentation.test_crew_paper import Table, tree
+from tests.presentation.test_crew_paper import JOBS, Table, tree
 from tests.server.test_316_stumble_batch import beside_vesper
 
 
@@ -95,6 +95,44 @@ def test_only_the_original_greeting_follows_a_successful_delivery(tree: ContentT
     else:
         assert page.line == before
     assert not any('My parcel. That hatch' in l['text'] for l in t.one.log_ring)
+
+
+@pytest.mark.parametrize('which', range(4))
+@pytest.mark.parametrize('worker', ['paid', 'no-step', 'helper', 'asked'])
+def test_the_giver_finishes_the_sentence_inside_the_same_conversation(
+    tree: ContentTree, which: int, worker: str,
+) -> None:
+    t = Table(tree, which)
+    if worker == 'helper':
+        t.owner.state.engine.completed[t.pb].add(JOBS[which])
+    iid = t.start()
+    t.complete(iid, t.pa, *([t.pb] if worker != 'no-step' else []))
+    t.key(t.two, 'b')
+    g = t.game
+    beside_vesper(g, t.b)
+    press(t, 'e', carrying=True)
+    g.commit_commerce()
+    page = g.core.dialogue.menus[t.two.id]
+    assert page.order == iid
+    if worker == 'asked':
+        press(t, 'r', carrying=True)
+        assert page.asked and not page.order
+    first = page.line
+    for fail in (True, False):
+        t.owner.claim(iid, t.pa)
+        assert page.line == first
+        assert g.commit_commerce(error=fail)
+        g.step(3)
+        if fail:
+            assert page.line == first
+    signing = tree.contracts[JOBS[which]].signing
+    assert signing and signing.paid != signing.unpaid
+    expected = first if worker == 'asked' else signing.paid if worker == 'paid' else signing.unpaid
+    assert g.core.dialogue.menus[t.two.id] is page and page.line == expected
+    assert sum(expected in record['text'] for record in t.two.log_ring) == 1
+    assert not any(expected in record['text'] for record in t.one.log_ring)
+    assert (t.pb in t.owner.state.engine.instances[iid].paid) == (worker in ('paid', 'asked'))
+    assert t.two.id not in t.panels.menus and not page.order
 
 
 @pytest.mark.parametrize('change', ['counter', 'speaker', 'attempt', 'key', 'delay', 'hit'])

@@ -1421,6 +1421,9 @@ class Signing:
     """Handwritten on the counterfoil. Index by current stage only."""
     sealed: str = ""
     """Optional alternate picture until the assignment is complete."""
+    paid: str = ""
+    unpaid: str = ""
+    """The giver's aside when a crewmate settles during the greeting."""
 
 
 @dataclass(frozen=True)
