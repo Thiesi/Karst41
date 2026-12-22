@@ -102,6 +102,12 @@ class Contracts:
                 self.decorate(session, document)
                 if self.dialogue:
                     self.dialogue.lines_on_map(session, presence, document)
+            elif ((document.get('circuit') or {}).get('page') == 'room'
+                  and isinstance(body.get('room'), dict) and not body.get('observation_label')):
+                # Retain this reader's copy beside the files. A public
+                # counterfoil costs no lift and opens no private source.
+                if lines := self.exhibit(session.player_id, presence, body['room'].get('id')):
+                    document['circuit']['exhibit'] = lines
             return kind, document
         self.lat.encounters.view = network_view
         self.board_tiles: list[tuple[str, str, tuple[int, int]]] | None = None  # #364: contract boards, for the turn-in route.

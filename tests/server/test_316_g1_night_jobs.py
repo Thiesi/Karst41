@@ -221,6 +221,13 @@ def test_only_the_runner_who_files_the_line_gets_the_counterfoil(content):
     assert owner.state.journal[pid]['halo-tally']['asset'] == 'lattice-halo-tally'
     assert not owner.exhibit(pid, p, 'r-foyer')
     assert all(not data.get('recorded') for data in seen['room']['data'])
+    # Opening E changes the presentation, not the right to see the receipt.
+    for client, presence, filed in ((reader, p, True), (second, other, False)):
+        intent(game, client, 'interact')
+        kind, panel = lat.encounters.view(client.session, presence, lat.view(client.session, presence))
+        assert kind == 'menu' and panel['circuit']['page'] == 'room'
+        assert (panel['circuit'].get('exhibit') == text) is filed
+        assert ('00416' in str(panel)) is filed
 
 
 def test_failed_ledger_write_leaves_neither_a_claim_nor_an_excerpt(content):

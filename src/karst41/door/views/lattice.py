@@ -478,7 +478,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     building = room is None and spacing >= 4  # Room for ╔═╗ ║T║ ╚═╝; else ▐T▌ (l.595-598).
     boxes = (plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height)
              if room is not None and body.get("floor_plan") else None)
-    if boxes is not None and isinstance(room, dict) and places_fit(body, boxes, glyphs):
+    if boxes is not None and isinstance(room, dict):
         # #350 4d (presentation lead, canon :621): where the plan has rows to
         # spare, every ICE gets its counter line. The details area grows into
         # the plan one row at a time, only while every box still shows its
@@ -487,7 +487,17 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
         wanted = sum(len(group)+len(counter_rows(row, area.width-2))
                      for group, row in zip(ice_lines(room_ice, me.get("target"), glyphs, area.width-2), room_ice))
         wanted += 1 if room.get("data") or room.get("controls") else 0
-        while area.height-graph_height-caption_rows < wanted:
+        if (field and not room.get('cutaway') and not body.get('wire_lesson')
+                and any(c.get('drawing') for c in cells)):
+            # Use vacant rows below the details for the printed contacts.
+            # Reserve every exit, ICE state, counter and inspection first.
+            needed = wanted + int(bool(room.get('read')) and not room_ice)
+            taller = area.height-caption_rows-max(2, needed)
+            if taller > graph_height:
+                expanded = plan_boxes(cells, area.x+1, area.y, area.width-2, taller)
+                if expanded and expanded != boxes:
+                    graph_height, boxes = taller, expanded
+        while area.height-graph_height-caption_rows < wanted and places_fit(body, boxes, glyphs):
             smaller = plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height-1)
             if smaller is None or not places_fit(body, smaller, glyphs):
                 break
@@ -776,7 +786,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         if len(beacons) > 1:
             label = truncate(label, 16)+f" +{len(beacons)-1}"
         near.append((label, "player_crew"))
-    crew = body.get('crew', [])
+    crew = [r for r in body.get('crew', []) if not r.get('self')]
     if crew:
         near.append(('CREW / G', 'player_crew'))
         for member in crew[:2]:

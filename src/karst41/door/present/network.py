@@ -19,6 +19,7 @@ Boxes = dict[str, tuple[int, int, int, int]]
 DARK = "wire_depth"
 SLOT = "wire_seat"
 CURRENT = "wire_pearl"
+FILED = "You have the public lines. No lift needed."
 
 
 def centered(text: str, width: int) -> str:
@@ -223,9 +224,14 @@ def counterfoil(buf: CellBuffer, lines: list[str], space: Rect, palette: Palette
         if margin >= 2:
             for i in (x-margin, x+w+margin-1):
                 buf.put(i, y+j, "·", stamp)
-    note = "Journal upstairs   Q then J"
+    full = y+h+1 < space.bottom and space.width >= display_width(FILED)
+    short = "No lift needed. Upstairs Q then J"
+    note = ("Journal upstairs   Q then J" if full or space.width < display_width(short)
+            else short)
     if y+h < space.bottom and space.width >= display_width(note):
         buf.put(x-margin, y+h, note, palette.style(CURRENT, bg=DARK))
+    if full:
+        buf.put(x-margin, y+h+1, FILED, palette.style("paper_light", bg=DARK))
     return True
 
 
@@ -271,11 +277,16 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
             return
         rows = [(glyphs['lattice-cell-uplink'] + ' Uplink   ' + glyphs['lattice-cell-gated'] + ' Gated', 'text'),
                 (glyphs['lattice-core-left']+example+glyphs['lattice-core-right']+' Core  E Inspect', CURRENT)]
-    if not rows or len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
+    drawing = cell.get('drawing') if room else None
+    if not rows:
+        if paint and drawing:
+            paint.pictures.draw(buf, drawing, space)
+        return
+    if len(rows) > space.height or any(display_width(s) > w for s, _ in rows):
         return
     y = space.y+(space.height-len(rows))//2
     spare = space.height - len(rows)
-    if (paint and room and not room.get('ice') and spare >= 2 and (drawing := cell.get('drawing'))
+    if (paint and drawing and spare >= 2
             and paint.pictures.draw(buf, drawing, Rect(x, space.y, w, spare))):
         y = space.y+spare
         x += (w-max(display_width(s) for s, _ in rows))//2
@@ -455,8 +466,10 @@ def panels(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             buf.put(x+w-1, y+i, '▐', rim)
         title = ('@ ' if active else '') + name.upper()
         letter = CURRENT if palette.tier == '16' else fg
-        buf.put(x+1, y, centered(title, w-2), palette.style(letter, bg=fill, reverse=active))
-        if peer := presence(body, cid):
+        peer = presence(body, cid)
+        label = centered(title, w-2-int(bool(peer)))
+        buf.put(x+1, y, label, palette.style(letter, bg=fill, reverse=active))
+        if peer:
             buf.put(x+w-2, y, '♦', palette.style(peer, bg=fill))
         # As in the original plan, all the places have to fit. Otherwise
         # draw the contacts and the current data, which remain actionable.
@@ -555,6 +568,8 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
     # The first line is shown separately. Keep every detail and row of
     # a normal dialog. A short document can be read whole as one page.
     detail = str(body['detail']).removeprefix(info['stats']).strip()
+    ticket = info.get('exhibit')
+    filed = FILED if ticket else ""
     size = 38 if width >= 92 and rect.height >= 23 else 20
     candidates = [size, 20, 0] if info['seal'] and not rig else [0]
     for w in dict.fromkeys(candidates):
@@ -570,10 +585,12 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
         caption = [] if read else wire.wrapped(detail, col)
         prose = transcript(labels, col) if read else labels
         warnings = [line for item in alert for line in wire.wrapped(item, col)]
+        if display_width(filed) > col:
+            continue
         if (display_width(help_line) > col or any(display_width(s) > col for s in (*caption, *prose, *warnings))):
             continue
         gap = int(bool(warnings)) + int(bool(caption))
-        needed = len(prose) + len(warnings) + gap + len(caption) + 2
+        needed = len(prose) + len(warnings) + gap + len(caption) + 2 + int(bool(filed))
         if needed <= rect.height-3:
             break
     else:
@@ -591,8 +608,17 @@ def console(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
     if w:
         height = 18 if w == 38 else 9
         top = min(y+max(0, (needed-height)//2), rect.bottom-height)
-        paint.pictures.draw(buf, info['seal'], Rect(left, top, w, height))
+        box = Rect(left, top, w, height)
+        if ticket and w == 38:
+            # Put the two time stamps in the paper coming out of the reader.
+            stub = Rect(left, top+height-7, w, 7)
+            if counterfoil(buf, ticket, stub, palette):
+                box = Rect(left, top, w, height-7)
+        paint.pictures.draw(buf, info['seal'], box)
     y += min(4, spare//3)
+    if filed:
+        buf.put(x, y, filed, palette.style(CURRENT, bg=DARK))
+        y += 1
     for line in warnings:
         buf.put(x, y, line, palette.style('warning', bg=DARK))
         y += 1

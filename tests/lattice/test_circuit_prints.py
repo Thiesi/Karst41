@@ -157,13 +157,55 @@ def test_read_a_public_insert_then_see_the_barrier_before_touching_it(content: A
     menu = view(game, client, p)
     assert 'Turnstile blocks this file' in menu['body']['detail']
     assert 'reading' not in menu['body']
+    assert 'exhibit' not in menu['body']['circuit']
     assert not p.procedure and not p.target
     assert all(not i.activations.get(p.player_id) for i in game.core.lattice.encounters.defenders(p))
     # A legal excerpt is not a lift or a change to the ICE.
     record = {'asset': 'lattice-halo-tally', 'location': {'core': p.core, 'room': p.room}}
     game.core.contracts.state.journal[p.player_id] = {'halo-tally': record}
     intent(game, client, 'menu_close')
-    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Civic Hall Annex', 'Turnstile', 'Q then J'))
+    drawn(content, view(game, client, p), ('14.06', '14.07', '00416', 'Civic Hall Annex', 'Turnstile', 'Q then J',
+                                     'No lift needed.'))
+    intent(game, client, 'interact')
+    receipt = view(game, client, p)
+    assert '00416' in receipt['body']['circuit']['exhibit'][1]
+    drawn(content, receipt, ('No lift needed.', 'targets Turnstile', 'Turnstile blocks passage',
+                             'Personhood records', 'TRACE', 'Esc/B'))
+    intent(game, client, 'menu_cursor', delta=1)
+    drawn(content, view(game, client, p), ('No lift needed.', 'Turnstile blocks this file', 'Esc/B'))
+    assert not p.procedure and not p.target
+    assert all(not i.activations.get(p.player_id) for i in game.core.lattice.encounters.defenders(p))
+
+
+def test_the_five_drawers_fit_before_the_public_caption(content: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    game = HeadlessServer(content, character_state={})
+    client = game.connect()
+    create(game, client, archetype=0, card='none')
+    place(game, client, 'core-plaza', (30, 5))
+    p = jack(game, client)
+    p.cell = 'lat-core-c14'
+    intent(game, client, 'lat.enter', core='lat-civic-ledger')
+    index = view(game, client, p)
+    model = display(content, 120, 36, tier="256")
+    art = model.paint.pictures
+    art.sources = content.pictures
+    draw = art.draw
+    painted: dict[str, int] = {}
+
+    def record(buffer: Any, key: str, rect: Any, *args: Any, **kwargs: Any) -> bool:
+        if draw(buffer, key, rect, *args, **kwargs):
+            painted[key] = rect.height
+            return True
+        return False
+
+    monkeypatch.setattr(art, 'draw', record)
+    model.receive(Frame('view', index), 1)
+    term = FakeTerminal(120, 36)
+    term.write(model.render(2)[0])
+    assert all(painted.get(cell['drawing'], 0) >= 3 for cell in index['body']['cells'])
+    assert 'Read the notice' in term.screen_text()
+    assert '→ Registry foyer' in term.screen_text() and '↓ Hall panel' in term.screen_text()
+    assert term.cell(119, 35) == ' '
 
 
 def test_the_bar_under_the_bar_gives_a_live_price_not_the_page(content: Any) -> None:
