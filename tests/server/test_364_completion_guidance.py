@@ -31,6 +31,7 @@ from typing import Any
 import pytest
 
 from karst41.content.loader import load_content
+from karst41.server.paced import reading_ticks
 from karst41.server.protocol import Frame
 from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
@@ -147,12 +148,25 @@ def test_the_objective_text_is_the_panels_own():
     assert panels.turn_in(job(run)) == TURN_IN  # One function for the panel's Next line and the HUD.
 
 
+def without_receipt(content: Any) -> None:
+    """Keep the original timing check for a job with no paced beat."""
+    for name in (HACK, 'vesper-local-survey'):
+        job = content.contracts[name]
+        content.contracts[name] = replace(job, post_route=False, stages=(
+            replace(job.stages[0], receipt_line=''),))
+
+
+@pytest.mark.parametrize('edit', [None, without_receipt])
 @pytest.mark.parametrize('room', sorted(DRAWS))
-def test_the_completion_line_comes_once(room):
-    run = runner(DRAWS[room])
+def test_the_completion_line_comes_once(room, edit):
+    run = runner(DRAWS[room], edit=edit)
     complete_hack(run, room)
     run.game.step(10)
     run.game.commit_commerce()
+    if edit is None:
+        receipt = job(run).stages[-1].stage.receipt_line
+        assert logged(run).count(receipt) == 1 and COMPLETE not in logged(run)
+        run.game.step(reading_ticks(receipt))
     assert logged(run).count(COMPLETE) == 1, logged(run)
     jack_out(run)
     zone_body(run)
@@ -235,10 +249,11 @@ def test_a_story_job_from_a_giver_with_no_board_gets_the_text_row_only(zone):
     assert not objective.get('route') and not objective.get('marks'), objective
 
 
-def test_on_an_action_job_the_line_follows_objective_recorded():
+@pytest.mark.parametrize('edit', [None, without_receipt])
+def test_on_an_action_job_the_line_follows_objective_recorded(edit):
     """The presentation lead's build note (7386705481): on an action job's last
     stage, "Objective recorded." then this line, so the status row keeps it."""
-    run = runner('o-364-survey', 'vesper-local-survey')
+    run = runner('o-364-survey', 'vesper-local-survey', edit=edit)
     zone = run.game.core.world.zones['vatside-clinics']
     tile = zone.objects['clinic-public-west'].spec.tile
     beside = next((tile[0]+dx, tile[1]+dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
@@ -255,6 +270,14 @@ def test_on_an_action_job_the_line_follows_objective_recorded():
     run.game.commit_commerce()
     lines = logged(run)
     assert job(run).state == 'complete', lines
+    if edit is None:
+        receipt = job(run).stages[-1].stage.receipt_line
+        assert lines.count(receipt) == 1 and 'Objective recorded.' not in lines and COMPLETE not in lines
+        run.game.step(reading_ticks(receipt))
+        assert logged(run).count('Objective recorded.') == 1 and COMPLETE not in logged(run)
+        run.game.step(reading_ticks('Objective recorded.'))
+        lines = logged(run)
+        assert lines.index(receipt) < lines.index('Objective recorded.')
     assert lines.count(COMPLETE) == 1 and lines.index('Objective recorded.') < lines.index(COMPLETE), lines
     assert zone_body(run)['objective']['next_action'] == TURN_IN
 

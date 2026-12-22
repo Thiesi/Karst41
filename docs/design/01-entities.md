@@ -588,6 +588,19 @@ nothing: they pass through and the remaining lines keep their timing.
 Every other participant gets the receipt line and the notices at once,
 without the speech.
 `consequence` supplies the contract card's compact operational summary.
+
+The living city experiment adds optional `post_route` to an ordinary
+timed commission. This is permission to print the addresses in the
+selected route before anyone signs. The author supplies the pitch, public
+illustration, consequence and a final stage receipt. A story, event,
+service, choice of approaches or personal publication cannot opt in.
+Publish display names from the template only. No live condition at
+the stop and no name behind a cover is on sale. Draw with the very
+same offer, approach and roster size as acceptance. The preview has no
+side effect. The timed copy quotes the final stage on the accepted job.
+It leaves Done on the ordinary cleanup schedule. It grants no permanent
+story entry, evidence, goods or additional standing.
+
 Evidence records add `question` and `next_action`; acquisition stores the
 verified location and UTC observation time separately from the source's
 claim. Optional source prose grants no additional progress.

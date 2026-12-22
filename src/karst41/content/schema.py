@@ -1462,6 +1462,8 @@ class ContractTemplate:
     signing: Signing | None = None
     tallies: dict[str, tuple[str, ...]] = field(default_factory=dict)
     """Short lines for the intervening counts of a multi-target story stage."""
+    post_route: bool = False
+    """Publish this board job's addresses and counts before taking a slot."""
 
 
 @dataclass(frozen=True)

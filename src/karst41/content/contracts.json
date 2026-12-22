@@ -385,6 +385,7 @@
     },
     {
       "id": "vesper-local-fetch",
+      "post_route": true,
       "name": "Sealed local delivery",
       "faction": "vesper",
       "type": "fetch",
@@ -401,7 +402,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "vesper-local-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "Something hot slides against the cord."
         },
         {
           "id": "deliver",
@@ -415,8 +417,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "vesper-local-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "A hand takes the tin. The empty one comes back washed."
         }
       ],
       "reward": {
@@ -428,10 +431,15 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"I pack lunch for the late shift at the Precinct. Put this through the slot.\""
+      ],
+      "illustration": "slip-cord"
     },
     {
       "id": "vesper-local-hack",
+      "post_route": true,
       "name": "Audit the local cabinet",
       "faction": "vesper",
       "type": "hack",
@@ -459,7 +467,8 @@
               "core": "lat-civic-ledger",
               "room": "r-records"
             }
-          ]
+          ],
+          "receipt_line": "The sill on the plan has six little crosses for waiting feet."
         }
       ],
       "reward": {
@@ -471,10 +480,25 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Enter only. Leave the data. Mind your body at the jack.",
+      "pitch": [
+        "\"See if the Ledger still gives the Halo a front step. We've never had one.\""
+      ],
+      "illustration": "slip-query",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "shortcuts": {
+            "sodium-tin-halo": "halo-market-board"
+          },
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
+        }
+      }
     },
     {
       "id": "vesper-local-escort",
+      "post_route": true,
       "name": "Walk the local courier",
       "faction": "vesper",
       "type": "escort",
@@ -491,12 +515,13 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "vesper-local-escort:walk",
-          "label": "E beside each willing courier; walk to the labelled counter",
+          "label": "Meet each courier and walk to Wake Hall",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
             "object": "vantongeren-desk"
-          }
+          },
+          "receipt_line": "The lid comes off. A ring of cups knocks against the pail."
         }
       ],
       "reward": {
@@ -508,10 +533,22 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Only your party can lead them. Wait for them at the desk.",
+      "pitch": [
+        "\"The Hall orders tea by the bucket. Don't let it cool on the pavement.\""
+      ],
+      "illustration": "under-backbar",
+      "leads": {
+        "walk": {
+          "zone": "vatside-clinics",
+          "sign": "Complaints",
+          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+        }
+      }
     },
     {
       "id": "vesper-local-clear",
+      "post_route": true,
       "name": "Clear the service approach",
       "faction": "vesper",
       "type": "clear",
@@ -528,9 +565,10 @@
           "input": "interact",
           "completion": "defeated",
           "receipt_key": "vesper-local-clear:clear",
-          "label": "Clear the mission drones on the contested service approach",
+          "label": "Stop the maintenance drones",
           "quantity": 3,
-          "resolution": "lethal"
+          "resolution": "lethal",
+          "receipt_line": "Through the settling grit you can read the start of a hopscotch."
         }
       ],
       "reward": {
@@ -542,10 +580,22 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Contested street. They hit back. Only your job gets credit.",
+      "pitch": [
+        "\"The sweepers keep tearing the chalk off the pavement. Watch the wheels.\""
+      ],
+      "illustration": "under-scrap",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      }
     },
     {
       "id": "vesper-local-plant",
+      "post_route": true,
       "name": "Mark the service approaches",
       "faction": "vesper",
       "type": "plant",
@@ -562,7 +612,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "vesper-local-plant:collect",
-          "label": "Collect the bound supply"
+          "label": "Collect the route marker",
+          "receipt_line": "The paper peels off the back in one piece."
         },
         {
           "id": "plant",
@@ -589,7 +640,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "Down by the skirting a little wheel lights up in blue."
         }
       ],
       "reward": {
@@ -601,11 +653,16 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Stay still while the marker sets.",
+      "pitch": [
+        "\"Fix these low. The woman who brings our ice has both hands on the cart.\""
+      ],
+      "illustration": "under-press"
     },
     {
       "id": "vesper-local-survey",
-      "name": "Read the three notice seals",
+      "post_route": true,
+      "name": "Read the notice seals",
       "faction": "vesper",
       "type": "survey",
       "stages": [
@@ -620,7 +677,7 @@
           "input": "inspect",
           "completion": "recorded",
           "receipt_key": "vesper-local-survey:read",
-          "label": "Inspect the selected notice seals",
+          "label": "Inspect the notice seal",
           "target_pool": [
             {
               "kind": "zone_object",
@@ -632,7 +689,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "The seal has a tiny clock face. Someone has inked in a glass."
         }
       ],
       "reward": {
@@ -644,7 +702,11 @@
         "standing": {},
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Another reader cannot take your seal.",
+      "pitch": [
+        "\"I pay to post the Halo hours. Tell me whose stamp goes on top.\""
+      ],
+      "illustration": "under-roll"
     },
     {
       "id": "hal-s1-1-recovery",
@@ -2777,7 +2839,8 @@
     },
     {
       "id": "halvard-commission-hack",
-      "name": "Halvard: audit the local cabinet",
+      "post_route": true,
+      "name": "Halvard: head count",
       "faction": "halvard",
       "type": "hack",
       "stages": [
@@ -2804,7 +2867,8 @@
               "core": "lat-civic-ledger",
               "room": "r-records"
             }
-          ]
+          ],
+          "receipt_line": "The tally includes a place for the person taking the tally."
         }
       ],
       "reward": {
@@ -2818,11 +2882,26 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Enter only. Leave the data. Mind your body at the jack.",
+      "pitch": [
+        "\"Our fire drill turns up a spare helmet. Check the register at the Ledger.\""
+      ],
+      "illustration": "seal-halvard",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "shortcuts": {
+            "sodium-tin-halo": "halo-market-board"
+          },
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
+        }
+      }
     },
     {
       "id": "halvard-commission-plant",
-      "name": "Halvard: mark the service approaches",
+      "post_route": true,
+      "name": "Halvard: the low door",
       "faction": "halvard",
       "type": "plant",
       "stages": [
@@ -2838,7 +2917,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "halvard-commission-plant:collect",
-          "label": "Collect the bound supply"
+          "label": "Collect the route marker",
+          "receipt_line": "The marker has a soft rubber lip."
         },
         {
           "id": "plant",
@@ -2865,7 +2945,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "Two stripes come up in amber. The top one crosses an old dent."
         }
       ],
       "reward": {
@@ -2879,11 +2960,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Stay still while the marker sets.",
+      "pitch": [
+        "\"We keep finding dents at head height. Mark the route for the tall ones.\""
+      ],
+      "illustration": "seal-halvard"
     },
     {
       "id": "halvard-commission-clear",
-      "name": "Halvard: clear the service approach",
+      "post_route": true,
+      "name": "Halvard: loose wire",
       "faction": "halvard",
       "type": "clear",
       "stages": [
@@ -2899,9 +2985,10 @@
           "input": "interact",
           "completion": "defeated",
           "receipt_key": "halvard-commission-clear:clear",
-          "label": "Clear the mission drones on the contested service approach",
+          "label": "Stop the maintenance drones",
           "quantity": 3,
-          "resolution": "lethal"
+          "resolution": "lethal",
+          "receipt_line": "The last wheel lets go of a long curl of copper."
         }
       ],
       "reward": {
@@ -2915,11 +3002,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Contested street. They hit back. Only your job gets credit.",
+      "pitch": [
+        "\"Our night man hears wire winding up in the sweepers. Stop them at the office.\""
+      ],
+      "illustration": "seal-halvard",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      }
     },
     {
       "id": "sablier-commission-fetch",
-      "name": "Sablier: sealed local delivery",
+      "post_route": true,
+      "name": "Sablier: three teeth",
       "faction": "sablier",
       "type": "fetch",
       "stages": [
@@ -2935,7 +3034,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "sablier-commission-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "You feel three hard little points through the wrapping."
         },
         {
           "id": "deliver",
@@ -2949,8 +3049,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "sablier-commission-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "The desk punches a hole through a drawing of a jaw."
         }
       ],
       "reward": {
@@ -2964,11 +3065,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"The Precinct wants proof we're fitting the right mouths. Seal stays on.\""
+      ],
+      "illustration": "seal-sablier"
     },
     {
       "id": "sablier-commission-escort",
-      "name": "Sablier: walk the local courier",
+      "post_route": true,
+      "name": "Sablier: warm freight",
       "faction": "sablier",
       "type": "escort",
       "stages": [
@@ -2984,12 +3090,13 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "sablier-commission-escort:walk",
-          "label": "E beside each willing courier; walk to the labelled counter",
+          "label": "Meet each courier and walk to Wake Hall",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
             "object": "vantongeren-desk"
-          }
+          },
+          "receipt_line": "On the lid someone writes the minute in grease pencil."
         }
       ],
       "reward": {
@@ -3003,11 +3110,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Only your party can lead them. Wait for them at the desk.",
+      "pitch": [
+        "\"Milk for the night shift. Stay with the delivery right up to the Hall desk.\""
+      ],
+      "illustration": "seal-sablier",
+      "leads": {
+        "walk": {
+          "zone": "vatside-clinics",
+          "sign": "Complaints",
+          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+        }
+      }
     },
     {
       "id": "sablier-commission-survey",
-      "name": "Sablier: read the three notice seals",
+      "post_route": true,
+      "name": "Sablier: clean print",
       "faction": "sablier",
       "type": "survey",
       "stages": [
@@ -3022,7 +3141,7 @@
           "input": "inspect",
           "completion": "recorded",
           "receipt_key": "sablier-commission-survey:read",
-          "label": "Inspect the selected notice seals",
+          "label": "Inspect the notice seal",
           "target_pool": [
             {
               "kind": "zone_object",
@@ -3034,7 +3153,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "Under the varnish a thumbprint stays bright as a fish scale."
         }
       ],
       "reward": {
@@ -3048,11 +3168,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Another reader cannot take your seal.",
+      "pitch": [
+        "\"We scrub the counters twice a shift. Look at what the scrub leaves of a seal.\""
+      ],
+      "illustration": "seal-sablier"
     },
     {
       "id": "kestrel-commission-fetch",
-      "name": "Kestrel: sealed local delivery",
+      "post_route": true,
+      "name": "Kestrel: lost weight",
       "faction": "kestrel",
       "type": "fetch",
       "stages": [
@@ -3068,7 +3193,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "kestrel-commission-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "A square of lead pulls at the string."
         },
         {
           "id": "deliver",
@@ -3082,8 +3208,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "kestrel-commission-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "The counter sinks a fraction. The dial points just shy of one."
         }
       ],
       "reward": {
@@ -3097,11 +3224,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"The scales at the Precinct cost us a spoonful a sack. Take them a weight.\""
+      ],
+      "illustration": "seal-kestrel"
     },
     {
       "id": "kestrel-commission-escort",
-      "name": "Kestrel: walk the local courier",
+      "post_route": true,
+      "name": "Kestrel: first run",
       "faction": "kestrel",
       "type": "escort",
       "stages": [
@@ -3117,12 +3249,13 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "kestrel-commission-escort:walk",
-          "label": "E beside each willing courier; walk to the labelled counter",
+          "label": "Meet each courier and walk to Wake Hall",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
             "object": "vantongeren-desk"
-          }
+          },
+          "receipt_line": "The manifest lists lefts and rights under separate tariffs."
         }
       ],
       "reward": {
@@ -3136,11 +3269,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Only your party can lead them. Wait for them at the desk.",
+      "pitch": [
+        "\"Shoes for the new batch. Walk the consignment as far as the doctor.\""
+      ],
+      "illustration": "seal-kestrel",
+      "leads": {
+        "walk": {
+          "zone": "vatside-clinics",
+          "sign": "Complaints",
+          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+        }
+      }
     },
     {
       "id": "kestrel-commission-hack",
-      "name": "Kestrel: audit the local cabinet",
+      "post_route": true,
+      "name": "Kestrel: flour on paper",
       "faction": "kestrel",
       "type": "hack",
       "stages": [
@@ -3167,7 +3312,8 @@
               "core": "lat-civic-ledger",
               "room": "r-records"
             }
-          ]
+          ],
+          "receipt_line": "The entry for air in the sacks runs to a second page."
         }
       ],
       "reward": {
@@ -3181,11 +3327,26 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Enter only. Leave the data. Mind your body at the jack.",
+      "pitch": [
+        "\"We lose a loaf in ten between the mill and the books. Try the Ledger.\""
+      ],
+      "illustration": "seal-kestrel",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "shortcuts": {
+            "sodium-tin-halo": "halo-market-board"
+          },
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
+        }
+      }
     },
     {
       "id": "wardens-commission-clear",
-      "name": "Warden: clear the service approach",
+      "post_route": true,
+      "name": "Wardens: brass filings",
       "faction": "wardens",
       "type": "clear",
       "stages": [
@@ -3201,9 +3362,10 @@
           "input": "interact",
           "completion": "defeated",
           "receipt_key": "wardens-commission-clear:clear",
-          "label": "Clear four mission drones on the contested service approach",
+          "label": "Stop the maintenance drones",
           "quantity": 4,
-          "resolution": "lethal"
+          "resolution": "lethal",
+          "receipt_line": "A fan of brass keys drops out of the last brush."
         }
       ],
       "reward": {
@@ -3217,11 +3379,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Contested street. They hit back. Only your job gets credit.",
+      "pitch": [
+        "\"The office calls it wear. Take out the machines and look at the brushes.\""
+      ],
+      "illustration": "seal-wardens",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      }
     },
     {
       "id": "wardens-commission-survey",
-      "name": "Warden: read the three notice seals",
+      "post_route": true,
+      "name": "Wardens: second shift",
       "faction": "wardens",
       "type": "survey",
       "stages": [
@@ -3236,7 +3410,7 @@
           "input": "inspect",
           "completion": "recorded",
           "receipt_key": "wardens-commission-survey:read",
-          "label": "Inspect the selected notice seals",
+          "label": "Inspect the notice seal",
           "target_pool": [
             {
               "kind": "zone_object",
@@ -3248,7 +3422,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "The line is an eyelid. You need a slant of light to see it."
         }
       ],
       "reward": {
@@ -3262,11 +3437,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Another reader cannot take your seal.",
+      "pitch": [
+        "\"Our relief swears the seal is good. Check the little line under the date.\""
+      ],
+      "illustration": "seal-wardens"
     },
     {
       "id": "wardens-commission-escort",
-      "name": "Warden: walk the local courier",
+      "post_route": true,
+      "name": "Wardens: pension day",
       "faction": "wardens",
       "type": "escort",
       "stages": [
@@ -3282,12 +3462,13 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "wardens-commission-escort:walk",
-          "label": "E beside each willing courier; walk to the labelled counter",
+          "label": "Meet each courier and walk to Wake Hall",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
             "object": "vantongeren-desk"
-          }
+          },
+          "receipt_line": "A patch of dark cloth shows where a badge used to be."
         }
       ],
       "reward": {
@@ -3301,11 +3482,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Only your party can lead them. Wait for them at the desk.",
+      "pitch": [
+        "\"We send the Hall our old uniforms for blankets. Mind the pins on the way.\""
+      ],
+      "illustration": "seal-wardens",
+      "leads": {
+        "walk": {
+          "zone": "vatside-clinics",
+          "sign": "Complaints",
+          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+        }
+      }
     },
     {
       "id": "choir-commission-survey",
-      "name": "Choir: read the three notice seals",
+      "post_route": true,
+      "name": "Choir: a held note",
       "faction": "choir",
       "type": "survey",
       "stages": [
@@ -3320,7 +3513,7 @@
           "input": "inspect",
           "completion": "recorded",
           "receipt_key": "choir-commission-survey:read",
-          "label": "Inspect the selected notice seals",
+          "label": "Inspect the notice seal",
           "target_pool": [
             {
               "kind": "zone_object",
@@ -3332,7 +3525,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "The buzz dies. A lower note hangs on inside your teeth."
         }
       ],
       "reward": {
@@ -3346,11 +3540,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Another reader cannot take your seal.",
+      "pitch": [
+        "\"A seal has a sound if you read it slowly. Listen right to the end.\""
+      ],
+      "illustration": "seal-choir"
     },
     {
       "id": "choir-commission-plant",
-      "name": "Choir: mark the service approaches",
+      "post_route": true,
+      "name": "Choir: for the ear",
       "faction": "choir",
       "type": "plant",
       "stages": [
@@ -3366,7 +3565,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "choir-commission-plant:collect",
-          "label": "Collect the bound supply"
+          "label": "Collect the route marker",
+          "receipt_line": "Your wrist jumps once against the cardboard."
         },
         {
           "id": "plant",
@@ -3393,7 +3593,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "A small steady beat comes through the heel of your hand."
         }
       ],
       "reward": {
@@ -3407,11 +3608,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Stay still while the marker sets.",
+      "pitch": [
+        "\"Leave a marker where a hand can rest. The pilgrim we have in mind is deaf.\""
+      ],
+      "illustration": "seal-choir"
     },
     {
       "id": "choir-commission-hack",
-      "name": "Choir: audit the local cabinet",
+      "post_route": true,
+      "name": "Choir: breathing space",
       "faction": "choir",
       "type": "hack",
       "stages": [
@@ -3438,7 +3644,8 @@
               "core": "lat-civic-ledger",
               "room": "r-records"
             }
-          ]
+          ],
+          "receipt_line": "In the gap before the type comes up you hear your nose whistle."
         }
       ],
       "reward": {
@@ -3452,11 +3659,26 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Enter only. Leave the data. Mind your body at the jack.",
+      "pitch": [
+        "\"There is a pause when you enter the Ledger. Lend it a breath.\""
+      ],
+      "illustration": "seal-choir",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "shortcuts": {
+            "sodium-tin-halo": "halo-market-board"
+          },
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
+        }
+      }
     },
     {
       "id": "sable-commission-clear",
-      "name": "Sable: clear the service approach",
+      "post_route": true,
+      "name": "Sable: floor money",
       "faction": "sable",
       "type": "clear",
       "stages": [
@@ -3472,9 +3694,10 @@
           "input": "interact",
           "completion": "defeated",
           "receipt_key": "sable-commission-clear:clear",
-          "label": "Clear the mission drones on the contested service approach",
+          "label": "Stop the maintenance drones",
           "quantity": 3,
-          "resolution": "lethal"
+          "resolution": "lethal",
+          "receipt_line": "A little silver hoop rolls out. For a moment it stands on edge."
         }
       ],
       "reward": {
@@ -3488,11 +3711,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Contested street. They hit back. Only your job gets credit.",
+      "pitch": [
+        "\"I take my tips in rings. Take those sweepers out before they swallow the lot.\""
+      ],
+      "illustration": "seal-sable",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      }
     },
     {
       "id": "sable-commission-fetch",
-      "name": "Sable: sealed local delivery",
+      "post_route": true,
+      "name": "Sable: the honest box",
       "faction": "sable",
       "type": "fetch",
       "stages": [
@@ -3508,7 +3743,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "sable-commission-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "Someone has painted a row of smiles on the glass."
         },
         {
           "id": "deliver",
@@ -3522,8 +3758,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "sable-commission-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "A blind drops inside the parcel. The slot shuts."
         }
       ],
       "reward": {
@@ -3537,11 +3774,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"The desk gets its cut in a box with a window. Keep the window down.\""
+      ],
+      "illustration": "seal-sable"
     },
     {
       "id": "sable-commission-hack",
-      "name": "Sable: audit the local cabinet",
+      "post_route": true,
+      "name": "Sable: night rate",
       "faction": "sable",
       "type": "hack",
       "stages": [
@@ -3568,7 +3810,8 @@
               "core": "lat-civic-ledger",
               "room": "r-records"
             }
-          ]
+          ],
+          "receipt_line": "The night column is headed VOLUNTARY in a neat square hand."
         }
       ],
       "reward": {
@@ -3582,11 +3825,26 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Enter only. Leave the data. Mind your body at the jack.",
+      "pitch": [
+        "\"Our nurses work till dawn. Read what the Ledger calls those hours.\""
+      ],
+      "illustration": "seal-sable",
+      "leads": {
+        "audit": {
+          "zone": "core-plaza",
+          "sign": "Public jack 4",
+          "shortcuts": {
+            "sodium-tin-halo": "halo-market-board"
+          },
+          "text": "{jack} at public jack 4 in Meridian Plaza or the Halo market board. From the bar take the Core uplink, then five right to the Ledger."
+        }
+      }
     },
     {
       "id": "unmoored-commission-survey",
-      "name": "Unmoored: read the three notice seals",
+      "post_route": true,
+      "name": "Unmoored: read the rim",
       "faction": "unmoored",
       "type": "survey",
       "stages": [
@@ -3601,7 +3859,7 @@
           "input": "inspect",
           "completion": "recorded",
           "receipt_key": "unmoored-commission-survey:read",
-          "label": "Inspect the selected notice seals",
+          "label": "Inspect the notice seal",
           "target_pool": [
             {
               "kind": "zone_object",
@@ -3613,7 +3871,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "In letters smaller than grit you read ON LOAN."
         }
       ],
       "reward": {
@@ -3627,11 +3886,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Another reader cannot take your seal.",
+      "pitch": [
+        "\"They say the seal belongs to all of us. Read the edge where it bites.\""
+      ],
+      "illustration": "seal-unmoored"
     },
     {
       "id": "unmoored-commission-plant",
-      "name": "Unmoored: mark the service approaches",
+      "post_route": true,
+      "name": "Unmoored: free copies",
       "faction": "unmoored",
       "type": "plant",
       "stages": [
@@ -3647,7 +3911,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "unmoored-commission-plant:collect",
-          "label": "Collect the bound supply"
+          "label": "Collect the route marker",
+          "receipt_line": "The backing is a strip cut from clause nine."
         },
         {
           "id": "plant",
@@ -3674,7 +3939,8 @@
               "zone": "sodium-tin-halo",
               "object": "halo-contract-board"
             }
-          ]
+          ],
+          "receipt_line": "Two leaves of paper light up. One for each side of the glass."
         }
       ],
       "reward": {
@@ -3688,11 +3954,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Stay still while the marker sets.",
+      "pitch": [
+        "\"Put up a marker for the next Wake who wants a copy of their lease.\""
+      ],
+      "illustration": "seal-unmoored"
     },
     {
       "id": "unmoored-commission-fetch",
-      "name": "Unmoored: sealed local delivery",
+      "post_route": true,
+      "name": "Unmoored: receipt wanted",
       "faction": "unmoored",
       "type": "fetch",
       "stages": [
@@ -3708,7 +3979,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "unmoored-commission-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "You can feel the ridges of a long list in the paper."
         },
         {
           "id": "deliver",
@@ -3722,8 +3994,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "unmoored-commission-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "For once the stamp says RECEIVED BY and leaves the name blank."
         }
       ],
       "reward": {
@@ -3737,11 +4010,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"Serve this on the bounty desk. We want our names on both sides of the slot.\""
+      ],
+      "illustration": "seal-unmoored"
     },
     {
       "id": "ferrymen-commission-escort",
-      "name": "Ferrymen: walk the local courier",
+      "post_route": true,
+      "name": "Ferrymen: a piece of sky",
       "faction": "ferrymen",
       "type": "escort",
       "stages": [
@@ -3757,12 +4035,13 @@
           "input": "interact",
           "completion": "arrived",
           "receipt_key": "ferrymen-commission-escort:walk",
-          "label": "E beside each willing courier; walk to the labelled counter",
+          "label": "Meet each courier and walk to Wake Hall",
           "destination": {
             "kind": "zone_object",
             "zone": "vatside-wake-hall",
             "object": "vantongeren-desk"
-          }
+          },
+          "receipt_line": "A little mirror tips back. For now it holds a ceiling lamp."
         }
       ],
       "reward": {
@@ -3776,11 +4055,23 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Only your party can lead them. Wait for them at the desk.",
+      "pitch": [
+        "\"The Hall asks for a piece of sky to show the new ones. Walk it in gently.\""
+      ],
+      "illustration": "seal-ferrymen",
+      "leads": {
+        "walk": {
+          "zone": "vatside-clinics",
+          "sign": "Complaints",
+          "text": "Look south of Complaints on Clinic Row. {interact} by each courier. Stay near the desk until the last one arrives."
+        }
+      }
     },
     {
       "id": "ferrymen-commission-fetch",
-      "name": "Ferrymen: sealed local delivery",
+      "post_route": true,
+      "name": "Ferrymen: landfall",
       "faction": "ferrymen",
       "type": "fetch",
       "stages": [
@@ -3796,7 +4087,8 @@
           "input": "carry",
           "completion": "carried",
           "receipt_key": "ferrymen-commission-fetch:collect",
-          "label": "Collect the bound supply"
+          "label": "Take the sealed parcel",
+          "receipt_line": "A bent edge sticks through the cloth. Mind your thumb."
         },
         {
           "id": "deliver",
@@ -3810,8 +4102,9 @@
           "input": "carry",
           "completion": "delivered",
           "receipt_key": "ferrymen-commission-fetch:deliver",
-          "label": "Carry the bound parcel to the labelled counter",
-          "requires_item": "job_sealed_parcel"
+          "label": "Hand over the parcel",
+          "requires_item": "job_sealed_parcel",
+          "receipt_line": "A flake of blue paint stays on the lip of the slot."
         }
       ],
       "reward": {
@@ -3825,11 +4118,16 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "No resale. Check access to the Precinct.",
+      "pitch": [
+        "\"The Precinct wants to know where the scrap came down. Take them the roof.\""
+      ],
+      "illustration": "seal-ferrymen"
     },
     {
       "id": "ferrymen-commission-clear",
-      "name": "Ferrymen: clear the service approach",
+      "post_route": true,
+      "name": "Ferrymen: good bearings",
       "faction": "ferrymen",
       "type": "clear",
       "stages": [
@@ -3845,9 +4143,10 @@
           "input": "interact",
           "completion": "defeated",
           "receipt_key": "ferrymen-commission-clear:clear",
-          "label": "Clear the mission drones on the contested service approach",
+          "label": "Stop the maintenance drones",
           "quantity": 3,
-          "resolution": "lethal"
+          "resolution": "lethal",
+          "receipt_line": "A bearing rolls out. You can see the towers upside down in it."
         }
       ],
       "reward": {
@@ -3861,7 +4160,18 @@
         },
         "standing_mode": "propagate"
       },
-      "consequence": "Bound mission supplies have no sale value. Other callers cannot take your mission targets."
+      "consequence": "Contested street. They hit back. Only your job gets credit.",
+      "pitch": [
+        "\"Stop the sweepers before the bearings run dry. Those came off the Ring.\""
+      ],
+      "illustration": "seal-ferrymen",
+      "leads": {
+        "clear": {
+          "zone": "terraces-blocks",
+          "sign": "Letting office",
+          "text": "East end of Block Street. Watch the office, not the lobbies. {target_next} picks a target. Check the name before you fire. The drones hit back."
+        }
+      }
     },
     {
       "id": "event-convoy-escort",

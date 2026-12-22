@@ -1019,6 +1019,16 @@ counter. Leave other pages alone. Q then D selects the latest such
 copy. Q then J keeps the prints in the order they came in. N there
 goes to the last print.
 
+On a timed posting show the solo draw, personal rate and time through
+turn-in. A crew proposal prints the corresponding multiset of stops
+for that many workers. Show each address once per stage with its count.
+The terms stay on the last key. A repeat posting of the same type can
+have a different draw. Only the exact same offer is the same paper.
+N recalls the request on the current job. On collection a paid worker
+can read their own receipt on the spot and in Done while it lasts.
+Leave the priority of the last paid story unchanged. A reader who did
+no work can still submit a crew's claim without being promised pay.
+
 The default play screen answers four questions without scrollback:
 what is dangerous now, what action advances the job, what it costs,
 and how to leave. Vitals and safety remain visible when an objective or

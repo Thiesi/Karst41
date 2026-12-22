@@ -10,7 +10,7 @@ from typing import Any
 from karst41.content.schema import ContractTemplate, Inscription, Keepsake
 from karst41.hints import keymap_named, resolve_keys
 from karst41.layout import compute as screen_layout, paper_lines
-from karst41.server.contracts import crew_paper
+from karst41.server.contracts import crew_paper, postings
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
 from karst41.server.protocol import Frame
@@ -266,7 +266,8 @@ class Panels:
                 stamp = 'Unpaid'
             elif job.state == 'complete':
                 stamp = 'Ready'
-            elif job.state == 'active' and owner.content.contracts[job.template].signing:
+            elif job.state == 'active' and (
+                    owner.content.contracts[job.template].signing or owner.content.contracts[job.template].post_route):
                 stamp = 'Signed'
                 if len(job.stages) > 1:
                     stamp += f' {job.index+1}/{len(job.stages)}'
@@ -421,9 +422,16 @@ class Panels:
                 elif proposal.creator == pid:
                     actions.append({'key': 's', 'label': 'start'})
                 return detail, actions
-            if job.signing and len(proposal.roster) > 1 and proposal.approach == 'default':
-                detail = crew_paper.offer(owner, pid, proposal, job, payment(quoted, owner.content),
-                                          helper, consequences(job), bool(panel.confirmation))
+            if job.post_route or (job.signing and len(proposal.roster) > 1 and proposal.approach == 'default'):
+                if job.post_route:
+                    if reason := postings.closed(owner, participant, proposal.offer):
+                        return [reason], [{'key': 'x', 'label': 'put back'}]
+                    route = postings.itinerary(job, proposal.offer, len(proposal.roster), self.place)
+                    detail = postings.terms(owner, pid, proposal, job, route, payment(quoted, owner.content),
+                                            bool(panel.confirmation))
+                else:
+                    detail = crew_paper.offer(owner, pid, proposal, job, payment(quoted, owner.content),
+                                              helper, consequences(job), bool(panel.confirmation))
                 if pid not in proposal.consent:
                     actions.insert(0, {'key': 'a', 'label': 'sign'})
                 elif proposal.creator == pid and set(proposal.roster) == proposal.consent:
@@ -467,18 +475,18 @@ class Panels:
                       'Roster: '+', '.join(owner.game.players[p.player].name
                           if p.player in owner.game.players else 'Departed worker' for p in instance.roster)]
             job = owner.content.contracts[instance.template]
-            if (job.signing and job.pitch and pid not in instance.withdrawn
+            if ((job.signing or job.post_route) and job.pitch and pid not in instance.withdrawn
                     and instance.state in ('active', 'complete') and pid not in instance.paid):
                 if panel.brief == selected:
                     return self.copy(job.pitch), [{'key': 'n', 'label': 'job card'}]
                 actions.append({'key': 'n', 'label': 'brief'})
-            crew = bool(job.signing and len(instance.roster) > 1)
-            solo = bool(job.signing and len(instance.roster) == 1 and not helper)
+            crew = bool((job.signing or job.post_route) and len(instance.roster) > 1)
+            solo = bool((job.signing or job.post_route) and len(instance.roster) == 1 and not helper)
             if solo:
                 detail[1] = 'Signed by '+owner.game.players[pid].name+' alone.'
             if panel.tab == 'done' and pid in instance.paid:
-                if job.afterword:
-                    detail = [*self.copy(job.afterword), '', *detail]
+                if words := self.copy_text(instance):
+                    detail = [*self.copy(words), '', *detail]
                 if job.inscriptions:
                     actions.insert(0, {'key': 'p', 'label': 'pen'})
                     if note := self.written(pid, job):
@@ -486,13 +494,14 @@ class Panels:
             if panel.tab == 'done':
                 if pid not in instance.paid:
                     detail.insert(0, 'No payment on your copy.')
-            elif instance.expires_at is not None:
-                detail.append(f'Deadline: {max(0, ceil(instance.expires_at-owner.now()))} s')
-            elif crew and pid not in instance.withdrawn and instance.state in ('active', 'complete'):
-                quote = payment(owner.state.engine.quote(instance, participant), owner.content)
-                detail[:1] = crew_paper.progress(owner, instance, pid, helper, quote)
-            elif not solo:
-                detail.append('Story: no overall deadline.')
+            else:
+                if crew and pid not in instance.withdrawn and instance.state in ('active', 'complete'):
+                    quote = payment(owner.state.engine.quote(instance, participant), owner.content)
+                    detail[:1] = crew_paper.progress(owner, instance, pid, helper, quote)
+                if instance.expires_at is not None:
+                    detail.append(f'Deadline: {max(0, ceil(instance.expires_at-owner.now()))} s')
+                elif not solo and not crew:
+                    detail.append('Story: no overall deadline.')
             if instance.state == 'active':
                 if granted := self.granted(session, panel, instance):
                     actions.insert(0, {'key': 'e', 'label': granted[1]})
@@ -537,7 +546,7 @@ class Panels:
                     source = supplies[0]
                     stage = progress.stage
                     where = self.place(source, with_item=False)
-                    if crew and stage.completion == 'delivered' and source.zone:
+                    if crew and job.signing and stage.completion == 'delivered' and source.zone:
                         # Only your hand is visible. The contract binds a
                         # delivery, not a particular crew member's inventory.
                         if (source.zone, source.object) == (job.signing.zone, job.signing.desk):
@@ -556,7 +565,9 @@ class Panels:
                 if pid in instance.paid:
                     detail.insert(0, 'Your copy is paid. The crew still has choices to make.')
                 else:
-                    if crew and pid not in owner.state.engine.earners(instance, owner.game.deleting):
+                    if job.post_route and takes_turnin(panel.handler, instance):
+                        detail.insert(0, 'Next: T to turn it in here.')
+                    elif crew and job.signing and pid not in owner.state.engine.earners(instance, owner.game.deleting):
                         detail.insert(0, 'You can turn the work in for the crew at '+job.signing.where+'.')
                     else:
                         detail.insert(0, 'Next: '+self.turn_in(instance)+'.')
@@ -594,7 +605,11 @@ class Panels:
                 'Route: '+job.approach_label,
                 'Grade: '+str(job.min_grade)+'. '+('Story; no overall deadline.' if job.story else 'Generated; 60 min after acceptance.'),
                 'Cost: no acceptance fee. Actions and hazards appear on the objective card.']
-            if job.signing:
+            if job.post_route:
+                detail = [detail[0], *postings.itinerary(job, offer, 1, self.place),
+                          *([f'Grade {job.min_grade} or higher.'] if job.min_grade else []),
+                          postings.period()]
+            elif job.signing:
                 # The default route and grade zero are not instructions.
                 detail = [detail[0], detail[1],
                           *([detail[2]] if job.approach_label != 'Listed route' else []),
@@ -605,6 +620,8 @@ class Panels:
             if job.pitch:
                 detail = [*self.copy(job.pitch), '', *detail]
             detail += consequences(job)
+            if job.post_route and (reason := postings.closed(owner, person, offer)):
+                return [reason, '', *detail], actions
             missing = owner.requirements(pid, job, broker=panel.handler == 'vesper')
             if job.story and panel.handler == 'vesper' and job.giver != 'vesper':
                 detail += ['Neutral referral: only hostile giver-standing gates are waived. Other prerequisites remain.',
@@ -635,6 +652,15 @@ class Panels:
     def copy(paragraphs: tuple[str, ...]) -> list[str]:
         return '\n\n'.join(paragraphs).splitlines()
 
+    def copy_text(self, job: Instance) -> tuple[str, ...]:
+        """Keep a timed job's *actual* final receipt for its remaining life.
+        A job from a previous installation may not have had such a line.
+        """
+        template = self.owner.content.contracts[job.template]
+        if template.post_route and job.stages and (line := job.stages[-1].stage.receipt_line):
+            return (*template.pitch, line)
+        return template.afterword
+
     def paid(self, session: Session, panel: Panel) -> Instance | None:
         """Show the copy only when the committed state pays *this* reader.
 
@@ -643,8 +669,7 @@ class Panels:
         here creates or retries a claim.
         """
         instance = self.owner.state.engine.instances.get(panel.submitted)
-        if (instance and session.player_id in instance.paid
-                and self.owner.content.contracts[instance.template].afterword):
+        if instance and session.player_id in instance.paid and self.copy_text(instance):
             return instance
         return None
 
@@ -716,7 +741,7 @@ class Panels:
         """All crew names and consequences, only this reader's own rate."""
         verb, target, option = action
         engine = self.owner.state.engine
-        if not job.signing or option:
+        if not (job.signing or job.post_route) or option:
             return None
         if verb == 'start':
             proposal = self.owner.proposals.get(target)
@@ -725,15 +750,18 @@ class Panels:
                 return detail
         if verb == 'turn-in':
             current = engine.instances.get(target)
-            if (current and len(current.roster) > 1 and current.state == 'complete'
-                    and not current.options and pid not in current.withdrawn):
+            if not current or current.state != 'complete' or pid in current.withdrawn:
+                return None
+            due = ([f'Deadline: {max(0, ceil(current.expires_at-self.owner.now()))} s']
+                   if current.expires_at is not None else [])
+            if len(current.roster) > 1 and not current.options:
                 reader = next(p for p in current.roster if p.player == pid)
                 quote = payment(engine.quote(current, reader), self.owner.content)
-                return crew_paper.turn_in(self.owner, target, pid, quote)
-            if (current and len(current.roster) == 1 and pid in current.contributions
+                return due+crew_paper.turn_in(self.owner, target, pid, quote)
+            if (len(current.roster) == 1 and pid in current.contributions
                     and pid not in current.paid and not engine.helper(current, current.roster[0])):
                 reward = engine.quote(current, current.roster[0])
-                return ['You slide your copy across the counter.',
+                return [*due, 'You slide your copy across the counter.',
                         'Your reward: '+payment(reward, self.owner.content)]
         return None
 
@@ -760,7 +788,7 @@ class Panels:
         if settled:
             reader = next(p for p in settled.roster if p.player == session.player_id)
             reward = self.owner.state.engine.quote(settled, reader)
-            detail = [*self.copy(job.afterword), '', 'Paid: '+payment(reward, self.owner.content)]
+            detail = [*self.copy(self.copy_text(settled)), '', 'Paid: '+payment(reward, self.owner.content)]
             actions = [{'key': 'enter', 'label': 'work board'}]
             if job.inscriptions:
                 actions.append({'key': 'p', 'label': 'pen'})
@@ -770,10 +798,19 @@ class Panels:
             proposal = self.owner.proposals.get(card_target)
             key = current.template if current else proposal.offer.template if proposal else card_target
             job = self.owner.content.contracts.get(key) if panel.tab != 'journal' else None
+            if not job and panel.handler and panel.tab == 'jobs' and card_target:
+                # The offer has an epoch-specific ID. It is not a template ID.
+                job = next((self.owner.state.engine.templates[o.template]
+                            for o in self.owner.offers(panel.handler) if o.id == card_target), None)
         signature = None
         if panel.confirmation and not settled:
             verb, target, option = panel.confirmation
-            if job and (terms := self.signature_terms(session.player_id, panel.confirmation, job, detail)):
+            stale = (job and job.post_route and (
+                (proposal and postings.closed(self.owner, self.owner.participant(session.player_id), proposal.offer))
+                or (current and current.expires_at is not None and current.expires_at <= self.owner.now())))
+            if stale:
+                detail = ['This slip has closed. Esc/B to put it back.']
+            elif job and (terms := self.signature_terms(session.player_id, panel.confirmation, job, detail)):
                 signature = {'worker': self.game.players[session.player_id].name, 'job': job.name,
                              'verb': verb, 'paragraphs': [part for part in terms if part]}
                 if (current and len(current.roster) > 1) or (proposal and len(proposal.roster) > 1):
@@ -799,12 +836,12 @@ class Panels:
             label = ('sign' if verb == 'start' else 'turn in') if signature else 'confirm'
             if signature and signature.get('crew') and verb == 'start':
                 label = 'start'
-            actions = [{'key': 'y', 'label': label}]
+            actions = [] if stale else [{'key': 'y', 'label': label}]
         page = screen_layout(session.caps['width'], session.caps['height']).contracts
         width = page.width
         lines = [line.replace(KEEP, ' ') for paragraph in detail for line in paper_lines(paragraph, width)]
         count = page.rows
-        if (settled or signature or (job and job.signing)) and len(lines) > count:
+        if (settled or signature or (job and (job.signing or job.post_route))) and len(lines) > count:
             # Keep the whole slip together when just the spacing would
             # push it to a second page.
             compact = [line for line in lines if line]
@@ -829,7 +866,9 @@ class Panels:
             opened = settled or (current and current.state in ('complete', 'turned_in'))
             body['illustration'] = (job.signing.sealed if job.signing and job.signing.sealed
                                     and not opened else job.illustration)
-            if (job.signing and not settled and not panel.confirmation and current
+            if job.post_route and not settled and not panel.confirmation and pages == 1:
+                body['stub'] = detail
+            elif (job.signing and not settled and not panel.confirmation and current
                     and pages == 1 and current.expires_at is None
                     and not any(p.stage.window_seconds for p in current.stages)):
                 # One complete sheet only. Preserve its unwrapped paragraphs,
@@ -850,7 +889,7 @@ class Panels:
                                     'reader': reader}
         if settled:
             body['receipt'] = {'name': self.game.players[session.player_id].name,
-                               'paragraphs': [*job.afterword, detail[-1]]}
+                               'paragraphs': [*self.copy_text(settled), detail[-1]]}
         return body
 
     def act(self, session: Session, panel: Panel, key: str, selected: str) -> None:
@@ -969,11 +1008,12 @@ class Panels:
                 raise ValueError('Close the board and use G to invite someone. A signs you up alone.')
             roster = (pid,) if key != 'c' else (pid, *(p for p in crew.members if p != pid))
             approach = job.approaches[int(key)-1].id if key.isdigit() else 'default'
-            if key == 'c' and job.signing:
+            if key == 'c' and (job.signing or job.post_route):
                 # Simultaneous offers need one sheet. Reading a second
                 # proposal is not consent to the first one.
                 for other in owner.proposals.values():
-                    if (other.offer.template == job.id and set(other.roster) == set(roster)
+                    if ((other.offer.id == offer.id if job.post_route else other.offer.template == job.id)
+                            and set(other.roster) == set(roster)
                             and other.approach == approach):
                         panel.cursor = next(i for i, r in enumerate(self.rows(session, panel)) if r['id'] == other.id)
                         panel.page = 0
@@ -986,7 +1026,7 @@ class Panels:
                 panel.confirmation = ('start', proposal.id, '')
             else:
                 for member in roster:
-                    if job.signing:
+                    if job.signing or job.post_route:
                         msg = ('Paper sent. Wait for the others to sign. S starts the job.' if member == pid else
                                owner.game.players[pid].name+' offers you work. Q to read it. A signs. X declines.')
                     else:

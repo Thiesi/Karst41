@@ -1919,6 +1919,11 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            if con.post_route and (
+                    con.story or con.service or con.event_only or con.approaches or con.publication_options
+                    or not con.name or not con.pitch or not con.illustration or not con.consequence
+                    or not con.stages or not con.stages[-1].receipt_line):
+                self.report(*owner, "a posted route needs a direct board job, pitch, picture, terms and final receipt")
             if signing := con.signing:
                 counter = self.object_at(signing.zone, signing.desk)
                 if signing.sealed:

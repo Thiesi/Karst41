@@ -179,6 +179,33 @@ class Progress:
                       'receipts': set(row['receipts']), 'subjects': set(row['subjects'])})
 
 
+def draw_targets(template: ContractTemplate, offer: Offer, size: int,
+                 approach: str = 'default') -> tuple[Progress, ...]:
+    """The same draw on the board and at signature. Spend no slot or RNG state."""
+    stages = template.stages
+    if approach != 'default':
+        chosen = next((a for a in template.approaches if a.id == approach), None)
+        if chosen is None:
+            raise ValueError('Choose a listed approach.')
+        stages = chosen.stages
+    if not stages:
+        raise ValueError('This job has no commissioned stages.')
+    scaling = template.crew_scaling and not template.story and not template.service
+    rng = Random(f'{offer.id}:{approach}:targets:{size}')
+    resolved = []
+    for stage in stages:
+        count = objective_count(stage.quantity, size, scaling)
+        pool = (stage.target, *stage.target_pool)
+        if stage.target.kind in ('npc', 'item'):
+            targets = tuple(rng.choice(pool) for _ in range(count))
+        elif len(pool) >= count:
+            targets = tuple(rng.sample(pool, count))
+        else:
+            raise ValueError('The authored target pool cannot fit this roster.')
+        resolved.append(Progress(stage, targets))
+    return tuple(resolved)
+
+
 @dataclass
 class Instance:
     id: str
@@ -355,30 +382,11 @@ class Engine:
                 chosen = self.branches.get(self.branch_key(participant.player, template.branch_group))
                 if chosen is not None and chosen != template.branch:
                     raise ValueError('A participant already chose the other branch.')
-        stages = template.stages
-        if approach != 'default':
-            chosen = next((a for a in template.approaches if a.id == approach), None)
-            if chosen is None:
-                raise ValueError('Choose a listed approach.')
-            stages = chosen.stages
-        if not stages:
-            raise ValueError('This job has no commissioned stages.')
+        resolved = draw_targets(template, offer, len(roster), approach)
         scaling = template.crew_scaling and not template.story and not template.service
-        rng = Random(f'{offer.id}:{approach}:targets:{len(roster)}')
-        resolved = []
-        for stage in stages:
-            count = objective_count(stage.quantity, len(roster), scaling)
-            pool = (stage.target, *stage.target_pool)
-            if stage.target.kind in ('npc', 'item'):
-                targets = tuple(rng.choice(pool) for _ in range(count))
-            elif len(pool) >= count:
-                targets = tuple(rng.sample(pool, count))
-            else:
-                raise ValueError('The authored target pool cannot fit this roster.')
-            resolved.append(Progress(stage, targets))
         self.serial += 1
         instance = Instance(f'{self.origin}:contract:{self.serial}', offer.id, template.id,
-            template.giver, roster, tuple(resolved), offer.reward, now,
+            template.giver, roster, resolved, offer.reward, now,
             None if template.story else offer.until if template.service else now + GENERATED_SECONDS,
             template.story, scaling,
             approach, deepcopy(template.params), deepcopy(offer.options), template.branch_group,

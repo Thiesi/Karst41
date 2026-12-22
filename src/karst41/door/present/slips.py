@@ -81,9 +81,11 @@ def counterfoil(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pai
         lines: list[tuple[str, str]] = []
         for i, part in enumerate(parts):
             role = 'panel_text'
-            if part.startswith(('Next:', 'Action:', 'Progress:', 'In hand:', 'Empty-handed.')):
+            if part.startswith(('Next:', 'Action:', 'Progress:', 'In hand:', 'Empty-handed.',
+                                 'Take   ', 'Deliver   ', 'Enter   ', 'Mark   ', 'Read   ',
+                                 'Meet   ', 'Destroy   ', 'To   ')):
                 role = 'paper_light'
-            elif part.startswith(('Your reward:', 'Paid:', 'Your rate:', 'Your work is')):
+            elif part.startswith(('Your reward:', 'Your solo reward:', 'Paid:', 'Your rate:', 'Your work is')):
                 role = 'log_reward'
             elif part.startswith('"') or i == body.get('hand'):
                 role = 'log_speech'
