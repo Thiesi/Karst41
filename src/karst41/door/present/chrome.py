@@ -144,9 +144,13 @@ def bar(buffer: CellBuffer, paint: Paint, x: int, y: int, label: str, value: flo
     """UI 2.4: ten full/half/empty cells and a number."""
     buffer.put(x, y, label.ljust(4), paint('panel_label'))
     filled = max(0.0, min(1.0, value / max(1, maximum))) * width
-    for i in range(width):
-        glyph = '█' if i < int(filled) else '▌' if i < filled else '░'
-        buffer.put(x + 4 + i, y, glyph, paint(role if i < filled else 'bar_empty'))
+    lit = int(filled)
+    tail = '▌' if lit < filled else ''
+    if lit or tail:
+        buffer.put(x + 4, y, '█'*lit + tail, paint(role))
+    empty = width - lit - len(tail)
+    if empty:
+        buffer.put(x + 4 + lit + len(tail), y, '░'*empty, paint('bar_empty'))
     buffer.put(x + 5 + width, y, digits, paint('panel_text'))
 
 

@@ -1,8 +1,10 @@
 """Terminal UI §6: independent replay checks destructive terminal behavior."""
 
+import unicodedata
+
 import pytest
 
-from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.cells import Cell, CellBuffer, cell_width, display_width, truncate
 from karst41.door.palette import Style
 from tests.fake_terminal import FakeTerminal
 
@@ -136,7 +138,8 @@ def test_6_large_colour_batches_replay_the_same_cells_and_last_pen(tier: str, fu
         plain.write(before.full())
         grouped.write(before.full())
     original = after.diff(None if full else before)
-    shorter = after.diff(None if full else before, group_ink=True)
+    after.group_ink = True
+    shorter = after.diff(None if full else before)
     assert len(shorter) < len(original)
     plain.write(original)
     # Force cuts through control sequences and multi-byte glyphs.
@@ -151,5 +154,83 @@ def test_6_large_colour_batches_replay_the_same_cells_and_last_pen(tier: str, fu
 def test_6_small_edits_keep_their_minimal_cursor_path() -> None:
     before, after = CellBuffer(80, 24), CellBuffer(80, 24)
     after.put(11, 1, 'Kestrel', Style(214, 17))
-    assert after.diff(before, group_ink=True) == after.diff(before)
-    assert not after.diff(after, group_ink=True)
+    original = after.diff(before)
+    after.group_ink = True
+    assert after.diff(before) == original
+    assert not after.diff(after)
+
+
+def test_6_a_series_of_blocks_matches_individual_writes_across_wide_edges() -> None:
+    marks = ''.join(chr(code) for code in range(0x2500, 0x25a0))
+    marks += ''.join(chr(code) for code in range(0x2190, 0x219a)) + '☺♦π§·»√'
+    assert all(unicodedata.east_asian_width(ch) not in ('W', 'F')
+               and unicodedata.category(ch) not in ('Mn', 'Me')
+               and not unicodedata.combining(ch) and cell_width(ch) == 1 for ch in marks)
+    assert display_width(marks) == len(marks)
+    for left, text in [(-3, marks), (3, '╚'+'═'*9+'╝'), (15, ' ┌───┐ '), (47, '▓'*50)]:
+        batch, single = CellBuffer(80, 24), CellBuffer(80, 24)
+        for y in (0, 23):
+            for buf in (batch, single):
+                buf.put(0, y, '界'*40)
+            batch.put(left, y, text)
+            for x, ch in enumerate(text, left):
+                single.put(x, y, ch)
+        assert batch.cells == single.cells
+
+
+def test_6_an_overlay_can_only_replace_a_block_with_a_block() -> None:
+    paper = CellBuffer(80, 24)
+    paper.put(0, 23, '界A ▀█▄')
+    for x in range(-1, 81):
+        paper.overlay(x, 23, Cell('▀', Style(105, 53)))
+    for forbidden in ('界', '\n', 'k', '▀▀', '', 'A\u0301'):
+        paper.overlay(3, 23, Cell(forbidden))
+    assert paper.screen_text().splitlines()[-1] == '界A'+'▀'*76+' '
+    assert all(c.style == Style(105, 53) for c in paper.cells[-1][3:79])
+    term = FakeTerminal()
+    term.write(paper.full())
+    assert term.screen_text() == paper.screen_text()
+
+
+def test_6_unchanged_continuation_does_not_split_a_changed_run() -> None:
+    before, after = CellBuffer(80, 24), CellBuffer(80, 24)
+    before.put(11, 12, '界abc')
+    after.put(11, 12, '漢e\u0301nd')
+    assert before.cells[12][12] == after.cells[12][12]
+    data = after.diff(before)
+    assert data.count(b'H') == 1
+    assert '漢e\u0301nd'.encode() in data
+    term = FakeTerminal()
+    term.write(before.full())
+    term.write(data)
+    assert term.screen_text() == after.screen_text()
+
+
+def test_6_reused_ink_codes_keep_each_frame_self_contained() -> None:
+    before = CellBuffer(80, 24, group_ink=True)
+    red, blue = Style(196, 16, (1,)), Style(196, 21, (1,))
+    before.put(0, 0, 'old', red)
+    before.put(3, 0, ' sign', blue)
+    before.full()
+    inks = before._transitions.copy()
+    assert inks[red, blue] == blue.after(red)
+    after = CellBuffer(80, 24, group_ink=True)
+    after.put(0, 0, 'new', red)
+    after.put(3, 0, ' paint', blue)
+    after.put(0, 4, 'ink', Style(214, 21))
+    warm = after.diff(before)
+    assert before._transitions == inks
+    assert warm.startswith(b'\x1b[1;1H' + red.sgr())
+    before._transitions.clear()
+    assert after.diff(before) == warm
+    assert after.full() == after.diff(CellBuffer(81, 24, group_ink=True))
+
+
+def test_6_repeated_colour_changes_have_a_fixed_space_limit() -> None:
+    from karst41.door.cells import MAX_TRANSITIONS
+
+    scene = CellBuffer(132, 50, group_ink=True)
+    for i in range(MAX_TRANSITIONS + 12):
+        scene.put(i % 132, i // 132, '▀', Style((0, i // 256, i % 256), 0, tier='truecolor'))
+    assert scene.full()
+    assert len(scene._transitions) <= MAX_TRANSITIONS

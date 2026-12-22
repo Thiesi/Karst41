@@ -700,7 +700,8 @@ class Display:
     def render(self, now: float) -> tuple[bytes, Frame | None]:
         if not self.dirty or now - self.last_render < 0.1:
             return b"", None
-        buffer = CellBuffer(self.layout.width, self.layout.height, self.palette.style())
+        buffer = CellBuffer(self.layout.width, self.layout.height, self.palette.style(),
+                            group_ink=self.presentation and self.palette.tier != "16")
         hint = "? help  I what is this  Ctrl-X leave"
         if self.confirm_exit:
             hint = "Leave Karst? Y confirms; any other key returns."
@@ -824,8 +825,7 @@ class Display:
         if flashed:
             self.hit_flash = False
         self._check_missed()
-        output = buffer.diff(None if self.force_full else self.previous,
-                             group_ink=self.presentation and self.palette.tier != "16")
+        output = buffer.diff(None if self.force_full else self.previous)
         output += chrome.cursor(self.layout, hint, bool(self.prompt and not self.confirm_exit))
         self.previous = buffer
         self.last_render = now

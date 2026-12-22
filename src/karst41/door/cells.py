@@ -2,9 +2,18 @@
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from collections.abc import Iterator
+from itertools import compress
+from operator import ne
+from typing import NamedTuple
 
 from karst41.door.palette import Color, Style
+
+
+# Terminal UI §6. The frame, common map marks and bearings are all
+# one column in the door's width table. No combining or wide characters.
+_NARROW = re.compile(r"[\x20-\x7e\u2500-\u259f\u2190-\u2199☺♦π§·»√]+")
+_BLOCKS = (" ", "▀", "▄", "█")
 
 
 def clean_text(text: str) -> str:
@@ -19,7 +28,8 @@ def clean_text(text: str) -> str:
 
 
 def cell_width(ch: str) -> int:
-    if ord(ch) < 127:
+    code = ord(ch)
+    if code < 127 or 0x2500 <= code <= 0x259F:
         return 1
     if unicodedata.combining(ch) or unicodedata.category(ch) in ("Mn", "Me"):
         return 0
@@ -28,7 +38,7 @@ def cell_width(ch: str) -> int:
 
 def display_width(text: str) -> int:
     text = clean_text(text)
-    return len(text) if text.isascii() else sum(cell_width(ch) for ch in text)
+    return len(text) if text.isascii() or _NARROW.fullmatch(text) else sum(cell_width(ch) for ch in text)
 
 
 def truncate(text: str, width: int, ellipsis: bool = True) -> str:
@@ -52,6 +62,7 @@ def truncate(text: str, width: int, ellipsis: bool = True) -> str:
 # Terminal UI §6. A skyline can have hundreds of transitions between
 # a handful of colours. Keep small writes on the ordinary path.
 GROUP_THRESHOLD = 8 * 1024
+MAX_TRANSITIONS = 2048  # Per door. Only pairs of immutable styles and their SGR bytes.
 Span = tuple[Style, int, int, bytes]
 
 
@@ -82,14 +93,43 @@ def _by_ink(spans: list[Span]) -> bytearray:
     return output
 
 
-@dataclass(frozen=True)
-class Cell:
+class Cell(NamedTuple):
+    """Fixed pair. Tuple comparisons can skip unchanged cells in C."""
     glyph: str = " "
     style: Style = Style()
 
 
+def _runs(row: list[Cell], old: list[Cell] | None,
+          limit: int) -> Iterator[tuple[int, int, Style, bytes]]:
+    """Only changed columns, in contiguous runs of the same colour.
+
+    Each wide lead owns the following empty continuation, even if
+    that half of the glyph hasn't changed. The combining marks are
+    part of the lead's text.
+    """
+    columns = range(limit)
+    changed = columns if old is None else compress(columns, map(ne, row, old))
+    start = end = 0
+    pen: Style | None = None
+    run: list[str] = []
+    for x in changed:
+        cell = row[x]
+        if not cell.glyph:
+            continue
+        if x != end or (cell.style is not pen and cell.style != pen):
+            if pen is not None:
+                yield start, end, pen, "".join(run).encode("utf-8")
+            start, pen, run = x, cell.style, []
+        run.append(cell.glyph)
+        end = x + 1
+        if end < limit and not row[end].glyph:
+            end += 1
+    if pen is not None:
+        yield start, end, pen, "".join(run).encode("utf-8")
+
+
 class CellBuffer:
-    def __init__(self, width: int, height: int, style: Style = Style()) -> None:
+    def __init__(self, width: int, height: int, style: Style = Style(), *, group_ink: bool = False) -> None:
         if width < 1 or height < 1:
             raise ValueError("terminal dimensions must be positive")
         self.width, self.height = width, height
@@ -98,6 +138,8 @@ class CellBuffer:
         # Mostly the same floor, masonry and rule strokes. The cells
         # are immutable. Never retain a previous frame or a chat log.
         self._single: dict[tuple[str, Style], Cell] = {}
+        self.group_ink = group_ink
+        self._transitions: dict[tuple[Style | None, Style], bytes] = {}
 
     def _clear_glyph(self, x: int, y: int) -> None:
         row = self.cells[y]
@@ -121,6 +163,12 @@ class CellBuffer:
                 self._clear_glyph(right, row_index)
             self.cells[row_index][left:right] = [empty] * (right - left)
 
+    def overlay(self, x: int, y: int, cell: Cell) -> None:
+        """One opaque or pre-blended block. Never overwrite lettering."""
+        if (0 <= y < self.height and 0 <= x < self.width - (y == self.height - 1)
+                and cell.glyph in _BLOCKS and self.cells[y][x].glyph in _BLOCKS):
+            self.cells[y][x] = cell
+
     def put(self, x: int, y: int, text: str, style: Style = Style()) -> None:
         if not 0 <= y < self.height:
             return
@@ -137,7 +185,7 @@ class CellBuffer:
                     cell = self._single[key] = Cell(text, style)
                 row[x] = cell
             return
-        if text.isascii():
+        if text.isascii() or _NARROW.fullmatch(text):
             left, right = max(0, x), min(limit, x + len(text))
             if left < right:
                 if self.cells[y][left].glyph == "":
@@ -147,6 +195,11 @@ class CellBuffer:
                 run = text[left - x:right - x]
                 if run.count(run[0]) == len(run):
                     self.cells[y][left:right] = [Cell(run[0], style)] * len(run)
+                elif len(run) >= 8 and run[1:-1].count(run[1]) == len(run) - 2:
+                    # Common frame lines with distinct left and right joints.
+                    line = [Cell(run[1], style)] * len(run)
+                    line[0], line[-1] = Cell(run[0], style), Cell(run[-1], style)
+                    self.cells[y][left:right] = line
                 else:
                     self.cells[y][left:right] = [Cell(ch, style) for ch in run]
             return
@@ -220,13 +273,15 @@ class CellBuffer:
                 cells[-1] = Cell(style=cells[-1].style)
             row[left:right] = cells
 
-    def diff(self, previous: "CellBuffer | None", *, group_ink: bool = False) -> bytes:
+    def diff(self, previous: "CellBuffer | None") -> bytes:
         if previous is not None and (previous.width, previous.height) != (self.width, self.height):
             previous = None
         output = bytearray()
         cursor: tuple[int, int] | None = None
         active: Style | None = None
-        transitions: dict[tuple[Style | None, Style], bytes] = {}
+        # Repeated metalwork and masonry use the same pairs every step.
+        # Never remember a cursor, the active pen, or the previous buffer.
+        transitions = previous._transitions.copy() if previous and self.group_ink else {}
         spans: list[Span] = []
         for y, row in enumerate(self.cells):
             old_row = previous.cells[y] if previous is not None else None
@@ -234,46 +289,23 @@ class CellBuffer:
             # identical cells in C, including whole unchanged screen rows.
             if old_row is not None and row == old_row:
                 continue
-            x = 0
             limit = self.width - (y == self.height - 1)
-            while x < limit:
-                # The plan and the illustration share long unchanged
-                # spans. List equality handles them in C, including an
-                # identical wide continuation on either side of the cut.
-                if (old_row is not None and x + 16 <= limit and row[x] is old_row[x]
-                        and row[x:x+16] == old_row[x:x+16]):
-                    x += 16
-                    continue
-                cell = row[x]
-                if not cell.glyph or (old_row is not None and
-                                      (cell is old_row[x] or cell == old_row[x])):
-                    x += 1
-                    continue
-                end = x
-                run: list[str] = []
-                while end < limit:
-                    next_cell = row[end]
-                    if not next_cell.glyph or (next_cell.style is not cell.style and next_cell.style != cell.style):
-                        break
-                    if old_row is not None and (next_cell is old_row[end] or next_cell == old_row[end]):
-                        break
-                    run.append(next_cell.glyph)
-                    end += 1 if ord(next_cell.glyph[0]) < 127 else cell_width(next_cell.glyph[0])
+            for x, end, style, encoded in _runs(row, old_row, limit):
                 if cursor != (x, y):
                     output.extend(f"\x1b[{y + 1};{x + 1}H".encode("ascii"))
-                if active is not cell.style and active != cell.style:
-                    pair = active, cell.style
+                if active is not style and active != style:
+                    pair = active, style
                     codes = transitions.get(pair)
                     if codes is None:
-                        codes = transitions[pair] = cell.style.after(active)
+                        codes = transitions[pair] = style.after(active)
                     output.extend(codes)
-                    active = cell.style
-                encoded = "".join(run).encode("utf-8")
-                if group_ink:
-                    spans.append((cell.style, x, y, encoded))
+                    active = style
+                if self.group_ink:
+                    spans.append((style, x, y, encoded))
                 output.extend(encoded)
                 cursor = (end, y)
-                x = end
+        if self.group_ink:
+            self._transitions = transitions if len(transitions) <= MAX_TRANSITIONS else {}
         if spans and len(output) >= GROUP_THRESHOLD:
             grouped = _by_ink(spans)
             if len(grouped) < len(output):
