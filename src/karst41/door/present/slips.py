@@ -125,6 +125,12 @@ def keys(actions: list[dict[str, Any]], back: str, width: int) -> str:
         return complete
     short = {'previous': 'prev', 'journal': 'notes', 'work board': 'board'}
     groups = [str(a['key'])+' '+short.get(a['label'], a['label']) for a in actions]
+    # The work order already prints the four choices beside the outcomes.
+    choices = ['1 common', '2 reserve', '3 common crew', '4 reserve crew']
+    if choices[0] in groups:
+        pos = groups.index(choices[0])
+        if groups[pos:pos+len(choices)] == choices:
+            groups[pos:pos+len(choices)] = ['1/2 solo', '3/4 crew']
     compact = ' '.join([*groups, 'Esc/B '+back])
     if display_width(compact) <= width:
         return compact

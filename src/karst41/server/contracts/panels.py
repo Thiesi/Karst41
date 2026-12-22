@@ -167,8 +167,12 @@ class Panels:
         cell = next((cell for sector in content.sectors.values() for cell in sector.cells
                      if cell.id == get('cell')), None) if get('cell') else None
         shown: list[str] = []
-        for name in (item.name if item else None, obj.params.get('name') if obj else None,
-                     npc.name if npc and npc.presents is None else None,  # Never a cover's real name.
+        address = obj.params.get('name') if obj else None
+        person = npc.name if npc and npc.presents is None else None  # Keep a cover's real name out.
+        if address and person and get('kind') == 'npc' and not short and address != person:
+            # At pickup the count belongs to the unit, never the counter.
+            address, person = f'{person} at {address}', None
+        for name in (item.name if item else None, address, person,
                      data.label if data else None,
                      cell.label if cell else None, room.label if room else None, core.name if core else None,
                      band.name if band else None, zone.meta.name if zone else None):
@@ -299,10 +303,23 @@ class Panels:
                         and not any(j.template == tid and j.state != 'turned_in' and pid in {p.player for p in j.roster}
                                     for j in owner.state.engine.instances.values())):
                     result.append({'id': tid, 'cells': ['Story', job.name or job.id]})
-            for offer in owner.offers(panel.handler):
+            for slot, offer in enumerate(owner.offers(panel.handler), 1):
                 job = owner.state.engine.templates[offer.template]
-                result.append({'id': offer.id, 'cells': ['Offer', job.name or job.id]})
+                label = f'Slip {slot}' if job.post_route else 'Offer'
+                result.append({'id': offer.id, 'cells': [label, job.name or job.id]})
         return result
+
+    def open_board(self, session: Session, tick: int, target: str) -> None:
+        """Start past a quiet notice. Never move a row under a reader."""
+        panel = Panel(tick, target, self.station(session, target))
+        rows = self.rows(session, panel)
+        if rows and rows[0]['id'].startswith('service:'):
+            for index, row in enumerate(rows):
+                _, keys = self.card(session, panel, row['id'])
+                if any(k['key'] in ('1', 'a', 'c') for k in keys):
+                    panel.cursor = index
+                    break
+        self.menus[session.id] = panel
 
     def latest_copy(self, session: Session, panel: Panel) -> int:
         """Open D on the most recent signed job this reader earned."""
@@ -344,9 +361,9 @@ class Panels:
             return 'Earlier step'
         return ''
 
-    def card(self, session: Session, panel: Panel, selected: str) -> tuple[list[str], list[dict[str, str]]]:
+    def card(self, session: Session, panel: Panel, selected: str) -> tuple[list[str], list[dict[str, Any]]]:
         owner, pid = self.owner, session.player_id
-        actions = [{'key': 'j', 'label': 'journal' if panel.tab != 'journal' else 'jobs'}]
+        actions: list[dict[str, Any]] = [{'key': 'j', 'label': 'journal' if panel.tab != 'journal' else 'jobs'}]
         if panel.tab != 'journal':
             actions.append({'key': 'd', 'label': 'jobs' if panel.tab == 'done' else 'done'})
         if panel.handler and panel.target:
@@ -393,25 +410,37 @@ class Panels:
                     'Publication: '+(row['publication'] or 'not published')], actions
         if selected.startswith('service:') and selected[8:] in owner.state.services.nodes:
             sid = selected[8:]
-            node, service = owner.state.services.nodes[sid], owner.content.services[selected[8:]]
+            node, service = owner.state.services.nodes[sid], owner.content.services[sid]
+            way_out = 'Return: '+service.safe_return
+            if node.state == 'normal':
+                return [service.name+'   Running', 'No repairs needed just now.',
+                        '', 'After a fault, the repair crew gets a choice.',
+                        *(a.label for a in service.allocations)], actions
+            if node.state in ('allocated', 'repairing'):
+                choice = next(a for a in service.allocations if a.id == node.allocation)
+                if node.state == 'allocated':
+                    return [service.name+'   Repaired', choice.label, choice.detail,
+                            f'Expiry: {max(0, ceil(node.allocation_expires-owner.now()))} s', way_out], actions
+                crew = (owner.game.players[p].name if p in owner.game.players else 'Departed worker'
+                        for p in node.roster if p not in node.withdrawn)
+                return [service.name+'   Under repair', service.fault_label,
+                        'Workers: '+', '.join(crew), f'Reservation: {max(0, ceil(node.reserved_until-owner.now()))} s',
+                        'Reserved: '+choice.label, choice.detail, way_out], actions
             job = owner.content.contracts[service.contract]
             quoted = owner.state.engine.offer(job, 'service-preview', node.fault_expires).reward.scaled(
                 1, False, owner.game.players[pid].archetype == 'operator')
-            detail = [service.name+': '+node.state, service.fault_label,
-                'Your reward: '+payment(quoted, self.owner.content), 'Reserve for 10 min; completed allocation lasts 20 min.',
-                'Return: '+service.safe_return]
+            detail = [service.name+'   Fault', service.fault_label,
+                      f'NPC restoration in {max(0, ceil(node.fault_expires-owner.now()))} s.',
+                      'Your reward: '+payment(quoted, owner.content),
+                      '10 min max. Finish before restoration. Choice lasts 20 min.']
             for allocation in service.allocations:
-                detail.append(allocation.label+': '+allocation.detail)
-            if node.state == 'fault':
-                detail.append(f'NPC restoration in {max(0, ceil(node.fault_expires-owner.now()))} s.')
-                actions += [{'key': '1', 'label': 'common'}, {'key': '2', 'label': 'reserve'},
-                            {'key': '3', 'label': 'common crew'}, {'key': '4', 'label': 'reserve crew'}]
-            elif node.state == 'repairing':
-                detail += ['Reserved allocation: '+node.allocation,
-                    'Workers: '+', '.join(owner.game.players[p].name if p in owner.game.players else 'Departed worker' for p in node.roster),
-                    f'Reservation: {max(0, ceil(node.reserved_until-owner.now()))} s']
-            elif node.state == 'allocated':
-                detail += ['Allocation: '+node.allocation, f'Expiry: {max(0, ceil(node.allocation_expires-owner.now()))} s']
+                keys = '1 solo   3 crew' if allocation.id == 'common' else '2 solo   4 crew'
+                detail += [keys+'   '+allocation.label, allocation.detail]
+            detail.append(way_out)
+            actions += [{'key': '1', 'label': 'common', 'yields': True},
+                        {'key': '2', 'label': 'reserve', 'yields': True},
+                        {'key': '3', 'label': 'common crew', 'yields': True},
+                        {'key': '4', 'label': 'reserve crew', 'yields': True}]
             return detail, actions
         if selected in owner.proposals:
             proposal = owner.proposals[selected]
@@ -462,7 +491,7 @@ class Panels:
                 other = next(a for a in service.allocations if a.id != proposal.allocation)
                 detail += ['Allocation: '+chosen.label+': '+chosen.detail,
                     'Foregone: '+other.label+': '+other.detail,
-                    'Reservation starts with the committed roster; 10 min, never extended.',
+                    'Up to 10 min from the committed start. Ends at restoration. No extension.',
                     'Return: '+service.safe_return]
             detail.append('A verified objective contribution is required for a reward.')
             if pid not in proposal.consent:
@@ -1121,14 +1150,16 @@ class Panels:
                 return False
             if name in ('journal.open', 'contracts.open') or key.lower() == 'q':
                 target = args.get('target', '')
-                handler = self.station(session, target) if target else ''
-                self.menus[session.id] = Panel(tick, target, handler, 'journal' if name == 'journal.open' else 'jobs')
+                if target and name == 'contracts.open':
+                    self.open_board(session, tick, target)
+                else:
+                    handler = self.station(session, target) if target else ''
+                    self.menus[session.id] = Panel(tick, target, handler, 'journal' if name == 'journal.open' else 'jobs')
                 return True
             if (name == 'interact' or key.lower() == 'e') and owner.commerce.ready(session):
                 choice = interaction or self.interaction(session, frame)
                 if choice:
-                    target = choice.value.spec.id
-                    self.menus[session.id] = Panel(tick, target, self.station(session, target))
+                    self.open_board(session, tick, choice.value.spec.id)
                     return True
         except (ValueError, KeyError, TypeError) as exc:
             owner.commerce.toast(session, str(exc) if isinstance(exc, ValueError) else 'That contract changed. Read its current card.')

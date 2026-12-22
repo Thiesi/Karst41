@@ -1060,6 +1060,11 @@ counter. Leave other pages alone. Q then D selects the latest such
 copy. Q then J keeps the prints in the order they came in. N there
 goes to the last print.
 
+The contract column must fit the whole page the service sent.
+At 100 through 109 columns lend up to five cells of the job list
+to the paper. Keep its 50 cells and the page boundary on both
+renderers.
+
 On a timed posting show the solo draw, personal rate and time through
 turn-in. A crew proposal prints the corresponding multiset of stops
 for that many workers. Show each address once per stage with its count.
@@ -1069,6 +1074,15 @@ N recalls the request on the current job. On collection a paid worker
 can read their own receipt on the spot and in Done while it lasts.
 Leave the priority of the last paid story unchanged. A reader who did
 no work can still submit a crew's claim without being promised pay.
+
+Number the slips in posting order, including repeated draws. Keep
+the order while the reader is at the desk. On opening a board
+with no personal work, start at available work past a quiet repair
+notice. Show a count against the unit at its stop. A running
+service has no fault or wage to claim. Put each repair's two keys
+beside its result. A reservation lasts up to ten minutes, ending
+no later than the regular repair. Show the selected result and
+time remaining once work is under way or finished.
 
 The default play screen answers four questions without scrollback:
 what is dangerous now, what action advances the job, what it costs,
