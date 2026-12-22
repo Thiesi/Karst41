@@ -345,16 +345,13 @@ class Contracts:
         job = self.content.contracts.get(instance.template)
         lead = (job.leads.get(progress.stage.id)
                 if job and job.leads and target is not progress.stage.destination else None)
-        # A caller following another posted lead can already have a
-        # wire under their hand. Only a visible, usable J choice here
-        # can replace the walk. It cannot grant an entry or a receipt.
-        if lead and target.kind == 'core_room' and (jack := body.get('jack_focus')):
-            alternate = lead.shortcuts.get(actor.zone)
-            if alternate and jack['id'] == alternate:
-                obj = self.world.zones[actor.zone].objects[alternate]
-                at = guide(self.world, actor, actor.zone, obj.spec.tile)
-                if at.beside:
-                    return replace(at, place=jack['label'])
+        # A named shortcut is already public on this job and in the
+        # directory (content validation). Mark that counter even from
+        # across the room. Never infer a live jack or an occupant.
+        if lead and target.kind == 'core_room' and (alternate := lead.shortcuts.get(actor.zone)):
+            desk = self.world.zones[actor.zone].objects[alternate].spec
+            at = guide(self.world, actor, actor.zone, desk.tile)
+            return replace(at, place=str(desk.params['name']))
         if lead and (look := self.content.looks.get(lead.zone)):
             sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
             if sign:

@@ -1056,6 +1056,9 @@ there is one. The Tin Halo can also settle the work. On a street
 outside an uncharted shop direct the walker to the signed door.
 The directory can take a caller through that door to a vendor or
 work desk once the counter is in sight.
+For a job in a core room, mark a named local alternative to the
+posted jack when the directory already lists it. This is a fixed
+address only. The caller still has to get close and use the jack.
 
 N on a current opening job switches back to the pitch. Show a paid
 worker's own slip on settlement if looking at that job at the

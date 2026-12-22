@@ -473,9 +473,10 @@ def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: Co
     # The job exists on the street before its room can be visited.
     place(game, client, 'sodium-tin-halo', (10, 12))
     context = owner.game.sim.views[client.session.id]
-    assert context.previous['body']['objective']['route'] == 'Sodium Row'
-    # Sill got to the same records from the bar. The street lead
-    # changes only for the actual jack and never pays for a visit.
+    local = context.previous['body']['objective']
+    assert local['place'] == 'Halo market board'
+    assert local['marks'][0][:2] == [9, 14] and not local['route']
+    # The market sign is public. Reaching it never pays for a visit.
     place(game, client, 'sodium-tin-halo', (8, 14))
     halo = context.previous['body']
     assert halo['jack_focus']['id'] == 'halo-market-board'
@@ -483,9 +484,11 @@ def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: Co
     assert halo['objective']['marks'][0][:2] == [9, 14] and not halo['objective']['route']
     actor = owner.world.actors[pid]
     instance = owner.state.engine.instances[iid]
-    assert owner.guide(instance, instance.stages[0], actor, {}).route == 'Sodium Row'
+    assert owner.guide(instance, instance.stages[0], actor, {}).place == 'Halo market board'
     place(game, client, 'sodium-tin-halo', (9, 6))
-    assert context.previous['body']['objective']['route'] == 'Sodium Row'
+    assert context.previous['body']['objective']['marks'] == local['marks']
+    place(game, client, 'sodium-row', (16, 5))
+    assert context.previous['body']['objective']['route'] == 'Meridian Plaza'
     place(game, client, 'core-plaza', (80, 31))
     street = context.previous['body']
     assert street['objective']['place'] == 'Public jack 4'
@@ -493,6 +496,33 @@ def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: Co
     assert street['jack_focus']['id'] == 'plaza-public-4'
     assert owner.state.engine.instances[iid].state == 'active'
     assert not owner.state.engine.instances[iid].stages[0].counts
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_walk_to_the_public_jack_in_the_room_without_connecting(content: ContentTree, size: tuple[int, int]) -> None:
+    from tests.world.test_on_foot import Reader
+
+    r = Reader(content, 'sodium-tin-halo', (34, 11), size=size, residents=True)
+    owner = r.game.core.contracts
+    owner.state.engine.completed.setdefault(r.actor.id, set()).update({'vesper-first-thing', ENVELOPE})
+    iid = take(r.game, r.client, owner, r.actor.id, LEDGER)
+    r.session.needs_full_view = True
+    r.advance()
+    assert r.display.body['objective']['marks'][0][:2] == [9, 14]
+    r.go('.')
+    assert r.avatar.walking
+    for _ in range(160):
+        r.advance()
+        if not r.avatar.walking:
+            break
+    assert not r.avatar.walking and not r.avatar.travel
+    assert r.actor.zone == 'sodium-tin-halo' and r.display.body['jack_focus']['id'] == 'halo-market-board'
+    assert 'J jack in' in r.screen()
+    assert r.actor.id not in r.game.core.lattice.presences
+    assert owner.state.engine.instances[iid].state == 'active'
+    r.go('j')
+    r.advance()
+    assert r.actor.id in r.game.core.lattice.presences
 
 
 def test_unseen_drones_have_only_the_published_office_address(content: ContentTree) -> None:
