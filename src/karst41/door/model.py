@@ -824,7 +824,8 @@ class Display:
         if flashed:
             self.hit_flash = False
         self._check_missed()
-        output = buffer.diff(None if self.force_full else self.previous)
+        output = buffer.diff(None if self.force_full else self.previous,
+                             group_ink=self.presentation and self.palette.tier != "16")
         output += chrome.cursor(self.layout, hint, bool(self.prompt and not self.confirm_exit))
         self.previous = buffer
         self.last_render = now

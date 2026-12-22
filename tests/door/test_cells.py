@@ -1,6 +1,9 @@
 """Terminal UI §6: independent replay checks destructive terminal behavior."""
 
+import pytest
+
 from karst41.door.cells import CellBuffer, display_width, truncate
+from karst41.door.palette import Style
 from tests.fake_terminal import FakeTerminal
 
 
@@ -110,3 +113,43 @@ def test_untrusted_controls_never_reach_terminal() -> None:
     terminal.write(buffer.full())
     assert "ABCD" in terminal.screen_text()
     assert b"\x07" not in terminal.written
+
+
+@pytest.mark.parametrize('tier', ('256', 'truecolor'))
+@pytest.mark.parametrize('full', (False, True))
+def test_6_large_colour_batches_replay_the_same_cells_and_last_pen(tier: str, full: bool) -> None:
+    plain, grouped = FakeTerminal(), FakeTerminal()
+    before = CellBuffer(80, 24)
+    after = CellBuffer(80, 24)
+    colours = [(25, 30, 55), (40, 90, 60), (215, 73, 97), (183, 199, 222)]
+    if tier == '256':
+        pens = [Style(80+i, 17+i//2, (7,) if i == 2 else (), tier) for i in range(4)]
+    else:
+        pens = [Style(value, colours[i//2], (7,) if i == 2 else (), tier)
+                for i, value in enumerate(colours)]
+    for y in range(24):
+        before.put(1, y, '界'*38, pens[1])
+        for x in range(80):
+            after.put(x, y, '▀ ▄█'[x % 4], pens[(x+y) % 4])
+        after.put(3*y, y, '界e\u0301', pens[y % 4])
+    if not full:
+        plain.write(before.full())
+        grouped.write(before.full())
+    original = after.diff(None if full else before)
+    shorter = after.diff(None if full else before, group_ink=True)
+    assert len(shorter) < len(original)
+    plain.write(original)
+    # Force cuts through control sequences and multi-byte glyphs.
+    for i in range(0, len(shorter), 17):
+        grouped.write(shorter[i:i+17])
+    assert grouped.screen_text() == after.screen_text() == plain.screen_text()
+    assert grouped.renditions == plain.renditions
+    assert (grouped.x, grouped.y, grouped.rendition) == (plain.x, plain.y, plain.rendition)
+    assert grouped.cell(79, 23) == ' ' and not grouped.pending
+
+
+def test_6_small_edits_keep_their_minimal_cursor_path() -> None:
+    before, after = CellBuffer(80, 24), CellBuffer(80, 24)
+    after.put(11, 1, 'Kestrel', Style(214, 17))
+    assert after.diff(before, group_ink=True) == after.diff(before)
+    assert not after.diff(after, group_ink=True)

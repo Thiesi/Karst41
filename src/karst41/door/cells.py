@@ -4,7 +4,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from karst41.door.palette import Style
+from karst41.door.palette import Color, Style
 
 
 def clean_text(text: str) -> str:
@@ -47,6 +47,39 @@ def truncate(text: str, width: int, ellipsis: bool = True) -> str:
             result += ch
         used += size
     return result + suffix
+
+
+# Terminal UI §6. A skyline can have hundreds of transitions between
+# a handful of colours. Keep small writes on the ordinary path.
+GROUP_THRESHOLD = 8 * 1024
+Span = tuple[Style, int, int, bytes]
+
+
+def _by_ink(spans: list[Span]) -> bytearray:
+    """Same disjoint writes, in batches sharing a background, then a pen.
+
+    Each span is already clipped, includes its own combining marks and
+    owns both halves of any wide glyph. Only the order changes. Keep
+    the last span last so that the cursor and SGR state agree too.
+    """
+    last, x_end, y_end, tail = spans.pop()
+    bands: dict[Color, dict[Style, bytearray]] = {}
+    for pen, x, y, glyphs in spans:
+        line = bands.setdefault(pen.bg, {}).setdefault(pen, bytearray())
+        line.extend(f"\x1b[{y + 1};{x + 1}H".encode("ascii"))
+        line.extend(glyphs)
+
+    output = bytearray()
+    active: Style | None = None
+    for band in bands.values():
+        for pen, data in band.items():
+            output.extend(pen.after(active))
+            output.extend(data)
+            active = pen
+    output.extend(f"\x1b[{y_end + 1};{x_end + 1}H".encode("ascii"))
+    output.extend(last.after(active))
+    output.extend(tail)
+    return output
 
 
 @dataclass(frozen=True)
@@ -187,13 +220,14 @@ class CellBuffer:
                 cells[-1] = Cell(style=cells[-1].style)
             row[left:right] = cells
 
-    def diff(self, previous: "CellBuffer | None") -> bytes:
+    def diff(self, previous: "CellBuffer | None", *, group_ink: bool = False) -> bytes:
         if previous is not None and (previous.width, previous.height) != (self.width, self.height):
             previous = None
         output = bytearray()
         cursor: tuple[int, int] | None = None
         active: Style | None = None
         transitions: dict[tuple[Style | None, Style], bytes] = {}
+        spans: list[Span] = []
         for y, row in enumerate(self.cells):
             old_row = previous.cells[y] if previous is not None else None
             # Cached terrain shares immutable cells. List equality skips
@@ -234,9 +268,16 @@ class CellBuffer:
                         codes = transitions[pair] = cell.style.after(active)
                     output.extend(codes)
                     active = cell.style
-                output.extend("".join(run).encode("utf-8"))
+                encoded = "".join(run).encode("utf-8")
+                if group_ink:
+                    spans.append((cell.style, x, y, encoded))
+                output.extend(encoded)
                 cursor = (end, y)
                 x = end
+        if spans and len(output) >= GROUP_THRESHOLD:
+            grouped = _by_ink(spans)
+            if len(grouped) < len(output):
+                return bytes(grouped)
         return bytes(output)
 
     def full(self) -> bytes:

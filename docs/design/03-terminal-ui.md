@@ -830,6 +830,11 @@ are ordinary text. Arrow navigation cannot move the character.
   render the current view into the buffer, diff against the previous
   buffer, emit minimal cursor moves and colour changes, keep the cursor
   parked at the prompt position (visible only during a line prompt).
+  In the illustrated door a large redraw (8 KiB or more) at 256
+  colours or higher can group disjoint runs by colour. The price
+  of an extra absolute cursor move can be a fraction of that of
+  a new RGB pair. Send the shorter of the two sequences. Keep
+  glyphs, attributes, cursor and last-cell protection identical.
 - Never write to the last column of the last row (terminal autowrap
   hazards). Never emit a wide glyph at the last column of any row.
 - Display width per NetBBS's rules: East Asian wide characters take two
