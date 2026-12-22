@@ -8,9 +8,9 @@
 │          │ Ninefold Choir                                       patched and borrowed. We have the Lattice, all of     │          │
 │          │ Red Sable                                            it, including the parts they say aren't there, and    │          │
 │          │ Unmoored                                             we publish what we find. Ninety-Nine says hello, and  │          │
-│          │ Ferrymen                                             Ninety-Nine's been dead twenty- four years, so        │          │
-│          │ Take no card                                         that's something. Take the card. It's a real card;    │          │
-│          │                                                      we're not made of chits.                              │          │
+│          │ Ferrymen                                             Ninety-Nine's been dead twenty-four years, so that's  │          │
+│          │ Take no card                                         something. Take the card. It's a real card. We're     │          │
+│          │                                                      not made of chits.                                    │          │
 │          │                                                                                                            │          │
 │          │                                                                                                            │          │
 │          │                                                                                                            │          │

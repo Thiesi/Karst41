@@ -31,6 +31,9 @@ def build_passage_fixture(shipped: Path, local: Path) -> tuple[str, str]:
             chart = 'looks/'+relay['zone']+'.json'
             look = read(chart)
             look['entrances'].pop('Lobby')
+            # The five porches refer to that shared sign. The altered
+            # test gate has no such public outline.
+            look.pop('canopies')
             write(chart, look)
         route.update(kind='cable' if kind=='cable_ride' else 'gate',relay=rid)
         zone['name']='S21 test cable' if kind=='cable_ride' else 'S21 test gate'

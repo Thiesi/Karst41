@@ -146,6 +146,11 @@ def city_contract(document: dict[str, Any]) -> str:
         for cell in sector['cells']:
             cell.pop('stamp', None)
             cell.pop('badge', None)
+            # Like stamps and badges, wire captions and their drawings
+            # have no effect on a link, permission, ICE or discovery.
+            # The full reference below continues to check all four.
+            cell.pop('cable', None)
+            cell.pop('cable_picture', None)
             if cell['id'] in phones:
                 cell.pop('dialogue', None)
     return sha256(canonical({'projection': rules, 'walk': document['walk']}).encode('utf-8')).hexdigest()
