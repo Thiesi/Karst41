@@ -121,6 +121,19 @@ def test_from_the_wrong_side_of_a_door(ward: ContentTree, x: int, number: str, n
     assert r.display.body["focus"]["label"] == name
 
 
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_a_glimpse_of_the_pharmacy_does_not_cancel_the_walk(
+        ward: ContentTree, size: tuple[int, int]) -> None:
+    # On the way from surgery. One thin diagonal of floor and a till
+    # are in sight. The path between the door and the till is not.
+    r = Reader(ward, CLINICS, (45, 14), size, residents=True)
+    assert (49, 9) in r.actor.visible and (47, 11) not in r.actor.visible
+    select(r, "3")
+    assert (47, 12) in finish(r)
+    assert r.display.body["focus"]["label"] == "Sablier Pharmacy"
+    assert r.actor.position in ((49, 9), (50, 9), (48, 9), (49, 10), (49, 8))
+
+
 def test_a_shop_walk_is_a_public_door_and_a_fixed_vendor(ward: ContentTree) -> None:
     clinic = ward.looks[CLINICS]
     ward_look = ward.looks[HALL]

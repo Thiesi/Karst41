@@ -718,7 +718,7 @@
     {
       "zone": "core-plaza",
       "target": "sodium-row",
-      "text": "Card: Sodium Row. Take the NEON STAIR.  {map} map",
+      "text": "Card: Sodium Row via NEON STAIR.  {map} map",
       "short": "Card: Sodium Row"
     },
     {

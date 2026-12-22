@@ -477,7 +477,11 @@ class ZoneSimulation:
             # contents. Continue only to a vendor on the actual view.
             visible = next(((o["x"], o["y"]) for o in body["objects"]
                             if o["id"] == walk.counter and (o["x"], o["y"]) in actor.visible), None)
-            if visible:
+            # You can glimpse a till diagonally through the entrance
+            # without seeing a walkable path. Keep the route to the door
+            # until you are at least as close to the till as the door is.
+            if visible and (on_foot.distance(walk.here, visible)
+                            <= on_foot.distance(walk.goals[0], visible)):
                 walk.goals = (visible,)
                 walk.counter = ""
                 # Stand square to the counter. From a diagonal both

@@ -248,6 +248,18 @@ def test_disclosure_and_corner_checks_are_independent_of_live_geometry(city: Con
     assert not on_foot.path(zone, p, walk, set())
 
 
+def test_the_card_names_both_rows_at_the_clinic_stairs(city: ContentTree) -> None:
+    start = next(e.target_tile for e in city.zones['vatside-clinics'].meta.exits
+                 if e.target_zone == 'core-plaza' and e.kind == 'street')
+    r = Reader(city, start=start, errand=True, residents=True)
+    r.player.progress.update(opening={'hints': [], 'done': True},
+                             hints_seen=['shift-runs', 'read-back'])
+    for _ in range(10):
+        r.advance()
+    hint = r.screen().splitlines()[r.display.layout.hint.y]
+    assert all(part in hint for part in ('Sodium Row', 'NEON STAIR', 'E go to Clinic Row', '? help'))
+
+
 def test_walk_from_the_ward_to_vesper_with_the_live_crowd_and_both_first_visit_tips(city: ContentTree) -> None:
     start = city.zones['vatside-wake-hall'].meta.exits[0].target_tile
     r = Reader(city, 'vatside-clinics', start, errand=True, residents=True)

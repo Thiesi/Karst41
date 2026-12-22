@@ -18,7 +18,7 @@ from tests.harness import HeadlessServer
 from tests.presentation.snapshots import assert_golden
 
 # Canon text, word for word (terminal UI 2.1); numbers from the constants.
-ARRIVAL = "An attack calls {}. No Halo. Against a player, Marked {}m and no work."
+ARRIVAL = "Attacks call {}. No Halo. PvP adds Marked {}m and no work."
 AT_PLAYER = "Marked for {}m. No Halo. No work."
 AT_NPC = "An attack calls {}. No Tin Halo."
 
@@ -49,6 +49,18 @@ def test_s44_arrival_price_notice_once_per_character_from_constants(repo_root):
     place(game, caller, "sodium-row", (25, 11))
     game.core.characters.sim.discover(caller.session, avatar)
     assert not toasts(game.frames_for(caller))
+
+
+def test_the_work_penalty_fits_beside_the_real_exit_key(repo_root, info):
+    game, caller = arrive(repo_root)
+    game.step()
+    display = Display(replace(info, width=80, height=24), presentation=True)
+    for frame in game.frames_for(caller):
+        display.receive(frame, 0)
+    term = FakeTerminal(80, 24)
+    term.write(display.render(1)[0])
+    row = term.screen_text().splitlines()[display.layout.hint.y]
+    assert ARRIVAL.format("Sable", MARKED_SECONDS // 60) in row and "Ctrl-X leave" in row
 
 
 def view(me, target=None, kind="zone"):
@@ -115,7 +127,7 @@ def test_s44_every_shipped_keeper_name_fits_the_price_lines(repo_root):
         name = content.factions[keeper].short
         assert display_width(AT_NPC.format(name)) <= header, name
         assert display_width(AT_PLAYER.format(MARKED_SECONDS // 60)) <= header
-        assert display_width(ARRIVAL.format(name, MARKED_SECONDS // 60)) <= hint, name
+        assert display_width(ARRIVAL.format(name, MARKED_SECONDS // 60) + "  Ctrl-X leaves") <= hint, name
     # The target line holds names of 6 cells or fewer; any longer name fails.
     assert display_width(AT_NPC.format("x" * 6)) <= header < display_width(AT_NPC.format("x" * 7))
 

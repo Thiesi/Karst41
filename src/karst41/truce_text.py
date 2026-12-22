@@ -14,7 +14,7 @@ MARKED_MINUTES = MARKED_SECONDS // 60
 
 def arrival(keeper: str) -> str:
     """First arrival in a truce zone, once per character."""
-    return f'An attack calls {keeper}. No Halo. Against a player, Marked {MARKED_MINUTES}m and no work.'
+    return f'Attacks call {keeper}. No Halo. PvP adds Marked {MARKED_MINUTES}m and no work.'
 
 
 def at_player() -> str:

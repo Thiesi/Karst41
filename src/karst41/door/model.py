@@ -743,6 +743,11 @@ class Display:
                 if not back and (self.local is not None or shown_kind == 'menu'):
                     back = 'Esc/B back'
                 if back:
+                    # At 80 columns, the board's long reminder left the
+                    # price and the XP outside the terminal. Keep both exits.
+                    if (back == 'Esc/B returns; the world continues.' and
+                            display_width('  '.join((self.toast[0], back, escape))) > self.layout.hint.width):
+                        back = 'Esc/B back'
                     escape = back + '  ' + escape
                 hint = chrome.focus_hint(self.toast[0], self.layout.hint.width, [],
                                          fit_all=True, primary=True, escape=escape)
