@@ -62,9 +62,23 @@ def _stencil(pic: Picture, tier: str, rows: tuple[str, ...], night: bool) -> Ste
     return Stencil(len(rows[0]), tuple(pattern))
 
 
+def _shadow(top: int, bottom: int) -> tuple[str, Style]:
+    """Two inks fell on ANSI black. Print the midtones as a fine screen.
+
+    The album's indexed claret, slate and smoke separate the warm wall,
+    dark cloth and hair even with very little light. Leave true black
+    alone. Mixed pairs take less ink than two pixels of the same colour.
+    """
+    for ink, fg, tone in ((52, 5, "▓"), (235, 4, "▒"), (59, 8, "▓")):
+        if ink in (top, bottom):
+            return (tone if top == bottom else "░"), Style(fg, 0, tier="16")
+    return " ", Style(7, 0, tier="16")
+
+
 def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer:
     inks = picture.inks | picture.night if night else picture.inks
     colours = {key: colour(value, tier) for key, value in inks.items()}
+    portrait = tier == "16" and picture.id.startswith("face-")
     rows = picture.small if small else picture.rows
     # Extra row leaves the reserved corner outside the art.
     buf = CellBuffer(len(rows[0]), len(rows) // 2 + 1)
@@ -74,7 +88,11 @@ def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer
         while x < buf.width:
             key = rows[y][x], rows[y+1][x]
             if key not in pairs:
-                pairs[key] = pair(colours[key[0]], colours[key[1]], tier)
+                top, bottom = colours[key[0]], colours[key[1]]
+                if portrait and top == bottom == 0:
+                    pairs[key] = _shadow(inks[key[0]][1], inks[key[1]][1])
+                else:
+                    pairs[key] = pair(top, bottom, tier)
             glyph, style = pairs[key]
             end = x + 1
             while end < buf.width and rows[y][end] == key[0] and rows[y+1][end] == key[1]:

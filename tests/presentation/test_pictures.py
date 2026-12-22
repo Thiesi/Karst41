@@ -84,6 +84,27 @@ def test_art_4_at_two_distances_including_ansi_bright_foregrounds(tier: str) -> 
         assert all(cell.glyph in " ▀▄█OK" for row in drawing.cells for cell in row)
 
 
+def test_only_black_collisions_in_ansi_portraits_get_a_shadow() -> None:
+    inks = {'a': (0, 232, '#090915'), 'b': (0, 235, '#202133'), 'c': (0, 52, '#411b28'),
+            'd': (0, 59, '#574f57'), 'e': (11, 222, '#fcd773')}
+    face = Picture('face-look', inks, ('abcbde', 'abcada'))
+    elsewhere = replace(face, id='scene-shade')
+    for tier in ('16', '256', 'truecolor'):
+        book = Pictures(tier, {p.id: p for p in (face, elsewhere)})
+        wall = book.get(elsewhere.id, 1)
+        card = book.get(face.id, 1)
+        assert wall and card
+        if tier != '16':
+            assert card.cells == wall.cells
+            continue
+        row = card.cells[0]
+        assert ''.join(c.glyph for c in row) == ' ▒▓░▓▀'
+        assert [c.style.fg for c in row[1:5]] == [4, 5, 4, 8]
+        assert all(c.style.bg == 0 for c in row)
+        assert all(c.glyph == ' ' for c in wall.cells[0][:5])
+        assert row[5] == wall.cells[0][5]
+
+
 @pytest.mark.parametrize("tier", ("16", "256", "truecolor"))
 def test_short_portraits_keep_the_eyes_and_the_reserved_corner(tier: str) -> None:
     people = {f"face-{i}": Picture(f"face-{i}", INKS, ("a"*32,)*13 + ("b"*32,) + ("a"*32,)*20)
