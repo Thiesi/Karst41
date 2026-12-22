@@ -92,6 +92,14 @@ Two ordinary Ghosts on `261cc861`. Follow
 | [Time up](spark/back.png) | [The old names](fuse/back.png) |
 | [Remembered words](spark/coaster.png) | [Same desk, same moment](fuse/outsider.png) |
 
+## Two calls to Lost property
+
+[Reed and Tack](walk-eleven.md) follow a glove and a memory.
+See the [same patch](reed/active.png) from [the other end of the
+market](tack/hold.png). Or follow one tune from [the
+glass](reed/ear.png) to [the pillow](reed/sing.png). These were
+made on ordinary doors in 80 by 24 and 120 by 36.
+
 ## Working together
 
 Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new

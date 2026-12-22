@@ -48,6 +48,12 @@ All used separate development data. Nobody else was asked to play.
   and attributes before capture in Edge. No test accounts,
   drops, databases, keys or tokens are shipped.
 
+* [Sill](walk-ten.md) and [Reed and Tack](walk-eleven.md) also
+  used local stdio. The last two were simultaneous. All 61 and
+  122 selected cuts respectively passed the same cell comparison
+  and were photographed in offline Edge. The walks include the
+  smaller selection I kept.
+
 ## Native checks with fixtures
 
 These are separate rehearsals. They request an actual local Telnet
@@ -236,6 +242,44 @@ in a fight. A single whole redraw can exceed 32 KiB. No
 claim here about all combinations of fast cuts, the 20 ms
 input target during painting or the non-picture 5 ms target
 in [architecture §11](../design/02-architecture.md).
+
+## Full runs along the way
+
+The test command in the worktree uses the repository's fixed scratch
+directory. I ran it with the Python 3.12.10 interpreter above.
+
+```powershell
+python -B -m pytest --basetemp=.test-tmp/pytest -q --tb=short
+```
+
+Failures during development count as failures. The figures below
+cover complete runs. Three tests were skipped on each. A focussed
+replay helped separate broken behaviour, tests that needed stronger
+fixtures and intentional changes to the screens.
+
+| Build | Passed | Failed | Errors | What needed attention |
+| --- | ---: | ---: | ---: | --- |
+| `5e7176d5` | 4,843 | 1 | 0 | Timeout delivering a stop during startup. |
+| `7746fe16` | 4,920 | 244 | 0 | Early changes to the city and the door. |
+| `f1317090` | 5,265 | 4 | 10 | Integration with the new streets and fixtures. |
+| `4d340197` | 5,274 | 35 | 0 | Including visual references. |
+| `b6aad354` | 5,329 | 5 | 0 | Clinic fixture, Block Street arrival, interaction comparison and a short toast. |
+| `2ee9b3fc` | 5,432 | 6 | 10 | Card wrap, routes, shared geometry, extra lines and the relay fixture. |
+| `f9469364` | 5,495 | 7 | 0 | F9 on three Plaza pictures and four keyboard checks. |
+
+* `6c26fdcb` handled the startup case. The test kept its two seconds.
+* The [change record](changes.md) covers the street and action
+  comparisons. It distinguishes the drawings from actual changes
+  such as the two desk controls.
+* The test relay that closes a shared lobby must also take down
+  its five signs. I also checked all the additional replies from
+  Mrs. Oduya, moved the wide-text calculation back into the shared
+  layout and compared the Unmoored card in all three colour tiers.
+  It now keeps the hyphen and full stop in the correct places.
+* I checked the Plaza screens one row at a time. Only row 23 of the
+  two 80-column views and row 49 of the 132-column view changed.
+  At the hatch both sets of controls still give both times. F9
+  now displaces the kit reminder when the line fills.
 
 ## Size and framing
 

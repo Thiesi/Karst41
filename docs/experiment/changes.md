@@ -2210,3 +2210,72 @@ what someone had done mattered more than knowing their address.
   check for an unexplained refusal. Both walkers arrived on all 32
   tries with the residents moving. The timing tests also check for
   double steps and swapping places.
+
+## The distance between two presses
+
+[Sill's walk](walk-ten.md) exposed two moments where I lost the
+sense of a person in a place.
+
+* I came in on a second sentence with no first sentence. If only
+  the last part of a speech is left in the visible strip, the door
+  can set two consecutive lines under the same speaker's name,
+  provided they both fit and no other entry gets pushed out. They
+  keep their separate places in Ctrl-P.
+* I also got a chat prompt with a walking key in it. I used the
+  cook's answer at Central to repeat the mistake. I pressed B, M,
+  R, 4, Enter and > at five different rhythms. Against `f9469364`
+  only the one with a step of the service between each key worked.
+  Once I stood still, twice I typed into chat, once I stopped on
+  staff rounds. M could be eaten by the old conversation. At the
+  other end the number and Enter could refer to different choices.
+  In `2cddb396` all five walks started running towards Gate on Three.
+  Only those short local routes can wait for the corresponding
+  pages. Check origin, row, place and revision. Drop the keys on
+  interruption. The service still decides where you can walk.
+
+Losing the body was easier to understand than recovering the kit.
+Show the caller precisely which claim the service will accept and
+give both clocks if another claim gets first turn. Don't talk about
+a crew turn if nobody had one. As in the market, a second ticking
+down on its own doesn't invalidate an otherwise identical choice.
+
+## You can put that in the drawer
+
+I wanted the next trip to the Hall to contain something of my own.
+
+* The Quarter Tone has a number on the wire. Knock on its glass.
+  Without the Choir's card you can still take two notes off the
+  Stage Feed and try a third with the listener upstairs. Sing high
+  or come back down. Make a separate decision to send it along the
+  wire. Call up the ward in Vatside and stay on until you hear it
+  come back. There is a place for the tune in Bea's drawer, and
+  under the right circumstances you can give it to the next bed.
+* At Complaints I could ask the clerk what was missing. Now I
+  can try Lost property on the Core. Take the answer back on foot.
+  The most you can do about this sort of memory loss is share a
+  cup of tea. Lost property also takes an interest in the fate of
+  a single glove. Try it before, during and after a search.
+* The calls are personal. Neither conversation writes into another
+  player's history. The two lines use existing public addresses,
+  fixed views and ordinary dialogue rules. They cost no new pictures
+  in the welcome frame. Check each of seven answering lines by
+  address and recipient. Remove only the new dialogue and face stamps
+  from those two addresses and the mechanics comparison again starts
+  `7d5c7362b4f59112`. With them it starts `efb2b5082a71d249`. The
+  city and forty moves still match `5e7176d5`. Give the labels in
+  the Lattice the same whole-word treatment as street signs.
+
+## At the board
+
+* At the market board E opens the listings, J still takes you to
+  the wire and F9 shows the other services. Keep all three within
+  reach when you're on an errand. Show the walk to the Plaza for
+  the Ledger, but if you are actually at the Halo board let the
+  job tell you about the path you're standing on. You still have
+  to reach Records.
+* Give the lot a face, including in its old owner's history.
+  Put the bank and the terms where you can see them and show the
+  controls for the caller's side of the transaction. Preserve the
+  confirmation and the service's check on the price. Use the actual
+  bid, hold and sale. The planned population switch for auctions
+  remains outside this experiment.
