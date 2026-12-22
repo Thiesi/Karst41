@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from karst41.content.loader import ContentTree
 from karst41.server.contracts.postings import itinerary
+from karst41.server.protocol import Frame
 from tests.character_helpers import place
 from tests.presentation.test_crew_paper import Table, tree
 
@@ -16,6 +17,11 @@ def counter(tree: ContentTree) -> Table:
     t.game.commit_commerce()
     t.key(t.one, 'e')
     return t
+
+
+def move(t: Table, delta: int) -> None:
+    frame = Frame('intent', {'name': 'menu_cursor', 'args': {'delta': delta}})
+    assert t.panels.input(t.one, frame, t.game.clock.now_tick())
 
 
 def test_a_count_belongs_to_the_drones_and_each_slip_has_its_own_number(tree: ContentTree) -> None:
@@ -44,10 +50,10 @@ def test_a_fault_cannot_pocket_the_page_in_your_hands(tree: ContentTree) -> None
     owner = t.owner
     panel = t.panels.menus[t.one.id]
     first = t.board(t.one)
-    panel.cursor = 0
+    move(t, -1)
     assert 'Running' in t.words(t.one)
     assert 'reward' not in t.words(t.one) and 'unavailable' not in t.words(t.one)
-    panel.cursor = 1
+    move(t, 1)
     services = owner.state.services
     services.advance(owner.now(), 3600)
     assert services.nodes[sid].state == 'fault'
@@ -81,3 +87,33 @@ def test_a_fault_cannot_pocket_the_page_in_your_hands(tree: ContentTree) -> None
     assert 'Worker service fee -20%' in live and 'Visitor service fee' not in live
     assert 'unavailable' not in live and 'Your reward' not in live
     assert {a['key'] for a in t.board(t.one)['actions']}.isdisjoint('1234')
+
+
+def test_another_proposal_cannot_replace_the_slip_under_the_cursor(tree: ContentTree) -> None:
+    for painted in (True, False):
+        t = Table(tree, 4)
+        move(t, 1)
+        before = t.board(t.one)
+        rows = before['rows']
+        assert rows[1]['cells'][0] == 'Slip 2'
+        t.key(t.two, 'c')
+        proposal, = t.owner.proposals.values()
+        if painted:
+            during = t.board(t.one)
+            assert during['rows'][during['cursor']] == rows[1]
+            assert during['detail'] == before['detail']
+        move(t, -1)  # With or without an intervening render.
+        above = t.board(t.one)
+        assert above['rows'][above['cursor']] == rows[0]
+        if painted:
+            assert 'c see crew' in t.picture(t.one)
+            t.key(t.one, 'c')
+            assert t.board(t.one)['rows'][0]['id'] == proposal.id
+            assert 'a sign' in t.picture(t.one)
+            assert t.panels.menus[t.one.id].cursor == 0
+            assert proposal.consent == {t.pb}
+        else:
+            t.key(t.two, 'x')
+            gone = t.board(t.one)
+            assert gone['cursor'] == 0 and gone['rows'] == rows
+        assert not t.owner.state.engine.instances

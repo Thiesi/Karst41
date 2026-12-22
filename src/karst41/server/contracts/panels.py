@@ -42,6 +42,13 @@ class Panel:
     writing: str = ''
     return_row: int = 0
 
+    def follow(self, rows: list[dict[str, Any]]) -> None:
+        """A new proposal can put a row above the paper in our hand.
+        A job can also disappear. Follow only an exact surviving ID.
+        """
+        if self.reading and self.tab == 'jobs' and not self.confirmation:
+            self.cursor = next((i for i, row in enumerate(rows) if row['id'] == self.reading), self.cursor)
+
     def put_down_pen(self) -> None:
         self.writing, self.cursor, self.page = '', self.return_row, 0
 
@@ -680,7 +687,10 @@ class Panels:
             if missing:
                 detail += ['Requires: '+', '.join(describe_requirement(condition, owner.content) for condition in missing)]
             else:
-                actions += [{'key': 'a', 'label': 'solo'}, {'key': 'c', 'label': 'crew'}]
+                here = job.post_route and any(
+                    pid in p.roster and len(p.roster) > 1 and p.offer.id == offer.id
+                    for p in owner.proposals.values())
+                actions += [{'key': 'a', 'label': 'solo'}, {'key': 'c', 'label': 'see crew' if here else 'crew'}]
             if job.approaches and not missing:
                 actions += [{'key': str(i), 'label': approach.label} for i, approach in enumerate(job.approaches, 1)]
             return detail, actions
@@ -819,6 +829,7 @@ class Panels:
             panel.cursor = 0
         else:
             rows = self.rows(session, panel)
+            panel.follow(rows)
         if not rows:
             empty = 'No current jobs' if panel.tab == 'jobs' else 'No records yet'
             rows = [{'id': '', 'cells': [empty]}]
@@ -1017,6 +1028,7 @@ class Panels:
             else:
                 for member in roster:
                     owner.log(member, 'Work-order proposal ready. Q shows the allocation; A accepts.', through=True)
+            panel.reading = proposal.id
             panel.cursor, panel.page = 0, 0
         elif selected in owner.proposals:
             if key == 'a':
@@ -1059,6 +1071,7 @@ class Panels:
                             and set(other.roster) == set(roster)
                             and other.approach == approach):
                         panel.cursor = next(i for i, r in enumerate(self.rows(session, panel)) if r['id'] == other.id)
+                        panel.reading = other.id
                         panel.page = 0
                         owner.log(pid, 'That paper is already going round. Check the names.')
                         return
@@ -1075,6 +1088,7 @@ class Panels:
                     else:
                         msg = 'Contract proposal ready. Q opens its terms; A accepts.'
                     owner.log(member, msg, through=True)
+            panel.reading = proposal.id
             panel.cursor, panel.page = 0, 0
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
@@ -1127,6 +1141,9 @@ class Panels:
                         return True
                     if self.paid(session, panel):
                         return True
+                    if panel.reading:
+                        # The key can beat the next paint of the board.
+                        panel.follow(self.rows(session, panel))
                     panel.reading = panel.submitted = ''
                     panel.cursor, panel.page, panel.prose = max(0, panel.cursor+args['delta']), 0, False
                     return True

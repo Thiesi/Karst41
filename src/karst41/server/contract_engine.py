@@ -1244,11 +1244,12 @@ class Contracts:
                     self.game.factions.refresh(recipient)
                     self.progression.sync_actor(recipient)
                     job = self.state.engine.instances[iid]
-                    shared = len(job.roster) > 1 and self.content.contracts[job.template].afterword
+                    shared = len(job.roster) > 1 and self.panels.copy_text(job)
                     message = f'Contract settled: {payout.payment.chits} chits, {payout.payment.xp} XP.'
                     if shared and player != payout.player:
                         self.panels.deliver(payout.player, iid)
-                        message += ' Q then D for your copy.'
+                        if self.content.contracts[job.template].afterword:
+                            message += ' Q then D for your copy.'
                     self.log(payout.player, message)
                 else:
                     self.log(payout.player, 'The reward could not be saved. Your turn-in remains available.')

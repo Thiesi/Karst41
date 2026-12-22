@@ -117,6 +117,22 @@ def test_crew_sees_its_own_stops_terms_and_receipt_after_payment(tree: ContentTr
     assert instance.stages[-1].stage.receipt_line in t.words(t.one)
 
 
+def test_the_other_end_of_the_counter_gets_its_own_paid_slip(tree: ContentTree) -> None:
+    t = Table(tree, 4)
+    post(t, 'kestrel-commission-hack')
+    iid = t.start()
+    t.complete(iid, t.pa, t.pb)
+    for error in (True, False):
+        assert 'Your work is in the book.' in t.words(t.two)
+        t.key(t.one, 't', 'y')
+        assert 'receipt' not in t.board(t.two)
+        assert t.game.commit_commerce(error=error)
+        assert ('receipt' in t.board(t.two)) != error
+    assert 'PAID / Corin' in paper(t.picture(t.two), 'PAID')
+    assert '250 chits' in t.words(t.two) and '275 chits' in t.words(t.one)
+    assert 'Q then D' not in t.two.log_ring[-1]['text']
+
+
 def test_selecting_the_same_post_and_an_expired_signature_are_inert(tree: ContentTree) -> None:
     t = Table(tree, 4)
     offer = post(t, 'wardens-commission-clear')

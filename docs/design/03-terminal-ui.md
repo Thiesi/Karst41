@@ -1065,10 +1065,13 @@ For a job in a core room, mark a named local alternative to the
 posted jack when the directory already lists it. This is a fixed
 address only. The caller still has to get close and use the jack.
 
+Follow the same job or numbered offer across insertions and removals.
+The number alone is not an identity. On a posted offer that is
+already going round, C can show the crew proposal without signing it.
 N on a current opening job switches back to the pitch. Show a paid
 worker's own slip on settlement if looking at that job at the
-counter. Leave other pages alone. Q then D selects the latest such
-copy. Q then J keeps the prints in the order they came in. N there
+counter. Leave other pages alone. Q then D selects the latest paid
+story copy. Q then J keeps the prints in the order they came in. N there
 goes to the last print.
 
 The contract column must fit the whole page the service sent.
