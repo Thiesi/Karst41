@@ -433,6 +433,12 @@ class Lattice:
 
     def jack_interaction(self, session: Session, target: str | None = None) -> Interaction:
         """Physical jack selection, without loans, discovery, saves or setdefault."""
+        if self.combat.commerce.pending or self.combat.commerce.waiting:
+            return Interaction()
+        return self.jack_target(session, target)
+
+    def jack_target(self, session: Session, target: str | None = None) -> Interaction:
+        """What this key would reach if the writer were free. Never grants entry."""
         player = self.game.players.get(session.player_id)
         avatar = self.sim.avatars.get(session.user_id)
         if not player or not avatar or avatar.actor.id != player.id or player.id in self.presences:
@@ -441,8 +447,7 @@ class Lattice:
         if (actor.zone is None or avatar.travel or actor.stance in ('down', 'dead', 'sleeper')
                 or session.id in self.game.screens or session.id in self.sim.maps
                 or session.id in self.combat.menus or session.id in self.combat.commerce.menus
-                or session.id in self.combat.commerce.prompts or self.combat.commerce.pending
-                or self.combat.commerce.waiting or player.id in self.combat.casts):
+                or session.id in self.combat.commerce.prompts or player.id in self.combat.casts):
             return Interaction()
         terminal = self.terminal(actor, target)
         if target is not None and terminal is None:

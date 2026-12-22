@@ -634,6 +634,16 @@ offer and caller identity. Revalidate on resumption. Never queue
 a proposed copy of progress or bet on the success of the earlier
 write. Public stitches retain their immediate transaction fence.
 
+The local experiment also holds one opening key for up to one
+second (game §13.4) in that bounded queue. Only a personal dialogue
+or discovery write names the character whose record is pending,
+even after the outbox drains. The key must be another caller's.
+Allow a first contact or a direct jack key at a fixed terminal.
+Require the same session, actor, stance, position and hit count.
+A different input cancels. Re-resolve the whole key against the
+current world including competing services. No deferred transfer,
+mobile jack or bypass of the ordinary admission checks.
+
 The composed decision supplies the selected handler's target. Earlier
 handlers still run in order, including existing modifier synchronisation
 and forced exits before they pass input onward. The hint uses the

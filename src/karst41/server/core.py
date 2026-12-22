@@ -46,6 +46,7 @@ class Core:
         self.motd = motd
         self.pictures = album(getattr(content, "pictures", {}))
         self.stop_requested = False
+        self._opening_keys: dict[str, str] = {}
         self.status_provider: Callable[[], dict[str, Any]] = self.status
         self.audit: Callable[[dict[str, Any]], None] = lambda row: None
         # S47: the live server's audit commits off the loop; `then` runs on its durable result.
@@ -206,6 +207,7 @@ class Core:
             self.npcs.spawners.prewarm(self.world.zones.values())
 
     def _disconnect_character(self, session: Session) -> None:
+        self._opening_keys.pop(session.id, None)
         if self.commerce:
             self.commerce.reach.pop(session.id, None)
         if self.dialogue:
@@ -407,6 +409,72 @@ class Core:
         return (disclose(self.resolve_interaction(session, e, routes)),
                 disclose(self.resolve_interaction(session, jack, routes)))
 
+    def _wait_to_open(self, session: Session, frame: Frame, selected: ResolvedInteraction,
+                      action: str, tick: int) -> bool:
+        """Queue one introduction or fixed jack behind another caller's personal save.
+
+        Keep no proposed result. A new key cancels while we wait. Re-run
+        the whole choice, including the other services that could now
+        own the key. Only the original handler can start the action.
+        """
+        sid, pid = session.id, session.player_id
+        owner = self.commerce.record_owner
+        if (not owner or owner == pid or frame.type != 'key' or sid in self._opening_keys
+                or not self.characters or not self.lattice or not self.combat):
+            return False
+        game = self.characters
+        sim = game.sim
+        avatar = sim.avatars.get(session.user_id)
+        if not avatar or avatar.actor.id != pid or pid not in game.players or game.unread(pid):
+            return False
+        actor = avatar.actor
+        choice = selected.choice
+        if choice.kind == 'dialogue' and selected.route.name == 'contracts':
+            # Only authored contacts. A plain NPC has no meeting to save.
+            if choice.value.talker in game.players[pid].progress.get('met_talkers', ()):
+                return False
+        elif action == 'jack' and selected.route.name == 'lattice':
+            choice = self.lattice.jack_target(session)
+            if (not choice.focus or choice.actor_id or not choice.value
+                    or choice.value.spec.params.get('training_core')):
+                return False  # Never queue a portable rig or a moving Relay.
+        else:
+            return False
+
+        def ready() -> bool:
+            view = sim.external_views.get(sid)
+            return (self.sessions.active.get(sid) is session and not session.closed
+                    and not self.stop_requested and session.player_id == pid and pid in game.players
+                    and pid not in game.deleting and not game.unread(pid)
+                    and sim.avatars.get(session.user_id) is avatar and avatar.actor is actor
+                    and not avatar.travel and not session.pending_prompts and pid not in self.combat.casts
+                    and sid not in sim.maps and sid not in game.screens
+                    and (not view or choice.kind == 'dialogue' and choice.value.lattice and view[0] == 'lattice'))
+
+        if not ready():
+            return False
+        before = actor.zone, actor.position, actor.stance, actor.behaviour.get('hit_serial')
+        key = frame.data['k']
+
+        def resume() -> None:
+            if self._opening_keys.pop(sid, None) != key or session.input_queue or not ready():
+                return
+            now = self.clock.now_tick()
+            current = self.resolve_interaction(session, frame)
+            if (now - tick > TICK_HZ or not current or current.route.name != selected.route.name
+                    or current.choice != choice
+                    or before != (actor.zone, actor.position, actor.stance, actor.behaviour.get('hit_serial'))):
+                self.commerce.toast(session, 'The moment passed. Try again.')
+                return
+            current.route.handler(session, frame, now, interaction=current.choice)
+
+        try:
+            self.commerce.enqueue_player(resume)
+            self._opening_keys[sid] = key
+        except ValueError as exc:
+            self.commerce.toast(session, str(exc))
+        return True
+
     def _echo(self, event: Event) -> None:
         session = event.data["session"]
         frame = event.data["frame"]
@@ -427,6 +495,10 @@ class Core:
             if self.opening is not None:
                 self.opening.log_missed(session)
             return
+        if session.id in self._opening_keys:
+            if frame.type == 'key' and self._opening_keys[session.id] == frame.data['k']:
+                return  # A held key gets only one place.
+            self._opening_keys[session.id] = ''
         routes = self.routes_for(session)
         action = key_action(self.keymap, session, frame)
         street = self.characters.sim if self.characters else self.simulation
@@ -446,6 +518,9 @@ class Core:
                              event.data["tick"])
         selected = self.resolve_interaction(session, frame, routes) if interact(frame) or action in ('interact', 'jack') else None
         if selected is not None:
+            if self.commerce and self.commerce.pending and self._wait_to_open(
+                    session, frame, selected, action, event.data['tick']):
+                return
             selected.route.handler(session, frame, event.data['tick'], interaction=selected.choice)
             return
         for route in routes:

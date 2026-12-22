@@ -254,7 +254,7 @@ class ProgressionEngine:
                     self.sync_actor(player)
                     self.notify_reward(player, result)
             self.commerce.settle(player, patch, self.commerce.items, self.commerce.caches,
-                                 self.commerce.serial, committed, identity)
+                                 self.commerce.serial, committed, identity, personal=True)
         try:
             self.commerce.enqueue_system(propose)
         except ValueError:

@@ -81,6 +81,10 @@ class Commerce:
         self.requests: dict[str, list[str]] = {}
         self.outbox: list[dict[str, Any]] = []
         self.pending = False
+        # Only a personal meeting, note or discovery, also while the
+        # storage writer has the effect. Never infer this from an empty
+        # outbox, or from the primary ID of a multi-party transaction.
+        self.record_owner: str | None = None
         self.waiting: deque[tuple[str,str,dict[str,Any],bool] | Callable[[], None]] = deque()
         self.player_jobs = 0  # Player entries in waiting (tuples and PlayerJob); the rest are system jobs.
         self.breach: int | None = None  # S47: the system queue's depth if it ever reached SYSTEM_LIMIT.
@@ -475,7 +479,8 @@ class Commerce:
 
     def settle(self, player: Player | None, patch: dict[str, Any], items: dict[str, ItemInstance],
                caches: dict[str, dict[str, Any]], serial: int,
-               callback: Callable[[bool], None], identity: dict[str, Any] | None = None) -> bool:
+               callback: Callable[[bool], None], identity: dict[str, Any] | None = None, *,
+               personal: bool = False) -> bool:
         """A server proposal; only its commit callback changes live combat."""
         if self.pending or (player is not None and self.unread(player.id)):
             return False
@@ -488,6 +493,7 @@ class Commerce:
             "callback":callback}
         if identity is not None: effect["identity"] = deepcopy(identity)
         self.outbox.append(effect)
+        self.record_owner = player.id if personal and player else None
         self.pending = True
         return True
 
@@ -513,6 +519,7 @@ class Commerce:
 
     def committed(self, effect: dict[str, Any], success: bool) -> None:
         self.pending = False
+        self.record_owner = None
         session = self.game.sessions.active.get(effect["session"])
         if success:
             self.game.identities.update(deepcopy(effect.get("identities", {})))

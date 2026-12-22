@@ -248,7 +248,7 @@ class Dialogue:
         if not self.game.unread(player.id):
             try:
                 self.commerce.settle(player, {'progress': deepcopy(player.progress)}, self.commerce.items,
-                                     self.commerce.caches, self.commerce.serial, lambda success: None)
+                                     self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
             except ValueError:
                 pass
         return str(note)
@@ -401,7 +401,7 @@ class Dialogue:
                 else:
                     progress[key] = deepcopy(value)
             self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                 self.commerce.caches, self.commerce.serial, lambda success: None)
+                                 self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
         try:
             self.commerce.enqueue_system(restore)
         except ValueError:
@@ -487,7 +487,7 @@ class Dialogue:
             else:
                 self.commerce.toast(session, 'The introduction could not be saved. Try again.')
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                     self.commerce.caches, self.commerce.serial, committed):
+                                     self.commerce.caches, self.commerce.serial, committed, personal=True):
             raise ValueError('Let the current transfer settle before talking.')
 
     def street_key(self, session: Session) -> StreetKey:
@@ -655,7 +655,7 @@ class Dialogue:
         progress['heard_lines'] = heard
         try:
             self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                 self.commerce.caches, self.commerce.serial, lambda success: None)
+                                 self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
         except ValueError:
             pass
 
@@ -1011,7 +1011,7 @@ class Dialogue:
             earlier = self.core.contracts.panels.keepsakes(player.id)
             progress['print_order'] = [*earlier, f'print:{talker.id}:{offer.ref}']
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                     self.commerce.caches, self.commerce.serial, spoken):
+                                     self.commerce.caches, self.commerce.serial, spoken, personal=not talker.stitches):
             raise ValueError('A save is in progress. Try that reply again.')
 
     @staticmethod

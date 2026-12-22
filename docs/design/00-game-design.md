@@ -2646,8 +2646,13 @@ can wait for a save in the existing player queue. Keep one place per
 session. Recheck the page, offer, person, reach and speaker when the
 turn comes. A changed page or a walk away cancels it. Only a
 successful write makes a memory. Once submitted, a save may still
-finish after the player leaves. First meetings, purchases and the
-public quilt are separate actions.
+finish after the player leaves. Purchases and the public quilt
+remain separate actions.
+
+In the same experiment a first conversation or a jack key at a
+fixed public terminal may wait one second behind another caller's
+personal save. An intervening key, hit or step cancels the wait.
+No delayed jack via a portable rig, Relay or training unit.
 
 **Local experiment only, pending adoption.** One optional public
 square per character on the lobby quilt. Wait for me, come back safe

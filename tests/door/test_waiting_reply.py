@@ -136,3 +136,109 @@ def test_a_public_stitch_never_waits_behind_another(city: ContentTree) -> None:
     assert len(g.commit_commerce()) == 1
     assert not r.player.progress.get("told")
     assert g.core.characters.sim.quilts.totals[LOBBY][CLOTH] == (0, 1, 0)
+
+
+def neighbours(city: ContentTree, key: str) -> tuple[Caller, FakeClient]:
+    c = Caller(city, 80, 24, "16", HUB, presentation=True, start=(67, 5))
+    g = c.game
+    peer = g.connect({"user_id": 2, "handle": "Wax", "node_name": "P2"})
+    create(g, peer, name="Wax", card="none")
+    place(g, peer, HUB, (68, 5))
+    if key == "j":
+        place(g, c.client, "core-plaza", (30, 5))
+        place(g, peer, "core-plaza", (31, 6))
+    g.commit_commerce()
+    play(c, ticks=4)
+    return c, peer
+
+
+@pytest.mark.parametrize("key", ["j", "e"])
+@pytest.mark.parametrize("first", ["success", "failed"])
+def test_open_on_the_same_tick_as_another_personal_save(city: ContentTree, key: str, first: str) -> None:
+    c, peer = neighbours(city, key)
+    g, client = c.game, c.client
+    commerce, lat = g.core.commerce, g.core.lattice
+    c.key(key, g.clock.now_tick() * .101)
+    peer.send(Frame("key", {"k": key, "t": 0}))
+    g.step()
+    assert commerce.pending and commerce.record_owner == client.session.player_id
+    assert commerce.player_queued() == 1
+    assert peer.session.player_id not in lat.presences and peer.session.id not in g.core.dialogue.menus
+    # The effect has left the outbox. A held key gets no second place.
+    current = commerce.outbox.pop(0)
+    press(g, peer, key)
+    assert commerce.player_queued() == 1
+    commerce.committed(current, first == "success")
+    assert commerce.player_queued() == 0
+    assert commerce.record_owner == peer.session.player_id
+    assert len(g.commit_commerce()) == 1
+    assert commerce.record_owner is None
+    screen = play(c, ticks=5)
+    if key == "j":
+        assert set(lat.presences) == {client.session.player_id, peer.session.player_id}
+        assert peer.session.subscribed == "lat-core"
+    else:
+        assert ("Read the number" in screen) == (first == "success")
+        assert g.core.dialogue.menus[peer.session.id].contact.talker == "stall"
+        assert "stall" in g.core.characters.players[peer.session.player_id].progress["met_talkers"]
+
+
+@pytest.mark.parametrize(("key", "changed"), [
+    ("e", "key"), ("e", "walk"), ("e", "hit"), ("e", "closed"), ("e", "delay"),
+    ("j", "key"), ("j", "incoming"), ("j", "walk"), ("j", "hit"), ("j", "delay")])
+def test_an_old_key_cannot_take_over_either_body(city: ContentTree, key: str, changed: str) -> None:
+    c, peer = neighbours(city, key)
+    g, client = c.game, c.client
+    commerce, lat = g.core.commerce, g.core.lattice
+    press(g, peer, key)
+    assert commerce.pending
+    assert not lat.jack_interaction(client.session).focus
+    press(g, client, key)
+    assert commerce.player_queued() == 1
+    if changed == "key":
+        press(g, client, "escape")
+    elif changed == "incoming":
+        client.send(Frame("key", {"k": "left", "t": 0}))
+    elif changed == "walk":
+        # Still close enough to interact.
+        place(g, client, "core-plaza" if key == "j" else HUB, (32, 5) if key == "j" else (67, 6))
+    elif changed == "hit":
+        c.avatar.actor.behaviour["hit_serial"] = 1
+    elif changed == "closed":
+        client.session.closed = True
+    else:
+        from karst41.server.clock import TICK_HZ
+        g.step(TICK_HZ+1)
+    assert len(g.commit_commerce()) == 1
+    assert not commerce.player_queued() and not commerce.pending
+    assert client.session.id not in g.core.dialogue.menus
+    assert client.session.player_id not in lat.presences
+    assert c.avatar.actor.stance != "jacked"
+
+
+def test_an_unrelated_purchase_or_your_own_write_never_arms_a_later_jack(city: ContentTree) -> None:
+    c, peer = neighbours(city, "j")
+    g = c.game
+    commerce = g.core.commerce
+    for client, personal in ((peer, False), (c.client, True)):
+        player = g.core.characters.players[client.session.player_id]
+        assert commerce.settle(player, {}, commerce.items, commerce.caches, commerce.serial,
+                               lambda ok: None, personal=personal)
+        press(g, c.client, "j")
+        assert not commerce.player_queued()
+        assert len(g.commit_commerce()) == 1
+        assert not g.core.lattice.presences
+
+
+def test_a_callers_answer_does_not_close_the_counter_for_someone_else(city: ContentTree) -> None:
+    c, peer = neighbours(city, "e")
+    g = c.game
+    assert "Read the number" in play(c, "e", 4)
+    press(g, c.client, "s")
+    assert g.core.commerce.record_owner == c.client.session.player_id
+    press(g, peer, "e")
+    assert g.core.commerce.player_queued() == 1
+    assert len(g.commit_commerce()) == 2
+    assert "Sixty-three" in play(c)
+    assert g.core.dialogue.menus[peer.session.id].contact.talker == "stall"
+    assert not g.core.characters.players[peer.session.player_id].progress.get("told")
