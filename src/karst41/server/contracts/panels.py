@@ -752,19 +752,27 @@ class Panels:
         choice = job.inscriptions[panel.cursor]
         rows = [{'id': f'ink:{panel.writing}:{i.id}', 'cells': [i.line]} for i in job.inscriptions]
         if previous == choice:
-            detail = ['In your hand:', choice.line, '', self.annotation(pid, choice), '', 'Change it later under Q, D, then P.']
+            cue = 'In your hand'
+            notes = [self.annotation(pid, choice), 'Change it later under Q, D, then P.']
+            detail = [cue + ':', choice.line, '', notes[0], '', notes[1]]
             label = 'put the pen down'
         else:
-            detail = ['The paper curls. You hold it flat with your thumb.', '',
-                      'What do you want to remember?', '',
-                      'Only your copy changes. You can show it to someone or write a different line later.']
+            cue = 'What do you want to remember?'
+            notes = ['The paper curls. You hold it flat with your thumb.',
+                     'Only your copy changes. You can show it to someone or write a different line later.']
+            detail = [notes[0], '', cue, '', notes[1]]
             if previous:
-                detail += ['', 'Now on the back: '+previous.line]
+                notes.append('Now on the back: ' + previous.line)
+                detail += ['', notes[-1]]
             label = 'write this line'
         width = screen_layout(session.caps['width'], session.caps['height']).contracts.width
         lines = [s for paragraph in detail for s in paper_lines(paragraph, width)]
         body = menu('THE BACK OF YOUR COPY', rows, panel.cursor, '\n'.join(lines),
                     'Up/down chooses a line. Esc/B puts the pen down.')
+        face = 'face-' + choice.reader if previous == choice and choice.reader else ''
+        body['ink'] = {'name': self.game.players[pid].name, 'heading': cue, 'notes': notes,
+                       'saved': job.inscriptions.index(previous) if previous else None,
+                       'portrait': face if face in self.owner.content.pictures else ''}
         body.update(kind='contracts', illustration=job.illustration, page=1, pages=1,
                     columns=['Up/down    '+str(panel.cursor+1)+'/'+str(len(rows))],
                     actions=[{'key': 'enter', 'label': label}])

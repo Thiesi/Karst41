@@ -313,7 +313,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         if answer:
             quoted.add(answer['_seq'])
     elif (kind == 'menu' and body.get('kind') == 'contracts'
-          and slips.receipt(buffer, body, layout.full_text_area, paint)):
+          and (slips.handwriting(buffer, body, layout.full_text_area, paint)
+               or slips.receipt(buffer, body, layout.full_text_area, paint))):
         pass
     elif kind == 'menu' and body.get('reading') and network.reading(buffer, body, layout.full_text_area, paint):
         pass

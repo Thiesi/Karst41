@@ -12,6 +12,69 @@ def label(buffer: CellBuffer, x: int, y: int, width: int, text: str, role: str, 
     buffer.put(x, y, truncate(text, width), paint(role))
 
 
+def handwriting(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """Hold the three lines together. Keep the saved mark still as the nib moves."""
+    ink = body.get('ink')
+    if not ink or body.get('pages') != 1:
+        return False
+    choices = ['  '.join(row['cells']) for row in body['rows']]
+    cursor, saved = body['cursor'], ink['saved']
+    name, title = ink['name'], ink['heading']
+    art = ink['portrait'] or body.get('illustration', '')
+    # The pen sits on the seam. A short screen can lose the top and
+    # bottom of a portrait, never the reader's words or the third option.
+    gap = 6 if area.width >= 90 else 3
+    left = min(40, area.width - 44)
+    width = min(55, area.width - left - gap)
+    keys = '↑↓  ' + key_row(body['actions'], 'back', 200)
+    if (not choices or max(display_width(s) for s in choices) + 7 > width
+            or max(display_width(title), display_width(keys), display_width(name) + 6) > width):
+        return False
+    notes = [wrap_text(p, width) for p in ink['notes']]
+    fixed = 5 + len(choices) + sum(map(len, notes))
+    if fixed < area.height:
+        fixed += 1  # Let the action keys sit below the last paragraph.
+    if fixed > area.height:
+        return False
+    space = min((area.height - fixed) // (len(notes) + 3), 1)
+    height = fixed + space * (len(notes) + 3)
+    x = area.x + (area.width - width + left + gap) // 2
+    top = area.y + (area.height - height) // 2
+    if not paint.pictures.draw(buffer, art, Rect(x-gap-left, area.y, left, area.height)):
+        return False
+    buffer.put(x, top, title, paint('panel_strong', bold=True))
+    sheet = top + 1 + space
+    paper = paint('ground_black', 'letter')
+    edge = paint('letter')
+    buffer.put(x, sheet, '▄' * (width-1), edge)
+    y = sheet + 1
+    for index, words in enumerate(choices):
+        selected = index == cursor
+        row = paint('paper_light', 'wire_slot', bold=True) if selected else paper
+        buffer.fill(x, y, width, 1, row)
+        buffer.put(x+1, y, '√' if index == saved else '·', row)
+        buffer.put(x+4, y, words, row)
+        if selected:
+            buffer.put(x-gap, y, '▀' * (gap-2), paint('paper_light', 'brass'))
+            buffer.put(x-2, y, '■►', paint('paper_light'))
+        y += 1
+        if space and index + 1 < len(choices):
+            buffer.fill(x, y, width, 1, paper)
+            y += 1
+    buffer.fill(x, y, width, 1, paper)
+    buffer.put(x + width - display_width(name) - 2, y, name, paper)
+    buffer.put(x, y+1, '▀' * (width-2), edge)
+    y += 2
+    for i, paragraph in enumerate(notes):
+        y += space
+        role = 'log_speech' if i == 0 else 'panel_text' if i == 1 else 'paper_light'
+        for line in paragraph:
+            buffer.put(x, y, line, paint(role))
+            y += 1
+    buffer.put(x, top + height - 1, keys, paint('key_text', bold=True))
+    return True
+
+
 def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
     """An object on the bar with a signed slip. Retain the normal paged
     contract layout whenever any word, key or payment would be lost."""

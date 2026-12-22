@@ -302,3 +302,50 @@ def test_the_bar_names_the_copy_and_the_counter_is_for_the_carrier(tree: Content
     focus, _ = t.game.core.interaction_views(t.two)
     assert focus and focus['verb'] == 'talk to' and 'Okafor' in focus['label']
     assert t.owner.state.engine.instances[iid].state == 'active'
+
+
+def test_the_pen_moves_without_taking_the_signature_along(tree: ContentTree) -> None:
+    t = Table(tree, 3)
+    iid = t.start()
+    t.complete(iid, t.pa, t.pb)
+    assert 'Your work is in the book.' in t.words(t.two)
+    t.key(t.one, 't', 'y')
+    assert t.game.commit_commerce()
+    t.key(t.one, 'p')
+    t.key(t.two, 'p')
+    lines = tree.contracts[JOBS[3]].inscriptions
+
+    def inspect(cursor: int, saved: int | None) -> None:
+        body = t.board(t.one)
+        assert body['cursor'] == cursor and body['ink']['saved'] == saved
+        face = 'face-' + lines[cursor].reader if cursor == saved else ''
+        assert body['ink']['portrait'] == face
+        assert t.board(t.two)['ink']['saved'] is None
+        assert t.board(t.two)['ink']['portrait'] == ''
+        for w, h in ((80, 24), (99, 24), (100, 24), (120, 36), (132, 50)):
+            screen = t.picture(t.one, w, h)
+            assert all(i.line in screen for i in lines) and 'Lune界' in screen
+            assert 'Corin' not in screen and 'Esc/B back' in screen
+            for index, choice in enumerate(lines):
+                row = next(r for r in screen.splitlines() if choice.line in r)
+                assert ('►' in row) == (index == cursor)
+                assert ('√' in row) == (index == saved)
+            prose = ' '.join(screen.split())
+            for note in body['ink']['notes']:
+                assert all(word in prose for word in note.split())
+
+    inspect(0, None)
+    for index in range(3):
+        if index:
+            move = Frame('intent', {'name': 'menu_cursor', 'args': {'delta': 1}})
+            assert t.panels.input(t.one, move, 2)
+        old = index - 1 if index else None
+        inspect(index, old)
+        for fail in (True, False):
+            t.key(t.one, 'enter')
+            assert t.board(t.one)['ink']['saved'] == old
+            assert t.game.commit_commerce(error=fail)
+            inspect(index, old if fail else index)
+    t.key(t.one, 'escape', 'p')
+    inspect(2, 2)
+    assert not t.game.commit_commerce()

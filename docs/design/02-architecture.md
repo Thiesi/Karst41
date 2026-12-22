@@ -511,6 +511,13 @@ It needs a blank at that offset on both cuts. Draw it on the final
 buffer only. Keep the public sign and cached picture unchanged.
 The sign circuit can replace the entire view, letter included.
 
+The paid reader's contract view can carry `ink` on a private writing
+page. It includes their name, heading, note paragraphs, saved line
+index (or null) and a public portrait key only on the saved line.
+The cursor remains independent. Discard the extra composition if
+the picture or the complete text and actions cannot fit together.
+The server still checks the current row, payment and completion.
+
 The crew panel may supply a guard's own reading, on foot and in
 direct sight of the guarded body. It is absent for a private or
 inaccessible crewmate or another instance of the Silt. A guard

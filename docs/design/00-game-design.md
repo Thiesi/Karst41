@@ -2056,6 +2056,13 @@ a print for the book and a chance to take the sound back to the
 test glass. A reply there still precludes the other two. Only the
 caller who hears three knocks can take that answer to the landing.
 
+On the back of the slip, leave the saved mark beside its own line as
+the pen moves. Show the three choices together even on a short call.
+Enter writes. Reopening the paper can show the face named in the
+saved invitation, a reminder of the conversation after an exchange,
+or both. This illustration belongs to the paper. It makes no claim
+about a person's location or availability.
+
 | Job | Preparation and field action | Decision and observable result |
 |---|---|---|
 | Vesper's first thing | inspect the stair latch at Block 4; use a 5 s manual release or jack at the adjacent loan terminal for a 3 s flip; both routes are sheltered from NPC fire | carry the package via the longer lit stair or the short dark landing; same 200 chits, 100 XP, explicit +5 to each faction; no moral quiz or surprise duel |
