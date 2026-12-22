@@ -21,6 +21,8 @@ SAMPLES: list[Any] = [
     None, True, False, 0, -7, 2**63, 1.5, -0.0, 1e-12, 3.0, "", "plain", "ünïcödé ✓ 界", "quote \" back \\ tab \t nl \n",
     "\u0001\u001f control", [], {}, [1, [2, [3, []]]], (1, "two", 3.0), {"a": {"b": {"c": [1, 2, {"d": None}]}}},
     {1: "int key", 2.5: "float key", True: "bool key", None: "none key"}, {"~/odd": [{"x": -1}] * 3},
+    [{"op": "add", "path": "/姓名", "value": [-113, 0, False, None]}, {"背": [True, -3.2]}, "a"],
+    [10, {"label": "話"}, None, [3, 5, ""]],
 ]
 
 
@@ -36,6 +38,10 @@ def test_measure_is_the_exact_compact_json_length(value: Any) -> None:
 def test_measure_flags_a_nan_as_encode_would_refuse_it() -> None:
     measure = Measure()
     assert measure([1, {"x": math.nan}]) == _size([1, {"x": math.nan}])
+    assert measure.nonfinite
+    measure = Measure()
+    with_nan = [{"x": 1}, {"z": [float("inf")]}]
+    assert measure(with_nan) == _size(with_nan)
     assert measure.nonfinite
     store = ViewStore()
 

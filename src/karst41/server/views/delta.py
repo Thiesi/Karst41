@@ -43,11 +43,12 @@ class Measure:
     changes() or publish call).
     """
 
-    __slots__ = ("memo", "nonfinite")
+    __slots__ = ("memo", "nonfinite", "encoder")
 
     def __init__(self) -> None:
         self.memo: dict[int, tuple[object, int]] = {}
         self.nonfinite = False  # A NaN or infinity, which encode() refuses (allow_nan=False).
+        self.encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
     def __call__(self, value: object) -> int:
         hit = self.memo.get(id(value))
@@ -61,10 +62,10 @@ class Measure:
                 else:  # json converts the key to text; measure it the same way.
                     size += len(json.dumps({key: None}, **_COMPACT).encode("utf-8")) - 7
                 size += 1 + self._child(item)
-        elif isinstance(value, list) and value and type(value[0]) is int:
-            # A changed row usually has dozens of small integers. Measure
-            # it in one pass through the JSON encoder. This is also exact
-            # for a mixed list, including any non-finite child.
+        elif isinstance(value, list) and value and type(value[0]) in (int, dict):
+            # A row of tiles, or a list of actor updates or patch ops.
+            # Encode the list once instead of starting one encoder per
+            # entry. This is exact even for a mixed list.
             size = self._dump(value)
         elif isinstance(value, (list, tuple)):
             size = 2 + max(0, len(value) - 1)
@@ -96,8 +97,14 @@ class Measure:
         if type(value) is str:
             # The same escaping as ensure_ascii=False for a JSON string.
             return len(json.encoder.encode_basestring(value).encode("utf-8"))
+        if type(value) is int:
+            return len(str(value))
+        if value is None or value is True:
+            return 4
+        if value is False:
+            return 5
         try:
-            text = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            text = self.encoder.encode(value)
         except ValueError:
             self.nonfinite = True  # Measured as _size does; encode() would refuse it.
             text = json.dumps(value, **_COMPACT)
@@ -119,6 +126,8 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
     ops: list[dict[str, Any]] = []
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
+            if key in old and key in new and old[key] == new[key]:
+                continue
             child = path + "/" + str(key).replace("~", "~0").replace("/", "~1")
             if key not in new:
                 ops.append({"op": "remove", "path": child})
