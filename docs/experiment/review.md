@@ -69,6 +69,7 @@ or give a neighbour access to your file.
 | [Fuse and Pin](walk-seven.md) | Two missing letters, a joke on the street, a queue and an admission. |
 | [Lamp and Wire](walk-eight.md) | Sharing the last tram, the fight and the pay. Who got the pen? |
 | [Ash and Rook](walk-nine.md) | Last train, last machine, last wage. Do we get a say in what comes after? |
+| [Sill](walk-ten.md) | The linen hand, a third note, a shortcut and the cost of a new body. |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what

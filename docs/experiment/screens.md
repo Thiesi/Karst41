@@ -74,6 +74,11 @@ Also at **94 by 29, 256 colours**, after a full service restart,
 [where Lilt signed out](mid/reopen.png), [the file](mid/file.png)
 and [ink on a slip](mid/ink2.png).
 
+At **96 by 27, 256 colours**, [a different way round](walk-ten.md).
+Compare the [work at Central](sill/found.png) with the [posted
+rounds](sill/posts.png). Follow [one body](sill/cantor.png) back
+through the [vats](sill/gone.png).
+
 ## A minute shared
 
 Two ordinary Ghosts on `261cc861`. Follow

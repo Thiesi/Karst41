@@ -73,10 +73,13 @@ and around the corner. You can try out a body before signing for it.
 | . | Walk to your current mark, or to the person you're studying. |
 | > | During a guided walk, run while stamina lasts. Press again to walk. |
 | M then W | Find places on this street. Choose a sign and press Enter. |
+| M then R | Read the duty sheet at Central and on Clinic Row. You can walk to a post. |
 | M then R | Read the staff rounds at Central or on Clinic Row. |
 | G | See who's with you, invite someone or answer an invitation. |
 | Q | Check your work. J inside opens the journal. D shows past work. |
 | P | Check your papers. Look for what you took from the rack. |
+| F9 | Read the services at a public terminal. |
+| Tab | Pick a target. Esc clears it. Shift-Tab can also select bystanders. |
 | I | Check what you're carrying. |
 | J | Use a jack. Your body stays behind. |
 | F9 | Public services at a terminal. Look for notices or offers. |
