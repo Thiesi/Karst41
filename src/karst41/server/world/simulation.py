@@ -472,6 +472,10 @@ class ZoneSimulation:
                 self.stop_walking(session)
                 self.log(session, f"{walk.title} has moved on. Look around again.")
                 return
+        if on_foot.make_room(walk, actor, body, avatar.perception) and on_foot.at_goal(walk):
+            self.arrivals[session.id] = walk
+            self.stop_walking(session)
+            return
         if walk.counter:
             # From the pavement the sign promises a shop, never its
             # contents. Continue only to a vendor on the actual view.

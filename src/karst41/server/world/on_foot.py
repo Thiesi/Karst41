@@ -132,6 +132,32 @@ def interrupted(body: dict[str, Any]) -> bool:
                 or me.get('channel') or any(n['relation'] == '!' for n in body.get('nearby', ())))
 
 
+def make_room(walk: Walk, actor: Actor, body: dict[str, Any], perception: Perception) -> bool:
+    """A crowded desk. Can we stand to the side and still reach everyone?
+
+    Only at a posted stop that includes the desk itself. The last view
+    must show every place taken, including a worker at the desk. Keep
+    the public goal and normal E checks. No pursuit if they leave.
+    """
+    if len(walk.landings) < 2 or len(walk.goals) != 1 or walk.goals[0] not in walk.landings:
+        return False
+    seen = {(a["x"], a["y"]): a.get("class") for a in body["actors"]
+            if a["id"] != actor.id and (a["x"], a["y"]) in actor.visible}
+    if not all(t in seen for t in walk.landings) or not any(seen[t] == "service" for t in walk.landings):
+        return False
+
+    x, y = walk.goals[0]
+    sides = tuple(t for dx, dy, _ in DIRECTIONS
+                  if (t := (x + dx, y + dy)) in perception.public
+                  and t in actor.visible and t not in seen and t not in perception.ground_only
+                  and all(distance(t, seat) <= 1 for seat in walk.landings))
+    if not sides:
+        return False
+    walk.landings = sides
+    walk.steps = ()
+    return True
+
+
 def at_goal(walk: Walk) -> bool:
     if walk.landings:
         return walk.here in walk.landings

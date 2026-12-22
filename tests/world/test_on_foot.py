@@ -13,7 +13,7 @@ from karst41.server.protocol import Frame
 from karst41.server.views.zone_view import Perception
 from karst41.server.world import on_foot
 from karst41.server.world.registry import World
-from tests.character_helpers import place
+from tests.character_helpers import create, place
 from tests.presentation.mechanics import character_game
 
 
@@ -305,6 +305,52 @@ def test_5_4_approach_the_owner_from_either_end_of_the_bar(
         r.advance()
     assert 'vesper' in r.player.progress['met_talkers']
     assert 'errand' not in r.player.progress
+
+
+@pytest.mark.parametrize("keys", [(".",), ("m", "w", "enter")])
+def test_5_4_share_the_counter_with_a_second_caller(city: ContentTree, keys: tuple[str, ...]) -> None:
+    r = Reader(city, 'sodium-tin-halo', (8, 10), errand=True, residents=True)
+    first = r.game.connect({'user_id': 2, 'handle': 'Queue', 'node_name': 'P2'})
+    create(r.game, first, name='Queue', card='none')
+    place(r.game, first, 'sodium-tin-halo', (34, 10))
+    for _ in range(10):
+        r.advance()
+    worker = next(a for a in r.display.body["actors"] if (a["x"], a["y"]) == (33, 10))
+    assert worker['class'] == 'service'
+    for key in keys:
+        r.go(key)
+    assert r.avatar.walking
+    for _ in range(110):
+        if not r.avatar.walking:
+            break
+        r.advance()
+    assert not r.avatar.walking
+    assert r.actor.position in ((33, 9), (34, 9), (33, 11), (34, 11))
+    assert r.manager.sim.avatars[first.session.user_id].actor.position == (34, 10)
+    assert r.display.body['focus']['label'] == 'Vesper'
+    assert 'vesper' not in r.player.progress.get('met_talkers', ())
+    r.go("e")
+    for _ in range(5):
+        r.advance()
+    assert 'vesper' in r.player.progress['met_talkers']
+
+
+def test_5_4_no_overflow_from_hidden_or_unstaffed_positions(city: ContentTree) -> None:
+    r = Reader(city, 'sodium-tin-halo', (8, 10))
+    places = ((33, 10), (34, 10))
+    walk = on_foot.Walk('sodium-tin-halo', (8, 10), 100, 'Desk', ((34, 10),), True, landings=places)
+    desk = {"id": "person", "x": 33, "y": 10, "class": "service"}
+    queue = {"id": "caller", "x": 34, "y": 10, "class": "caller"}
+    body = {"actors": [desk, queue]}
+    r.actor.visible = {(33, 10), (34, 11)}
+    assert not on_foot.make_room(walk, r.actor, body, r.avatar.perception)
+    r.actor.visible.add((34, 10))
+    desk["class"] = "caller"
+    assert not on_foot.make_room(walk, r.actor, body, r.avatar.perception)
+    assert walk.landings == places
+    desk["class"] = "service"
+    assert on_foot.make_room(walk, r.actor, body, r.avatar.perception)
+    assert walk.landings == ((34, 11),)
 
 
 def test_same_input_batch_help_no_lost_stop_and_no_client_coordinates(city: ContentTree) -> None:
