@@ -112,10 +112,13 @@ def overview(content: ContentTree, current: str, visited: set[str], cursor: int,
             body["actions"].append({"key": "g", "label": "walk to first crossing"})
     if current in content.looks and content.looks[current].ways and ways != ():
         body["actions"].append({"key": "w", "label": "local walks"})
+        if content.looks[current].rounds:
+            body["actions"].append({"key": "r", "label": "staff rounds"})
     keys = [a["key"] for a in body["actions"]]
     body["hint"] = "  ".join(item for item in (
         "Up/Down", "Enter reads", "G walk" if "g" in keys else "",
-        "W local walks" if "w" in keys else "", "Esc/B back") if item)
+        "W on foot" if "r" in keys else "W local walks" if "w" in keys else "",
+        "R staff rounds" if "r" in keys else "", "Esc/B back") if item)
     return body
 
 

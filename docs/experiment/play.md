@@ -73,6 +73,7 @@ and around the corner. You can try out a body before signing for it.
 | . | Walk to your current mark, or to the person you're studying. |
 | > | During a guided walk, run while stamina lasts. Press again to walk. |
 | M then W | Find places on this street. Choose a sign and press Enter. |
+| M then R | Read the staff rounds at Central or on Clinic Row. |
 | G | See who's with you, invite someone or answer an invitation. |
 | Q | Check your work. J inside opens the journal. D shows past work. |
 | P | Check your papers. Look for what you took from the rack. |

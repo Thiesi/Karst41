@@ -109,7 +109,10 @@ def diagram(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> 
         center(y+3, 'Start on foot. Follow the street signs.', 'log_place')
     elif chosen == origin:
         if any(a['key'] == 'w' for a in body['actions']):
-            center(y+3, 'W  Find somewhere to walk on this street', 'log_place')
+            if any(a['key'] == 'r' for a in body['actions']):
+                center(y+3, 'W  Local walks     R  Staff rounds', 'log_place')
+            else:
+                center(y+3, 'W  Find somewhere to walk on this street', 'log_place')
         else:
             center(y+3, 'Each place you visit leaves a mark here.', 'log_place')
     return True
@@ -158,7 +161,9 @@ def street_plan(buf: CellBuffer, box: Rect, data: dict[str, Any], cursor: int, p
                     for x in range(max(box.x, cx-3), min(box.right, cx+4)) if (x, y) not in used)
             cx, cy = min(near, key=lambda p: (p[0]-cx)**2 + 3*(p[1]-cy)**2)
         used.add((cx, cy))
-        role = 'log_place' if i == cursor else 'key_text' if i % 2 else 'panel_text'
+        sheet = data.get('rounds')
+        due = sheet and sheet[i]['due']
+        role = 'log_place' if i == cursor else 'log_reward' if due else 'key_text' if i % 2 else 'panel_text'
         buf.put(cx, cy, str((i+1) % 10), paint(role, 'ground_black', bold=True, reverse=i == cursor))
     buf.put(*here, '@', paint('panel_strong', 'ground_black', reverse=True))
 
@@ -169,13 +174,17 @@ def local(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> bo
     width = min(area.width, 110)
     x = area.x + (area.width - width)//2
     labels = max(28, max(display_width(r['cells'][0]) for r in rows) + 6)
+    sheet = data.get('rounds')
+    headings = {i: row['worker'] for i, row in enumerate(sheet or ())
+                if not i or row['worker'] != sheet[i-1]['worker']}
+    count = len(rows) + len(headings)
     note = wrap_text(data['note'], width-2)
     height = area.height - len(note) - 3
-    if height < len(rows) or width-labels < 34:
+    if height < count or width-labels < 34:
         return False
     # More vertical space gives the street a skyline above its plan.
     y = area.y
-    spare = height - max(11, len(rows)) - 1
+    spare = height - max(11, count) - 1
     name = data['zone']
     if spare >= 6 and (card := paint.pictures.get(name, spare)):
         size = min(spare, card.height-1)
@@ -185,17 +194,28 @@ def local(buf: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint) -> bo
     pad = max(0, (height-18)//2)
     y += pad
     height -= 2*pad
-    buf.put(x, y, '   STREET SIGNS', paint('panel_label'))
-    buf.put(x+labels, y, '@ here', paint('panel_label'))
+    title = f"   Tram cycle   {data['interval']} s" if sheet else '   STREET SIGNS'
+    buf.put(x, y, title, paint('panel_label'))
     direction = rows[cursor]['cells'][1]
+    legend = '@ here'
+    if sheet and width-labels-display_width(direction) >= 29:
+        legend += '   Staff can run late'
+    buf.put(x+labels, y, legend, paint('panel_label'))
     buf.put(x+width-display_width(direction), y, direction, paint('log_place'))
     y += 1
-    first = y + (height-len(rows))//2
+    line = y + (height-count)//2
     for i, row in enumerate(rows):
+        if i in headings:
+            name = ' ' + headings[i] + ' '
+            buf.put(x, line, name+'─'*(labels-1-display_width(name)), paint('paper_light', bold=True))
+            line += 1
         label = f"  {(i+1)%10}  {row['cells'][0]}"
         label += ' '*(labels-1-display_width(label))
         selected = cursor == i
-        buf.put(x, first+i, label, paint('log_place' if selected else 'panel_text', reverse=selected))
+        buf.put(x, line, label, paint('log_place' if selected else 'panel_text', reverse=selected))
+        if sheet and sheet[i]['due']:
+            buf.put(x+labels-6, line, ' DUE ', paint('log_reward', reverse=selected, bold=True))
+        line += 1
     street_plan(buf, Rect(x+labels, y, width-labels, height), data, cursor, paint)
     y += height + 1
     for i, line in enumerate(note):

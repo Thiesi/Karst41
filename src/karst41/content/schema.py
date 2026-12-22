@@ -173,6 +173,16 @@ class Bystander:
 
 
 @dataclass(frozen=True)
+class StaffRound:
+    """The duty sheet for a public, unarmed worker on a tram clock."""
+
+    worker: str
+    posts: tuple[tuple[str, str], ...]  # Caption and instruction, in timetable order.
+    between: tuple[tuple[str, str], tuple[str, str]] | None = None
+    """Pick out this public face between two personal exchanges, in direct sight."""
+
+
+@dataclass(frozen=True)
 class Marquee:
     """The sign faces on one public circuit and the notices they can carry."""
 
@@ -222,6 +232,7 @@ class Look:
     self_service: dict[str, str] = field(default_factory=dict)
     """Explicit directory sign to counter id. A conversation has priority elsewhere."""
     people: dict[str, Bystander] = field(default_factory=dict)
+    rounds: tuple[StaffRound, ...] = ()
     marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA
 

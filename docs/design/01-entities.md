@@ -618,6 +618,16 @@ floor sign with `focus` requires the current E target to be that
 fixture. The client never chooses reach. See
 [experimental decisions](../experiment/adoption.md).
 
+A street with a public tram can have one or two `rounds` entries
+on its look, with up to eight stops in all. Each `worker` is an
+unarmed, uncovered member of staff with dialogue and a platform
+patrol. The `posts` are pairs of sign text and instructions. They
+must follow the worker's visible actions at public stops, in patrol
+order. A sign has its own name, distinct from the ordinary
+directory. Optional `between` names two pairs of talker and reply
+for recognising the worker after the first exchange and before
+the second. The sheet itself knows no personal facts.
+
 Under the same proposal, a human dialogue line or a speech line in
 the Wake script can set `call_name`. The two strings stay literal.
 Only the caller sees their settled name, followed by a stop, a space

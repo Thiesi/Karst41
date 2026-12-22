@@ -106,7 +106,7 @@ def directory(zone: ZoneInstance, view: Perception, signs: tuple[Sign, ...],
                         "note": signs[body["cursor"]][3]}
         body["actions"].extend({"key": str((i+1) % 10), "label": "read"} for i in range(len(signs)))
         until = "1-9/0" if len(signs) == 10 else f"1-{len(signs)}"
-        body["hint"] = f"Up/Down or {until}  Esc/B back  Enter walks  Esc stops the walk"
+        body["hint"] = f"Up/Down or {until}  Esc/B back  Enter walks  Esc stops"
     return body
 
 

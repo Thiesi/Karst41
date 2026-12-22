@@ -1,14 +1,75 @@
 """What a passenger reads, first on the public board and then in the car."""
 
+from collections.abc import Mapping, Sequence
 from math import ceil
 from typing import Any
 
 from karst41.content.loader import ContentTree
 from karst41.server.views import presentation
 from karst41.server.world.actors import Actor
-from karst41.server.world.exits import DepartureHolds, Travel, schedule, TRAM_RIDE_SECONDS
-from karst41.server.world.on_foot import Sign, wayfinding
+from karst41.server.world.exits import DepartureHolds, Travel, schedule, TRAM_INTERVAL_SECONDS, TRAM_RIDE_SECONDS
+from karst41.server.world.on_foot import Sign, Walk, wayfinding
 from karst41.server.world.sight import private_visible
+
+
+def round_stops(tree: ContentTree, zone: str) -> tuple[Sign, ...]:
+    """The sheet is fixed. No worker's presence or location is consulted."""
+    look = tree.looks.get(zone)
+    if not look:
+        return ()
+    result: list[Sign] = []
+    for sheet in look.rounds:
+        worker = tree.npcs[sheet.worker]
+        for (x, y, _), (name, note) in zip(look.people[worker.name].stops, sheet.posts, strict=True):
+            result.append((x, y, name, note))
+    return tuple(result)
+
+
+def rounds(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,
+           signs: tuple[Sign, ...], printed: dict[str, Any]) -> None:
+    """Mark the assignment, never the person. A hold affects one clock."""
+    posted: list[dict[str, Any]] = []
+    for sheet in tree.looks[zone].rounds:
+        worker = tree.npcs[sheet.worker]
+        patrol = next(b.params for b in worker.behaviours if b.kind == 'patrol')
+        due = holds.duty_index((zone, patrol['platform']), now, patrol['duty'])
+        for index, (name, _) in enumerate(sheet.posts):
+            row = printed['rows'][len(posted)]
+            row['id'] = 'post-' + str(len(posted))
+            row['cells'].extend([worker.name, 'DUE' if index == due else ''])
+            posted.append({'worker': worker.name, 'due': index == due})
+    select = f'1-{len(signs)} or ' if 'plan' in printed else ''
+    printed.update(title='STAFF ROUNDS / ' + tree.zones[zone].meta.name,
+                   columns=['Post', 'Direction', 'Worker', 'Duty'],
+                   hint=f'{select}Up/Down  Enter walks to post  Esc/B back')
+    if 'plan' in printed:
+        printed['plan']['rounds'] = posted
+        printed['plan']['interval'] = TRAM_INTERVAL_SECONDS
+
+
+def recognise(tree: ContentTree, zone: str, body: dict[str, Any],
+              told: Mapping[str, Sequence[str]] | None, arrival: Walk | None) -> None:
+    """Pick someone out *among* the faces already published to this caller."""
+    look = tree.looks.get(zone)
+    street = body.get('street')
+    if not look or not look.rounds or not street or not (faces := street.get('people')):
+        return
+    for sheet in look.rounds:
+        name = tree.npcs[sheet.worker].name
+        sought = False
+        if sheet.between and told:
+            (source, question), (end, answer) = sheet.between
+            sought = question in told.get(source, ()) and answer not in told.get(end, ())
+        if not sought:
+            if not arrival or arrival.person or arrival.following:
+                continue
+            if not any(arrival.title == post and arrival.goals == ((x, y),)
+                       for (x, y, _), (post, _) in zip(look.people[name].stops, sheet.posts, strict=True)):
+                continue
+        for other in body['nearby']:
+            if other['name'] == name and other['id'] in faces:
+                street['recognise'] = other['id']
+                return
 
 
 def board(tree: ContentTree, zone: str, holds: DepartureHolds, now: float,

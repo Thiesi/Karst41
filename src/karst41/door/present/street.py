@@ -53,7 +53,11 @@ def choices(body: dict[str, Any]) -> list[str]:
     people = body.get('street', {}).get('people')
     if not people or body.get('boarding') or tactical(body):
         return []
-    return [n['id'] for n in body.get('nearby', ()) if n['id'] in people]
+    order = [n['id'] for n in body.get('nearby', ()) if n['id'] in people]
+    first = body['street'].get('recognise')
+    if first in order:
+        order.insert(0, order.pop(order.index(first)))
+    return order
 
 
 def study(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
@@ -188,6 +192,16 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                 line_text = street.get('glance') or street.get('line', '')
                 if paper:
                     line_text = '[,] read   ' + body['notices'][0][0]
+                elif street.get('recognise') and body.get('_observe_key') and not body.get('walking'):
+                    aid = street['recognise']
+                    person = next((p for p in body['actors'] if p['id'] == aid), None)
+                    other = next((n for n in body['nearby'] if n['id'] == aid), None)
+                    if person and other and aid in street.get('people', {}):
+                        direction = bearing(person['x'] - me['x'], person['y'] - me['y'])
+                        line_text = f"[,] {clean_text(other['name'])}  {direction}"
+                        detail = street['people'][aid]['line']
+                        if display_width(line_text + detail) + 5 <= area.width:
+                            line_text += '   ' + detail
             words = truncate(line_text, area.width - 2)
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))

@@ -745,8 +745,7 @@ class Npcs:
                     return
                 points = params.get("waypoints", [])
                 if platform := params.get("platform"):
-                    second = self.sim.departures.duty_second((zone.id, platform), self.combat.now())
-                    due = sum(at <= second for at in params['duty']) - 1
+                    due = self.sim.departures.duty_index((zone.id, platform), self.combat.now(), params['duty'])
                     # A single point holds the worker on station. Normal
                     # patrol collision, avoidance and path bounds still apply.
                     points = [points[due]]

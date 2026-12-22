@@ -9,7 +9,13 @@
   "lines": [
     {
       "id": "sixty-three",
-      "text": "Sixty-three. Left hand. Little girl left it. Her mum boils the bones here. Tell the collector? Around platform three.",
+      "text": "Sixty-three. Her mum boils the bones here. Tell the collector we've got the little girl's glove? Staff rounds on the map.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "punch",
+      "text": "R for rounds on the map. The punch goes up and down this floor. Look for it at Lost property or over by Three.",
       "when": [],
       "required": true
     },
@@ -29,7 +35,7 @@
     },
     {
       "id": "ready",
-      "text": "Left glove. Grey. Sixty-three. Find the collector around Three, will you? I've got both hands in soup.",
+      "text": "Left glove. Grey. Sixty-three. Can you catch the collector for me? I've got both hands in soup.",
       "when": [
         "told stall sixty-three"
       ],
@@ -67,6 +73,14 @@
       "when": [
         "not_told stall sixty-three"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "How do I catch the collector?",
+      "hotkey": "c",
+      "ref": "punch",
+      "asks": "How do I catch the collector?",
+      "when": ["told stall sixty-three", "not_told hub-collector hook"]
     },
     {
       "kind": "ask",

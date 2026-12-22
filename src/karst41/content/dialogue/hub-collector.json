@@ -25,14 +25,6 @@
       "required": true
     },
     {
-      "id": "final",
-      "text": "They print FINAL in red ink so people like you and me know when to stop reading. Keep reading.",
-      "when": [
-        "completed_contract vesper-night-drones"
-      ],
-      "required": true
-    },
-    {
       "id": "after",
       "text": "You know what she did? Put her hands up to the window so I could see all ten fingers.",
       "when": [
@@ -45,6 +37,14 @@
       "text": "There's a little girl here with one grey glove. Left hand missing. You seen it?",
       "when": [
         "told stall sixty-three"
+      ],
+      "required": true
+    },
+    {
+      "id": "final",
+      "text": "They print FINAL in red ink so people like you and me know when to stop reading. Keep reading.",
+      "when": [
+        "completed_contract vesper-night-drones"
       ],
       "required": true
     },
@@ -82,6 +82,7 @@
       "ref": "glove",
       "asks": "The glove?",
       "when": [
+        "not_told stall sixty-three",
         "not_told hub-collector hook"
       ]
     },

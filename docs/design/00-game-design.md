@@ -711,6 +711,12 @@ reach, with the same activity, conversation and doorway rules. Exclude
 drones, contract targets and reserved tiles. Their rounds resume on
 the current timetable once clear. A tram never waits for a conversation.
 
+On a street served by public trams, a duty sheet may list an
+unarmed worker's public stops. The sheet shows where the worker
+is due by the tram clock. They may be delayed or away. A caller
+can walk to the posted place and look for them. The sheet never
+gives a position, availability or a way to follow a moving person.
+
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols
 loop or bounce through authored passable waypoints. Hunt follows the last

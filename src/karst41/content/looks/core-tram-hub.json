@@ -874,6 +874,27 @@
     "hub-public-west": "Public",
     "hub-public-east": "Public"
   },
+  "rounds": [
+    {
+      "worker": "npc-hub-collector",
+      "posts": [
+        ["Seats on Three", "Feel under the benches for gloves and lost fares."],
+        ["Plaza steps", "Clip the day passes. Keep the centre clear for stretchers."],
+        ["Lost property", "Enter each find on the list. Get a number off the lining."],
+        ["Gate on Three", "Count the small hands. One adult to a child on the gap."]
+      ],
+      "between": [["stall", "sixty-three"], ["hub-collector", "hook"]]
+    },
+    {
+      "worker": "npc-hub-porter",
+      "posts": [
+        ["Freight steps", "Meet the clinic cart. Check the seals on the cold boxes."],
+        ["Stamp window", "Take the top copy to the window. Get it stamped twice."],
+        ["Cold boxes", "Turn the red labels out. Check the strap on each handle."],
+        ["Gate on Two", "First door. Knock once for each box. Wait for the knock back."]
+      ]
+    }
+  ],
   "services": {
     "to-clinics": {
       "platform": "2",

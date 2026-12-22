@@ -386,6 +386,42 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                 report('looks', zid, 'labels name public exits or objects in 1 to 16 safe cells')
         routes = {ex.id for ex in zone.meta.exits
                   if ex.kind == 'tram' and not ex.hidden and not ex.requirement and not ex.relay}
+        if look.rounds:
+            # Terminal UI §2. Two headings and up to eight posted stops
+            # fit beside the plan. No unprinted or private patrol routes.
+            if (not look.ways or len(look.rounds) > 2 or sum(len(r.posts) for r in look.rounds) > 8
+                    or len({r.worker for r in look.rounds}) < len(look.rounds)):
+                report('looks', zid, 'staff rounds need a directory, one or two workers and at most eight posts')
+            labels = [post for sheet in look.rounds for post, _ in sheet.posts]
+            if len(set(labels)) != len(labels) or set(labels).intersection(way[2] for way in signs):
+                report('looks', zid, 'staff rounds need distinct names for the posts and street signs')
+            for sheet in look.rounds:
+                worker = tree.npcs.get(sheet.worker)
+                if (not worker or worker.weapon or worker.drone or worker.training or worker.presents
+                        or worker.cover_name or not worker.dialogue or worker.name not in look.people
+                        or sum(map(display_width, worker.name)) > 20
+                        or not any(sp.npc == worker.id and sp.condition == 'always' for sp in zone.meta.spawners)):
+                    report('looks', zid, 'staff rounds need a public, unarmed worker stationed here')
+                    continue
+                duties = [b.params for b in worker.behaviours if b.kind == 'patrol']
+                stops = look.people[worker.name].stops
+                if (len(duties) != 1 or not isinstance(duties[0].get('platform'), str)
+                        or duties[0]['platform'] not in routes or not sheet.posts
+                        or len(sheet.posts) != len(stops)
+                        or duties[0].get('waypoints') != [[x, y] for x, y, _ in stops]
+                        or any((x, y) not in public or (x, y) in hidden or (x, y) in ground_only
+                               for x, y, _ in stops)):
+                    report('looks', zid, 'the duty sheet must match the stops of a public tram worker in order')
+                for post, note in sheet.posts:
+                    for part, limit in ((post, 17), (note, 68)):
+                        if (not part.strip() or not part.isascii() or not part.isprintable() or len(part) > limit
+                                or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', part, re.I)):
+                            report('looks', zid, 'a duty sheet needs readable public stops and instructions')
+                if sheet.between:
+                    for tid, topic in sheet.between:
+                        speaker = tree.dialogue.get(tid)
+                        if not speaker or not any(o.kind == 'tell' and o.ref == topic for o in speaker.offers):
+                            report('looks', zid, 'recognising a worker needs two existing personal replies')
         indicators: set[str] = set()
         for key, service in look.services.items():
             if key not in routes or not re.fullmatch('[1-9]?', service.platform):

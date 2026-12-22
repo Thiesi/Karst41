@@ -335,6 +335,18 @@
     "sablier-descent": "Descent",
     "kestrel-bank": "Bank"
   },
+  "rounds": [
+    {
+      "worker": "npc-linen",
+      "posts": [
+        ["Dirty linen", "Throw used sheets straight in the sack. Cover the name tags."],
+        ["Boiler", "Wind the sheet through the rollers twice if the stain holds."],
+        ["Line", "Pairs by the corners. The wind will do the rest."],
+        ["Fold", "Fold in four. On a stretcher the open edge goes at the head."],
+        ["Clean linen", "Hands off the platform rail before you take a clean sheet."]
+      ]
+    }
+  ],
   "services": {
     "to-tram-hub": {
       "scenery": ["passing-linen", "passing-tunnel", "passing-shed"],
@@ -501,6 +513,13 @@
         "You catch the smell of hot laundry."
       ],
       "night": "Pegs clatter against the pole.",
+      "stops": [
+        [6, 30, "The linen hand drops a roll in the sack."],
+        [2, 22, "A wet hem slides into the rollers."],
+        [10, 22, "The linen hand catches a corner in the wind."],
+        [11, 29, "Two bandaged fingers put a crease in a fold."],
+        [5, 30, "The linen hand offers a clean sheet."]
+      ],
       "face": "face-linen"
     }
   },

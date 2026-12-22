@@ -59,6 +59,11 @@ class DepartureHolds:
             return TRAM_INTERVAL_SECONDS - 1
         return int(now) % TRAM_INTERVAL_SECONDS
 
+    def duty_index(self, platform: tuple[str, str], now: float, duty: list[int]) -> int:
+        """One public clock for the ordered duty sheet and the worker."""
+        second = self.duty_second(platform, now)
+        return sum(at <= second for at in duty) - 1
+
 
 def schedule(exit: Exit, now: float) -> Travel:
     departure = ((int(now) // TRAM_INTERVAL_SECONDS) + 1) * TRAM_INTERVAL_SECONDS if exit.kind == "tram" else now

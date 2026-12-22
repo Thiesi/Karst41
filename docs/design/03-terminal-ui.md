@@ -13,6 +13,15 @@ Read the [branch rules and limits](../experiment/adoption.md) with
 this document. They leave the terminal floor and reserved corner
 intact.
 
+At Central Tram Hub or on Clinic Row, M then R opens the public
+staff rounds. R also works from the local directory and the Hub
+ticket office. Up/Down or a number selects a post. Enter starts an
+ordinary walk to the address. The plan holds two headings and up
+to eight stops. DUE is the current assignment. Someone may be late.
+On arrival the eye line can point out a worker in sight. Comma
+looks their way first. It offers the usual actions only. Take a
+step away to let go of that stop.
+
 ---
 
 ## 1. Capability tiers

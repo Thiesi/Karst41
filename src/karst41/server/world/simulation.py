@@ -29,6 +29,7 @@ NIGHT_START_HOUR = 20  # Entity model 1.1: night lighting 20:00-06:00.
 NIGHT_END_HOUR = 6
 ON_FOOT = -1  # Local sign directory, a subpage of the city map.
 DEPARTURES = -2  # A local directory limited to the public tram gates.
+ROUNDS = -3  # Public work stops on the local tram clock.
 MENU_TIMEOUT_SECONDS = 60  # Terminal UI §4: contested/open menu timeout.
 
 
@@ -525,8 +526,13 @@ class ZoneSimulation:
     def foot_input(self, session: Session, avatar: Avatar, frame: Frame,
                    action: str, cursor: int, page: int = ON_FOOT) -> None:
         office = page == DEPARTURES
-        signs = tram.gates(self.world.content, avatar.zone) if office else self.ways(avatar.zone, session)
-        prefix = "gate-" if office else "sign-"
+        if page == ROUNDS:
+            if not self.can_guide(session):
+                return
+            signs, prefix = tram.round_stops(self.world.content, avatar.zone), "post-"
+        else:
+            signs = tram.gates(self.world.content, avatar.zone) if office else self.ways(avatar.zone, session)
+            prefix = "gate-" if office else "sign-"
         args = frame.data.get("args", {})
         if action == "menu_cursor" and type(args.get("delta")) is int:
             self.maps[session.id] = (max(0, min(len(signs)-1, cursor + args["delta"])), page)
@@ -625,7 +631,12 @@ class ZoneSimulation:
                 self.maps.pop(session.id, None)
                 self.map_opened.pop(session.id, None)
                 self.reset_view(session, avatar)
-            elif page in (ON_FOOT, DEPARTURES):
+            elif (action == "menu_select" and page in (None, ON_FOOT, DEPARTURES)
+                  and frame.data.get("args", {}).get("key") == "r"
+                  and self.can_guide(session) and tram.round_stops(self.world.content, avatar.zone)
+                  and session.fresh(frame.data.get("expected_revision"))):
+                self.maps[session.id] = (0, ROUNDS)
+            elif page in (ON_FOOT, DEPARTURES, ROUNDS):
                 self.foot_input(session, avatar, frame, action, cursor, page)
             elif (action == "menu_select" and frame.data.get("args", {}).get("key") == "w"
                   and self.ways(avatar.zone, session) and session.fresh(frame.data.get("expected_revision"))):
@@ -792,19 +803,25 @@ class ZoneSimulation:
                 cursor, page = self.maps[session.id]
                 ways = self.ways(avatar.zone, session)
                 body = overview(self.world.content, avatar.zone, avatar.seen_zones, cursor, session.caps["width"], ways)
+                posts = tram.round_stops(self.world.content, avatar.zone) if page == ROUNDS and ways else ()
+                if page == ROUNDS and not posts:
+                    cursor, page = self.maps[session.id] = (0, None)
                 if page == DEPARTURES and not tram.gates(self.world.content, avatar.zone):
                     # An involuntary move can take the counter out of the picture.
                     cursor, page = self.maps[session.id] = (0, None)
                 if page == DEPARTURES:
                     kind, overlay = "menu", tram.office(self.world.content, avatar.zone, self.departures,
                                                         now, night, avatar.actor.position, cursor)
-                elif page == ON_FOOT and ways:
+                elif page in (ON_FOOT, ROUNDS) and ways:
+                    ways = posts or ways
                     kind = "menu"
                     if cursor >= len(ways):  # A personal note has expired.
                         cursor = len(ways) - 1
                         self.maps[session.id] = cursor, page
                     overlay = on_foot.directory(self.world.zones[avatar.zone], avatar.perception,
                                                 ways, avatar.actor.position, cursor)
+                    if posts:
+                        tram.rounds(self.world.content, avatar.zone, self.departures, now, posts, overlay)
                 elif page is None:
                     kind, overlay = "menu", body
                 else:
@@ -816,6 +833,10 @@ class ZoneSimulation:
                     self.maps[session.id] = cursor, page
                     overlay = {"title": body["title"], "lines": lines[page*count:(page+1)*count],
                                "page": page+1, "pages": pages, "hint": "PgUp/PgDn reads  Esc/B returns to the street"}
+                if (page in (DEPARTURES, ON_FOOT) and ways and overlay
+                        and self.world.content.looks[avatar.zone].rounds):
+                    overlay["actions"].append({"key": "r", "label": "staff rounds"})
+                    overlay["hint"] += "  R staff rounds"
             if overlay is not None:
                 overlay = {**overlay, "me": {**overlay.get("me", {}), **self.place_context(avatar.actor)}}
                 if kind == "lattice" or "ride" in overlay:
@@ -870,6 +891,8 @@ class ZoneSimulation:
             self.crew_view(session, body)
             if services:
                 body["timetable"] = services
+                if not avatar.travel:
+                    tram.recognise(self.world.content, avatar.zone, body, told, self.arrival(session))
             if avatar.travel:
                 stop = self.world.content.zones[avatar.travel.exit.target_zone].meta.name
                 body["boarding"] = stop

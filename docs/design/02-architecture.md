@@ -618,6 +618,22 @@ public terminal without a contract handler can host that service.
 The market rechecks access at dispatch. Service inputs continue
 through the existing revision, request and payment checks.
 
+The public staff sheet is another local directory. Its post numbers
+and directions are independent of who is in the room. Due flags
+use the same platform clock as the patrol, including a held car.
+A changed duty can invalidate an old Enter. It never moves the
+cursor. Selection asks to walk to a fixed address. In the street
+`recognise` can only pick out an entry already in the caller's
+`nearby` list **and** the direct-sight `street.people` set.
+Use the caller's own exchanges or the post they just walked to.
+No actor lookup when constructing the sheet.
+
+A personal dialogue reply (game §13.4) can take one place per
+session in the existing player queue. Capture the page, revision,
+offer and caller identity. Revalidate on resumption. Never queue
+a proposed copy of progress or bet on the success of the earlier
+write. Public stitches retain their immediate transaction fence.
+
 The composed decision supplies the selected handler's target. Earlier
 handlers still run in order, including existing modifier synchronisation
 and forced exits before they pass input onward. The hint uses the
