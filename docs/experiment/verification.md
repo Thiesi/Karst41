@@ -60,6 +60,13 @@ All used separate development data. Nobody else was asked to play.
   369 marked moments checked as above. The doors closed and the
   service stopped normally. I discarded the private test node.
 
+* [Blue and Gold](walk-thirteen.md) on `19171daa`. Two new native
+  doors through local NetBBS over Telnet. 80 by 24 and 132 by 50.
+  I kept 97 of 462 checked cuts. The capture helper lagged in the
+  fight. I saw the death on the next read. I continued with the new
+  body on the same connection. Both completed all four stories. The
+  node closed normally and I discarded the test installation.
+
 ## Native checks with fixtures
 
 These are separate rehearsals. They request an actual local Telnet

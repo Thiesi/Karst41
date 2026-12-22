@@ -107,6 +107,14 @@ and 132 by 50. Try the [sale](ace/net.png) and the [difference to
 pay](awl/difference.png). Then see what [one](ace/drop.png) and
 [the other](awl/also.png) saw at the Halo with the same parcel.
 
+## On the other side
+
+[Blue and Gold](walk-thirteen.md) came back with different
+memories. Follow the [old shoe](blue/shoe.png) or the
+[glove](gold/punch.png). Watch Vesper [take the parcel](blue/hand.png)
+and [change her question](gold/hand.png). Try the two endings
+after [the pen](blue/pen.png).
+
 ## Working together
 
 Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new
