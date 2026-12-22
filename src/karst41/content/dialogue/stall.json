@@ -82,6 +82,26 @@
       "text": "Hold it by the rim, love.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Bowl back under the shutter if you're running.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Three wants the short noodles. She's on the clock.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Lids for the ride. Don't tell the porter I gave you one.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the spoon in. Stops the skin forming.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

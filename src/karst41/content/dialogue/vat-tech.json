@@ -157,6 +157,26 @@
       "text": "This shirt goes up to Wake Hall. These shoes come back.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Write the time down when the fingers open. Use the clock over the door.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the glass clear where their face goes.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Got a name on this shirt already. Whose shift was it?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Count the beats with your hand flat. You'll feel two.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

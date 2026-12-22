@@ -182,6 +182,26 @@
       "text": "The vats hum a quarter-tone flat when the Blacksite breathes. Nobody else hears it. You'll find you do.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Two hands under the head, please. They'll find out how heavy it is soon enough.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "You'll find a second blanket in my desk. Take the jumper too.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Yes, all four. I want a mirror by every bed.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Warm the bell of that thing. I can hear their teeth from here.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }

@@ -93,6 +93,26 @@
       "text": "Break the seal, you're a witness.",
       "weight": 1,
       "min_interval_seconds": 90
+    },
+    {
+      "text": "Left side going up, right side coming back. Mind your toes.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Whoever's got the key to Three, put it back on the nail.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Shirts on top. There's a hand in there looking for a sleeve.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I'll take the heavy end. Same as yesterday.",
+      "weight": 1,
+      "min_interval_seconds": 90
     }
   ]
 }
