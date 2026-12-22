@@ -1,6 +1,7 @@
 """Server-owned terminal, market and anonymous bounty menus."""
 
 from dataclasses import dataclass, field, replace
+from math import ceil
 from typing import Any
 
 from karst41.server.clock import TICK_HZ
@@ -102,7 +103,7 @@ class Views:
         owner, now = self.owner, self.owner.now()
         return [{'id': v.id, 'cells': [self.listing_template(v).name,
                 str(owner.market.highest(v.id).amount if owner.market.highest(v.id) else v.price or v.ask),
-                f'{max(0,int(v.expires_at-now))}s' if v.status == 'open' else v.status,
+                f'Expiry: {max(0, ceil(v.expires_at - now))} s' if v.status == 'open' else v.status,
                 self.label(v.seller)]} for v in listings]
 
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
@@ -142,6 +143,37 @@ class Views:
                     f'{len({r.poster for r in rows})} posters']} for target, rows in sorted(targets.items())]
         return self.listing_rows(self.listings(session, panel))
 
+    def market_keys(self, session: Session, panel: Panel, selected: str) -> list[tuple[str, str]]:
+        """Advertise real choices. The transaction still checks the live listing."""
+        keys = []
+        if selected:
+            listing = self.owner.market.listings[selected]
+            high = self.owner.market.highest(listing.id)
+            if listing.status == 'open' and listing.expires_at > self.owner.now():
+                if session.player_id == listing.seller:
+                    if not high:
+                        keys.append(('k', 'cancel'))
+                else:
+                    minimum = high.amount + 1 if high else listing.ask
+                    if listing.buyout is None or minimum < listing.buyout:
+                        keys.append(('d', 'bid'))
+                    if listing.buyout is not None:
+                        keys.append(('u', 'buyout'))
+        return [*keys, ('l', 'list'), ('m', 'open' if panel.mine else 'mine'),
+                ('c', 'collect'), ('f', 'class'), ('s', 'sort')]
+
+    def exchange_board(self, session: Session, panel: Panel, total: int, cursor: int) -> dict[str, Any]:
+        actor = self.owner.sim.avatars[session.user_id].actor
+        place = self.owner.game.world.zones[actor.zone]
+        desk = place.objects.get(panel.terminal)
+        name = desk.spec.params.get('name') if desk else None
+        player = self.owner.game.players[session.player_id]
+        board = {'kind': panel.kind, 'address': name or place.template.meta.name,
+                 'bank': player.chits_bank, 'total': total, 'number': cursor + 1 if total else 0}
+        if panel.kind == 'market':
+            board.update(group=panel.class_.replace('_', ' '), order=panel.sort)
+        return board
+
     def body(self, session: Session, panel: Panel) -> dict[str, Any]:
         if panel.kind == 'market':
             listings = self.listings(session, panel)
@@ -160,23 +192,50 @@ class Views:
         text = 'Market money uses your bank. Esc/B returns. The street stays active.'
         help_asset = self.owner.commerce.content.text.get('text-market-help')
         if help_asset:
-            text = help_asset.body.strip()
-        actions = 'Esc/B  D bid  U buy  L list  M mine  C collect  K cancel  F class  S sort'
+            text = ' '.join(help_asset.body.split())
+        picture = ''
+        market = self.market_keys(session, panel, row) if panel.kind == 'market' else []
+        actions = '  '.join(['Esc/B', *(f'{key.upper()} {label}' for key, label in market)])
         if panel.kind == 'market' and row:
             listing = self.owner.market.listings[row]
             item = self.listing_item(listing)
             highest = self.owner.market.highest(listing.id)
-            text = self.item_text(item)+f'\nSeller {self.label(listing.seller)}\nAsk {listing.ask}; buyout {listing.buyout or "none"}; highest {highest.amount if highest else "none"}.\nStatus {listing.status}; sale price {listing.price}.'
-        elif panel.kind in ('items', 'collect') and row:
-            text = self.item_detail(row)
-            actions = 'Enter choose  Esc/B returns'
+            picture = self.listing_template(listing).illustration
+            yours = ' (yours)' if highest and highest.bidder == session.player_id else ''
+            details = [self.item_text(item), 'Seller ' + self.label(listing.seller),
+                       f'Ask {listing.ask}    Buyout {listing.buyout or "none"}',
+                       f'Highest bid {highest.amount if highest else "none"}{yours}']
+            if listing.status == 'sold':
+                details.append(f'Sold for {listing.price} chits. Your bank received {listing.price - fee(listing.price)}.')
+            elif listing.status != 'open':
+                details.append('Listing ' + listing.status + '.')
+            elif listing.seller == session.player_id:
+                details.append('A bid locks this item in the market.' if highest else 'K takes this item back.')
+            text = '\n'.join(details)
+        elif panel.kind in ('items', 'collect'):
+            if row:
+                text = self.item_detail(row)
+                picture = self.owner.commerce.content.items[self.owner.commerce.items[row].template].illustration
+                actions = 'Enter choose  Esc/B returns'
+            else:
+                actions = 'Esc/B returns'
+                text = ('Your next purchase will wait in impound. Collection is free.'
+                        if panel.kind == 'collect' else
+                        'Nothing loose to sell. Secured, equipped or bound goods stay with you.')
         elif panel.kind == 'bounties':
-            text = 'Posters are anonymous. Normal combat, Marked and recovery rules still apply.'
+            text = ('Posters are anonymous. Choose a local name of grade 5 or above. '
+                    'Normal combat, Marked and recovery rules still apply.')
             actions = 'P post  Esc/B returns'
         elif panel.kind == 'targets':
             text, actions = 'Choose a local character. Targets require grade 5.', 'Enter choose  Esc/B returns'
         elif panel.kind == 'expiry':
             text, actions = 'Choose the listing duration.', 'Enter choose  Esc/B returns'
+            if panel.form.get('item') in self.owner.commerce.items and 'price' in panel.form:
+                item = self.owner.commerce.items[panel.form['item']]
+                label = self.owner.commerce.content.items[item.template]
+                picture = label.illustration
+                text = (f'{label.name}   x{item.stack}\nAsk {panel.form["price"]}   '
+                        f'Buyout {panel.form.get("buyout") or "none"}\n' + text)
         elif panel.kind == 'terminal':
             text, actions = 'Public services. Jacking leaves your body here.', 'M market  O bounty  J jack  C collect  V forecast  Esc/B'
             if self.notices(session, panel):
@@ -184,18 +243,24 @@ class Views:
         if panel.confirmation:
             text = panel.confirmation[2]+'\nY confirms. Esc/B returns without a transfer.'
             actions = 'Y confirm  Esc/B returns'
+        empty = {'bounties': 'No active bounties.', 'items': 'No goods to list.',
+                 'collect': 'No deliveries waiting.'}.get(panel.kind, 'No entries.')
+        if panel.kind == 'market':
+            empty = ('No listings in this class.' if panel.class_ != 'all' else
+                     'You have no listings.' if panel.mine else 'No open listings.')
         body = menu('MY LISTINGS' if panel.mine and panel.kind == 'market' else panel.kind.upper(),
-                    rows or [{'id': '', 'cells': ['No entries.']}],
+                    rows or [{'id': '', 'cells': [empty]}],
                     cursor-start, text, actions)
         body['page'] = start//MENU_PAGE_ROWS+1
         body['pages'] = max(1, (total+MENU_PAGE_ROWS-1)//MENU_PAGE_ROWS)
         keys = {'terminal': [*([('n', 'notices')] if panel.kind == 'terminal' and self.notices(session, panel) else []),
                              ('m', 'market'), ('o', 'bounties'), ('j', 'jack'), ('c', 'collect'), ('v', 'forecast')],
-            'market': [('d', 'bid'), ('u', 'buyout'), ('l', 'list'), ('m', 'my listings'),
-                       ('c', 'collect'), ('k', 'cancel'), ('f', 'class'), ('s', 'sort')],
+            'market': market,
             'bounties': [('p', 'post')], 'items': [('enter', 'choose')],
             'collect': [('enter', 'collect')], 'targets': [('enter', 'choose')],
             'expiry': [('enter', 'choose')]}[panel.kind]
+        if not rows and panel.kind in ('items', 'collect'):
+            keys = []
         body['actions'] = [{'key': k, 'label': label} for k, label in
                            ([('y', 'confirm')] if panel.confirmation else keys)]
         if body['actions'] and body['actions'][0]['key'] == 'n' and panel.kind == 'terminal' and not panel.confirmation:
@@ -206,6 +271,10 @@ class Views:
             'bounties': ['Name / handle', 'Chits', 'Posters'], 'targets': ['Name', 'Handle', 'Grade'],
             'items': ['Item', 'Quality'], 'collect': ['Item', 'Collection'],
             'terminal': ['Service', 'Use'], 'expiry': ['Duration']}[panel.kind]
+        if not panel.confirmation:
+            body['exchange_board'] = self.exchange_board(session, panel, total, cursor)
+            if picture:
+                body['exchange_board']['picture'] = picture
         body['clear_prompt'] = session.id not in self.prompts
         return body
 

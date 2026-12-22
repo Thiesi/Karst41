@@ -47,7 +47,7 @@ CHOICE_COUNTDOWNS = tuple(re.compile(pattern, re.MULTILINE) for pattern in (
     r'^(?P<keep>firing: hit \d+ of \d+) in \d+\.\d s$',
     r'NPC restoration in \d+ s',           # Service node in fault.
     r'Reservation: \d+ s',                 # Service node under repair.
-    r'Expiry: \d+ s',                      # Allocated service node.
+    r'Expiry: \d+ s',                      # Service node, cache and market. Rights rechecked on action.
     r'^HP [\d.]+/[\d.]+  INT \S+  TRACE \S+(  SHIELD \S+)?(  DECOY \S+)?$',  # Lattice menus' caller status.
     # #246: a flipped control's reset, "42s remaining". Only the seconds: the
     # state stays a term. A flip re-reads the control's revision, layout and

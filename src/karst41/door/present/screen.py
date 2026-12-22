@@ -7,7 +7,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.fit import fit_text, key_row, talk_rows, wrap_text
 from karst41.layout import Layout, Rect
-from karst41.door.present import atlas, chrome, crew, handbook, journal, kit, papers, records, slips, tram, zone
+from karst41.door.present import atlas, chrome, crew, exchange, handbook, journal, kit, papers, records, slips, tram, zone
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
@@ -283,6 +283,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'menu' and body.get('circuit') and network.console(buffer, body, layout.full_text_area, paint):
         pass
     elif kind == 'menu' and body.get('papers') and papers.render(buffer, body, layout, paint):
+        pass
+    elif (kind == 'menu' and body.get('exchange_board')
+          and exchange.render(buffer, body, layout.full_text_area, paint)):
         pass
     elif kind == 'menu' and body.get('kit') and kit.inspect(buffer, body, layout, paint):
         pass

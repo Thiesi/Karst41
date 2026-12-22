@@ -10,6 +10,9 @@ from karst41.server.commerce import CommerceMenu
 from karst41.door.model import Display
 from karst41.server.market_views import Panel
 from karst41.server.protocol import Frame, ProtocolError, encode
+from karst41.server.sessions import choice_state
+from tests.fake_terminal import FakeTerminal
+from tests.presentation.test_client_foundations import display
 from tests.character_helpers import act, place
 from tests.door.test_relay_menus import render
 from tests.server.test_market_engine import content, listed, trade_game
@@ -237,3 +240,100 @@ def test_ui_4_bank_c_opens_collection_and_street_c_keeps_chat(trade_game: tuple[
     act(game, caller, Frame('intent', {'name': 'menu_close', 'args': {}}))
     act(game, caller, Frame('key', {'k': 'c', 't': 0}))
     assert 'chat' in caller.session.pending_prompts
+
+
+def panel_screen(data: tuple[Any, ...], panel: Panel, size: tuple[int, int], which: int = 0) -> str:
+    game, clients = data[:2]
+    owner = game.core.market
+    tree = owner.commerce.content
+    client = display(tree, *size, tier="16")
+    client.paint.pictures.sources = tree.pictures
+    body = owner.views.body(clients[which].session, panel)
+    client.receive(Frame('view', {'rev': 1, 'kind': 'menu', 'body': body}), 0)
+    term = FakeTerminal(*size)
+    term.write(client.render(1)[0])
+    assert term.cell(size[0] - 1, size[1] - 1) == ' '
+    return term.screen_text()
+
+
+@pytest.mark.parametrize('size', [(80, 24), (96, 27), (132, 50)])
+def test_empty_market_explains_the_bank_and_shows_which_list_is_empty(
+        trade_game: tuple[Any, ...], size: tuple[int, int]) -> None:
+    game, clients, players, iid, desk = trade_game
+    owner = game.core.market
+    caller = clients[0]
+    panel = Panel('terminal', desk, 0)
+    owner.views.menus[caller.session.id] = panel
+    services = panel_screen(trade_game, panel, size)
+    assert 'M   Market' in services and 'J   Jack in' in services and 'Esc/B' in services
+    assert 'Hall terminal' in services and 'BANK   1000 ch' in services
+    choose(game, caller, 'm')
+    page = panel_screen(trade_game, panel, size)
+    assert 'No open listings.' in page and 'L list' in page and 'C collect' in page
+    assert 'U buyout' not in page and 'D bid' not in page and 'K cancel' not in page
+    assert 'Kestrel' in page and '5%' in page and 'F class   all' in page
+    choose(game, caller, 'm')
+    assert 'You have no listings.' in panel_screen(trade_game, panel, size)
+    choose(game, caller, 's')
+    choose(game, caller, 'f')
+    page = panel_screen(trade_game, panel, size)
+    assert 'MY LISTINGS' in page and 'No listings in this class.' in page
+    assert panel.class_ != 'all' and panel.class_.replace('_', ' ') in page and 'S sort   expiry' in page
+    choose(game, caller, 'c')
+    assert 'No deliveries waiting.' in panel_screen(trade_game, panel, size)
+    assert iid in players[0].inventory and players[0].chits_bank == 1000
+
+
+@pytest.mark.parametrize('size', [(80, 24), (96, 27), (132, 50)])
+def test_live_sale_names_the_goods_and_hides_other_bidders(
+        trade_game: tuple[Any, ...], size: tuple[int, int]) -> None:
+    game, clients, players, iid, desk = trade_game
+    owner = game.core.market
+    panel = Panel('market', desk, 0)
+    listing = listed(trade_game)
+    mine = panel_screen(trade_game, panel, size)
+    assert 'K cancel' in mine and 'D bid' not in mine and 'U buyout' not in mine
+    assert '24h 00m' in mine and 'Highest bid none' in mine
+    owner.execute(clients[1].session, 'bid', {'listing': listing, 'chits': 60})
+    game.commit_commerce()
+    mine = panel_screen(trade_game, panel, size)
+    assert 'K cancel' not in mine and 'Highest bid 60' in mine
+    assert 'Trader界2' not in mine and 'Market界2' not in mine
+    theirs = panel_screen(trade_game, panel, size, 1)
+    assert 'Highest bid 60 (yours)' in theirs and '940 ch' in theirs
+    assert '112%' in theirs and 'Damage' in theirs and 'Trader界1 / Market界1' in theirs
+    assert 'U buyout' in theirs and 'D bid' in theirs and 'Esc/B' in theirs
+    owner.execute(clients[1].session, 'buyout', {'listing': listing})
+    game.commit_commerce()
+    panel.mine = True
+    owner.commerce.items[iid].quality = 0.1  # The buyer's subsequent use is private.
+    history = panel_screen(trade_game, panel, size)
+    assert '112%' in history and '10%' not in history
+    assert 'Sold for 100 chits.' in history and '1095 ch' in history
+    assert 'Trader界2' not in history
+    collect = panel_screen(trade_game, Panel('collect', desk, 0), size, 1)
+    assert 'No fee' in collect and '10%' in collect and '100 ch' not in collect
+
+
+def test_a_clock_tick_preserves_market_terms_a_new_bid_does_not(trade_game: tuple[Any, ...]) -> None:
+    game, clients, players, _, desk = trade_game
+    owner = game.core.market
+    listing = listed(trade_game)
+    panel = Panel('market', desk, 0)
+
+    def shown() -> Frame:
+        return Frame('view', {'kind': 'menu', 'body': owner.views.body(clients[2].session, panel)})
+
+    start = shown()
+    game.step(10)
+    game.commit_commerce()
+    later = shown()
+    assert start != later and choice_state(start) == choice_state(later)
+    assert '23h 59m' in panel_screen(trade_game, panel, (80, 24), 2)
+    owner.execute(clients[1].session, 'bid', {'listing': listing, 'chits': 99})
+    game.commit_commerce()
+    assert choice_state(later) != choice_state(shown())
+    assert 'D bid' not in panel_screen(trade_game, panel, (80, 24), 2)
+    changed = shown()
+    players[2].chits_bank -= 1
+    assert choice_state(changed) != choice_state(shown())
