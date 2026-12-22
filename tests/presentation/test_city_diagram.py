@@ -63,6 +63,39 @@ def test_two_way_lines_only_and_no_unvisited_shortcuts() -> None:
     assert first_sign(CITY, HALO, (HALO, ROW, PLAZA))[2] == "Sodium Row"
 
 
+@pytest.mark.parametrize("tile", CITY.looks[BLOCK].entrances["Lobby"])
+def test_a_city_walk_keeps_the_nearest_signed_door(tile: tuple[int, int]) -> None:
+    lobby = "terraces-lobby"
+    x, y = tile
+    r = Reader(CITY, BLOCK, (x, y + 1))
+    r.avatar.seen_zones.update((BLOCK, lobby))
+    r.go("m")
+    r.go("up")
+    assert r.display.body["chart"]["route"] == [BLOCK, lobby]
+    assert r.display.body["chart"]["sign"] == "Lobby"
+    r.go("g")
+    stop = r.manager.sim.arrival(r.session)
+    assert stop and stop.goals == (tile,)
+    assert r.actor.zone == BLOCK
+    r.go("e")
+    assert r.actor.zone == lobby
+
+
+def test_a_door_must_carry_the_real_notice_and_still_be_public() -> None:
+    look = CITY.looks[BLOCK]
+    zone = CITY.zones[BLOCK]
+    original = next(row for row in look.ways if row[2] == "Lobby")
+    tile = look.entrances["Lobby"][-1]
+    near = (*tile, *original[2:])
+    path = (BLOCK, "terraces-lobby")
+    assert first_sign(CITY, BLOCK, path, (near,)) == near
+    assert first_sign(CITY, BLOCK, path, ((*near[:3], "A private note."),)) is None
+    for fields in ({"hidden": True}, {"requirement": "permit"}, {"relay": "gate-nine"}):
+        exits = tuple(replace(e, **fields) if e.tile == tile else e for e in zone.meta.exits)
+        tree = replace(CITY, zones={**CITY.zones, BLOCK: replace(zone, meta=replace(zone.meta, exits=exits))})
+        assert first_sign(tree, BLOCK, path, (near,)) is None
+
+
 def test_invalid_stops_fail_before_publishing_a_drawing() -> None:
     base = CITY.looks[WAKE]
     problems: list[str] = []

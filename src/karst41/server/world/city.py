@@ -63,8 +63,17 @@ def first_sign(content: ContentTree, current: str, path: tuple[str, ...],
     exits = {e.tile for e in content.zones[current].meta.exits if e.target_zone == target
              and not e.hidden and not e.requirement and not e.relay}
     known = look.ways if ways is None else ways
-    return next((sign for sign in (*look.ways, *look.familiar)
-                 if sign in known and sign[:2] in exits), None)
+    for sign in known:
+        if sign[:2] not in exits:
+            continue
+        if sign in look.ways or sign in look.familiar:
+            return sign
+        # The directory may have picked a nearer door to the same lobby.
+        # Check that exact door against the exits and the complete notice.
+        if (sign[:2] in look.entrances.get(sign[2], ())
+                and any(original[2:] == sign[2:] for original in look.ways)):
+            return sign
+    return None
 
 
 def overview(content: ContentTree, current: str, visited: set[str], cursor: int,

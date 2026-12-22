@@ -579,8 +579,7 @@ class ZoneSimulation:
         path = itinerary(connections(content, known), avatar.zone, known[cursor])
         if sign := first_sign(content, avatar.zone, path, self.ways(avatar.zone, session)):
             self.bookmarks[session.id] = path[-1]
-            doors = content.looks[avatar.zone].entrances
-            self.start_walk(session, avatar, on_foot.entrance(sign, doors, avatar.actor.position))
+            self.start_walk(session, avatar, sign)
 
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
         if not body.get("street") or avatar.travel or not self.can_guide(session):
