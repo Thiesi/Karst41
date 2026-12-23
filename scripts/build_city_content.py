@@ -543,8 +543,11 @@ class City:
                  params={'exits': ['to-spire-shaft-head']})
         self.obj('terraces-lobby', 'lobby-letting-terminal', 'terminal', 'Residence letting office',
                  essential=True, params={'letting': True})
-        self.obj('terraces-blocks', 'letting-office', 'vendor', 'Letting office',
-                 essential=True, params={'letting': True})
+        office = self.obj('terraces-blocks', 'letting-office', 'vendor', 'Letting office',
+                          essential=True, params={'letting': True})
+        # The preview lets you read a slip at the shut window. Once this
+        # counter handles lettings, E belongs to the service on this tile.
+        office['params'].pop('placard', None)
         lobby = self.meta['terraces-lobby']
         # Existing S08 apartment doors remain until C1/S25c approves its
         # physical residence geometry. Bindings cannot erase those anchors.

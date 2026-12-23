@@ -112,6 +112,10 @@ def test_s25b_preserves_s08_terrain_hardware_and_deferred_homes(city: ContentTre
     assert len(city.sectors['lat-terraces'].cells) == 36
     assert not any(obj.housing for zone in city.zones.values() for obj in zone.meta.objects)
     assert city.cores['lat-outworks-seal'].tier == baseline.cores['lat-outworks-seal'].tier == 5
+    window = next(o for o in baseline.zones['terraces-blocks'].meta.objects if o.id == 'letting-office')
+    office = next(o for o in city.zones['terraces-blocks'].meta.objects if o.id == window.id)
+    assert window.params['placard'] and 'letting' not in window.params
+    assert office.essential and office.params['letting'] is True and 'placard' not in office.params
 
 
 def test_s25b_gate_nine_binding_covers_restored_landing_route(city: ContentTree) -> None:
