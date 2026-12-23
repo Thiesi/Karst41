@@ -18,9 +18,9 @@ from tests.harness import HeadlessServer
 from tests.presentation.snapshots import assert_golden
 
 # Canon text, word for word (terminal UI 2.1); numbers from the constants.
-ARRIVAL = "Attacks call {}. No Halo. PvP adds Marked {}m and no work."
-AT_PLAYER = "Marked for {}m. No Halo. No work."
-AT_NPC = "An attack calls {}. No Tin Halo."
+ARRIVAL = "Attacks call {}. Halo bars you. PvP marks you {}m, no work."
+AT_PLAYER = "Marked {}m. Halo bars you. No work."
+AT_NPC = "Attacks bring {}. Halo bars you."
 
 
 def toasts(frames):
@@ -128,13 +128,14 @@ def test_s44_every_shipped_keeper_name_fits_the_price_lines(repo_root):
         assert display_width(AT_NPC.format(name)) <= header, name
         assert display_width(AT_PLAYER.format(MARKED_SECONDS // 60)) <= header
         assert display_width(ARRIVAL.format(name, MARKED_SECONDS // 60) + "  Ctrl-X leaves") <= hint, name
-    # The target line holds names of 6 cells or fewer; any longer name fails.
+    # The hint and the target line hold names of 6 cells or fewer.
+    assert display_width(ARRIVAL.format("x" * 6, MARKED_SECONDS // 60) + "  Ctrl-X leaves") <= hint
     assert display_width(AT_NPC.format("x" * 6)) <= header < display_width(AT_NPC.format("x" * 7))
 
 
 def test_s44_header_cuts_with_ascii_dots(info):
     from karst41.door.cells import truncate
-    assert truncate(AT_NPC.format("Sable"), 20) == "An attack calls S..."
+    assert truncate(AT_NPC.format("Sable"), 20) == "Attacks bring Sab..."
 
 
 def hunted_screen(repo_root, info, width, height, tier, presentation):

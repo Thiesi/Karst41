@@ -14,17 +14,17 @@ MARKED_MINUTES = MARKED_SECONDS // 60
 
 def arrival(keeper: str) -> str:
     """First arrival in a truce zone, once per character."""
-    return f'Attacks call {keeper}. No Halo. PvP adds Marked {MARKED_MINUTES}m and no work.'
+    return f'Attacks call {keeper}. Halo bars you. PvP marks you {MARKED_MINUTES}m, no work.'
 
 
 def at_player() -> str:
     """Beside TARGET's "Firing marks you"."""
-    return f'Marked for {MARKED_MINUTES}m. No Halo. No work.'
+    return f'Marked {MARKED_MINUTES}m. Halo bars you. No work.'
 
 
 def at_npc(keeper: str) -> str:
     """Beside TARGET's "Truce: <Keeper> answers"."""
-    return f'An attack calls {keeper}. No Tin Halo.'
+    return f'Attacks bring {keeper}. Halo bars you.'
 
 
 # The notice's room in the 80x24 header (P4: half the header row). Both

@@ -269,13 +269,14 @@ and no HERE entry.
 
 The price, the hunted state and the refusals (S44).
 
-- **The price, as notices (2.5).** On a character's first arrival in a
-  truce zone, once, from the existing first-discovery moment: "Fire:
-  <Keeper> comes, no Halo. At a player: Marked 15m, no work." The first
-  time in a session that TARGET shows a truce warning, a notice says
-  only what applies to that target: "Fire: Marked 15m. No Halo, no
-  work." beside "Firing marks you", or "Fire here and <Keeper> comes. No
-  Halo." beside "Truce: <Keeper> answers". Both target lines fit the
+- **The price, as notices (2.5, experimental wording).** On a
+  character's first arrival in a truce zone the discovery notice reads
+  "Attacks call <Keeper>. Halo bars you. PvP marks you 15m, no work."
+  It appears once. The first time in a session that TARGET shows a
+  truce warning, the notice states only what applies to that target.
+  Show "Marked 15m. Halo bars you. No work." beside "Firing marks you".
+  Show "Attacks bring <Keeper>. Halo bars you." beside "Truce:
+  <Keeper> answers". The bar turns you away. Both target lines fit the
   36-cell header at 80x24. The door reads the existing TARGET warning,
   so this needs no new field or key, and it adds no fire confirmation. A
   price notice that first lands in the header because you are threatened
