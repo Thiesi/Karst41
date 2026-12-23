@@ -673,10 +673,12 @@ class _Validator:
                         self.report(*owner, "a timetable note needs one desk and a short, private reading", obj.id)
             if "placard" in obj.params:
                 plate = obj.params["placard"]
-                if (obj.kind != "door" or not obj.params.get("open") or obj.params.get("locked")
-                        or not isinstance(plate, str) or not plate.strip()
+                door = obj.kind == "door" and obj.params.get("open") and not obj.params.get("locked")
+                window = (obj.kind == "vendor" and obj.params.keys() == {"name", "placard"}
+                          and isinstance(obj.params["name"], str) and obj.params["name"].strip())
+                if (not (door or window) or not isinstance(plate, str) or not plate.strip()
                         or not plate.isprintable() or text_width(plate) > 140):
-                    self.report(*owner, "a placard needs an open door and a short public notice", obj.id)
+                    self.report(*owner, "a placard needs an open door or named window and a short public notice", obj.id)
             if "order" in obj.params:
                 label = obj.params["order"]
                 counter = self.t.vendors.get(str(obj.params.get("vendor")))

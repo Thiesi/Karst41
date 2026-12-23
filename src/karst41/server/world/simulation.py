@@ -216,6 +216,9 @@ class ZoneSimulation:
                 obj = objects[0]
                 if self.hides_focus(avatar, obj):
                     return Interaction(None, obj, obj.spec.tile)
+                if (obj.spec.kind == "vendor" and obj.spec.params.get("placard")
+                        and obj.spec.tile in actor.visible and self.world.object_access(actor, obj.spec)):
+                    return replace(object_interaction(obj, "inspect"), kind="placard")
                 verb = 'read' if obj.spec.params.get('timetable') else 'inspect'
                 if obj.spec.kind in ('door', 'apartment_door', 'gate', 'shutter'):
                     verb = ('inspect' if obj.spec.params.get('unavailable_target')
@@ -286,6 +289,9 @@ class ZoneSimulation:
                         self.log(session, str(notice))
                 elif not zone.set_door(obj.spec.id, not obj.open):
                     self.log(session, "The door won't move.")
+            elif choice.kind == "placard":
+                if obj.spec.tile in actor.visible and self.world.object_access(actor, obj.spec):
+                    self.log(session, str(obj.spec.params["placard"]), kind="place")
             elif obj.spec.params.get("timetable") and self.world.object_access(actor, obj.spec):
                 self.maps[session.id] = (0, DEPARTURES)
                 self.map_opened[session.id] = tick

@@ -355,6 +355,11 @@ class Core:
                 if guided and not choice.value.hidden and choice.tile in stop.goals:
                     return result
                 return first
+            if (guided and not stop.following and choice.kind == 'placard' and choice.tile in stop.goals
+                    and first.choice.kind == 'hardware' and first.choice.tile != avatar.actor.position):
+                # The public notice at the chosen window wins over nearby
+                # machinery. A person serving here still gets the first word.
+                return result
             if (guided and not stop.following and choice.focus and choice.tile in stop.goals
                     and choice.tile in avatar.actor.visible
                     and (choice.kind in ('hardware', 'vendor', 'desk') or route.name == 'commerce')

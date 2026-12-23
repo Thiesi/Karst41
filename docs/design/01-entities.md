@@ -84,7 +84,14 @@ person-shaped object. It changes only the inspection hint's wording;
 the selected target, input handler and other action verbs stay the same.
 A `fixture` is a thing in a place that is looked at and never used, such
 as a shelf. It needs `params.name` and `params.look`, one line of text
-that E logs beside it in place of the name. Only a fixture has a `look`.
+that E logs beside it in place of the name. A vat can also have
+a `look` without losing its other functions.
+An open, unlocked door can carry a `params.placard`. So can a
+named service window (kind `vendor` with no other parameters
+besides name and placard). This is one public, printable notice
+of up to 140 cells. A window has no stock or access to a lease.
+A worker at it retains the first chance to speak (game §5.6).
+The visitor has to see the notice to read it.
 A terminal's optional `params.notices` is a non-empty list of one-line
 texts posted there; its services menu then leads with a Notices row that
 logs each notice as one whole entry. `look` and `notices` are words, like

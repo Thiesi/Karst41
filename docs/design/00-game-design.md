@@ -904,6 +904,10 @@ desk offers its service on Interact in place of its usual jack
 shortcut. The Halo market board opens offers. The precinct's
 bounty desk opens bounties. Both keep the jack and services keys.
 A desk opens a menu. No purchase, post or jack occurs on arrival.
+At a service window with a public notice, a clerk in reach still
+speaks first. When a visitor deliberately walks to that window,
+a visible notice can answer in place of inspecting nearby hardware.
+Step away and the normal choice applies again.
 
 For a job at a shop, keep pointing at the street door until the
 worker is as close to the visible counter as the door is. A guided

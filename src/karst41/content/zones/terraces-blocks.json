@@ -176,7 +176,8 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Letting office"
+        "name": "Letting office",
+        "placard": "A brass spring holds a slip. RENT DISPUTES. ASK IVEY. IF SHUT, TRY AGAIN. On the back in pencil. Get it in writing. Keep the carbon."
       }
     },
     {
@@ -503,12 +504,11 @@
       "count": 1,
       "respawn_seconds": 60,
       "condition": "always",
-      "region": {
-        "x": 103,
-        "y": 9,
-        "w": 1,
-        "h": 1
-      }
+      "posts": [
+        {
+          "tile": [102, 9]
+        }
+      ]
     },
     {
       "id": "cast-marsh",
