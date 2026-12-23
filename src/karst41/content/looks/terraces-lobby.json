@@ -415,7 +415,7 @@
     {
       "rect": [18, 14, 8, 4],
       "picture": "scene-supper",
-      "text": "Five white bowls. One blue. You know this table."
+      "text": "Under the salt, an old ad. One table for sale."
     },
     {
       "rect": [
@@ -578,7 +578,7 @@
     ]
   ],
   "people": {
-    "Woman with the pan": {
+    "Woman with a pan": {
       "face": "face-lobby-host",
       "figures": ["figure-resident"],
       "detail": "There's flour on one earring and a burn across her wrist.",

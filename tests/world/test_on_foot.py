@@ -420,7 +420,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
                             "Residence Lobby", "Meridian Plaza", "Central Tram Hub", "Vat Row",
                             ("Laundry hand", "Laundry press"), "Warden Constable Teo Marsh"),
         "terraces-lobby": ("Lobby concierge", "Mailbox quilt", "Public terminal (Lobby)", "Lobby lift",
-                            "Block Street", "Woman with the pan"),
+                            "Block Street", "Woman with a pan"),
         "vatside-wake-hall": ("Gurney rail", "Dr. Ilse Vantongeren", "Recruiter cards"),
         "vatside-clinics": ("Meridian Plaza", "Sablier Clinic", "Sablier Pharmacy", "Central Tram Hub", "Vat Row",
                             "Wake Hall", "Complaints clerk", "Cold Chain Relay", "Public terminal (Clinic west)"),

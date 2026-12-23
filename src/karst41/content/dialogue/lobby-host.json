@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "lobby-host",
-  "name": "Woman with the pan",
+  "name": "Woman with a pan",
   "title": "Four chairs. Six bowls.",
   "faction": null,
   "terminal": false,
@@ -45,7 +45,7 @@
     },
     {
       "id": "chairs",
-      "text": "That's my writing under the ad. She had a pan. I bought the chairs. We brought it all down when the queue got too long for the stairs.",
+      "text": "Never sold. That's my reply under it. She had the pan. I bought the chairs. We brought it all down when the queue got too long for the stairs.",
       "when": [],
       "required": true
     },
@@ -109,9 +109,9 @@
     {
       "kind": "ask",
       "hotkey": "t",
-      "label": "The table for sale",
+      "label": "FOR SALE under the salt",
       "ref": "chairs",
-      "asks": "I saw a table for sale. This one?",
+      "asks": "One table for sale. This one?",
       "when": []
     },
     {
@@ -133,7 +133,7 @@
     {
       "kind": "ask",
       "hotkey": "n",
-      "label": "Tell me about the notice",
+      "label": "COME ANYWAY on the back",
       "ref": "more",
       "asks": "Who wrote COME ANYWAY?",
       "when": []

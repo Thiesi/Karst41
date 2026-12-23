@@ -45,9 +45,14 @@ def test_the_lid_is_not_a_lease(
     r = guest(city, size)
     before = r.player.chits_hand, r.player.xp, list(r.player.inventory)
     assert r.display.body["street"]["scene"] == "scene-supper"
-    assert "Sit down" in r.screen()
-    assert "blue bowl" in press(r, "e")
+    street = r.screen()
+    assert "Sit down" in street and "Woman with a pan" in street
+    assert "☻ pan ~" not in street
+    table = press(r, "e")
+    assert "blue bowl" in table
+    assert "FOR SALE under the salt" in table and "COME ANYWAY on the back" in table
     assert "chairs" in press(r, "t")
+    assert "empty tin" in press(r, "n")
     notice = press(r, "r")
     assert "MAIL FOR" in notice and "ALL TENANTS" in notice and "comes for soup" in notice
     assert "tram cars" in press(r, "h")
