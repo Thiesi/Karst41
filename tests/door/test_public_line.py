@@ -1,10 +1,15 @@
 """The public exchange sign follows a job without discovering any links."""
 
 from copy import deepcopy
-from dataclasses import replace
+from dataclasses import asdict, replace
 from typing import Any
 
-from karst41.door.views.lattice import line_label
+from karst41.door.cells import CellBuffer
+from karst41.door.palette import Palette
+from karst41.door.present.network import Field
+from karst41.door.present.paint import Paint
+from karst41.door.views.lattice import line_label, render_lattice
+from karst41.layout import compute
 from karst41.server.protocol import Frame, encode
 from tests.character_helpers import act
 from tests.door.test_350_4f_target_mark import draw, enter, jack, side_rows, view
@@ -50,6 +55,37 @@ def test_follow_the_posted_arrows_and_only_take_the_uplink_at_its_socket() -> No
     assert 'line' not in door['objective'] and 'E inspect' in door['hint']
     enter(runner, LEDGER)
     assert 'line' not in view(runner)['objective']
+
+
+def test_public_switchboard_decodes_the_actual_plates_until_someone_joins() -> None:
+    runner = jack('lat-sodium-row', START, JOB)
+    body = view(runner)
+    for size in ((80, 24), (120, 36), (132, 50)):
+        layout = compute(*size)
+        field = Field(Paint(Palette(asdict(runner.content.palette), '16')))
+
+        def show(source: dict[str, Any]) -> str:
+            buf = CellBuffer(*size)
+            render_lattice(buf, source, layout, field.paint.palette, field=field)
+            return buf.screen_text()
+
+        all_lines = show(body)
+        assert '→  Core uplink' in all_lines and 'E AT A PHONE' in all_lines
+        assert 'Quarter Tone Feed' in all_lines and 'Stage Feed' in all_lines
+        if size == (80, 24):
+            for badge, name in (('QT', 'Quarter Tone Feed'), ('Amp', 'Stage Feed')):
+                assert 'E:'+badge in all_lines and badge+'  '+name in all_lines
+        reduced = deepcopy(body)
+        next(c for c in reduced['cells'] if c['label'] == 'Stage Feed').pop('dial')
+        assert 'Stage Feed' not in show(reduced)
+        peer = {'cell': START, 'role': 'player_crew', 'name': 'Linh界'}
+        other = show({**body, 'presences': [peer]})
+        assert 'NEAR' in other and 'Linh界' in other and 'E AT A PHONE' not in other
+        assert '→  Core uplink' in other
+    runner.presence.cell = 'lat-sodium-row-c03'
+    shut = view(runner)
+    next(c for c in shut['cells'] if c['id'] == runner.presence.cell)['placeholder'] = True
+    assert 'No line fitted' in show(shut) and 'Inspect entrance' not in show(shut)
 
 
 def test_a_keyholder_cannot_light_a_gate_or_a_cut_cable() -> None:

@@ -236,11 +236,7 @@ def plate(cell: View, width: int, glyphs: dict[str, str], here: bool, core: bool
         return ('@' if here else '') + centered(name.upper(), left)
     if here:
         return centered('@ YOU' if width >= 5 else '@', width)
-    name = str(cell.get("badge") or cell.get('label', ''))
-    if display_width(name) > width-(2 if cell.get('dial') else 1):
-        name = str(cell.get("stamp") or '')
-    if display_width(name) > width-(2 if cell.get('dial') else 1):
-        name = ''
+    name = wire.contact_name(cell, width)
     if cell.get('dial'):
         icon = cell['dial'] if display_width(cell['dial']) == 1 else '+'
         return centered(icon+':'+name, width)
@@ -308,13 +304,14 @@ def key(buf: CellBuffer, body: View, space: Rect, palette: Palette,
                 ("A receiver clicks.", "text")]
     elif cell.get('kind') == 'core_entrance':
         tier = cell.get('tier')
-        rows = [(f'Core    Tier {tier}' if tier else 'Core', 'text'),
-                ('Link offline' if cell.get('offline') else 'E   Inspect entrance', CURRENT)]
+        state = ('No line fitted' if cell.get('placeholder') else
+                 'Link offline' if cell.get('offline') else 'E   Inspect entrance')
+        rows = [(f'Core    Tier {tier}' if tier is not None else 'Core', 'text'), (state, CURRENT)]
     elif cell.get('uplink'):
         rows = [('Uplink', 'text'), ('E   Change districts', CURRENT)]
     else:
         example = next((wire.core_initial(c) for c in body['cells']
-                        if c['kind'] == 'core_entrance' and not c.get('offline')), None)
+                        if c['kind'] == 'core_entrance' and not (c.get('offline') or c.get('placeholder'))), None)
         if not example:
             return
         rows = [(glyphs['lattice-cell-uplink'] + ' Uplink   ' + glyphs['lattice-cell-gated'] + ' Gated', 'text'),
@@ -464,7 +461,7 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             fg = 'paper_light'
         if cell.get('offline'):
             fg = 'muted'
-        width = min(dx-(2 if dx >= 8 else 1), 24 if room else 10)
+        width = wire.contact_width(dx, room)
         value = plate({**cell, 'label': body.get('label', '')} if room and here else cell,
                       width-int(bool(peer)), glyphs, here, core)
         w = display_width(value)

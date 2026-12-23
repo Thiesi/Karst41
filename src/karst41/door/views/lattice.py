@@ -711,6 +711,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
     job_word = render_side(buffer, body, layout, palette, cells,
                            job_label(body, marked, item if item_hidden else None),
+                           contacts=bool(drawn and room is None),
                            places_shown=bool(boxes and places_fit(body, boxes, glyphs)))
     transition = body.get("transition")
     if transition and field is None:
@@ -760,9 +761,46 @@ def heading(name: str, width: int) -> Row:
     return (text+'─'*max(0, width-display_width(text)), 'panel_rule')
 
 
+def contact_width(pitch: int, room: bool = False) -> int:
+    return min(pitch-(2 if pitch >= 8 else 1), 24 if room else 10)
+
+
+def contact_name(cell: dict[str, Any], width: int) -> str:
+    name = str(cell.get("badge") or cell.get('label', ''))
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
+        name = str(cell.get("stamp") or '')
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
+        name = ''
+    return name
+
+
+def switchboard(cells: list[dict[str, Any]], width: int, side: int) -> list[Row]:
+    """Expand the stamped names on the visible phones. No directory
+    lookup and no inference about the voice at the other end.
+    """
+    phones = [cell for cell in cells if cell.get('dial')]
+    if not phones:
+        return []
+    xs = [int(c['x']) for c in cells]
+    span = contact_width((width+1)//(max(xs)-min(xs)+1))
+    title = str(phones[0]['dial'])+' AT A PHONE'
+    if display_width(title)+4 > side:
+        return []
+    rows = [heading(title, side)]
+    for cell in phones:
+        name = str(cell['label'])
+        badge = contact_name(cell, span)
+        if badge and badge.casefold() not in name.casefold().split():
+            name = badge+'  '+name
+        if display_width(name) > side:
+            return []
+        rows.append((name, 'paper_light'))
+    return rows
+
+
 def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
                 cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None,
-                *, places_shown: bool = False) -> bool:
+                *, contacts: bool = False, places_shown: bool = False) -> bool:
     """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM.
     `marked_label` (#350 4f, from `job_label`): JOB's second row reads
     `<label>  marked` in place of the cost; None keeps it as today. True
@@ -893,6 +931,8 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     room_rows = [(str(body.get("label", "")), "text")] if room is not None and not illustrated else []
 
     phone = body.get('handset')
+    # Never displace a runner, even on a crowded district map.
+    numbers = switchboard(cells, area.width-2, side_w) if contacts and not near and not phone else []
     if phone and not room_rows:
         room_rows = [(phone['key']+'  '+phone['name'], 'paper_light')]
 
@@ -929,7 +969,8 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 7:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
-                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated or phone else [('nobody', 'muted')]))]
+                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated or phone or numbers
+                                                   else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
             head += shared if level >= 8 else section('NOW', shared)
@@ -981,6 +1022,8 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     # under the job and never trade a rig slot, cost or warning for it.
     if level == 0 and len(status) < height and (route := line_label(body, side_w)):
         status.insert(len(status)-len(room_rows)-int(bool(room_rows)), (route, 'paper_light'))
+    if level == 0 and len(status)+len(numbers) <= height:
+        status += numbers
     # The job and the rig have first use of these rows. On the plans
     # too small for *all* the place lines, show this room's public one
     # if it fits whole. Never add a caption to a Liar's unverified map.
