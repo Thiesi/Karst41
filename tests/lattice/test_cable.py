@@ -106,3 +106,41 @@ def test_the_sleeve_is_a_short_public_mark(runners: tuple[Any, ...]) -> None:
     errors = [problem.message for problem in validate(tree)]
     assert sum('a public cable' in e for e in errors) == 3 + sum(c.access_kind == 'hidden' for c in rest)
     assert any('no-such-sign' in e for e in errors)
+
+
+def test_only_the_local_circuit_carries_a_public_pair_of_views(
+        runners: tuple[Any, ...]) -> None:
+    from karst41.picture import from_wire
+
+    game, one, two, _ = runners
+    me, other = jack(game, one), jack(game, two)
+    me.cell = "lat-core-c14"
+    other.sector, other.cell = 'lat-vatside', 'lat-vatside-c02'
+    for runner, caller in ((me, one), (other, two)):
+        record = game.core.lattice.sectors.records[runner.sector]
+        assert record.gallery and record.gallery.id not in game.core.pictures
+        document = view(game, caller, runner)['body']
+        assert from_wire(document['gallery']) == {record.gallery.id: record.gallery}
+    intent(game, one, "lat.enter", core="lat-civic-ledger")
+    inside = view(game, one, me)['body']
+    assert inside['room'] and 'gallery' not in inside
+
+
+def test_a_misprinted_stamp_and_an_unpaired_gallery_fail_validation(runners: tuple[Any, ...]) -> None:
+    game, *_ = runners
+    tree = game.core.world.content
+    for name in ('lat-vatside', 'lat-core', 'lat-terraces', 'lat-sodium-row'):
+        sector = tree.sectors[name]
+        assert sector.gallery
+        plate = sector.gallery
+        if name == 'lat-core':
+            invalid = replace(plate, id='gallery-lat-vatside')
+        elif name == 'lat-terraces':
+            invalid = replace(plate, small=plate.small[:-2])
+        elif name == 'lat-sodium-row':
+            invalid = replace(plate, rows=plate.rows[1:])
+        else:
+            ink = next(iter(plate.inks))
+            invalid = replace(plate, lettering=((0, 0, 'E', ink, ink),))
+        tree.sectors[name] = replace(sector, gallery=invalid)
+    assert sum('unlettered strips' in p.message for p in validate(tree)) == 4

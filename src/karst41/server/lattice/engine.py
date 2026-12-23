@@ -714,13 +714,15 @@ class Lattice:
         zone = self.game.world.zones[actor.zone]
         # A runner sees one public inscription. Keep the whole sector's
         # print out of the protocol, including during a private core run.
-        cable = {}
+        cable: dict[str, Any] = {}
         if (cell.cable and not presence.instance and cell.id in ids and access(cell) == "public"
                 and not (cell.core_id and self.interlock.offline(cell.core_id))):
             cabinet = self.content.cores.get(cell.core_id)
             if not cabinet or cabinet.owner_kind != "private":
                 picture = cell.cable_picture or (cabinet.seal if cabinet else "")
                 cable = {"cable": cell.cable, "cable_picture": picture}
+        if sector.gallery and not (presence.instance or presence.core or presence.descent):
+            cable["gallery"] = sector.print_pair
         return {**cable, "title": sector.district.upper()+" / LATTICE", "sector": sector.id,
             "theme": sector.theme or sector.district,
             "layout_size": list(sector.layout_size), "cells": cells, "edges": edges,

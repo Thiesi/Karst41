@@ -165,3 +165,39 @@ def test_practice_line_teaches_a_fresh_player_to_select_then_act(
         ' '.join(row[1:display.layout.side.x-1].strip()
                  for row in final.splitlines()[:display.layout.viewport.bottom]).split())
     assert "HP " in final and "INTEG " in final
+
+
+@pytest.mark.parametrize('size,tier', [((80, 24), '16'), ((120, 36), '256'), ((132, 50), 'truecolor')])
+def test_the_song_takes_the_margins_but_never_the_contacts(
+        sector_views: Views, size: tuple[int, int], tier: str) -> None:
+    content, views = sector_views
+    layout = compute(*size)
+    area = layout.viewport
+    field = Rect(area.x+1, area.y, area.width-2, area.height-3)
+    palette = Palette(asdict(content.palette), tier)
+    paint = Paint(palette)
+
+    def shown(source: dict[str, Any]) -> CellBuffer:
+        buf = CellBuffer(*size)
+        render_lattice(buf, source, layout, palette, field=Field(paint))
+        return buf
+
+    # Three banks at the floor have room for the overhead view alone.
+    for name in ('lat-sodium-row', 'lat-vatside'):
+        body = deepcopy(views[name])
+        body['cells'] = [c for c in body['cells'] if c['access'] != 'hidden']
+        ids = {c['id'] for c in body['cells']}
+        body['edges'] = [e for e in body['edges'] if e['a'] in ids and e['b'] in ids]
+        points, _, _ = grid(body['cells'], field, False)
+        top = min(y for _, y in points.values())
+        bottom = max(y for _, y in points.values())
+        real = shown(body)
+        for packet in ({}, {'$': {'keyed': 1}}):
+            fallback = shown({**body, 'gallery': packet})
+            diff = {y for y in range(size[1]) if real.cells[y] != fallback.cells[y]}
+            assert diff and any(y < top-2 for y in diff)
+            assert all(y < top-2 or y > bottom+2 for y in diff)
+        singing = {**body, 'event': {'song': {'beat': 2, 'line': 'The wires sing.'}}}
+        song = shown(singing)
+        assert song.cells == shown({**singing, 'gallery': {}}).cells
+        assert real.cells[top-2:bottom+3] == song.cells[top-2:bottom+3]

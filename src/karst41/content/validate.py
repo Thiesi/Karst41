@@ -964,6 +964,11 @@ class _Validator:
             if (sector.theme and sector.theme.startswith("wire_")
                     and (not self.t.palette or sector.theme not in self.t.palette.roles)):
                 self.report(*owner, "unknown Lattice light")
+            if plate := sector.gallery:
+                if (plate.id != 'gallery-'+sid or plate.id in self.t.pictures or problems_with(plate)
+                        or plate.lettering or plate.small_lettering or plate.foreground or plate.cutout or plate.night
+                        or not plate.small or len(plate.rows) % 4 or len(plate.small) % 4):
+                    self.report(*owner, "a gallery needs two equal, unlettered strips at both sizes")
             if sector.trace_owner:
                 self.ref("factions", sector.trace_owner, owner, "trace owner")
             cells = {c.id: c for c in sector.cells}

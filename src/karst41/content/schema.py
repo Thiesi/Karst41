@@ -637,6 +637,12 @@ class Sector:
     trace_owner: str | None = None
     theme: str | None = None
     """Presentation id; district is the fallback until sector themes land."""
+    gallery: Picture | None = None
+    """A pair of public views above and below the district wiring."""
+
+    @cached_property
+    def print_pair(self) -> dict[str, dict[str, Any]]:
+        return album({self.gallery.id: self.gallery}) if self.gallery else {}
 
 
 DataKind = Literal[

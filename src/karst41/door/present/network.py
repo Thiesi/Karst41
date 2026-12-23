@@ -67,6 +67,35 @@ def strip(buf: CellBuffer, rect: Rect, palette: Palette, active: str, bottom: bo
                 buf.put(x, y, ' ░', palette.style('wire_trace', bg=DARK))
 
 
+def margins(buf: CellBuffer, body: View, rect: Rect, lo: int, hi: int, palette: Palette,
+            paint: Paint | None, ink: str, song: View | None) -> None:
+    """A pair of engravings, clear of the tallest cabinet and its feet.
+
+    Both halves carry the same public scene for everyone on this circuit.
+    The song still takes the cut ends. Keep the wiring on a missing plate.
+    """
+    top = Rect(rect.x, rect.y, rect.width, lo-rect.y-2)
+    foot = Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3)
+    name = 'gallery-'+str(body.get('sector', ''))
+    book = None
+    if not song and paint and body.get('gallery') and max(top.height, foot.height) >= 2:
+        book = paint.pictures.page(name, body['gallery'])
+    for below, area in enumerate((top, foot)):
+        if area.height <= 0:
+            continue
+        if book and area.height >= 2 and (source := book.sources.get(name)):
+            small = area.height < len(source.rows)//4-1
+            plate = book.get(name, 1 if small else len(source.rows))
+            if plate and (plate.height-1) % 2 == 0:
+                height = (plate.height-1)//2
+                w, h = min(area.width, plate.width), min(area.height, height)
+                x = area.x+(area.width-w)//2
+                y = area.bottom-h if below else area.y
+                buf.blit(plate, (plate.width-w)//2, below*height+(height-h)//2, x, y, w, h)
+                continue
+        strip(buf, area, palette, ink, bool(below), song)
+
+
 def pulse(buf: CellBuffer, line: Rect, paint: Paint, transition: View) -> None:
     """Three contacts running along the seam. Never cover the caller's
     location, warnings or log. The sky and map stay live during return.
@@ -169,7 +198,15 @@ def grid(cells: list[View], rect: Rect, room: bool) -> tuple[Points, int, int]:
     # row above the wiring for the names of the buildings on that run.
     offset = rect.x + (dx-1)//2
     span = rect.width+1-dx
-    start_y = rect.y+max(1, (rect.height-1-(rows-1)*dy)//2)
+    # On a low screen give a three-bank district one whole view of
+    # the street overhead. Keep at least two cells between contacts.
+    if not room and rows == 3 and 14 <= rect.height <= 21:
+        dy = min(5, (rect.height-8)//2)
+        start_y = rect.y+6
+    else:
+        if not room and rows == 4 and 21 <= rect.height <= 25:
+            dy = 4
+        start_y = rect.y+max(1, (rect.height-1-(rows-1)*dy)//2)
     return ({c['id']: (offset+(int(c['x'])-left)*span//max(1, cols-1),
                        start_y+(int(c['y'])-top)*dy) for c in cells}, dx, dy)
 
@@ -326,6 +363,63 @@ def pendant(buf: CellBuffer, strip: Rect, paint: Paint, ink: str, picture: str) 
         buf.put(x+width-1, strip.y+j, '▌', style)
 
 
+def socket(buf: CellBuffer, cell: View, x: int, y: int, dx: int, dy: int, rect: Rect,
+           palette: Palette, fg: str, fixed: bool, peer: str, here: bool) -> None:
+    """Cut the shoulders around the contact. Leave the vertical live wire
+    at x and each end of the horizontal link. Only the jambs touch a peer.
+    """
+    if dy < 3 or cell.get('offline') or cell.get('placeholder'):
+        return
+    wide = dx >= 10
+
+    def put(offset: int, row: int, sign: str, role: str, paper: str = DARK) -> None:
+        if rect.y <= y+row < rect.bottom:
+            buf.put(x+offset, y+row, sign, palette.style(role, bg=paper))
+
+    shade = 'wire_trace'
+    if cell['kind'] == 'core_entrance':
+        tier = cell.get('tier') or 0
+        for side in (-1, 1):
+            if wide:
+                put(side*4, 0, '▌' if side < 0 else '▐', fg, SLOT)
+                put(side*3, 0, '░', shade, SLOT)
+                if (side < 0 and not here) or (side > 0 and not peer):
+                    put(side*2, 0, ' ', fg, SLOT)
+            if wide and dy >= 4:
+                put(side*4, -2, '▄', shade)
+                put(side*3, -2, '▄' if tier < 3 else '▀', fg)
+                put(side*2, -2, '▀', shade)
+                put(side, -2, '▄' if tier < 2 else '▀', shade)
+                if not fixed:
+                    put(side*4, 1, '█', fg, SLOT)
+                    for pin in (1, 2, 3):
+                        put(side*pin, 1, '▀', shade, SLOT)
+            elif dy == 3:
+                light = 'objective_mark' if fixed else fg
+                put(side, 1, '▀', light)
+                put(side*2, 1, '▄' if tier > 2 else '▀', light if tier else shade)
+        if wide and dy >= 5:
+            for i, pin in enumerate((-3, -1, 1, 3)):
+                put(pin, 2, '▀', fg if i < tier else shade)
+    elif here and dy == 3:
+        for i in (-2, -1, 1, 2):
+            put(i, 1, '▀', CURRENT)
+            put(i, -1, '▄', CURRENT)
+    elif not here and cell.get('dial'):
+        if y > rect.y and buf.cells[y-1][x].glyph == ' ':
+            put(0, -1, '▀', fg)
+        for side in (-1, 1):
+            put(side*2, -1, '▄', fg)
+            put(side, -1, '▀', fg)
+            if wide and dy >= 4:
+                put(side*3, -1, '▄', fg)
+                put(side*3, 1, '▀', shade)
+    elif not here and cell.get('uplink') and wide and dy >= 4:
+        for side in (-1, 1):
+            put(side*3, -1, '▄', fg)
+            put(side*2, -1, '▀', shade)
+
+
 def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
              palette: Palette, marked: set[Any], paint: Paint | None = None) -> bool:
     cells, me = body['cells'], body['me']
@@ -340,10 +434,7 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
     buf.fill(rect.x, rect.y, rect.width, rect.height, palette.style(bg=DARK))
     lo, hi = min(y for _, y in positions.values()), max(y for _, y in positions.values())
     song = (body.get('event') or {}).get('song')
-    if lo-rect.y >= 3:
-        strip(buf, Rect(rect.x, rect.y, rect.width, lo-rect.y-2), palette, ink, song=song)
-    if rect.bottom-hi >= 4:
-        strip(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3), palette, ink, True, song)
+    margins(buf, body, rect, lo, hi, palette, paint, ink, song)
     occupied: set[tuple[int, int]] = set()
     line = wire.public_line(body)
     run = {frozenset((a, b)) for a, b in zip(line, line[1:])}
@@ -417,6 +508,8 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             if dy >= 4 and y+1 < rect.bottom:
                 buf.put(x-width//2, y+1, bar, style if fixed else palette.style(fg, bg=DARK))
                 occupied.add((x, y+1))
+        if not room:
+            socket(buf, cell, x, y, dx, dy, rect, palette, fg, fixed, peer, here)
         if (room and cell["kind"] == "room" and dy >= 3 and y > rect.y
                 and display_width(str(body.get('label') if here else cell['label']))+int(here) > w):
             label = str(body.get("label") if here else cell['label'])
