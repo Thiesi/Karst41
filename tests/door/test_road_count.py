@@ -37,7 +37,15 @@ def test_1_11_the_two_ends_of_a_wire(row: ContentTree, stage_first: bool) -> Non
         assert "Tell them what you heard" not in first
         assert "+30" in play(c, "p", 3)
         assert "+30 standing" in c.display.body["detail"]
-        assert "west along the Row" in " ".join(play(c, "s", 4).split())
+        play(c, "s", 4)
+        # At 80 columns the direction crosses two lines beside the radio.
+        # Read the speech column alone, above the log, to check the whole
+        # reply without inserting the next line of artwork between words.
+        reply = c.display.body["detail"]
+        assert "The stage west along the Row has the rest." in reply
+        speech = " ".join("".join(cell.glyph for cell in line[35:-1])
+                          for line in c.display.previous.cells[1:18])
+        assert reply in " ".join(speech.split())
         play(c, "escape")
         stage = listen(c, STAGE)
     else:
