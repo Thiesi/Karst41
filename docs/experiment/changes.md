@@ -3043,3 +3043,25 @@ neighbour can already have opened the hatch. If you have
 your own order you can work the same switch while it stays
 open. Your neighbour sees the shared result without seeing
 your work in progress. No extra clock, tick or round trip.
+
+## At the switchboard
+
+Finch could call up the sprint keys while sitting at a
+terminal. The wire controls took several more pages. Twice
+the body panel said only Row. Which street should
+your crew come to if your body needs help?
+
+Try ? at the practice jack. Pick a target and try it again.
+Ask at a phone and at a district entrance. The first page
+follows the point under your hand. It reads the same links
+as the diagram and gives each a key on your own keyboard.
+A call, a survey, a room and an uplink have different uses.
+At the foot is the cost of going back to your body. The next
+page starts with your own bindings.
+
+While you read, your hands are busy and the city keeps moving.
+A hit or a return to the street closes the page. A changed
+contact, a guard's warning and the charge on the copper come
+through while you read. No saved map, name or warning to
+carry over to another caller. The main panel can say Clinic,
+Sodium or Block and still fit the whole safety word.

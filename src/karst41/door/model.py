@@ -26,7 +26,7 @@ from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
-from karst41.door.present import handbook, street, tram, transcript
+from karst41.door.present import handbook, street, switchboard, tram, transcript
 from karst41.door.present.chrome import NOTICE_SECONDS, PROTECT_SECONDS
 from karst41.server.protocol import Frame, VIEW_KINDS
 
@@ -108,14 +108,15 @@ class Display:
         self.layout = compute(info.width, info.height)
         self.previous = None
         self.force_full = self.dirty = True
-        if self.local and self.local.get("_guide"):
+        if self.local and (self.local.get("_guide") or self.local.get("_wire")):
             self.open_help()
         if self.local and self.local.get("title") == "SCROLLBACK":
             self._scrollback(self.local.get('_history'), resize=True)
 
     def receive(self, frame: Frame, now: float) -> list[Frame]:
         self.danger_release()  # Keep the outgoing zone view's stamp (#253).
-        old_hit = self.body.get("me",{}).get("hit_serial")
+        old_body = self.body.get("body", {}) if self.kind == "wake" else self.body
+        old_hit = old_body.get("me", {}).get("hit_serial")
         old_zone = self.body.get("me", {}).get("zone")
         boarding = self.body.get("boarding")
         old_study = self._study() if self.hand_turn is not None else None
@@ -141,7 +142,9 @@ class Display:
             self.revision = 0
             if self.local is not None and self.local.get("title") == "HELP":
                 self.local.pop("_guide", None)
-                self.local_lines = help_pages(self.keymap)
+                self.local.pop("_wire", None)
+                self.local_page = 0
+                self.local_lines = help_pages(self.keymap, self.selected_keymap)
             self.resync_pending = False
             self.unsupported_view = False
             self.prompt = None
@@ -223,10 +226,17 @@ class Display:
                 self._controls(choice)
             self._truce_left(now)
             self._target_price(now)
-        new_hit = self.body.get("me",{}).get("hit_serial")
-        if old_hit is not None and new_hit is not None and new_hit != old_hit:
+        current = self.body.get("body", {}) if self.kind == "wake" else self.body
+        new_hit = current.get("me", {}).get("hit_serial")
+        hit = old_hit is not None and new_hit is not None and new_hit != old_hit
+        if hit:
             self.hit_flash = True
             self.directions = None
+        if self.local and self.local.get("_wire") and (
+                frame.type in ('bye', 'prompt') or not self._on_wire() or hit):
+            # Leave the live diagram in front after an attack or a jack-out.
+            self.local = None
+            self.local_lines = []
         if (boarding and self.body.get("ride") and self.local and self.local.get("_guide")):
             # At the bell, show the car. A passenger can keep reading
             # their log, but the platform controls have stopped working.
@@ -249,7 +259,7 @@ class Display:
         # (server/characters.py publish), so the facts from that body's own
         # zone views stay true and stay shown. A Wake with no body clears
         # both (#386, review 7498531495: not a defect).
-        shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
+        shown = current
         reported = shown.get('body_safety', shown.get('me', {}).get('safety'))
         if reported in ('safe', 'pocket', 'contested', 'open'):
             self.body_safety = reported
@@ -325,16 +335,26 @@ class Display:
             else:
                 raise ValueError("unsupported delta operation")
 
+    def _on_wire(self) -> bool:
+        kind = self.body.get("kind") if self.kind == "wake" else self.kind
+        return self.presentation and kind == "lattice"
+
     def open_help(self, lines: list[str | dict[str, str]] | None = None, heading: str = "HELP") -> None:
         guide = None
+        wire = lines is None and self._on_wire()
         if lines is None:
-            guide, pages = self._this_screen()
-            lines = [*pages, *help_pages(self.keymap)]
+            if wire:
+                pages = [''] * max(1, self.layout.text_area.height)
+            else:
+                guide, pages = self._this_screen()
+            lines = [*pages, *help_pages(self.keymap, self.selected_keymap)]
         self.local_lines = lines
         self.local_page = 0
         self.local = {"title": heading}
         if guide:
             self.local['_guide'] = guide
+        if wire:
+            self.local['_wire'] = True
         self.dirty = True
 
     def _scrollback(self, history: transcript.Scrollback | None = None, *, resize: bool = False) -> None:
@@ -994,6 +1014,8 @@ class Display:
             body = {**self.local, "lines": self.local_lines[self.local_page * count:(self.local_page + 1) * count],
                     "page": self.local_page + 1, "pages": max(1, (len(self.local_lines) + count - 1) // count)}
             if self.presentation:
+                if self.local.get('_wire') and shown_kind == 'lattice':
+                    body['_switchboard'] = switchboard.Guide(shown, self.keymap, self.selected_keymap)
                 if history := body.get('_history'):
                     body['title'] = ('IN TRANSIT' if 'ride' in shown else
                                      shown.get('me', {}).get('zone_name') or shown.get('title') or 'Karst')

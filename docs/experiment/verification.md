@@ -1087,6 +1087,35 @@ the circuit, pictures, travel and first job tests passed
 checking the space around each contact, all 88 passed
 in 118.61 s.
 
+### Help at the practice jack
+
+I opened and closed Help in thirteen places and states with
+the real room views. They included the exchange, the first
+live wire, a spent guard, a threatened room in the Ledger,
+an action in progress and the service label on the stairs.
+I checked the repaints at 80, 120 and 132 columns, in 16,
+256 and truecolour, then viewed the captures in NetBBS's
+terminal in offline Edge. The first set used the same saved
+messages under two keymaps. On the second I only included
+the messages with matching bindings. Ctrl-O clipped the
+warning about interrupts at 80 in the first attempt.
+I cut the line and replaced the unhelpful empty list of
+directions in the lesson with the next step.
+
+I ran the Lattice views, Help, main display, wire and
+telephone checks together. 270 passed. The intent cost test
+failed. That run overlapped other work on the host.
+The measured difference was 401.08 microseconds against the
+unchanged 250 allowance. With just that test and ten new
+switchboard tests all 11 passed in 11.08 s. I repeated
+the comparison three times in a separate process with
+the same measure (minimum of five batches of 200), once
+in reverse order. Built minus stubbed in microseconds was
+127.75, 97.63 and 19.47. I left the limit alone. The extra
+tests also check a sweep and a false plate, a nested Wake,
+a hit, a completed link, changed size, both keymaps, the
+safety word and leaving the page without sending a key.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

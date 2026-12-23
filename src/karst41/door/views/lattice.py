@@ -83,7 +83,10 @@ def place_name(zone: str, width: int) -> str:
     street = name.removesuffix(' Street') + ' St'
     if name.endswith(' Street') and display_width(street) <= width:
         return street
-    return short_name(name)
+    for suffix in (' Row', ' Street'):
+        if name.endswith(suffix) and display_width(name.removesuffix(suffix)) <= width:
+            return name.removesuffix(suffix)
+    return truncate(short_name(name), max(0, width))
 
 
 def link_step(here: dict[str, Any], other: dict[str, Any]) -> tuple[int, int]:
@@ -174,6 +177,22 @@ def render_travel(buffer: CellBuffer, body: dict[str, Any], path: list[tuple[int
     buffer.put(x, y, glyphs.get(ARROW_IDS[step], ARROWS[step]), style)
 
 
+def neighbours(by_id: dict[Any, dict[str, Any]], edges: list[dict[str, Any]],
+               here_id: Any) -> list[tuple[tuple[int, int], str]]:
+    """Only links incident on this contact whose other end has been disclosed."""
+    here = by_id.get(here_id)
+    if here is None:
+        return []
+    links = []
+    for edge in edges:
+        other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
+        if other not in by_id:
+            continue
+        step = link_step(here, by_id[other])
+        links.append((step, str(by_id[other].get('label', ''))))
+    return sorted(links, key=lambda pair: (list(ARROWS).index(pair[0]), pair[1]))
+
+
 def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: Any, width: int) -> list[str]:
     """Terminal UI 3 l.601-602: where you are, then every link as an arrow and a name, in 2 rows."""
     by_id = {cell['id']: cell for cell in cells}
@@ -182,14 +201,7 @@ def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: A
         return []
     # The place is the cell's name alone; the frame title already names the sector.
     place = str(here.get('label', ''))
-    links = []
-    for edge in edges:
-        other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
-        if other not in by_id:
-            continue
-        step = link_step(here, by_id[other])
-        links.append((list(ARROWS).index(step), ARROWS[step]+' '+str(by_id[other].get('label', ''))))
-    groups = [text for _, text in sorted(links)]
+    groups = [ARROWS[step]+' '+label for step, label in neighbours(by_id, edges, here_id)]
     # #350 4a (presentation lead's ruling): row 1 starts with where you are and
     # the links follow, each a whole "→ name" on one row, never cut, beside the
     # place whenever a whole group fits. Fewest rows wins: the widest groups

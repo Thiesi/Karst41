@@ -747,6 +747,9 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   marked), BODY (the body's zone, safety word, HP, black ICE risk),
   TARGET, NOW, NEAR, RIG (slots with cooldown ticks), and inside a core
   ROOM (data, controls, ICE bars).
+  Leave room for the whole safety word. Shorten Block Street to
+  Block St or Block. If the street name would otherwise read
+  just Row, keep the first part, such as Sodium or Clinic.
 - Inside a core, the viewport shows the core's room graph the same way,
   and the current room's contents as a short list beneath it.
 - In the city experiment the moving header keeps the countdown and
@@ -1089,6 +1092,16 @@ page 1 never scrolls. Every menu's action bar
 is its own help. The first three sessions of a new character show a
 one-line hint on the hint line for the next useful key until the player
 uses it; the hint system is server-driven (`hint` in the view).
+
+On the experimental display the first help page on the Lattice
+is a live switchboard. Give the point of contact and the body's
+location, its safety and HP. Show what integrity and trace mean,
+then the keys for the links at hand, the rig and the way back.
+Leave the current log visible. Don't uncover the other side of a
+lie, the next sector or a room the player hasn't found. Use the
+same edges and labels as the diagram. Leave Help if you come off
+the wire. Esc or B closes the page without changing anything.
+Keep the full bindings behind it, the chosen set first.
 
 Help also keeps the node's operator notices (restarts, maintenance,
 news), newest first. They are shown on the hint line when they arrive

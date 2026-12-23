@@ -11,7 +11,7 @@ from karst41.door.present import atlas, chrome, crew, exchange, handbook, journa
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
-from karst41.door.present import hymnal, in_hand, network, transcript
+from karst41.door.present import hymnal, in_hand, network, switchboard, transcript
 
 
 def flow(lines: list[object], width: int) -> list[str]:
@@ -320,6 +320,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         zone.render(buffer, body, layout, paint, notice=header_notice)
     elif kind == 'text' and isinstance(body.get('_history'), transcript.Scrollback):
         transcript.draw(buffer, layout, paint, body)
+    elif kind == 'text' and isinstance(body.get('_switchboard'), switchboard.Guide) and body['page'] == 1:
+        switchboard.draw(buffer, layout, paint, body['_switchboard'], body['pages'])
     elif kind == 'text' and isinstance(body.get('_guide'), handbook.Guide) and body['page'] == 1:
         handbook.draw(buffer, layout, paint, body['_guide'], body['pages'])
     elif kind == 'text' and isinstance(body.get('_guide'), handbook.Guide) and body['page'] == 2:

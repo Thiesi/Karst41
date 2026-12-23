@@ -857,6 +857,12 @@ def leads(buf: CellBuffer, area: Rect, contact: int, palette: Palette, ink: str)
         buf.put(b, area.bottom - 1, '▀', style)
 
 
+def winding(body: View, cut: View) -> float | None:
+    if (total := cut.get('charge_ticks')) and (cast := body['me'].get('cast')):
+        return 1 - cast['ticks'] / total
+    return None
+
+
 def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], paint: Paint,
            marked: set[Any], cut: View) -> bool:
     """The machine over the link strip. Keep the actual topology and peers."""
@@ -867,10 +873,7 @@ def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], pain
     if not district(buf, body, links, glyphs, paint.palette, marked):
         return False
     buf.fill(top.x, top.y, top.width, top.height, paint.palette.style(bg=DARK))
-    charge = None
-    if (total := cut.get('charge_ticks')) and (cast := body['me'].get('cast')):
-        charge = 1 - cast['ticks'] / total
-    if not paint.pictures.draw(buf, cut['picture'], top, charge=charge):
+    if not paint.pictures.draw(buf, cut['picture'], top, charge=winding(body, cut)):
         return False
     card = paint.pictures.get(cut['picture'], top.height)
     if card and (space := top.height - (card.height - 1)) > 0:

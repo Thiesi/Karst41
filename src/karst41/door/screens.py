@@ -103,7 +103,7 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
     return page, rest
 
 
-def help_pages(keymap: dict[str, Any]) -> list[str]:
+def help_pages(keymap: dict[str, Any], selected: str = 'arrows') -> list[str]:
     lines = ["Ctrl-X then Y leaves. Ctrl-L redraws. Esc/B returns.",
              "Menus show actions first. Select a row, then its action key.",
              "A menu never pauses the city.",
@@ -111,7 +111,7 @@ def help_pages(keymap: dict[str, Any]) -> list[str]:
              "Arrows move; vi hjkl/yubn moves with the vi keymap.",
              "Vi j moves down. Ctrl-O jacks. Ctrl-F opens faction chat.",
              "Ctrl-P opens scrollback. Printable vi keys type in prompts.", ""]
-    for mapping in keymap.get("keymaps", []):
+    for mapping in sorted(keymap.get("keymaps", []), key=lambda k: k.get("id") != selected):
         lines.append(str(mapping.get("label", mapping.get("id", "Keys"))))
         for action, keys in mapping.get("bindings", {}).items():
             label = keymap.get("actions", {}).get(action, {}).get("label", action)
