@@ -157,7 +157,7 @@ def test_take_a_seat_and_bring_back_an_answer(
     for _ in range(6):
         r.advance()
     assert r.player.progress['told'][stair] == ['ask-copy']
-    assert not r.player.progress.get('print_order')
+    assert not r.player.progress.get('print_order') and not r.player.progress.get('journal_latest')
     assert 'keepsake' not in r.display.body
     paper_front = press(r, 'k')
     assert all(term in paper_front for term in ('Q then J', 'chip', 'A place on the stairs'))
@@ -181,4 +181,5 @@ def test_take_a_seat_and_bring_back_an_answer(
     saved = Player.from_record(r.player.record())
     assert saved.progress['told'][stair] == ['ask-copy', 'kettle', 'three']
     assert saved.progress['print_order'] == [f'print:{stair}:kettle', 'print:test-glass:twice']
+    assert saved.progress['journal_latest']['id'] == 'print:test-glass:twice'
     assert (saved.chits_hand, saved.xp, list(saved.inventory)) == before

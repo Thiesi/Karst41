@@ -1170,6 +1170,13 @@ observation, source, claim, confidence_label, related_objective,
 publication_state`. Confidence labels describe source status, never an
 omniscient truth score. Journals hold no unseen maps or private ballots.
 
+**Experiment.** A character can keep one `progress.journal_latest`
+pair of page ID and UTC timestamp. Save it with the most recent print
+or personal text copy. On opening the book, compare that page with
+the dates on the character's evidence and last decant bill. This
+chooses an initial page among the papers already in the book. Ignore
+a missing page. Older saves need no migration.
+
 `ActionReceipt`: `id, identity, scope, action_key, accepted_revision,
 result, rewards, committed_at`. A uniqueness constraint covers branch,
 contribution, theft, daily perk and settlement claims. Retry returns the

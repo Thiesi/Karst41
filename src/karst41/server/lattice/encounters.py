@@ -984,6 +984,9 @@ class Encounters:
                 draft.progress['lattice_units'][unit_id].update(binding)
         elif data.kind == "text":
             draft.progress.setdefault("lattice_records", {})[data.asset or data.id] = unit_id
+            if data.scope == "identity" and data.asset in self.content.text:
+                page = f"copy:{instance.graph.spec.id}:{data.id}"
+                draft.progress["journal_latest"] = {"id": page, "at": self.clock.now_utc().timestamp()}
         for pid in data.programs or ((data.asset,) if data.kind == 'program' else ()):
             learn_program(self.content.programs[pid], draft.progress, draft.archetype, draft.standing,
                           self.lat.season, allow_known=data.kind != 'program')

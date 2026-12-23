@@ -74,7 +74,7 @@ def test_the_eight_lines_are_exactly_the_approved_text(content):
     # Optional replies in this experiment sit outside the approved
     # greeting sequence. Keep checking its words and every new reply.
     expected = {'stairwell-c-oduya': {'ask-pills', 'ask-bag', 'ask-copy', 'ask-quiet', 'paid-up', 'after-hatch',
-                                      'kettle', 'three'},
+                                      'kettle', 'three', 'loop'},
                 'stairwell-c-pell': {'ask-ticket'}, 'stairwell-c-haskell': {'ask-count'}}
     added = {'signature': 'Oh, there you are. You can take the coat off. I did.',
              'petal': ("See the little flower? I cut the petals out of the paper my pills come in. "
@@ -96,13 +96,15 @@ def test_the_eight_lines_are_exactly_the_approved_text(content):
     assert said(content, neighbour, told={neighbour: ['ask-copy', 'kettle']}) == added['wash']
     assert said(content, neighbour, told={neighbour: ['ask-copy', 'kettle', 'three']}) == added['third']
     replies = {line.id: line.text for line in content.dialogue[neighbour].lines}
+    assert replies['loop'] == ("Here, let me put my finger through. Feel how light it is now? We do that on "
+                               "the stairs. Saves the other person having to ask.")
     assert replies['kettle'] == ("I'll move the bag. Here. The blue one's yours. Mind the chip. "
                                  "I used to knock like that on the test glass on Vat Row. Sometimes they knock back.")
     assert replies['three'] == "Three? In our house that meant I'm bringing somebody. I'll need another cup."
     for talker in RESIDENTS:
         node = content.dialogue[talker]
         assert {o.ref for o in node.offers} == expected[talker]
-        assert all(o.kind == ('tell' if o.ref in ('ask-copy', 'paid-up', 'kettle', 'three') else 'ask') and o.asks
+        assert all(o.kind == ('tell' if o.ref in ('ask-copy', 'paid-up', 'kettle', 'three', 'loop') else 'ask') and o.asks
                    for o in node.offers)
         assert not node.barks
 

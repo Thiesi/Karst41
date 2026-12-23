@@ -16,6 +16,7 @@ from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
 from karst41.server.protocol import Frame
 from karst41.server.combat import reprint
+from karst41.server.rules.combat import CACHE_SECONDS
 from karst41.server.lattice.copies import copies
 from karst41.server.commerce import CommerceMenu
 from karst41.server.sessions import Session
@@ -45,10 +46,10 @@ class Panel:
     return_row: int = 0
 
     def follow(self, rows: list[dict[str, Any]]) -> None:
-        """A new proposal can put a row above the paper in our hand.
-        A job can also disappear. Follow only an exact surviving ID.
+        """A proposal or a new record can slip in above the paper in
+        our hand. Follow only an exact surviving ID.
         """
-        if self.reading and self.tab == 'jobs' and not self.confirmation:
+        if self.reading and self.tab in ('jobs', 'journal') and not self.confirmation:
             self.cursor = next((i for i, row in enumerate(rows) if row['id'] == self.reading), self.cursor)
 
     def put_down_pen(self) -> None:
@@ -263,6 +264,27 @@ class Panels:
         if owner.effects.patrols(pid):
             rows.append({'id': 'intel:patrol', 'cells': ['Report', 'Published patrol telemetry']})
         return rows
+
+    def open_journal(self, pid: str, panel: Panel) -> None:
+        """Open on the last dated paper, once. Never reorder or grant one."""
+        progress = self.game.players[pid].progress
+        latest = progress.get('journal_latest', {})
+        records = self.owner.state.journal.get(pid, {})
+        panel.tab, panel.reading, panel.cursor = 'journal', '', 0
+        panel.prose, panel.page = False, 0
+        newest = float('-inf')
+        for index, row in enumerate(self.papers(pid)):
+            key = row['id']
+            if key in records:
+                at = records[key].get('observed_at')
+            elif key == 'receipt:decant' and 'expires' in progress['last_decant']:
+                at = progress['last_decant']['expires'] - CACHE_SECONDS
+            elif key.startswith(('print:', 'copy:')) and key == latest.get('id'):
+                at = latest.get('at')
+            else:
+                continue
+            if type(at) in (float, int) and at > newest:
+                panel.cursor, panel.reading, newest = index, key, at
 
     def rows(self, session: Session, panel: Panel) -> list[dict[str, Any]]:
         owner, pid = self.owner, session.player_id
@@ -867,7 +889,7 @@ class Panels:
         panel.cursor = max(0, min(panel.cursor, len(rows)-1))
         selected = rows[panel.cursor]['id'] if rows else ''
         card_target = panel.confirmation[1] if panel.confirmation else selected
-        panel.reading = card_target if not settled and panel.tab == 'jobs' else ''
+        panel.reading = card_target if not settled and panel.tab in ('jobs', 'journal') else ''
         if panel.brief != panel.reading:
             panel.brief = ''
         if settled:
@@ -1061,15 +1083,19 @@ class Panels:
             if reach is not None:
                 owner.commerce.reach[session.id] = reach  # The trade inherits the board's reach (S48e).
         elif key == 'j':
-            panel.tab = 'jobs' if panel.tab == 'journal' else 'journal'
-            panel.cursor, panel.page, panel.prose = 0, 0, False
+            if panel.tab == 'journal':
+                panel.tab, panel.reading, panel.cursor = 'jobs', '', 0
+                panel.prose, panel.page = False, 0
+            else:
+                self.open_journal(pid, panel)
         elif key == 'd' and panel.tab != 'journal':
             panel.tab = 'jobs' if panel.tab == 'done' else 'done'
             panel.cursor = self.latest_copy(session, panel) if panel.tab == 'done' else 0
             panel.page = 0
         elif key == 'n' and panel.tab == 'journal':
             # Patrols and a decant bill can follow the prints.
-            panel.cursor = max(i for i, row in enumerate(self.papers(pid)) if row['id'].startswith('print:'))
+            panel.cursor, panel.reading = max((i, row['id']) for i, row in enumerate(self.papers(pid))
+                                              if row['id'].startswith('print:'))
             panel.prose, panel.page = False, 0
         elif key == 'p' and panel.tab == 'journal':
             panel.prose, panel.page = not panel.prose, 0
@@ -1229,7 +1255,10 @@ class Panels:
                     self.open_board(session, tick, target)
                 else:
                     handler = self.station(session, target) if target else ''
-                    self.menus[session.id] = Panel(tick, target, handler, 'journal' if name == 'journal.open' else 'jobs')
+                    panel = Panel(tick, target, handler)
+                    if name == 'journal.open':
+                        self.open_journal(session.player_id, panel)
+                    self.menus[session.id] = panel
                 return True
             if (name == 'interact' or key.lower() == 'e') and owner.commerce.ready(session):
                 choice = interaction or self.interaction(session, frame)

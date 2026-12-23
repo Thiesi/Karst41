@@ -85,6 +85,8 @@ def test_the_print_on_the_back_stays_there_across_a_sorted_save(city: ContentTre
     assert titles() == before
     press(r, 'q')
     assert 'n last print' in press(r, 'j')
+    assert '14.07        00416     1 BOWL' in press(r, 'p')  # Latest evidence, even in a sorted save.
+    assert 'PARCEL FEED' in press(r, 'up')
     assert 'NO FAULT FOUND' in press(r, 'p')
     last = press(r, 'n')
     assert 'In good order' in last and 'RECEIVED BY' in last and '5 of 5' in last
@@ -93,6 +95,41 @@ def test_the_print_on_the_back_stays_there_across_a_sorted_save(city: ContentTre
     assert 'Observed:' in press(r, 'up')
     del r.player.progress['print_order']
     assert list(owner.panels.keepsakes(pid)) == sorted(order)
+
+
+@pytest.mark.parametrize("size", [(80, 24), (132, 50)])
+def test_a_new_record_waits_while_the_book_is_open(city: ContentTree, size: tuple[int, int]) -> None:
+    from karst41.server.combat.reprint import receipt
+    r = Reader(city, size=size)
+    owner = r.game.core.contracts
+    pid = r.session.player_id
+    key = 'print:ration-clerk:dinner'
+    r.player.progress.update(opening={'done': True, 'hints': []}, told={'ration-clerk': ['dinner']},
+                             journal_latest={'id': key, 'at': owner.now()})
+    press(r, 'q')
+    assert 'The split shift' in press(r, 'j')
+    panel = owner.panels.menus[r.session.id]
+    issue(r, city)
+    records = owner.state.journal[pid]
+    records['stairwell-c-latch-record']['observed_at'] -= 1
+    # Neither a pushed view nor a fast arrow before it changes the book's order.
+    current = owner.panels.body(r.session, panel)
+    assert current['rows'][current['cursor']]['id'] == key
+    assert 'THUMB' in press(r, 'up')
+    press(r, 'j')
+    press(r, 'j')
+    assert '14.06        00416     1 BOWL' in press(r, 'p')
+    assert 'The split shift' in press(r, 'n')
+    press(r, 'escape')
+    # A missing receipt is not a licence to read that page.
+    r.player.progress['journal_latest'] = {'id': 'copy:lat-wake-hall:decant-record', 'at': owner.now()}
+    direct = Panel(0)
+    owner.panels.open_journal(pid, direct)
+    assert direct.reading == 'halo-tally'
+    assert all(row['id'] != r.player.progress['journal_latest']['id'] for row in owner.panels.papers(pid))
+    r.player.progress['last_decant'] = receipt(r.player, owner.now(), 100, 0, 100, 0, 0)
+    owner.panels.open_journal(pid, direct)
+    assert direct.reading == 'receipt:decant'
 
 
 def test_cover_reuses_neither_a_siblings_receipt_nor_a_reassigned_asset(city: ContentTree) -> None:

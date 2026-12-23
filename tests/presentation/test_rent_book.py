@@ -99,6 +99,8 @@ def test_two_copies_and_one_flower(city: ContentTree, size: tuple[int, int]) -> 
     settle('escape')
     settle('q')
     settle('j')
+    assert 'two petals' in reader.screen()
+    settle('up')
     assert 'Nothing owing' in reader.screen()
     assert 'n last print' in reader.screen()
     settle('n')

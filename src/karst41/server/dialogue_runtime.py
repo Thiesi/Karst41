@@ -1045,7 +1045,9 @@ class Dialogue:
         if offer.keepsake:
             # One bounded list in the same commit, in the order received.
             earlier = self.core.contracts.panels.keepsakes(player.id)
-            progress['print_order'] = [*earlier, f'print:{talker.id}:{offer.ref}']
+            page = f'print:{talker.id}:{offer.ref}'
+            progress['print_order'] = [*earlier, page]
+            progress['journal_latest'] = {'id': page, 'at': self.clock.now_utc().timestamp()}
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
                                      self.commerce.caches, self.commerce.serial, spoken, personal=not talker.stitches):
             raise ValueError('A save is in progress. Try that reply again.')

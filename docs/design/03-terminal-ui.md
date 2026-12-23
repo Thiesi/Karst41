@@ -1115,8 +1115,10 @@ already going round, C can show the crew proposal without signing it.
 N on a current opening job switches back to the pitch. Show a paid
 worker's own slip on settlement if looking at that job at the
 counter. Leave other pages alone. Q then D selects the latest paid
-story copy. Q then J keeps the prints in the order they came in. N there
-goes to the last print.
+story copy. Q then J opens on the latest dated paper the caller holds,
+including a newly filed record, copy, print or decant bill. Keep the
+order on the shelf. N there still goes to the last print. Keep the
+current page under the thumb if a new record comes in while reading.
 
 The contract column must fit the whole page the service sent.
 At 100 through 109 columns lend up to five cells of the job list
