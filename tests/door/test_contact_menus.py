@@ -70,8 +70,18 @@ def test_the_contact_stays_live_during_selection(info: DoorInfo, ward: ContentTr
     g.step(40)
     field = lat.sim.external_views[c.session.id][1]
     assert field["wire_lesson"]["spent"] and p.integrity < p.integrity_max
+
+    def during_action() -> None:
+        kind, body = lat.sim.external_views[c.session.id]
+        assert kind == "lattice" and body["me"]["cast"] and "lesson" not in body
+        screen = draw(info, ward, Frame("view", {"rev": 1, "kind": kind, "body": body}))
+        hint = screen.splitlines()[-2]
+        assert "B cancels action" in hint and "J escape" in hint
+        assert "B leaves" not in hint and "B retreat" not in hint
+
     for key in ("tab", "1"):
         act(g, c, Frame("key", {"k": key, "t": 0}))
+    during_action()
     g.step(9)
     assert not wire.alive
     intent(g, c, "interact")
@@ -86,6 +96,16 @@ def test_the_contact_stays_live_during_selection(info: DoorInfo, ward: ContentTr
         assert "Esc/B" in seen and "INTEG" in seen
         assert "WOULD NOT LET GO" not in seen
     intent(g, c, "menu_select", row=file.data["body"]["rows"][0]["id"])
+    during_action()
+    act(g, c, Frame("key", {"k": "B", "t": 0}))
+    assert p.instance and not p.procedure and lat.presences[p.player_id] is p
+    resumed = lat.sim.external_views[c.session.id][1]
+    assert not resumed["me"]["cast"] and "B cancels action" not in resumed["hint"]
+    assert not resumed["room"]["data"][0]["recorded"]
+    intent(g, c, "interact")
+    file = menu(lat, c, p)
+    intent(g, c, "menu_select", row=file.data["body"]["rows"][0]["id"])
+    during_action()
     g.step(34)
     intent(g, c, "interact")
     intent(g, c, "menu_select", row="read:lattice-training-record")

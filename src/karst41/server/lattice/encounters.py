@@ -1872,6 +1872,11 @@ class Encounters:
                     "body": body['body_zone'], "safety": body['body_safety'],
                 }
             return "menu", result
+        if body["me"]["cast"]:
+            # The first back key cancels a program or procedure, even in a
+            # training room. A menu above it keeps its own back key.
+            leave = self.lat.jack_key(session) + (" escape" if instance else " jack out")
+            body["hint"] = f"B cancels action  {leave}  Tab target  R rig"
         return "lattice", body
 
     def leave(self, presence: Presence) -> None:

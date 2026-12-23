@@ -811,6 +811,8 @@ class Opening:
         if session.danger_release and "viewport" in body:  # Amendment 3 in the client's log.
             body.setdefault("me", {})["danger_release"] = session.danger_release
         if "viewport" not in body:  # The Lattice view: lesson hints only (beat 8).
+            if body.get("me", {}).get("cast"):
+                return  # Keep the live cancel key. Resume the lesson when the action ends.
             text = self.hint(session, self.game.players.get(session.player_id))
             if text:
                 body["lesson"] = {"text": text}
