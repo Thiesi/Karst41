@@ -47,6 +47,15 @@ def test_a_meeting_and_a_reply_cannot_save_the_same_row_twice(ward: ContentTree)
                validate(replace(ward, dialogue={**ward.dialogue, DOCTOR: bad})))
 
 
+def test_only_a_public_speaker_can_answer_with_a_gesture(ward: ContentTree) -> None:
+    node = ward.dialogue[DOCTOR]
+    recruit, *others = node.offers
+    assert recruit.kind == "recruit"
+    bad = replace(node, offers=(replace(recruit, narrated=True), *others))
+    assert any("a narrated reply" in str(problem) for problem in
+               validate(replace(ward, dialogue={**ward.dialogue, DOCTOR: bad})))
+
+
 def test_the_doctor_knows_the_way_back_and_still_warns_of_danger(ward: ContentTree) -> None:
     node = ward.dialogue[DOCTOR]
     met = Facts(met=frozenset({DOCTOR, "vesper"}), completed=frozenset({"vesper-night-drones"}))
@@ -101,7 +110,11 @@ def test_the_second_card_belongs_to_the_returning_visitor(
         r.advance()
     assert reply not in r.player.progress.get("told", {}).get(DOCTOR, ())
     assert offers() == {"f", "x"}
-    press(r, key)
+    answer = press(r, key)
+    detail = r.display.body["detail"]
+    assert answer.count(detail[:14]) == 1
+    delivered = next(line for line in r.display.logs if line.get("id") == r.display.body["said"])
+    assert delivered["text"] == detail and delivered["kind"] == "system" and not delivered.get("speaker")
     assert Player.from_record(r.player.record()).progress["told"][DOCTOR] == [reply]
     assert not offers().intersection({"v", "l", "f", "x"})
     view = press(r, "escape")

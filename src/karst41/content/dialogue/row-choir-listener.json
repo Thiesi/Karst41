@@ -205,6 +205,7 @@
       "label": "Hum what the strings taught you",
       "hotkey": "s",
       "ref": "glass",
+      "narrated": true,
       "asks": "I picked this up at the stage.",
       "when": [
         "told sound-check hum",
@@ -217,6 +218,7 @@
       "label": "Ask her to join in",
       "hotkey": "t",
       "ref": "together",
+      "narrated": true,
       "asks": "Sing the other part.",
       "when": [
         "told row-choir-listener glass",
@@ -234,6 +236,7 @@
       "label": "Take it alone",
       "hotkey": "l",
       "ref": "alone",
+      "narrated": true,
       "asks": "Just me. Please.",
       "when": [
         "told row-choir-listener glass",
@@ -277,6 +280,7 @@
       "hotkey": "p",
       "label": "Try the two notes",
       "ref": "two-notes",
+      "narrated": true,
       "asks": "Low. Then high.",
       "when": [
         "told sound-check pitch",
@@ -291,6 +295,7 @@
       "hotkey": "d",
       "label": "Come back down",
       "ref": "low",
+      "narrated": true,
       "asks": "Low again.",
       "when": [
         "told sound-check pitch",
@@ -310,6 +315,7 @@
       "hotkey": "h",
       "label": "Hold it high",
       "ref": "high",
+      "narrated": true,
       "asks": "High. Stay up here.",
       "when": [
         "told sound-check pitch",

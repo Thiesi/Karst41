@@ -269,6 +269,7 @@
       "label": "Leave a thumbprint",
       "hotkey": "f",
       "ref": "whorl",
+      "narrated": true,
       "asks": "Pass me the pad.",
       "follow": "last",
       "when": [
@@ -283,6 +284,7 @@
       "label": "Take my card back",
       "hotkey": "x",
       "ref": "corner",
+      "narrated": true,
       "asks": "I'd like you to stop counting me.",
       "follow": "last",
       "when": [

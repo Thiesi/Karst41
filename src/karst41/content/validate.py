@@ -2932,6 +2932,9 @@ class _Validator:
                         or offer.hotkey.lower() == 'b'):
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
+                if offer.narrated and (offer.kind not in ('ask', 'tell') or node.terminal or node.machine_mind
+                                       or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())):
+                    self.report(*owner, 'a narrated reply needs a question and a public speaker')
                 if item := offer.keepsake:
                     if (offer.kind != 'tell' or node.machine_mind
                             or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())

@@ -136,6 +136,8 @@ def test_4_the_other_side_of_the_bed_needs_beas_lesson_and_a_commit(ward: Conten
     paper = key(r, "s")
     assert r.display.body["keepsake"]["picture"] == "scene-next-hand" and "Q then J" in paper
     assert {a["key"] for a in r.display.body["actions"]} == {"c", "m"}
+    assert "[C]" in paper and "[M]" in paper and paper.count("You tell them.") == 1
+    assert sum(line["text"].startswith("You tell them.") for line in r.display.logs) == 1
     assert "grip" in key(r, "c")
     key(r, "escape")
     assert r.display.body["street"]["scene"] == "scene-next-hand"

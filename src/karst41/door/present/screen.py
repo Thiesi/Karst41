@@ -178,7 +178,7 @@ def close_up(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pa
 
 def spoken(lines: list[dict[str, Any]], token: str, *, caller: bool,
            observation: str = '') -> dict[str, Any] | None:
-    """Only this particular delivery. A fixture observes in the system channel."""
+    """Only this delivery. A gesture or fixture can use the system channel."""
     if not token:
         return None
     return next((line for line in reversed(lines)
@@ -288,7 +288,8 @@ def talker(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint, *
                     x += column * split
                     y = area.y + first + line
             key = row.key
-            if (body.get('portrait') or body.get('still')) and len(key.strip()) == 1 and key.isascii():
+            if ((body.get('portrait') or body.get('still') or body.get('keepsake'))
+                    and len(key.strip()) == 1 and key.isascii()):
                 key = f'[{key.strip().upper()}]'.ljust(len(key))
             buffer.put(x, y, key, paint('key_text', bold=True))
             buffer.put(x + display_width(row.key), y, row.label, paint('panel_text'))
@@ -312,7 +313,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     header_notice = toast if notice_in_header else None
     quoted: set[int] = set()
     speaker = kind == 'menu' and body.get('kind') == 'talker'
-    observation = body.get('detail', '') if body.get('still') else ''
+    observation = body.get('detail', '') if speaker else ''
     answer = spoken(logs, body.get('said', ''), caller=False, observation=observation) if speaker else None
     question = spoken(logs, body.get('asked', ''), caller=True) if answer else None
     if kind == 'zone':

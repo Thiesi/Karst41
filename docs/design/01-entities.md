@@ -717,7 +717,14 @@ which holds the answer. That line is never picked by ordinary line
 selection, and it cannot be the fallback line. Choosing the offer logs the
 question as the caller's speech, then the talker says the answer as speech,
 and the answer replaces the page's line. The offer stays listed and grants
-nothing. Ask offers use the hotkey `a`.
+nothing.
+
+**Experiment.** Questions have distinct hotkeys. A public character's
+`ask` or `tell` offer may set `narrated` when the answer describes
+a gesture. The caller still speaks. The reply uses the same private
+system log as an inspected object. A quoted line leaves the visible
+log only while the whole reply is on the page, matched by its
+delivery ID. The scrollback copy stays.
 
 Barks are `text, weight (positive integer), min_interval_seconds
 (positive integer, default 90)`. P8's single ambient emitter uses a

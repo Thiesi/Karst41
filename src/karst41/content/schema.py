@@ -1722,6 +1722,8 @@ class Offer:
     """One conversational turn after this speaker's named question.
     Only available on the live page. No dialogue stack or hidden keys.
     """
+    narrated: bool = False
+    """A public speaker's answer describes an action in the caller's log."""
 
 
 @dataclass(frozen=True)

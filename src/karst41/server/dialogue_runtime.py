@@ -948,7 +948,7 @@ class Dialogue:
             answer = self.words(session, next(line for line in talker.lines if line.id == offer.ref))
             player = self.game.players[session.player_id]
             asked = self.ask(session, screen, offer, player.name)
-            self.reply(session, answer, asked=asked, topic=offer.ref)
+            self.reply(session, answer, asked=asked, topic=offer.ref, narrated=offer.narrated)
         elif offer.kind == 'forecast':
             # #316 (7386824397): her priced read; the page stays open with her line.
             talker = self.content.dialogue[self.menus[session.id].contact.talker]
@@ -1025,7 +1025,7 @@ class Dialogue:
                 return
             if self.menus.get(session.id) is screen:
                 asked = self.ask(session, screen, offer, player.name)
-                self.reply(session, answer, offer.keepsake, asked=asked, topic=offer.ref)
+                self.reply(session, answer, offer.keepsake, asked=asked, topic=offer.ref, narrated=offer.narrated)
 
         if offer.ref in player.progress.get('told', {}).get(talker.id, ()):
             spoken(True, already=True)
@@ -1143,7 +1143,8 @@ class Dialogue:
         return True
 
     def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
-              asked: str = '', topic: str = '', greeting: DialogueLine | None = None) -> None:
+              asked: str = '', topic: str = '', greeting: DialogueLine | None = None,
+              narrated: bool = False) -> None:
         """The talker's answer to an offer: it replaces the page line and enters the log."""
         screen = self.menus.get(session.id)
         if screen is None:
@@ -1155,9 +1156,9 @@ class Dialogue:
         screen.order = self.order_for(session.player_id, talker, screen.job) if screen.job else ''
         before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
-        if actor is not None and not screen.contact.lattice:
+        if actor is not None and not screen.contact.lattice and not narrated:
             self.sim.speak(session, actor, text)
-        elif self.inspection(screen.contact, talker):
+        elif narrated or self.inspection(screen.contact, talker):
             self.sim.log(session, text)
         else:
             channel = 'lat' if screen.contact.lattice else 'zone'
