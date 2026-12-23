@@ -2675,3 +2675,17 @@ brought the rounds and weapon down to the next shot. Both sizes
 of drawing fit there on a tall enough terminal. The street always
 gets the full floor in a fight. The machine makes the same choices
 as before. Its decision to pull away can come after the hit.
+
+## A knock in the wire
+
+The paper on the latch says PLEASE KNOCK. The answer used to be
+"Release parcel hatch changes. 0 trace." It came after two lines
+describing the same bolt.
+
+Now whoever is on the other end of the circuit feels the knock.
+Other people on Block Street get the sound of the shelf, even if
+the door was open for somebody else's order. Try the stage relay
+on Sodium Row with a second caller in the pit. Or raise two brass
+rods at the Ledger doors and listen in the Plaza. All three send
+one answer down the wire, with the amount of trace really added.
+The street doesn't get a name, an order or a trace reading.

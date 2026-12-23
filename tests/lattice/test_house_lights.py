@@ -44,6 +44,10 @@ def test_the_lighting_comes_back_on_in_the_pit(runners: tuple[Any, ...]) -> None
     game.commit_commerce()
     assert see(b)["street"]["scene"] == "scene-unlit"
     assert zone.objects["house-lights-sign-grid"].state.get("enabled") is not False
+    answer = "The switch jumps against the beat. +10 trace."
+    sound = "A relay snaps under the stage lights."
+    assert [m["text"] for m in a.session.log_ring if m["text"] in (sound, answer)] == [answer]
+    assert [m["text"] for m in b.session.log_ring if m["text"] in (sound, answer)] == [sound]
     back = see(c)
     assert all(o["id"] != "row-stage" for o in back["objects"])
     assert back["street"].get("scene") != "scene-unlit"
@@ -243,6 +247,9 @@ def test_the_controls_only_offer_printable_plates_that_fit_the_signs(runners: tu
         ({"messages": ("GO\x1b",)}, "distinct short sign messages"),
         ({"messages": ("GO",)}, "match the posters"),
         ({"permission": "contract"}, "public sign grid"),
+        ({"echo": ("Street", "Receiver")}, "immediate street door or light"),
+        ({"echo": ("界" * 28, "Receiver")}, "54 printable cells"),
+        ({"echo": ("Street", "Ring\x1b")}, "54 printable cells"),
     ]:
         fake = replace(press, controls=(replace(control, **changes),))
         edited = replace(core, rooms=tuple(fake if room == press else room for room in core.rooms))

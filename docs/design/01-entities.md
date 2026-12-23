@@ -268,6 +268,14 @@ reference resolves its actual object and tile; no stub map is implied.
 mission, private_vestibule, expedition), permission, safety_policy,
 owner_policy, warning seconds, alternate_route, revision`.
 
+**Local experiment only.** A control on a street door or light
+can add `echo`, two lines up to 54 printable cells each. The
+first is for the person who used it, the second is a sound for
+the existing zone audience. Only for immediate public or mission
+switches without a warning, safety policy or message board. The
+same commit that controls the effect must precede both lines.
+No change to the saved effect or the physical action.
+
 A control cannot invent arbitrary code. Its action and permission are
 closed enums; safe-zone hazards, private storage access and essential
 service denial fail validation. Expiry is independent of relay ownership.

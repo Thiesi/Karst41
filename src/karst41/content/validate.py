@@ -1317,6 +1317,14 @@ class _Validator:
                 self.report(*owner, f"{label}: object {c.target.object!r} does not exist in {c.target.zone}", c.id)
             return
         zone = self.t.zones[c.target.zone]
+        if c.echo:
+            if (obj.kind not in ("door", "light") or c.scope not in ("public", "mission")
+                    or c.safety_policy != "none" or c.warning_seconds or c.messages):
+                self.report(*owner, f"{label}: an echo needs an immediate street door or light", c.id)
+            if any(not line.strip() or not line.isprintable() or text_width(line) > 54
+                   or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)
+                   for line in c.echo):
+                self.report(*owner, f"{label}: each side of an echo must fit 54 printable cells", c.id)
         if c.messages:
             look = self.t.looks.get(c.target.zone)
             board = look.marquee if look else None

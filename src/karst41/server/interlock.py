@@ -243,9 +243,19 @@ class Interlock:
                 self.game.crews.control_committed(player.id, presence.core)
             if self.lat.presences.get(presence.player_id) is presence:
                 self.lat.encounters.trace(presence, FLIP_TRACE)
-            self.zone_log(control.target.zone, self.effect_line(control))
-            change = f'The signs read "{procedure.message}"' if procedure.message else f"{control.label} changes"
-            self.lat.encounters.log(presence, f"{change}. {max(0, presence.trace-before):g} trace.")
+            # Send the two answers only for this committed effect. A
+            # delayed or blocked switch keeps the ordinary notice.
+            if (control.echo and obj.state.get("serial") == proposal["serial"]
+                    and not obj.state.get("pending") and not obj.state.get("warning")):
+                answer, sound = control.echo
+                self.zone_log(control.target.zone, sound, except_player=player.id)
+                gain = max(0, presence.trace - before)
+                cost = f"+{gain:g} trace." if gain else "No trace added."
+                self.lat.encounters.log(presence, answer + " " + cost)
+            else:
+                self.zone_log(control.target.zone, self.effect_line(control))
+                change = f'The signs read "{procedure.message}"' if procedure.message else f"{control.label} changes"
+                self.lat.encounters.log(presence, f"{change}. {max(0, presence.trace-before):g} trace.")
         self.commit(proposal, applied)
         if hasattr(self.game, 'contracts'):
             from karst41.content.schema import StageTarget
@@ -301,10 +311,10 @@ class Interlock:
         asset = self.content.text.get(key) or self.content.text.get("interlock-"+control.action)
         return asset.body.strip() if asset else f"{control.label} changes. Nobody touches it."
 
-    def zone_log(self, zid: str, text: str) -> None:
+    def zone_log(self, zid: str, text: str, *, except_player: str | None = None) -> None:
         for session in self.game.sessions.active.values():
             avatar = self.lat.avatar(session)
-            if avatar and avatar.actor.zone == zid and not session.closed:
+            if avatar and avatar.actor.zone == zid and not session.closed and avatar.actor.id != except_player:
                 self.sim.log(session, text)
 
     @staticmethod

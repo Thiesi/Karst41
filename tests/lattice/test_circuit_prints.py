@@ -39,6 +39,14 @@ def drawn(content: Any, document: dict[str, Any], needles: tuple[str, ...]) -> N
                 assert style.foreground != style.background, (tier, x, y, char, style, screen)
 
 
+def after_receipt(game: HeadlessServer, client: Any) -> None:
+    """Let the actual receipt have its reading time before testing the answer."""
+    pace = client.session.pace
+    assert pace and not pace.capturing and pace.ends > game.clock.now_tick()
+    game.step(pace.ends - game.clock.now_tick() + 1)
+    assert client.session.pace is None
+
+
 def test_the_latch_is_shared_but_both_orders_need_a_release(repo_root: Path) -> None:
     game, reader, owner, first = first_job(repo_root)
     place(game, reader, 'terraces-blocks', (72, 26))
@@ -73,10 +81,23 @@ def test_the_latch_is_shared_but_both_orders_need_a_release(repo_root: Path) -> 
     intent(game, reader, 'interact')
     button = view(game, reader, p)
     drawn(owner.content, button, ('your own parcel', 'Release your order', '3s / no trace'))
+    response = 'The wire knocks back against your palm. No trace added.'
+    sound = 'A shelf knocks twice inside the parcel hatch.'
+
+    def releases(client: Any) -> list[str]:
+        return [item["text"] for item in client.session.log_ring
+                if item["text"] in (response, sound) or "Nobody touches it" in item["text"]
+                or "Release parcel hatch changes" in item["text"]]
+
     intent(game, reader, 'menu_select', row='control:parcel-release')
     game.step(p.procedure.until-game.clock.now_tick())
+    assert not releases(reader) and not releases(neighbour)
     game.commit_commerce()
     assert owner.state.engine.instances[first].index == owner.state.engine.instances[second].index == 2
+    assert not releases(reader)
+    after_receipt(game, reader)
+    assert releases(reader) == [response]
+    assert releases(neighbour) == [sound]
 
 
 def test_latch_in_the_wall_opens_only_on_commit_and_changes_the_panel(repo_root: Path) -> None:
@@ -117,6 +138,9 @@ def test_latch_in_the_wall_opens_only_on_commit_and_changes_the_panel(repo_root:
     intent(game, client, 'interact')
     again = view(game, client, p)
     assert not again['body']['actions'] and 'Start release' not in str(again)
+    after_receipt(game, client)
+    assert [entry["text"] for entry in client.session.log_ring].count(
+        "The wire knocks back against your palm. No trace added.") == 1
 
 
 @pytest.fixture(scope="module")

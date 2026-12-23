@@ -148,6 +148,7 @@
         {
           "id": "hall-doors",
           "label": "hall doors",
+          "echo": ["You feel the pull of two brass rods at once.", "The Ledger doors click twice. Nobody turns a key."],
           "target": {
             "zone": "core-plaza",
             "object": "civic-ledger-hall-doors"

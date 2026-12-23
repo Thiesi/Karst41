@@ -166,6 +166,7 @@
         {
           "id": "row-lighting",
           "label": "Row lighting",
+          "echo": ["The switch jumps against the beat.", "A relay snaps under the stage lights."],
           "target": {
             "zone": "sodium-row",
             "object": "row-stage"

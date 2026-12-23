@@ -43,6 +43,7 @@
         {
           "id": "parcel-release",
           "label": "Release parcel hatch",
+          "echo": ["The wire knocks back against your palm.", "A shelf knocks twice inside the parcel hatch."],
           "target": {
             "zone": "terraces-blocks",
             "object": "stairwell-c-parcel-hatch"

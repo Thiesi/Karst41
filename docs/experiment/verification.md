@@ -637,6 +637,29 @@ Focused reruns overlap. These are counts of checks within each run.
   The final group of phone, routing and related checks passed
   131 of 131. These counts overlap.
 
+### From the street and down the wire
+
+* The first group with drone pictures passed 15 checks. One
+  failed because the simulation correctly rebuilt sight after
+  I had reduced it in a fixture. I put the watcher at the edge
+  of normal sight. That test passed, including the other caller
+  on the street. I checked nine views in the offline BBS terminal
+  at the three sizes above and repeated them with the weapon
+  under the picture. I compared the compact heading, the little
+  red foot and the full view of the damaged machine.
+* The wider run passed 157 with two failures. I had passed a
+  sentence to a single-character width function in the validator.
+  I fixed the measurement and added tests at 66 and 68 cells.
+  The two failures and the 16 checks of the sights all passed,
+  including the final order of rows in the panel.
+* On the latch, 75 passed with two failures. My checks looked
+  for the answer in the replay ring while the game was still
+  giving the receipt its reading time. I followed the actual
+  delivery through the end of that interval. Both cases passed.
+  These include a second live order at the same hatch. At the
+  Ledger I checked failure to commit and then a successful retry.
+  No message for a failed switch and separate answers on success.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

@@ -714,6 +714,8 @@ class ControlSpec:
     revision: int = 1
     messages: tuple[str, ...] = ()
     """Fixed lettering on a public sign grid. Game §6.4."""
+    echo: tuple[str, str] | None = None
+    """After a committed switch, what the runner feels and what the street hears."""
 
 
 @dataclass(frozen=True)
