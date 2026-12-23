@@ -145,17 +145,22 @@ const scenes = [
   ["Vesper knows","remembers","fuse/outsider","spark/coaster","Pin has seen something of hers in the archive. Fuse is still a stranger."],
   ["One letter short","letters","ash/compare2","rook/compare2","Both Rs are out. Only Rook has held a wire up against the gap. It fits in two places."],
   ["At the hatch","latch","ash/opened","rook/cabinet","Read it from the pavement and from inside the cabinet. A change to the latch downstairs slides a shelf out upstairs."],
+  ["Who came in?","trace","plum/knows","mint/squarehand","Plum let the trace reach a hundred in the archive. They both go up to Vesper at once. She has a word for each."],
   ["Two copies","copies","ash/hand","rook/plate","They made one delivery. The nurse has a different way of making a copy for each of them."],
   ["On guard","guard","ash/guard2","rook/civic","Ash stays with the bodies. Rook goes down the wire. Look for each other in the crew list."],
+  ["One step short","credit","plum/line","mint/explain","Plum gets to the records first. Mint only makes it into the foyer. Both draw attention. Read the small print on Mint’s job sheet."],
+  ["Light in the window","quilt","plum/joint","mint/checklight","Mint sewed a square first. Plum added a strip of blue. The lobby shows the same quilt to everyone. Each remembers their own stitch."],
   ["Paid in full","wages","ash/last-pay","rook/last-pay","Each reader gets a wage and a copy of the account. The same small handwriting. Different terms."],
-  ["What will you put?","pen","ash/pledge","rook/neighbour","Ash makes a promise at the bar. Rook signs as a neighbour. Those decisions lead them to different doors."]
+  ["What will you put?","pen","ash/pledge","rook/neighbour","Ash makes a promise at the bar. Rook signs as a neighbour. Those decisions lead them to different doors."],
+  ["What is left","knock","plum/barend","mint/secret","On the way back through the bar Plum finds a shirt for the next arrival. Mint tries a knock from the stairs on a pane of glass in Vat Row."]
 ];
 const standard = "120 × 36 · 256 colours";
 const small = "80 × 24 · 16 colours";
 const visitors = {
   before:["Original · Tern", standard], rook:["Rook", standard], ash:["Ash", small],
   tall:["Clamp", "132 × 50 · truecolour"], small:["Lilt", small],
-  spark:["Pin", standard], fuse:["Fuse", small]
+  spark:["Pin", standard], fuse:["Fuse", small],
+  plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"]
 };
 const find = s => document.querySelector(s);
 const number = i => String(i).padStart(2, "0");

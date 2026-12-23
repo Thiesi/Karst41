@@ -1,16 +1,16 @@
 # At the terminal
 
 Each image is an actual terminal view from the native door,
-captured in NetBBS's xterm.js in Edge. Tern through Wire played
-on a private NetBBS node over Telnet. Ash and Rook used the local
-stdio door. I created ordinary callers and chose keys as the
+captured in NetBBS's xterm.js in Edge. Ash and Rook used the local
+stdio door. Plum and Mint, like Tern, used a private NetBBS node
+over Telnet. I created ordinary callers and chose keys as the
 screens came up. These are different people, times, events and
 decisions. The [composition studies](art-direction.md) are separate.
 
 Open [the local comparison](gallery.html) for 18 pairs at the same
 size. Use **Original**, **Experiment** or **Both**. Continue to
 **Terminal sizes** for seven comparisons of the small and large
-terminals and **One city** for eight pairs of callers. Switch
+terminals and **One city** for twelve pairs of callers. Switch
 between the two names, or put them side by side. **V** switches
 views. The arrow keys change scenes. Open a picture for its original
 file. This viewer needs no server or network.
@@ -114,6 +114,11 @@ memories. Follow the [old shoe](blue/shoe.png) or the
 [glove](gold/punch.png). Watch Vesper [take the parcel](blue/hand.png)
 and [change her question](gold/hand.png). Try the two endings
 after [the pen](blue/pen.png).
+
+[Plum and Mint](walk-fourteen.md) see the same quilt, but each has
+sewn in a different memory. At the Ledger only one gets paid.
+They go back into the city for different reasons after the final
+wage. See the [shirt and the knocks](gallery.html#knock).
 
 ## Working together
 
