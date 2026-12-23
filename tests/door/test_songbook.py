@@ -65,6 +65,8 @@ def test_5_3_sing_on_two_and_keep_the_patch_on_one(
         assert data['score'] == song.score and data['lines'] == list(song.refrain)
         assert all(phrase in page for phrase in song.refrain)
         assert all(value in page for value in (song.name.upper(), data['timing'], 'Esc/B returns'))
+        if i < 2:
+            assert song.name in ('Steady', 'Mend') and 'Enter sing' in page
         if i == 2:
             assert 'Chapel Chord' in page and 'Enter sing' not in page
     assert 'Chapel Ninefold Lattice' in page

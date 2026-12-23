@@ -83,7 +83,8 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     place(game, caller, HALL, (8, 10))
     assert view(game, caller)["street"]["scene"] == "scene-rack"
     press(game, caller, "e")
-    assert "One card" in read()
+    first_card = read()
+    assert "One card" in first_card and "Start at +10 standing." in first_card
     act(game, caller, Frame("intent", {"name": "menu_select", "args": {}}))
     assert "Halvard-Ostrom card" in read()
     assert manager.players[session.player_id].standing.get("halvard", 0) == 0

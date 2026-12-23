@@ -46,5 +46,5 @@
 │                                                                                                                                  │
 │                                                                                                                                  │
 │                                                                                                                                  │
-│Enter take a card  Esc/B put the cards down  P reads it after naming                                                              │
+│Enter take a card  Esc/B put the cards down  P reads it once taken                                                                │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

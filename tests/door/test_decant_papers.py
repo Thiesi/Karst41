@@ -88,7 +88,7 @@ def test_card_terms_and_issued_numbers(info: DoorInfo, ward: ContentTree, tier: 
         model.receive(Frame("view", {"rev": 90+cursor, "kind": "menu", "body": body}), 10+cursor)
         terminal.write(model.render(10+cursor)[0])
         page = terminal.screen_text()
-        assert "One card. No oath." in page and "Standing at least +10." in page
+        assert "One card. No oath." in page and "Standing +0 → +10" in page
         assert card.name in page and "Ask about joining" in page and "Take no card" in page
         assert card.introduction and card.introduction.address in page and "P reads it" in page
         rect = model.layout.menu.detail

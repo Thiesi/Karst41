@@ -141,6 +141,33 @@ def take_first_card_at_table(game: HeadlessServer, client) -> str:
     return next(iter(game.core.loop.content.wake_cards))
 
 
+@pytest.mark.parametrize(("initial", "expected", "preview"), [
+    (-12, 10, "Standing -12 → +10"), (3, 10, "Standing +3 → +10"),
+    (10, 10, "Keep +10 standing."), (37, 37, "Keep +37 standing."),
+])
+def test_the_card_shows_what_this_signature_will_do(
+        game: HeadlessServer, initial: int, expected: int, preview: str) -> None:
+    client = game.connect()
+    create(game, client, name="Noor", card="none")
+    manager = game.core.characters
+    player = manager.players[client.session.player_id]
+    first = next(iter(manager.content.wake_cards.values()))
+    issuer = first.faction or first.id
+    player.standing = {issuer: initial, "unmoored": 42}
+    place(game, client, HALL, (8, 9))
+    game.frames_for(client)
+    act(game, client, E)
+    body = next(f.data["body"] for f in game.frames_for(client)
+                if f.type == "view" and f.data["kind"] == "menu")
+    assert body["recruiter"]["text"] == preview
+    assert "P reads it once taken" in body["hint"]
+    assert player.standing[issuer] == initial
+    act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
+    game.commit_commerce()
+    game.step()
+    assert player.standing == {issuer: expected, "unmoored": 42}
+
+
 def test_a_card_can_be_taken_once_after_the_record_by_an_ordinary_save(game: HeadlessServer) -> None:
     client = game.connect()
     create(game, client, name="Noor", card="none")

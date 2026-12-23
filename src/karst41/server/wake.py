@@ -58,7 +58,8 @@ def card_rows(content: ContentTree, ask: bool) -> list[str]:
     return [*content.wake_cards, *(["ask"] if ask else []), "none"]
 
 
-def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool = False) -> dict[str, Any]:
+def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool = False,
+          *, standing: dict[str, int] | None = None) -> dict[str, Any]:
     """The recruiter cards at the Wake Hall table (S48: taken at the table)."""
     detail_width = screen_layout(width, height).wake_detail_width
     deck = list(content.wake_cards.values())
@@ -81,11 +82,16 @@ def cards(content: ContentTree, cursor: int, width: int, height: int, ask: bool 
     if cursor < len(deck):
         issuer = card.faction or card.id
         if card.introduction:
-            body['hint'] += '  P reads it after naming'
-        # The standing is a floor (Game 4), not an additive award.
+            body['hint'] += '  P reads it once taken' if ask else '  P reads it after naming'
+        # Show this caller the effect, including a late card that changes nothing.
+        result = f'Start at +{rules.CARD_STANDING} standing.'
+        if ask:
+            now = (standing or {}).get(issuer, 0)
+            result = (f'Keep {now:+d} standing.' if now >= rules.CARD_STANDING
+                      else f'Standing {now:+d} → +{rules.CARD_STANDING}')
         body['recruiter'] = {
             'seal': 'seal-'+issuer,
-            'text': f'Standing at least +{rules.CARD_STANDING}.',
+            'text': result,
             'note': 'One card. No oath.',
             **({'address': card.introduction.address} if card.introduction else {}),
         }

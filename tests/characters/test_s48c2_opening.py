@@ -198,8 +198,10 @@ def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: H
 @pytest.mark.parametrize(("index", "own"), [(0, "9.10h"), (2, "9.10c"), (3, "9.10o")])
 def test_only_the_callers_own_template_line_follows_the_kit(game: HeadlessServer, index: int, own: str) -> None:
     client = game.connect()
-    kit = [lid for _, lid in kit_lines(take_kit(game, client, index))]
-    assert kit == ["9.10", own, "9.11"]
+    heard = take_kit(game, client, index)
+    assert [lid for _, lid in kit_lines(heard)] == ["9.10", own, "9.11"]
+    if own == "9.10c":
+        assert "Sing Steady or Mend." in next(line["text"] for _, line in heard if line.get("script") == own)
 
 
 def test_a_ghost_hears_the_kit_then_the_card_with_no_template_line(game: HeadlessServer) -> None:

@@ -561,7 +561,7 @@
           "kind": "reward",
           "after": "9.10",
           "delay": 2.5,
-          "text": "Already fitted: a {item:imp_res_first_ear}. It knows one hymn, {hymn:hymn_steady}.",
+          "text": "Already fitted: a {item:imp_res_first_ear}. Sing {hymn:hymn_steady} or {hymn:hymn_mend}.",
           "when": [
             {
               "name": "kit_issued",

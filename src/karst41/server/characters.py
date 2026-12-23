@@ -1123,7 +1123,8 @@ class Characters:
                     body = self.sheet(player, cursor)
                 elif screen == "cards":
                     body = cards(self.content, cursor, session.caps["width"], session.caps["height"],
-                                 ask=not self.unread(session.player_id))
+                                 ask=not self.unread(session.player_id),
+                                 standing=player.standing if player else None)
                 elif screen == "rename":
                     pid, error = self.renaming.get(session.id, ("", ""))
                     target = self.players.get(pid)

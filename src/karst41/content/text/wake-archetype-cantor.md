@@ -1,1 +1,1 @@
-You hear the signal. The First Ear at your temple knows one hymn. Steady takes the shock out of your crew.
+You hear the signal. Your First Ear carries two hymns. Steady calms your crew. Mend closes wounds.
