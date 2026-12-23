@@ -149,6 +149,50 @@ def test_a_portrait_yields_to_long_speech_or_a_full_action_list(size: tuple[int,
     assert not screen.conversation(buf, body | {'portrait': 'sky'}, area, paint)
     assert not screen.conversation(buf, body | {'actions': body['actions'] * 80}, area, paint)
 
+@pytest.mark.parametrize('size', ((80, 24), (80, 50), (100, 24), (120, 36), (132, 50)))
+def test_a_long_reply_keeps_both_halves_of_the_exchange_and_all_eight_keys(size: tuple[int, int]) -> None:
+    from dataclasses import replace
+
+    buf = CellBuffer(*size)
+    paint, layout = brush(), compute(*size)
+    area = replace(layout.full_text_area, y=layout.viewport.y, height=layout.viewport.height)
+    body = {
+        'portrait': 'face-doc', 'title': 'Doctor - Intake', 'detail': 'First.\nSecond.\nThird.\nLast.',
+        'actions': [{'key': k, 'label': f'Question {k}'} for k in 'abcdefgh'],
+    }
+    question = {'_seq': 3, 'text': 'Blue界: The one with my chin.\nDid they have tea too?'}
+    quoted: set[int] = set()
+    assert screen.conversation(buf, body, area, paint, question, quoted)
+    text = buf.screen_text()
+    assert quoted == {3}
+    assert '▀' * 32 in text and 'Doctor' in text and 'Intake' in text
+    assert 'Blue界:' in text and 'tea too?' in text and 'Last.' in text
+    assert all(f'Question {k}' in text for k in 'abcdefgh') and 'Esc/B' in text
+    rows = text.splitlines()
+    assert all(display_width(row) == size[0] for row in rows)
+    assert not rows[0].strip() and not ''.join(rows[layout.separator.y:]).strip()
+
+
+def test_a_tighter_shot_before_letting_a_question_drop_back_into_the_log() -> None:
+    buf = CellBuffer(80, 24)
+    paint, area = brush(), compute(80, 24).full_text_area
+    body = {
+        'portrait': 'face-doc', 'title': 'Doctor - Intake', 'detail': 'A\nB\nC\nD',
+        'actions': [{'key': k, 'label': k} for k in 'abcdefg'],
+    }
+    # One row free for the caller plus the gap. This fits only at 48.
+    question = {'_seq': 2, 'text': 'Hold this ' * 4 + 'please.'}
+    quoted: set[int] = set()
+    assert screen.conversation(buf, body, area, paint, question, quoted)
+    assert quoted == {2} and question['text'] in buf.screen_text()
+    assert '▀' * 26 in buf.screen_text() and '▀' * 27 not in buf.screen_text()
+    buf = CellBuffer(80, 24)
+    quoted.clear()
+    question['text'] += ' And this, and this.'
+    assert screen.conversation(buf, body, area, paint, question, quoted)
+    assert not quoted and 'Hold this' not in buf.screen_text() and '▀' * 32 in buf.screen_text()
+
+
 def test_a_passing_figure_uses_the_disclosed_class_and_leaves_no_memory() -> None:
     from dataclasses import replace
     from karst41.door.present.crowd import foreground

@@ -205,33 +205,53 @@ def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pa
     detail, actions = str(body.get('detail', '')), body.get('actions', [])
     speaker, _, trade = str(body.get('title', '')).partition(' - ')
     column = max([5, *(display_width(str(a.get('key', ''))) for a in actions)]) + 2
-    width = max([48, display_width(speaker), display_width(trade),
-                 *(column + display_width(str(a.get('label', ''))) for a in actions)])
+    title = max(display_width(speaker), display_width(trade))
+    words = max([title, *(column + display_width(str(a.get('label', ''))) for a in actions)])
     gap = 4 if area.width >= 90 else 2
-    art = min(face.width, area.width - gap - width)
-    if art < 23 or area.height < 12:
+    # Keep both edges of a profile even at 80 columns. If that would
+    # squeeze the caller's line out, tighten the shot before losing it.
+    choice = None
+    for measure in (42, 48):
+        art = min(face.width, area.width - gap - max(measure, words))
+        if art < 23 or area.height < 12:
+            break
+        width = min(max(words, 56), area.width - gap - art)
+        need = len(wrap_text(detail, width)) + len(actions) + 2
+        caption = area.height >= 15 and title <= art
+        head = 0 if caption else 3
+        if need + head <= area.height:
+            lead = wrap_text(clean_text(question['text']), width) if question else []
+            include = bool(lead and quoted is not None and need + head + len(lead) + 1 <= area.height)
+            if choice is None or include:
+                choice = art, width, need, head, lead if include else []
+            if include or not lead:
+                break
+    if not choice:
         return False
-    width = min(max(width, 56), area.width - gap - art)
-    need = len(wrap_text(detail, width)) + len(actions) + 2
-    if need + 3 > area.height:
-        return False
+    art, width, need, head, lead = choice
     left = area.x + (area.width - width - gap - art) // 2
-    pic = Rect(left, area.y, art, area.height)
-    paint.pictures.draw(buffer, name, pic)
     x = left + art + gap
-    spare = area.height - need - 3
-    lead = wrap_text(clean_text(question['text']), width) if question else []
-    if question and quoted is not None and lead and len(lead)+1 <= spare:
-        spare -= len(lead)+1
+    spare = area.height - need - head
+    if lead and question and quoted is not None:
+        spare -= len(lead) + 1
         quoted.add(question['_seq'])
-    else:
-        lead = []
     top = area.y + spare // 2
-    buffer.put(x, top, speaker, paint('paper_light', bold=True))
-    buffer.put(x, top + 1, trade, paint('panel_label'))
+    if head:
+        pic = Rect(left, area.y, art, area.height)
+        buffer.put(x, top, speaker, paint('paper_light', bold=True))
+        buffer.put(x, top + 1, trade, paint('panel_label'))
+    else:
+        lines = 1 + bool(trade)
+        h = min(face.height - 1, area.height - lines)
+        y = area.y + (area.height - lines - h) // 2
+        pic = Rect(left, y, art, h)
+        buffer.put(left + (art - display_width(speaker)) // 2, pic.bottom, speaker, paint('paper_light', bold=True))
+        if trade:
+            buffer.put(left + (art - display_width(trade)) // 2, pic.bottom + 1, trade, paint('panel_label'))
+    paint.pictures.draw(buffer, name, pic)
     for i, line in enumerate(lead):
-        buffer.put(x, top + 3 + i, line, paint('wire_pearl'))
-    answer = top + 3 + len(lead) + int(bool(lead))
+        buffer.put(x, top + head + i, line, paint('log_speaker'))
+    answer = top + head + len(lead) + int(bool(lead))
     talker(buffer, body, Rect(x, answer, width, need), paint)
     return True
 
@@ -309,7 +329,10 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
           and close_up(buffer, body, layout, paint, question=question, quoted=quoted)):
         if answer:
             quoted.add(answer['_seq'])
-    elif speaker and conversation(buffer, body, layout.full_text_area, paint, question, quoted):
+    elif speaker and conversation(
+        buffer, body, replace(layout.full_text_area, y=layout.viewport.y, height=layout.viewport.height),
+        paint, question, quoted,
+    ):
         if answer:
             quoted.add(answer['_seq'])
     elif (kind == 'menu' and body.get('kind') == 'contracts'
