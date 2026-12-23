@@ -1,6 +1,7 @@
 """Game 5.4. The last fall is personal history, never a remote cache query."""
 
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
@@ -8,6 +9,7 @@ from karst41.content.loader import ContentTree
 from karst41.server.combat import reprint
 from karst41.server.contracts.panels import Panel
 from karst41.server.rules import combat as rules
+from tests.character_helpers import place
 from tests.combat.test_engine import body, duel  # noqa: F401
 from tests.combat.test_firing_view import play, runner, street  # noqa: F401
 
@@ -87,3 +89,93 @@ def test_5_4_no_gear_dropped_never_offers_a_trip(duel) -> None:
     player.progress["last_decant"] = data
     assert not engine.recovery_sign(two.session)
     assert reprint.account(data, engine.content, engine.now())[-1] == "You drop nothing."
+
+
+def test_5_4_all_the_way_back_and_an_interrupted_transfer(duel) -> None:
+    game, one, two = duel
+    engine, commerce = game.core.combat, game.core.commerce
+    victim = engine.game.players[two.session.player_id]
+    ammo = next(i for i in victim.inventory if commerce.items[i].template == "ammo_9x")
+    commerce.items[ammo].stack = 3
+    engine.hurt(body(game, one), body(game, two), 1000)
+    game.step(rules.ticks(rules.DOWN_SECONDS))
+    assert game.commit_commerce()
+    cid, cache = next(iter(commerce.caches.items()))
+    total = len(cache["items"])
+    game.step(rules.ticks(rules.DECANT_SECONDS))
+    assert game.commit_commerce()
+    place(game, two, "vatside-clinics", (27, 4))
+    # A stack already in the new body's pack can take the whole old one.
+    other = "test-origin:item:99100"
+    commerce.items[other] = replace(commerce.items[ammo], id=other, owner=victim.id, stack=2)
+    victim.inventory.append(other)
+    before = deepcopy(victim.progress["last_decant"])
+    assert before["dropped"] == total and before["expires"] == cache["expires"]
+    assert before["recovered"] == 0 and engine.recovery_sign(two.session)
+    commerce.propose(two.session, "inv.pickup", {"target": cid, "item": ammo})
+    assert game.commit_commerce(error=True)
+    assert victim.progress["last_decant"] == before and ammo in commerce.caches[cid]["items"]
+    assert commerce.items[other].stack == 2
+
+    for n, iid in enumerate([ammo, *(i for i in cache["items"] if i != ammo)], 1):
+        commerce.propose(two.session, "inv.pickup", {"target": cid, "item": iid})
+        message = commerce.outbox[0]["message"]
+        assert commerce.content.items[commerce.items[iid].template].name in message
+        assert ("You got it all back." in message) == (n == total)
+        assert iid not in message and cid not in message
+        assert victim.progress["last_decant"]["recovered"] == n - 1
+        saved, = game.commit_commerce()
+        if n == 1:
+            assert "(x3)" in message and ammo not in commerce.items and commerce.items[other].stack == 5
+        bill = victim.progress["last_decant"]
+        assert bill == saved["player"]["progress"]["last_decant"] == {**before, "recovered": n}
+        assert bool(engine.recovery_sign(two.session)) == (n < total)
+        assert (cid in saved["caches"]) == (n < total)
+    assert reprint.account(bill, engine.content, bill["expires"] + 1, journal=True)[-1] == (
+        "You got every last thing back.")
+
+
+def test_5_4_a_claim_follows_only_the_person_who_fell(duel) -> None:
+    game, one, two = duel
+    engine, commerce = game.core.combat, game.core.commerce
+    killer = engine.game.players[one.session.player_id]
+    victim = engine.game.players[two.session.player_id]
+    engine.hurt(body(game, one), body(game, two), 1000)
+    game.step(rules.ticks(rules.DOWN_SECONDS))
+    assert game.commit_commerce()
+    cid, cache = next(iter(commerce.caches.items()))
+    place(game, one, "vatside-clinics", (26, 3))
+    # Even another bill for the very same site and time proves nothing.
+    before = deepcopy(victim.progress["last_decant"])
+    killer.progress["last_decant"] = deepcopy(before)
+    item = next(i for i in cache["items"] if commerce.items[i].template == "con_kestrel_ration")
+    commerce.propose(one.session, "inv.pickup", {"target": cid, "item": item})
+    assert "back" not in commerce.outbox[0]["message"]
+    assert game.commit_commerce()
+    assert victim.progress["last_decant"] == killer.progress["last_decant"] == before
+    assert item not in commerce.caches[cid]["items"]
+    game.step(rules.ticks(rules.DECANT_SECONDS))
+    assert game.commit_commerce()
+    place(game, two, "vatside-clinics", (27, 4))
+    for iid in commerce.caches[cid]["items"]:
+        commerce.propose(two.session, "inv.pickup", {"target": cid, "item": iid})
+        assert game.commit_commerce()
+    assert cid not in commerce.caches and engine.recovery_sign(two.session)
+    data = victim.progress["last_decant"]
+    assert data["recovered"] == data["dropped"] - 1
+    assert killer.progress["last_decant"] == before
+    assert "closed" in reprint.account(data, engine.content, data["expires"], journal=True)[-1]
+
+
+def test_5_4_an_old_or_different_bill_cannot_be_stamped(duel) -> None:
+    game, _, two = duel
+    engine = game.core.combat
+    player = engine.game.players[two.session.player_id]
+    bill = reprint.receipt(player, engine.now(), 50, 0, 50, 0, 1)
+    player.progress["last_decant"] = bill
+    cache = {"victim": player.id, "zone": bill["place"], "tile": bill["tile"], "expires": bill["expires"]}
+    for change in ({"zone": "elsewhere"}, {"tile": [0, 0]}, {"expires": cache["expires"] - 0.1}):
+        assert not reprint.collect(player, {**cache, **change}) and bill["recovered"] == 0
+    del bill["recovered"]
+    assert not reprint.collect(player, cache) and "recovered" not in bill
+    assert "Picked up" not in " ".join(reprint.account(bill, engine.content, engine.now(), journal=True))

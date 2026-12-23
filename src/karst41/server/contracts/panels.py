@@ -409,7 +409,12 @@ class Panels:
                 if page:
                     return [page.name, page.where, '', *page.text.splitlines()], actions
             if selected == 'receipt:decant' and (data := self.game.players[pid].progress.get('last_decant')):
-                return reprint.account(data, owner.content, owner.now()), actions
+                lines = reprint.account(data, owner.content, owner.now(), journal=True)
+                avatar = self.sim.avatars.get(session.user_id)
+                if (avatar and avatar.zone and (hint := reprint.direction(owner.content, session))
+                        and any(s[2] == reprint.RETURN_TITLE for s in self.sim.ways(avatar.zone, session))):
+                    lines.append("On foot   " + hint)
+                return lines, actions
             if selected == 'intel:patrol':
                 return ['Observed: current published NPC patrol routes.',
                         'Source says: committed local telemetry.',
@@ -1020,6 +1025,12 @@ class Panels:
                 # The door may reflow a complete paper. Longer sources use
                 # only the authoritative, paginated detail above.
                 body['journal'] = {'reader': reader, 'source': panel.prose, 'lines': detail}
+                if (selected == 'receipt:decant'
+                        and (bill := self.game.players[session.player_id].progress.get('last_decant'))):
+                    body['journal']['bill'] = {
+                        'scan': 'record-' + self.game.players[session.player_id].archetype,
+                        'dropped': bill['dropped'], 'recovered': bill.get('recovered'),
+                    }
             if selected.startswith('print:') and (item := self.keepsakes(session.player_id).get(selected)):
                 body['keepsake'] = {'picture': item.picture, 'title': item.title, 'caption': item.caption,
                                     'reader': reader}

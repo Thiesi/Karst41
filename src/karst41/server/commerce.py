@@ -12,6 +12,7 @@ from collections.abc import Callable
 from karst41.content.schema import ObjectSpec, Vendor, VendorStock
 from karst41.server import bank, drugs, kit
 from karst41.server.characters import Characters
+from karst41.server.combat import reprint
 from karst41.server.inventory import Inventory
 from karst41.server.items import CACHE_SECONDS, CONSUMABLE_SECONDS, ItemInstance, availability, cooldown_line, make_item
 from karst41.server.lattice.programs import can_acquire, learn as learn_program
@@ -317,10 +318,13 @@ class Commerce:
             item = items[iid]
             if item.owner != target:
                 raise ValueError("That item is no longer in the cache.")
+            count = item.stack  # Adding it can merge the whole stack.
+            label = self.content.items[item.template].name
             cache["items"].remove(iid)
             inventory.add(draft, item)
             if not cache["items"]: del caches[target]
-            message = "You pick up the item."
+            amount = "" if count == 1 else f" (x{count})" if count else " (empty)"
+            message = f"Picked up {label}{amount}." + reprint.collect(draft, cache)
         elif name == "inv.use" and self.content.items[inventory.owned(draft, iid).template].schematic:
             item = inventory.owned(draft, iid)
             template = self.content.items[item.template]

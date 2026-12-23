@@ -564,6 +564,15 @@ and fade, retaining carried equipment; actual death uses the normal
 corpse-cache rule. Bank principal is never charged. Private training
 exchanges create neither combat-logout penalties nor death debt.
 
+**Local experiment only, pending adoption.** Keep a single private
+bill for the latest death in the journal. Record the charge, payment,
+debt, fade, location and number of stacks dropped. Mark each stack
+personally recovered with its successful transfer, even if it merges
+into another. The bill never looks into a live cache. When the player
+personally recovers every stack, retire the route to that cache.
+Taking somebody else's gear changes neither bill. The deadline and
+permissions on the cache are unchanged.
+
 ### 5.5 NPCs
 
 Ordinary spawners prefer legal free tiles more than five Chebyshev tiles

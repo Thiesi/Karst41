@@ -70,12 +70,64 @@ def contents(buffer: CellBuffer, area: Rect, body: dict[str, Any], paint: Paint)
                    paint('paper_light' if here else 'panel_label', bold=here))
 
 
+def bill(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
+    """The same scan as in the vat, now beside your own collection slip."""
+    sheet = body['journal']
+    record, reader = sheet['bill'], sheet['reader']
+    paper = body['rows'][body['cursor']]
+    count = len(body['rows'])
+    current = f"{body['cursor'] + 1} of {count}"
+    area = layout.full_text_area
+    h = layout.viewport.height - 2
+    caption = '   /   '.join(paper['cells'])
+    scan = record['scan']
+    gap = 3
+    # Leave room for the original charge line and the complete controls.
+    art = paint.pictures.whole(scan, area.width - 40 - gap, h)
+    if not art:
+        return False
+    free = area.width - art.width - gap
+    index = min(free - 43 - gap, 32) if free >= 64 + gap and count > 1 else 0
+    width = min(free - (index + gap if index else 0), 51)
+    lines = reading(paper['cells'][0], sheet, width)
+    if not index and count > 1:
+        caption = current + '   ' + caption
+    span = width + art.width + gap + (index + gap if index else 0)
+    keys = ('↑↓ pages   ' if count > 1 else '') + key_row(body['actions'], 'back', 1000)
+    if (display_width(keys) > span or display_width(caption) > width
+            or display_width(reader) > width or len(lines) + 7 > h):
+        return False
+    left = area.x + (area.width - span) // 2
+    top = layout.viewport.y + (h - art.height) // 2
+    image = left + (index + gap if index else 0)
+    paint.pictures.draw(buffer, scan, Rect(image, top, art.width, art.height))
+    x = image + art.width + gap
+    y = layout.viewport.y + (h - len(lines) - 7) // 2
+    if index:
+        buffer.put(left, y, '   Papers   ' + current, paint('key_text'))
+        contents(buffer, Rect(left, y + 2, index, h - (y - layout.viewport.y) - 2), body, paint)
+    buffer.put(x, y, caption, paint('paper_light', bold=True))
+    buffer.put(x, y+1, reader, paint('panel_strong', bold=True))
+    buffer.put(x, y+2, '─' * width, paint('panel_rule'))
+    for i, (line, role) in enumerate(lines, y + 4):
+        buffer.put(x, i, line, paint(role))
+    recovered, total = record['recovered'], record['dropped']
+    if recovered is not None and 0 <= recovered <= total and 0 < total <= width:
+        row = y + len(lines) + 5
+        buffer.put(x, row, '■' * recovered, paint('log_reward', bold=True))
+        buffer.put(x + recovered, row, '·' * (total - recovered), paint('panel_label'))
+    buffer.put(left, layout.viewport.bottom - 1, keys, paint('key_text'))
+    return True
+
+
 def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
     """Full plate and a legible page, with a thumb index when it fits.
     Return to the standard contract reader for long or plain documents.
     """
     sheet, rows, cursor = body['journal'], body['rows'], body['cursor']
     item, count = rows[cursor], len(rows)
+    if body.get('pages') == 1 and sheet.get('bill'):
+        return bill(buffer, body, layout, paint)
     if body.get('pages') != 1 or not (cover := item.get('cover')):
         return False
     kind, title = item['cells']

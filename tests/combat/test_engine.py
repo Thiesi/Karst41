@@ -270,8 +270,27 @@ def test_design_5_4_atomic_storage_and_restart_decant(duel,tmp_path):
         returning=reboot.connect({"user_id":2,"handle":"Wake界2","node_name":"test"})
         reboot.step()
         assert body(reboot,returning).stance=="dead"
-        reboot.step(200);reboot.commit_commerce();reboot.step()
+        reboot.step(200)
+        for effect in reboot.commit_commerce():
+            with_storage.commerce_write(effect)
+        reboot.step()
         assert body(reboot,returning).health==body(reboot,returning).health_max
+
+        # A cache in SQLite and the victim's memory of it now have
+        # independent copies of the settlement timestamp and tile.
+        place(reboot, returning, "vatside-clinics", (27, 4))
+        service = reboot.core.commerce
+        cid, cache = next(iter(service.caches.items()))
+        iid = cache["items"][0]
+        service.propose(returning.session, "inv.pickup", {"target": cid, "item": iid})
+        transfer = service.outbox.pop(0)
+        with_storage.commerce_write(service.prepare(transfer))
+        service.committed(transfer, True)
+        after = with_storage.character_state()
+        recent = next(p for p in after["players"] if p["id"] == returning.session.player_id)
+        assert iid in recent["inventory"] and iid not in after["commerce"]["caches"][cid]["items"]
+        assert recent["progress"]["last_decant"]["recovered"] == 1
+        assert recent["progress"]["last_decant"]["dropped"] == len(cache["items"])
     finally: with_storage.close()
 
 

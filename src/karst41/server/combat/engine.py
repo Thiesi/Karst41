@@ -864,7 +864,8 @@ class Combat:
         if player.id in self.pending_deaths or self.commerce.pending: return
         progress = deepcopy(player.progress)
         state = progress["combat"]
-        state.update(stage="dead",until=self.now()+rules.DECANT_SECONDS)
+        fallen_at = self.now()
+        state.update(stage="dead", until=fallen_at + rules.DECANT_SECONDS)
         inventory,equipment,items,caches = list(player.inventory),dict(player.equipment),deepcopy(self.commerce.items),deepcopy(self.commerce.caches)
         serial = self.next_serial()+1
         zone = self.world.zones[player.zone]
@@ -872,13 +873,13 @@ class Combat:
             dropped = [iid for iid in inventory if not protection(player, items[iid])]
             if dropped:
                 cid = f"{player.origin}:cache:{serial}"
-                caches[cid] = {"zone":player.zone,"tile":list(player.tile),"items":dropped,"expires":self.now()+rules.CACHE_SECONDS,
-                    "victim":player.id,"killer":state.get("killer"),"private_until":self.now()+rules.LOOT_PRIVATE_SECONDS}
+                caches[cid] = {"zone":player.zone,"tile":list(player.tile),"items":dropped,"expires":fallen_at+rules.CACHE_SECONDS,
+                    "victim":player.id,"killer":state.get("killer"),"private_until":fallen_at+rules.LOOT_PRIVATE_SECONDS}
                 for iid in dropped: items[iid].owner = cid; inventory.remove(iid)
                 equipment = {s:i for s,i in equipment.items() if i not in dropped}
         hand,debt,xp,charge = rules.clone_settlement(player.chits_hand,player.grade,player.xp,character.grade_threshold(player.grade),player.clone_debt)
         state["charge"] = charge
-        progress["last_decant"] = reprint.receipt(player, self.now(), charge, player.chits_hand - hand,
+        progress["last_decant"] = reprint.receipt(player, fallen_at, charge, player.chits_hand - hand,
                                                    debt, player.xp - xp, len(player.inventory) - len(inventory))
         # S44: the death's own durable patch clears the keeper's answer,
         # online or offline, and keeps the respawn line across a restart.

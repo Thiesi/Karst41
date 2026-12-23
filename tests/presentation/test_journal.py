@@ -168,3 +168,46 @@ def test_partial_paper_never_includes_the_rest_and_a_plate_cannot_show_live_data
     tree = replace(city, evidence={**city.evidence, 'halo-tally': replace(
         city.evidence['halo-tally'], heading='?', cover='scene-dispatch')})
     assert 'a journal cover needs a heading and a static scene' in str(validate(tree))
+
+
+@pytest.mark.parametrize("size", [(80, 24), (94, 29), (100, 30), (120, 36), (132, 50)])
+def test_5_4_bring_the_bill_back_to_the_vat_scan(city: ContentTree, size: tuple[int, int]) -> None:
+    from karst41.server.combat.reprint import receipt
+    from karst41.server.protocol import Frame
+    from karst41.server.sessions import choice_state
+
+    r = Reader(city, 'terraces-blocks', (76, 27), size)
+    owner = r.game.core.contracts
+    data = receipt(r.player, owner.now(), 64, 64, 0, 3, 7)
+    data['recovered'] = 3
+    r.player.progress.update(opening={'done': True, 'hints': []}, told={'ration-clerk': ['dinner']},
+                             last_decant=data)
+    press(r, 'q')
+    entry = press(r, 'j')
+    assert all(t in entry for t in ('Last decant', r.player.name, '2 of 2', 'Clone charge 64', 'Debt owed 0',
+                                    '3 XP', 'Block Street', 'Picked up   3 of 7 stacks.', '■■■····',
+                                    'M, W / Where you fell', 'at most. Look for *.', '↑↓ pages',
+                                    'n last print', 'j jobs', 'Esc/B back')), entry
+    assert r.display.body['journal']['bill']['scan'] == 'record-' + r.player.archetype
+    if size[0] == 132:
+        assert 'The split shift' in entry
+
+    def shown() -> Frame:
+        paper = owner.panels.menus[r.session.id]
+        return Frame('view', {'kind': 'menu', 'body': owner.panels.body(r.session, paper)})
+
+    held = shown()
+    for _ in range(12):
+        r.advance()
+    after = shown()
+    assert held != after and choice_state(held) == choice_state(after)
+    data['recovered'] = 7
+    assert choice_state(shown()) != choice_state(after)
+    assert 'The split shift' in press(r, 'up')
+    done = press(r, 'down')
+    assert 'You got every last thing back.' in done and '■■■■■■■' in done
+    assert 'Where you fell' not in done and 'Expiry' not in done
+    del data['recovered']
+    press(r, 'up')
+    past = press(r, 'down')
+    assert 'Picked up' not in past and '····' not in past and 'M, W / Where you fell' in past
