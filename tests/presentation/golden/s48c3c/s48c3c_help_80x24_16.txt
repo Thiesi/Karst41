@@ -1,8 +1,8 @@
-╔═HELP═POCKET════════════════════════════════════════════════════════Noor══════╗
+╔═HELP═POCKET════════════════════════════════════════════════════No. 0001══════╗
 ║ THIS SCREEN   Wake Hall               KEYS                                   ║
 ║ @  you                                ↑↓←→          walk one step            ║
 ║ π  shelf or fixture                   Shift-arrows  run                      ║
-║ ║═╚╟↓→  painted line                  E             talk or use nearby       ║
+║ │║═╚╟↓→  painted line                 E             talk or use nearby       ║
 ║ Θ  decant vat                         ,             look at people           ║
 ║ $  desk, table or counter             =             switch floor plan        ║
 ║ █  wall                               J             jack in or out           ║

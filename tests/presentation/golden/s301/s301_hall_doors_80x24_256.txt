@@ -1,4 +1,4 @@
-╔═ROOM═SAFE════════════════════════════════════════════════════════Wide界══════╗
+╔═ROOM═SAFE═══════════════════════════════════════════════════════Picker2══════╗
 ║                                                                              ║
 ║   HALL PANEL                                  BODY   Meridian Plaza   SAFE   ║
 ║   HP 130/130  INTEG 100  TRACE 4.1                      at 50: on registry   ║
@@ -19,6 +19,6 @@
 ╟──────────────────────────────────────────────────────────────────────────────╢
 ║+ Public index. The city's front counter, down here. Everyone's on file.      ║
 ║  Nobody's waiting.                                                           ║
-║+ The latch cycles open. Nobody touches it.                                   ║
+║+ The Ledger doors click twice. Nobody turns a key.                           ║
 ║The menu changed. Choose again.  Esc/B returns without acting  Ctrl-X leave   ║
 ╚══════════════════════════════════════════════════════════════════════════════

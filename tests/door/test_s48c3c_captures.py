@@ -90,7 +90,10 @@ def test_the_gurney_frame(info, repo_root, request, width, height, tier):
         now = game.core.clock.now_tick() / TICK_HZ + 1
         assert model.key('=', now) == [] and model.plan_only
         terminal.write(model.render(now + .11)[0])
-    assert tiles(terminal, model, 7, 14, 13) == '╚═══→════→══→'
+    # The thinner stripe comes down from the end of the card desk.
+    # Check every tile, including the junction with the main line.
+    assert ''.join(tiles(terminal, model, 17, y) for y in range(6, 15)) == '↓││↓│││↓╧'
+    assert tiles(terminal, model, 7, 14, 13) == '╚═══→════→╧═→'
 
 
 @pytest.mark.parametrize('width,height,tier', CASES)

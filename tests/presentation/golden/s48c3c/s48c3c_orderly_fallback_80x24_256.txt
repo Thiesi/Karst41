@@ -1,21 +1,21 @@
 ╔═Sablier orderly - Gurneys and vats═SAFE════════════════════════════Noor══════╗
-║                                                                              ║
-║   ▀▀       ▀▀▀▀▀▀ ▀▀▀▀▀▀                                                     ║
-║     ▀▀▀▀▀▀▀▀▀▀▀▀▀    ▀▀▀▀▀                                                   ║
-║     ▀▀     ▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀                                                   ║
-║    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  Sablier orderly                                  ║
-║   ▀      ▀▀▀  ▀▀ ▀▀   ▀     Gurneys and vats                                 ║
-║        ▀ ▀▀ ▀▀ ▀  ▀▀▀▀▀                                                      ║
-║       ▀    ▀▀▀▀▀▀ ▀▀▀▀▀▀ ▀  Four today. Vat three's slow again.              ║
-║ ▀▀▀▀▀▀▀ ▀        ▀▀▀▀▀▀▀ ▀                                                   ║
-║       ▀▀ ▀▀▀▀▀▀▀▀           [D]    Where's the doctor?                       ║
-║ ▀▀▀▀▀▀  ▀   ▀▀▀▀▀▀▀▀▀▀▀ ▀▀  [R]    What's through that door?                 ║
-║      ▀▀ ▀▀▀ ▀▀       ▀▀▀    Esc/B  Leave                                     ║
-║     ▀ ▀▀ ▀▀▀▀▀▀     ▀▀▀                                                      ║
-║ ▀▀▀▀   ▀▀▀▀         ▀▀▀▀▀                                                    ║
-║ ▀▀        ▀▀▀▀▀▀▀ ▀▀▀▀   ▀                                                   ║
-║             ▀▀▀  ▀      ▀                                                    ║
-║                                                                              ║
+║      ▄▄       ▄▄▄▄▄▄ ▀▄▄▄▄▄                                                  ║
+║ ▄▄▄    ▄▄▄▄▄▄▄▄▄▄▄▄▄    ▀▀▄▄▄▄▄▄                                             ║
+║        ▄▄     ▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄                                               ║
+║ ▀     ▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                             ║
+║      ▀      ▀▀▀  ▀▀ ▀▀   ▀                                                   ║
+║           ▄ ▀▀ ▄▀ ▀  ▄▄▀▄▀                                                   ║
+║          ▀    ▄▄▄▄▄▄ ▀▄▄▄▄▄ ▄     Four today. Vat three's slow again.        ║
+║ ▀▀▀▀▀▀▀▀▀▄ ▀        ▀▀▀▀▀▀▀ ▀▀▀▀                                             ║
+║          ▀▀ ▀▄▄▄▄▄▄▄              [D]    Where's the doctor?                 ║
+║   ▀▄▄▄▄▄▄  ▄   ▀▀▀▀▀▄▄▄▄▄▄ ▀▀▄▄   [R]    What's through that door?           ║
+║         ▀▄ ▀▄▄ ▀▀       ▀▀▀       Esc/B  Leave                               ║
+║        ▄ ▄▀ ▄▄▄▀▄▀     ▀▄▄                                                   ║
+║ ▀▀ ▀▀▀▀   ▀▄▄▀         ▄▀▄▀▀ ▀▀▀                                             ║
+║   ▀▄▄        ▀▄▀▀▀▀▀ ▄▀▀▀   ▄▄                                               ║
+║ ▀▀▀            ▀▄▄  ▄      ▀  ▄▄                                             ║
+║         Sablier orderly                                                      ║
+║         Gurneys and vats                                                     ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
 ║" Dr. Ilse Vantongeren: I'm Vantongeren. I run this hall. I was decanted here ║
 ║  too, a long time ago, from a template like yours.                           ║

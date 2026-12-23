@@ -19,6 +19,6 @@
 ├The menu changed. Choose again.───────────────────────────────────────────────┤
 │[lat] Public index. The city's front counter, down here. Everyone's on file.  │
 │  Nobody's waiting.                                                           │
-│[zone] The latch cycles open. Nobody touches it.                              │
+│[zone] The Ledger doors click twice. Nobody turns a key.                      │
 │J escape  Esc/B returns without acting                                        │
 └──────────────────────────────────────────────────────────────────────────────

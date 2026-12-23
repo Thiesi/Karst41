@@ -1,4 +1,4 @@
-╔═ROOM═SAFE════════════════════════════════════════════════════════════════════════════════════════════════════════════Wide界══════╗
+╔═ROOM═SAFE═══════════════════════════════════════════════════════════════════════════════════════════════════════════Picker2══════╗
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
@@ -16,16 +16,16 @@
 ║                                                 > Flip hall doors  on   3s / +10 base trace                                      ║
 ║                                                                                                                                  ║
 ║                                                 Flip hall doors on 300s remaining 3s / +10 base trace                            ║
-║               ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                                                           ║
+║               ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                                                           ║
 ║                                                 Enter   Select     Esc/B   Back                                                  ║
-║           ▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀    ▀                                                                                      ║
+║           ▀▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄    ▀                                                                                      ║
 ║             ▀▀▀▀▀▀                ▀▀▀▀▀▀                                                                                         ║
-║         ▀▀ ▀▀▀▀▀▀▀                ▀▀▀▀▀▀▀▀ ▀                                                                                     ║
-║                   ▀ ▀▀          ▀▀▀                                                                                              ║
-║                         ▀▀▀▀▀▀▀▀▀                                                                                                ║
-║           ▀          ▀ ▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀    ▀                                                                                      ║
-║                        ▀ ▀▀▀▀▀▀▀▀▀▀▀ ▀▀▀                                                                                         ║
-║                           ▀ ▀▀          ▀▀▀                                                                                      ║
+║         ▄▄ ▄▄▄▄▄▄▄                ▄▄▄▄▄▄▄▄ ▄                                                                                     ║
+║                   ▄ ▄▀          ▄▀▀                                                                                              ║
+║                         ▄▄▄▄▄▄▄▄▄                                                                                                ║
+║           ▄          ▄ ▄▀▄▄▄▄▄▄▄▄▄ ▄▀▀    ▄                                                                                      ║
+║                        ▄ ▄▀▄▄▄▄▄▄▄▄▄ ▄▀▀                                                                                         ║
+║                           ▄ ▄▀          ▄▀▀                                                                                      ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
@@ -45,6 +45,6 @@
 ║√ You gain 5 XP.                                                                                                                  ║
 ║+ You enter Civic Ledger. B returns along the entry; J starts escape.                                                             ║
 ║+ Public index. The city's front counter, down here. Everyone's on file. Nobody's waiting.                                        ║
-║+ The latch cycles open. Nobody touches it.                                                                                       ║
+║+ The Ledger doors click twice. Nobody turns a key.                                                                               ║
 ║The menu changed. Choose again.  Esc/B returns without acting  Ctrl-X leave                                                       ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

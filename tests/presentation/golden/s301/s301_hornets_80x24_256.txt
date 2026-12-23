@@ -3,15 +3,15 @@
 ║   PUBLIC INDEX                                BODY   Meridian Plaza   SAFE   ║
 ║   HP 130/130  INTEG 80  TRACE 2.3                       at 50: on registry   ║
 ║                                                                              ║
-║       ▀ ▀   ▀   ▀ ▀                                                          ║
+║       ▀ ▄   ▀   ▄ ▀                                                          ║
 ║             ▀            > Hornets  35 integrity  attacking                  ║
 ║    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                        ║
-║        ▀▀  ▀▀ ▀▀ ▀       Enter targets Hornets. Cast from your rig after     ║
-║        ▀▀  ▀▀  ▀ ▀       this panel closes. area attack (Mallet); Umbrella   ║
+║        ▄▄  ▄▄ ▄▄ ▄       Enter targets Hornets. Cast from your rig after     ║
+║        ▄▄  ▄▄  ▄ ▄       this panel closes. area attack (Mallet); Umbrella   ║
 ║     ▀▀▀▀        ▀▀▀ ▀    absorbs 15 of the volley                            ║
-║         ▀▀▀▀▀▀▀▀▀                                                            ║
-║     ▀    ▀▀▀    ▀▀  ▀    Enter   Select     Esc/B   Back                     ║
-║             ▀▀▀▀▀▀▀▀                                                         ║
+║         ▄▄▀▀▀▀▀▀▀                                                            ║
+║     ▄    ▄▄▀    ▀▀  ▄    Enter   Select     Esc/B   Back                     ║
+║             ▄▄▄▄▄▄▄▄                                                         ║
 ║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║
