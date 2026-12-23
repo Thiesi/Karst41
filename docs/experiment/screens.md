@@ -120,6 +120,14 @@ sewn in a different memory. At the Ledger only one gets paid.
 They go back into the city for different reasons after the final
 wage. See the [shirt and the knocks](gallery.html#knock).
 
+## Two solo walks at 120 by 36
+
+[Tallow](walk-fifteen.md) finds [a dance at the
+station](tallow/heel.png). [Flax](walk-sixteen.md) follows
+[the wires](flax/jobrow.png) to [a clerk at the other
+end](flax/supper.png), wakes up again on [Vat Row](flax/reborn.png)
+and takes back [a piece of a card](flax/afterall.png).
+
 ## Working together
 
 Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new

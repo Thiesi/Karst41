@@ -77,6 +77,12 @@ All used separate development data. Nobody else was asked to play.
   through four jobs and back to the bed, including the third note,
   at 120 by 36 over the private NetBBS node. I checked the text of
   325 views, opened 200 in the offline BBS terminal and kept 109.
+* [Flax](walk-sixteen.md) on `5123505e`. Fresh Operator. Another
+  52 minutes, including a death, all four payments and a return
+  to both desks. Same size and local transport. I verified the
+  text and the full frames and opened all 306 in the BBS terminal
+  in offline Edge. I kept 156. The record includes selecting a
+  bystander on the return to a fight and a sign with no answer.
 
 ## Native checks with fixtures
 

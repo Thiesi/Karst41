@@ -75,6 +75,7 @@ or give a neighbour access to your file.
 | [Blue and Gold](walk-thirteen.md) | Two cups, a worn shoe, a missing wage and two ways back to the bed. |
 | [Plum and Mint](walk-fourteen.md) | Two workers in the Ledger, a stitch each in the lobby and a second attempt to earn a wage. |
 | [Tallow](walk-fifteen.md) | Three booths at the Halo, a dance at Central and a song that comes back at the bedside. |
+| [Flax](walk-sixteen.md) | A new body, a close call at the office, a round and a name taken off a list. |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what
