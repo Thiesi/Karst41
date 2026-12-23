@@ -3080,3 +3080,15 @@ own log. The door reads the stance on their own actor. Nobody
 gets the position of a hidden observer, a roll against a patrol,
 or a guarantee of safety. No change to range, skill, aggression,
 the time of an attack or who can use the stance.
+
+## Directions underfoot
+
+On the way back from the Halo I saw `← NEON @TAIR`.
+The same thing happened to the names of two destinations on
+Clinic Row. Each public direction can now take one step out
+from under the people crossing it. The paint returns when they
+leave. A vertical arrow keeps its column. A horizontal one may
+close up to the first letter. People, objects and marked routes
+have priority. If there is no space, the original paint stays.
+Danger keeps the full tactical field. No data leaves the door
+and nobody learns a tile that wasn't already on their map.

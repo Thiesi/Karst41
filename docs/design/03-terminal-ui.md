@@ -378,6 +378,16 @@ Terrain:
 | Water | `≈` | water background; glints change colour, never shape | blue |
 | Hazard, warned tiles | the tile's shape, `‼` in the log | amber on dark red | bright yellow, reverse |
 
+On the experimental street, read a painted direction as a whole
+while crossing it. At one tile per column, let it use the nearest
+clear row of disclosed paving above or below for the crossing.
+The paint can lie along a straight painted stripe. Keep a gap
+between directions. Close up the space at a horizontal arrow to
+fit in a pinch. Keep vertical arrows in their own column.
+Keep clear of the route, objects, signs and walls. Leave the
+marks in place if there is no room. An immediate threat always gets
+the original field.
+
 Sign-only `thing_sign_*` roles are checked against their wall face,
 not included in the darkest-thing floor measured from theme ground.
 Ordinary things keep that ground floor.

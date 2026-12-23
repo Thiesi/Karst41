@@ -56,6 +56,7 @@ class Places:
         self.marks: dict[tuple[int, int], tuple[str, str]] = {}
         self.inlay: dict[tuple[int, int], str] = {}
         self.words: set[tuple[int, int]] = set()
+        self.directions: dict[tuple[int, int], tuple[int, int, str]] = {}
         left = self.viewport['x'] if self.illustrated else 0
         for field, dest in (('signs', self.signs), ('marks', self.marks)):
             for mark in self.look.get(field, []):
@@ -67,6 +68,11 @@ class Places:
                 if word and (x + len(text) - len(text.lstrip()) < left
                              or x + len(text.rstrip()) > left + self.viewport['w']):
                     continue
+                if (field == 'marks' and word and not mark.get('double') and any(c.isalpha() for c in text)
+                        and any(c in '↑←→↓' for c in text)):
+                    # One label for the whole run, including the spaces.
+                    line = x, y, text
+                    self.directions.update(((x+i, y), line) for i in range(len(text)))
                 for i, ch in enumerate(text):
                     dest[x+i, y] = ch, mark['role']
                     if word and field == 'marks':
@@ -126,6 +132,23 @@ class Places:
                 style = Style(style.fg, dim.bg, style.attrs, style.tier) if word else dim
             self.cells[key] = glyph, style
         return self.cells[key]
+
+    def paving(self, at: tuple[int, int], floor: set[int]) -> bool:
+        """Is this tile disclosed pavement without a warning?"""
+        x, y = at[0] - self.viewport['x'], at[1] - self.viewport['y']
+        return (0 <= y < len(self.terrain_indices) and 0 <= x < len(self.terrain_indices[y])
+                and self.terrain_indices[y][x] in floor and at not in self.terrain_hazards)
+
+    def unlettered(self, paint: Paint, at: tuple[int, int]) -> tuple[str, Style]:
+        """Sample the paving before lettering, without disturbing the terrain cache."""
+        x, y = at[0] - self.viewport['x'], at[1] - self.viewport['y']
+        beside = (x, y) in self.terrain_near_walls
+        live = not self.terrain_states[x, y][2]
+        entry = {'id': ':charted-ground', 'plain': True, 'ground_only': True}
+        glyph, style = self.cell(paint, entry, at, roof=False, beside_wall=beside, live=live)
+        if not live and paint.tier == '16' and glyph == '·' and sum(at) % 3 and not beside:
+            glyph = ' '
+        return glyph, style
 
     def _cell(self, paint: Paint, entry: dict[str, Any], at: tuple[int, int], *,
               roof: bool, beside_wall: bool) -> tuple[str, Style]:

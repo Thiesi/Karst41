@@ -1152,6 +1152,26 @@ asks you to keep the carbon. It is an object parameter. I kept
 that field under test and updated the experimental fingerprint
 from `816e8228` to `53d098ac`. The whole recorded walk matched.
 
+### What is under your boots
+
+I put two bodies through directions at five crossings on
+Sodium Row, Clinic Row, Meridian Plaza and Block Street. Hiding
+the words left arrows without destinations. Moving them down
+went through a bench. Always moving up put the arrow into
+Upstairs at the end of NEON STAIR. In the last set I checked
+the actual street and door at 80×24 ANSI, 120×36 in 256 colours
+and 132×50 in true colour. Two directions can now fit at once in
+the Plaza. The camera still omits words cut by its edge.
+
+A regression test crosses and clears the same sign, erases
+one disclosed cell, checks both bodies and the arrow into
+Upstairs and verifies every terminal repaint at all three sizes.
+The staged crossings use the headless server with other traffic
+held out. The original gaps turned up during Finch's walk.
+With the refreshed references, 76 tests passed in 183.44 s.
+That includes the mechanics fingerprint, the two views of a
+Ghost, far signs, roof checks and the street captures.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

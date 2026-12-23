@@ -1,13 +1,14 @@
 """A public skyline over the caller's own, strictly local street plan."""
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from karst41.door import chrome as words, marks
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present import tram
 from karst41.door.present.paint import Paint
+from karst41.door.present.places import for_frame
 from karst41.door.fit import wrap_text
 from karst41.door.present.crowd import foreground
 from karst41.layout import Layout, Rect
@@ -578,6 +579,75 @@ def sight(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) ->
                 buffer.put(px, py, point, style)
 
 
+def crossings(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint,
+              occupied: set[tuple[int, int]], keep: set[tuple[int, int]],
+              floor: set[int], ground: frozenset[str]) -> None:
+    """Let a direction read whole beside the people standing on it."""
+    if plan.pitch != 1 or not (places := for_frame(paint, body)) or not places.directions:
+        return
+    vp = body['viewport']
+    left, top, right, bottom = plan.bounds(vp)
+    ox, oy = plan.origin
+
+    def free(sx: int, sy: int) -> bool:
+        at = sx - ox + vp['x'], sy - oy + vp['y']
+        if (sx, sy) in keep or at in occupied or not places.paving(at, floor):
+            return False
+        mark = places.marks.get(at)
+        # A plain horizontal stripe can carry paint along it. A junction
+        # or arrow keeps its own shape.
+        glyph = buffer.cells[sy][sx].glyph
+        return glyph == '─' if mark == ('─', 'paint') else mark is None and glyph in ground
+
+    def margin(sx: int, sy: int) -> bool:
+        if not left <= sx <= right:
+            return True
+        glyph = buffer.cells[sy][sx].glyph
+        return not glyph.isalnum() and glyph not in '↑←→↓'
+
+    def room(u: int, v: int, width: int) -> bool:
+        return (top <= v <= bottom and left <= u and u+width-1 <= right
+                and margin(u-1, v) and margin(u+width, v)
+                and all(free(sx, v) for sx in range(u, u+width)))
+
+    active = {places.directions[at] for actor in body['actors']
+              if (at := (actor['x'], actor['y'])) in places.directions}
+    for x, y, text in sorted(active):
+        a, b = ox + x - vp['x'], oy + y - vp['y']
+        width = len(text)
+        if not (left <= a and a+width-1 <= right and top <= b <= bottom):
+            continue
+        # The source must have survived terrain, walls and the sight
+        # edge. Never conjure a letter from a partially disclosed word.
+        run = [(a+i, b) for i in range(width)]
+        if (not places.terrain_buffer or any(
+                (sx, sy) in keep or not places.paving((sx-a+x, y), floor)
+                or places.terrain_buffer.cells[sy][sx].glyph not in
+                ({' ', '·'} if ch == ' ' else {ch})
+                for (sx, sy), ch in zip(run, text))):
+            continue
+        variants = [text]
+        if text.startswith('← ') or text.endswith(' →'):
+            # Close up the space at the arrow only as a last resort.
+            variants.append(text.replace('← ', '←').replace(' →', '→'))
+        nudges = (0,) if '↑' in text or '↓' in text else (0, -1, 1)
+        dest = next(((a+dx, b+dy, word) for word in variants for dx in nudges for dy in (-1, 1)
+                     if room(a+dx, b+dy, len(word))), None)
+        if dest is None:
+            continue
+        u, v, word = dest
+        for i, (sx, sy) in enumerate(run):
+            at = x+i, y
+            old = places.terrain_buffer.cells[sy][sx]
+            if at not in occupied and buffer.cells[sy][sx] == old:
+                buffer.put(sx, sy, *places.unlettered(paint, at))
+        for i, ch in enumerate(word):
+            old = places.terrain_buffer.cells[b][a+i]
+            bg = buffer.cells[v][u+i].style.bg
+            buffer.put(u+i, v, ch, replace(old.style, bg=bg))
+        keep.update((sx, v) for sx in range(u-1, u+len(word)+1))
+
+
 def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -> None:
     """Label people and destinations beside them, on otherwise bare ground.
 
@@ -607,6 +677,7 @@ def labels(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         return (at not in occupied and body['tiles'][y][x] in floor
                 and not (step == 2 and (ox + x * 2, sy) in keep))
 
+    crossings(buffer, body, plan, paint, occupied, keep, floor, ground)
     # Give the eye a wider mark to find than the single live @. Both
     # feet must be on bare visible ground, clear of text and objectives.
     me = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
