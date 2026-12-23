@@ -934,8 +934,16 @@ by the session's keymap. Rebinding is therefore a settings change, not a
 client feature.
 
 S10 adds X to cycle equipped weapons, V for abilities, and Z for Ghost
-stealth in both keymaps. Draw / holster (help label "Draw / holster"):
-in the arrows keymap both `D` and `d` draw and holster, as the table's
+stealth in both keymaps. On the experimental street, show a Ghost
+the fitted key on the rule above their name. Keep the time left
+on a pursuit first and the active stance in words. The caller's
+@ turns amber under stealth. Keep it reversed and use its usual
+contrast rules for all other stances. A stance is never a promise
+of invisibility. Only the actor gets feedback on the change and
+a shot or blow that ends it.
+
+The help label is "Draw / holster". In the arrows keymap both
+`D` and `d` draw and holster, as the table's
 capitals mean both cases elsewhere. In the vi keymap `d` does. S23's D
 for bid is a market-screen key, so there's no clash. Draw / holster is
 ignored while a menu or overlay is open (section 4), and a screen's own

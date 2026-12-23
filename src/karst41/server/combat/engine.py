@@ -590,6 +590,8 @@ class Combat:
                 self.game.lesson(player, "fired", True)
             actor.cooldowns["weapon"] = rules.cooldown_deadline(self.clock.now_tick(), seconds,
                                                                actor.cooldowns.get("weapon", 0))
+            if actor.stance == "stealth":
+                self.log(actor, "Your attack breaks stealth.")
             actor.stance = "normal"
             if weapon.melee: actor.stamina -= weapon.stamina
             # The queue can outlive an input frame. Recheck physical safety at impact.
@@ -1291,8 +1293,14 @@ class Combat:
                 player.progress["weapon_slot"] = selected; self.remember(player,actor); self.world.zones[actor.zone].revision += 1; return True
             if name == "stance" or action == "stealth":
                 if player.archetype != "ghost": raise ValueError("Stealth stance requires Ghost.")
-                actor.stance = "normal" if actor.stance == "stealth" else "stealth"
-                self.world.zones[actor.zone].revision += 1; return True
+                if actor.stance == "stealth":
+                    actor.stance = "normal"
+                    self.log(actor, "Stealth off. You straighten up.")
+                else:
+                    actor.stance = "stealth"
+                    self.log(actor, "Stealth on. You cover the print on your wrist. Up close they can see you.")
+                self.world.zones[actor.zone].revision += 1
+                return True
             if action == "interact" or key in ("e","E") or name == "pickup":
                 # pickup is also a typed intent; its selection is the E query.
                 choice = interaction or self.interaction(session, Frame('intent', {'name': 'interact'}))

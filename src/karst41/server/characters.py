@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from karst41.content.loader import ContentTree
+from karst41.hints import binding_name, keymap_named
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickContext
 from karst41.server.players import Player, pack_memory, unpack_memory
@@ -1040,10 +1041,15 @@ class Characters:
         identity = self.identities[session.user_id]
         days = max(0, (self.clock.now_utc() - datetime.fromisoformat(identity["first_decanted_at"])).days)
         equipped = self.combat.weapon(player) if hasattr(self,"combat") else None
+        stealth: tuple[str, ...] = ()
+        if player.archetype == "ghost":
+            keys = keymap_named(self.content.keymaps, session.keymap_id)
+            stealth = keys.bindings.get("stealth", ()) if keys else ()
         return {"name_role": "player_hostile" if player.marked_until and datetime.fromisoformat(player.marked_until) > self.clock.now_utc() else self.content.factions[player.faction].colour if player.faction in self.content.factions else "title",
                 "faction": player.faction, "rank": self.factions.rank_of(session) if hasattr(self, "factions") else "",
                 "name": player.name, "handle": player.bbs_handle,
                 **({"controls": session.controls} if session.controls else {}),
+                **({"stealth_key": binding_name(stealth)} if stealth else {}),
                 "grade": None if self.unread(player.id) else player.grade,
                 "chits": player.chits_hand, "weapon": self.content.items[equipped[0].template].name if equipped else "None",
                 "in_combat": self.clock.now_utc().timestamp()-player.progress.get("last_exchange",0)<combat_rules.COMBAT_SECONDS,

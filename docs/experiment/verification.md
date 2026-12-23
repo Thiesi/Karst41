@@ -1116,6 +1116,24 @@ tests also check a sweep and a false plate, a nested Wake,
 a hit, a completed link, changed size, both keymaps, the
 safety word and leaving the page without sending a key.
 
+### Keeping low
+
+I put two separate callers on Clinic Row at (25, 3) and
+(27, 3), then at (25, 3) and (32, 3). I pressed z, Z and z
+on the Ghost's vi keys. The other player could still see
+the Ghost from two steps. At seven they lost the Ghost in
+both NEARBY and the diagram. Only the Ghost saw the new
+key and the lines in the log. I checked the heat timer
+with the stance still showing. Raising the
+baton kept the stance. The first strike ended it.
+
+I drew 17 views at each of the three usual sizes and
+colour tiers and checked in offline Edge. The first set
+of 20 tests passed in 49.67 s. I changed the wrist line
+to avoid suggesting you give your band up, shortened the
+key label and added a check for the heat timer.
+All 20 passed again in 55.18 s.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

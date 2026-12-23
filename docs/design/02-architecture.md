@@ -584,6 +584,11 @@ S07 adds `me.grade`, `chits`, `lease_days`, `legal_at`, `xp` and
 Signatory XP target (game design §3.4); the field keeps its name. Lease
 days and that XP target are separate visible fields; personhood does not
 remove grade-based protection.
+On the experimental branch a Ghost also gets `me.stealth_key`,
+the label of their bound key. This is a private control, absent
+for other archetypes. The stance on the caller's own actor still
+drives the display. No second flag, sight query or indication
+of who could see them.
 `WakeView.body` is `{kind: "menu" | "text", body, stage, hint}`. The nested
 body uses the existing menu/text renderer and input contract. Art remains
 the S33 extension. A name prompt shows its BBS-derived default; an empty

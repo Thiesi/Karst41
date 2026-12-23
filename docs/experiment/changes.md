@@ -3065,3 +3065,18 @@ contact, a guard's warning and the charge on the copper come
 through while you read. No saved map, name or warning to
 carry over to another caller. The main panel can say Clinic,
 Sodium or Block and still fit the whole safety word.
+
+## A Ghost on Clinic Row
+
+At the bar and back in the ward I pressed Z and saw nothing.
+The street already knew how close a patrol had to come. Now
+a Ghost can see the key above their name, the change in their
+own @, the word STEALTH and what a strike costs them. Try it
+next to another caller, then across the street. A pursuit still
+counts down while you keep low.
+
+The server supplies a key to that caller and a line in their
+own log. The door reads the stance on their own actor. Nobody
+gets the position of a hidden observer, a roll against a patrol,
+or a guarantee of safety. No change to range, skill, aggression,
+the time of an attack or who can use the stance.

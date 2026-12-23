@@ -108,6 +108,8 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         line = 'This guide closes when the tram leaves. Esc returns you to the queue.'
     elif fight:
         line = 'The city keeps moving while you read. Esc returns you to the action.'
+    elif not direction and (sneak := me.get('stealth_key')):
+        line = sneak + '   Stealth cuts the range at which you are seen. An attack ends it.'
     safety = str(me.get('safety') or '').upper()
     art = '' if fight else place.get('scene') or me.get('zone', '')
     # The current plate may have travelled with this view. Subsequent

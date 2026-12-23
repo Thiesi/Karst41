@@ -302,7 +302,8 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
         self = entry.get('role') == 'player_self'
         glyph = actor_shape(entry)
         jacked = entry.get('jacked', False)
-        role = entry.get('role', 'npc_neutral')
+        role = ('paper_light' if self and entry.get('stance') == 'stealth'
+                else entry.get('role', 'npc_neutral'))
         style = paint(role, bold=True, reverse=self or relation.get(entry['id']) == '!')
         if jacked:
             style = paint.jacked(paint(role))  # Jacked beats hostile/self: never reverse.
@@ -622,7 +623,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     # fitted together once all are known, so a short form never collides.
     names: list[tuple[int, int, str, int, Style, str]] = []  # x, y, name, budget, style, kind
     nearby = body.get("nearby", [])
-    actors = {a['id']: a for a in body.get('actors', [])} if nearby else {}
+    stealth_key = me.get('stealth_key')
+    actors = {a['id']: a for a in body.get('actors', [])} if nearby or stealth_key else {}
     here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
     others = street.passers(body) if nearby else []
     suffixes: dict[int, str] = {}
@@ -772,10 +774,21 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                 buffer.put(x + 1, limit - 1, truncate(action, w - 1), paint("log_danger", bold=True))
     elif live:
         street.below(buffer, body, layout, paint, y, limit)
-    if heat := street.heat_time(me):
+    heat = street.heat_time(me)
+    if stealth_key and here and here.get('stance') == 'stealth':
+        # The stance above the name belongs to the viewer alone. Never
+        # describe them as invisible, even with no visible neighbours.
+        if heat:
+            chrome.rule(buffer, layout, paint, vy - 1)
+            buffer.put(x + 1, vy - 1, 'HEAT ' + heat, paint('log_danger', bold=True))
+            buffer.put(x + w - 8, vy - 1, 'STEALTH', paint('paper_light', bold=True))
+        else:
+            chrome.rule(buffer, layout, paint, vy - 1, 'STEALTH   ' + stealth_key + ' stop', 'paper_light')
+    elif heat:
         chrome.rule(buffer, layout, paint, vy - 1, 'Wardens ' + heat, 'log_danger')
     else:
-        chrome.rule(buffer, layout, paint, vy - 1)
+        offer = stealth_key + ' stealth' if stealth_key and not body.get('boarding') else ''
+        chrome.rule(buffer, layout, paint, vy - 1, offer)
     name = clean_text(str(me.get("name", me.get("handle", ""))))
     room = w - 6  # The grade sits at the right (2.4 item 7).
     # UI 6 (#261): the handle shows whole or not at all; the full handle
