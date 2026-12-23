@@ -2574,3 +2574,54 @@ A child has been at the ticket with a pencil. The cuts in the bench
 come away on paper. The wire lets you feel the trains in your
 teeth. A particular introduction gets you one more thing to hold
 up to the light. You can carry on working without any of this.
+
+## Bring it back with you
+
+[Tallow](walk-fifteen.md) was the first Cantor I took past all three
+back booths. I had a lovely question to take to Vesper and a song
+for the bedside. I had also been getting by on things I knew from
+writing the game.
+
+I went right at a desk because the paint told me to. Now the line
+turns the corner. The card tells you what will happen to your own
+standing and the Cantor's first kit names both songs. With Pick
+running on the wire, B cancels it before you can leave. I made
+that explicit. Coming out, I could ask about a gloved finger but
+the comma picked out the outfitter first. If you have the
+page and can see Bea, you can pick her out.
+
+A listener in the Quarter Tone now asks you to send someone a song.
+For one voice it starts with a spoon against the jaw. It can come
+back on the public line. You can also find out where in Three to sit
+with the hole in your lease. Just outside, the first warning on the
+Row makes clear that the bar will turn you away.
+
+When you have a handful of papers, Q then J opens where the last one
+went in. Flip straight over to the thumb marks with P. A new page
+can arrive while you're reading. The service follows the one you had
+open. N still brings up the last print.
+
+If you go all the way home, try the doctor again. Now you have a different
+question to ask her after meeting Vesper. You can put a thumb on
+something, or take it away, and see what she does the next time.
+Look at the cup in the picture as you leave. Hearing somebody else
+got paid on a shared job is no proof of a meeting.
+
+I also listened to the words under the pictures. Ilse was telling
+the player about her hands as if she were in the third person.
+A reply can now be an action in the log. It keeps its place in
+history and gives the space back while you're reading those words
+on the page. That applies to a listener's hands too.
+
+Vesper has eight other things she can write. She tries a finger
+through the loose loop. She notices a tear in the paper. If you
+went looking for the man on the late shift she can answer his
+question in the words she chooses for you. The fourth slip can tell
+you what became of the flower. Test two members of a crew who both
+earned the wage. One took a little longer on the stairs. Only one
+comes home with a line about the string.
+
+The choice is part of the payment. Vesper can hear your answer
+afterwards, but she won't be able to change what you kept. You can
+see the proof under Done. Each copy still has the same number of
+paragraphs.

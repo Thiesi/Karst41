@@ -73,6 +73,10 @@ All used separate development data. Nobody else was asked to play.
   43. Both finished all four jobs. One had to take the third
   a second time for pay. Both left normally. I closed the node,
   drained the service and discarded the private installation.
+* [Tallow](walk-fifteen.md) on `b3043b9a`. Fresh Cantor. 52 minutes
+  through four jobs and back to the bed, including the third note,
+  at 120 by 36 over the private NetBBS node. I checked the text of
+  325 views, opened 200 in the offline BBS terminal and kept 109.
 
 ## Native checks with fixtures
 
@@ -565,6 +569,49 @@ seeds the replies to the three regulars. Every move succeeded.
 Largest server delta here was 4,295 bytes. This exercises the
 thresholds between illustrations. It is a different walk from the
 54 combinations above.
+
+### After the third note
+
+Focused reruns overlap. These are counts of checks within each run.
+
+* Waking and naming had six old references and 139 passes. On a
+  finished character the card now offers P once taken. I compared
+  both reference sizes and the colours at all three depths. There
+  were two fewer letters and hence two more padding cells. All
+  six are in the next 68 passes. The range, nurse and walking
+  checks passed 69 after I accounted for stopping a walk.
+* Meeting and desk checks passed 114, then 111 with the drawings.
+  I looked at 27 ward studies through the BBS terminal. The
+  narration test reached for a delivery ID on an unrelated log
+  line. Four failed, 70 passed. With the lookup confined to lines
+  with an ID, and a negative check for invalid speakers, 75 passed.
+* The longer song and booth run passed 186. An older assertion
+  about the forecast lacked the wire in Three. I added both the
+  line and its condition. 128 passed on the next run. Four street
+  references differed. `35ec7338` had changed how the terminal
+  paints a two-colour cell. Comparing all six presented frames
+  found **586** half blocks turned over with both colours exchanged,
+  and **148** unused foregrounds on blank cells. All other glyphs,
+  colours and attributes matched. The basic palette was unchanged.
+  I updated just those four pairs. All twelve street references
+  passed again without the update flag in the journal run.
+* 131 passed there. The exact list of Stair C replies lacked
+  the string loop. Another 77 passed with the loop included, which
+  exposed the same omission from the test's list of recorded
+  answers. I checked the text and the kind separately. All 20
+  journal and stair checks passed, including the old greeting set.
+
+* In a check of eight different pay slips, six new assertions read
+  into the art column between lines of text. 71 passed. I checked
+  every paragraph down the paper column itself on 48 rendered
+  screens. I shortened the last line to keep the word "zero"
+  together with the thought before it. The revised tests check
+  every word, the worker and the payment at six sizes. There was
+  one more discrepancy in the tests. The standing bonus uses
+  nonbreaking spaces before wrapping. I accounted for that on the
+  expected side too. All 77 checks passed, including settlement
+  after a failed payment, two versions of the same receipt and
+  the archived copy after another conversation.
 
 ## Size and framing
 
