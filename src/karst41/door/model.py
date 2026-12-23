@@ -41,6 +41,7 @@ class Display:
         self.plan_only = False
         self.platform_page = 0
         self.observing: str | None = None
+        self.hand_turn: int | None = None
         self.directions: Directions | None = None
         self.street_id = ''
         self.paint = Paint(self.palette)
@@ -114,6 +115,7 @@ class Display:
         self.danger_release()  # Keep the outgoing zone view's stamp (#253).
         old_hit = self.body.get("me",{}).get("hit_serial")
         old_zone = self.body.get("me", {}).get("zone")
+        old_study = self._study() if self.hand_turn is not None else None
         data = frame.data
         result: list[Frame] = []
         if frame.type in ('welcome', 'bye', 'prompt', 'toast'):
@@ -224,6 +226,9 @@ class Display:
                                or old_zone != self.body.get('me', {}).get('zone')
                                or self.observing not in street.choices(self.body)):
             self.observing = None
+        if self.hand_turn is not None and (frame.type in ('welcome', 'bye', 'prompt')
+                                            or not old_study or old_study != self._study()):
+            self.hand_turn = None
         # The last body's safety and threat facts; both renderers' page
         # headers read them (#316 batch 2b). A Wake that reports a safety is
         # the record opening over the body standing in the hall
@@ -416,7 +421,12 @@ class Display:
             label = ' focus mark' if foot.get('close') else ' walk to mark' if foot['mark'] else ' places'
             groups.append(foot['key'] + label)
         if key := bound_key(self.keymap, self.selected_keymap, 'contracts'):
-            groups.append(key + ' jobs')
+            jobs = key + ' jobs'
+            if (study := objective.get('inspect')) and not ways and not street.tactical(body):
+                long = jobs + ' → H ' + study
+                if display_width('  '.join([*groups, long])) <= width:
+                    jobs = long
+            groups.append(jobs)
         if self._observe_key() and street.choices(body):
             groups.append(', people')
         groups.append('? help')
@@ -491,9 +501,19 @@ class Display:
                        if mapping['id'] == self.selected_keymap
                        for keys in mapping.get('bindings', {}).values())
 
+    def _study(self) -> dict[str, Any] | None:
+        if self.kind != 'menu' or not self.presentation or not self.connected:
+            return None
+        study = self.body.get('study')
+        if (study and (self.body.get('jack_key') or '').lower() != 'h'
+                and not any(a['key'].lower() == 'h' for a in self.body.get('actions', ()))):
+            return study
+        return None
+
     def refused(self, reason: str) -> None:
         self.connected = False
         self.local = self.prompt = self.key_prompt = None
+        self.hand_turn = None
         self.kind, self.body = "text", {"title": "DISCONNECTED", "lines": [
             "You are barred from the city." if reason == "banned" else "You cannot enter the city.",
             "Press any key to leave."], "page": 1, "pages": 1}
@@ -614,6 +634,18 @@ class Display:
                 and not effective_body.get("me", {}).get("channel")):
             return [Frame("intent", {"name": "target_clear", "args": {}})]
         if effective_kind == "menu":
+            if study := self._study():
+                if self.hand_turn is not None:
+                    if (key.lower() in ('h', 'escape', 'b')
+                            or key == 'enter' and self.hand_turn == len(study['turns']) - 1):
+                        self.hand_turn = None
+                    elif key in ('left', 'up', 'right', 'down', 'enter'):
+                        step = -1 if key in ('left', 'up') else 1
+                        self.hand_turn = (self.hand_turn + step) % len(study['turns'])
+                    return []  # Never operate the menu hidden under a close-up.
+                if key.lower() == 'h':
+                    self.hand_turn = 0
+                    return []
             if key == effective_body.get("jack_key"):
                 return [Frame("intent", {"name": "lat.jack_out", "args": {}})]
             if key in ("escape", "b", "B"):
@@ -760,7 +792,7 @@ class Display:
         route = shown.get('objective') or (shown.get('lesson') or {}).get('trip')
         return bool(self.confirm_exit or self.prompt or self.key_prompt
                     or shown.get('me', {}).get('channel') or shown.get('hazards')
-                    or not self.notice_hold and (shown.get('exchange_board')
+                    or not self.notice_hold and (shown.get('exchange_board') or shown.get('study')
                                                  or route and shown.get('street'))
                     or (shown.get('target') or {}).get('relation') in ('hostile', '!')
                     or any(line.get('kind') in ('danger', 'combat')
@@ -838,6 +870,11 @@ class Display:
                                          fit_all=True, primary=True, escape=escape)
             elif self.local is not None and not primary:
                 hint = 'PgUp/PgDn pages    Esc/B back    Ctrl-X leave'
+            elif not primary and self.local is None and (study := self._study()):
+                if self.hand_turn is not None:
+                    hint = '←→ turn   Esc/B put back   Ctrl-X leave'
+                else:
+                    hint = f"H  {study['turns'][0][0]}   Esc/B back   ? help   Ctrl-X leave"
             elif (shown_kind == 'menu' and not primary and self.local is None
                   and (shown.get('kit') or {}).get('mode') == 'unit'):
                 hint = '? help  ↑↓ choose drone  T sends it to your current target'
@@ -898,6 +935,11 @@ class Display:
                 if (self.kind == 'wake' and self.body.get('stage') == 'name'
                         and self.prompt and self.prompt.id.startswith('wake:')):
                     body = {**body, '_draft': self.prompt.text}
+                if study := self._study():
+                    if self.hand_turn is not None:
+                        body = {**body, '_turn': self.hand_turn, 'title': study['name']}
+                    else:
+                        body = {**body, '_in_hand': 'H ' + study['turns'][0][0]}
                 if kind == 'zone':
                     if body.get('street'):
                         body = {**body, '_plan_only': self.plan_only and not self.observing and not self.platform_page,

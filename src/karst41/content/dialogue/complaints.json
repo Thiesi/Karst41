@@ -114,6 +114,12 @@
       "required": true
     },
     {
+      "id": "corner",
+      "text": "Don't you dare. Close your eyes. Run a finger along a drawer full of names. Which one do you stop at? Somebody wants you found.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "form",
       "text": "Blue form for a part that doesn't work. White for a part you didn't get. You can have both.",
       "when": [],
@@ -121,6 +127,18 @@
     }
   ],
   "offers": [
+    {
+      "kind": "tell",
+      "label": "Show the folded corner",
+      "hotkey": "k",
+      "asks": "Should I smooth this out?",
+      "ref": "corner",
+      "when": [
+        "contract_stage vesper-night-envelope 1",
+        "has_item story_vesper_envelope",
+        "not_told complaints corner"
+      ]
+    },
     {
       "kind": "tell",
       "label": "File a missing part",

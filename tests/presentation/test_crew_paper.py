@@ -243,6 +243,9 @@ def test_two_hands_at_the_hatch_and_an_empty_hand_at_the_bar(tree: ContentTree) 
     t.key(t.two, 'q')
     assert "In hand: Vesper's parcel." in t.words(t.one)
     assert 'Empty-handed' in t.words(t.two) and 'Parcel shelf, Block Street' in t.words(t.two)
+    assert t.board(t.one)['study']['reader'] == 'Lune界'
+    assert 'study' not in t.board(t.two)
+    assert 'inspect' not in body['objective']
     assert 'Escort' in t.picture(t.two)
     t.key(t.one, 'b')
     t.key(t.two, 'b')

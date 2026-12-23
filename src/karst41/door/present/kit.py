@@ -121,6 +121,8 @@ def inspect(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
     number = f"{selected + 1} / {len(rows)}"
     lines = description(data, rows[selected]['cells'], b)
     touch = wrap_text(data.get('handling', ''), b)
+    if (prompt := body.get('_in_hand')) and display_width(prompt) <= b:
+        touch.append(prompt)
     if len(lines) > height - 2 or display_width(header) + len(number) + 2 > width:
         return False
 
@@ -165,6 +167,6 @@ def inspect(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint)
         y += 1
     if include:
         for i, line in enumerate(touch, y + 1):
-            buf.put(right, i, line, paint('log_speech'))
+            buf.put(right, i, line, paint('key_text' if line == prompt else 'log_speech'))
     buf.put(left + (width - display_width(keys)) // 2, bottom, keys, paint('key_text'))
     return True

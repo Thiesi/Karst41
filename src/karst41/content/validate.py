@@ -34,6 +34,7 @@ from karst41.door.cells import display_width as text_width
 from karst41.door.fit import TALK_LABEL_CELLS, TALK_LINE_ROWS, wrap_text
 from karst41 import truce_text
 from karst41.layout import card_detail_fits, compute
+from karst41.picture import problems_with
 from karst41.npc_presentation import channels as npc_channels
 
 __all__ = ["Problem", "validate", "exit_warnings", "route_door_warnings", "door_wall_axis", "main"]
@@ -1450,6 +1451,31 @@ class _Validator:
 
     # --- items --------------------------------------------------------------
 
+    def check_study(self, owner: tuple[str, str], study: s.Study) -> None:
+        """One private strip. Budget it for the shortest, narrowest page."""
+        picture = study.picture
+        for problem in problems_with(picture):
+            self.report(*owner, 'study: ' + problem)
+        if (picture.schema != s.CONTENT_SCHEMA or len(picture.rows) != 78
+                or any(len(row) != 40 for row in picture.rows)
+                or picture.small or picture.night or picture.foreground or picture.cutout
+                or len(picture.inks) > 24 or len(picture.lettering) > 12
+                or any('{' in text and text.rstrip() != '{name}' for _, _, text, *_ in picture.lettering)):
+            self.report(*owner, 'study needs three 40 by 13 stills, up to 24 inks and 12 labels or names')
+        if len(study.turns) != 3:
+            self.report(*owner, 'study requires three turns')
+        for action, _ in study.turns:
+            if not action.isascii() or not action.isprintable() or not action.strip() or len(action) > 22:
+                self.report(*owner, 'study action needs 1 to 22 printable ASCII characters')
+        for text in [study.invitation, study.memory, *(line for _, line in study.turns)]:
+            if (not text.isascii() or not text.isprintable() or not text.strip()
+                    or len(text) > 120 or len(wrap_text(text, 30)) > 4):
+                self.report(*owner, 'study captions need 1 to 4 lines of 30 cells each')
+        self.ref('dialogue', study.speaker, owner, 'study speaker')
+        speaker = self.t.dialogue.get(study.speaker)
+        if speaker and not any(o.kind == 'tell' and o.ref == study.reply for o in speaker.offers):
+            self.report(*owner, 'study must refer to a reply this speaker can give')
+
     def check_items(self) -> None:
         from karst41.server.quality import validate_policy
         for iid, item in self.each("items"):
@@ -1457,6 +1483,8 @@ class _Validator:
             owner = ("items", iid)
             if item.illustration:
                 self.ref("pictures", item.illustration, owner, "illustration")
+            if item.study:
+                self.check_study(owner, item.study)
             if item.handling and (not item.handling.isprintable() or item.handling != item.handling.strip()
                                   or text_width(item.handling) > 85):
                 self.report(*owner, "handling is one printable line up to 85 cells")

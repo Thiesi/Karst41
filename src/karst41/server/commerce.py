@@ -813,6 +813,7 @@ class Commerce:
                 actions = [{"key":k,"label":v} for k,v in (("q","equip"),("f","slot"),("e","equipment"),("s","secure"),("d","drop"),("x","split"),("u","use"))]
         screen.cursor = max(0, min(screen.cursor, len(rows)-1))
         card = None
+        study = None
         if rows and screen.kind in ("inventory", "equipment", "slots", "cache", "vendor"):
             mode = ("sell" if screen.sell else "buy") if screen.kind == "vendor" else screen.kind
             row = rows[screen.cursor]
@@ -843,6 +844,8 @@ class Commerce:
             if template:
                 selected_item = self.items.get(selected)
                 detail += "\n" + quality_detail(template, selected_item.quality if selected_item else 1)
+                if screen.kind == "inventory" and selected_item:
+                    study = kit.study(player, selected_item, template)
                 if (screen.kind == "inventory" and selected_item and selected_item.mission is None
                         and (template.drug or template.class_ == "consumable")
                         and template.requires_archetype in (None, "", player.archetype)):
@@ -865,6 +868,7 @@ class Commerce:
                 card["change"] = change
                 detail = change + detail
         return {**menu(title, rows, screen.cursor, detail, "Esc/B returns"), "actions": actions,
+                **({"study": study} if study else {}),
                 **({"kit": card} if card is not None else {}), "page": 2 if screen.sell else 1}
 
     def tick(self, ctx: TickContext) -> None:

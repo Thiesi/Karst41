@@ -118,6 +118,11 @@ On the last one, **P** turns it over. Write a line with Enter.
 Try **G** there for directions if you know the way. At the other
 end look for a face with **,** and take the copy over.
 
+If you're carrying a delivery, look at its order on **Q** or select
+the item in **I**. Where you see **H**, try it. Enter follows your
+hand, the arrows go both ways and Esc puts it away. The seal holds.
+There's time to ask someone about what you find.
+
 ## A persistent local NetBBS door
 
 Use a private development checkout of NetBBS and a **new empty**

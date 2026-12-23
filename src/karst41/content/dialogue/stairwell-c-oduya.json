@@ -147,6 +147,12 @@
       "required": true
     },
     {
+      "id": "loop",
+      "text": "Here, let me put my finger through. Feel how light it is now? We do that on the stairs. Saves the other person having to ask.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "oduya-default",
       "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
       "when": [],
@@ -154,6 +160,18 @@
     }
   ],
   "offers": [
+    {
+      "kind": "tell",
+      "label": "Show her the loop",
+      "hotkey": "s",
+      "asks": "There's a loop tucked in here. What's it for?",
+      "ref": "loop",
+      "when": [
+        "contract_stage vesper-first-thing 3",
+        "has_item story_stuck_door_package",
+        "not_told stairwell-c-oduya loop"
+      ]
+    },
     {
       "kind": "ask",
       "label": "Ask about the silver packet",

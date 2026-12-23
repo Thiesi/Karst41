@@ -1,6 +1,6 @@
 """An inspection at the counter or in the caller's own bag (Game 5.4, 8)."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from karst41.content.schema import HymnTemplate, ItemTemplate
@@ -8,6 +8,17 @@ from karst41.server.inventory import Inventory, quick_item
 from karst41.server.items import ItemInstance, cooldown_line, protection
 from karst41.server.players import Player
 from karst41.server.world.actors import Actor
+
+
+def study(player: Player, item: ItemInstance, template: ItemTemplate) -> dict[str, Any] | None:
+    """A close-up travels with its carrier, never in the welcome or a crew view."""
+    view = template.study
+    if (not view or not item.mission or item.owner != player.id or item.id not in player.inventory
+            or item.template != template.id):
+        return None
+    heard = view.reply in player.progress.get("told", {}).get(view.speaker, ())
+    return {"name": template.name, "reader": player.name, "picture": asdict(view.picture),
+            "turns": view.turns, "note": view.memory if heard else view.invitation, "heard": heard}
 
 
 def serving(inventory: Inventory, player: Player, tid: str) -> str | None:

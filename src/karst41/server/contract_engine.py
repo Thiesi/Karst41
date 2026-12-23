@@ -241,10 +241,14 @@ class Contracts:
                         body['objective']['next_action'] = ('Wait by ' if where.beside else 'Walk to ')+name
                     elif len(waiting) < count:
                         body['objective']['next_action'] = f'Meet the rest ({len(waiting)} left)'
-                if (len(instance.roster) > 1 and stage.target.zone
-                        and self.actions.empty_delivery(self.game.players[session.player_id], instance, stage)):
-                    place = self.content.zones[stage.target.zone].meta.name
-                    body['objective']['next_action'] = f'Meet at {place} / Q shows pickup'
+                if (stage.verb == 'fetch' and stage.completion == 'delivered'
+                        and stage.target.zone and self.content.contracts[instance.template].signing):
+                    if self.actions.empty_delivery(self.game.players[session.player_id], instance, stage):
+                        if len(instance.roster) > 1:
+                            place = self.content.zones[stage.target.zone].meta.name
+                            body['objective']['next_action'] = f'Meet at {place} / Q shows pickup'
+                    elif (need := self.actions.required(stage)) and (study := self.content.items[need].study):
+                        body['objective']['inspect'] = study.turns[0][0]
                 # The holder knows the slot. Its state is live information
                 # only while the door is actually visible.
                 if (where.beside and (release := self.actions.slot(actor, instance))

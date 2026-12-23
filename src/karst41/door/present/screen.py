@@ -11,7 +11,7 @@ from karst41.door.present import atlas, chrome, crew, exchange, handbook, journa
 from karst41.door.present.paint import Paint
 from karst41.door.views import render_text
 from karst41.door.views.lattice import render_lattice
-from karst41.door.present import hymnal, network
+from karst41.door.present import hymnal, in_hand, network
 
 
 def flow(lines: list[object], width: int) -> list[str]:
@@ -338,6 +338,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         tram.ride(buffer, layout.full_text_area, body, paint)
     elif kind == 'lattice':
         render_lattice(buffer, body, layout, paint.palette, field=network.Field(paint))
+    elif kind == 'menu' and '_turn' in body and body.get('study'):
+        in_hand.draw(buffer, layout.full_text_area, body, paint)
     elif kind == 'menu' and body.get('journal') and journal.render(buffer, body, layout, paint):
         pass
     elif (kind == 'menu' and (body.get('keepsake') or body.get('still'))

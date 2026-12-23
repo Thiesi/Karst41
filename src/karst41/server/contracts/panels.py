@@ -10,6 +10,7 @@ from typing import Any
 from karst41.content.schema import ContractTemplate, Inscription, Keepsake
 from karst41.hints import keymap_named, resolve_keys
 from karst41.layout import compute as screen_layout, paper_lines
+from karst41.server import kit
 from karst41.server.contracts import crew_paper, postings
 from karst41.server.contracts.engine import Instance, Payment, target_key
 from karst41.server.contracts.requirements import describe as describe_requirement
@@ -960,6 +961,14 @@ class Panels:
                 body['stub'] = detail
                 body['hand'] = next((i for i, line in enumerate(detail)
                                      if line in job.signing.notes.values()), None)
+                if (panel.tab == 'jobs' and not panel.handler and not panel.brief
+                        and current.state == 'active' and session.player_id not in current.withdrawn):
+                    person = self.game.players[session.player_id]
+                    delivery = self.owner.actions
+                    need = delivery.required(current.stages[current.index].stage)
+                    if need and (item := delivery.carried(person, current.id, need)):
+                        if study := kit.study(person, item, self.owner.content.items[need]):
+                            body['study'] = study
                 if (panel.tab == 'jobs' and not panel.handler and not panel.brief and len(rows) == 1
                         and current.state in ('active', 'complete')
                         and session.player_id not in current.withdrawn):

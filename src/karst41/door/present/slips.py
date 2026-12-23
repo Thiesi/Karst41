@@ -167,6 +167,8 @@ def sheet(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
     worker = order['worker']
     name = body['illustration']
     verbs = key_row(body['actions'], 'back', 1000)
+    if (prompt := body.get('_in_hand')) and display_width(prompt + '  ' + verbs) <= area.width:
+        verbs = prompt + '  ' + verbs
     done, steps = order['done'], order['steps']
     art = paint.pictures.whole(name, area.width - 55, area.height - 5)
     if not art:

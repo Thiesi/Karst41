@@ -1033,6 +1033,19 @@ class SalvageRules:
 
 
 @dataclass(frozen=True)
+class Study:
+    """Three views of a delivery. A saved reply changes the last caption."""
+
+    picture: Picture
+    turns: tuple[tuple[str, str], ...]
+    """An action and the result of taking it, top to bottom on the strip."""
+    speaker: str
+    reply: str
+    invitation: str
+    memory: str
+
+
+@dataclass(frozen=True)
 class ItemTemplate:
     id: str
     name: str
@@ -1066,6 +1079,7 @@ class ItemTemplate:
     """A two-size scene for a counter with just this dish on sale."""
     taste: str = ""
     """A single private line, after eating or drinking the item."""
+    study: Study | None = None
 
 
 ITEM_BLOCKS: dict[str, str] = {

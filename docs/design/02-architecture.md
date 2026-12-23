@@ -550,6 +550,23 @@ existing order, duration, page break, signature, reply and claim checks
 still apply. For both solo and crew jobs use the actual delivery check
 before saying whether a copy is in hand.
 
+The private inventory row or current signed delivery can carry a
+`study`. Check custody, the binding to the job for Q and the selected
+item for I. Send three pairs of verbs and descriptions, the item and
+reader names and just one caption. Select the caption from the
+reader's saved conversation. The accompanying strip uses the public
+picture grammar as plain rows, 40 columns by 78 scanlines, up to 24
+inks and 12 labels. The only substitution allowed is the reader's own
+name. Keep it out of the welcome. The street objective can suggest
+the first gesture to the person carrying the item.
+
+H turns the thing over locally. Arrows turn it both ways. Enter
+follows the caption and finally puts it away. Do not send menu keys
+through the picture or write its page back into a server revision.
+Close it on a change of object, loss of custody or a server prompt.
+Nothing has been opened, given away or learnt by looking. Talking
+in person uses the usual private, committed reply.
+
 The crew panel may supply a guard's own reading, on foot and in
 direct sight of the guarded body. It is absent for a private or
 inaccessible crewmate or another instance of the Silt. A guard
