@@ -140,7 +140,7 @@ comparison were in progress.
 
 ### How many people are playing?
 
-The owner's 22 December target is **five to eight simultaneous
+The owner's initial target is **five to eight simultaneous
 players**. Use 40 ms p99 as a goal for that audience. Keep the
 sixteen-player trial as a stress test. Taking longer there calls
 for examining queueing and recovery. No concurrency level permits
@@ -287,6 +287,67 @@ the private apartments, interlocks and market race. A separate
 walk through the calculations used 720 fields of view across
 the ten maps, with doors and changes to the floor. All 94,224
 visible cells agreed with the independent reference.
+
+### Survey rows and the frame limit
+
+On the same busy walk I tried carrying forward the size of an
+edited row when only integers changed. The service counts the
+changed digits. It can measure the rest of the small fields
+together. Edits like a number becoming a Boolean need a recount.
+
+| Build | People | Cells | p50 | p95 | p99 | Max |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `0734c5bc` | 5 | 80 × 24 | 20.987 | 25.076 | 26.717 | 27.038 |
+| `0734c5bc` | 5 | 132 × 50 | 37.789 | 72.767 | 83.605 | 97.927 |
+| `0734c5bc` | 8 | 80 × 24 | 32.576 | 37.474 | 39.486 | 46.723 |
+| `0734c5bc` | 8 | 132 × 50 | 33.390 | 37.098 | 40.404 | 40.661 |
+| `0734c5bc` | 16 | 80 × 24 | 58.784 | 69.003 | 71.652 | 77.038 |
+| `0734c5bc` | 16 | 132 × 50 | 62.173 | 71.298 | 75.688 | 77.215 |
+| `repeat` | 8 | 132 × 50 | 32.910 | 38.253 | 40.098 | 40.753 |
+| `repeat` | 5 | 132 × 50 | 22.089 | 26.098 | 27.389 | 31.551 |
+| `repeat 2` | 5 | 132 × 50 | 20.938 | 25.631 | 27.430 | 29.365 |
+| `repeat 2` | 8 | 132 × 50 | 31.945 | 37.378 | 39.446 | 63.884 |
+
+These too matched `f7df11ab` in frames, steps and health. Five
+had a long slow stretch on the larger screen. I ran it again,
+first after eight and then before eight. All three sets of
+readings are here. The reason for that stretch is unknown.
+Eight on that screen is close to the target, either side of it
+on repeat. At sixteen I would expect the delay to be perceptible.
+I'm keeping that figure as a stress reading. There is no reduction
+in the city, its people or their activity at any of these counts.
+
+I also tried 12,000 pairs of values including 11,755 edits,
+1,715 frame decisions and 2,400 successive grid publications.
+In the last group I refused occasional writes and changed scope.
+The changes, frame choices and 256 KiB boundary agreed with
+the separate encoder. This check is local. The committed tests
+also exercise mixed types, escaped keys and nonfinite numbers.
+
+### The supper guest and the walking record
+
+I replayed all twenty S43 cases on `916083f2` and `0734c5bc`.
+The first build reproduced the previous references. Inputs,
+successful moves and the caller's position and health at every
+step matched across the change. Twelve cases were identical
+in both measured hashes. I checked the rest frame by frame.
+
+* Central has a different line through the barriers. In Wake Hall
+  another stripe leaves the cards. The Halo has new fittings,
+  lamps and numbered booths. Only the appearance fields changed
+  in these six cases. All the transmitted updates still matched.
+* In the lobby there's a new sign at the table. The other change
+  in the view is the residents. The extra inhabitant changes
+  their positions over time, the order in which the caller
+  sees them and the revisions. I ran both cases again with
+  the new host omitted in a local fixture. Every measured
+  update matched. Replacing just the sign then gave the same
+  100 full views as before.
+
+I've changed eight full view digests and two update digests in
+[the experiment](street-views.json). Nobody's route, health or
+input count can be overridden there. The S43 files in operations
+remain unchanged.
 
 ### Through the BBS
 
