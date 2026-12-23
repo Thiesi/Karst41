@@ -663,6 +663,12 @@ I ran these traffic samples with the test suite stopped.
 The variation across runs is much larger than the apparent
 benefit of many individual code changes.
 
+I saw a second unexpected chat prompt during the approach to a
+market desk. The service had it pending before the driver's next
+movement. See the [five- and eight-person
+rehearsals](audience.md) for this and the separate measurements
+from key press to a complete frame in the caller's hands.
+
 ### A last item on the shelf
 
 In the [market race](../../tests/server/test_market_rush.py)
@@ -674,6 +680,17 @@ views. At eight I also failed the first attempted sale. The next
 buyer could still complete it. I checked the committed balances
 after reopening the store. A slow step does not give a second
 person the purchase.
+
+I also ran [a live counterpart](audience.md#one-item-seven-hands)
+at five and eight desks on the pinned build. It checks the amounts
+on the actual terminal, several confirmations without retries,
+a lost connection and collection after restarting the service.
+The [record](first-play-field.json) gives the observed outcomes
+and distinguishes the stopped attempt. I used separate local
+helpers for the first trials and for the disconnected caller's
+return. The [combined check](../../scripts/check_connected_market.py)
+and [movement check](../../scripts/measure_connected_keys.py)
+are on the review branch.
 
 ### Drawing a moving street
 

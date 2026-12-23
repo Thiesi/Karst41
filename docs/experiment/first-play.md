@@ -107,49 +107,40 @@ A few things can affect that first impression.
 ## Before inviting regular callers
 
 **I'd wait before opening it to five to eight regulars.**
-Five looks feasible here. Eight missed the 40 ms p99 goal
-in every completed sample. I ran four pairs of local native
-sessions. Three samples were about 85 seconds per group, one
-was four minutes per group. These are server steps. They exclude
-the round trip from a key to a painted terminal.
+On this development machine the pacing varied considerably,
+even at five. The table shows server step p99. The first
+[rehearsal](connected-92726e9d.json) and [three
+repeats](native-first-play.json) used the same routes. The
+[six-minute check](audience.md) changed the first caller's walk
+to time the wait for each visible step at Central.
 
-| Callers | p99 range | Samples meeting 40 ms | Steps over 40 ms | Missed tick boundaries |
+| Callers | First four runs | Runs within 40 ms | Six-minute run | Key to visible move, p99 |
 | ---: | ---: | ---: | ---: | ---: |
-| 5 | 28.6–44.6 ms | 2 of 4 | 33 of 4,947 | 6 |
-| 8 | 42.2–70.6 ms | 0 of 4 | 419 of 4,955 | 6 |
+| 5 | 28.6–44.6 ms | 2 of 4 | 66.6 ms | 360 ms |
+| 8 | 42.2–70.6 ms | 0 of 4 | 105.3 ms | 527 ms |
 
-The [first rehearsal](connected-92726e9d.json) and the [three
-repeats](native-first-play.json) used the same game and walking
-routines. Both faster runs had a test timer at the BBS input pump.
-I did not control other use of the host. There is no basis here
-for attributing the difference to the timer.
-
-1. **Responsiveness.** Repeat on hardware representative of the
-   intended service with its own storage and the native doors.
-   I want sustained mixed sessions at five and eight, including
-   simultaneous arrivals and busy transactions, with p99 at or below
-   40 ms and reliable movement. Keep all the street life and art.
-   Sixteen and above test how it slows down. Correct accounts, trades,
-   deadlines and private views still matter at that load.
-2. **Input delivery.** An arrow-only walk once stopped at an
-   [empty chat prompt](inn/chalk-stop.png). Esc recovers. I
-   [reproduced the symptom](verification.md#right-arrow-at-central)
-   by delaying part of a right arrow beyond the 200 ms deadline.
-   I saw no such delay in 5,300 ordinary arrow sequences at the
-   BBS output to the door. The original cause is still open.
-   Check it on representative caller connections under load,
-   including arrivals. I'd want arrows to stay arrows, a lone
-   Esc still to leave and no unintended text to go out.
-3. **Durability and isolation.** All four completed runs reported
-   zero writer pauses. Eight distinct records matched after each
-   restart. The [competing buyers](verification.md#a-last-item-on-the-shelf)
-   test also checks payment, refunds and who sees each receipt,
-   including a failed sale. Exercise competing purchases,
-   disconnects, private views and recovery over the sustained run
-   before trusting a shared world. Check the same money, goods and
-   owners after restart and no information crossing between players.
-   Use a fresh private installation and matched game and door. This
-   branch offers no migration for an existing world.
+1. **Responsiveness.** Repeat on the intended type of host with
+   its own storage and the native doors. I want sustained mixed
+   sessions at five and eight, including simultaneous arrivals
+   and busy transactions, with p99 at or below 40 ms and reliable
+   movement. Sixteen and above test how it slows down. Keep the
+   street life and the art.
+2. **Input delivery.** Two walks with arrows stopped for an
+   unexpected chat prompt during admission. [One showed it on
+   screen](inn/chalk-stop.png). Esc recovers. I [reproduced the
+   symptom](verification.md#right-arrow-at-central) by delaying
+   part of a right arrow beyond the 200 ms deadline. I didn't
+   see that delay in the later timed BBS writes. The original
+   cause is still open. Check arrivals and movement on real
+   caller connections. A lone Esc must still work.
+3. **Money and privacy.** The records matched after the completed
+   runs. One item sold once, the losing bidder got the money
+   back, the right receipts went to the right people and a
+   disconnected buyer [recovered the purchase](audience.md#one-item-seven-hands)
+   after restart. Repeat those checks over a sustained session.
+   Keep the same correctness requirements at every load.
+   Use a fresh private installation and matched game and door.
+   This branch offers no migration for an existing world.
 
 The [test run on the tag](verification.md#checking-the-pinned-game)
 had six failures. Two concerned the tool for building a larger

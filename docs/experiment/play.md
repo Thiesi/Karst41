@@ -245,3 +245,34 @@ they cover. Once stopped, and after any other tests here finish, use
 repeating. That command clears **all** its test scratch. Add
 `--live-replay` to the rehearsal command if you also want the test
 reader to draw each caller's output on the service event loop.
+
+### Checking the response and the sale
+
+The review checkout also has two separate rehearsals for
+[response, payment and recovery](audience.md). Use the same
+disposable setup and `$bbs` as above. Run them one at a time
+and let the script finish shutting down. Each refuses to reuse
+its own private test directory.
+
+```powershell
+$python = "$bbs\.venv\Scripts\python.exe"
+$door = ".venv\Scripts\python.exe"
+& $python -B -u -X utf8 scripts/measure_connected_keys.py `
+    --door-python $door --callers 8 --explain
+& $python -B -u -X utf8 scripts/check_connected_market.py `
+    --door-python $door --callers 8 --drop
+```
+
+* The first times a walk at Central for six minutes while other
+  visitors play. `--explain` also records the service's movement
+  outcomes. Results go in `.test-tmp/native-keys/keys.json`.
+* The second uses the S23 funding and grade fixtures. Several
+  buyers confirm against one listing. `--drop` interrupts the
+  winner's connection during collection. If the item stays in
+  impound the script comes back for it after restart. Results
+  go in `.test-tmp/native-race/sale.json`.
+
+To repeat at five, clean the stopped disposable checkout as above
+and change `--callers` to `5`. Omit `--drop` for normal collection.
+Keep the directories private. Both include accounts and service
+credentials.
