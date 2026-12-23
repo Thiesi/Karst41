@@ -76,6 +76,13 @@ def test_5_5_13_4_lend_a_beat_on_one_call_only(city: ContentTree, join: bool) ->
     assert any("blue sleeve" in line for line in lines) != join
     r.game.step(4 * TICK_HZ)
     r.pump()
+    # We are past the porter's departure but not the collector's.
+    # Staying beside the porter keeps that worker within speaking reach.
+    if not join:
+        assert "pair" in r.display.body["street"]
+        r.go("left")
+        r.game.step(TICK_HZ)
+        r.pump()
     assert "pair" not in r.display.body["street"]
 
 
