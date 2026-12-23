@@ -34,6 +34,22 @@ and the private `.karst41-visit` folder together. That folder holds
 credentials. The launcher checks the build before reopening it.
 For a separate throwaway visit, leave off `--keep`.
 
+**For F9 and Shift keys in Windows Terminal**, this review checkout
+also has an [optional input setting](windows_keys.py). It invokes
+the pinned launcher in the same folder and restores the console
+when you leave. You can switch commands between visits. Wait for
+one session to stop before starting the other.
+
+```powershell
+python docs/experiment/windows_keys.py --keep
+```
+
+With the ordinary Windows console reader, F9 did nothing at the
+Hall terminal. Shift-Tab and Shift-Arrows arrived without Shift.
+The opening jobs can be completed without those keys. During a
+guided walk **>** switches between running and walking. The native
+NetBBS door uses its own input stream.
+
 **Keep the same checkout for a save.** Rewriting line endings can
 change the fingerprint, even at the same commit. For a spare copy,
 extract the [archive](first-play-01-windows.zip) to a new private

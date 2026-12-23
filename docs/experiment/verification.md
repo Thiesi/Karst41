@@ -16,6 +16,56 @@ third launch the band read Gauze. P showed the card, template,
 All three used 80 by 24. I changed the colour setting from 16 to
 truecolour to 256 and stopped the service between visits.
 
+### The Windows visit
+
+`experiment/first-play-01` pins `92726e9d`. I compared all 987
+files in the local visit fingerprint against a new detached
+checkout. After converting line endings, every byte matched. On
+disk 266 JSON files and three maps in the working copy had
+different line endings. That matters for reopening a saved visit.
+The launcher's check uses the bytes on disk. I left both the check
+and the game files alone.
+
+The [Windows backup](first-play-01-windows.zip) has exactly the
+987 tracked files under `src/karst41`, the tagged console launcher
+and the licence. I unpacked it into private scratch, checked every
+file and matched the working copy's fingerprint. All the directories
+for accounts, configuration, tokens, saves and test runs are
+excluded. These are SHA-256 values.
+
+| File or tree | Digest |
+| --- | --- |
+| ZIP | `f095c7083f4cae91c96525ef1a018e1650993d294be893926113d7e44a8d6f8b` |
+| Local visitor build | `c540f935e82f2bd3835218e8ab947c79f840e7977d753c162bfe920d8338658e` |
+| Fresh tag checkout | `48fdfc86a1b93b9d5fd5632ac4cf8c9418f7ee71cb83555149b67185d98767b7` |
+
+I ran `python scripts/play_local.py --keep` from the extracted copy,
+at 80 by 24 in 256 colours. I held on, took the Sablier card,
+passed on the range and signed as Bell鉄, a Cantor. The Hall
+terminal offered F9, but the key had no effect. I left with Ctrl-X
+and Y and waited for the service to close. Exit 0.
+
+For the next call I used the [optional Windows input
+setting](windows_keys.py) in a copy of the review directory
+beside the same launcher. The same name, card, counter, 100 HP
+and 200 chits. F9 opened the Hall terminal. V showed a Choir Surge
+and the planned curfew. I came back through Esc, moved with
+Shift-Right, checked my papers, used **.** then **4** and Enter
+to find the street door and **E** to leave. I walked and ran across
+Clinic Row to the Plaza. The civic sign had the same wide name.
+Ctrl-X and Y again. Exit 0.
+
+Separately, I sent the same keys to the actual local reader and
+decoder through a Windows pseudoterminal. The regular reader
+lost F1, F5 and F9 and interpreted Shift-Tab and Shift-Up as
+plain keys. With the optional setting, the child received the
+function keys, four arrows, all four shifted arrows, Shift-Tab,
+Home, End, PgUp, PgDn, Ctrl-P, Ctrl-O, Ctrl-X, Enter, É and 鉄
+as intended. The original console mode was restored both after
+an exception and after success. No changes to the game, native
+stdio door or service. I did not test every Windows keyboard
+layout, emulator shortcut or non-BMP character.
+
 ## Actual play
 
 See the [walks](review.md) for what happened, the [comparison

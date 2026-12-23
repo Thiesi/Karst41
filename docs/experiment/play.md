@@ -54,6 +54,25 @@ a new saved visitor, move the old folder aside first. Never point
 another service at this installation. Use the private NetBBS route
 below for two or more players.
 
+### F9 on Windows
+
+For this review there's another way to start the same visit from
+the same worktree. It turns on [virtual terminal
+input](https://learn.microsoft.com/en-us/windows/console/setconsolemode)
+for the duration of the launch. Leave off `--keep` for a disposable
+visit. Nothing in NetBBS changes.
+
+```powershell
+python docs/experiment/windows_keys.py --keep
+```
+
+I used this when the ordinary console ignored F9 and treated
+Shift-Arrows and Shift-Tab like the plain keys. At a public terminal,
+F9 then V brought up the forecasts. I could see when the gates
+would close. See [the return check](verification.md#the-windows-visit)
+for the exact limits. This extra file is in the review notes,
+outside the tagged game and the backup.
+
 ## Your first few keys
 
 You wake up before you have a name. The **@** is you. The drawing is
