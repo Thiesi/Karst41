@@ -86,6 +86,7 @@ and around the corner. You can try out a body before signing for it.
 | Shift-Tab | Include other people in the cycle. |
 | F | Fire or strike. If you have to raise your weapon first, wait for the cue and press again. |
 | X | Change your weapon. Check what's in your hand. |
+| Z | As a Ghost, keep low. Press again to stop. A strike also ends it. |
 | J | Use a jack. Your body stays behind. |
 | Ctrl-P | Read back the latest exchange. PgUp for earlier pages, V for voices, End to catch up. |
 
@@ -118,10 +119,11 @@ On a longer trip the next crossing can take the mark. Use **.**
 again to walk there. Esc clears the directions. If you have a job or
 a card with its own address, **M** then **G** resumes your trip.
 
-On the wire, arrows follow links. The caption shows the time to
-the next stop. For a public link in the same district you can tap
-one direction in the last three tenths of a second to keep going.
-Esc cancels both. Wait for arrival before you use **E**.
+On the wire, arrows follow links. With vi, use **hjkl** instead.
+The caption shows the time to the next stop. For a public link in
+the same district you can tap one direction in the last three
+tenths of a second to keep going. Esc cancels both. Wait for
+arrival before you use **E**.
 
 For work, find Vesper at the far end of the bar in the Tin Halo. It's
 worth hearing what the other people in the room have to say first.

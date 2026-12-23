@@ -131,6 +131,21 @@ one charge. The days are still counting.
   bed I tried it again. [Before](redial/after.png) and
   [after](redial/ghost.png) had the same text. I'd spent three
   points on Stealth. My final record showed 3.95.
+* On [Clinic Row](redial/streets.png) a patient stood on the A
+  in WAKE HALL. I was the L in PLAZA. At the [Stair](redial/atstair.png)
+  my @ was the S. Coming back [towards the steps](redial/rewind.png)
+  I saw two strangers named “player”. They had a pack of cards
+  between them.
+
+### After this walk
+
+I kept the screens as they appeared to Finch. I changed the
+band and the hints before naming, the Help page on the wire,
+the place where the body waits and the keys on the terms.
+You can see the circuit while a release is running, and what
+happened when you pressed Z. The painted directions can make
+room for people crossing them. Now you can tell
+who plays cards and which seat each one has.
 
 ## Record
 
