@@ -59,10 +59,32 @@ def test_two_actual_links_with_one_early_arrow(size: tuple[int, int]) -> None:
     game.step(duration - 1)
     assert me.cell == LIGHTS
     game.step()
-    assert me.cell == UPSTAIRS and not me.destination and "E uplink" in shown()
+    assert me.cell == UPSTAIRS and not me.destination and not me.next_arrow
+    arrived = shown()
+    assert "Upstairs Line" in arrived and "Arrows links" in arrived
+    assert "Then Upstairs Line" not in arrived and "E uplink" not in arrived
+    assert not view(runner)["hint"].startswith("E ")  # No socket at this stop.
     logs = [line["text"] for f in game.frames_for(caller) if f.type == "log" for line in f.data["lines"]]
     for name in ("House Lights", "Upstairs Line"):
         assert logs.count("You enter " + name + ".") == 1
+
+    # Go back one step and pair the next two. The real uplink is west of
+    # the bar. Its key must reappear on arrival, never on the way there.
+    uplink = "lat-sodium-row-c02"
+    press(runner, "left")
+    game.step(me.move_until - game.clock.now_tick())
+    assert me.cell == LIGHTS
+    press(runner, "left")
+    tap(runner, "left")
+    assert me.next_arrow and me.next_arrow.cell == uplink
+    assert "Then Core uplink" in shown()
+    game.step(me.move_until - game.clock.now_tick())
+    assert me.cell == BAR and me.destination == (ROW, uplink)
+    assert "E to Core" not in shown()
+    game.step(me.move_until - game.clock.now_tick())
+    assert me.cell == uplink and not me.destination and "E to Core" in shown()
+    press(runner, "e")
+    assert me.destination == ("lat-core", "lat-core-c09")
 
 
 @pytest.mark.parametrize("stop", ["escape", "e", "hit", "rig", "turn", "pin", "disconnect"])
