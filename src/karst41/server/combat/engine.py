@@ -54,6 +54,7 @@ class Combat:
         self.npc_death_hook: Callable[[Actor, Actor], None] = lambda source, target: None
         self.npc_armour: Callable[[Actor, str], int] = lambda actor, kind: 0
         self.relation_provider: Callable[[Actor, Actor], str] | None = None
+        self.clearing_street: Callable[[str, str | None], bool] = lambda player, zone: False
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str | None] = lambda viewer, target, nearby: None
         self.training_provider: Callable[[Player, Actor, int], None] = lambda player, actor, tick: None
         # S48c1b (game design 17, canon #238): the hall training pistol, held
@@ -194,7 +195,8 @@ class Combat:
         return (other.stance not in ("down", "dead")
                 and not (other.behaviour.get("training") and other.behaviour.get("inert")))
 
-    def select(self, actor: Actor, backwards: bool = False, *, fighting: bool = False) -> None:
+    def select(self, actor: Actor, backwards: bool = False, *, fighting: bool = False) -> bool:
+        """Return whether this press restricted the list to visible threats."""
         # Game 5.3. Never walk off the end of a flight of drones onto a
         # bystander just because ten seconds have elapsed between shots.
         # Disposition is public TARGET information, including under cover.
@@ -206,13 +208,16 @@ class Combat:
         )
         if backwards:
             actor.behaviour.pop("threat_cycle", None)
-        threats_only = not backwards and (fighting or actor.behaviour.get("threat_cycle")
-                                           or any(not safe for safe, _, _ in candidates))
+        threats_only = not backwards and (
+            fighting or actor.behaviour.get("threat_cycle") or any(not safe for safe, _, _ in candidates)
+            or self.clearing_street(actor.id, actor.zone)
+        )
         ids = [aid for safe, _, aid in candidates if not threats_only or not safe]
         if not ids: actor.target = None
         elif actor.target not in ids: actor.target = ids[-1 if backwards else 0]
         else: actor.target = ids[(ids.index(actor.target) + (-1 if backwards else 1)) % len(ids)]
         self.world.zones[actor.zone].revision += 1
+        return threats_only
 
     def cover(self, source: Actor, target: Actor) -> int:
         zone = self.world.zones[target.zone]
@@ -371,7 +376,7 @@ class Combat:
             for entry in body.get("actors", ())
             if entry["id"] != actor.id and not entry.get("relay")
             and (other := self.world.actors.get(entry["id"])) is not None
-        )
+        ) or self.clearing_street(actor.id, actor.zone)
         use = key("target_next", "threats" if threats else "target")
         tip = ""
         if knock:
@@ -1221,8 +1226,8 @@ class Combat:
             if session.id in self.game.screens or session.id in self.sim.maps or session.id in self.commerce.menus or session.id in self.commerce.prompts: return False
             if action in ("target_next", "target_prev"):
                 previous = action == "target_prev"
-                self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
-                if not actor.target and actor.behaviour.get("threat_cycle"):
+                threats_only = self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
+                if not actor.target and threats_only:
                     keys = table.get("bindings", {}).get("target_prev")
                     hint = f" {key_name(keys[0])} selects anyone." if keys else ""
                     self.log(actor, "No threats in sight." + hint)

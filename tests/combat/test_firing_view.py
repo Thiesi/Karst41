@@ -76,6 +76,69 @@ def test_5_3_a_baton_does_not_fire(street: ContentTree) -> None:
     assert "F strike" in play(c, ticks=20)
 
 
+@pytest.mark.parametrize("size", [(80, 24), (120, 36), (132, 50)])
+@pytest.mark.parametrize("seat", [(103, 8), (104, 9)])
+def test_5_3_returning_to_the_office_only_picks_threats(
+    street: ContentTree, size: tuple[int, int], seat: tuple[int, int],
+) -> None:
+    from tests.server.test_316_g1_night_jobs import DRONES, ENVELOPE, LEDGER, take
+
+    c = Caller(street, *size, "256", "terraces-blocks", presentation=True, start=(103, 4))
+    core, me = c.game.core, c.avatar.actor
+    world, jobs = core.world, core.contracts
+    # Another player in range of the same clerk has no such order.
+    other = c.game.connect({"user_id": 2, "handle": "Other界", "node_name": "P2"})
+    create(c.game, other, name="Other界", card="none")
+    place(c.game, other, me.zone, seat)
+    neighbour = world.actors[other.session.player_id]
+    jobs.state.engine.completed.setdefault(me.id, set()).update({"vesper-first-thing", ENVELOPE, LEDGER})
+    iid = take(c.game, c.client, jobs, me.id, DRONES)
+    # The paper alone binds this caller. No need to spawn or find a
+    # machine. The discretion also ends on withdrawal or expiry.
+    order = jobs.state.engine.instances[iid]
+    assert jobs.clearing_street(me.id, me.zone)
+    assert not jobs.clearing_street(me.id, "core-plaza")
+    order.withdrawn.add(me.id)
+    assert not jobs.clearing_street(me.id, me.zone)
+    order.withdrawn.remove(me.id)
+    expiry = order.expires_at
+    order.expires_at = jobs.now()
+    assert not jobs.clearing_street(me.id, me.zone)
+    order.expires_at = expiry
+    order.runtime["event_plan"] = "convoy"
+    assert not jobs.clearing_street(me.id, me.zone)
+    del order.runtime["event_plan"]
+    jobs.scenes.reconcile()
+    units = [a for a in world.actors.values() if a.behaviour.get("mission") == iid]
+    # The machines are round the back. The super is five steps away.
+    for drone, x in zip(units, (101, 102, 103), strict=True):
+        world.enter(drone, me.zone, (x, 19))
+    ivey = next(a for a in world.actors.values() if a.behaviour.get("template") == "npc-cast-ivey")
+    assert core.combat.visible(me, ivey) and core.combat.legal(me, ivey)
+    assert not any(core.combat.visible(me, drone) for drone in units)
+    assert not me.behaviour.get("threat_cycle") and not me.target
+    screen = play(c, "tab", 2)
+    assert not me.target and not c.display.body.get("target")
+    assert "No threats in sight. Shift-Tab selects anyone." in screen
+    core.combat.select(neighbour)
+    assert neighbour.target == ivey.id
+
+    play(c, "f", 2)
+    assert (me.id, ivey.id) not in core.combat.warnings
+    assert not me.target
+    # The reverse key is an explicit choice. Forward drops a bystander
+    # even after that choice. It can only pick up a disclosed hostile.
+    screen = play(c, "shift-tab", 2)
+    assert c.display.body["target"]["relation"] == "neutral" and "Tab threats" in screen
+    play(c, "tab", 2)
+    assert me.target is None or me.target in {a.id for a in units}
+    assert (me.id, ivey.id) not in core.combat.warnings
+    place(c.game, c.client, me.zone, (102, 11))
+    play(c, "tab", 2)
+    assert me.target in {a.id for a in units}
+    assert not core.combat.visible(neighbour, world.actors[me.target])
+
+
 def test_5_3_forward_threats_previous_anyone(street: ContentTree) -> None:
     c = runner(street)
     first = set()

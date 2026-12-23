@@ -69,6 +69,7 @@ class Contracts:
         self.validate_offer: Callable[[Offer], None] = lambda offer: None
         self.prepare_accept: Callable[[Offer, Instance], None] = lambda offer, instance: None
         self.game.contracts = self
+        self.game.combat.clearing_street = self.clearing_street
         from karst41.server.contracts.panels import Panels
         self.panels = Panels(self)
         from karst41.server.contracts.scenes import Scenes
@@ -658,6 +659,15 @@ class Contracts:
             if (instance.state == 'active' and player in {p.player for p in instance.roster} - instance.withdrawn
                     and (instance.expires_at is None or self.now() < instance.expires_at)):
                 yield instance, instance.stages[instance.index]
+
+    def clearing_street(self, player: str, zone: str | None) -> bool:
+        """Game 5.3. Check the signed address, never the positions of unseen units."""
+        return any(
+            not instance.runtime.get('event_plan') and progress.stage.verb == 'clear'
+            and progress.stage.resolution == 'lethal'
+            and any(t.kind == 'npc' and t.zone == zone for t in progress.targets)
+            for instance, progress in self.current_jobs(player)
+        )
 
     def turnin_jobs(self, player: str) -> Iterator[Instance]:
         """#364 item 1: completed jobs whose turn-in would pay `player`: the

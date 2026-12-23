@@ -81,7 +81,7 @@ and around the corner. You can try out a body before signing for it.
 | I | See what's in your pockets. On a usable item try F to choose a quick key. |
 | V | Read the Choir's songbook. Check what you can sing and how long it takes. |
 | F9 | At a public terminal, check notices, offers or deliveries. |
-| Tab | Pick a target. Esc clears it. After firing at a hostile, Tab stays on threats. |
+| Tab | Pick a target. Esc clears it. On a drone job in the Terraces, or after firing at a hostile, Tab stays on threats. |
 | Shift-Tab | Include other people in the cycle. |
 | J | Use a jack. Your body stays behind. |
 | Ctrl-P | Read back what you missed. |

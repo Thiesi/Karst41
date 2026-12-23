@@ -378,6 +378,14 @@ is separate. Reverse cycling deliberately selects from everyone
 in sight. Use it or leave the street to release the protection.
 A held trigger never follows a target change.
 
+On an active, private lethal clearance job on the target street,
+forward cycling stays on threats even on first approach or after
+a new decant. It can leave the sights empty and say why. Reverse
+still selects from everyone in sight. The next forward press
+returns to threats while the order applies. Check the signed job
+and its street alone. Don't test whether a hidden actor exists.
+No change to the public convoy, restraint, firing or safety rules.
+
 - **Target** the nearest hostile or cycle. Fire with one key. A weapon has
   range, base damage, cooldown (0.5 to 3.0 s), accuracy, ammo type, and
   damage type (kinetic, energy, chemical, dissonance).
