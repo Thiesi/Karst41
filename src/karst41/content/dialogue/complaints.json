@@ -39,7 +39,7 @@
     },
     {
       "id": "terrible",
-      "text": "Once. Every morning I reach for a second cup. Right here. I want to know whose. No reply yet. I even rang Lost property on the Core wire.",
+      "text": "Once. I reach for a second cup every morning. Right here. I want to know whose. No reply yet. I even rang Lost property on the Core wire.",
       "when": [],
       "required": true
     },
@@ -91,7 +91,7 @@
     },
     {
       "id": "saucer",
-      "text": "I've got the other one out already. Two saucers. I can still have a complaint in, can't I?",
+      "text": "Two saucers. Yours goes here. I can keep the complaint open, can't I?",
       "when": [
         "told complaints tea"
       ],
