@@ -2551,3 +2551,26 @@ when to try, but only the people themselves can put the dance on
 screen. The first compact drawing bled into the carriage lights.
 I gave the outlines a dark edge and opened a gap between the hats.
 The wheels, gate labels and walking surface keep their places.
+
+## The back of the room
+
+The cans and bottles made it easy to recognise the bar. I could
+still walk the length of the room without wanting a seat. Now each
+pool of light holds an object. A watch chained to a bench. Forty
+marks on the wood. A plug for one ear. You can try each with E.
+Someone in the room knows what to do next. Each has a reason to
+keep coming here, even if they never see Vesper.
+
+These pictures belong to places. They stay with you as far as the
+divider. I tried switching back to the full bar between every
+seat. The repeated changes broke the rhythm of walking across the
+room. Now you can go all the way from one end to the other in
+three pictures. Another change keeps the name of the person you
+want to ask steady in the side column as you leave the booth.
+
+Go back after the regular tells you what to look for. The drawing
+and what you can do with your hands change with that conversation.
+A child has been at the ticket with a pencil. The cuts in the bench
+come away on paper. The wire lets you feel the trains in your
+teeth. A particular introduction gets you one more thing to hold
+up to the light. You can carry on working without any of this.

@@ -772,6 +772,14 @@ only from what this caller may know. For presentation that means:
   only on known tiles. A piece partly on known ground is clipped to its
   known tiles, except kinds that are only meaningful whole (rings,
   halos, signs), which are sent only when all their tiles are known.
+  A two-cell inlay follows the same disclosure as its entire mark.
+  In the local experiment the public lamps belong to the margins.
+  A zone can also have its own illustrated observations. Supply only
+  the chosen `street.sheet` in the view, separate from the welcome.
+  Choose by seat and the caller's own exchanges. The door can keep
+  the last composed drawing. Add personal lettering at draw time.
+  A seat may suggest an existing person via `street.recognise` only
+  when the ID is already in both nearby and the direct street view.
 - **People and live state** (actors, object state, hazards) still need
   sight. Charted ground never reveals them.
 - **Figures** in pictures are drawn only from `actors` in the same

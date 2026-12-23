@@ -108,6 +108,12 @@ Esc cancels both. Wait for arrival before you use **E**.
 
 For work, find Vesper at the far end of the bar in the Tin Halo. It's
 worth hearing what the other people in the room have to say first.
+Try M, W, 8 and Enter to walk to the back booths. Move left or right
+under the lights. Where you see a key by a name, **,** picks the
+person out. Try talking and then go back to your seat.
+
+At Central, watch the Plaza steps after both trams leave. Look for
+the porter and the collector. You can ask about the music.
 
 With a friend, try G first. At the board A is for solo work.
 C puts the job to the crew. The others can read it in Q and

@@ -183,3 +183,23 @@ def test_two_inks_and_their_owner_are_bounded_content(city: ContentTree) -> None
         errors: list[str] = []
         validate_places(bad, lambda _, __, message: errors.append(message))
         assert any(match in error for error in errors), errors
+
+
+def test_13_4_a_step_back_from_the_watch_keeps_the_people_in_place(city: ContentTree) -> None:
+    """The room returns in one delta. Don't displace the face to repeat E."""
+    c = Caller(city, 132, 50, "truecolor", HALO, presentation=True, start=(14, 13))
+    assert c.display.previous is not None
+    view = c.display.previous.screen_text()
+    assert "E lift the chain" in view
+    assert view.count("lift the chain") == 1
+    assert c.display.body["street"]["scene"] == "scene-booth-watch"
+    c.key("up", .2)
+    sent = []
+    for step in (3, 4, 5):
+        c.tick(step / 10)
+        if update := c.draw(step / 10):
+            assert update["kind"] == "delta"
+            sent.append(update["bytes"])
+    assert c.avatar.actor.position == (14, 12)
+    assert "sheet" not in c.display.body["street"]
+    assert sent and max(sent) < 16 * 1024

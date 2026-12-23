@@ -111,6 +111,13 @@ the next rotation index and the `once` picks heard. Such an object may
 use `inspect_verb` `sit at`. The lines are words; the speaker, conditions,
 once flags and rotation order are rules in the mechanics fingerprint.
 
+**Local experiment only.** An observation with a rectangular seat
+and its own drawing can carry `touch` (verb, label, private line)
+and `ask` (public bystander name). At rest with no ordinary E target,
+the first applicable touch supplies E. A committed personal reply
+can change the drawing and action. The action alone writes a line
+to that caller. No remembered reply, reward or shared object change.
+
 An exit requirement has `kind` (`pass`, `key`, `faction`, `member`,
 `story`, `open`), `ref` and optional `standing`/`object`. Pass/key refs resolve carried
 items; faction means a minimum standing; member means that exact

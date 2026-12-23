@@ -463,7 +463,11 @@ def at_hand(body: dict[str, Any]) -> list[str]:
                     shape = '≡'
             elif ((detail := body.get('street')) and detail.get('sheet')
                   and detail.get('scene') == focus.get('id')):
-                names.append(f"E {focus['verb']} {focus['label']}")
+                # The illustrated table has no tile glyph. Its action
+                # lives with the other keys. Opening a HERE section for
+                # it moves the whole list of people and the face below.
+                if body.get('_plan_only') or street.tactical(body):
+                    names.append(f"E {focus['verb']} {focus['label']}")
                 continue
             else:
                 shape = '§' if key == 'jack_focus' else '»' if focus.get('id') in body.get('escape', {}).get('routes', []) else '■'

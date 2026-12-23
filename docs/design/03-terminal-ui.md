@@ -28,6 +28,15 @@ tongue lead to Lost property. These are private observations and
 ordinary calls. The keys, the shoe and the timetable stay where
 they are.
 
+In this experiment a booth gives a closer view above the same
+walking plan. An available E appears on the key line. Keep it
+out of the side list while the illustration is up. Comma by a
+name offers the usual look. The full plan still names the action.
+At two columns per tile, whole inlays replace their compact marks.
+Hanging lights use only blank margins beyond every disclosed tile,
+including remembered and charted ground. Names and arrows take
+precedence. Omit the lights in a tactical view.
+
 ---
 
 ## 1. Capability tiers

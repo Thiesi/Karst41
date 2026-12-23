@@ -23,6 +23,15 @@ same room. No apartment, hidden door or private interior qualifies.
 First sight of any tile inside lifts the picture, even on recall.
 The picture itself does not depend on the contents of the room.
 
+The Halo carries a pair of pendant lamps and seven drawings at the
+back tables. A zone may have one unlettered pair in a 20 by 28 strip
+(20 by 20 compact), and up to eight local pictures with distinct
+`scene-` IDs. Full drawings are 106 to 110 columns by 24 scanlines.
+Compact versions are 55 to 72 by 12. All use at most 24 inks. Lamps
+allow eight night changes, scenes twelve. Keep to fourteen labels in
+total across both sizes of one scene. See the disclosure rules in
+[architecture §5.5](02-architecture.md).
+
 ---
 
 ## 1. Lore and text (written, convert in slice S02/S27)
