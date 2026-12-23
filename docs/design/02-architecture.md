@@ -777,6 +777,18 @@ only from what this caller may know. For presentation that means:
 - **Figures** in pictures are drawn only from `actors` in the same
   view, and any allegiance mark on a figure comes from the actor's
   presented class.
+  In the local experiment a meeting at two adjacent public stops
+  can send a single paired foreground image with both current IDs.
+  Both profiles must be in direct sight at their respective stops.
+  Omit it during a personal moment or a closer scene. The door
+  requires both figures in the viewport before sharing a slot.
+  Fall back to the separate figures if they cannot fit together.
+  At most four frames divide the twelve seconds of a glance. Each
+  is an unlettered cutout of at most 28 by 22 scanlines and 18 by
+  10 in the small drawing with at most 24 inks. Send just the
+  current pose in the view, outside the shared picture book. One
+  short line can differ for someone with a committed reply to
+  one of the people in the picture.
 - **Presented class.** `actors[].class` is what the caller sees:
   `caller`, `civilian`, `warden`, `security`, `service`, `hostile` or
   `drone`. For NPCs it comes from the template's `presents` (entities

@@ -2521,3 +2521,33 @@ name and binding with it in hand.
 Beside a portrait, try to start the speaker's last sentence on
 a fresh line when the same number of rows will do. Mrs. Oduya's
 garden and the closed clinic both read better that way.
+
+## Handling something that belongs to somebody else
+
+H on a delivery or its bound item gives you three views. The
+first gives a reason to idle by the stairs with the package. Mrs.
+Oduya can show you how the second loop takes half the load. The
+second gives you a risky moment with a sealed envelope in the
+light. You can ask the clerk why the corner is turned down before
+you hand it in. What you can learn through your fingers changes
+when they answer. You get to keep the promise you made to Vesper.
+
+These drawings live on the items and travel to the person with
+custody. Arrow keys, Enter and the way back stay local. A crew
+mate with the same destination gets no page of your mail.
+
+## The third beat
+
+The station needed a reason to miss a train. The pair with the
+cold box and the punch work opposite platforms. Go to the Plaza
+steps just after both lines leave. They can usually steal about
+seventeen seconds. Two clicks and a heel. Ask who played the music
+the first time. You can volunteer for the third beat.
+
+I tried the steps on the working clocks before drawing them. A
+hold on Two kept the porter at the gate. The collector clipped
+passes alone. Keep that possibility. Staff rounds can tell you
+when to try, but only the people themselves can put the dance on
+screen. The first compact drawing bled into the carriage lights.
+I gave the outlines a dark edge and opened a gap between the hats.
+The wheels, gate labels and walking surface keep their places.

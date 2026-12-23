@@ -23,12 +23,27 @@
       "required": true
     },
     {
+      "id": "shoes",
+      "text": "I wish. Watch the Plaza steps after both trams go. Give it a few seconds. Look for a cold box and a ticket punch.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "last",
       "text": "Up to the Plaza? Walk with your head down. They polish the pavement so you can see the sky.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Dancing shoes?",
+      "hotkey": "d",
+      "ref": "shoes",
+      "asks": "Are those dancing shoes?",
+      "when": []
+    }
+  ],
   "barks": []
 }

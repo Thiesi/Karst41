@@ -11,6 +11,7 @@ from karst41.door.cells import Cell, CellBuffer
 from karst41.door.palette import Color
 from karst41.door.present.pictures import Pictures, pair
 from karst41.layout import Rect
+from karst41.picture import from_wire
 
 # Try the intended mark, then nearby columns from the inside out.
 NUDGES = (0, *(n for d in range(1, 10) for n in (-d, d)))
@@ -98,18 +99,11 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
     # the plan below, but avoid the same stencil twice in one picture.
     pictured: set[str] = set()
     taken: list[tuple[int, int]] = []
-    for actor in sorted(body['actors'], key=priority):
-        if not slots:
-            break
-        if (actor is me or actor.get('relay') or actor.get('stance') in ('down', 'dead', 'jacked')
-                or not actor.get('class') or not (vp['x'] <= actor['x'] < vp['x'] + w)
-                or not (vp['y'] <= actor['y'] < vp['y'] + vp['h'])):
-            continue
-        pose = people.get(actor.get('id'), {}).get('figure')
-        name = pose if pose in book.sources else shape(actor['class'])
-        figure = book.sources.get(name)
+
+    def place(folio: Pictures, name: str, actor: dict[str, Any], *, group: bool = False) -> bool:
+        figure = folio.sources.get(name)
         if not figure or not figure.cutout or name in pictured:
-            continue
+            return False
         mask = figure.small if area.height < 10 and figure.small else figure.rows
         brow = area.bottom - len(mask) // 2
         span = len(mask[0])
@@ -129,8 +123,34 @@ def foreground(buf: CellBuffer, book: Pictures, scene: str, body: dict[str, Any]
                     taken.append((x, x + span))
                     pictured.add(name)
                     slots.remove(anchor)
-                    silhouette(buf, book, area, name, centre, anchor > 50, night)
-                    break
-            else:
-                continue
+                    silhouette(buf, folio, area, name, centre, not group and anchor > 50, night)
+                    return True
+        return False
+
+    candidates = []
+    for actor in body['actors']:
+        if (actor is me or actor.get('relay') or actor.get('stance') in ('down', 'dead', 'jacked')
+                or not actor.get('class') or not (vp['x'] <= actor['x'] < vp['x'] + w)
+                or not (vp['y'] <= actor['y'] < vp['y'] + vp['h'])):
+            continue
+        candidates.append(actor)
+
+    together: set[str] = set()
+    if duet := body.get('street', {}).get('pair'):
+        a, b = duet['members']
+        present = {actor['id']: actor for actor in candidates if actor.get('id') in people}
+        if a in present and b in present:
+            pose = duet['pose']
+            name = pose['id']
+            folio = Pictures(book.tier, from_wire({name: pose}))
+            if place(folio, name, present[a], group=True):
+                together.update((a, b))
+
+    for actor in sorted(candidates, key=priority):
+        if not slots:
             break
+        if actor.get('id') in together:
+            continue
+        pose = people.get(actor.get('id'), {}).get('figure')
+        name = pose if pose in book.sources else shape(actor['class'])
+        place(book, name, actor)

@@ -57,6 +57,26 @@
       "required": true
     },
     {
+      "id": "punch",
+      "text": "Our wedding waltz. I get a dance with the porter on the Plaza steps after the trams leave. Unless they hold a car.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "third",
+      "text": "I'll give you two clicks. Fetch your heel down on three. If we miss, it'll come round again.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ear",
+      "text": "Ah, my percussionist. Think I'd know your feet in a blackout.",
+      "when": [
+        "told hub-collector third"
+      ],
+      "required": true
+    },
+    {
       "id": "again",
       "text": "Try the rule on the back of a ticket. It's worth the price of the ride.",
       "when": [],
@@ -93,6 +113,27 @@
       "ref": "fine",
       "asks": "What's the rule?",
       "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Why two clicks?",
+      "hotkey": "p",
+      "ref": "punch",
+      "asks": "What tune are you playing on that punch?",
+      "when": [
+        "not_told hub-collector punch"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Offer to keep time",
+      "hotkey": "k",
+      "ref": "third",
+      "asks": "Can I keep time for you?",
+      "when": [
+        "told hub-collector punch",
+        "not_told hub-collector third"
+      ]
     }
   ],
   "barks": [

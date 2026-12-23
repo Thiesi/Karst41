@@ -1,5 +1,7 @@
 """Street observations. Everything about a stranger comes through sight."""
 
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from typing import Any
 from zlib import crc32
 
@@ -19,7 +21,8 @@ def period(tick: int, zone: str) -> int:
 
 
 def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
-          nearby: list[dict[str, Any]], street: dict[str, Any], direct: set[str]) -> None:
+          nearby: list[dict[str, Any]], street: dict[str, Any], direct: set[str],
+          told: Mapping[str, Sequence[str]] | None = None) -> None:
     """No cards for callers, an unseen worker or a scouting feed. A covered
     civilian gets the *same* observations as their public counterpart. Never
     select by their real job, affiliation, route, home or alert state.
@@ -69,3 +72,19 @@ def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
         # onlooker still has a face and a line in the people view.
         if close and turn % 2 and not street.get('personal') and not street.get('fill_blank'):
             street['glance'] = close[turn // 2 % len(close)]
+        # Use the same public names and exact stops as individual poses.
+        # A rota, appointment or relay feed is never evidence of a meeting.
+        meeting = content.looks[zone.id].meeting
+        if not meeting or street.get('personal') or street.get('scene'):
+            return
+        seen = {(e['name'], *zone.actors[e['id']].position): e['id'] for e in nearby if e['id'] in people}
+        first, second = seen.get(meeting.first), seen.get(meeting.second)
+        if first and second:
+            frame = tick % GLANCE * len(meeting.frames) // GLANCE
+            line, picture = meeting.frames[frame]
+            if meeting.answer and told:
+                tid, topic, offset, answer = meeting.answer
+                if frame == offset and topic in told.get(tid, ()):
+                    line = answer
+            street['pair'] = {'members': [first, second], 'pose': asdict(picture)}
+            people[first]['line'] = people[second]['line'] = street['glance'] = line

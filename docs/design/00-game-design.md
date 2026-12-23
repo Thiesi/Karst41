@@ -767,6 +767,16 @@ is due by the tram clock. They may be delayed or away. A caller
 can walk to the posted place and look for them. The sheet never
 gives a position, availability or a way to follow a moving person.
 
+Experimental Central rounds, measured in seconds from the bell
+on the worker's own line. The porter goes to the freight side
+of the Plaza steps at 0, the stamp window at 29, the boxes at 47
+and Two at 69. The collector goes to the seats at 0, the steps
+at 7, lost property at 39 and Three at 72. At adjacent stops
+they can dance. They have to make the walk. Neither waits for
+the other. A hold or a conversation can cost them the dance.
+A caller can give the third beat after offering to keep time.
+It carries no wage, standing or change to the tram schedule.
+
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols
 loop or bounce through authored passable waypoints. Hunt follows the last

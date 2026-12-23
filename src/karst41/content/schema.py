@@ -197,6 +197,17 @@ class Marquee:
 
 
 @dataclass(frozen=True)
+class Meeting:
+    """A shared gesture at two adjacent public stops, only in direct sight."""
+
+    first: tuple[str, int, int]
+    second: tuple[str, int, int]
+    frames: tuple[tuple[str, Picture], ...]
+    answer: tuple[str, str, int, str] | None = None
+    """A private substitute line in one frame, after an exchange."""
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -239,6 +250,7 @@ class Look:
     rounds: tuple[StaffRound, ...] = ()
     marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA
+    meeting: Meeting | None = None
 
 
 KeyContext = Literal["any", "zone", "lattice"]

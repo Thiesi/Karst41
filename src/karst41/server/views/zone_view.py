@@ -346,7 +346,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
                                             remembers=remembers)
             if heat:
                 result['me']['heat_seconds'] = heat
-            by_street.watch(content, zone, actor, tick, nearby, result['street'], direct)
+            by_street.watch(content, zone, actor, tick, nearby, result['street'], direct, told)
             _light_signs(zone, content, actor.position, body_visible, result)
         # A second immutable legend keeps the no-look form byte-identical.
         # Neither the glyphs nor these material facts change as we move.

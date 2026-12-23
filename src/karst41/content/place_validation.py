@@ -13,6 +13,7 @@ from karst41.content.places import (DEFAULT_THEME, ground_only_tiles, mark_cells
 from karst41.door.fit import wrap_text
 from karst41.door.palette import Palette
 from karst41.door.present.paint import BAND_STEP, Paint, light_distance
+from karst41.picture import problems_with
 
 # UI 2.2: decoration may not masquerade as a thing, actor or warning.
 RULE_GLYPHS = frozenset('@☺☻τ§Ω$■+≡☼Θ*♦»‼░▒▓≈█π')
@@ -498,6 +499,33 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                     if (not text.strip() or not text.isprintable() or sum(map(display_width, text)) > limit
                             or '—' in text or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
                         report('looks', zid, f'a bystander line needs 1 to {limit} safe cells in the city voice')
+        if meeting := look.meeting:
+            a, x, y = meeting.first
+            b, u, v = meeting.second
+            if a == b or abs(x-u) + abs(y-v) != 1 or not 1 <= len(meeting.frames) <= 4:
+                report('looks', zid, 'a meeting needs neighbours and one to four gestures')
+            for name, col, row in (meeting.first, meeting.second):
+                profile = look.people.get(name)
+                if (not profile or not any((col, row) == p[:2] for p in profile.stops)
+                        or (col, row) not in public or (col, row) in hidden or (col, row) in ground_only):
+                    report('looks', zid, 'a meeting requires two public stops for the named bystanders')
+            lines = [text for text, _ in meeting.frames]
+            if meeting.answer:
+                tid, topic, offset, answer = meeting.answer
+                speaker = tree.dialogue.get(tid)
+                if (not speaker or speaker.name not in (a, b) or not 0 <= offset < len(lines)
+                        or not any(o.kind == 'tell' and o.ref == topic for o in speaker.offers)):
+                    report('looks', zid, 'a private meeting line needs a gesture and a personal reply')
+                lines.append(answer)
+            for line in lines:
+                if (not line.strip() or not line.isprintable() or sum(map(display_width, line)) > 53
+                        or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)):
+                    report('looks', zid, 'a meeting line needs 1 to 53 safe cells in the city voice')
+            for _, cut in meeting.frames:
+                if (problems_with(cut) or not cut.cutout or not cut.small or cut.schema != s.CONTENT_SCHEMA
+                        or len(cut.inks) > 24 or cut.night or len(cut.rows) > 22 or len(cut.rows[0]) > 28
+                        or len(cut.small) > 10 or len(cut.small[0]) > 18):
+                    report('looks', zid, 'a meeting needs full and compact two-person silhouettes')
         for i, observation in enumerate(look.observations):
             if observation.dispatch:
                 jack = next((o for o in zone.meta.objects if o.id == observation.dispatch), None)

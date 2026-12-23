@@ -1471,7 +1471,7 @@
           "params": {
             "waypoints": [
               [
-                16,
+                20,
                 25
               ],
               [
@@ -1490,7 +1490,7 @@
             "platform": "to-clinics",
             "duty": [
               0,
-              20,
+              29,
               47,
               69
             ]
@@ -1541,7 +1541,7 @@
             "platform": "to-terraces-blocks",
             "duty": [
               0,
-              12,
+              7,
               39,
               72
             ]
