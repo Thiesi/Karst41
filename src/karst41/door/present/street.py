@@ -450,6 +450,7 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
     left, top, right, bottom = plan.bounds(vp)
     quiet = not tactical(body)
     chart = body.get('charted')
+    occupied = marks.occupied(body) if quiet else set()
     for mark in (body.get('looks') or {}).get('marks', ()):
         if not quiet or not (gate := services.get(mark.get('lamps'))):
             continue
@@ -462,6 +463,7 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
         closed = gate['held']
         live = 0 < seconds <= n and not closed
         charge = paint('word_open' if closed else mark['role'], 'ground_black', bold=True)
+        extra = 0
         for i in range(n):
             sx = plan.origin[0] + (x + i - vp['x']) * plan.pitch
             if not left <= sx <= right:
@@ -471,11 +473,17 @@ def departures(buffer: CellBuffer, body: dict[str, Any], plan: Plan, paint: Pain
             tx, ty = x + i - vp['x'], y - vp['y']
             if body['tiles'][ty][tx] == -1 and (not chart or chart[ty][tx] < 0):
                 continue
+            # Keep the bar at seven lamps for seven seconds even if
+            # someone steps on it. Use spare positions on this same
+            # strip. Never cover a person or light an undisclosed tile.
+            if live and (x + i, y) in occupied:
+                extra += 1
+                continue
             if buffer.cells[sy][sx].glyph not in ('·', ' '):
                 continue
             if closed and i % 2:
                 buffer.put(sx, sy, '─', charge)
-            elif live and i < seconds:
+            elif live and i < seconds + extra:
                 buffer.put(sx, sy, '▄', charge)
     for x, y, image in (body.get('looks') or {}).get('facades', ()):
         if image not in services or not (pic := paint.pictures.sources.get(image)):

@@ -109,7 +109,11 @@ def test_5_5_a_held_sleeve_and_an_unpaid_favour(city: ContentTree) -> None:
     trip = npcs.outings.rounds[hand.id]
     trip.ready = 0
     assert 'parcel hatch' in ' '.join(play(c, 's', 4).split())
-    assert 'three little bars' in ' '.join(play(c, 't', 4).split())
+    # A portrait now sits to the left of the conversation. The last
+    # word of the question can be on a new line in its text column.
+    answer = play(c, 't', 4)
+    assert 'See the three little bars?' in ' '.join(
+        ' '.join(row[35:-1].strip() for row in answer.splitlines()).split())
     assert (person.chits_hand, list(person.inventory), dict(person.standing)) == before
     assert person.progress['told']['mender'] == ['stitch']
     play(c, 'escape')

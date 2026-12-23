@@ -123,6 +123,14 @@ def test_a_last_call_does_not_cover_a_person_or_draw_on_unknown_floor(
         return next(line for line in display.previous.screen_text().splitlines() if '╞═══╡' in line)
 
     assert '▄▄▄@' in rail()
+    # Seven visible lights with somebody in the middle. Restore
+    # the full ten-second view before withholding part of the floor.
+    services = body['timetable']
+    body['timetable'] = [{**s, 'seconds': 7} for s in services]
+    display.dirty = True
+    caller.draw(1.2)
+    assert '▄▄▄@▄▄▄▄' in rail() and '▄▄▄@▄▄▄▄▄' not in rail()
+    body['timetable'] = services
     # Withhold one of the apron squares in all sources. Simulate an
     # interrupted tread without editing the received map in place.
     vp = body['viewport']
@@ -247,16 +255,21 @@ def test_crew_follow_their_own_signal_even_when_both_gates_are_busy(content_tree
     occupied = {ex.tile for ex in station.template.meta.exits}
     occupied.update(obj.tile for obj in station.template.meta.objects)
 
-    def approach(moment: float) -> None:
-        clock.advance(round((moment - 10 - clock.now_utc().timestamp()) * TICK_HZ))
-        for _ in range(10 * TICK_HZ):
+    def approach(moment: float, span: int = 10) -> None:
+        clock.advance(round((moment - span - clock.now_utc().timestamp()) * TICK_HZ))
+        for _ in range(span * TICK_HZ):
             game.step()
             assert porter.position not in occupied and collector.position not in occupied
 
     approach(bell - 1)
     assert (porter.position, collector.position) == ((22, 15), (41, 15))
-    approach(bell + 10)
+    # Seats, walk to the Plaza steps, arrive. Two is still held.
+    approach(bell + 6, 7)
     assert (porter.position, collector.position) == ((22, 15), (40, 18))
+    approach(bell + 10, 4)
+    assert porter.position == (22, 15) and 21 < collector.x < 40
+    approach(bell + 16, 6)
+    assert (porter.position, collector.position) == ((22, 15), (21, 25))
     approach(bell + 41)
     assert porter.position == (12, 6)
 
