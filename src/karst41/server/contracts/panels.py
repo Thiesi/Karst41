@@ -553,7 +553,7 @@ class Panels:
             if solo:
                 detail[1] = 'Signed by '+owner.game.players[pid].name+' alone.'
             if panel.tab == 'done' and pid in instance.paid:
-                if words := self.copy_text(instance):
+                if words := self.copy_text(instance, pid):
                     detail = [*self.copy(words), '', *detail]
                 if job.inscriptions:
                     actions.insert(0, {'key': 'p', 'label': 'pen'})
@@ -730,13 +730,20 @@ class Panels:
     def copy(paragraphs: tuple[str, ...]) -> list[str]:
         return '\n\n'.join(paragraphs).splitlines()
 
-    def copy_text(self, job: Instance) -> tuple[str, ...]:
+    def copy_text(self, job: Instance, pid: str = '') -> tuple[str, ...]:
         """Keep a timed job's *actual* final receipt for its remaining life.
         A job from a previous installation may not have had such a line.
         """
         template = self.owner.content.contracts[job.template]
         if template.post_route and job.stages and (line := job.stages[-1].stage.receipt_line):
             return (*template.pitch, line)
+        if pid in job.paid and template.personal_lines:
+            chosen = self.game.players[pid].progress.get('pay_lines', {}).get(job.template)
+            for line in template.personal_lines:
+                if line.id == chosen:
+                    paragraphs = list(template.afterword)
+                    paragraphs[line.paragraph-1] = line.text
+                    return tuple(paragraphs)
         return template.afterword
 
     def paid(self, session: Session, panel: Panel) -> Instance | None:
@@ -895,7 +902,8 @@ class Panels:
         if settled:
             reader = next(p for p in settled.roster if p.player == session.player_id)
             reward = self.owner.state.engine.quote(settled, reader)
-            detail = [*self.copy(self.copy_text(settled)), '', 'Paid: '+payment(reward, self.owner.content)]
+            detail = [*self.copy(self.copy_text(settled, session.player_id)), '',
+                      'Paid: '+payment(reward, self.owner.content)]
             actions = [{'key': 'enter', 'label': 'work board'}]
             if job.inscriptions:
                 actions.append({'key': 'p', 'label': 'pen'})
@@ -1017,7 +1025,7 @@ class Panels:
                                     'reader': reader}
         if settled:
             body['receipt'] = {'name': self.game.players[session.player_id].name,
-                               'paragraphs': [*self.copy_text(settled), detail[-1]]}
+                               'paragraphs': [*self.copy_text(settled, session.player_id), detail[-1]]}
         return body
 
     def act(self, session: Session, panel: Panel, key: str, selected: str) -> None:

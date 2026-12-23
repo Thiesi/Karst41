@@ -1477,6 +1477,16 @@ class Signing:
 
 
 @dataclass(frozen=True)
+class PersonalLine:
+    """One different paragraph on a paid copy, chosen at settlement."""
+    id: str
+    speaker: str
+    replies: tuple[str, ...]
+    paragraph: int
+    text: str
+
+
+@dataclass(frozen=True)
 class ContractTemplate:
     id: str
     giver: str = field(metadata=_key("faction"))
@@ -1513,6 +1523,7 @@ class ContractTemplate:
     """The giver's words on the offer, before the terms."""
     afterword: tuple[str, ...] = ()
     """Personal copy. Only a paid participant can read it or file it under Done."""
+    personal_lines: tuple[PersonalLine, ...] = ()
     illustration: str = ""
     """Public drawing of the work, safe to show before acceptance."""
     inscriptions: tuple[Inscription, ...] = ()

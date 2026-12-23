@@ -1230,6 +1230,13 @@ class Contracts:
                 serial += 1
                 inventory.add(recipient, make_item(f'{self.origin}:item:{serial}', self.content.items[tid],
                                                   player.id, self.clock.now_utc().isoformat()))
+            # A story pays this worker once. Remember only the line the
+            # giver wrote then. A later conversation cannot rewrite a slip.
+            for line in self.content.contracts[instance.template].personal_lines:
+                replies = player.progress.get('told', {}).get(line.speaker, ())
+                if any(ref in replies for ref in line.replies):
+                    recipient.progress.setdefault('pay_lines', {})[instance.template] = line.id
+                    break
             patch['inventory'] = list(recipient.inventory)
             patch['progress'] = {key: value for key, value in recipient.progress.items()
                                  if key not in player.progress or player.progress[key] != value}

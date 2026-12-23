@@ -977,6 +977,14 @@ grant a print. A paper shown from a copy requires the original
 source and the character's copy record. These facts are private.
 The account's ninety-day clock is independent.
 
+A story contract may have ordered `personal_lines`. Each has an ID, a
+speaker, a list of that speaker's recorded replies, a paragraph number
+(counting from one) and a replacement line. At payment the first match
+for this worker goes into `progress.pay_lines`, one line ID per story
+job. Reading a paid slip looks up that ID on that job. Older slips or
+missing lines use the original words. No other reader gets this line
+through the claim or the proposal.
+
 Remembered terrain stores a visibility bitmap (20,000 bits for a 200x100
 zone), a tile-ID legend and the last-seen indices, compressed together in
 a base64 blob in `progress`. It retains old terrain rather than revealing

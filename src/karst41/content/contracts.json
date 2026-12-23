@@ -24,6 +24,15 @@
         "\"Two hundred. A thing in the Terraces. Block four, stairwell C. A parcel behind a door that's stuck. The super won't fix it. You bring the parcel here. I don't ask what's in it and neither do you.\"",
         "\"It's contested up there. The constable's got a sandwich to finish. Consider it the second thing you've ever done.\""
       ],
+      "personal_lines": [
+        {
+          "id": "loop",
+          "speaker": "stairwell-c-oduya",
+          "replies": ["loop"],
+          "paragraph": 1,
+          "text": "Vesper slips a finger through the loose loop. \"Ah. You've met Mrs. Oduya.\""
+        }
+      ],
       "afterword": [
         "\"Good. That's a thing done. You'll find there are more.\"",
         "Vesper cuts the cord. Eight little windows light up on the tablet. You watch your name go out to every faction in Karst.",
@@ -157,6 +166,22 @@
         "\"Nurse Okafor. Wake Hall. Straight into her hand. You can turn it over all you like. It's the same colour on the back.\"",
         "The paper is thin. You can make out the shape of the name on the first line. It's yours."
       ],
+      "personal_lines": [
+        {
+          "id": "tear",
+          "speaker": "okafor",
+          "replies": ["leave-pay", "leave-palm", "leave-water", "leave-light", "leave-carbon", "leave-low", "leave-high"],
+          "paragraph": 1,
+          "text": "\"She's given you half? Put it away, sweetheart. Here's my half of the story.\""
+        },
+        {
+          "id": "corner",
+          "speaker": "complaints",
+          "replies": ["corner"],
+          "paragraph": 1,
+          "text": "\"You've been feeling for the fold. Here. Read the other side.\""
+        }
+      ],
       "afterword": [
         "\"You want to know what I wrote?\"",
         "She turns her tablet round. The form has a box for the value of the thing delivered, a box for damage in transit. Underneath, in pen, an extra line.",
@@ -241,6 +266,29 @@
       "pitch": [
         "\"The Ledger's got me down for a ration I never drew. Jack in at the Plaza or use my market board. Civic Ledger. Records. Read the line. Leave the file where it is.\"",
         "\"Loud gets your name to the Precinct. Louder brings Wardens to the chair.\""
+      ],
+      "personal_lines": [
+        {
+          "id": "carrot",
+          "speaker": "ration-clerk",
+          "replies": ["dinner"],
+          "paragraph": 1,
+          "text": "\"He sat down? Good. Put his next bowl on my account. Just the once.\""
+        },
+        {
+          "id": "answer",
+          "speaker": "vesper",
+          "replies": ["ate"],
+          "paragraph": 1,
+          "text": "\"He wants to know if I ate. They'll want to know what I cost.\""
+        },
+        {
+          "id": "thumb",
+          "speaker": "ration-clerk",
+          "replies": ["nick"],
+          "paragraph": 1,
+          "text": "\"You rang the clerk? Mind who you tell. They'll bill him for the bowl.\""
+        }
       ],
       "afterword": [
         "\"They'll say it's one clerk on a split shift. One bowl, billed twice.\"",
@@ -343,6 +391,22 @@
       "pitch": [
         "\"Three drones at the letting office. Serving notices on the wrong doors. Mrs. Oduya's had four. She's folded her good coat into a bag.\"",
         "\"Stop them. Take something for the bleeding. They hit back.\""
+      ],
+      "personal_lines": [
+        {
+          "id": "flower",
+          "speaker": "stairwell-c-oduya",
+          "replies": ["paid-up"],
+          "paragraph": 3,
+          "text": "\"Things she's unpacked. She says there's a flower in the zero. Keeps going out on the landing to look at it.\""
+        },
+        {
+          "id": "proof",
+          "speaker": "ivey",
+          "replies": ["copy"],
+          "paragraph": 3,
+          "text": "\"Things she's put back. Take her the top sheet. Let her feel the zero.\""
+        }
       ],
       "afterword": [
         "Vesper lays a strip of paper on the bar. You know the type. FINAL. FINAL. FINAL.",

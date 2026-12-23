@@ -210,7 +210,9 @@ def test_slips_are_checked_by_the_installed_content_validator() -> None:
     slug = JOBS[2]
     signing = broken.contracts[slug].signing
     assert signing
+    bad = replace(broken.contracts[slug].personal_lines[0], paragraph=0, replies=('missing',))
     broken.contracts[slug] = replace(broken.contracts[slug], illustration='missing-drawing',
+                                     personal_lines=(bad, bad),
                                      leads={'audit': replace(broken.contracts[slug].leads['audit'],
                                                               shortcuts={'sodium-tin-halo': 'vesper'})},
                                      pitch=('bad\nline',), afterword=(' ',),
@@ -218,7 +220,8 @@ def test_slips_are_checked_by_the_installed_content_validator() -> None:
                                                      sealed='no-seal', unpaid=''))
     errors = str(validate(broken))
     for label in ('missing-drawing', 'pitch', 'afterword', 'signing note', 'no-seal',
-                  'public jack', 'settlement lines'):
+                  'public jack', 'settlement lines', 'duplicate personal line', 'a personal line needs a short',
+                  'saved replies from this speaker'):
         assert label in errors
 
 

@@ -144,6 +144,55 @@ def test_the_crew_reads_the_warning_before_accepting_and_after_start(tree: Conte
     assert 'Next:' in t.words(t.two) and not t.game.commit_commerce()
 
 
+@pytest.mark.parametrize("n,answers,word", [
+    (0, {"stairwell-c-oduya": ["loop"]}, "loose loop"),
+    (1, {"complaints": ["corner"]}, "the fold"),
+    (1, {"complaints": ["corner"], "okafor": ["leave-light"]}, "my half"),
+    (2, {"ration-clerk": ["nick"]}, "bill him"),
+    (2, {"ration-clerk": ["nick"], "vesper": ["ate"]}, "what I cost"),
+    (2, {"ration-clerk": ["nick", "dinner"], "vesper": ["ate"]}, "Just the once"),
+    (3, {"ivey": ["copy"]}, "the top sheet"),
+    (3, {"ivey": ["copy"], "stairwell-c-oduya": ["paid-up"]}, "landing to look"),
+])
+def test_9_4_one_workers_words_do_not_go_on_a_crewmates_copy(
+        tree: ContentTree, n: int, answers: dict[str, list[str]], word: str) -> None:
+    from karst41.server.players import Player
+
+    t = Table(tree, n)
+    iid = t.start()
+    t.complete(iid, t.pa, t.pb)
+    reader, other = (t.owner.game.players[pid] for pid in (t.pa, t.pb))
+    reader.progress['told'] = answers
+    for fail in (True, False):
+        assert word not in t.words(t.one)
+        t.words(t.two)  # Both are reading that sheet at the bar.
+        t.key(t.two, 't', 'y')
+        assert word not in t.words(t.one)
+        assert t.game.commit_commerce(error=fail)
+        assert (word in t.words(t.one)) == (not fail)
+        assert word not in t.words(t.two)
+        assert ('pay_lines' in reader.progress) == (not fail)
+    paid = t.board(t.one)['receipt']['paragraphs'][:-1]
+    normal = t.board(t.two)['receipt']['paragraphs'][:-1]
+    assert tuple(normal) == tree.contracts[JOBS[n]].afterword
+    assert sum(x != y for x, y in zip(paid, normal, strict=True)) == 1
+    assert 'pay_lines' not in other.progress
+    assert JOBS[n] in Player.from_record(reader.record()).progress['pay_lines']
+    for w, h in ((80, 24), (94, 29), (100, 24), (100, 30), (120, 36), (132, 50)):
+        # Follow the text column across wraps. The illustration has its own words.
+        rows = t.picture(t.one, w, h).splitlines()
+        start, x = next((i, row.index('PAID')) for i, row in enumerate(rows) if 'PAID' in row)
+        page = ' '.join(' '.join(row[x:-1].strip() for row in rows[start:]).split())
+        assert 'PAID / Lune界' in page and word in page and 'chits' in page
+        assert ' '.join(t.board(t.one)['receipt']['paragraphs']).replace('\xa0', ' ') in page
+    # The crewmate has that conversation later. Neither slip changes.
+    other.progress['told'] = answers
+    for session, original in ((t.one, paid), (t.two, normal)):
+        t.key(session, 'b', 'q', 'd')
+        t.picture(session, 132, 50)
+        assert ' '.join(original) in t.words(session)
+
+
 def test_shared_receipts_arrive_only_at_commit_and_at_the_right_table(tree: ContentTree) -> None:
     t = Table(tree)
     iid = t.start()

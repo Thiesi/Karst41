@@ -2041,6 +2041,18 @@ class _Validator:
                             self.report(*owner, f"{i.id}: expected a one-time exchange for this inscription")
             if con.afterword and not con.story:
                 self.report(*owner, "only permanent story jobs have an afterword")
+            if len({line.id for line in con.personal_lines}) != len(con.personal_lines):
+                self.report(*owner, "duplicate personal line id")
+            for line in con.personal_lines:
+                if (not line.id.isascii() or not line.id.replace('-', '').isalnum() or len(line.id) > 32
+                        or not 1 <= line.paragraph <= len(con.afterword)
+                        or not line.text.strip() or not line.text.isascii() or not line.text.isprintable()):
+                    self.report(*owner, "a personal line needs a short id, an afterword paragraph and printable text")
+                self.ref('dialogue', line.speaker, owner, 'personal line')
+                voice = self.t.dialogue.get(line.speaker)
+                if (not voice or not line.replies or not set(line.replies) <= {
+                        o.ref for o in voice.offers if o.kind == 'tell'}):
+                    self.report(*owner, "a personal line needs saved replies from this speaker")
             if con.illustration:
                 self.ref('pictures', con.illustration, owner, 'illustration')
             for field in ('pitch', 'afterword'):

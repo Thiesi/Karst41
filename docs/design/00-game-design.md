@@ -2066,6 +2066,9 @@ the latch resets after two minutes before collection, the holder
 can do the same work again to open it. No duplicate progress. The
 cabinet has no trace monitor. Vesper's four paid slips can carry
 personal replies. They change no wages, standing or lease terms.
+A small kindness can change a line Vesper writes at settlement. Use
+only what that worker has done by then. Keep that choice when the
+slip is read again, even if the worker has since been further.
 
 On a shared job, label what another worker saw as a crew report.
 Keep its delivery order. If a conversation is still open to an
