@@ -1,0 +1,173 @@
+{
+  "restart_matches": true,
+  "live_replay": false,
+  "windows": [
+    {
+      "callers": 5,
+      "seconds": 85.59,
+      "steps": 854,
+      "tick_ms": {
+        "p50": 13.207,
+        "p95": 29.471,
+        "p99": 45.024,
+        "p100": 76.805
+      },
+      "interval_ms": {
+        "p50": 94.878,
+        "p95": 111.787,
+        "p99": 144.361,
+        "p100": 198.156
+      },
+      "tick_jumps": {
+        "1": 851,
+        "2": 2
+      },
+      "steps_over_40_ms": 13,
+      "paused_ticks": 0,
+      "visits": [
+        {
+          "name": "Chalk",
+          "zone": "core-tram-hub",
+          "tier": "16",
+          "keys": 156,
+          "position_changes": 97,
+          "views": 342,
+          "bytes": 116259
+        },
+        {
+          "name": "Nutmeg",
+          "zone": "core-plaza",
+          "tier": "truecolor",
+          "keys": 36,
+          "position_changes": 0,
+          "views": 62,
+          "bytes": 459577
+        },
+        {
+          "name": "Rivet",
+          "zone": "terraces-blocks",
+          "tier": "256",
+          "keys": 79,
+          "position_changes": 48,
+          "views": 139,
+          "bytes": 276085
+        },
+        {
+          "name": "Carnet",
+          "zone": "vatside-clinics",
+          "tier": "16",
+          "keys": 37,
+          "position_changes": 0,
+          "views": 246,
+          "bytes": 130371
+        },
+        {
+          "name": "Stitch",
+          "zone": "vatside-wake-hall",
+          "tier": "truecolor",
+          "keys": 37,
+          "position_changes": 0,
+          "views": 45,
+          "bytes": 390197
+        }
+      ]
+    },
+    {
+      "callers": 8,
+      "seconds": 85.22,
+      "steps": 851,
+      "tick_ms": {
+        "p50": 25.219,
+        "p95": 54.252,
+        "p99": 79.828,
+        "p100": 113.492
+      },
+      "interval_ms": {
+        "p50": 95.332,
+        "p95": 113.434,
+        "p99": 149.516,
+        "p100": 226.608
+      },
+      "tick_jumps": {
+        "1": 848,
+        "2": 2
+      },
+      "steps_over_40_ms": 149,
+      "paused_ticks": 0,
+      "visits": [
+        {
+          "name": "Chalk",
+          "zone": "core-tram-hub",
+          "tier": "16",
+          "keys": 153,
+          "position_changes": 110,
+          "views": 306,
+          "bytes": 120446
+        },
+        {
+          "name": "Nutmeg",
+          "zone": "core-plaza",
+          "tier": "truecolor",
+          "keys": 35,
+          "position_changes": 0,
+          "views": 67,
+          "bytes": 445845
+        },
+        {
+          "name": "Rivet",
+          "zone": "terraces-blocks",
+          "tier": "256",
+          "keys": 78,
+          "position_changes": 24,
+          "views": 242,
+          "bytes": 176605
+        },
+        {
+          "name": "Carnet",
+          "zone": "vatside-clinics",
+          "tier": "16",
+          "keys": 36,
+          "position_changes": 19,
+          "views": 107,
+          "bytes": 63634
+        },
+        {
+          "name": "Stitch",
+          "zone": "vatside-wake-hall",
+          "tier": "truecolor",
+          "keys": 36,
+          "position_changes": 0,
+          "views": 49,
+          "bytes": 379987
+        },
+        {
+          "name": "Reel",
+          "zone": "sodium-tin-halo",
+          "tier": "256",
+          "keys": 36,
+          "position_changes": 0,
+          "views": 57,
+          "bytes": 188120
+        },
+        {
+          "name": "Plait",
+          "zone": "core-precinct",
+          "tier": "16",
+          "keys": 118,
+          "position_changes": 98,
+          "views": 123,
+          "bytes": 75660
+        },
+        {
+          "name": "Cobalt",
+          "zone": "sodium-row",
+          "tier": "truecolor",
+          "keys": 156,
+          "position_changes": 66,
+          "views": 200,
+          "bytes": 801520
+        }
+      ]
+    }
+  ]
+}

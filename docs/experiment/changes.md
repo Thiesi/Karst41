@@ -2961,3 +2961,14 @@ the live pane. A whisper already has both addresses. An emote
 already says who waved at whom. Print those lines as they came
 in. Show the audience on the other chat channels too. Even the
 same words on two channels are two different things to hear.
+
+## Listening at the door
+
+At every step a caller can put two questions to the street.
+Who would answer if I spoke now? Where would a jack take me?
+Both checks used to make a set of objects that say which services
+to ask. At `9d1fd627` those objects live as long as their services.
+What I can do with my hands and what I can see still depend on
+where I stand at this instant. The choice runs again when I act.
+The [new measurements](verification.md#what-each-key-does)
+include missed timings and the comparison of the actual messages.

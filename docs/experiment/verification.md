@@ -356,6 +356,51 @@ I've changed eight full view digests and two update digests in
 input count can be overridden there. The S43 files in operations
 remain unchanged.
 
+### What each key does
+
+At `9d1fd627` the service keeps the eighteen pairs of handlers that
+it installed. It still asks them about each caller in turn. The
+person behind the counter can leave while I decide. A body can
+sign for a name and come back with new rights. Neither answer
+can go in a cache.
+
+The interaction recorder now asks the service to bind again
+after wrapping the handlers. The full decision and disclosure checks still
+apply. At 132 columns the vi prompt test now looks for both
+lowercase keys. The previous comparison used the default map for
+both. All 308 focused checks passed, including signing in place,
+the shared purchase, private cores, chat, queue handling and the
+11,528 cases of the matrix.
+
+I ran the 300-step walk again with five and eight people and kept
+sixteen for stress. Each cell below gives p99 and the maximum in ms.
+The first trial was before naming the binding method for the test
+recorder. In the repeat I took the four smaller groups in reverse
+order. I leave the slow stretches in the table.
+
+| People | Size | `54d2e6b7` | First trial | Reverse | `9d1fd627` |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 5 | 80 × 24 | 22.817 / 23.976 | 160.251 / 352.043 | 18.667 / 22.040 | 24.023 / 27.386 |
+| 5 | 132 × 50 | 24.754 / 28.813 | 19.976 / 23.546 | 16.015 / 17.302 | 21.472 / 25.780 |
+| 8 | 80 × 24 | 41.039 / 45.370 | 22.272 / 24.693 | 26.852 / 29.487 | 40.315 / 58.001 |
+| 8 | 132 × 50 | 38.586 / 39.925 | 28.323 / 32.560 | 73.540 / 91.161 | 37.013 / 43.850 |
+| 16 | 80 × 24 | 50.223 / 55.410 | 54.426 / 56.705 | – | 74.026 / 78.141 |
+| 16 | 132 × 50 | 86.197 / 90.222 | 66.544 / 85.189 | – | 61.123 / 93.705 |
+
+Every trace, frame digest, move count, full and incremental view
+count and update byte count matched the first build for that case.
+The times varied even in the same build. Timing the binding work
+alone on a five-person world, twelve lists of eighteen bindings
+took about 0.26 ms to build and 0.002–0.005 ms to copy, medians
+over 120 repetitions. No choice or handler ran inside that timing.
+It saves a little work. It can't account for the differences above.
+
+I also logged collections over six more walks in one interpreter.
+A 56.002 ms step with eight at 132 included a 36.610 ms full
+collection. Other steps over 40 ms had none. I have no explanation
+for the 352 ms step on the earlier run. The city still runs at
+full detail throughout.
+
 ### Through the BBS
 
 I also [ran the native door](play.md#several-keyboards) with five
@@ -388,6 +433,8 @@ each window. The readings exclude the walks to get there.
 | `900f39ac` | later | 8 | 853 | 24.385 | 36.833 | 46.778 | 72.277 | 21 | 0 |
 | `1d16df04` | later | 5 | 850 | 13.316 | 20.811 | 26.912 | 33.844 | 0 | 0 |
 | `1d16df04` | later | 8 | 853 | 22.394 | 34.627 | 42.832 | 65.812 | 20 | 0 |
+| `9d1fd627` | later | 5 | 854 | 13.207 | 29.471 | 45.024 | 76.805 | 13 | 2 |
+| `9d1fd627` | later | 8 | 851 | 25.219 | 54.252 | 79.828 | 113.492 | 149 | 2 |
 
 * The service measures stepping, including preparing views and
   character writes. There is also work to get the input, encode and
@@ -420,6 +467,14 @@ each window. The readings exclude the walks to get there.
   At eight, one step in about 43 went over 40 ms. The windows
   contain ordinary play at different cadences. They don't
   cover a pile-up at a contested door.
+* At `9d1fd627` I saw two late boundaries in each group. At
+  eight, 149 of 851 steps exceeded 40 ms. The longest interval
+  between input checks was 226.608 ms. The writer reported no
+  pauses. All eight callers left normally. I checked the records
+  again on restart. [Both samples](connected-9d1fd627.json)
+  missed the p99 goal. The host, BBS, accounts, trips and
+  walking routines were the same as in the earlier trials. I
+  did not control other use of the machine.
 
 Keep the one-hour load exercise separate. This is a sample from
 one development machine including a local BBS, with the three
