@@ -687,6 +687,51 @@ Focused reruns overlap. These are counts of checks within each run.
   All 323 name, Wake, header, firing and screen checks passed
   together on the repeat.
 
+### After Flax
+
+These groups overlap. I kept the original expectations on safety,
+who may act and what a small terminal has to show.
+
+* After the shots at Ivey, 380 clearance, combat, validation and
+  story checks passed. This includes two people on the same street,
+  each end of the firing line and loss of the order. The service
+  window and target tests passed 31 checks. I watched Ivey get
+  clear and come back to two visitors in the simulation. The
+  opening, window, focus, dialogue and content group passed 370.
+* For supper I checked both choices, the return, a failed write
+  and a second visitor. Two initial assertions expected one long
+  line on a short terminal. The words were all there on two lines.
+  I checked the separate phrases. All seven then passed. A tram
+  caption was over the content limit and I shortened it. The
+  396 checks of routes, cast, pictures, journal and validation
+  passed. I reviewed the two replies and the different prints
+  in the offline BBS terminal at 80, 120 and 132 columns.
+* At the booths I let the Clause regular turn up at a seat and
+  compared a chosen table with standing there by chance. The
+  200 checks include the older 11,528 cases for E. At Vesper's
+  counter I compared both paths to payment on all four jobs,
+  solo and in a crew. The 19 pay checks passed. In a wider run
+  451 passed and two failed. My revision of the drone lead had
+  changed the explicit warning on the small signed slip. I put
+  the words back with the new instructions. All 74 in the repeat
+  set, including both failures, passed.
+* I tried the bill after a merge, an interrupted save and a second
+  person's visit. An early test stood the two visitors on top of
+  one another. The street refused it. With room on both sides of
+  the cache the three transfer tests passed. I saved the fall to
+  SQLite, reloaded in the vat, made a pickup and checked the bill
+  against inventory and cache after a fresh read from storage.
+  The timer kept the same page actionable at five sizes. A pickup
+  changed that page. An older bill had no made-up count.
+* With that change 175 passed and two failed. At the complaints
+  desk the spoken words "second cup" broke across two lines on
+  the 80-column screen. After I moved the clue earlier in the
+  sentence, 33 passed, including the bill and restart. One then
+  failed at the same break on "Two saucers" at the end of the
+  same visit. The clerk now puts the saucers first. All 21
+  clinic and dialogue checks passed. The assertions still
+  require the whole phrase at the narrowest size.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
@@ -716,6 +761,22 @@ reserve, still 366 in the expanded album.
 The three booths and the loose pages in the hands left those
 numbers unchanged on both interpreters. Both albums unpacked
 intact.
+
+For supper I moved the lift cage and two Vat Row pictures to
+their local views. Against `7b844d43` I compared 97,128 cells
+across 126 combinations of light, viewport and colour depth,
+including colours and attributes. They matched. At the point
+of use the three pictures alone take 1,608, 1,073 and 794
+bytes. After adding the host and two private prints I checked
+the actual welcome and decoded every drawing in it again.
+
+| Python | Public pictures | Frame bytes | Above the 8 KiB reserve | Expanded spare |
+| --- | ---: | ---: | ---: | ---: |
+| 3.12.10 | 361 | 253,102 | 850 | 6,263 |
+| 3.14.10 | 361 | 253,098 | 854 | 6,263 |
+
+Future scenes still need to travel locally. There is little
+room for another general addition.
 
 ## Looking at the evidence
 

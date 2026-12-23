@@ -2699,3 +2699,58 @@ stay put until the body comes back. Next time you see a page in
 the Lattice, there's your name, just where you left the number.
 A long name can give up its space for a warning. The account
 handle still has a place on the character sheet.
+
+## A seat, a window and a place at supper
+
+I wanted to follow three promises I heard as [Flax](walk-sixteen.md).
+All three led to places in the game. One took a lucky step. One
+gave me the switch for the power. The third ended at a picture.
+
+* There's a mark under a table at the Halo. If someone sat down
+  while I was looking, E started a conversation. Pick the table
+  at M W, go there and E will now let you run a finger under
+  the wood. Pick someone out and you can still sit and talk.
+* I went to the letting office for a piece of paper. Ivey had
+  sensibly run away from a fight. Even when it was over she'd
+  stay away. One step west of her old spot, away from a lift,
+  she now has a post to walk back to. If you get there first
+  you can still read what's on the window.
+* It was possible to find out what the neighbours were having
+  for supper without ever meeting them. Now there's someone
+  with a pan in the shared lobby. A short set of questions,
+  two ways to eat the same plate and a chance to go upstairs
+  and find out why there are peas on it. Check the picture
+  on the table when you leave. Take a look at the print in
+  the journal. Both remember what you did, and so can two
+  people. You can go back after work.
+
+The doctor's old pitch still had a pronoun hanging in the air
+if I spoke to her before she was through. It came out in the
+middle of a reply about someone else. The two short remarks
+now make sense separately. The question you can ask on the
+Row after taking a Sable card uses the name on the invitation.
+
+## Seven things I went back for
+
+I read the bill, went all the way back and took the seven
+things I'd dropped. The map asked me to go back again.
+
+A bill in Q then J now shows the same scan I saw in the vat.
+Take a thing back. Look again. One little square punched.
+It's a personal record. It can't tell me what's out there.
+It can tell me what I got my hands on and how long I have
+at most. The bill counts a stack once even when every round
+ends up in a box I already have.
+
+On my way up to the office after picking up the gun, Tab put
+the superintendent in my sights. I fired three shots at her.
+If you have a lethal clearance order for that street, forward
+selection now stays with threats there even before you've fired
+a shot. Shift-Tab still takes you round the whole company.
+Check the name. The order tells you how far the pistol reaches.
+There's still a good chance of losing the fight.
+
+Back at the bar Vesper can bring out the pay sheet without
+going through the other jobs. T shows the same terms with the
+same chance to put the pen down. Other jobs and signing on
+behalf of a group still have their place on the board.

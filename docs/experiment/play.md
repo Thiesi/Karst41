@@ -108,9 +108,20 @@ Esc cancels both. Wait for arrival before you use **E**.
 
 For work, find Vesper at the far end of the bar in the Tin Halo. It's
 worth hearing what the other people in the room have to say first.
-Try M, W, 8 and Enter to walk to the back booths. Move left or right
-under the lights. Where you see a key by a name, **,** picks the
-person out. Try talking and then go back to your seat.
+Try M, W, 8 and Enter to walk to the back booths. Use **E** on the
+wood. Where you see a key by a name, **,** picks the person out.
+Try talking and then go back to your seat. When Vesper owes you
+money, look for **T** in the conversation. You get to see your
+share before signing. **C** still opens the board.
+
+On Block Street, try reading the back of a rent demand at the tram
+stop. You can go to the supper table in the lobby. Later, look for
+someone at Stairwell C who might know what you did with the peas.
+
+If you wake up in a new body, **Q** then **J** opens the journal.
+Look for Last decant. On foot try **M** then **W** for Where you
+fell. You're going from memory. Someone else may have been there
+first. Pick things up at the star while you can.
 
 At Central, watch the Plaza steps after both trams leave. Look for
 the porter and the collector. You can ask about the music.
