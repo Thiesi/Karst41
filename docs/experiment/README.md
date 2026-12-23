@@ -44,6 +44,7 @@ up with you. **Q** then **J** opens the book.
 * [What changed after the first pass](review.md)
 * [A full playthrough with the back booths and the songbook](walk-fifteen.md)
 * [An Operator on the wire and the cost of a new body](walk-sixteen.md)
+* [Rivet at supper and a ride on the last pea](walk-seventeen.md)
 * [Changes in the game and decisions for adoption](adoption.md)
 * [Verification and limits](verification.md)
 * [Development record, including changes to the references](changes.md)

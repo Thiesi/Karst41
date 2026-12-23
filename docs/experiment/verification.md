@@ -83,6 +83,13 @@ All used separate development data. Nobody else was asked to play.
   text and the full frames and opened all 306 in the BBS terminal
   in offline Edge. I kept 156. The record includes selecting a
   bystander on the return to a fight and a sign with no answer.
+* [Rivet](walk-seventeen.md) on `7dd941c1`. New Hardline and
+  Ferrymen card. Four story jobs and one generated delivery,
+  dinner, a photograph, a glove, a signature under mine and
+  a trip to Vat Row. 69 minutes at 120 by 36 via the local
+  node. 362 frames checked through the same two terminals,
+  163 kept. I saw the doors close on a live curfew. I had
+  to ask three times after a patient who was still in view.
 
 ## Native checks with fixtures
 
@@ -846,6 +853,37 @@ who may act and what a small terminal has to show.
   in 16 colours. Thirteen formerly black cells now show the
   shading in a portrait. After updating these five references
   the 128 checks of pictures, notices, cells and log passed.
+
+### The second stripe
+
+* I enabled `KARST41_VIEW_EQUIVALENCE=1` for a wider check. The
+  first 158 tests had 48 failures. All 48 reported differences
+  in screen references on the approach to the desk or to the
+  street. I collected comparisons separately to see past the
+  first difference in each test. Of 357 pictures, 128 differed.
+  Three more checks described the old junction at the end of
+  the desk. The new one joins a second line from the north.
+* I read the changed text and compared the two painted halves
+  of each cell and its attributes. 34,075 changed encodings,
+  3,397 visibly different cells. That includes letters and
+  changed pictures. I put all 128 frames through the terminal
+  and photographed them in the offline BBS terminal. I looked
+  particularly at the bed and desk, the masked speaker, a
+  cramped encounter, the Ledger doors and the bar.
+* The S211 and S38 truce changes were equivalent paint. In
+  S301 the signed caller uses their chosen name, doors say
+  what E does and B backs out of an action while choosing.
+  In the S48 screens the second stripe leads down from the
+  desk, the hint points right from there, shadows show up
+  in 16 colours, the orderly has a face, there's a number
+  before signing and the booths have numbers and lights.
+  The junction test now requires both stripes, including the
+  stem from row 6 through 14. See `7dd941c1` for the precise
+  252 glyph and style files and the test.
+* The normal comparison with the same environment setting,
+  including the view checks, contacts and S43 output, passed
+  all **392** checks in 593.91 seconds. No change to a timing
+  or traffic limit.
 
 ## Size and framing
 
