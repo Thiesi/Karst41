@@ -104,7 +104,13 @@ def test_the_second_card_belongs_to_the_returning_visitor(
     press(r, key)
     assert Player.from_record(r.player.record()).progress["told"][DOCTOR] == [reply]
     assert not offers().intersection({"v", "l", "f", "x"})
-    press(r, "escape")
+    view = press(r, "escape")
+    street = r.display.body["street"]
+    assert street["scene"] == "scene-ilse-" + reply and street["personal"] and street["sheet"]
+    assert "TINHALO" in view.replace(" ", "")
+    assert r.player.name in "\n".join(view.splitlines()[1:11]) and street["line"] in view
+    visitor_street = r.manager.sim.views[other.session.id].previous["body"]["street"]
+    assert "sheet" not in visitor_street and "ilse" not in visitor_street.get("scene", "")
     press(r, "e")
     assert phrase in r.display.body["detail"]
     visitor = g.core.dialogue.facts(other.session, node)
