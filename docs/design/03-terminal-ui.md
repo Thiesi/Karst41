@@ -232,7 +232,13 @@ Rules:
   crew plus tag.
 - **Log**: 3 rows at height 24, growing to 8 at height 40 and beyond,
   in the kinds of 2.5. `Ctrl-P` opens the full scrollback as a
-  `TextView`.
+  `TextView`. In this experiment the illustrated door opens it on
+  the newest page. Read in time order. Keep short turns together.
+  Home and PgUp take you back, PgDn forward. V selects just the
+  voices (entries marked as speech) or all entries again. Incoming
+  lines stay in the live pane. End refreshes from the door's ring
+  and opens the newest page in the current selection. The history
+  has no effect on prompts, combat, delivery or replay.
 - **Hint line**: contextual keys, or the active line prompt.
 - Borders use box-drawing at all tiers.
 
@@ -530,6 +536,12 @@ Keep the usual list whenever it fits. The maximum remains eight
 offers. Check it before and after naming and count at most one
 side of a directly opposed pair of memory conditions for the same
 speaker and subject. Allow for both memories being present in a save.
+
+Keep a caller's exact line, including the two addresses on a
+whisper and the first person in an emote. Show the audience on
+say, shout, whisper, crew and faction speech. Colour the caller
+in gold, as on the page behind Ctrl-P. The same words on another
+channel are a separate line.
 
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.

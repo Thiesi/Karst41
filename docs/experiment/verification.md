@@ -940,6 +940,21 @@ who may act and what a small terminal has to show.
   seconds left in the log. 190 tests passed in 365.81 s.
   Through the offline BBS terminal I checked 54 street and
   fight views and 72 more from the beds, range and tram.
+* I put the same 27 log entries through the door at 80 × 24,
+  120 × 36 and 132 × 50 before and after the change. These
+  were four stops on Sodium Row using the interaction fixtures.
+  I checked the deliveries byte for byte. At 80 columns I went
+  from the first of five pages to the last of four on Ctrl-P.
+  I could read the question and the answer together. I checked
+  24 screens in the BBS terminal including a later whisper
+  and a danger line.
+  In a three-player check both parties saw the correct
+  addresses and the bystander saw only the public words.
+  A reader kept the same exchange while 500 later entries
+  came in and the window grew. My first assertion also tried
+  to find the small frame's right border in the larger one.
+  I fixed the comparison to use the exact spoken line. All
+  319 checks passed in 190.62 s with view comparison enabled.
 
 ## Size and framing
 

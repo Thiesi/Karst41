@@ -24,7 +24,7 @@ from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
-from karst41.door.present import handbook, street, tram
+from karst41.door.present import handbook, street, tram, transcript
 from karst41.door.present.chrome import NOTICE_SECONDS, PROTECT_SECONDS
 from karst41.server.protocol import Frame, VIEW_KINDS
 
@@ -109,7 +109,7 @@ class Display:
         if self.local and self.local.get("_guide"):
             self.open_help()
         if self.local and self.local.get("title") == "SCROLLBACK":
-            self.open_help(log_rows(list(self.logs), self.layout.text_area.width), "SCROLLBACK")
+            self._scrollback(self.local.get('_history'), resize=True)
 
     def receive(self, frame: Frame, now: float) -> list[Frame]:
         self.danger_release()  # Keep the outgoing zone view's stamp (#253).
@@ -316,6 +316,26 @@ class Display:
         self.local = {"title": heading}
         if guide:
             self.local['_guide'] = guide
+        self.dirty = True
+
+    def _scrollback(self, history: transcript.Scrollback | None = None, *, resize: bool = False) -> None:
+        if not self.presentation:
+            self.open_help(log_rows(list(self.logs), self.layout.text_area.width), "SCROLLBACK")
+            return
+        history = history or transcript.Scrollback(tuple(self.logs))
+        lines = history.rows(self.layout)
+        count = self.layout.text_area.height
+        page = max(0, (len(lines) - 1) // count)
+        if resize and self.local and self.local.get('_history') and self.local_lines:
+            old_count = self.local['_height']
+            if (self.local_page + 1) * old_count < len(self.local_lines):
+                first = self.local_lines[self.local_page * old_count]
+                if isinstance(first, dict):
+                    page = next(i // count for i, row in enumerate(lines)
+                                if isinstance(row, dict) and row['entry'] == first['entry'])
+        self.local_lines = lines
+        self.local_page = page
+        self.local = {'title': 'SCROLLBACK', '_history': history, '_height': count}
         self.dirty = True
 
     def _this_screen(self) -> tuple[handbook.Guide | None, list[str]]:
@@ -606,8 +626,17 @@ class Display:
             self.key_prompt = None
             return [Frame("key", {"k": key, "t": max(0, int(now * 1000))})] if self.connected else []
         if self.local is not None:
+            history = self.local.get('_history')
             if key in ("escape", "b", "B"):
                 self.local = None
+                if history:
+                    self.local_lines = []
+            elif history and key == "home":
+                self.local_page = 0
+            elif history and key == "end":
+                self._scrollback(transcript.Scrollback(tuple(self.logs), history.voices))
+            elif history and key in ("v", "V"):
+                self._scrollback(transcript.Scrollback(history.entries, not history.voices))
             elif key in ("pagedown", "pageup", "pgdn", "pgup"):
                 count = max(1, self.layout.text_area.height)
                 pages = max(1, (len(self.local_lines) + count - 1) // count)
@@ -621,7 +650,7 @@ class Display:
             self.open_help()
             return []  # S03 has no help subsystem; use the specified local fallback.
         if key == "ctrl-p" or (key == "L" and self.kind == "zone" and self.selected_keymap != "vi"):
-            self.open_help(log_rows(list(self.logs), self.layout.text_area.width), "SCROLLBACK")
+            self._scrollback()
             return []
         if self.kind == "text" and self.body.get("screen") == "title" and key in ("i", "I"):
             self.open_help(first_run()["lines"], "WHAT THIS IS")
@@ -629,7 +658,7 @@ class Display:
         if not self.connected:
             return []
         if self.kind == "text" and self.body.get("title") == "The tram hums." and key == "escape":
-            self.open_help(log_rows(list(self.logs), self.layout.text_area.width), "SCROLLBACK")
+            self._scrollback()
             return []
         effective_kind = self.body.get("kind") if self.kind == "wake" else self.kind
         effective_body = self.body.get("body", {}) if self.kind == "wake" else self.body
@@ -943,6 +972,10 @@ class Display:
             body = {**self.local, "lines": self.local_lines[self.local_page * count:(self.local_page + 1) * count],
                     "page": self.local_page + 1, "pages": max(1, (len(self.local_lines) + count - 1) // count)}
             if self.presentation:
+                if history := body.get('_history'):
+                    body['title'] = ('IN TRANSIT' if 'ride' in shown else
+                                     shown.get('me', {}).get('zone_name') or shown.get('title') or 'Karst')
+                    body['_new'] = bool(self.logs and (not history.entries or self.logs[-1] is not history.entries[-1]))
                 self._present(buffer, 'text', body, hint, now)
             else:
                 render_text(buffer, body, self.layout, self.palette)

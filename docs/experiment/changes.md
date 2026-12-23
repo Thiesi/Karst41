@@ -2941,3 +2941,23 @@ The map, papers and kit didn't. Put the ones that work in the
 guide. Tell you how to see the rest at the next stop. Back in the
 ward the guide has room for a reason to follow the painted line
 and a few things you might try first.
+
+## The answer you missed
+
+Ask the Choir listener what they hear. If the answer has gone
+by, Ctrl-P should open there. It used to take me back to the
+gurney. Fill the newest page first. Keep a short question with
+the next voice, keep a name beside its words. Caller names are
+gold. Go back with PgUp, right to the start with Home. V takes
+the traffic and receipts out. V again puts them back.
+
+The street can get on with it in the bottom pane. Your page
+stays where it is. End takes a fresh look at the same five
+hundred entries the door already keeps. Nothing new goes to the
+service. Close with B or Esc.
+
+I tried a private word and saw the speaker's name twice in
+the live pane. A whisper already has both addresses. An emote
+already says who waved at whom. Print those lines as they came
+in. Show the audience on the other chat channels too. Even the
+same words on two channels are two different things to hear.

@@ -12,7 +12,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.chrome import word_prefix, zone_cut, zone_minimum
 from karst41.door.fit import LOG_PROTECT_EXTRA, blank_above, log_cut, log_window, select_lazy
-from karst41.door.log import wrap as word_wrap
+from karst41.door.log import PREFIXES, wrap as word_wrap
 from karst41.layout import Layout, Rect
 from karst41.pace import pace_seconds
 from karst41.door.present.paint import Paint
@@ -173,6 +173,14 @@ class LogEntry:
     """The `_seq` of each raw line it stands for, so the door can tell which were drawn whole."""
     receipt: bool = False
     """A job's receipt, as the server declared it (terminal UI 2.5, #316 G1)."""
+    channel: str = ''
+    label: str = ''
+
+    @property
+    def address(self) -> str:
+        if self.channel in ('say', 'shout', 'whisper', 'crew', 'faction'):
+            return '[' + PREFIXES.get(self.channel, self.channel) + '] '
+        return ''
 
     @property
     def shown(self) -> str:
@@ -212,6 +220,7 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             kind = 'system'
         text, at = clean_text(str(line.get('text', ''))), seconds(line)
         who, role = str(line.get('speaker', '')), str(line.get('speaker_role', 'log_speaker'))
+        channel = str(line.get('channel', '')) if kind == 'speech' else ''
         arrived = float(line.get('_arrived', -1e30))
         # #392. A repeat belongs here, never before a later conversation,
         # job receipt or shot. Scripted beats always have their own row.
@@ -220,8 +229,8 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
         receipt = bool(line.get('receipt')) and kind == 'place'
         if (prev and not script and not prev.script and at is not None and prev.at is not None
                 and 0 <= at - prev.at <= COALESCE_SECONDS
-                and (prev.kind, prev.text, prev.speaker, prev.speaker_role, prev.receipt)
-                == (kind, text, who, role, receipt)):
+                and (prev.kind, prev.text, prev.speaker, prev.speaker_role, prev.receipt, prev.channel)
+                == (kind, text, who, role, receipt, channel)):
             prev.count += 1
             prev.lines.extend(_seq(line))
             prev.at, prev.arrived = at, arrived
@@ -239,12 +248,16 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             prev.lines.extend(_seq(line))
             continue
         out.append(LogEntry(str(kind), text, at, arrived, who, role, xp=xp, script=script, lines=_seq(line),
-                            receipt=receipt))
+                            receipt=receipt, channel=channel, label=line.get('role', '')))
     return out
 
 
 def _text(entry: LogEntry) -> str:
     text = entry.shown
+    if entry.kind == 'speech' and entry.speaker_role == 'caller':
+        # The server addresses a whisper to two people and writes each
+        # emote for its recipient. Both already have their own grammar.
+        return entry.address + text
     if entry.kind == 'speech' and entry.speaker and not text.startswith(entry.speaker + ': '):
         text = entry.speaker + ': ' + text
     return text
@@ -351,6 +364,18 @@ def released(at: float | None, release: float | None) -> bool:
     return release is not None and at is not None and at <= release
 
 
+def attribution(buf: CellBuffer, paint: Paint, x: int, y: int, text: str, prefix: str,
+                label: str, name: str, role: str) -> None:
+    """Colour only complete parts of the delivered and already fitted line."""
+    if not text.startswith(prefix):
+        return
+    if prefix:
+        buf.put(x, y, prefix, paint(label if paint.has(label) else 'panel_label'))
+    if name and text.startswith((prefix + name + ':', prefix + name + ' ')):
+        ink = 'paper_light' if role == 'caller' else role if paint.has(role) else 'log_speaker'
+        buf.put(x + display_width(prefix), y, name, paint(ink, bold=True))
+
+
 def log(buffer: CellBuffer, layout: Layout, paint: Paint, lines: list[dict[str, Any]], now: float,
         release: float | None = None, *, whole: set[int] | None = None,
         quoted: set[int] | None = None) -> None:
@@ -363,7 +388,11 @@ def log(buffer: CellBuffer, layout: Layout, paint: Paint, lines: list[dict[str, 
         y, role = area.y + pad[0] + index, 'log_' + entry.kind
         if first:
             buffer.put(area.x, y, GUTTERS[entry.kind], paint(role, bold=entry.kind == 'danger'))
-        if first and entry.kind == 'speech' and entry.speaker:
+        if first and entry.kind == 'speech' and entry.speaker_role == 'caller':
+            buffer.put(area.x + 2, y, text, paint(role))
+            attribution(buffer, paint, area.x + 2, y, text, entry.address, entry.label,
+                        clean_text(entry.speaker), entry.speaker_role)
+        elif first and entry.kind == 'speech' and entry.speaker:
             speaker = clean_text(entry.speaker)
             if text.startswith(speaker + ': '):
                 text = text[len(speaker) + 2:]

@@ -86,7 +86,7 @@ and around the corner. You can try out a body before signing for it.
 | F | Fire or strike. If you have to raise your weapon first, wait for the cue and press again. |
 | X | Change your weapon. Check what's in your hand. |
 | J | Use a jack. Your body stays behind. |
-| Ctrl-P | Read back what you missed. |
+| Ctrl-P | Read back the latest exchange. PgUp for earlier pages, V for voices, End to catch up. |
 
 Some controls appear only once you've signed. The street is live while
 you read. Walking gets you close enough to act. It won't take a job,
