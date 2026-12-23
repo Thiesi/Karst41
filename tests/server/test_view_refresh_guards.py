@@ -14,13 +14,20 @@ pass with the per-tick bump removed:
   and, for the release, the hatch's state;
 - the crew row: `CrewEngine.changed()` bumps every member's zone.
 A stamp optimisation that drops those paths as well fails here.
+
+A private cash change and the end of combat can fall between all those
+signals. Keep them live even in a quiet pocket without passing traffic.
 """
 
 from pathlib import Path
 
+from karst41.content.loader import ContentTree
+from karst41.server.clock import TICK_HZ
+from karst41.server.rules.combat import COMBAT_SECONDS
 from tests.contracts.test_first_job import first_job
 from tests.character_helpers import place
 from tests.server.test_crews import content, callers, invite  # noqa: F401
+from tests.world.test_on_foot import Reader
 
 
 def published(game, client) -> dict:
@@ -61,3 +68,29 @@ def test_view_refresh_beacon_set_while_standing_still_reaches_next_crew_row(call
     assert actor.position == tile, 'the caller must stand still'
     row = next(m for m in published(game, one)['crew'] if m['id'] == two.session.player_id)
     assert row['beacon'] and row['zone'] == 'Meridian Plaza'
+
+
+def test_a_balance_and_the_end_of_combat_during_one_quiet_second(content: ContentTree) -> None:
+    """#277. Neither a change in cash nor a clock boundary needs a footstep."""
+    visitor = Reader(content, 'sodium-tin-halo', (8, 10))
+    game = visitor.game
+    for _ in range(8):
+        game.step()
+        visitor.pump()
+    player = visitor.player
+    now = game.clock.now_utc().timestamp()
+    player.progress["last_exchange"] = now - COMBAT_SECONDS + 6.5 / TICK_HZ
+    initial = player.chits_hand
+    start = visitor.actor.position
+    for step in range(1, TICK_HZ + 1):
+        if step == 5:
+            # Isolate a change to this character's facts. No vendor,
+            # combat or movement command to trigger another refresh.
+            player.chits_hand += 1
+            visitor.manager.touch(player.id)
+        game.step()
+        visitor.pump()
+        me = visitor.display.body['me']
+        assert visitor.actor.position == start
+        assert me['chits'] == initial + int(step >= 5)
+        assert me['in_combat'] == (step <= 6)

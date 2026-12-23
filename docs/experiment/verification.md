@@ -1185,6 +1185,32 @@ beside these two. Only the two staff get the bearings.
 All 78 checks passed in 242.05 s including observations,
 card scenes, orderly directions, beacons and objectives.
 
+### A balance that needs no footstep
+
+On `ce18eb2e` I counted why the door gets a new view. In a
+60-tick sample (6 seconds), the combat loop advanced the zone
+revision 5,760 times, even with all eight callers idle. With
+everyone moving, 172 of 480 rebuilt views were unchanged.
+I tried omitting only the unconditional increment in a local
+comparison. It avoided 104 rebuilds with staggered movement
+and 155 at rest. In each pair the complete wire bytes matched.
+In a separate test the waltz, including your third beat, also
+landed on the same ticks with the ordinary Hub population.
+
+But isolate one listener in the Halo. Change just the money
+on hand. Without that increment I saw **200** on the screen
+for six more ticks after the balance was **201**. In the next
+test I signalled the character facts and let the combat clock
+run out as well. The stale balance persisted for five ticks
+and the end of combat was late. A change of the street's
+observation period finally refreshed both. I injected the change
+to isolate the display. The test issues no payment.
+
+I rejected that shortcut. The regression test in
+`tests/server/test_view_refresh_guards.py` checks the cash
+and the combat state every step through the real door model.
+All ten checks there and in the waltz tests passed in 47.86 s.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
