@@ -92,9 +92,9 @@ def test_two_copies_and_one_flower(city: ContentTree, size: tuple[int, int]) -> 
     assert reader.display.body['street']['scene'] == 'scene-pinned'
     assert 'R. IVEY' in reader.screen()
     settle('e')
-    # The 80-column portrait wraps between these two words.
+    # Give her last thought a row without reducing the pictured face.
     screen = reader.screen()
-    assert 'I used to do whole' in screen and 'gardens.' in screen
+    assert 'I used to do whole gardens.' in screen
     assert not any(a['key'] == 'w' for a in reader.display.body['actions'])
     settle('escape')
     settle('q')

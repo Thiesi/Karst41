@@ -189,6 +189,21 @@ def spoken(lines: list[dict[str, Any]], token: str, *, caller: bool,
                  and not line.get('script') and type(line.get('_seq')) is int), None)
 
 
+def last_sentence(detail: str, width: int) -> str:
+    """Give the speaker's last thought its own line at no cost in rows."""
+    stop = max(detail.rfind(mark) for mark in ('. ', '? ', '! '))
+    if stop < 0 or '\n' in detail[stop:] or detail[:stop+1].endswith(('Mrs.', 'Mr.', 'Dr.', 'Ms.')):
+        return detail
+    end = detail[stop+2:]
+    if not end.strip() or display_width(end) > width:
+        return detail
+    lines = wrap_text(detail, width)
+    if len(lines) < 2 or lines[-1].endswith(end):
+        return detail
+    apart = detail[:stop+1] + '\n' + end
+    return apart if len(wrap_text(apart, width)) == len(lines) else detail
+
+
 def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint,
                  question: dict[str, Any] | None = None, quoted: set[int] | None = None) -> bool:
     """Bring a speaker close, with every word, choice and exit intact.
@@ -252,7 +267,7 @@ def conversation(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Pa
     for i, line in enumerate(lead):
         buffer.put(x, top + head + i, line, paint('log_speaker'))
     answer = top + head + len(lead) + int(bool(lead))
-    talker(buffer, body, Rect(x, answer, width, need), paint)
+    talker(buffer, {**body, 'detail': last_sentence(detail, width)}, Rect(x, answer, width, need), paint)
     return True
 
 
