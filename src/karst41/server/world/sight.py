@@ -1,5 +1,8 @@
 """Symmetric integer Bresenham visibility (game design 5.2)."""
 
+from itertools import repeat
+from math import isqrt
+
 from karst41.content.schema import Tile
 from karst41.server.world.actors import Actor, mission_pair
 from karst41.server.world.zone import ZoneInstance
@@ -73,53 +76,79 @@ def line_of_sight(zone: ZoneInstance, a: Tile, b: Tile) -> bool:
 # Performance bound, not a game rule. Covers all shipped unmodified
 # radii, including the Tin Halo. Larger radii still use individual rays.
 _TABLE_RADIUS = 28
+_SIDE = 2 * _TABLE_RADIUS + 1
 
 
-def _occlusion_table() -> tuple[tuple[int, int, int, int, int], ...]:
+def _occlusion_table() -> tuple[tuple[int, ...], ...]:
     """Invert the canonical rays once. No observer or world state here.
 
     Translating both ends preserves the endpoint order and every tie.
-    Each intermediate cell blocks exactly the endpoints in its bit mask.
-    A wall never masks itself. Bit numbers follow distance order so small
-    fields of view can stop as soon as the first target is out of range.
+    Each intermediate cell blocks the endpoints in its bit mask. A wall
+    never masks itself. Number endpoints row by row in a square centred
+    on the viewer so even a clipped row needs just one slice of bits.
     """
-    span = range(-_TABLE_RADIUS, _TABLE_RADIUS + 1)
-    rays = sorted((x*x + y*y, x, y) for x in span for y in span if x*x + y*y <= _TABLE_RADIUS**2)
-    shadows: dict[Tile, int] = {}
-    for i, (_, x, y) in enumerate(rays):
-        bit = 1 << i
-        for cell in line((0, 0), (x, y))[1:-1]:
-            shadows[cell] = shadows.get(cell, 0) | bit
-    return tuple((d, x, y, 1 << i, shadows.get((x, y), 0)) for i, (d, x, y) in enumerate(rays))
+    r = _TABLE_RADIUS
+    shadows = [[0] * _SIDE for _ in range(_SIDE)]
+    for y in range(-r, r+1):
+        for x in range(-r, r+1):
+            if x*x + y*y <= r*r:
+                bit = 1 << ((y+r)*_SIDE + x+r)
+                for dx, dy in line((0, 0), (x, y))[1:-1]:
+                    shadows[dy+r][dx+r] |= bit
+    return tuple(map(tuple, shadows))
 
 
-_RAYS = _occlusion_table()
+_SHADOWS = _occlusion_table()
+# Each horizontal slice of the exact integer disc, as (dy, half-width).
+_SPANS = tuple(tuple((y, isqrt(r*r - y*y)) for y in range(-r, r+1))
+               for r in range(_TABLE_RADIUS + 1))
+
+
+def _blocked(zone: ZoneInstance, ax: int, ay: int, radius: int) -> int:
+    """Combine the shadows of all local barriers, including hidden ones."""
+    rows = zone.barrier_rows()
+    # Intermediate cells are strictly closer than their endpoint.
+    left = max(0, ax - radius + 1)
+    right = min(zone.template.width, ax + radius)
+    mask = (1 << (right - left)) - 1
+    blocked = 0
+    for y in range(max(0, ay - radius + 1), min(zone.template.height, ay + radius)):
+        walls = (rows[y] >> left) & mask
+        if walls:
+            shadows = _SHADOWS[y - ay + _TABLE_RADIUS]
+            while walls:
+                bit = walls.bit_length() - 1
+                blocked |= shadows[left + bit - ax + _TABLE_RADIUS]
+                walls ^= 1 << bit
+    return blocked
 
 
 def _field(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile]:
     width, height = zone.template.width, zone.template.height
     ax, ay = actor.position
-    if radius > _TABLE_RADIUS or not (0 <= ax < width and 0 <= ay < height):
+    if not 1 <= radius <= _TABLE_RADIUS or not (0 <= ax < width and 0 <= ay < height):
         return {(x, y) for y in range(max(0, ay - radius), min(height, ay + radius + 1))
                 for x in range(max(0, ax - radius), min(width, ax + radius + 1))
                 if (x - ax) ** 2 + (y - ay) ** 2 <= radius ** 2
                 and line_of_sight(zone, actor.position, (x, y))}
     visible: set[Tile] = set()
-    blocked = 0
-    limit = radius * radius
-    opaque = zone.barriers()
-    for distance, dx, dy, bit, shadow in _RAYS:
-        if distance > limit:
-            break
-        x, y = ax + dx, ay + dy
-        if 0 <= x < width and 0 <= y < height:
-            # All intervening cells are strictly closer. Even an unseen
-            # wall must still cast its shadow on other, non-collinear rays.
-            tile = x, y
-            if not blocked or not blocked & bit:
-                visible.add(tile)
-            if shadow and tile in opaque:
-                blocked |= shadow
+    blocked = _blocked(zone, ax, ay, radius)
+    for dy, half in _SPANS[radius]:
+        y = ay + dy
+        if not 0 <= y < height:
+            continue
+        left, right = max(0, ax - half), min(width, ax + half + 1)
+        offset = (dy + _TABLE_RADIUS) * _SIDE + left - ax + _TABLE_RADIUS
+        mask = (1 << (right - left)) - 1
+        shade = (blocked >> offset) & mask
+        if not shade:
+            visible.update(zip(range(left, right), repeat(y)))
+        else:
+            clear = mask ^ shade
+            while clear:
+                bit = clear.bit_length() - 1
+                visible.add((left + bit, y))
+                clear ^= 1 << bit
     return visible
 
 

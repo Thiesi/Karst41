@@ -60,15 +60,16 @@ class ZoneInstance:
     reach: tuple[Zone, frozenset[Tile], frozenset[Tile]] | None = field(default=None, repr=False, compare=False)
     rng: random.Random = field(init=False, repr=False)
     doors: dict[Tile, ObjectState] = field(init=False, repr=False)
-    base_opaque: set[Tile] = field(init=False, repr=False)
+    _opaque_rows: tuple[int, ...] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.rng = random.Random(self.seed)
         self.objects = {spec.id: ObjectState(spec, spec.params.get("open", self.tiles[self.template.tile_at(spec.tile)].passable) if spec.kind in DOOR_KINDS else None)
                         for spec in self.template.meta.objects}
         self.doors = {obj.spec.tile: obj for obj in self.objects.values() if obj.spec.kind in DOOR_KINDS}
-        self.base_opaque = {(x, y) for y, row in enumerate(self.template.grid) for x, key in enumerate(row)
-                            if self.tiles[key].opaque}
+        # Bit x of row y says the template blocks light at (x, y).
+        self._opaque_rows = tuple(sum(1 << x for x, key in enumerate(row) if self.tiles[key].opaque)
+                                  for row in self.template.grid)
 
     @property
     def id(self) -> str:
@@ -207,24 +208,28 @@ class ZoneInstance:
         if tile in self.geometry:
             return self.tiles[self.geometry[tile]].opaque
         door = self.doors.get(tile)
-        return door.open is False if door is not None else tile in self.base_opaque
+        return door.open is False if door is not None else bool(self._opaque_rows[tile[1]] & (1 << tile[0]))
+
+    def barrier_rows(self) -> tuple[int, ...]:
+        """Opaque cells for one field of view. Never retain across a latch or a layer change."""
+        if not self.geometry and not self.doors:
+            return self._opaque_rows
+        walls = list(self._opaque_rows)
+        # Only doors and geometry can disagree with the template.
+        # Consult opaque() even where a layer covers a door.
+        for tile in self.doors.keys() | self.geometry.keys():
+            x, y = tile
+            if 0 <= x < self.template.width and 0 <= y < self.template.height:
+                if self.opaque(tile):
+                    walls[y] |= 1 << x
+                else:
+                    walls[y] &= ~(1 << x)
+        return tuple(walls)
 
     def barriers(self) -> Set[Tile]:
-        """Opaque cells inside the grid for one field of view.
-
-        Only doors and geometry can disagree with the template. Consult
-        opaque() for those exceptions, including a layer over a door.
-        Never retain the result across a move, a latch or a layer change.
-        """
-        if not self.geometry and not self.doors:
-            return self.base_opaque
-        walls = self.base_opaque.copy()
-        for tile in self.doors.keys() | self.geometry.keys():
-            if self.opaque(tile):
-                walls.add(tile)
-            else:
-                walls.discard(tile)
-        return walls
+        """Expand the current barriers for callers that need individual cells."""
+        return {(x, y) for y, row in enumerate(self.barrier_rows())
+                for x in range(row.bit_length()) if row & (1 << x)}
 
     def set_door(self, object_id: str, opened: bool) -> bool:
         obj = self.objects[object_id]

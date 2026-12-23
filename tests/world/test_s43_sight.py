@@ -108,6 +108,25 @@ def test_game_5_2_geometry_masks_closed_doors_and_can_unmask_them_again(world: W
     assert all((tile in zone.barriers()) == zone.opaque(tile) for tile in (edge, centre))
 
 
+@pytest.mark.parametrize("zone_id", ["core-plaza", "sodium-tin-halo", "terraces-blocks"])
+def test_game_5_2_clipped_rows_match_the_template_and_every_radius(world: World, zone_id: str) -> None:
+    zone = world.zones[zone_id]
+    width, height = zone.template.width, zone.template.height
+    barriers = zone.barriers()
+    for y, row in enumerate(zone.template.grid):
+        for x, key in enumerate(row):
+            door = zone.doors.get((x, y))
+            expected = (door.open is False) if door else zone.tiles[key].opaque
+            assert ((x, y) in barriers) == zone.opaque((x, y)) == expected
+
+    # Exercise both ends of a row, each octant, and widths beyond a machine word.
+    viewer = Actor("local:rows", "Viewer")
+    for r in range(30):
+        viewer.x = (0, width-1, width//2, r)[r % 4]
+        viewer.y = (r*7) % height
+        assert visible_tiles(viewer, zone, r) == reference_visible(viewer, zone, r)
+
+
 def render(actor: Actor, zone: ZoneInstance, content: ContentTree, p: Perception,
            width: int, *, scouted: set[Tile] | None = None) -> dict:
     body = build(actor, zone, p, content, width, 24 if width == 80 else 50,
