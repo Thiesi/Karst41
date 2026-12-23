@@ -20,6 +20,19 @@ connection or a Wake without a body drops the name. The BBS handle
 can appear when the band has no name. Leave out this field if the
 title's first word or a safety or threat word needs the space.
 
+P (p in vi) reads your wristband before you sign. It shows
+the gurney number, a blank name, what you picked up or tried
+and what would follow you into your record. You can read it
+without choosing a template. Once you sign, P shows your papers.
+
+On either page K offers the two maps from §5.1 and the three
+palettes from §8. Actions select a setting directly. Show the
+chosen options in words and preview the relation marks in their
+actual colours. Menus keep their own controls. Esc or B goes back
+one page. The server applies each choice. Before signing the
+settings live on this temporary body. Signing copies them to your
+record. A signed character keeps them on the next visit.
+
 At Central Tram Hub or on Clinic Row, M then R opens the public
 staff rounds. R also works from the local directory and the Hub
 ticket office. Up/Down or a number selects a post. Enter starts an

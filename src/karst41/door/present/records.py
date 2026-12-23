@@ -123,6 +123,44 @@ def platen(buf: CellBuffer, space: Rect, strip: str, paint: Paint) -> None:
     buf.put(x+48, y+3, '▀▀', red)
 
 
+def label(buf: CellBuffer, data: dict[str, Any], slot: Rect, paint: Paint,
+          head: str, owner: str, mark: str = '') -> None:
+    left, top, width = slot.x, slot.y, slot.width
+    right = left + 25
+    buf.fill(left, top, width, 6, paint('panel_text', 'wall_dark'))
+    paint.pictures.draw(buf, 'seal-sablier', Rect(left, top, 22, 6))
+    for dy, text, role in ((0, head, 'key_text'), (2, owner, 'panel_text'),
+                           (4, 'NAME    '+mark+'_'*(24 - display_width(mark)), 'paper_light')):
+        buf.put(right, top + dy, truncate(text, width - 25), paint(role, 'wall_dark'))
+    if card := data.get('card'):
+        buf.put(right, top + 3, truncate("CARD    " + card, width - 25), paint('log_reward', 'wall_dark'))
+    if strip := data.get('grip'):
+        punches = perforations(strip).ljust(12)
+        buf.put(right, top+1, 'RANGE   '+punches+'    ■ HIT   │ MISS', paint('paper_light', 'wall_dark'))
+
+
+def unmarked(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    data = body['wrist']
+    width = min(area.width, 78)
+    lines = wrap_text(data['reverse'], width)
+    if len(lines) > area.height - 13 or width < 70:
+        return False
+    left = area.x + (area.width - width)//2
+    top = area.y + (area.height - 13 - len(lines))//2
+    label(buf, data, Rect(left, top, width, 6), paint,
+          data['number'] + '    BEFORE SIGNING', 'LEASE   ' + data['term'])
+    buf.put(left, top+6, '─' * width, paint('panel_rule'))
+    buf.put(left, top+7, data['health'] + '    ' + data['stamina'], paint('panel_text'))
+    if data['lifted']:
+        buf.put(left+width-30, top+7, 'Practice copy held for signing', paint('log_reward'))
+    buf.put(left, top+8, truncate(data['note'], width), paint('panel_text'))
+    for i, line in enumerate(lines):
+        buf.put(left, top+10+i, line, paint('log_speech'))
+    keys = key_row(body['actions'], 'back', width)
+    buf.put(left, top+12+len(lines), keys, paint('key_text'))
+    return True
+
+
 def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
     data = body.get('band')
     if not data:
@@ -144,18 +182,9 @@ def wrist(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bo
     head = f"{data['number']}    {data['template']}"
     owner = f"OWNER   {data['owner']}   /   {data['days']} days"
     mark = truncate(str(body.get('_draft', '')), 24)
-    right = left + 25
-    buf.fill(left, top, width, 6, paint('panel_text', 'wall_dark'))
-    paint.pictures.draw(buf, 'seal-sablier', Rect(left, top, 22, 6))
-    for dy, text, role in ((0, head, 'key_text'), (2, owner, 'panel_text'),
-                           (4, 'NAME    '+mark+'_'*(24 - display_width(mark)), 'paper_light')):
-        buf.put(right, top + dy, truncate(text, width - 25), paint(role, 'wall_dark'))
-    if card := data.get('card'):
-        buf.put(right, top + 3, truncate("CARD    " + card, width - 25), paint('log_reward', 'wall_dark'))
+    label(buf, data, Rect(left, top, width, 6), paint, head, owner, mark)
     words = 'The band is warm. They have filled in their half.'
-    if strip := data.get('grip'):
-        punches = perforations(strip).ljust(12)
-        buf.put(right, top+1, 'RANGE   '+punches+'    ■ HIT   │ MISS', paint('paper_light', 'wall_dark'))
+    if data.get('grip'):
         words = "You haven't told them your name. They know how you shoot."
     buf.put(left, top+7, words, paint('log_speech'))
     for i, row in enumerate(lines):

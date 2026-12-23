@@ -181,6 +181,8 @@ class Session:
     """#316 G1: a paced story beat holding this caller's other lines (`karst41.server.paced`)."""
     passing: bool = field(default=False, repr=False)
     """#316 G1: set inside `paced.through`: frames sent now pass a running pace."""
+    controls: dict[str, str] | None = None
+    """Only this body's public keymap and colour choices. Replace on change."""
 
     @property
     def user_id(self) -> str:

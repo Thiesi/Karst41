@@ -2972,3 +2972,35 @@ What I can do with my hands and what I can see still depend on
 where I stand at this instant. The choice runs again when I act.
 The [new measurements](verification.md#what-each-key-does)
 include missed timings and the comparison of the actual messages.
+
+## Before the ink dries
+
+I followed P on an unnamed Wake. It offered me skills and deletion,
+a blank archetype and a grade. I was still standing next to the bed.
+
+Now P shows the band on your wrist. You turn it over and see
+what the company has taken for granted. The ink on the front
+changes with your day of service, your card and the shots
+you've fired. Come back after a visit to the jack. Only work you've
+done can leave a mark there. The same number, perforations and
+card go on the form when you choose a template.
+
+K there, and on the signed record, puts the three colour tables
+side by side on your terminal. Compare hostile and neutral, the
+health bar and the colours for open ground. The walking keys are
+laid out around you. The diagram and the words change with the
+server's answer. At the practice drone B is still a way to pass.
+Afterwards it's free to be a vi sprint.
+
+The two maps and three sets of colours were already there. I could
+find no way to pick them in play. These are private choices
+on an existing menu. No extra message type or account setting.
+A lost redraw can take the settings page with it. The next view of
+your paper or your own body carries the two choices too. Neither
+ignored names nor any other preferences ride along with them.
+
+A provisional body keeps the choices in memory. Naming already
+copies its settings. On a signed character a real change queues a
+save through the existing guard. A fresh call gets the choices with
+the player's record or on attachment after a character choice.
+Quitting before signing leaves the body behind.

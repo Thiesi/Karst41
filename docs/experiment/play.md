@@ -77,7 +77,8 @@ and around the corner. You can try out a body before signing for it.
 | M then arrows, G | Pick a place you've visited. Walk to the first crossing. |
 | G | See who's with you, invite someone or answer an invitation. |
 | Q | Check your work. J inside opens the journal. D shows past work. |
-| P | Check your papers. Look for what you took from the rack. |
+| P | Look at your wristband. After signing, check your papers and the card. |
+| P then K | Change your keys or colours. A arrows, V vi. 1 default, 2 deutan, 3 protan. |
 | I | See what's in your pockets. On a usable item try F to choose a quick key. |
 | V | Read the Choir's songbook. Check what you can sing and how long it takes. |
 | F9 | At a public terminal, check notices, offers or deliveries. |
@@ -94,6 +95,16 @@ fire a shot or sign for you. If another person stands in your way,
 take a step round them or wait for them to pass. When two things are
 in reach, read the action line before using E. In menus, follow the
 keys on that page.
+
+Changes from P then K apply at once. Choose again to undo a change.
+Esc or B takes you back one page. Your choices go on file when you
+sign. Until then, leaving the game resets them. With **vi** selected,
+walk with hjkl, use yubn for diagonals and hold Shift to run.
+At the practice drone, **b** steps and **B** passes on the lesson.
+On the street try **p** then **K** to switch back. Menus still use
+arrows and printed hotkeys. In the street use **f** to fire, **i**
+for kit, **m** for the map and **q** for jobs. **Ctrl-O** jacks.
+Letter keys still type when you have a prompt.
 
 If someone takes a few steps as you come over, you'll adjust your
 walk while you can still see them. E speaks when you're in reach.

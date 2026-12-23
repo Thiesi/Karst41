@@ -158,6 +158,40 @@ class Wake:
     def punch(self, hit: bool) -> None:
         self.lessons['grip'] = (self.punches() + ('H' if hit else 'M'))[-GRIP_MARKS:]
 
+    def band(self, content: ContentTree) -> dict[str, Any]:
+        band: dict[str, Any] = {
+            "number": gurney_name(self.serial), "days": rules.LEASE_DAYS,
+            "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
+        }
+        if strip := self.punches():
+            band["grip"] = strip
+        if card := content.wake_cards.get(self.card or ""):
+            band["card"] = f"{card.name}   /   +{rules.CARD_STANDING} standing"
+        return band
+
+    def inspect_band(self, content: ContentTree, *, days: int, spent: bool,
+                     health: str, stamina: str) -> dict[str, Any]:
+        """Looking at your wrist does not read the record or take a card."""
+        band = self.band(content)
+        owner = band["owner"]
+        term = (f"{owner}   /   day {days + 1} of {rules.LEASE_DAYS}" if days < rules.LEASE_DAYS
+                else "Lease elapsed")
+        row = {"id": "band", "cells": [band["number"], term]}
+        if "card" in band:
+            card = "Tucked under the band. The standing counts when you sign. No oath."
+        elif spent:
+            card = "You took your one card on an earlier visit."
+        else:
+            card = "The rack holds introductions. You can sign without one."
+        note = content.text.get("wake-band")
+        reverse = note.body.strip() if note else ""
+        return {**menu("YOUR WRISTBAND", [row], 0,
+                       "\n".join(filter(None, (health + "    " + stamina, band.get("card"), card, reverse))),
+                       "Read your record at the desk or the street door. Esc/B back"),
+                "columns": ["Number", "Lease"], "actions": [],
+                "wrist": {**band, "term": term, "health": health, "stamina": stamina,
+                          "reverse": reverse, "lifted": bool(self.lessons.get("lifted")), "note": card}}
+
     def body(self, content: ContentTree, handle: str, width: int, height: int) -> dict[str, Any]:
         layout = screen_layout(width, height)
         detail_width = layout.wake_detail_width
@@ -204,16 +238,8 @@ class Wake:
                 title, lines, hint = "THE WAKE", ["You wait for the record to settle."], "Saving your place."
             body = {"title": title, "lines": lines, "page": 1, "pages": 1, "hint": hint, "clear_prompt": self.stage != "name"}
             if self.stage == "name":
-                body["band"] = {
-                    "number": gurney_name(self.serial), "template": self.archetype.title(),
-                    "scan": "record-" + self.archetype,
-                    "days": rules.LEASE_DAYS,
-                    "owner": content.factions["sablier"].name if "sablier" in content.factions else "",
-                }
-                if strip := self.punches():
-                    body["band"]["grip"] = strip
-                if card := content.wake_cards.get(self.card or ""):
-                    body["band"]["card"] = f"{card.name}   /   +{rules.CARD_STANDING} standing"
+                body["band"] = {**self.band(content), "template": self.archetype.title(),
+                                "scan": "record-" + self.archetype}
             if self.stage == "briefing":
                 body["flow"] = True  # Prose: a renderer may re-wrap each paragraph to its own width.
         if self.error and self.stage != "name":

@@ -326,6 +326,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         handbook.directions(buffer, layout, paint, body['_guide'], body['pages'])
     elif kind == 'dead' and records.reprint(buffer, body, layout.full_text_area, paint):
         pass
+    elif kind == 'menu' and body.get('wrist') and records.unmarked(buffer, body, layout.full_text_area, paint):
+        pass
     elif (kind == 'text' and body.get('band')
           and records.wrist(buffer, body, layout.full_text_area, paint)):
         pass
@@ -367,6 +369,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     elif kind == 'menu' and body.get('reading') and network.reading(buffer, body, layout.full_text_area, paint):
         pass
     elif kind == 'menu' and body.get('circuit') and network.console(buffer, body, layout.full_text_area, paint):
+        pass
+    elif kind == 'menu' and body.get('kind') == 'controls' and papers.controls(buffer, body, layout.full_text_area, paint):
         pass
     elif kind == 'menu' and body.get('papers') and papers.render(buffer, body, layout, paint):
         pass

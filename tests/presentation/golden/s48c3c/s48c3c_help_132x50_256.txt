@@ -21,8 +21,8 @@
 ║          Θ  decant vat                                          ,             look at people                                     ║
 ║          $  desk, table or counter                              =             switch floor plan                                  ║
 ║          █  wall                                                J             jack in or out                                     ║
-║          ☻  Sablier orderly                                     Ctrl-P        read the log                                       ║
-║          ☻  Dr. Ilse Vantongeren                                                                                                 ║
+║          ☻  Sablier orderly                                     P             band, K keys/colour                                ║
+║          ☻  Dr. Ilse Vantongeren                                Ctrl-P        read the log                                       ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║

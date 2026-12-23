@@ -4,7 +4,9 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.fit import key_row, wrap_text
+from karst41.door.palette import Palette
 from karst41.door.present.paint import Paint
+from karst41.door.screens import bound_key
 from karst41.layout import Layout, Rect
 
 
@@ -36,6 +38,70 @@ def practice(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
         buf.put(x + 13 + n, y, '░' * (10 - n), paint('panel_rule'))
         buf.put(x + 25, y, truncate(f"+{gain:g}", 7), paint(role))
         y += 1
+
+
+def controls(buf: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """Compare the street inks on the terminal actually displaying them."""
+    settings = body['controls']
+    keymap = body.get('_bindings')
+    if not keymap or area.width < 76 or area.height < 15:
+        return False
+    width = min(area.width, 90)
+    left = area.x + (area.width - width)//2
+    right = left + width - 46
+    top = area.y + (area.height - 15)//2
+    active = paint('paper_light', reverse=True)
+    label = paint('panel_text')
+    key = paint('key_text')
+    line = paint('panel_rule')
+    buf.put(left, top, 'ON FOOT', paint('paper_light'))
+    buf.put(right, top, 'COLOURS   /   ' + {'16': '16', '256': '256', 'truecolor': 'RGB'}[paint.tier],
+            paint('paper_light'))
+    buf.put(left, top+1, '─' * width, line)
+    for i, action in enumerate(body['actions'][:2]):
+        text = f" {action['key'].upper()} {action['label'].title()} "
+        buf.put(left + i*14, top+2, text, active if settings['keymap'] == action['label'] else key)
+
+    def binding(action: str) -> str:
+        return bound_key(keymap, settings['keymap'], action)
+
+    for i, row in enumerate((('up_left', 'up', 'up_right'), ('left', '', 'right'),
+                             ('down_left', 'down', 'down_right'))):
+        for j, direction in enumerate(row):
+            cap = binding('move_' + direction) if direction else '@'
+            buf.put(left+1+j*8, top+4+i, truncate(cap, 7).center(7),
+                    paint('panel_text' if direction else 'key_text', 'wall_dark'))
+    buf.put(left, top+8, 'Shift + move to run', label)
+    examples = [('interact', 'use'), ('jack', 'jack'), ('fire', 'fire')]
+    if body['unsigned']:
+        examples.extend([('target_next', 'target'), ('character', 'band'), ('help', 'help')])
+        if settings['keymap'] == 'vi':
+            buf.put(left, top+9, 'At range, B skips drone', label)
+    else:
+        examples.extend([('inventory', 'kit'), ('character', 'record'), ('map', 'map')])
+    for i, (action, word) in enumerate(examples):
+        buf.put(left + (i % 2)*13, top+10+i//2, truncate(binding(action) + ' ' + word, 13), key)
+
+    # Every sample names and marks its role even on a monochrome print.
+    samples = (('Hostile', '!', 'player_hostile'), ('Neutral', '~', 'player_neutral'),
+               ('Crew', '+', 'player_crew'), ('Marked', '@', 'player_marked'),
+               ('Health', 'HP', 'bar_hp'), ('Critical', 'HP', 'hp_critical'),
+               ('Open', '!', 'word_open'))
+    for i, (name, _, _) in enumerate(samples):
+        buf.put(right, top+4+i, name, label)
+    for j, action in enumerate(body['actions'][2:]):
+        x = right + 11 + j*12
+        variant = action['label']
+        chosen = variant == settings['palette']
+        col = paint if chosen else Paint(Palette({'roles': paint.palette.roles}, paint.tier, variant))
+        text = f"{action['key']} {variant.title()}"
+        buf.put(x, top+2, text.center(11), active if chosen else key)
+        for i, (_, mark, role) in enumerate(samples):
+            buf.put(x+1, top+4+i, f'{mark:>2}  ░▒▓██', col(role))
+    buf.put(right, top+12, 'In use    ' + '  /  '.join(body['rows'][0]['cells']), paint('log_reward'))
+    buf.put(left, top+13, '─' * width, line)
+    buf.put(left, top+14, 'A / V movement     1 / 2 / 3 colour     Menus use arrows    Esc/B back', key)
+    return True
 
 
 def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> bool:
@@ -118,14 +184,19 @@ def render(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) 
         if line:
             x = right + (b - display_width(line))//2 if card else right
             buf.put(x, i, line, paint(role, bold=role == 'paper_light'))
-    if 'points' in data and [a['key'] for a in body['actions']] == ['s', 'd']:
+    actions = {a['key']: a for a in body['actions']}
+    if 'points' in data and list(actions) in (['s', 'd'], ['k', 's', 'd']):
         # Keep deletion available, away from ordinary progression.
-        skill, retire = body['actions']
+        retire, skill = actions['d'], actions['s']
         n = data['points']
-        extra = f" ({n} point{'s' if n != 1 else ''} to spend)" if n else ""
-        keys = key_row([{**skill, 'label': skill['label'] + extra}], body.get('back', 'back'), width - 24)
-        buf.put(left, bottom, keys, paint('key_text'))
         secondary = retire['key'] + ' ' + retire['label']
+        room = width - display_width(secondary) - 3
+        extra = (f" ({n})" if 'k' in actions and room < 60
+                 else f" ({n} point{'s' if n != 1 else ''} to spend)")
+        main = [{**skill, 'label': skill['label'] + (extra if n else '')}]
+        if 'k' in actions:
+            main.append(actions['k'])
+        buf.put(left, bottom, key_row(main, body.get('back', 'back'), room), paint('key_text'))
         buf.put(left + width - display_width(secondary), bottom, secondary, paint('panel_label'))
     else:
         keys = key_row(body['actions'], body.get('back', 'back'), width)

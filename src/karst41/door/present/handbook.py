@@ -95,8 +95,10 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
             controls.append((key('abilities'), 'your abilities'))
         else:
             controls += [(key('inventory'), 'kit and supplies'), (travel, 'city map'),
-                         (key('character'), 'your record')]
+                         (key('character'), 'record, K keys/colour')]
         controls.append((key('crew'), 'crew or invite'))
+    elif not boarding:
+        controls.append((key('character'), 'band, K keys/colour'))
     controls.append((key('scrollback'), 'read the log'))
     if signed and not fight and not boarding:
         controls += [(key('target_next'), 'target'), (key('fire'), 'fire/strike')]

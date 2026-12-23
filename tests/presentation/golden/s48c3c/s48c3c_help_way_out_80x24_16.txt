@@ -6,8 +6,8 @@
 ║ §  terminal                           ,             look at people           ║
 ║ █  wall                               =             switch floor plan        ║
 ║ ☻  Nurse Bea Okafor                   J             jack in or out           ║
-║ $  desk, table or counter             Ctrl-P        read the log             ║
-║ ☻  Wake Outfitter                                                            ║
+║ $  desk, table or counter             P             band, K keys/colour      ║
+║ ☻  Wake Outfitter                     Ctrl-P        read the log             ║
 ║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║

@@ -1,5 +1,6 @@
 """Pure character/Wake lifecycle. The I/O layer executes the write outbox."""
 
+from karst41.server import controls
 from karst41.server.copying import fastcopy
 from karst41.server.interaction import Focus, Interaction, interact, object_interaction
 from copy import deepcopy
@@ -493,7 +494,7 @@ class Characters:
             avatar.seen_zones = set(player.progress.get("seen_zones", []))
             self.world.enter(actor, player.zone, self.world.free_tile(player.zone, player.tile, actor, resume=True))
         session.player_id, session.subscribed, session.player_name = player.id, player.zone, player.name
-        session.keymap_id = player.settings.get("keymap", "arrows")
+        controls.bind(session, player, chooser=self.cap > 1)
         self.world.zones[player.zone].activate(session.id, self.clock.now_tick())
         self.sim.avatars[session.user_id] = avatar
         self.sim.views[session.id] = ViewStore()
@@ -968,6 +969,18 @@ class Characters:
         if session.id in self.sim.maps or (self.sim.avatars.get(session.user_id) and self.sim.avatars[session.user_id].travel):
             self.sim.input(session, frame, tick, interaction=interaction)
             return
+        if screen == "controls":
+            if name == "menu_close":
+                self.screens[session.id] = ("sheet", cursor)
+                self.dirty_screens.add(session.id)
+            elif name == "menu_select" and controls.choose(session, player, frame.data):
+                # Before naming, the band exists only on this body. create()
+                # takes a copy at the same moment it takes the name.
+                if not self.unread(player.id):
+                    self.queue("save", session.user_id, player, immediate=True)
+                self.dirty_screens.add(session.id)
+                session.needs_full_view = True
+            return
         if screen == "delete" and player.id in self.unread_ids:
             self.screens[session.id] = ("sheet", 0)  # S48: an unread body has nothing to delete.
             self.dirty_screens.add(session.id)
@@ -1000,11 +1013,16 @@ class Characters:
                 self.sim.views[session.id] = ViewStore()
                 self.sim.published.pop(session.id, None)
             elif name == "menu_cursor":
-                last = len(self.sheet(player, cursor)["rows"]) - 1
+                last = 0 if self.unread(player.id) else len(self.sheet(player, cursor)["rows"]) - 1
                 self.screens[session.id] = ("sheet", max(0, min(last, cursor + frame.data.get("args", {}).get("delta", 0))))
+                self.dirty_screens.add(session.id)
+            elif (name == "menu_select" and frame.data.get("args", {}).get("key") == "k"
+                  and session.fresh(frame.data.get("expected_revision"))):
+                self.screens[session.id] = ("controls", cursor)
                 self.dirty_screens.add(session.id)
             elif (name == "menu_select" and frame.data.get("args", {}).get("key") == "s"
                   and session.fresh(frame.data.get("expected_revision"))
+                  and not self.unread(player.id)
                   and hasattr(self, "progression")):
                 self.progression.open_skills(session)
         elif key in ("p", "P"):
@@ -1025,6 +1043,7 @@ class Characters:
         return {"name_role": "player_hostile" if player.marked_until and datetime.fromisoformat(player.marked_until) > self.clock.now_utc() else self.content.factions[player.faction].colour if player.faction in self.content.factions else "title",
                 "faction": player.faction, "rank": self.factions.rank_of(session) if hasattr(self, "factions") else "",
                 "name": player.name, "handle": player.bbs_handle,
+                **({"controls": session.controls} if session.controls else {}),
                 "grade": None if self.unread(player.id) else player.grade,
                 "chits": player.chits_hand, "weapon": self.content.items[equipped[0].template].name if equipped else "None",
                 "in_combat": self.clock.now_utc().timestamp()-player.progress.get("last_exchange",0)<combat_rules.COMBAT_SECONDS,
@@ -1035,6 +1054,21 @@ class Characters:
                 "discharge_xp": rules.grade_threshold(rules.DISCHARGE_GRADE), "xp": player.xp,
                 **({"effects": [*deepcopy(self.sim.avatars[session.user_id].actor.effects),
                                  *self.progression.substances.effects(player)]} if hasattr(self, "progression") else {})}
+
+    def papers(self, session: Session, player: Player, cursor: int) -> dict[str, Any]:
+        if self.unread(player.id):
+            actor = self.sim.avatars[session.user_id].actor
+            body = self.wakes[session.id].inspect_band(
+                self.content, days=self.me(session)["lease_days"], spent=self.card_taken(session.user_id),
+                health=f"Health {actor.health:g}/{actor.health_max:g}",
+                stamina=f"Stamina {actor.stamina:g}/{actor.stamina_max:g}")
+        else:
+            body = self.sheet(player, cursor)
+        # Keep deletion to the far right. The band has no such action.
+        body["actions"].insert(0, {"key": "k", "label": "keys & colours"})
+        if session.controls:
+            body["controls"] = session.controls
+        return body
 
     def sheet(self, player: Player, cursor: int) -> dict[str, Any]:
         if hasattr(self, "progression"):
@@ -1120,7 +1154,9 @@ class Characters:
                         rows.append({"id": "new", "cells": ["Create a new character"]})
                     body = menu("YOUR CHARACTERS", rows, cursor, "One active body per BBS identity.")
                 elif screen == "sheet":
-                    body = self.sheet(player, cursor)
+                    body = self.papers(session, player, cursor)
+                elif screen == "controls":
+                    body = controls.panel(player, self.unread(player.id))
                 elif screen == "cards":
                     body = cards(self.content, cursor, session.caps["width"], session.caps["height"],
                                  ask=not self.unread(session.player_id),
@@ -1134,7 +1170,7 @@ class Characters:
                     body = {"title": "DELETE CHARACTER" if screen == "delete" else "SAVING", "lines": [
                         "This removes your character and its items.", "Your identity clock and receipts remain.", "Type the exact name: " + player.name],
                         "hint": "Esc cancels", "clear_prompt": screen != "delete"}
-                kind = "menu" if screen in ("characters", "sheet", "cards") else "text"
+                kind = "menu" if screen in ("characters", "sheet", "controls", "cards") else "text"
                 if session.publish_view(Frame("view", {"rev": session.view_revision + 1, "kind": kind, "body": body}), None, ctx.tick):
                     self.dirty_screens.discard(session.id)
                     if screen == "delete":

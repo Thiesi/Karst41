@@ -102,7 +102,8 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
 def help_pages(keymap: dict[str, Any]) -> list[str]:
     lines = ["Ctrl-X then Y leaves. Ctrl-L redraws. Esc/B returns.",
              "Menus show actions first. Select a row, then its action key.",
-             "A menu never pauses the city.", "",
+             "A menu never pauses the city.",
+             "On foot, press p then K to change keys and colours.", "",
              "Arrows move; vi hjkl/yubn moves with the vi keymap.",
              "Vi j moves down. Ctrl-O jacks. Ctrl-F opens faction chat.",
              "Ctrl-P opens scrollback. Printable vi keys type in prompts.", ""]

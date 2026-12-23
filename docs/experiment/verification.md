@@ -1011,6 +1011,35 @@ who may act and what a small terminal has to show.
   I fixed the comparison to use the exact spoken line. All
   319 checks passed in 190.62 s with view comparison enabled.
 
+### Choices on the band
+
+The first run gave me 221 passes and one failure. The write
+inventory caught the new save in Characters.input. I checked the
+caller and queue guards and added the site to the inventory. The
+first test of changing keys on the older display was also still
+at the name prompt. P and K went into the name. I changed the
+test to finish signing through the actual door.
+
+I checked 43 reference screens with 220 passing tests. Six had
+changed. The new P entry on the first Help page moves Ctrl-P
+down one line. Only those two lines changed, 248 cells in the
+encoding and 240 visible, from the beds and near the street door.
+I checked the differences at 80 × 24 in both 16 and 256 colours
+and at 132 × 50 in 256, then changed those six screen references
+and their six sets of attributes.
+
+I also tried the controls on the small, middle and large
+terminals at 16, 256 and RGB respectively. I ran 43 views
+through NetBBS's terminal after fixing a day that started at
+zero and putting the active choices under the samples. The
+unsigned body used to see a key for kit. I gave it Tab and
+the band instead, and tried those views again. At the name
+prompt all four vi diagonals still type. The checks include
+old revisions, another caller, quick closes and a restart.
+With view comparisons enabled the broader run passed 656 tests
+in 975.54 s. I repeated 98 checks after changing the unsigned
+examples. All passed in 155.72 s.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

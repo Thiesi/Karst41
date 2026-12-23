@@ -28,6 +28,7 @@ SAVES = {
     "characters.py::Characters.arrive_offline",
     "characters.py::Characters.attach",
     "characters.py::Characters.disconnect",
+    "characters.py::Characters.input",  # keymap/colour change on a signed body, also behind guard 1
     "characters.py::Characters.promote",
     "characters.py::Characters.publish",
     "characters.py::Characters.recover",

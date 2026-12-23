@@ -213,6 +213,12 @@ class Display:
         elif frame.type == "pong":
             return []
         if frame.type in ("view", "delta"):
+            # A later full view can replace an unpainted menu in the
+            # output queue. The street carries the same private choice.
+            source = self.body.get("me", {}) if self.kind == "zone" else self.body
+            if (self.kind in ("zone", "menu") and not self.resync_pending
+                    and isinstance(choice := source.get("controls"), dict)):
+                self._controls(choice)
             self._truce_left(now)
             self._target_price(now)
         new_hit = self.body.get("me",{}).get("hit_serial")
@@ -256,6 +262,17 @@ class Display:
         if self.directions and frame.type in ('view', 'delta'):
             result.extend(self._resume_directions(now))
         return result
+
+    def _controls(self, choice: dict[str, Any]) -> None:
+        keymap = choice.get("keymap")
+        if keymap in ("arrows", "vi"):
+            self.selected_keymap = keymap
+        variant = choice.get("palette")
+        if variant in ("default", "deutan", "protan") and variant != self.palette.variant:
+            # The roles already include the caller's choice of renderer.
+            # _present rebuilds the paint and keeps the welcome pictures.
+            self.palette = Palette({"roles": self.palette.roles}, self.palette.tier, variant)
+            self.force_full = True
 
     @staticmethod
     def _patch(document: dict[str, Any], ops: list[dict[str, Any]]) -> None:
@@ -986,6 +1003,8 @@ class Display:
                 if (self.kind == 'wake' and self.body.get('stage') == 'name'
                         and self.prompt and self.prompt.id.startswith('wake:')):
                     body = {**body, '_draft': self.prompt.text}
+                if kind == 'menu' and body.get('kind') == 'controls':
+                    body = {**body, '_bindings': self.keymap}
                 if study := self._study():
                     if self.hand_turn is not None:
                         body = {**body, '_turn': self.hand_turn, 'title': study['name']}
