@@ -24,7 +24,7 @@ is needed for this visit.
 
 ```powershell
 Set-Location 'C:\Users\Thiesi\Local\Dev\Karst41\.worktrees\living'
-python scripts/play_local.py --keep
+python docs/experiment/windows_keys.py --keep
 ```
 
 This starts a private local service and the actual door. Give it
@@ -34,14 +34,18 @@ and the private `.karst41-visit` folder together. That folder holds
 credentials. The launcher checks the build before reopening it.
 For a separate throwaway visit, leave off `--keep`.
 
-**For F9 and Shift keys in Windows Terminal**, this review checkout
-also has an [optional input setting](windows_keys.py). It invokes
-the pinned launcher in the same folder and restores the console
-when you leave. You can switch commands between visits. Wait for
-one session to stop before starting the other.
+I recommend the [Windows input adapter](windows_keys.py) above for
+F9 and shifted keys. It lives in this review checkout. It runs the
+pinned launcher in the same folder and restores the console when
+you leave. If you've already started with the plain launcher you
+can switch between visits. Wait for one session to stop before
+starting the other.
+
+**In the tag or the backup archive**, the adapter is absent.
+Use the plain launcher there.
 
 ```powershell
-python docs/experiment/windows_keys.py --keep
+python scripts/play_local.py --keep
 ```
 
 With the ordinary Windows console reader, F9 did nothing at the
@@ -54,7 +58,7 @@ NetBBS door uses its own input stream.
 change the fingerprint, even at the same commit. For a spare copy,
 extract the [archive](first-play-01-windows.zip) to a new private
 directory. Change into `Karst41-first-play-01` and use the same
-Python command. It starts fresh. The archive has no save or secrets.
+plain launcher. It starts fresh. The archive has no save or secrets.
 Keep a stopped visit private and backed up separately. Never let
 two services use the same visit.
 
@@ -95,15 +99,23 @@ A few things can affect that first impression.
 
 ## Before inviting regular callers
 
-**Hold the five-to-eight-player opening.** Here's the completed
-[native rehearsal](connected-92726e9d.json) on this Windows machine.
-Each sample lasted about 85 seconds. These are server step times.
-They leave out the round trip from a key to a painted terminal.
+**I'd wait before opening it to five to eight regulars.**
+Five looks feasible here. Eight missed the 40 ms p99 goal
+in every completed sample. I ran four pairs of local native
+sessions. Three samples were about 85 seconds per group, one
+was four minutes per group. These are server steps. They exclude
+the round trip from a key to a painted terminal.
 
-| Callers | Median | p95 | p99 | Steps over 40 ms | Missed tick boundaries |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 5 | 20.6 ms | 34.8 ms | 43.7 ms | 18 of 847 | 4 |
-| 8 | 32.2 ms | 55.8 ms | 70.6 ms | 202 of 848 | 4 |
+| Callers | p99 range | Samples meeting 40 ms | Steps over 40 ms | Missed tick boundaries |
+| ---: | ---: | ---: | ---: | ---: |
+| 5 | 28.6–44.6 ms | 2 of 4 | 33 of 4,947 | 6 |
+| 8 | 42.2–70.6 ms | 0 of 4 | 419 of 4,955 | 6 |
+
+The [first rehearsal](connected-92726e9d.json) and the [three
+repeats](native-first-play.json) used the same game and walking
+routines. Both faster runs had a test timer at the BBS input pump.
+I did not control other use of the host. There is no basis here
+for attributing the difference to the timer.
 
 1. **Responsiveness.** Repeat on hardware representative of the
    intended service with its own storage and the native doors.
@@ -112,16 +124,17 @@ They leave out the round trip from a key to a painted terminal.
    40 ms and reliable movement. Keep all the street life and art.
    Sixteen and above test how it slows down. Correct accounts, trades,
    deadlines and private views still matter at that load.
-2. **Input delivery.** In another attempt an arrow-only walk stopped
-   at an [empty chat prompt](inn/chalk-stop.png). Esc recovers the
-   controls. A split arrow can produce this if its first byte expires.
-   I recorded only the output. I'd want a traced repeat through the
-   native door, including delayed input,
-   showing that arrows stay arrows, a lone Esc still leaves and no
-   unintended text gets sent. The local Windows launcher receives
-   arrow keys as complete console events.
-3. **Durability and isolation.** The completed run had zero reported
-   writer pauses and eight distinct records matched after a clean
+2. **Input delivery.** An arrow-only walk once stopped at an
+   [empty chat prompt](inn/chalk-stop.png). Esc recovers. I
+   [reproduced the symptom](verification.md#right-arrow-at-central)
+   by delaying part of a right arrow beyond the 200 ms deadline.
+   I saw no such delay in 5,300 ordinary arrow sequences at the
+   BBS output to the door. The original cause is still open.
+   Check it on representative caller connections under load,
+   including arrivals. I'd want arrows to stay arrows, a lone
+   Esc still to leave and no unintended text to go out.
+3. **Durability and isolation.** All four completed runs reported
+   zero writer pauses. Eight distinct records matched after each
    restart. The [competing buyers](verification.md#a-last-item-on-the-shelf)
    test also checks payment, refunds and who sees each receipt,
    including a failed sale. Exercise competing purchases,
@@ -130,6 +143,11 @@ They leave out the round trip from a key to a painted terminal.
    owners after restart and no information crossing between players.
    Use a fresh private installation and matched game and door. This
    branch offers no migration for an existing world.
+
+The [test run on the tag](verification.md#checking-the-pinned-game)
+had six failures. Two concerned the tool for building a larger
+city. Four expected the old screen or an earlier location. Their
+fixes on the review branch leave the playable game unchanged.
 
 See [the checks and their limits](verification.md#through-the-bbs).
 The [owner decisions](adoption.md) cover the departures from the

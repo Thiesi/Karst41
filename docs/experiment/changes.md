@@ -3115,3 +3115,20 @@ Keep content order and read current ownership. A broken light
 still shortens sight on the same tile and tick. Stop checking as
 soon as a light in range proves it. No change to patrols, street
 life, refresh rate, visibility, balance or the art.
+
+## The first play build
+
+The local tag [first-play-01](first-play.md) fixes the game at
+`92726e9d`. I kept the original Windows file bytes in a small
+source archive. A detached checkout can have different line
+endings. A second way of starting the same console session
+preserves the shifted keys on my Windows terminal and makes
+F9 useful at a desk. It lives with these review materials.
+
+In the 34-map authoring tool I retired the slip at the window
+when it gets its letting service. In the actual ten maps it is
+still there. The [full run](verification.md#checking-the-pinned-game)
+also led me to check the whole radio reply beside the drawing,
+the public links on the way back and the correct tile for
+Ivey's post. The playable files and the normal launcher remain
+the ones on the tag.

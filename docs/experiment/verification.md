@@ -506,6 +506,12 @@ each window. The readings exclude the walks to get there.
 | `9d1fd627` | later | 8 | 851 | 25.219 | 54.252 | 79.828 | 113.492 | 149 | 2 |
 | `92726e9d` | later | 5 | 847 | 20.613 | 34.811 | 43.671 | 64.031 | 18 | 4 |
 | `92726e9d` | later | 8 | 848 | 32.225 | 55.755 | 70.599 | 85.826 | 202 | 4 |
+| `92726e9d` | probe 85 | 5 | 851 | 14.448 | 20.950 | 28.583 | 34.389 | 0 | 0 |
+| `92726e9d` | probe 85 | 8 | 853 | 23.374 | 35.076 | 42.240 | 56.543 | 14 | 0 |
+| `92726e9d` | probe 240 | 5 | 2400 | 14.945 | 22.544 | 28.894 | 38.817 | 0 | 0 |
+| `92726e9d` | probe 240 | 8 | 2403 | 23.693 | 34.994 | 44.201 | 64.588 | 52 | 0 |
+| `92726e9d` | stock 85 | 5 | 849 | 21.494 | 33.898 | 44.559 | 58.881 | 15 | 2 |
+| `92726e9d` | stock 85 | 8 | 851 | 29.785 | 52.377 | 67.767 | 82.330 | 151 | 2 |
 
 * The service measures stepping, including preparing views and
   character writes. There is also work to get the input, encode and
@@ -573,6 +579,79 @@ Keep the one-hour load exercise separate. This is a sample from
 one development machine including a local BBS, with the three
 supported colour tiers in use together. It can't certify long
 runs, power failure recovery or a remote caller's connection.
+
+### Right Arrow at Central
+
+I set up a separate loopback diagnostic with the unmodified
+`92726e9d` checkout and the same NetBBS revision. It uses the
+same proof accounts and paths as the traffic check. I timed
+the BBS writes of Esc, left bracket and the final arrow byte
+at the input pump. The timer wraps the test endpoint in memory
+and calls its original write. No change to either codebase on
+disk. Only intervals, counts and synthetic seat numbers enter
+the results. These are BBS write times, upstream of the door.
+
+A new Chalk walked to Central at 80 by 24. I deliberately split
+a right arrow on the caller side, with the delay after Esc. Each
+successful move was followed by a step back to the same spot.
+When the chat line appeared I dismissed it with a lone Esc
+without submitting text.
+
+| Key | Measured gap to bracket | Result |
+| --- | ---: | --- |
+| Together | 0.022 ms | Stayed at (22, 23), no prompt |
+| Split | 82.680 ms | Moved right |
+| Split | 362.579 ms | Empty chat prompt |
+| Together | 0.103 ms | Moved right |
+| Split | 107.660 ms | Moved right |
+| Split | 431.013 ms | Empty chat prompt |
+| Together | 0.110 ms | Moved right |
+
+The first input came just after the walk. I didn't record enough
+about movement readiness or traffic to explain the stationary
+result. All 246 arrows in that admission reached the bracket
+within 0.690 ms. Delaying the bracket long enough can reproduce
+the symptom through the real native path even with one seat.
+That does not establish the cause of the original stall.
+Esc alone has a 200 ms deadline under UI §5.3. Extending it
+indefinitely would make the key you need to leave unreliable.
+
+I repeated the mixed rehearsal twice, timing writes but adding no
+delays. First with the stock 85-second sample length, then with
+240 seconds per group. The [measurements](native-first-play.json)
+separate joining from the timed part. Each admission includes the
+walk to the street or counter.
+
+| Seconds per group | Arrow sequences | Longest gap to bracket | Longest gap to arrow letter |
+| ---: | ---: | ---: | ---: |
+| 85 | 2,059 | 1.928 ms | 1.963 ms |
+| 240 | 3,241 | 1.704 ms | 1.740 ms |
+
+The count includes arrivals. None of the 5,300 sequences took
+200 ms between the first two writes. The synchronous setup of
+each synthetic account took between 158.829 and 317.049 ms on
+the same loop. I saw no such delay inside a measured arrow.
+This weakens the case for blaming test account creation.
+There could still be a delay further along the path.
+
+Both repeats sustained all the seats. No missing tick boundaries
+in the timed windows, no reported writer pauses, all eight people
+back in the BBS at the end and eight matching records on restart.
+The longer eight-person sample exceeded 40 ms on 52 of 2,403
+steps. Over that sample the longest interval between input checks
+was 190.730 ms. These are local results with short periods to
+read. The rehearsal is a mix of walking and activity at a
+counter. Several people stayed on the same tile.
+
+I also repeated the stock 85-second rehearsal from the detached
+tag with the timing wrapper removed. All three of these later
+runs deferred the extra replay until after shutdown. The last
+one returned to 44.559 ms p99 at five, 67.767 ms at eight.
+Two tick boundaries missed in each window. No writer pauses.
+Both records and accounts matched for all eight on restart.
+I ran these traffic samples with the test suite stopped.
+The variation across runs is much larger than the apparent
+benefit of many individual code changes.
 
 ### A last item on the shelf
 
@@ -710,6 +789,7 @@ fixtures and intentional changes to the screens.
 | `f9469364` | 5,495 | 7 | 0 | F9 on three Plaza pictures and four keyboard checks. |
 | `f5887580` | 5,611 | 3 | 0 | A bounty panel, the escort's saved stage and leaving an uplink during a survey. |
 | `19171daa` | 5,641 | 2 | 0 | Vesper's repeat greeting and the Clinic board's initial cursor. |
+| `92726e9d` | 5,944 | 6 | 0 | Letting office in the authoring tool twice, radio, uplink twice, Ivey. |
 
 * `6c26fdcb` handled the startup case. The test kept its two seconds.
 * The [change record](changes.md) covers the street and action
@@ -1343,6 +1423,46 @@ It passed in 6.36 s. The separate sweep of NPCs, truce,
 lighting, relays, focus, market traffic and refresh guards passed
 all 387 checks in 1,287.76 s. Both runs enabled the additional
 view comparisons with `KARST41_VIEW_EQUIVALENCE=1`.
+
+### Checking the pinned game
+
+I ran the full suite in a new detached checkout of the annotated
+tag. Python loaded Karst from that checkout. 9,226.22 seconds.
+Six failures, three skips. On Windows this host lacks asyncio
+Unix sockets and the account could not create the links needed
+for two cleanup checks. The six red cases on the tag stay in
+the table. The follow-up commits change the following things.
+
+* **Two authoring failures.** The ten-map playable preview
+  validated. In the 34-map authoring exercise the letting office
+  had both the paper for a shut window and the service that takes
+  over when it opens. The validator correctly rejected that.
+  `f93ae5fc` removes the paper in the generator when it assigns
+  the new service. I added checks on both sides. Comparing all
+  835 files against the failing fixture, the only difference was
+  that one field. I built again from those generated files.
+  All bytes the same. Both copies of the ten-map game validated.
+* **One Ferrymen reading.** The words telling you which way to go
+  spanned two lines beside a portrait at 80 columns. Flattening
+  the whole terminal put part of a radio in the middle.
+  `dff35c42` reads the whole reply in its own column above the
+  log. Both orders of the visits passed on replay.
+* **Two early turns.** The test expected an uplink action at
+  Upstairs Line. This stop has no uplink. `2379c991` keeps the
+  timing, destination and log checks, asks for the local controls
+  there, and takes the runner back to the real Core uplink via
+  a second pair of links. I checked the prompt was absent on
+  the way and available on arrival. E started the crossing at
+  80 by 24 and 132 by 50.
+* **One appointment.** The earlier placement check still expected
+  Ivey at (103, 9) after `ae50cdca` moved the public post one tile
+  west. `e75fd6e3` corrects that position. I replayed the approaches
+  to all ten people, by their actual names and with E in reach.
+  The other tests of the empty window, a second visitor, the
+  power controls and the return to work still apply.
+
+No runtime files, playable maps, balance or acceptance thresholds
+changed in these four commits.
 
 ## Size and framing
 
