@@ -97,8 +97,8 @@ p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
       <figcaption class="mono"><span>Original · Tern</span>120 × 36 · 256 colours</figcaption>
     </figure>
     <figure id="now">
-      <a class="shot" href="rivet/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo during Rivet’s walk"></a>
-      <figcaption class="mono"><span>Experiment · Rivet</span>120 × 36 · 256 colours</figcaption>
+      <a class="shot" href="inn/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo on first play 01"></a>
+      <figcaption class="mono"><span>First play 01 · inn</span>120 × 36 · 256 colours</figcaption>
     </figure>
   </div>
   <div class="end">
@@ -116,24 +116,24 @@ p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
 "use strict";
 // Scene, local link, left and right captures, caption. No network or player data.
 const scenes = [
-  ["The Tin Halo","halo","before/halo","rivet/halo","The ring is made of tin cans. The work board is just inside the door. Vesper sits at the far end, past Dolf."],
-  ["Wake Hall","wake","before/wake","rivet/wake","Before you get a name you can reach for the rail, look at the band on your wrist, or see whose hand you have hold of."],
-  ["Choosing a body","templates","before/templates","rivet/record","Read a line for what it lets you do in the city. Sign the record when you are ready."],
-  ["Clinic Row","clinic","before/clinic","rivet/clinicrow","The dryer blows the vat smell out of your clothes. The first street runs past a pharmacy and the complaints desk."],
-  ["Meridian Plaza","plaza","before/plaza","rivet/plaza","Water under a public screen. Near the Neon Stair you can sit for a photograph of your own."],
-  ["Sodium Row","row-middle","before/row-middle","rivet/row-middle","Six places to drink, a stage under the street, two letters missing. Ask who made the signs."],
-  ["At Vesper’s table","vesper","before/vesper","rivet/vesper","Use E at the far end of the bar. You can ask about the light over her head before you ask about the work."],
-  ["The public wire","lattice","before/lattice","rivet/lattice","Look for the bar on the wire. Or try the switch that operates all six signs."],
-  ["Central Tram Hub","hub","before/hub","rivet/hub","Kestrel runs two services here. Three more gates face a city you cannot ride to yet."],
-  ["In transit","ride","before/ride","rivet/tramway","The shed roof swallows Block Street. Two seconds to Central. The dispatcher has a word for you."],
-  ["Block Street","blocks","before/blocks","rivet/blocks","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens."],
-  ["On the board","board","before/board","rivet/board","Read the price and the risk. You can take a job alone or send a copy round the crew."],
-  ["The hatch","hatch","before/hatch","rivet/hatch","At Stair C two approaches turn the same latch. One caller can open it while another takes the parcel."],
-  ["Wages","paid","before/paid","rivet/paid1","Rivet drew out a loop in a piece of string at Stairwell C. Before she cuts the cord, Vesper can tell who helped carry the parcel."],
-  ["The envelope","letter-reply","before/letter-reply","rivet/spares","Bring an envelope back to the woman who held your hand. Ask why the drawer marked SPARES is nearly empty."],
-  ["The Civic Ledger","civic","before/civic","rivet/ration","Two bowls in a minute on the same chit. Rivet sees the entries. The Wardens get the address of the chair upstairs."],
-  ["The machines","fire","before/fire","rivet/fire","The floor gets the whole height when a weapon comes out. Check the name and the range before firing."],
-  ["A last signature","last-pay","before/last-pay","rivet/paid4","Someone left a list on the back of a final notice. Turn yours over. The pen is on your side of the bar."],
+  ["The Tin Halo","halo","before/halo","inn/halo","Forty years of smoke on the tin lids. Past the bouncer there’s the work board, Dolf at the counter and Vesper at the far end."],
+  ["Wake Hall","wake","before/wake","inn/wake","Before you get a name you can reach for the rail, look at the band on your wrist, or see whose hand you have hold of."],
+  ["Choosing a body","templates","before/templates","inn/ghost","The Ghost already has a jack behind one ear. You can try the Hall chair before you sign."],
+  ["Clinic Row","clinic","before/clinic","inn/clinic","A dryer blows the vat smell out of your clothes. The first street runs past a pharmacy and the complaints desk."],
+  ["Meridian Plaza","plaza","before/plaza","inn/plaza","The name you just signed is on a public screen. Under it, the days on your lease."],
+  ["Sodium Row","row-middle","before/row","inn/row","Both callers have just come down the Neon Stair. Look at Spare Parts. The same two letters are missing on the street and on the sign above it."],
+  ["At Vesper’s table","vesper","before/vesper","inn/vesper","First one’s on Vantongeren. Vesper can tell you what she got paid to say."],
+  ["The public wire","lattice","before/lattice","inn/market","Under the Halo, the signs have addresses. Try the switch that operates all six."],
+  ["Central Tram Hub","hub","before/hub","inn/hub","Kestrel runs two services here. Three more gates face a city you cannot ride to yet."],
+  ["In transit","ride","before/ride","inn/ride","Seven seconds to Central. A child has drawn a house on the glass. The Dispatcher has a word for you."],
+  ["Block Street","blocks","before/blocks","inn/blocks","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens. The laundry hand wants you to hold the other end."],
+  ["On the board","board","before/board","inn/board","Read the price and the risk. You can take a job alone or send a copy round the crew."],
+  ["The hatch","hatch","before/hatch","inn/hatch","At Stair C two approaches turn the same latch. One caller can open it while another takes the parcel."],
+  ["Wages","paid","before/paid","inn/pay1","Slide your copy across the counter. Before you spend those 200 chits, find the page in your journal."],
+  ["The envelope","letter-reply","before/letter-reply","inn/drawer","Bea keeps things the vats forget. If you ask for a place in the drawer she can keep a copy of the first wages you earned."],
+  ["The Civic Ledger","civic","before/ration","inn/index","Chit 00416. Two bowls a minute apart. There’s a thumbprint next to each entry. Who can you ask about the second one?"],
+  ["The machines","fire","before/fire","inn/shot","The floor gets the whole height when a weapon comes out. Check the name and the range before firing."],
+  ["A last signature","last-pay","before/last-pay","inn/lastpay","Someone left a list on the back of a final notice. Turn yours over. The pen is on your side of the bar."],
   ["Two beds","beds","small/pair","tall/wake","Two numbers in the same room. Each sees the other body. Each gets to choose what happens at the rail."],
   ["Inside the bar","tin","small/halo","tall/halo","Lilt and Clamp at the Tin Halo. On the small terminal, notice how much of the room still fits under the ring."],
   ["Under Sodium","under","small/wired","tall/wired","The two callers follow the same set of links under the street."],
@@ -178,6 +178,7 @@ const visitors = {
   spark:["Pin", standard], fuse:["Fuse", small],
   plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"],
   tallow:["Tallow", standard], flax:["Flax", standard], rivet:["Rivet", standard],
+  inn:["inn", standard],
   finch:["First call", small], redial:["Return call", "132 × 50 · truecolour"]
 };
 const find = s => document.querySelector(s);
@@ -215,7 +216,7 @@ scenes.forEach(([title, code], i) => {
 function picture(id, path, title, comparison) {
   const fig = find(id);
   const [name, size] = visitors[path.split("/")[0]];
-  const label = comparison && id === "#now" ? "Experiment · " + name : name;
+  const label = comparison && id === "#now" ? "First play 01 · " + name : name;
   const caption = fig.querySelector("figcaption");
   caption.querySelector("span").textContent = label;
   caption.lastChild.textContent = size;

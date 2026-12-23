@@ -73,6 +73,13 @@ two services use the same visit.
 
 [More keys and local play options](play.md)
 
+After you play, [compare eighteen scenes](gallery.html) against
+the original build, or [open the individual
+screens](screens.md#from-the-original-to-first-play-01).
+The first two chapters and the work chapter use this exact build.
+The later chapters cover size, colour, multiplayer and return
+visits from earlier rounds.
+
 ## Will it carry an evening?
 
 **One person, yes.** I took a fresh character through all four jobs,

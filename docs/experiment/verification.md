@@ -175,14 +175,24 @@ the generated offer reproducible. It ran the default presentation.
 | --- | --- | --- | --- |
 | `46f2cfb5` | 80 by 24 | 16 | Pass |
 | `261cc861` | 132 by 50 | Truecolour | Pass |
+| `92726e9d` | 80 by 24 | 16 | Pass |
+| `92726e9d` | 132 by 50 | Truecolour | Pass |
 
 At each size Noor fought the drone, tried the jack and copied the
 record before signing, took the hand route, collected 200, earned
 another 200 on the generated plant job, died and returned to the
 precinct vat with a charge of 50. Tam passed the lesson and used
 the loan terminal for the release, then collected 200. Both took
-a first step from (6,5) to (7,5) before signing. Neither run
+a first step from (6,5) to (7,5) before signing. No run
 reported clipped hint rows. They confer no H1 or S25 approval.
+
+I ran the last two checks from the detached first play tag.
+Both used the default door with the same Python source as the
+service. Each produced 31 captures with no reported hint cuts.
+From the first screen through signing, Noor and Tam took 24.0
+and 13.9 seconds at 80 columns, 22.7 and 13.7 at 132. The
+payouts were the same at both sizes. Both returns after death
+put Noor at (34, 19) in the precinct with 550 chits left.
 
 ### NPC and clock checks
 
@@ -1560,3 +1570,12 @@ The viewer loaded only local files. I checked the image
 dimensions and contents separately. 106 distinct PNGs. The
 local links in these notes all resolved, including the three
 links to whole folders of captures.
+
+On first play 01 the first eighteen scenes now compare the
+original to the tagged game. I checked the eighteen files against
+the individual captures of [inn's walk](walk-nineteen.md). Both
+Sodium Row shots are the view from the Neon Stair. At the Ledger
+both players have reached Ration Records. I reran all 53 pairs
+in offline Edge, checked the paths and the labels for both sides
+and looked at the Halo at 1,440 pixels and Sodium Row at 390.
+The set still has 106 distinct images.

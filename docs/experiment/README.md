@@ -12,10 +12,12 @@ python scripts/play_local.py
 
 Try 120 columns by 36 rows. That command starts fresh each time.
 To come back to this character, add `--keep` from your first visit.
+In Windows Terminal I recommend `python docs/experiment/windows_keys.py --keep`
+for a saved visit with F9 and shifted keys.
 [First keys, colours and how the visit works](play.md).
 There is no need to read anything else before playing.
 
-![The Tin Halo seen from the door](rivet/halo.png)
+![The Tin Halo seen from the door on first play 01](inn/halo.png)
 
 ## What to look for
 

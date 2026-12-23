@@ -2,7 +2,7 @@
 
 Each image is an actual terminal view from the native door,
 captured in NetBBS's xterm.js in Edge. Ash and Rook used the local
-stdio door. Tern, Tallow, Flax, Rivet, Plum, Mint and Finch played over
+stdio door. Tern, Tallow, Flax, Rivet, Plum, Mint, Finch and inn played over
 Telnet on a private NetBBS node. I chose keys as the screens came up.
 These are different people, times, events and decisions. The
 [composition studies](art-direction.md) are separate.
@@ -24,20 +24,48 @@ file. The viewer needs no server or network.
 
 ![An unfamiliar bar with a handful of symbols](before/halo.png)
 
-[After](rivet/halo.png), Rivet, same size and colour tier
+[After](inn/halo.png), inn on first play 01, same size and colour tier
 
-![The tin ring, Dolf's counter and the far end of the bar](rivet/halo.png)
+![The tin ring, Dolf's counter and the far end of the bar](inn/halo.png)
+
+## From the original to first play 01
+
+The first eighteen scenes compare `5e7176d5` and `92726e9d` at
+120 by 36 in 256 colours. Each side comes from one continuous
+visit. Different characters can approach the same job in
+different ways. The last seven scenes give away parts of the
+story. The first column opens the interactive comparison.
+
+| Scene | Original | First play 01 |
+| --- | --- | --- |
+| [The Tin Halo](gallery.html#halo) | [Tern](before/halo.png) | [inn](inn/halo.png) |
+| [Wake Hall](gallery.html#wake) | [Tern](before/wake.png) | [inn](inn/wake.png) |
+| [Choosing a body](gallery.html#templates) | [Tern](before/templates.png) | [inn](inn/ghost.png) |
+| [Clinic Row](gallery.html#clinic) | [Tern](before/clinic.png) | [inn](inn/clinic.png) |
+| [Meridian Plaza](gallery.html#plaza) | [Tern](before/plaza.png) | [inn](inn/plaza.png) |
+| [Sodium Row](gallery.html#row-middle) | [Tern](before/row.png) | [inn](inn/row.png) |
+| [At Vesper’s table](gallery.html#vesper) | [Tern](before/vesper.png) | [inn](inn/vesper.png) |
+| [The public wire](gallery.html#lattice) | [Tern](before/lattice.png) | [inn](inn/market.png) |
+| [Central Tram Hub](gallery.html#hub) | [Tern](before/hub.png) | [inn](inn/hub.png) |
+| [In transit](gallery.html#ride) | [Tern](before/ride.png) | [inn](inn/ride.png) |
+| [Block Street](gallery.html#blocks) | [Tern](before/blocks.png) | [inn](inn/blocks.png) |
+| [On the board](gallery.html#board) | [Tern](before/board.png) | [inn](inn/board.png) |
+| [The hatch](gallery.html#hatch) | [Tern](before/hatch.png) | [inn](inn/hatch.png) |
+| [Wages](gallery.html#paid) | [Tern](before/paid.png) | [inn](inn/pay1.png) |
+| [The envelope](gallery.html#letter-reply) | [Tern](before/letter-reply.png) | [inn](inn/drawer.png) |
+| [The Civic Ledger](gallery.html#civic) | [Tern](before/ration.png) | [inn](inn/index.png) |
+| [The machines](gallery.html#fire) | [Tern](before/fire.png) | [inn](inn/shot.png) |
+| [A last signature](gallery.html#last-pay) | [Tern](before/last-pay.png) | [inn](inn/lastpay.png) |
 
 ## First impressions
 
 All pairs in this section are 120 by 36 in 256 colours. Before is
 the original build, `5e7176d5`. The visits are successive stages
 of the experiment. Ink used `f1317090`, Wick used `8231e756`, Lilt
-and Clamp used `b6aad354`. Wire used `4a1e15ac`. The comparison
-viewer follows Rivet at `7dd941c1` opposite Tern, all the way
-through the fourth wage. Later work changed the hints in the
-ward, the doctor, the sidebar and the approach to a moving
-person. Earlier visits are linked below.
+and Clamp used `b6aad354`. Wire used `4a1e15ac`. See [Rivet at
+supper](walk-seventeen.md) for the earlier visit at `7dd941c1`.
+Later work changed the hints in the ward, the doctor, the sidebar
+and the approach to a moving person.
 
 | Place or action | Tern | Another caller |
 | --- | --- | --- |
