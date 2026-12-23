@@ -386,6 +386,45 @@ def test_ticket_office_walks_to_the_selected_car_without_boarding(content_tree: 
     assert "notices" not in display.body
 
 
+@pytest.mark.parametrize("size", [(80, 24), (120, 36), (132, 50)])
+def test_help_on_the_platform_and_in_the_car(content_tree: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(content_tree, HUB, (24, 14), size=size)
+    r.go("e")
+    trip = r.avatar.travel
+    assert trip is not None
+    r.go("?")
+    cover = r.screen()
+    assert "next notice" in cover and "work and journal" in cover and "your abilities" in cover
+    for later in ("your record", "city map", "kit and supplies", "Esc/B cancels"):
+        assert later not in cover
+    assert "Esc/B back to queue" in cover and "Clinic Row in " in cover
+    r.go("pgdn")
+    hold(r.game, trip.departure)
+    r.advance()
+    page = r.screen()
+    assert "AT THE NEXT STOP" in page and "Close this page" in page
+    assert "Clinic Row held " in page and "Esc/B back to queue" in page
+    r.go("escape")
+    r.advance()
+    assert r.avatar.travel is trip and r.display.local is None
+    assert "Esc/B cancels boarding" in r.screen()
+    r.go("?")
+    r.go("pgdn")
+    assert r.display.local_page == 1
+    clock = r.game.clock
+    clock.advance(ceil((trip.departure - clock.now_utc().timestamp()) * TICK_HZ))
+    r.advance()
+    assert trip.departed and "ride" in r.display.body
+    assert r.display.local is None and "IN TRANSIT" in r.screen()
+    r.go("ctrl-p")
+    r.advance()
+    assert "Clinic Row in " in r.screen() and "Esc/B back" in r.screen()
+    r.go("escape")
+    r.advance()
+    assert r.avatar.travel is trip and r.display.local is None
+    assert "IN TRANSIT" in r.screen()
+
+
 @pytest.mark.parametrize("cancel", [True, False])
 def test_the_notice_yields_to_the_bell_or_a_step(content_tree: ContentTree, cancel: bool) -> None:
     r = Reader(content_tree, HUB, (24, 14))

@@ -2923,3 +2923,21 @@ once on P and Skills. Lose two stray stars on the Tin Halo
 card. The table in game design §17 feeds the catalogue builder
 literally. I changed the type in that line, its copy in the
 catalogue and the item. The message on the card is the same.
+
+## While you wait
+
+Rivet stood in the queue for Clinic Row. With the car nearly
+there, Esc on a notice would leave the queue. Esc in Help would
+only close Help. Both screens used to say the former.
+
+Keep the actual car and its time on the bottom line of the guide
+and log. Stay with the car even if the Dispatcher holds it and
+someone coming in now could get a different one. When the doors
+close, let the window take the guide's place. If you were reading
+the log, keep the page and show how far to go.
+
+I tried the keys in the queue. Work, crew and abilities answered.
+The map, papers and kit didn't. Put the ones that work in the
+guide. Tell you how to see the rest at the next stop. Back in the
+ward the guide has room for a reason to follow the painted line
+and a few things you might try first.

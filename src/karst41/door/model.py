@@ -24,7 +24,7 @@ from karst41.picture import from_wire
 from karst41.door.present import screen as presentation_screen
 from karst41.door.present import chrome as present_chrome
 from karst41.door.present import zone as present_zone
-from karst41.door.present import handbook, street
+from karst41.door.present import handbook, street, tram
 from karst41.door.present.chrome import NOTICE_SECONDS, PROTECT_SECONDS
 from karst41.server.protocol import Frame, VIEW_KINDS
 
@@ -115,6 +115,7 @@ class Display:
         self.danger_release()  # Keep the outgoing zone view's stamp (#253).
         old_hit = self.body.get("me",{}).get("hit_serial")
         old_zone = self.body.get("me", {}).get("zone")
+        boarding = self.body.get("boarding")
         old_study = self._study() if self.hand_turn is not None else None
         data = frame.data
         result: list[Frame] = []
@@ -218,6 +219,10 @@ class Display:
         if old_hit is not None and new_hit is not None and new_hit != old_hit:
             self.hit_flash = True
             self.directions = None
+        if (boarding and self.body.get("ride") and self.local and self.local.get("_guide")):
+            # At the bell, show the car. A passenger can keep reading
+            # their log, but the platform controls have stopped working.
+            self.local = None
         if self.platform_page and (self.kind != 'zone' or frame.type in ('bye', 'prompt')
                                    or not self.body.get('boarding') or not self.body.get('notices')
                                    or old_zone != self.body.get('me', {}).get('zone')
@@ -858,7 +863,8 @@ class Display:
                                            self.body.get('room')) or hint
         if self.presentation:
             shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
-            primary = bool(self.confirm_exit or self.prompt or self.key_prompt or shown.get('boarding')
+            primary = bool(self.confirm_exit or self.prompt or self.key_prompt
+                           or (self.local is None and shown.get('boarding'))
                            or shown.get('me', {}).get('channel'))
             shown_kind = self.body.get('kind') if self.kind == 'wake' else self.kind
             zone_hint = shown_kind == 'zone' and self.local is None and not primary
@@ -881,7 +887,7 @@ class Display:
                 hint = chrome.focus_hint(self.toast[0], self.layout.hint.width, [],
                                          fit_all=True, primary=True, escape=escape)
             elif self.local is not None and not primary:
-                hint = 'PgUp/PgDn pages    Esc/B back    Ctrl-X leave'
+                hint = tram.reading(shown, self.layout.hint.width)
             elif not primary and self.local is None and (study := self._study()):
                 if self.hand_turn is not None:
                     hint = '←→ turn   Esc/B put back   Ctrl-X leave'

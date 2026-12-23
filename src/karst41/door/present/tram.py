@@ -10,6 +10,28 @@ from karst41.door.present.paint import Paint
 from karst41.layout import Rect
 
 
+def reading(body: dict[str, Any], width: int) -> str:
+    """Keep the live departure or arrival with local page controls."""
+    controls = 'PgUp/PgDn pages    Esc/B back    Ctrl-X leave'
+    if stop := body.get('boarding'):
+        controls = 'PgUp/PgDn  Esc/B back to queue  Ctrl-X leave'
+        services = body.get('timetable')
+        # The passenger's car is first, even through a signal hold.
+        if services and services[0]['stop'] == stop:
+            trip = services[0]
+            marker = ' held ' if trip.get('held') else ' in '
+            wait = marker + str(trip['seconds']) + 's'
+        else:
+            wait = ''
+    elif ride := body.get('ride'):
+        stop = ride['stop']
+        wait = f" in {ride['seconds']}s"
+    else:
+        return controls
+    room = width - display_width(wait + controls) - 3
+    return truncate(str(stop), room) + wait + '   ' + controls
+
+
 def passengers(buf: CellBuffer, area: Rect, people: list[dict[str, Any]], paint: Paint) -> None:
     """A name strip in the title row. Keep whole names and public Marks together."""
     title = 'IN THE CAR'

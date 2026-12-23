@@ -922,6 +922,24 @@ who may act and what a small terminal has to show.
   style references. Six crops of the smallest portrait went
   through both 16 and 256 colours. 279 tests with the view
   comparison on passed in 391.25 s.
+* The vi sights told me F. Two presses left 50 rounds.
+  Two presses of f used one. After the change both cases
+  still work with arrows, small f in vi. I checked the first
+  draw, wait, next press, ammunition and hit in all four
+  trials. I corrected two errors in my own tests, trying to
+  redraw too soon and trying to read the firing lesson before
+  Tab. 557 passed with view comparison, 166 pictured, no
+  reference differences. I tried both maps through Help on
+  eight sizes, including four intermediate heights at 80.
+* On the platform I also tried Q, I, M, P, G, V, J, Tab,
+  comma and Ctrl-P. The last line of Help said Esc cancelled
+  the ride. I stayed in the queue. After the correction Help
+  said I'd return to the queue. I pressed Esc and did. A
+  separate check followed a hold in Help from 86 to 116
+  seconds, the doors closing, the window coming up and ten
+  seconds left in the log. 190 tests passed in 365.81 s.
+  Through the offline BBS terminal I checked 54 street and
+  fight views and 72 more from the beds, range and tram.
 
 ## Size and framing
 

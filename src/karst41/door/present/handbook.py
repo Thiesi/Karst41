@@ -71,13 +71,14 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
     fast = arrows('sprint')
     e, jack, walk = key('interact'), key('jack'), foot.get('key')
     travel = key('map')
-    controls = [(steps, 'walk one step'), ('Shift-arrows' if fast.startswith('Shift-') else fast, 'run')]
+    run = 'Shift-arrows' if fast.startswith('Shift-') else fast
     if boarding:
-        controls.append(('Esc / B', 'leave the queue'))
-        if look and body.get('notices'):
+        controls = [(steps, 'move out of the queue'), (run, 'run out of the queue'),
+                    ('Esc / B', 'leave the queue')]
+        if look and body.get('notices') and not fight:
             controls.append((',', 'read the next notice'))
     else:
-        controls.append((e, 'talk or use nearby'))
+        controls = [(steps, 'walk one step'), (run, 'run'), (e, 'talk or use nearby')]
         if fight:
             controls += [(key('target_next'), 'choose a target'), (key('fire'), 'fire or attack')]
         else:
@@ -89,8 +90,13 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
                 controls.append(('=', 'switch floor plan'))
         controls.append((jack, 'jack in or out'))
     if signed:
-        controls += [(key('contracts'), 'work and journal'), (key('inventory'), 'kit and supplies'),
-                     (travel, 'city map'), (key('character'), 'your record'), (key('crew'), 'crew or invite')]
+        controls.append((key('contracts'), 'work and journal'))
+        if boarding:
+            controls.append((key('abilities'), 'your abilities'))
+        else:
+            controls += [(key('inventory'), 'kit and supplies'), (travel, 'city map'),
+                         (key('character'), 'your record')]
+        controls.append((key('crew'), 'crew or invite'))
     controls.append((key('scrollback'), 'read the log'))
     if signed and not fight and not boarding:
         controls += [(key('target_next'), 'target'), (key('fire'), 'fire/strike')]
@@ -99,10 +105,10 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         line = '    '.join(direction[1:])
     else:
         line = (body.get('lesson') or {}).get('text') or place.get('line', '')
-    if fight:
+    if boarding:
+        line = 'This guide closes when the tram leaves. Esc returns you to the queue.'
+    elif fight:
         line = 'The city keeps moving while you read. Esc returns you to the action.'
-    elif boarding:
-        line = 'The tram can leave while you read. Esc closes this page.'
     safety = str(me.get('safety') or '').upper()
     art = '' if fight else place.get('scene') or me.get('zone', '')
     # The current plate may have travelled with this view. Subsequent
@@ -117,7 +123,7 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
     if boarding:
         tips += [('Esc', 'Close this page. On the platform, press again to leave the queue.'),
                  (steps, 'Moving cancels your ride. Stay put to board.')]
-        if look and body.get('notices'):
+        if look and body.get('notices') and not fight:
             tips.append((',', 'Turn the platform notices while you wait.'))
     elif not fight:
         if plan:
@@ -155,8 +161,10 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
                  (key('contracts') + ' J', 'Check your journal.')]
     else:
         tips += [('', 'BEFORE YOU SIGN'),
-                 (e, 'Follow the painted line. At a desk, see what you can ask for.'),
+                 ('@', 'You have a number. Follow the painted line to sign for a name.'),
+                 (e, 'Try the rail at your bed. Speak to the doctor at her desk.'),
                  ('$', 'The rack holds cards. Taking one binds you to no one.'),
+                 ('B', 'At the range, pass the drone or stay and try the pistol.'),
                  (jack, 'Try the practice jack for the Lattice.')]
     guide = Guide(me.get('zone_name', ''), art, bool(place.get('night')),
                   keys, tuple(lines), line, safety, safety_note(me), lease, sheet, inscriptions, tuple(tips))
