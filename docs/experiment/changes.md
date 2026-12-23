@@ -2874,3 +2874,22 @@ Uses the existing personal reply, transaction, story and scene
 rules. No change to the posted terms, reward, money, equipment or
 the room the next caller enters. The Ferrymen don't get to name
 anyone. Nothing in the glass can settle where a Wake comes from.
+
+## The one with something to say
+
+At the desk I could read the doctor's name twice. Looking up
+from it I could see a different person's face. Two orderlies
+had exactly the same label. Which one had the news?
+
+On a quiet street, put the neighbour I'm close enough to talk to
+under HERE. Take their speech mark and standing with them. Use
+the row they leave behind. It can hold the plan key on a small
+terminal, another person, or at the right distance a face. A long
+title no longer disqualifies Ilse. Even the six-row cut keeps the
+bridge of her glasses now.
+
+When two members of staff on screen share a name, give them
+bearings. Use only visible people, names and locations. Keep the
+two orderlies separate. Keep the original headings for callers,
+jacks, things, threats and targeting. No new instructions to the
+service, private names or changes to who answers.

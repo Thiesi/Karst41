@@ -355,6 +355,55 @@ def test_the_count_saves_space_without_losing_a_person_or_a_warning() -> None:
     assert rows() == whole
 
 
+def test_which_orderly_has_news() -> None:
+    body = crowd_on_the_corner()
+    # The doctor you are talking to, two staff with public names
+    # alike, and another caller who chose the same name as the doctor.
+    staff = body['nearby']
+    for n in staff[0:3]:
+        n.update(name='Sablier orderly', **{'class': 'service'})
+    staff[0].update(name='Doctor', speech=True, relation='+')
+    staff[2]['speech'] = True
+    staff[3].update(name='Doctor', **{'class': 'caller'})
+    body['focus'] = {'id': 'a', 'label': 'Doctor'}
+    body['actors'][1].update(x=19, y=17)
+    paint = brush()
+    layout = compute(80, 24)
+    x = layout.side.x
+
+    def rows() -> str:
+        buf = CellBuffer(80, 24)
+        zone.panel(buf, body, layout, paint)
+        return '\n'.join(line[x:layout.side.right] for line in buf.screen_text().splitlines())
+
+    panel = rows()
+    hand, nearby = panel.split('NEARBY')
+    assert '"☻ Doctor +' in hand and 'Doctor +' not in nearby
+    assert '☻ Doctor ~' in nearby
+    assert ' ☻ orderly  →2 ↑2 ~' in nearby and '"☻ orderly  →3 ↑2 ~' in nearby
+    # Keep both the action and the actor if the two names differ.
+    body['focus']['label'] = 'Take a number'
+    assert 'Take a number' in rows() and '"☻ Doctor +' in rows().split('NEARBY')[1]
+    # With a threat, return to the ordinary combat list.
+    body['focus']['label'] = 'Doctor'
+    staff[0]['relation'] = '!'
+    hand, nearby = rows().split('NEARBY')
+    assert 'Doctor' in hand and '"☻ Doctor !' in nearby
+    assert nearby.count('Sablier orderly ~') == 2
+
+
+def test_a_long_title_no_longer_shows_the_next_person_instead() -> None:
+    body = crowd_on_the_corner()
+    body['nearby'][1]['name'] = 'Dr. Ilse Vantongeren'
+    body['focus'] = {'id': 'b', 'label': 'Dr. Ilse Vantongeren'}
+    layout = compute(120, 36)
+    buf = CellBuffer(120, 36)
+    street.glimpse(buf, body, layout, brush(), 1, 10)
+    screen = buf.screen_text()
+    assert 'Vantongeren →2 ↑2' in screen and 'A knot slips.' in screen
+    assert 'A spoon taps.' not in screen and '▀' in screen
+
+
 def test_a_passing_portrait_points_to_the_specific_visible_person_in_a_group() -> None:
     body = crowd_on_the_corner()
     paint = brush()

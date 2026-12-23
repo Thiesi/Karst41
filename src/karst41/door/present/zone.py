@@ -505,6 +505,28 @@ def fit_here(text: str, width: int) -> str:
     return shape + ' ' + here_label(label, max(0, width - display_width(shape) - 1))
 
 
+def speaker_index(body: dict[str, Any], hand: list[str], actors: dict[str, dict[str, Any]],
+                  others: list[tuple[dict[str, Any], int]]) -> int | None:
+    """One row for the person within reach. Match a public ID and both labels.
+
+    Only on a quiet street, and only if the first HERE row is really
+    that person. Keep callers, objects, combat and targeting unchanged.
+    """
+    focus = body.get('focus') or {}
+    key = focus.get('id')
+    if not hand or key not in body.get('street', {}).get('people', {}) or key not in actors:
+        return None
+    if street.tactical(body) or any(o['id'] == key for o in body.get('objects', ())):
+        return None
+    if hand[0] != actor_shape(actors[key]) + ' ' + str(focus.get('label')):
+        return None
+    for index, (other, count) in enumerate(others):
+        if (count == 1 and other['id'] == key and other.get('name') == focus['label']
+                and not other.get('jacked') and other.get('class') != 'caller'):
+            return index
+    return None
+
+
 def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> None:
     """HERE, TARGET, NEARBY, CREW; vitals pinned to the bottom (spec 6.2)."""
     x, w = layout.side.x, layout.side.width
@@ -599,12 +621,62 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     # UI 6 (#260): HERE's, TARGET's and the drawn NEARBY rows' names are
     # fitted together once all are known, so a short form never collides.
     names: list[tuple[int, int, str, int, Style, str]] = []  # x, y, name, budget, style, kind
+    nearby = body.get("nearby", [])
+    actors = {a['id']: a for a in body.get('actors', [])} if nearby else {}
+    here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
+    others = street.passers(body) if nearby else []
+    suffixes: dict[int, str] = {}
+    offsets = street.namesakes(body, others, actors, here)
+
+    def neighbour(entry: dict[str, Any], count: int) -> None:
+        nonlocal y
+        actor = actors.get(entry['id'], {})
+        glyph = actor_shape(actor) if actor else '☻'
+        hostile = entry.get("relation") == "!"
+        jacked = entry.get('jacked', False)
+        style = paint(entry.get('role', 'npc_neutral'), bold=True, reverse=hostile and not jacked)
+        if aiming and hostile and actor.get('glyph_id') == 'actor-drone':
+            style = paint('log_danger', 'ground_black', reverse=True, bold=True)
+        if jacked:
+            style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
+        buffer.put(x + 1, y, glyph, style)
+        if count > 1:
+            buffer.put(x, y, str(count), paint('key_text', bold=True))
+        if entry['id'] == body.get('_observe'):
+            buffer.put(x + 2, y, '>', paint('paper_light', bold=True))
+        if aiming and target and entry['id'] == target.get('id'):
+            buffer.put(x + 2, y, '>', paint('key_text', bold=True))
+        if entry.get('speech'):
+            # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
+            buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
+        relation = entry.get('relation', '~')
+        relation = relation if relation in TAGS else '~'
+        suffix = (' jacked' if jacked else '') + ' ' + relation
+        if (aiming and hostile and here and not jacked and actor.get('glyph_id') == 'actor-drone'):
+            # Only a vector between two public cells. Neither the
+            # machine's serial nor its state belongs in this list.
+            dx, dy = actor['x'] - here['x'], actor['y'] - here['y']
+            vector = street.bearing(dx, dy)
+            if display_width(vector) <= 8:
+                suffix = '  ' + vector + suffix
+        elif entry['id'] in offsets:
+            suffix = '  ' + offsets[entry['id']] + suffix
+        budget = w - 4 - display_width(suffix)  # 16 cells beside ` ~`.
+        names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
+                      paint("log_danger" if hostile else "panel_text"), "name"))
+        suffixes[y] = suffix
+        y += 1
+
     hand = at_hand(body)
     # #211: a focus may author its own panel form, used when its label doesn't fit.
     shorts = {clean_text(str(focus['label'])): clean_text(str(focus['short']))
               for focus in (body.get('focus'), body.get('jack_focus')) if focus and focus.get('short')}
     if hand:
         section("HERE")
+        index = speaker_index(body, hand, actors, others)
+        if active and y < limit and index is not None:
+            neighbour(*others.pop(index))
+            hand = hand[1:]
         for entry in hand:
             if active and y < limit:
                 shape, _, label = clean_text(entry).partition(' ')
@@ -650,49 +722,12 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         line("none   Tab picks", "panel_dim")
     if route and y < limit:
         limit -= 1  # Use a NEARBY row, never a warning.
-    nearby = body.get("nearby", [])
-    suffixes: dict[int, str] = {}
-    if nearby and y < limit - 2:
+    if others and y < limit - 2:
         section("NEARBY")
-        actors = {a['id']: a for a in body.get('actors', [])}
-        here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
-        for entry, count in street.passers(body):
+        for entry, count in others:
             if y >= limit:
                 break
-            actor = actors.get(entry['id'], {})
-            glyph = actor_shape(actor) if actor else '☻'
-            hostile = entry.get("relation") == "!"
-            jacked = entry.get('jacked', False)
-            style = paint(entry.get('role', 'npc_neutral'), bold=True, reverse=hostile and not jacked)
-            if aiming and hostile and actor.get('glyph_id') == 'actor-drone':
-                style = paint('log_danger', 'ground_black', reverse=True, bold=True)
-            if jacked:
-                style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
-            buffer.put(x + 1, y, glyph, style)
-            if count > 1:
-                buffer.put(x, y, str(count), paint('key_text', bold=True))
-            if entry['id'] == body.get('_observe'):
-                buffer.put(x + 2, y, '>', paint('paper_light', bold=True))
-            if aiming and target and entry['id'] == target.get('id'):
-                buffer.put(x + 2, y, '>', paint('key_text', bold=True))
-            if entry.get('speech'):
-                # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
-                buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
-            relation = entry.get('relation', '~')
-            relation = relation if relation in TAGS else '~'
-            suffix = (' jacked' if jacked else '') + ' ' + relation
-            if (aiming and hostile and here and not jacked and actor.get('glyph_id') == 'actor-drone'):
-                # Only a vector between two public cells. Neither the
-                # machine's serial nor its state belongs in this list.
-                dx, dy = actor['x'] - here['x'], actor['y'] - here['y']
-                vector = street.bearing(dx, dy)
-                if display_width(vector) <= 8:
-                    suffix = '  ' + vector + suffix
-            budget = w - 4 - display_width(suffix)  # 16 cells beside ` ~`.
-            names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
-                          paint("log_danger" if hostile else "panel_text"), "name"))
-            suffixes[y] = suffix
-            y += 1
+            neighbour(entry, count)
     fitted = panel_names([row[2] for row in names], [row[3] for row in names], [row[5] for row in names])
     for (nx, ny, _, _, style, _), text in zip(names, fitted):
         buffer.put(nx, ny, text + suffixes.get(ny, ''), style)

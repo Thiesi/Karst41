@@ -914,6 +914,14 @@ who may act and what a small terminal has to show.
   doesn't get the choice or drawing and that one person can
   keep the second card, cup and reflection. 11 glass tests
   passed with that last combination included.
+* At the desk and beds I compared 186 frames, found 34 changes
+  confined to the side panel and read all 34 pairs through the
+  offline BBS terminal. Bearings on 27, desk on six, two long
+  names and an extra landmark on one. I checked every changed
+  cell and attribute before replacing the 34 pairs of text and
+  style references. Six crops of the smallest portrait went
+  through both 16 and 256 colours. 279 tests with the view
+  comparison on passed in 391.25 s.
 
 ## Size and framing
 

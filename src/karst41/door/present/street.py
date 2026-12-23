@@ -1,5 +1,6 @@
 """A public skyline over the caller's own, strictly local street plan."""
 
+from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
@@ -331,6 +332,30 @@ def passers(body: dict[str, Any]) -> list[tuple[dict[str, Any], int]]:
     return entries
 
 
+def namesakes(body: dict[str, Any], others: list[tuple[dict[str, Any], int]],
+              actors: dict[str, dict[str, Any]], here: dict[str, Any] | None) -> dict[str, str]:
+    """Two staff with the same public name. Point out which one has news."""
+    faces = body.get('street', {}).get('people')
+    if not here or not faces or len(others) < 2 or tactical(body):
+        return {}
+    staff = [n for n, count in others if count == 1 and n['id'] in faces and n['id'] in actors
+             and n.get('class') == 'service' and not n.get('jacked')]
+    if len(staff) < 2:
+        return {}
+    totals = Counter(n['name'] for n in staff)
+    offsets = {}
+    for n in staff:
+        if totals[n['name']] < 2:
+            continue
+        actor = actors[n['id']]
+        vector = bearing(actor['x'] - here['x'], actor['y'] - here['y'])
+        # The 16 cells for the label must still hold a whole word.
+        word = words.person_word(n['name'])
+        if word and display_width(vector) <= 7 and display_width(word + '  ' + vector) <= 16:
+            offsets[n['id']] = vector
+    return offsets
+
+
 def glimpse(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
             top: int, limit: int) -> None:
     """Let one person catch your eye. Never displace a route or action."""
@@ -353,7 +378,12 @@ def glimpse(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
             continue
         name = clean_text(other['name'])
         if display_width(name) > w - 1:
-            continue
+            if other['id'] != focus:
+                continue
+            # The person at hand may have a long name. Resolve any
+            # collision using the same public names as the panel.
+            public = [name, *(n['name'] for n in body['nearby'] if n['id'] != focus)]
+            name = words.panel_names(public, [w - 4] * len(public))[0]
         lines = wrap_text(data['line'], w)
         if top + len(lines) + 2 > limit:
             continue
@@ -365,7 +395,7 @@ def glimpse(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         rule(buf, layout, paint, top, name, 'log_speaker')
         top += 1
         height = min(10, limit - top - len(lines) - 1)
-        if height >= 8 and data.get('face'):
+        if height >= (6 if other['id'] == focus else 8) and data.get('face'):
             if paint.pictures.portrait(buf, data['face'], Rect(x, top, w, height)):
                 top += height
         for index, line in enumerate(lines):
