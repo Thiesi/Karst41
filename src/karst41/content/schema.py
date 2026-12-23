@@ -1933,9 +1933,11 @@ class HallSign:
                         "punched", "down", "passed", "copied", "unread_sheet"], ...] = ()
     after_tell: tuple[str, str] | None = None
     focus: str = ""
-    """Offer this key only if the matching fixture won the live E choice."""
+    """Require the current E choice by fixture or exit ID, or visible public name."""
     ask: str = ""
     """Which public face to show first if already in sight."""
+    after_meeting: str = ""
+    """Require a conversation in this caller's own meeting record."""
 
 
 @dataclass(frozen=True)

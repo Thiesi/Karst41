@@ -67,6 +67,12 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     press(game, caller, "b")
     floor = read(240)
     assert "FIRST STEPS" in floor and "↓ Cards" in floor and "→ Desk" in floor
+    assert "Ask who names you" in floor and "E feel the rail" not in floor
+    place(game, caller, HALL, (11, 5))
+    near = read()
+    assert "E ask the doctor" not in near
+    assert view(game, caller)["focus"]["label"] != "Dr. Ilse Vantongeren"
+    assert "Look for glasses" in near or "E look in drawer" in near
     place(game, caller, HALL, (13, 5))
     press(game, caller, "e")
     assert "Who names us?" in read() and "Sablier terms" not in display.previous.screen_text()
@@ -98,7 +104,9 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
         place(game, caller, HALL, (x, y))
         edge = read()
         assert f"{direction} to the gold stripe" in edge and "Then right to RANGE" in edge
-        assert ("E at her elbow" in edge) == (x == 13)
+        assert ("E ask the doctor" in edge) == (x == 13)
+        if x == 13:
+            assert view(game, caller)["focus"]["label"] == "Dr. Ilse Vantongeren"
     for x in (4, 17, 19):
         place(game, caller, HALL, (x, 14))
         assert "→ through the door" in read()
@@ -184,6 +192,30 @@ def test_4_the_last_shot_is_not_a_request_for_another_target(ward: ContentTree) 
     place(game, caller, HALL, (6, 6))
     game.step(2)
     assert 'range_copy' not in view(game, caller)["street"]
+
+
+def test_4_take_the_address_past_the_optional_jack(ward: ContentTree) -> None:
+    from tests.character_helpers import create_in_the_opening
+
+    game = HeadlessServer(ward, character_state={})
+    caller = game.connect()
+    create_in_the_opening(game, caller)
+    place(game, caller, HALL, (35, 17))
+    body = view(game, caller)
+    assert body["focus"]["label"] == "Nurse Bea Okafor"
+    assert "E ask Bea the way" in body["street"]["direction"]
+    for x in (37, 38):
+        place(game, caller, HALL, (x, 16))
+        body = view(game, caller)
+        assert body["focus"]["id"] == "to-clinics"
+        assert body["street"]["scene"] == "scene-ward-door"
+        assert body["street"]["night"] and "Wreckage" in body["street"]["line"]
+        assert list(body["street"]["sheet"]) == ["scene-ward-door"]
+        assert body["street"]["direction"] == [
+            "TO THE TIN HALO", "E to Clinic Row", "Across the Plaza", "Take the Neon Stair"]
+    press(game, caller, "e")
+    game.step(2)
+    assert view(game, caller)["me"]["zone"] == "vatside-clinics"
 
 
 @pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
@@ -350,9 +382,10 @@ def test_4_offer_the_key_where_it_works(ward: ContentTree) -> None:
 def test_4_all_directions_fit_all_keymaps_on_the_smallest_call(ward: ContentTree) -> None:
     script = ward.scripts["wake-opening"]
     bad = replace(script.signs[0], focus="pension-desk", ask="Missing nurse", lines=("x" * 21, "{missing_key}"),
-                  region=replace(script.signs[0].region, x=-1))
+                  after_meeting="not-in-the-hall", region=replace(script.signs[0].region, x=-1))
     errors = str(validate(replace(ward, scripts={script.id: replace(script, signs=(bad,))})))
     assert "rectangle inside the hall" in errors
     assert "unknown fixture 'pension-desk'" in errors
     assert "unknown face 'Missing nurse'" in errors
+    assert "unknown meeting 'not-in-the-hall'" in errors
     assert "20 at most" in errors and "unknown key" in errors

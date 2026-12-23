@@ -2770,8 +2770,12 @@ class _Validator:
                 look = self.t.looks.get(script.zone)
                 if sign.ask and (not look or sign.ask not in look.people):
                     self.report(*owner, f"hall sign {title!r}: unknown face {sign.ask!r}")
-                if sign.focus and floor and not any(o.id == sign.focus for o in floor.meta.objects):
-                    self.report(*owner, f"hall sign {title!r}: unknown fixture {sign.focus!r}")
+                if (sign.focus and floor and not any(o.id == sign.focus for o in floor.meta.objects)
+                        and not any(e.id == sign.focus for e in floor.meta.exits)
+                        and not (look and sign.focus in look.people)):
+                    self.report(*owner, f"hall sign {title!r}: unknown fixture {sign.focus!r}, exit or face")
+                if sign.after_meeting and sign.after_meeting not in self.t.dialogue:
+                    self.report(*owner, f"hall sign {title!r}: unknown meeting {sign.after_meeting!r}")
                 if (not floor or min(area.w, area.h) < 1 or min(area.x, area.y) < 0
                         or area.x + area.w > floor.width or area.y + area.h > floor.height):
                     self.report(*owner, f"hall sign {title!r}: expected a rectangle inside the hall")

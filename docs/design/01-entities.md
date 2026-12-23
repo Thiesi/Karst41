@@ -678,7 +678,10 @@ to one public illustration and the shopfronts to light. Keep the
 chosen words in the timed effect. A talker can answer the words in
 sight with `sign_reads PLATE` (write a space as an underscore). A
 floor sign with `focus` requires the current E target to be that
-fixture. The client never chooses reach. See
+fixture or exit, or a person in direct sight with that public
+name. `after_meeting` on a sign requires the named dialogue in
+the caller's own meeting record. Opening the conversation is
+enough, even before signing. Neither field grants reach. See
 [experimental decisions](../experiment/adoption.md).
 
 A public terminal voice can carry a `receiver` for a Lattice call.

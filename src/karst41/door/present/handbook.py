@@ -8,7 +8,7 @@ from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present.paint import Paint
-from karst41.door.present.street import tactical
+from karst41.door.present.street import lease_row, tactical
 from karst41.door.screens import bound_key
 from karst41.layout import Layout, Rect
 
@@ -24,6 +24,8 @@ class Guide:
     safety: str
     advice: str
     lease: str
+    sheet: object = None
+    inscriptions: tuple[tuple[str, str], ...] = ()
 
 
 def safety_note(me: dict[str, Any]) -> str:
@@ -100,8 +102,14 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         line = 'The tram can leave while you read. Esc closes this page.'
     safety = str(me.get('safety') or '').upper()
     art = '' if fight else place.get('scene') or me.get('zone', '')
+    # The current plate may have travelled with this view. Subsequent
+    # deltas copy changed paths, so the cover can keep this one sheet.
+    # No actors, live departure boards or threat timers on the snapshot.
+    sheet = place.get('sheet') if art else None
+    inscriptions = (('{name}', me.get('name', '')), ('{clock}', me.get('clock', '')),
+                    ('{lease}', lease_row(me))) if sheet else ()
     guide = Guide(me.get('zone_name', ''), art, bool(place.get('night')),
-                  keys, tuple(lines), line, safety, safety_note(me), lease)
+                  keys, tuple(lines), line, safety, safety_note(me), lease, sheet, inscriptions)
 
     first = ['THIS SCREEN', *lines, line, safety + '  ' + guide.advice, lease]
     first += [''] * (rows - len(first))
@@ -147,7 +155,9 @@ def draw(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int
     spare = area.height - wanted - 6
     if guide.art and spare >= 6:
         height = 12 if spare >= 12 else 6
-        if paint.pictures.draw(buf, guide.art, Rect(x, top, width, height), guide.night):
+        book = paint.pictures.page(guide.art, guide.sheet)
+        if book.draw(buf, guide.art, Rect(x, top, width, height), guide.night,
+                     fields=dict(guide.inscriptions)):
             top += height + 1
     sub = x + width // 2
     label = 'THIS SCREEN   ' + clean_text(guide.name)

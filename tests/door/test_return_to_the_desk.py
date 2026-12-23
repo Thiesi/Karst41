@@ -124,6 +124,16 @@ def test_the_second_card_belongs_to_the_returning_visitor(
     assert r.player.name in "\n".join(view.splitlines()[1:11]) and street["line"] in view
     visitor_street = r.manager.sim.views[other.session.id].previous["body"]["street"]
     assert "sheet" not in visitor_street and "ilse" not in visitor_street.get("scene", "")
+    help_page = press(r, "?")
+    assert "THIS SCREEN" in help_page and "KEYS" in help_page
+    cover = "\n".join(help_page.splitlines()[1:15])
+    if size[1] == 50:
+        assert "TINHALO" in cover.replace(" ", "") and r.player.name in cover
+        assert "Clove" not in cover
+    else:
+        assert "TINHALO" not in cover.replace(" ", "")
+    assert street["scene"] not in r.display.paint.pictures.sources
+    press(r, "escape")
     press(r, "e")
     assert phrase in r.display.body["detail"]
     visitor = g.core.dialogue.facts(other.session, node)

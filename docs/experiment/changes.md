@@ -2791,3 +2791,60 @@ movement costs and interrupts, no action on arrival. It can't
 change to another patient, use a scout or follow another player.
 A refused step still needs the old check. 83 tests of walking,
 sight, patrols and the ward passed.
+
+## The answer at the elbow
+
+The words under the roof used to promise the doctor and a
+[particular key](rivet/desk.png). The [orderly](rivet/askdoc.png)
+was closer. At the desk and by the nurse a new sign can name the
+person only when the same person in direct sight has the E key.
+When someone else has E you can still pick Ilse out by her
+glasses. At the bed the first talk changes the sign, even while
+you still have a number. The question you take away is who gets
+to name you.
+
+One step at the other end of the Hall takes you from the
+[practice chair](rivet/clinic.png) to a view of the street
+through the doors. The lamps on the jambs stay on. The sky past
+the cross changes colour. Two drawings, composed separately for
+six and twelve rows. Look for the cross again on
+[Clinic Row](rivet/clinicrow.png). The way to the bar is in the
+space the practice directions vacated. The server still checks
+the door itself. No view of a live actor or fixture on the other
+side until you cross.
+
+I compared the 48 screens from the two sets of ward captures
+that failed. Six views at the desk change the directions and
+replace a second set of bearings with the wet print on the
+counter. E already has the doctor. Eighteen views at the exit
+change the picture, caption and address. Checked the affected
+area cell by cell, including colours, before replacing the
+24 pairs of text and style files. Ran the game clock at 00 and
+13 in the door fixture, comparing four approaches at three
+sizes in the BBS terminal.
+
+## Before the fourth stop
+
+You can get to [supper](rivet/supper.png) long before you read
+the [notice on the tram](rivet/ride.png). The table now has the
+ad under the salt. You can turn it over yourself. You don't have
+to tell her you saw it on a tram you never took. She's the woman
+with the pan from across the room too. Checked her welcome and
+the back of the ad at all three sizes. On the fixed street
+comparison the 75 idle and 88 walking frames were unchanged.
+
+## The cover of the guide
+
+A further failure at 132 by 50 exposed a gap in Help. It looked
+in the login pictures for every illustration, including ones
+that come with just one view. That lost the street entirely
+beside the exit. It now takes the same drawing from the view
+you had when you pressed ?. It can keep your own name on a
+card without putting names in the picture cache. Keys and legend
+fit as before. On the extra pair of screen references, checked
+every change was on the old illustration.
+
+Two more tests were calling a straight stretch of gold line a
+window frame. The guide now has that shape too, on the way down
+from the desk. Checked that removing just that spur still keeps
+every window bar out of the street legend.

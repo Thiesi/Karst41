@@ -785,8 +785,12 @@ class Opening:
             if held and (strip := held.punches()):
                 street["grip"] = strip
                 flags.add("punched")
+        choice = body.get("focus") or {}
+        face = choice.get("label") if choice.get("id") in street.get("people", {}) else None
         for sign in self.script.signs:
-            if sign.focus and sign.focus != (body.get("focus") or {}).get("id"):
+            if sign.focus and sign.focus not in (choice.get("id"), face):
+                continue
+            if sign.after_meeting and sign.after_meeting not in player.progress.get("met_talkers", ()):
                 continue
             if sign.after_tell:
                 speaker, reply = sign.after_tell

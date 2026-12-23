@@ -1,11 +1,11 @@
 ╔═VATSIDE═Wake Hall═POCKET══════════════════════════════╤════════════00:00═════╗
 ║▄▄▄▄  ▀  ▀▄▄▄▄▄▄ ▀▀▀ ▀▄▄▄▄▄▄▄ ▀▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄│─ AT THE DESK ────────║
-║▀▀ ▄▀    ▄▄ ▀▀ ▄▀    ▄▄ ▀▀ ▄       SABLIER      ▄▄ ▀▀ ▄│ E at her elbow       ║
+║▀▀ ▄▀    ▄▄ ▀▀ ▄▀    ▄▄ ▀▀ ▄       SABLIER      ▄▄ ▀▀ ▄│ E ask the doctor     ║
 ║ ▀▀▀▄▀▀▀▀ ▀▄ ▀▀▄      ▀▄ ▀▀▄       DECANT    ▀▄▀ ▀▄ ▀▀▄│ ↓ to the gold stripe ║
 ║  ▄▄▄▄▄▄▄▄ ▀  ▄▄       ▀  ▄▄          ▄    ▀▄ ▀   ▀  ▄▄│ Then right to RANGE  ║
 ║ ▀ ▀▄▄▀▄▄  ▀ ▀ ▀▀      ▀ ▀ ▀    ▄▄▄▄ ▄▀▄▄▄▄▄ ▀▀▀  ▀ ▀ ▀│─ HERE ───────────────║
 ║▄▄▀▀ ▀▄ ▀▄▄▄▄▄▄▄▀▀  ▀▀▄▄▄▄▄▄ ▀ ▄▄▄▄▄▄▀▄▄▄▄▀  ▀▀▀▄▄▄▄▄▄▄│ ☻ Vantongeren        ║
-║            [,] Dr. Ilse Vantongeren  ←1 ↑1            │─ NEARBY ─────────────║
+║     Your hand leaves a wet print on the counter.      │─ NEARBY ─────────────║
 ║        ∙│1│2│3│4│  ·   · · ▀▀  ▀▀  ▀▀  ▀▀  ▀▀         │ ☻ Vantongeren ~      ║
 ║        ·│Θ│Θ│Θ│Θ│ ☻ ·   ··  ▄▀▀▄▄▀▀▄▄▀▀▄▄▀▀▄          │ ☻ Sablier orderly ~  ║
 ║        ∙└─┴─┴─┴─┘╔☻═════╗·      ▄ ▄  ▄   ▄            │ ☻ Sablier orderly ~  ║

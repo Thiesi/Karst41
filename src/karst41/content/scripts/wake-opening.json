@@ -776,6 +776,13 @@
       "lines": ["{target_next} picks drone", "{fire} raise, wait 2s", "{fire} fire    B pass"]
     },
     {
+      "region": {"x": 36, "y": 14, "w": 4, "h": 5},
+      "when": ["issued"],
+      "focus": "to-clinics",
+      "heading": "TO THE TIN HALO",
+      "lines": ["{interact} to Clinic Row", "Across the Plaza", "Take the Neon Stair"]
+    },
+    {
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
       "when": ["issued", "copied"],
       "after_tell": ["okafor", "finger"],
@@ -804,8 +811,15 @@
     {
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
       "when": ["issued"],
+      "focus": "Nurse Bea Okafor",
+      "heading": "THE WAY OUT",
+      "lines": ["{interact} ask Bea the way", "§ for practice", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued"],
       "heading": "ON THE BAND",
-      "lines": ["Step up to §", "Try the Hall jack", "Clinic Row →"]
+      "lines": ["Vesper, Tin Halo", "Clinic Row →", "§ for practice"]
     },
     {
       "region": {"x": 28, "y": 12, "w": 11, "h": 7},
@@ -873,6 +887,14 @@
       "region": {"x": 5, "y": 5, "w": 3, "h": 3},
       "when": ["unnamed"],
       "focus": "gurney-rail",
+      "after_meeting": "bedside",
+      "heading": "FIRST STEPS",
+      "lines": ["{move} walk", "↓ Cards    → Desk", "Ask who names you"]
+    },
+    {
+      "region": {"x": 5, "y": 5, "w": 3, "h": 3},
+      "when": ["unnamed"],
+      "focus": "gurney-rail",
       "heading": "FIRST STEPS",
       "lines": ["{interact} feel the rail", "{move} walk", "↓ Cards    → Desk"]
     },
@@ -900,8 +922,15 @@
       "region": {"x": 11, "y": 5, "w": 4, "h": 3},
       "when": ["unnamed"],
       "heading": "AT THE DESK",
+      "focus": "Dr. Ilse Vantongeren",
+      "lines": ["{interact} ask the doctor", "↓ to the gold stripe", "Then right to RANGE"]
+    },
+    {
+      "region": {"x": 11, "y": 5, "w": 4, "h": 3},
+      "when": ["unnamed"],
+      "heading": "AT THE DESK",
       "ask": "Dr. Ilse Vantongeren",
-      "lines": ["{interact} at her elbow", "↓ to the gold stripe", "Then right to RANGE"]
+      "lines": ["Look for glasses", "↓ to the gold stripe", "Then right to RANGE"]
     },
     {
       "region": {"x": 11, "y": 0, "w": 4, "h": 5},

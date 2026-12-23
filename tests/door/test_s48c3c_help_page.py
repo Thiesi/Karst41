@@ -98,7 +98,14 @@ def test_question_mark_opens_this_screen_then_the_existing_pages(info, repo_root
     assert 'day 1/90  Under lease: day 1 of 90. No renting or joining yet' in lines[:rows]
     guide = next(line for line in lines[:rows] if line.endswith('  painted line'))
     assert '║' in guide and '↓' in guide and 'Θ  decant vat' in lines[:rows]
-    assert '│' not in guide  # Window frames have a different role.
+    assert '│' in guide  # A single stroke leads down from the doctor's desk.
+    # Take away that spur only. Leave all the vertical window bars
+    # and check that none of them can pass for paint.
+    looks = model.body['looks']
+    windows = [m for m in looks['marks'] if m.get('role') != 'guide' or m['at'][0] != 17]
+    assert any('│' in m['text'] and m.get('role') == 'window_cool' for m in windows)
+    original = screen_legend({**model.body, 'looks': {**looks, 'marks': windows}})
+    assert next(g for g, label in original if label == 'painted line') == guide.split()[0].replace('│', '')
     assert 'POCKET  Safe ground.' in ' '.join(lines[:rows])
     tail = help_pages(model.keymap)
     assert lines[-len(tail):] == tail  # The existing pages follow unchanged.
