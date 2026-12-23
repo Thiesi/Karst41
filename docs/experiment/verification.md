@@ -1134,6 +1134,24 @@ to avoid suggesting you give your band up, shortened the
 key label and added a check for the heat timer.
 All 20 passed again in 55.18 s.
 
+I then ran all 13 files containing the terminal baseline tests,
+with view equivalence checks enabled. The first targeted check
+on sign and stance tests found 12 outdated pictures among
+74 cases. The wider audit visited 186 pictures. I compared
+each cell and its attributes. 69 of these pictures had the new
+key and no other difference. Exactly 759 cells of the horizontal
+rule became ` Z stealth ` in the expected ink and background.
+I refreshed those 69 pairs of text and style files. The other
+117 pictures matched.
+
+While collecting those differences 402 tests passed and the
+separate mechanics fingerprint failed. I compared every field.
+The only change besides the checksum was the written notice
+on Block Street at (103, 10). RENT DISPUTES points to Ivey and
+asks you to keep the carbon. It is an object parameter. I kept
+that field under test and updated the experimental fingerprint
+from `816e8228` to `53d098ac`. The whole recorded walk matched.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
