@@ -82,9 +82,11 @@ class Relays:
         return self.ledger.owner(rid, at)
 
     def benefit(self, player: Player, kind: str, zone: str | None = None, at: float | None = None) -> float | None:
+        if not player.faction:
+            return None
         for rid, relay in self.content.relays.items():
-            # #355: the kind first; active() and owner() only for the relays it names.
-            if (relay.benefit.kind != kind or not self.active(rid) or not player.faction
+            # #355: the kind first, active() and owner() only for the relays it names.
+            if (relay.benefit.kind != kind or not self.active(rid)
                     or self.owner(rid, at) != player.faction):
                 continue
             if zone is not None:

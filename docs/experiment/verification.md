@@ -97,7 +97,8 @@ All used separate development data. Nobody else was asked to play.
   and account across a full stop and restart. 80 by 24 in 16
   colours to 132 by 50 in truecolour, vi throughout after the
   first look at the band. 108 and 193 marked views checked in
-  the two terminals, 26 and 52 kept.
+  the two terminals, 26 and 55 kept, including three examples
+  of broken signs or names retained after the fixes.
 
 ## Native checks with fixtures
 
@@ -1210,6 +1211,54 @@ I rejected that shortcut. The regression test in
 `tests/server/test_view_refresh_guards.py` checks the cash
 and the combat state every step through the real door model.
 All ten checks there and in the waltz tests passed in 47.86 s.
+
+### Checking the same footfall twice
+
+At `ce18eb2e` I ran the same 300 steps at each size with five,
+eight and sixteen people. The frames, moves, view counts, delta
+counts, delta bytes and path digests all matched `9d1fd627` and
+the input comparison before it. The times were very different.
+These are wall milliseconds at p99, with no other test running.
+
+| People | 80 by 24 | 132 by 50 |
+| ---: | ---: | ---: |
+| 5 | 84.288 | 72.889 |
+| 8 | 140.954 | 200.269 |
+| 16 | 225.601 | 172.828 |
+
+I repeated the large eight-person run with a collection callback.
+Same frames. This time p99 was 59.818 ms. Six young generation
+collections spent 6.02 ms in all, away from the slowest steps.
+That leaves most of the variation unexplained.
+
+I then ran **two worlds** side by side in one process. One with
+the old methods, one with the new time, light and relay lookups.
+Each took the same 20 warm-up and 300 measured steps. I varied
+which went first in a repeating ABBA order, reversed for the
+other size. I compared the actual encoded messages, positions,
+HP, stamina, shock and targets after every step. Exact match,
+1,537 measured frames in each world at each size.
+
+| Eight people | Mean ms | p50 | p95 | p99 | Max |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 80 by 24 before | 44.774 | 42.352 | 64.968 | 88.184 | 103.118 |
+| 80 by 24 trial | 42.798 | 40.425 | 60.945 | 75.505 | 170.169 |
+| 132 by 50 before | 43.230 | 40.904 | 69.578 | 84.620 | 88.703 |
+| 132 by 50 trial | 40.870 | 38.843 | 67.367 | 78.684 | 87.535 |
+
+The median paired saving was 1.982 ms at 80 and 1.436 ms at 132.
+By ratio, 5.08% and 4.77%. The change helped on 191 and 185
+of the 300 steps. The worst single small-screen step got slower.
+These timings miss 40 ms. The same threshold remains in place.
+Sixteen is a stress case.
+
+The extra Warden regression checks the provocation and heat
+timers in all four combinations of live and just expired.
+It checks both the target and a second Wake standing nearby.
+It passed in 6.36 s. The separate sweep of NPCs, truce,
+lighting, relays, focus, market traffic and refresh guards passed
+all 387 checks in 1,287.76 s. Both runs enabled the additional
+view comparisons with `KARST41_VIEW_EQUIVALENCE=1`.
 
 ## Size and framing
 

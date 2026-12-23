@@ -242,15 +242,24 @@ class Npcs:
         template, covered, explicit = self._facts(actor.behaviour.get("template"))
         if template is None:
             return False
-        now = self.combat.now()
-        if self.provocations.get((actor.zone, self._group(actor, covered), other.id), 0) > now:
-            return True
+        # A match between two bodies needs an absolute time only for a
+        # pending provocation or heat. Use one reading for both expiries.
+        now = None
+        if self.provocations:
+            until = self.provocations.get((actor.zone, self._group(actor, covered), other.id))
+            if until is not None:
+                now = self.combat.now()
+                if until > now:
+                    return True
         if covered:
             return False  # Game 5.5: the cover enforces nothing while unarmed.
-        player = self.game.players.get(other.id)
-        if actor.faction == "wardens" and player:
-            if other.marked or (player.warden_heat_until and datetime.fromisoformat(player.warden_heat_until).timestamp() > now):
+        if actor.faction == "wardens" and (player := self.game.players.get(other.id)):
+            if other.marked:
                 return True
+            if player.warden_heat_until:
+                expiry = datetime.fromisoformat(player.warden_heat_until).timestamp()
+                if expiry > (now if now is not None else self.combat.now()):
+                    return True
         if self.world.zones[actor.zone].template.meta.truce:
             return False  # Game 5.5: only provocation/heat breaks the truce.
         return explicit or relation(self.content, actor.faction, other.faction) == "H"

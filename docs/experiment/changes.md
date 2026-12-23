@@ -3101,3 +3101,17 @@ share a public name, the panel now spends its spare space on the
 occupation and puts the two arrows closer together if necessary.
 You can see both card players and their seats. News keeps its own
 mark. A caller never gets a bearing just by sharing a name.
+
+## Keep the street clock
+
+A Warden still answers a provocation or heat, including the last
+tick before either expires. Most pairs on the street have neither.
+Only read the simulation clock if a timer is involved. If both are
+running, compare against the same instant.
+
+For relay benefits check membership first. For the view, look for
+terminals here, then check whether the one you see is active.
+Keep content order and read current ownership. A broken light
+still shortens sight on the same tile and tick. Stop checking as
+soon as a light in range proves it. No change to patrols, street
+life, refresh rate, visibility, balance or the art.
