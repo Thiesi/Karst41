@@ -355,6 +355,10 @@ class Core:
                 if guided and not choice.value.hidden and choice.tile in stop.goals:
                     return result
                 return first
+            if (guided and not stop.following and choice.kind == 'touch'
+                    and first.choice.kind == 'dialogue' and first.choice.actor_id
+                    and sim.at_chosen_table(session, stop)):
+                return result
             if (guided and not stop.following and choice.kind == 'placard' and choice.tile in stop.goals
                     and first.choice.kind == 'hardware' and first.choice.tile != avatar.actor.position):
                 # The public notice at the chosen window wins over nearby

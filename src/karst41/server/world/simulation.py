@@ -388,6 +388,18 @@ class ZoneSimulation:
             return stop
         return None
 
+    def at_chosen_table(self, session: Session, stop: on_foot.Walk) -> bool:
+        """Game 5.6. A directory seat can put the table ahead of a visitor."""
+        look = self.world.content.looks.get(stop.zone)
+        if not look or len(stop.goals) != 1:
+            return False
+        goal = stop.goals[0]
+        if not any(sign[:2] == goal and sign[2] == stop.title for sign in look.ways):
+            return False
+        told = self.told_provider(session)
+        table = looks.under_hand(look, stop.here, told)
+        return table is not None and table is looks.under_hand(look, goal, told)
+
     def ways(self, zone: str, session: Session | None = None) -> tuple[on_foot.Sign, ...]:
         if session and not self.can_guide(session):
             return ()

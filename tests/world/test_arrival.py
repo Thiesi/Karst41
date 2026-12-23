@@ -137,6 +137,50 @@ def choose(r: Reader, key: str) -> None:
     assert not r.avatar.walking
 
 
+@pytest.mark.parametrize("size", [(80, 24), (120, 36), (132, 50)])
+def test_5_6_seat_and_visitor_at_the_same_table(city: ContentTree, size: tuple[int, int]) -> None:
+    r = Reader(city, "sodium-tin-halo", (20, 14), size)
+    # The table stop on the regular's counter, doorway, table circuit.
+    beside(r, "npc-halo-clause-regular", (20, 13))
+    assert r.display.body["focus"]["label"] == "Clause regular"
+    choose(r, "8")
+    assert r.actor.position == (20, 14)
+    assert r.display.body["focus"]["label"] == "the notches"
+    assert "Clause band" in " ".join(press(r, "e").replace("║", "").split())
+    assert r.display.kind == "zone"
+    press(r, ",")
+    assert r.display.observing == "0:bystander"
+    assert "Count with them" in press(r, "e")
+    press(r, "c")
+    press(r, "escape")
+    assert r.player.progress["told"] == {"halo-clause-regular": ["rubbing"]}
+    choose(r, "8")
+    assert r.display.body["focus"]["label"] == "the print"
+    assert "thumbprint" in press(r, "e")
+    assert r.display.kind == "zone"
+    # An explicit approach to the person or stepping away restores talk.
+    r.client.send(Frame("intent", {"name": "walk_near", "args": {"target": "0:bystander"}}))
+    r.advance()
+    assert r.display.body["focus"]["label"] == "Clause regular"
+    choose(r, "8")
+    assert r.display.body["focus"]["label"] == "the print"
+    r.go("left")
+    assert r.actor.position == (19, 14)
+    assert r.display.body["focus"]["label"] == "Clause regular"
+
+
+def test_another_sign_at_the_edge_of_a_table_is_not_that_table(city: ContentTree) -> None:
+    r = Reader(city, "sodium-tin-halo", (20, 14))
+    beside(r, "npc-halo-clause-regular", (20, 13))
+    choose(r, "8")
+    sim = r.manager.sim
+    stop = sim.arrivals[r.session.id]
+    for unrelated in (replace(stop, following=True), replace(stop, title="Where you fell"),
+                      replace(stop, goals=((20, 12),))):
+        sim.arrivals[r.session.id] = unrelated
+        assert r.game.core.resolve_interaction(r.session, Frame("key", {"k": "e"})).choice.actor_id == "0:bystander"
+
+
 @pytest.mark.parametrize("zone,spot,other,position,number,label,identifier", [
     ("core-plaza", (9, 5), "npc-civilian", (9, 6), "5", "Kestrel bank", "kestrel-bank"),
     ("core-plaza", (76, 5), "npc-civilian", (76, 4), "7", "Ostrom Showroom", "plaza-general-vendor"),

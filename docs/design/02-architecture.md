@@ -948,6 +948,12 @@ selected E or J. Physical dialogue choices are identified by their
 route. Contract actions, boards and empty open-screen markers are never
 jumped. A commerce choice or salvage node underfoot also keeps its precedence. Only E
 promotes the exit; explicit targeted talk and J retain their order.
+On the experimental branch, E at a table deliberately chosen from
+the public directory can pass an adjacent physical conversation
+to reach the table. Both the selected point and the actual seat
+must resolve to the same personal observation with a touch action.
+This applies only to fallback touch, after checks for physical
+objects, and only until the caller chooses again or moves.
 Every other pair keeps the route order.
 A salvage node's harvest query returns `{id, label, verb: "harvest"}`,
 the label built from the node's live grade item name and units after

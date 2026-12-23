@@ -908,6 +908,10 @@ At a service window with a public notice, a clerk in reach still
 speaks first. When a visitor deliberately walks to that window,
 a visible notice can answer in place of inspecting nearby hardware.
 Step away and the normal choice applies again.
+At a back booth chosen from the directory, Interact touches the
+table even with a regular beside you. Choose the person with Look
+to talk from that seat. Walking up to the person or moving a step
+keeps the usual order.
 
 For a job at a shop, keep pointing at the street door until the
 worker is as close to the visible counter as the door is. A guided
