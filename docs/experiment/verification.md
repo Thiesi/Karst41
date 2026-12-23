@@ -1072,6 +1072,21 @@ tiers), all 159 changed cells fell on the quiet key line after
 moving once. 147 visible changes. I replaced just those six
 pairs of references. All nine affected tests passed in 27.68 s.
 
+### The switch at Stairwell C
+
+I watched three contacts, the menu, three moments in
+a release, a cancellation, the wait for commit and the
+open hatch. Ten frames in sequence at 80, 120 and 132
+columns, in 16, 256 and truecolour respectively. Repeated
+after fitting the leads at 132. I checked the differences
+on the terminal, then the screens in offline Edge. The
+middle and short screens keep the copper without the extra
+leads. No use of the reserved corner. The first run of
+the circuit, pictures, travel and first job tests passed
+88 cases in 114.00 s. After fitting the three leads and
+checking the space around each contact, all 88 passed
+in 118.61 s.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
@@ -1121,6 +1136,12 @@ the reserve, and 6,263 expanded. I loaded and decoded both.
 There are 19 local pictures now. The door costs 1,354 bytes,
 the lamp 981, the sky 1,216 and the reflection 1,217. These
 four only travel with the view that needs one.
+
+With the second set of inks on the switch, I round-tripped
+all 361 shared and 19 local pictures again. 253,199 and
+253,195 bytes on the same two interpreters. That leaves
+753 and 757 beyond the required 8 KiB. Expanded space
+stays at 6,263.
 
 Future scenes still need to travel locally. There is little
 room for another general addition.

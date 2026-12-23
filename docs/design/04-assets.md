@@ -32,6 +32,13 @@ allow eight night changes, scenes twelve. Keep to fourteen labels in
 total across both sizes of one scene. See the disclosure rules in
 [architecture §5.5](02-architecture.md).
 
+In a Lattice machine the alternate inks (`night`) can stand
+for the lit windings. They are read from left to right with
+the elapsed fraction of the operation. Only the columns with
+alternate inks count. Do not put these colours on lettering
+or on the moving part. The two positions of the part have
+their own illustrations.
+
 ---
 
 ## 1. Lore and text (written, convert in slice S02/S27)

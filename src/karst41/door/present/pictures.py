@@ -226,7 +226,8 @@ class Pictures:
         return None
 
     def draw(self, buf: CellBuffer, name: str, area: Rect, night: bool = False, *,
-             fields: Mapping[str, str] | None = None, fill_blank: tuple[int, str] | None = None) -> bool:
+             fields: Mapping[str, str] | None = None, fill_blank: tuple[int, str] | None = None,
+             charge: float | None = None) -> bool:
         """Center, never stretch. A short window keeps the horizon and clips the edges."""
         card = self.get(name, area.height, night)
         if not card:
@@ -235,6 +236,18 @@ class Pictures:
         x0, y0 = (card.width - width) // 2, (card.height - 1 - height) // 2
         left, top = area.x + (area.width - width) // 2, area.y + (area.height - height) // 2
         buf.blit(card, x0, y0, left, top, width, height)
+        if charge is not None and not night:
+            # Switch cutaways use the second bank of inks for current.
+            # Only copy columns inside the lit part of the winding.
+            pic = self.sources[name]
+            if pic.night and (lit := self.get(name, area.height, True)):
+                rows = pic.rows if (card.height - 1)*2 == len(pic.rows) else pic.small
+                turns = [i for i, col in enumerate(zip(*rows)) if any(c in pic.night for c in col)]
+                if turns:
+                    stop = 1 + turns[min(len(turns)-1, int(len(turns)*max(0., charge)))]
+                    span = min(width, stop - x0)
+                    if span > 0:
+                        buf.blit(lit, x0, y0, left, top, span, height)
         if fields or fill_blank:
             # Write only on the caller's final buffer. Never interpolate a
             # name into a shared card or let it spill over the glass.

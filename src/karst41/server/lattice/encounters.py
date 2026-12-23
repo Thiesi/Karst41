@@ -1641,6 +1641,7 @@ class Encounters:
         key = self.keys(presence, "{interact}")
         permit = False
         hint = key + "   Read the small print"
+        working: dict[str, int] = {}
         if controls:
             c = controls[0]
             permit = c['permission'] == 'public' or self.lat.interlock.permit(
@@ -1648,7 +1649,11 @@ class Encounters:
             state = {'on': 'open', 'off': 'shut'}.get(c['state'], c['state'])
             if c['reset_in'] is not None:
                 state += f"  {c['reset_in']}s"
-            if permit:
+            procedure = presence.procedure
+            if procedure and procedure.kind == 'flip' and procedure.target == c['id']:
+                hint = "B cancels release"
+                working['charge_ticks'] = round(c['cast_seconds'] * TICK_HZ)
+            elif permit:
                 hint = key + ("   Inspect your order" if opened and c['permission'] == 'contract'
                               else "   Inspect switch")
             elif opened:
@@ -1658,7 +1663,7 @@ class Encounters:
             hint = state.upper() + '   /   ' + hint
         return {'picture': cut.open_picture if opened else cut.picture,
                 'caption': cut.open_caption if opened else cut.caption, 'hint': hint,
-                'permitted': permit}
+                'permitted': permit, **working}
 
     def view(self, session: Session, presence: Presence, body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         instance = self.core(presence)

@@ -756,6 +756,14 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   Offer Record on the current survey address until it clears.
   A call, entrance or district link there can have the key back
   after the inspection.
+- The switch keeps its true position throughout an operation.
+  In a disclosed machine cutaway, the second set of inks can
+  light the windings from one end to the other. The caller's
+  own release time drives them. B cancels. No self-timed frames.
+  Opening the latch requires the ordinary committed effect. A
+  second order on an open latch leaves it open while it runs.
+  On tall terminals three solder tracks end above your current
+  contact, clear of the links between rooms.
 - Black ICE hits flash the whole border red for one frame at every tier.
 - With a job, the hint row follows the street's rule (11): `Next:` first,
   then the E/B/J context, then whole key-help groups. While live ICE is

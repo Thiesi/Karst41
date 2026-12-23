@@ -837,6 +837,26 @@ def reading(buf: CellBuffer, body: View, rect: Rect, paint: Paint) -> bool:
     return True
 
 
+def leads(buf: CellBuffer, area: Rect, contact: int, palette: Palette, ink: str) -> None:
+    """Three parallel tracks ending on pads above the occupied contact."""
+    if area.height < 5 or not area.x + 2 <= contact < area.right - 2:
+        return
+    origin = area.x + area.width // 2
+    if abs(origin - contact) < 5:
+        origin = contact
+    for i in (-1, 0, 1):
+        a, b = origin + 2*i, contact + 2*i
+        style = palette.style('wire_trace' if i else ink, bg=DARK)
+        y = area.y + area.height // 2 + (i if b < a else -i)
+        for row in range(area.y, area.bottom - 1):
+            if row == y and a != b:
+                left, right = ('┌', '┘') if b < a else ('└', '┐')
+                buf.put(min(a, b), row, left + '─'*(abs(b-a)-1) + right, style)
+            else:
+                buf.put(a if row < y else b, row, '│', style)
+        buf.put(b, area.bottom - 1, '▀', style)
+
+
 def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], paint: Paint,
            marked: set[Any], cut: View) -> bool:
     """The machine over the link strip. Keep the actual topology and peers."""
@@ -847,12 +867,21 @@ def casing(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str], pain
     if not district(buf, body, links, glyphs, paint.palette, marked):
         return False
     buf.fill(top.x, top.y, top.width, top.height, paint.palette.style(bg=DARK))
-    if not paint.pictures.draw(buf, cut['picture'], top):
+    charge = None
+    if (total := cut.get('charge_ticks')) and (cast := body['me'].get('cast')):
+        charge = 1 - cast['ticks'] / total
+    if not paint.pictures.draw(buf, cut['picture'], top, charge=charge):
         return False
-    free = (top.height-12)//2
-    if free > 0:
-        strip(buf, Rect(top.x, top.y, top.width, free), paint.palette, light(body, paint.palette),
+    card = paint.pictures.get(cut['picture'], top.height)
+    if card and (space := top.height - (card.height - 1)) > 0:
+        ink = light(body, paint.palette)
+        strip(buf, Rect(top.x, top.y, top.width, space // 2), paint.palette, ink,
               song=(body.get('event') or {}).get('song'))
+        gap = space - space // 2
+        if gap >= 5:
+            positions, _, _ = grid(body['cells'], links, True)
+            if here := positions.get(body['me'].get('cell')):
+                leads(buf, Rect(top.x, top.bottom-gap, top.width, gap), here[0], paint.palette, ink)
     return True
 
 

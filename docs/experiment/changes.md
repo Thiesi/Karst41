@@ -3027,3 +3027,19 @@ the way in correctly. No change to their rights, their pay
 or the time it takes. Before you have a name, the quiet
 floor gives you P for your band and M for the map. The
 older display keeps its original fallback after the lesson.
+
+## The copper under the stairs
+
+At the loan terminal Finch saw a timer and a still image.
+Those three seconds are your hand on somebody else's door.
+Now the copper lights up, turn by turn. The light follows
+your action. You can let go with B and watch it go cold.
+On a tall screen three fine tracks run to the part under
+your hand. They stop just short of the contact.
+
+The position of the brass tongue belongs to the city. Even
+after the last turn lights, it only moves at commit. A
+neighbour can already have opened the hatch. If you have
+your own order you can work the same switch while it stays
+open. Your neighbour sees the shared result without seeing
+your work in progress. No extra clock, tick or round trip.

@@ -622,6 +622,13 @@ kind/sector changes, overlay return and resync start with a full snapshot.
 Operators use `admin.lattice.who` (no payload) or the audited debugging
 `admin.lattice.reveal {player, sector, cell}`; callers cannot send either.
 
+Local experiment, §3 of the terminal design. For a switch under
+load in a cutaway, the reader operating it receives one optional
+integer, `room.cutaway.charge_ticks`. This is the total duration
+of that reader's flip. Use `me.cast.ticks` for the time left.
+The switch state and picture still follow the last committed
+effect. Other readers receive no timing about this operation.
+
 `MenuView.body`: `title, kind, columns[], rows[] (cells + id), cursor,
 actions[] (key, label), page, pages, detail (text for the selected
 row)`. Cursor movement is an `intent` so the server can keep the menu's

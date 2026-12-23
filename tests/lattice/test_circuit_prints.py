@@ -9,7 +9,7 @@ import pytest
 from karst41.content.loader import load_content
 from karst41.content.validate import validate
 from karst41.server.protocol import Frame
-from tests.character_helpers import create, place
+from tests.character_helpers import act, create, place
 from tests.contracts.test_first_job import first_job
 from tests.fake_terminal import FakeTerminal
 from tests.harness import HeadlessServer
@@ -90,6 +90,9 @@ def test_the_latch_is_shared_but_both_orders_need_a_release(repo_root: Path) -> 
                 or "Release parcel hatch changes" in item["text"]]
 
     intent(game, reader, 'menu_select', row='control:parcel-release')
+    releasing = view(game, reader, p)
+    assert releasing["body"]["room"]["cutaway"]["picture"] == "scene-solenoid-free"
+    drawn(owner.content, releasing, ("OPEN", "B cancels release"))
     game.step(p.procedure.until-game.clock.now_tick())
     assert not releases(reader) and not releases(neighbour)
     game.commit_commerce()
@@ -126,6 +129,40 @@ def test_latch_in_the_wall_opens_only_on_commit_and_changes_the_panel(repo_root:
     drawn(owner.content, button, ('Release parcel hatch', 'shut', '120s ordinary reset',
                                   '3s / no trace', 'Start release'))
     intent(game, client, 'menu_select', row="control:parcel-release")
+    live = view(game, client, p)
+    drawn(owner.content, live, ("SHUT", "B cancels release"))
+    power = live["body"]["room"]["cutaway"]["charge_ticks"]
+    assert power == 30  # Game 6.4, three seconds at ten ticks a second.
+    assert "Inspect switch" not in live["body"]["room"]["cutaway"]["hint"]
+    act(game, client, Frame("key", {"k": "B", "t": 0}))
+    assert view(game, client, p)["body"]["room"]["cutaway"] == closed["body"]["room"]["cutaway"]
+    intent(game, client, 'interact')
+    intent(game, client, 'menu_select', row="control:parcel-release")
+    game.step(power // 2)
+    more = view(game, client, p)
+    for w, h, tier in [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")]:
+        model = display(owner.content, w, h, tier=tier)
+        model.paint.pictures.sources = owner.content.pictures
+        area = model.layout.viewport
+        frames = []
+        term = FakeTerminal(w, h)
+        for rev, document in enumerate((closed, live, more, closed), 1):
+            model.receive(Frame("view", {**document, "rev": rev}), rev)
+            term.write(model.render(rev+.2)[0])
+            assert term.screen_text() == model.previous.screen_text()
+            frames.append({(x, y): (term.grid[y][x], term.renditions.get((x, y)))
+                           for y in range(area.y, area.bottom - 11)
+                           for x in range(area.x + 1, area.right - 1)})
+        if h == 50:
+            row = next(y for y, line in enumerate(term.grid) if "PARCEL LATCH" in "".join(line))
+            center = "".join(term.grid[row]).index("PARCEL LATCH") + len("PARCEL LATCH")//2
+            pins = {x for x in range(area.x, area.right) if term.grid[row-2][x] == '▀'}
+            assert pins == {center-2, center, center+2}
+            assert not "".join(term.grid[row-1][area.x:area.right]).strip()
+        cold, first, half, again = frames
+        assert again == cold  # No power painted into the shared drawing.
+        assert {k for k in first if first[k] != cold[k]} < {k for k in half if half[k] != cold[k]}
+        assert any(first[k] != cold[k] for k in first)
     game.step(p.procedure.until-game.clock.now_tick())
     assert view(game, client, p)['body']['room']['cutaway'] == closed['body']['room']['cutaway']
     game.commit_commerce()
