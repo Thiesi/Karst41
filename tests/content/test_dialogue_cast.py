@@ -34,6 +34,7 @@ HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-w
 WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
            'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
            'stall': 'npc-hub-noodles', 'mender': 'npc-mender', 'resident': 'npc-resident',
+           'lobby-host': 'npc-lobby-host',
            'grocer': 'npc-grocer', 'vat-tech': 'npc-vat-tech', 'vat-porter': 'npc-vat-porter',
            'complaints': 'npc-complaints', 'linen': 'npc-linen', 'patient': 'npc-patient',
            'photographer': 'npc-photographer', 'fountain': 'npc-fountain',

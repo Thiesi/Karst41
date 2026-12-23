@@ -1175,6 +1175,29 @@
       "dialogue": "stairwell-c-haskell"
     },
     {
+      "id": "npc-lobby-host",
+      "name": "Woman with the pan",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "lobby-host"
+    },
+    {
       "id": "npc-cast-dolf",
       "name": "Dolf",
       "faction": null,

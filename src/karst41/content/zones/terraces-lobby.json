@@ -165,6 +165,18 @@
         "w": 12,
         "h": 2
       }
+    },
+    {
+      "id": "lobby-host",
+      "npc": "npc-lobby-host",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [20, 15]
+        }
+      ]
     }
   ],
   "sector": "lat-terraces"

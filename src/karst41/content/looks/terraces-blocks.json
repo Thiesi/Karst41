@@ -605,7 +605,7 @@
       "scenery": ["passing-blocks", "passing-bowls", "passing-shed"],
       "windows": [
         "On the glass, a child has drawn a house in the grease.",
-        "Five white bowls. One blue. You want to know whose it is.",
+          "Five white bowls. One blue. A place for somebody still on shift.",
         "The shed roof swallows the house, the blocks and the sky."
       ],
       "notices": [
@@ -623,7 +623,7 @@
         ],
         [
           "Months of grease under the tape",
-          "Six for dinner tonight. Bring a bowl if you have one. Come anyway."
+          "Six for dinner tonight. Down in the lobby now, by the free pots. Bring a bowl if you have one. Come anyway."
         ]
       ],
       "address": "Central. You have done the hard part. Mind the gap.",
@@ -703,7 +703,7 @@
       17,
       24,
       "Lobby",
-      "Nearest of five entrances. All come out under the first block. Put a square on the quilt under the mailboxes."
+      "Nearest of five doors. Leave by the first block. Put a square on the quilt under the mailboxes, or come in for supper by the free pots."
     ],
     [
       45,
