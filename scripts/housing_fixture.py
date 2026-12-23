@@ -44,3 +44,11 @@ def build_fixture(shipped: Path, local: Path) -> None:
         look.pop(feature, None)
     (local/"looks").mkdir(exist_ok=True)
     (local/"looks/vatside-wake-hall.json").write_text(json.dumps(look, indent=2)+"\n", encoding="utf-8")
+    # Keep the story and its reader, but the sign by Nurse Okafor
+    # no longer has a public directory to point into on this map.
+    jobs = json.loads((shipped/"contracts.json").read_text(encoding="utf-8"))
+    for job in jobs["contracts"]:
+        for line in job.get("inscriptions", ()):
+            if line.get("address") == ["vatside-wake-hall", "Nurse Okafor"]:
+                del line["address"]
+    (local/"contracts.json").write_text(json.dumps(jobs, indent=2)+"\n", encoding="utf-8")
