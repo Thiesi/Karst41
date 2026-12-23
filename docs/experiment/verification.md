@@ -988,3 +988,11 @@ After adding four pairs for Plum and Mint I repeated both the
 Node and Edge checks. All 37 pairs, 72 distinct images. I read
 the new comparison of two stitches on the same quilt at 1440
 pixels and checked the two views of the hatch at 320 pixels.
+
+I put Rivet opposite Tern and added ten pairs from three
+separate solo sessions. **47 pairs, 94 distinct screens**. I
+checked every link, caption, toggle and image size again in
+Node. All 47 loaded in offline Edge. I also used the narrow
+selector, keys, buttons, side-by-side modes and direct links
+after reload. I checked the first and last spreads at 1,440
+pixels and the two versions of Sodium Row at 390.

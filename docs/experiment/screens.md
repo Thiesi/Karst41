@@ -2,18 +2,20 @@
 
 Each image is an actual terminal view from the native door,
 captured in NetBBS's xterm.js in Edge. Ash and Rook used the local
-stdio door. Plum and Mint, like Tern, used a private NetBBS node
-over Telnet. I created ordinary callers and chose keys as the
-screens came up. These are different people, times, events and
-decisions. The [composition studies](art-direction.md) are separate.
+stdio door. Tern, Tallow, Flax, Rivet, Plum and Mint played over
+Telnet on a private NetBBS node. I chose keys as the screens came up.
+These are different people, times, events and decisions. The
+[composition studies](art-direction.md) are separate.
 
 Open [the local comparison](gallery.html) for 18 pairs at the same
 size. Use **Original**, **Experiment** or **Both**. Continue to
 **Terminal sizes** for seven comparisons of the small and large
-terminals and **One city** for twelve pairs of callers. Switch
-between the two names, or put them side by side. **V** switches
-views. The arrow keys change scenes. Open a picture for its original
-file. This viewer needs no server or network.
+terminals and **One city** for twelve pairs of callers. In
+**Second looks**, ten more pairs follow the things they found
+off the clock. Those are different visits. Switch between names
+or put them side by side. **V** switches views. The arrow keys
+change scenes. Open a picture for its original file. The viewer
+needs no server or network.
 
 ## The same doorway
 
@@ -21,9 +23,9 @@ file. This viewer needs no server or network.
 
 ![An unfamiliar bar with a handful of symbols](before/halo.png)
 
-[After](rook/halo.png), Rook, same size and colour tier
+[After](rivet/halo.png), Rivet, same size and colour tier
 
-![The tin ring, Dolf's counter and the far end of the bar](rook/halo.png)
+![The tin ring, Dolf's counter and the far end of the bar](rivet/halo.png)
 
 ## First impressions
 
@@ -31,8 +33,10 @@ All pairs in this section are 120 by 36 in 256 colours. Before is
 the original build, `5e7176d5`. The visits are successive stages
 of the experiment. Ink used `f1317090`, Wick used `8231e756`, Lilt
 and Clamp used `b6aad354`. Wire used `4a1e15ac`. The comparison
-viewer follows Rook at `effe3f47` opposite Tern, all the way
-through. Later work changed details, including some key prompts.
+viewer follows Rivet at `7dd941c1` opposite Tern, all the way
+through the fourth wage. Later work changed the hints in the
+ward, the doctor, the sidebar and the approach to a moving
+person. Earlier visits are linked below.
 
 | Place or action | Tern | Another caller |
 | --- | --- | --- |
@@ -120,13 +124,21 @@ sewn in a different memory. At the Ledger only one gets paid.
 They go back into the city for different reasons after the final
 wage. See the [shirt and the knocks](gallery.html#knock).
 
-## Two solo walks at 120 by 36
+## Three solo walks at 120 by 36
 
 [Tallow](walk-fifteen.md) finds [a dance at the
 station](tallow/heel.png). [Flax](walk-sixteen.md) follows
 [the wires](flax/jobrow.png) to [a clerk at the other
 end](flax/supper.png), wakes up again on [Vat Row](flax/reborn.png)
 and takes back [a piece of a card](flax/afterall.png).
+
+[Rivet](walk-seventeen.md) brings [a loop of
+string](rivet/label2.png) to [Mrs. Oduya](rivet/loop.png),
+hears about [a table](rivet/sale.png), stays for
+[supper](rivet/dinner.png), picks up a [second
+commission](rivet/both.png) and goes back for [another
+signature](rivet/kept.png). The [ten pairs](gallery.html#booths)
+put moments from these three visits together.
 
 ## Working together
 

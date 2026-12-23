@@ -97,8 +97,8 @@ p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
       <figcaption class="mono"><span>Original · Tern</span>120 × 36 · 256 colours</figcaption>
     </figure>
     <figure id="now">
-      <a class="shot" href="rook/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo during Rook’s walk"></a>
-      <figcaption class="mono"><span>Experiment · Rook</span>120 × 36 · 256 colours</figcaption>
+      <a class="shot" href="rivet/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo during Rivet’s walk"></a>
+      <figcaption class="mono"><span>Experiment · Rivet</span>120 × 36 · 256 colours</figcaption>
     </figure>
   </div>
   <div class="end">
@@ -116,24 +116,24 @@ p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
 "use strict";
 // Scene, local link, left and right captures, caption. No network or player data.
 const scenes = [
-  ["The Tin Halo","halo","before/halo","rook/halo","The ring is made of tin cans. The work board is just inside the door. Vesper sits at the far end, past Dolf."],
-  ["Wake Hall","wake","before/wake","rook/wake","Before you get a name you can reach for the rail, look at the band on your wrist, or see whose hand you have hold of."],
-  ["Choosing a body","templates","before/templates","rook/templates","Read a line for what it lets you do in the city. Sign the record when you are ready."],
-  ["Clinic Row","clinic","before/clinic","rook/clinic","The dryer blows the vat smell out of your clothes. The first street runs past a pharmacy and the complaints desk."],
-  ["Meridian Plaza","plaza","before/plaza","rook/plaza","Water under a public screen. Near the Neon Stair you can sit for a photograph of your own."],
-  ["Sodium Row","row-middle","before/row-middle","rook/row-middle","Six places to drink, a stage under the street, two letters missing. Ask who made the signs."],
-  ["At Vesper’s table","vesper","before/vesper","rook/hello-vesper","Use E at the far end of the bar. You can ask about the light over her head before you ask about the work."],
-  ["The public wire","lattice","before/lattice","rook/under","Look for the bar on the wire. Or try the switch that operates all six signs."],
-  ["Central Tram Hub","hub","before/hub","rook/hub","Kestrel runs two services here. Three more gates face a city you cannot ride to yet."],
-  ["In transit","ride","before/ride","rook/ride","The shed slips past one rib at a time. Ash caught the same tram. Ten seconds in the car, one stop."],
-  ["Block Street","blocks","before/blocks","rook/blocks","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens."],
-  ["On the board","board","before/board","rook/board","Read the price and the risk. You can take a job alone or send a copy round the crew."],
-  ["The hatch","hatch","before/hatch","rook/hatch","At Stair C two approaches turn the same latch. One caller can open it while another takes the parcel."],
-  ["Wages","paid","before/paid","rook/paid","Rook gets the Operator rate. Ash carried the parcel, and gets a separate receipt."],
-  ["The envelope","letter-reply","before/letter-reply","rook/letter-reply","Bring an envelope back to the woman who held your hand. Ask why the drawer marked SPARES is nearly empty."],
-  ["The Civic Ledger","civic","before/civic","rook/civic","Two lines. The same number. Read the public print, leave the file, and take a question to the clerk."],
-  ["The machines","fire","before/fire","rook/fire","The floor gets the whole height when a weapon comes out. Check the name and the range before firing."],
-  ["A last signature","last-pay","before/last-pay","rook/last-pay","Someone left a list on the back of a final notice. Turn yours over. The pen is on your side of the bar."],
+  ["The Tin Halo","halo","before/halo","rivet/halo","The ring is made of tin cans. The work board is just inside the door. Vesper sits at the far end, past Dolf."],
+  ["Wake Hall","wake","before/wake","rivet/wake","Before you get a name you can reach for the rail, look at the band on your wrist, or see whose hand you have hold of."],
+  ["Choosing a body","templates","before/templates","rivet/record","Read a line for what it lets you do in the city. Sign the record when you are ready."],
+  ["Clinic Row","clinic","before/clinic","rivet/clinicrow","The dryer blows the vat smell out of your clothes. The first street runs past a pharmacy and the complaints desk."],
+  ["Meridian Plaza","plaza","before/plaza","rivet/plaza","Water under a public screen. Near the Neon Stair you can sit for a photograph of your own."],
+  ["Sodium Row","row-middle","before/row-middle","rivet/row-middle","Six places to drink, a stage under the street, two letters missing. Ask who made the signs."],
+  ["At Vesper’s table","vesper","before/vesper","rivet/vesper","Use E at the far end of the bar. You can ask about the light over her head before you ask about the work."],
+  ["The public wire","lattice","before/lattice","rivet/lattice","Look for the bar on the wire. Or try the switch that operates all six signs."],
+  ["Central Tram Hub","hub","before/hub","rivet/hub","Kestrel runs two services here. Three more gates face a city you cannot ride to yet."],
+  ["In transit","ride","before/ride","rivet/tramway","The shed roof swallows Block Street. Two seconds to Central. The dispatcher has a word for you."],
+  ["Block Street","blocks","before/blocks","rivet/blocks","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens."],
+  ["On the board","board","before/board","rivet/board","Read the price and the risk. You can take a job alone or send a copy round the crew."],
+  ["The hatch","hatch","before/hatch","rivet/hatch","At Stair C two approaches turn the same latch. One caller can open it while another takes the parcel."],
+  ["Wages","paid","before/paid","rivet/paid1","Rivet drew out a loop in a piece of string at Stairwell C. Before she cuts the cord, Vesper can tell who helped carry the parcel."],
+  ["The envelope","letter-reply","before/letter-reply","rivet/spares","Bring an envelope back to the woman who held your hand. Ask why the drawer marked SPARES is nearly empty."],
+  ["The Civic Ledger","civic","before/civic","rivet/ration","Two bowls in a minute on the same chit. Rivet sees the entries. The Wardens get the address of the chair upstairs."],
+  ["The machines","fire","before/fire","rivet/fire","The floor gets the whole height when a weapon comes out. Check the name and the range before firing."],
+  ["A last signature","last-pay","before/last-pay","rivet/paid4","Someone left a list on the back of a final notice. Turn yours over. The pen is on your side of the bar."],
   ["Two beds","beds","small/pair","tall/wake","Two numbers in the same room. Each sees the other body. Each gets to choose what happens at the rail."],
   ["Inside the bar","tin","small/halo","tall/halo","Lilt and Clamp at the Tin Halo. On the small terminal, notice how much of the room still fits under the ring."],
   ["Under Sodium","under","small/wired","tall/wired","The two callers follow the same set of links under the street."],
@@ -152,7 +152,17 @@ const scenes = [
   ["Light in the window","quilt","plum/joint","mint/checklight","Mint sewed a square first. Plum added a strip of blue. The lobby shows the same quilt to everyone. Each remembers their own stitch."],
   ["Paid in full","wages","ash/last-pay","rook/last-pay","Each reader gets a wage and a copy of the account. The same small handwriting. Different terms."],
   ["What will you put?","pen","ash/pledge","rook/neighbour","Ash makes a promise at the bar. Rook signs as a neighbour. Those decisions lead them to different doors."],
-  ["What is left","knock","plum/barend","mint/secret","On the way back through the bar Plum finds a shirt for the next arrival. Mint tries a knock from the stairs on a pane of glass in Vat Row."]
+  ["What is left","knock","plum/barend","mint/secret","On the way back through the bar Plum finds a shirt for the next arrival. Mint tries a knock from the stairs on a pane of glass in Vat Row."],
+  ["In the booths","booths","tallow/watch","flax/rubbing","A watch due at six. Forty days pressed into the table. Try a fingernail in the cuts in the wood."],
+  ["Which end?","cord","flax/loop","rivet/loop","Flax tries the label. Rivet shows the loose end to Mrs. Oduya. Ask about it while you still have it."],
+  ["Come anyway","supper","tallow/notice4","rivet/dinner","Tallow finds an invitation under three layers of tape at the tram stop. Rivet eats off a lid in the lobby and makes a tram out of bread."],
+  ["The third beat","waltz","flax/seats","tallow/heel","Flax catches the collector at the steps. Tallow gets there between cars, when the porter and collector can dance. Listen for two clicks."],
+  ["On blue paper","lost","rivet/part","flax/office","Rivet makes a formal complaint about a missing memory. Flax gets through to Lost property. Try the phone downstairs."],
+  ["The second card","ilse","flax/afterall","rivet/thumb","Someone has a second record of you. Flax asks for the card back. Rivet leaves a print."],
+  ["Sitting down","carrot","tallow/ate","rivet/eat","The clerk wants to know if Vesper ate. She has a question for him too. Try going back once you have been paid."],
+  ["The rent book","rent","tallow/coat","rivet/four","Ask Mrs. Oduya whether she really started packing. Ask the superintendent what the tenant actually owes."],
+  ["In your hand","write","flax/debt","tallow/next-one","Flax owes them nothing. Tallow wants to be there for the next one. Dolf and Bea have something to say about that."],
+  ["At the bedside","rail","tallow/note-to-bed","rivet/glassanswer","Tallow hums a tune learnt under Sodium Row. In Vat Row a pane of glass can carry a message from the stairs."]
 ];
 const standard = "120 × 36 · 256 colours";
 const small = "80 × 24 · 16 colours";
@@ -160,7 +170,8 @@ const visitors = {
   before:["Original · Tern", standard], rook:["Rook", standard], ash:["Ash", small],
   tall:["Clamp", "132 × 50 · truecolour"], small:["Lilt", small],
   spark:["Pin", standard], fuse:["Fuse", small],
-  plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"]
+  plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"],
+  tallow:["Tallow", standard], flax:["Flax", standard], rivet:["Rivet", standard]
 };
 const find = s => document.querySelector(s);
 const number = i => String(i).padStart(2, "0");
@@ -170,7 +181,8 @@ const versions = [...document.querySelectorAll(".tools button")];
 const buttons = [];
 const chapters = {
   0:"At the door", 1:"Through the city", 11:"Work · spoilers",
-  18:"Terminal sizes", 25:"One city · spoilers"
+  18:"Terminal sizes", 25:"One city · spoilers",
+  37:"Second looks · spoilers"
 };
 let group, current, version;
 scenes.forEach(([title, code], i) => {
