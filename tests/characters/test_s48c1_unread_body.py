@@ -102,6 +102,8 @@ def test_reading_the_record_promotes_the_body_in_place(game: HeadlessServer) -> 
     place(game, client, HALL, tile)
     pid = client.session.player_id
     actor = game.core.world.actors[pid]
+    before = game.core.routes_for(client.session)
+    assert 'commerce' not in {route.name for route in before}
     create(game, client, archetype=0, name="Noor", card="none")
     player = manager.players[client.session.player_id]
     assert player.id == pid and game.core.world.actors[pid] is actor and actor.position == tile
@@ -109,6 +111,12 @@ def test_reading_the_record_promotes_the_body_in_place(game: HeadlessServer) -> 
     assert actor.health == rules.health_max(player.attributes["vitals"])
     assert actor.stamina == rules.stamina_max(player.attributes["nerve"], player.attributes["frame"])
     assert manager.me(client.session)["grade"] == player.grade
+    after = game.core.routes_for(client.session)
+    assert 'commerce' in {route.name for route in after}
+    assert [route for route in after if route.name in game.core.UNREAD_ROUTES] == before
+    # A caller holding its own list cannot reorder the next dispatch.
+    after.clear()
+    assert game.core.routes_for(client.session)[0].name == 'wake'
 
 
 def test_a_card_counts_when_it_is_taken_at_the_table(game: HeadlessServer) -> None:

@@ -184,7 +184,9 @@ def test_ui_3_focus_changes_only_existing_hint_cells(focus_game: tuple[HeadlessS
     legacy = deepcopy(body)
     legacy.pop('focus')
     legacy.pop('jack_focus')
-    legacy['hint'] = 'Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory  ? help'
+    fire, inventory = ('f', 'i') if keymap == 'vi' else ('F', 'I')
+    legacy['hint'] = (f'Tab target  {fire} fire  X weapon  1-5 quick  V abilities  '
+                      f'E interact  {inventory} inventory  ? help')
     def render(document: dict[str, Any]) -> FakeTerminal:
         model = Display(replace(info, width=size[0], height=size[1], color_depth=tier))
         model.receive(Frame('welcome', {'keymap': asdict(core.characters.content.keymaps),
@@ -207,6 +209,8 @@ def test_ui_3_focus_changes_only_existing_hint_cells(focus_game: tuple[HeadlessS
     assert row.split('  ')[:2] == context
     assert all(group in optional for group in row.split('  ')[2:]), (row, optional)
     assert '? help' in row
+    if size[0] == 132:
+        assert f'{fire} fire' in row and f'{inventory} inventory' in row
 
 
 @pytest.mark.parametrize('kind', ['light', 'camera', 'salvage_field', 'descent_console'])

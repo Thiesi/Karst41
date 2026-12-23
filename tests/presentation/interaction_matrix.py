@@ -143,6 +143,10 @@ def run_matrix(root: Path, *, verify: bool = True,
                 observed.append(_name)
             return result
         setattr(owner, attr, record)
+    # A core that installs its handlers at startup must bind the
+    # instrumented methods too. The pre-P3 tree looks them up on use.
+    if hasattr(core, 'bind_input_routes'):
+        core.bind_input_routes()
 
     rows = []
     counts: Counter[str] = Counter()

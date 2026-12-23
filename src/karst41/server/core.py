@@ -206,6 +206,9 @@ class Core:
         # before the heap freeze, not on the tick its zone first wakes.
         if self.npcs is not None:
             self.npcs.spawners.prewarm(self.world.zones.values())
+        # The owners are installed for the life of this core. Keep the
+        # bindings, never a choice or the set of routes a body can use.
+        self.bind_input_routes()
 
     def _disconnect_character(self, session: Session) -> None:
         self._opening_keys.pop(session.id, None)
@@ -295,6 +298,10 @@ class Core:
 
     def input_routes(self) -> list[InputRoute]:
         """The existing priority, shared by focus and all input dispatch."""
+        return self._routes.copy()
+
+    def bind_input_routes(self) -> None:
+        """Bind the installed subsystems, including any method wrappers."""
         # S48c1: the Wake's record, name and card table come first, over the hall.
         wake = [InputRoute('wake', self.characters.wake_input, self.characters.wake_interaction)] if self.characters else []
         routes = wake + [InputRoute(name, owner.input, owner.interaction) for name, owner in (
@@ -313,7 +320,7 @@ class Core:
             routes.append(InputRoute('simulation', self.simulation.input, self.simulation.interaction, True))
         elif self.characters is not None:
             routes.append(InputRoute('characters', self.characters.input, self.characters.interaction, True))
-        return routes
+        self._routes = routes
 
     # S48c1: an unread body (before the decant record) reaches only the hall's
     # own systems; trade, housing, crews and the rest wait for the record.
