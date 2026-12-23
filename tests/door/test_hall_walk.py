@@ -91,6 +91,17 @@ def test_4_walk_at_your_own_pace(ward: ContentTree, info: DoorInfo, w: int, h: i
     press(game, caller, "e")
     assert "At naming, +10" in read()
     assert not manager.menu_open(session)
+    # From the doctor's elbow the steel door is out of sight. The turn
+    # must work even if you reached the wall first or walked past it.
+    for x, y, direction in ((13, 5, "↓"), (19, 5, "↓"), (17, 10, "↓"),
+                            (18, 12, "↓"), (19, 13, "↓"), (19, 15, "↑"), (6, 18, "↑")):
+        place(game, caller, HALL, (x, y))
+        edge = read()
+        assert f"{direction} to the gold stripe" in edge and "Then right to RANGE" in edge
+        assert ("E at her elbow" in edge) == (x == 13)
+    for x in (4, 17, 19):
+        place(game, caller, HALL, (x, 14))
+        assert "→ through the door" in read()
     place(game, caller, HALL, (34, 15))
     screen = read()
     assert view(game, caller)["street"]["scene"] == "scene-chair"

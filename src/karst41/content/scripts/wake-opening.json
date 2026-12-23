@@ -833,19 +833,37 @@
       "lines": ["Step up to §", "Try the Hall jack", "Or see the nurse"]
     },
     {
-      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "region": {"x": 0, "y": 13, "w": 20, "h": 1},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 0, "y": 15, "w": 20, "h": 4},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["↑ to the gold stripe", "Then right to RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
       "when": ["unnamed", "down"],
       "heading": "DRONE DOWN",
       "lines": ["Pistol returned.", "Full HP at signing", "→ Practice jack §"]
     },
     {
-      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
       "when": ["unnamed", "passed"],
       "heading": "PISTOL RETURNED",
       "lines": ["Full HP at signing", "Walk right to §", "Try the Hall jack"]
     },
     {
-      "region": {"x": 18, "y": 12, "w": 12, "h": 7},
+      "region": {"x": 0, "y": 14, "w": 20, "h": 1},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["→ through the door", "B passes the drone", "Name at far counter"]
+    },
+    {
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
       "when": ["unnamed"],
       "heading": "THE RANGE",
       "lines": ["Walk through →", "B passes the drone", "Name at far counter"]
@@ -868,13 +886,25 @@
       "when": ["unnamed"],
       "focus": "vantongeren-desk",
       "heading": "AT THE DESK",
-      "lines": ["{interact} look in drawer", "→ Doctor at the end", "↓ Cards  /  RANGE →"]
+      "lines": ["{interact} look in drawer", "→ Doctor at the end", "↓ to the gold stripe"]
     },
     {
-      "region": {"x": 11, "y": 0, "w": 9, "h": 8},
+      "region": {"x": 15, "y": 0, "w": 5, "h": 13},
+      "when": ["unnamed"],
+      "heading": "PAST THE DESK",
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "← Desk and rack"]
+    },
+    {
+      "region": {"x": 11, "y": 5, "w": 4, "h": 3},
       "when": ["unnamed"],
       "heading": "AT THE DESK",
-      "lines": ["{interact} at her elbow", "↓ Cards  /  RANGE →", "Follow the gold line"]
+      "lines": ["{interact} at her elbow", "↓ to the gold stripe", "Then right to RANGE"]
+    },
+    {
+      "region": {"x": 11, "y": 0, "w": 4, "h": 5},
+      "when": ["unnamed"],
+      "heading": "ABOVE THE DESK",
+      "lines": ["↓ Doctor at desk", "↓ to the gold stripe", "Then right to RANGE"]
     },
     {
       "region": {"x": 0, "y": 0, "w": 20, "h": 13},
@@ -893,7 +923,7 @@
       "region": {"x": 0, "y": 0, "w": 20, "h": 13},
       "when": ["unnamed"],
       "heading": "TO THE RANGE",
-      "lines": ["Follow the gold line", "Turn right at RANGE", "Name at far counter"]
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "Name at far counter"]
     },
     {
       "region": {"x": 0, "y": 0, "w": 40, "h": 20},

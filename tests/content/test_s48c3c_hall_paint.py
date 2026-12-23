@@ -29,7 +29,8 @@ def painted(look) -> dict[tuple[int, int], str]:
 def test_the_line_runs_from_the_gurney_to_the_street_door_without_a_gap(tree):
     cells, hall = painted(tree.looks['vatside-wake-hall']), tree.zones['vatside-wake-hall']
     expected = {**{(7, y): g for y, g in enumerate('↓║║║↓╟║║║', 5)},
-                **{(x, 14): g for x, g in enumerate('╚═══→════→══→', 7)},
+                **{(17, y): g for y, g in enumerate('↓││↓│││↓', 6)},
+                **{(x, 14): g for x, g in enumerate('╚═══→════→╧═→', 7)},
                 **{(x, 14): g for x, g in enumerate('══→═════→═══→═══╗', 21)},
                 (37, 15): '║', (37, 16): '→'}
     assert {at: cells.get(at) for at in expected} == expected
@@ -52,7 +53,7 @@ def test_signs_and_paint_words_sit_where_the_proposal_draws_them(tree):
     words = {(m.at, m.text) for m in look.marks if not m.line and any(ch.isalpha() for ch in m.text)}
     # The wall still says ISSUE. Keep the standing space beneath clear for the live label.
     assert words == {((9, 11), 'CARDS'), ((24, 17), 'CLINIC ROW →'),
-                     ((11, 13), 'RANGE →'), ((14, 17), 'III')}
+                     ((11, 13), 'RANGE ↓'), ((14, 17), 'III')}
     assert any((m.at, m.text) == ((32, 13), '╘═╧═╛') for m in look.marks)
 
 
