@@ -719,6 +719,42 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     return not marked or job_word or legend or (marked_group is not None and not item_hidden)
 
 
+def public_line(body: dict[str, Any]) -> list[str]:
+    """Local contacts only. The server supplies the order and the destination."""
+    job = body.get('objective') or {}
+    path = (job.get('line') or {}).get('path')
+    if not path or not job.get('target_mark') or body.get('room') is not None:
+        return []
+    here = body['me'].get('cell')
+    return path if path[0] == here and not body['me'].get('move_ticks') else []
+
+
+def line_label(body: dict[str, Any], width: int) -> str:
+    """One arrow per link, followed by the name on the building or uplink."""
+    path = public_line(body)
+    if not path:
+        return ''
+    cells = {c['id']: c for c in body['cells']}
+    if any(cid not in cells for cid in path):
+        return ''
+    end = cells[path[-1]]
+    if end.get('uplink'):
+        label = end['label']
+    elif end.get('core') == target_mark(body).get('core'):
+        n = len(path)-1
+        label = f"{n} link" if n == 1 else f"{n} links"
+    else:
+        return ''
+    keys = (''.join(ARROWS[link_step(cells[a], cells[b])] for a, b in zip(path, path[1:]))
+            if len(path) > 1 else body['objective']['line'].get('key', ''))
+    if len(path) > 2 and 2*len(keys)+1+display_width(label) <= width:
+        return ' '.join(keys)+'  '+label
+    for name in (label, end.get('badge'), end.get('stamp')):
+        if keys and name and display_width(keys)+2+display_width(name) <= width:
+            return keys+'  '+name
+    return ''
+
+
 def heading(name: str, width: int) -> Row:
     text = '─ '+name+' '
     return (text+'─'*max(0, width-display_width(text)), 'panel_rule')
@@ -941,6 +977,10 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     status = status or last_resort()
     if level == 0 and job_wrap and len(wide := build(0, wrap=True)) == len(status)+1 <= height:
         status = wide  # Only a free row: the rig keeps its form.
+    # A phone can occupy the end of the panel. Keep the public line
+    # under the job and never trade a rig slot, cost or warning for it.
+    if level == 0 and len(status) < height and (route := line_label(body, side_w)):
+        status.insert(len(status)-len(room_rows)-int(bool(room_rows)), (route, 'paper_light'))
     # The job and the rig have first use of these rows. On the plans
     # too small for *all* the place lines, show this room's public one
     # if it fits whole. Never add a caption to a Liar's unverified map.

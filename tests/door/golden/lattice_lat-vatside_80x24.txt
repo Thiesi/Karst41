@@ -20,5 +20,5 @@
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│Arrows links  E uplink / enter  J jack out  Tab target  1-7 cast  R rig       │
+│J jack out  Arrows links  Tab target  1-7 cast  R rig                         │
 └────────────────────────────────────────────────────────────────────────────── 

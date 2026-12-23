@@ -175,11 +175,13 @@ def grid(cells: list[View], rect: Rect, room: bool) -> tuple[Points, int, int]:
 
 
 def link(buf: CellBuffer, body: View, palette: Palette, edge: View,
-         path: list[tuple[int, int]], vertical: bool) -> None:
+         path: list[tuple[int, int]], vertical: bool, on_line: bool = False) -> None:
     near = body['me'].get('cell') in (edge['a'], edge['b'])
     kind = edge['kind'] if edge['kind'] in ('gated', 'hidden') else 'open'
     glyph = body['edge_glyphs'][kind][int(vertical)]
     fg = CURRENT if near else light(body, palette) if kind != 'open' else 'wire_shell'
+    if on_line and kind == 'open':
+        fg = 'paper_light'
     style = palette.style(fg, bg=DARK)
     for x, y in path:
         buf.put(x, y, glyph, style)
@@ -343,6 +345,8 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
     if rect.bottom-hi >= 4:
         strip(buf, Rect(rect.x, hi+3, rect.width, rect.bottom-hi-3), palette, ink, True, song)
     occupied: set[tuple[int, int]] = set()
+    line = wire.public_line(body)
+    run = {frozenset((a, b)) for a, b in zip(line, line[1:])}
     for edge in body.get('edges', ()):
         if edge['a'] not in positions or edge['b'] not in positions:
             continue
@@ -354,7 +358,8 @@ def district(buf: CellBuffer, body: View, rect: Rect, glyphs: dict[str, str],
             path = [(ax, y) for y in range(min(ay, by)+1, max(ay, by))]
         else:
             continue
-        link(buf, body, palette, edge, path, ax == bx)
+        guided = bool(run) and frozenset((edge['a'], edge['b'])) in run
+        link(buf, body, palette, edge, path, ax == bx, guided)
 
     for cell in cells:
         cid = cell['id']

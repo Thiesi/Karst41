@@ -229,6 +229,11 @@ class Contracts:
                     if here and not body.get('me', {}).get('move_ticks'):
                         key = resolve_keys('{interact}', keymap)
                         body['objective']['entrance'] = 'Offline' if here.get('offline') else key+' inspect'
+                    if mark and (line := self.lat.public_line(presence, body, mark['core'])):
+                        if len(line) > 1:
+                            body['objective']['line'] = {'path': line}
+                        elif not self.lat.encounters.interaction(session, presence):
+                            body['objective']['line'] = {'path': line, 'key': resolve_keys('{interact}', keymap)}
                 if mark:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:

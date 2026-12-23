@@ -8,6 +8,7 @@ from karst41.hints import keymap_named, resolve_keys
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from karst41.server.views import presentation
+from collections import deque
 from collections.abc import Callable
 from math import ceil
 from typing import Any
@@ -740,10 +741,67 @@ class Lattice:
             "body_safety": zone.safety_at(actor.position), "body_zone": zone.template.meta.name,
             "hint": self.link_hint(session, presence)}
 
+    def public_line(self, presence: Presence, body: dict[str, Any], core: str) -> list[str]:
+        """Trace the posted local wire to a building or its district uplink.
+
+        The far end is a printed destination. Never ask whether the remote
+        building is online, occupied, discovered or accessible to this caller.
+        Here, only follow visible, open, arrow-selectable contacts.
+        """
+        cabinet = self.content.cores.get(core)
+        district = self.sectors.public_district.get(core)
+        if (not district or not cabinet or cabinet.owner_kind == "private"
+                or presence.instance or presence.descent or presence.destination
+                or presence.escape or presence.link_failed):
+            return []
+        index = self.sectors.cells[presence.sector]
+        visible = {c['id'] for c in body['cells'] if c.get('known') and c['id'] in index}
+        live = {c['id'] for c in body['cells'] if c['id'] in visible and c.get('access') == 'public'
+                and not (c.get('offline') or c.get('placeholder') or c.get('owner') == 'private'
+                         or index[c['id']].requirement)}
+        if presence.cell not in live:
+            return []
+        links = {(e['a'], e['b']) for e in body['edges'] if e['kind'] == 'public'}
+        todo = deque([[presence.cell]])
+        seen = {presence.cell}
+        while todo:
+            path = todo.popleft()
+            cell = index[path[-1]]
+            if cell.core_id == core:
+                return path if len(path) > 1 else []  # At the door, JOB already says how to inspect.
+            link = cell.uplink
+            if (link and link.sector == district and not link.requirement and not cell.dialogue
+                    and not cell.core_id and cell.kind != 'descent'):
+                arrival = self.sectors.cells[district][link.cell]
+                if access(arrival) == "public" and not arrival.requirement:
+                    return path
+            choices = {cid: index[cid].pos for cid in cell.neighbours if cid in visible}
+            for cid, (x, y) in choices.items():
+                if cid in seen or cid not in live:
+                    continue
+                if (cell.id, cid) not in links and (cid, cell.id) not in links:
+                    continue
+                dx, dy = x-cell.pos[0], y-cell.pos[1]
+                if (dx and dy) or directional_neighbour(cell.pos, choices, (dx, dy)) != cid:
+                    continue
+                seen.add(cid)
+                todo.append([*path, cid])
+        return []
     def link_hint(self, session: Session, presence: Presence) -> str:
         jack = self.jack_key(session) + " jack out"
         if not presence.destination:
-            return "Arrows links  E uplink / enter  " + jack + "  Tab target  1-7 cast  R rig"
+            keys = keymap_named(self.content.keymaps, session.keymap_id)
+            use = ""
+            if not presence.instance:
+                choice = self.encounters.interaction(session, presence)
+                if choice and choice.kind == "encounter":
+                    use = resolve_keys("{interact} inspect  ", keys)
+                elif not choice and (cell := self.sectors.cells[presence.sector][presence.cell]).uplink:
+                    # Only the local plate. Some relays have no posted destination.
+                    place = cell.label.removesuffix(" uplink")
+                    action = " to "+place if place and place != cell.label else " uplink"
+                    use = resolve_keys("{interact}", keys)+action+"  "
+            return use+resolve_keys("{jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig", keys)
         if self.public_link(presence):
             if arrow := presence.next_arrow:
                 label = self.sectors.cells[presence.sector][arrow.cell].label
