@@ -78,7 +78,8 @@ and around the corner. You can try out a body before signing for it.
 | G | See who's with you, invite someone or answer an invitation. |
 | Q | Check your work. J inside opens the journal. D shows past work. |
 | P | Check your papers. Look for what you took from the rack. |
-| I | See what's in your pockets. |
+| I | See what's in your pockets. On a usable item try F to choose a quick key. |
+| V | Read the Choir's songbook. Check what you can sing and how long it takes. |
 | F9 | At a public terminal, check notices, offers or deliveries. |
 | Tab | Pick a target. Esc clears it. After firing at a hostile, Tab stays on threats. |
 | Shift-Tab | Include other people in the cycle. |
@@ -91,6 +92,10 @@ fire a shot or sign for you. If another person stands in your way,
 take a step round them or wait for them to pass. When two things are
 in reach, read the action line before using E. In menus, follow the
 keys on that page.
+
+The songbook uses Up and Down. A Cantor with the right equipment can
+use Enter to sing. A number puts it on that key. Look first at what
+the key does now. The first one can be your last medical patch.
 
 On a longer trip the next crossing can take the mark. Use **.**
 again to walk there. Esc clears the directions. If you have a job or

@@ -2455,3 +2455,42 @@ test terminal both whole and in small pieces. On the 2.3 MB
 session the second reading took about five seconds. The first
 took over four minutes copying tails. No change to a caller's
 terminal, colour, or input.
+
+## The two sides of the counter
+
+[Plum and Mint](walk-fourteen.md) played together at `1d16df04`.
+What I learned from their two screens changed several things.
+
+* Vesper counted the money correctly. Her greeting on a partner's
+  already open page still told them to turn the job in. A waiting
+  greeting now knows which order it belongs to. After the save,
+  a word for the person who earned it, or one for the person with
+  no wage. Never talk over an answer in progress.
+* Each of the last three statements now fits on the slip. Move
+  the pen before signing. See who you can show it to afterwards.
+  At the other end of the story the range shows your own strip
+  as the pistol goes back, even if you handed it in early.
+* On the walk back from the clinic, Mint and Plum took turns
+  cutting the corner and used all six detours. The second now
+  has a moment to give way on a crossing diagonal in plain sight.
+  The count by the address measures the remaining steps on the
+  actual path. If you interrupt a walk with E just short of an
+  empty doorstep, the door tells you.
+* I could put Glass on the wrong key without seeing what it would
+  cost me. A binding page now keeps the thing in hand and shows
+  what the key does right now. A hymn, a dose or an automatic
+  patch can all be the answer.
+* I wanted to know what a Cantor sounded like. Open the Choir
+  book with V. Each of the ten scores has a shape, a line and
+  an answer. One short staff at the minimum size. Two with room.
+  If a voice cuts off mid-line, the answer never comes. Someone
+  who really receives help can hear the answer too. No report
+  back to the singer. No change to combat timing or damage.
+* Four dark inks became one flat hole in Vesper's face at the
+  minimum size. I tried hard colour, then several printed screens
+  across the cast. Keep the half-block edges and use a dot
+  pattern only in colliding blacks. The bar slats behind Dolf
+  now catch the same red light as the ones behind Vesper.
+  Put the name under the face to get both halves of a conversation
+  on screen. Even the director's reply about tea can now keep the
+  question and all eight choices on an 80 by 24 terminal.

@@ -67,6 +67,13 @@ All used separate development data. Nobody else was asked to play.
   body on the same connection. Both completed all four stories. The
   node closed normally and I discarded the test installation.
 
+* [Plum and Mint](walk-fourteen.md) on `1d16df04`. Again local
+  NetBBS over Telnet. 80 by 24 and 132 by 50. Of 548 marked
+  moments I replayed 140 in the BBS terminal in Edge and kept
+  43. Both finished all four jobs. One had to take the third
+  a second time for pay. Both left normally. I closed the node,
+  drained the service and discarded the private installation.
+
 ## Native checks with fixtures
 
 These are separate rehearsals. They request an actual local Telnet
@@ -225,6 +232,22 @@ for attributing that difference to the changes in the code.
   Measure in full on doubt. A separate local comparison matched
   12,000 edits or unchanged pairs and 1,715 frame decisions.
 
+After adding the station voice I repeated the six cases before and
+after tightening lookups for the nine adjacent or occupied squares
+and keeping lengths for unchanged survey rows in the same private
+view. All six pairs still matched in frames, steps and health.
+All 261 selected checks passed, including the interaction matrix,
+view differences, market race, exits and apartments.
+
+| Build | People | Cells | p50 | p95 | p99 | Max |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `1d16df04` | 5 | 80 × 24 | 21.786 | 26.094 | 27.326 | 29.378 |
+| `1d16df04` | 5 | 132 × 50 | 23.028 | 26.784 | 28.670 | 30.508 |
+| `1d16df04` | 8 | 80 × 24 | 32.562 | 36.892 | 39.210 | 40.897 |
+| `1d16df04` | 8 | 132 × 50 | 34.034 | 39.523 | 42.119 | 44.848 |
+| `1d16df04` | 16 | 80 × 24 | 60.614 | 70.674 | 74.860 | 87.248 |
+| `1d16df04` | 16 | 132 × 50 | 62.346 | 73.816 | 81.276 | 97.728 |
+
 ### Through the BBS
 
 I also [ran the native door](play.md#several-keyboards) with five
@@ -255,6 +278,8 @@ each window. The readings exclude the walks to get there.
 | `71e30585` | later | 8 | 853 | 23.755 | 35.610 | 46.201 | 59.800 | 20 | 0 |
 | `900f39ac` | later | 5 | 852 | 14.526 | 22.991 | 28.321 | 35.749 | 0 | 0 |
 | `900f39ac` | later | 8 | 853 | 24.385 | 36.833 | 46.778 | 72.277 | 21 | 0 |
+| `1d16df04` | later | 5 | 850 | 13.316 | 20.811 | 26.912 | 33.844 | 0 | 0 |
+| `1d16df04` | later | 8 | 853 | 22.394 | 34.627 | 42.832 | 65.812 | 20 | 0 |
 
 * The service measures stepping, including preparing views and
   character writes. There is also work to get the input, encode and
@@ -282,6 +307,11 @@ each window. The readings exclude the walks to get there.
   hand and in the bank, XP, inventory IDs, people met, replies
   and visited streets. All matched. The
   [report](connected.json) leaves out account IDs and choices.
+* At `1d16df04` both runs again had no gaps or pauses. All
+  eight records matched after the restart. Five met the target.
+  At eight, one step in about 43 went over 40 ms. The windows
+  contain ordinary play at different cadences. They don't
+  cover a pile-up at a contested door.
 
 Keep the one-hour load exercise separate. This is a sample from
 one development machine including a local BBS, with the three
@@ -464,6 +494,29 @@ fixtures and intentional changes to the screens.
   including the market race, Warden disclosure, tram signals and
   wire equivalence.
 
+### After walking in step
+
+* Where the clinic path reaches the turn for Sodium Row I
+  reproduced the last-step stop from Plum and Mint. Two adjacent
+  starts taken in both orders, with and without residents, one
+  walker starting up to two ticks before or after the other.
+  Both arrived in 11 of 20 cases before. With the new allowance
+  to give way they arrived in all 20. All 142 selected checks
+  passed, including interruptions and a blocked path.
+* From `c10e2683` through `e85563ce` I ran overlapping selections.
+  120 passed for settlement and talk, 437 for the slip, range,
+  dialogue and related systems, 173 for fitting and combat, 161
+  for the book data and 245 for the playable scores, kit and
+  combat. Finally 138 for portraits, street, notices, public
+  actions and counters. Those numbers do not add up to a suite.
+* I also used the in-process keyboard and terminal to check the
+  last statement and hymn selection at five sizes. I drew sample
+  pages through NetBBS's terminal offline, including 24 kit and
+  songbook pictures. The portrait studies compared the three
+  tiers and several ways of mixing the colours at the minimum.
+  These were development checks. Only the walks use the ordinary
+  player route from the door.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
@@ -487,11 +540,16 @@ by **206** bytes on 3.12.10 and **210** on 3.14.10. Expanded
 headroom remains 366. The 202 selected tests of navigation,
 pictures, clocks, lamps and terminal presentation passed.
 
+After changing the two basic inks behind Dolf, 253,755 and
+253,751 bytes. That leaves **197** and **201** beyond the
+reserve, still 366 in the expanded album.
+
 ## Looking at the evidence
 
-I checked the offline [comparison](gallery.html) twice in Edge.
-The first version had 18 pairs. The current version has 33, with
-64 individual files. It puts a single later walk opposite Tern and
+I checked the offline [comparison](gallery.html) in Edge.
+The first version had 18 pairs. The next had 33, with 64
+individual files. It put a single later walk opposite Tern and
+added two groups for sizes and for separate callers.
 adds two groups for sizes and for separate callers.
 
 For the larger version I also checked image headers, captions and
@@ -502,3 +560,8 @@ Keyboard, buttons, switching sides, wraparound, direct links after
 reload and the small-screen selector worked. I inspected the large
 view, the two terminal sizes inside the bar, the two signatures and
 the pair at 320 pixels. The page uses local files only.
+
+After adding four pairs for Plum and Mint I repeated both the
+Node and Edge checks. All 37 pairs, 72 distinct images. I read
+the new comparison of two stitches on the same quilt at 1440
+pixels and checked the two views of the hatch at 320 pixels.
