@@ -82,6 +82,8 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
     name, *args = text.split()
     if name == 'first_meeting':
         return talker.id not in facts.met
+    if name in ('met', 'not_met'):
+        return (args[0] in facts.met) == (name == 'met')
     if name in ('grade_below', 'grade_at_least'):
         return facts.grade < int(args[0]) if name == 'grade_below' else facts.grade >= int(args[0])
     if name == 'hurt':

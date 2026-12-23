@@ -97,23 +97,26 @@ _INTEGER = re.compile(r"-?[0-9]+")
 
 
 def _offer_rows(page: list[s.Offer]) -> int:
-    """Upper bound in any one conversation, even with old or mixed memories.
+    """Upper bound in one conversation, including old or mixed memories.
 
-    Each page is shown either before or after naming. In either state we
-    can further rule out one side of one exact told/not_told pair. Count
-    each offer once per condition and take only the largest *single*
-    saving, since the same offer may have several conditions. All other
-    predicates count as simultaneously possible.
+    Split by naming and at most one exact met/not_met pair. Within
+    each branch we can exclude one side of one exact told/not_told
+    pair. Never subtract the same offer twice. Treat everything else
+    as simultaneously possible.
     """
     if len(page) <= TALK_OFFERS_MAX:
         return len(page)
+    gates = {cond for offer in page for cond in offer.when}
+    meeting = min((c for c in gates if c.startswith("met ") and "not_" + c in gates), default="")
+    states = (meeting, "not_" + meeting) if meeting else (None,)
     bound = 0
     for excluded in ("named", "unnamed"):
-        rows = [offer for offer in page if excluded not in offer.when]
-        counts = Counter(cond for offer in rows for cond in set(offer.when))
-        saving = max((min(n, counts["not_" + cond]) for cond, n in counts.items()
-                      if cond.startswith("told ")), default=0)
-        bound = max(bound, len(rows) - saving)
+        for absent in states:
+            rows = [offer for offer in page if excluded not in offer.when and absent not in offer.when]
+            counts = Counter(cond for offer in rows for cond in set(offer.when))
+            saving = max((min(n, counts["not_" + cond]) for cond, n in counts.items()
+                          if cond.startswith("told ")), default=0)
+            bound = max(bound, len(rows) - saving)
     return bound
 
 

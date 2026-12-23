@@ -79,7 +79,8 @@ ASKS = {
         ('ask-way', 'Ask the way', 'Where do I go now?', (), "Out the door, down Clinic Row, across the Plaza to the Neon Stair. Vesper's card says the Tin Halo. Far end of Sodium Row."),
     ],
     'vantongeren': [
-        ('ask-vesper', 'Ask about Vesper', "Who's Vesper?", (), 'A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.'),
+        # The original introduction lasts up to the caller's own meeting.
+        ('ask-vesper', 'Ask about Vesper', "Who's Vesper?", ('not_met vesper',), 'A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.'),
     ],
 }
 

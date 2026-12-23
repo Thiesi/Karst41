@@ -728,6 +728,13 @@ scheduler; it does not install an independent emission loop.
 
 The closed condition set and terminal delivery are specified in
 "Dialogue system notes" in `docs/world/04-dramatis-personae.md`.
+The experimental `met TALKER` and `not_met TALKER` read the same set of
+meetings as `first_meeting`. The speaker may refer to another encounter
+on this character's record. Seeing a face, hearing a bark or having a
+crew member meet someone adds nothing. On pages with mutually
+exclusive options the eight-row check can split once on a named
+meeting, as well as splitting on naming and one exact reply pair.
+Hotkeys remain distinct across all branches.
 Conditions read the viewing player's committed facts. An unset
 `legal_at` means Wake regardless of grade, so `is_wake` includes Signatories. Contract stage numbers match
 the engine's zero-based index. Historical choices read settled Chronicle

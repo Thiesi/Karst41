@@ -1604,6 +1604,8 @@ class ServiceNodeTemplate:
 
 DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "first_meeting": (),
+    "met": ("TALKER",),
+    "not_met": ("TALKER",),
     "grade_below": ("N",),
     "grade_at_least": ("N",),
     "is_wake": (),

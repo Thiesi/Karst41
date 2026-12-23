@@ -74,6 +74,46 @@
       "required": true
     },
     {
+      "id": "chair",
+      "text": "I heard you through the screen. 'Easy. I've got you.' I was halfway out of this chair before I realised I could sit down.",
+      "call_name": true,
+      "when": [
+        "told bedside steady",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "smudge",
+      "text": "I got the edge of your thumb on mine. It lasted through six washes. That's quite something in here.",
+      "call_name": true,
+      "when": [
+        "told vantongeren whorl",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "missing",
+      "text": "My hand still goes to that drawer. You'll be glad to hear I shut it again.",
+      "call_name": true,
+      "when": [
+        "told vantongeren corner",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "You came in at the street door. I keep looking at the bed. Sorry. Give me a moment to get used to this end of the room.",
+      "call_name": true,
+      "when": [
+        "completed_contract vesper-night-drones",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
       "id": "wake",
       "text": "Your lease still runs. You'll find the days on your record. They count without you.",
       "call_name": true,
@@ -96,6 +136,24 @@
       "text": "A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.",
       "when": [],
       "required": false
+    },
+    {
+      "id": "last",
+      "text": "I keep a second card for each of you I send her. One tick if she rings. The back is for the ones who walk in here and put a thumb on it. Turn yours over.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "whorl",
+      "text": "You roll your thumb across the card. She stands it against her cup. 'You can go. I know how to sit still till it dries.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "corner",
+      "text": "She tears off the corner with the number. Gives you the card. You wait. 'Yes,' she says. 'Sorry.' She gives you the corner too.",
+      "when": [],
+      "required": true
     },
     {
       "id": "ask-days",
@@ -189,7 +247,50 @@
       "hotkey": "v",
       "ref": "ask-vesper",
       "asks": "Who's Vesper?",
-      "when": []
+      "when": [
+        "not_met vesper"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How do you keep count?",
+      "hotkey": "l",
+      "ref": "last",
+      "asks": "I found Vesper. How do you know who lasts?",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Leave a thumbprint",
+      "hotkey": "f",
+      "ref": "whorl",
+      "asks": "Pass me the pad.",
+      "follow": "last",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Take my card back",
+      "hotkey": "x",
+      "ref": "corner",
+      "asks": "I'd like you to stop counting me.",
+      "follow": "last",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
     },
     {
       "kind": "ask",

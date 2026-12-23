@@ -15,6 +15,8 @@ TALKER = DialogueNode('vesper', 'Vesper', (DialogueLine('fallback', 'Sit. The do
 
 CONDITION_CASES = (
     ('first_meeting', Facts(), Facts(met=frozenset({'vesper'}))),
+    ('met okafor', Facts(met=frozenset({'okafor'})), Facts(met=frozenset({'vesper'}))),
+    ('not_met okafor', Facts(met=frozenset({'vesper'})), Facts(met=frozenset({'okafor'}))),
     ('grade_below 5', Facts(grade=4), Facts(grade=5)),
     ('grade_at_least 5', Facts(grade=5), Facts(grade=4)),
     ('is_wake', Facts(legal=False), Facts(legal=True)),

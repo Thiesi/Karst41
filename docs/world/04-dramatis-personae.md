@@ -1017,6 +1017,7 @@ slice change:
 | Condition | Meaning |
 |---|---|
 | `first_meeting` | player has never interacted with this talker |
+| `met TALKER` / `not_met TALKER` (experiment) | this character has or has not recorded a meeting with the specified speaker |
 | `grade_below N` / `grade_at_least N` | character grade |
 | `hurt` | the caller's current body has less than full health |
 | `reprinted` | the caller has a settled replacement receipt from the vat |
