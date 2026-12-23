@@ -35,6 +35,18 @@
       "required": true
     },
     {
+      "id": "mirror",
+      "text": "The Ferrymen sent us a piece of sky. So far, one ceiling lamp. Hold the mirror here. Watch your face when I say your name again.",
+      "call_name": true,
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
+      ],
+      "required": true
+    },
+    {
       "id": "jug",
       "text": "Milk for nights. Thank you. Here, try some. I nearly put the cup away. For a moment I thought you'd remember.",
       "when": [
@@ -187,6 +199,18 @@
       "required": true
     },
     {
+      "id": "glint",
+      "text": "You tip the glass. A bright seam opens between two towers. 'Three turns of the screw. There. Try it from your bed.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "twice",
+      "text": "She looks round at the first one. At the second she meets your eye in the glass. 'I miss that. They all call me Doctor.'",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "warm",
       "text": "All that money and trouble to get the chin right and look what happens. Wait. I've got a pencil. How do you spell it? Your name. For the cup.",
       "when": [],
@@ -320,6 +344,36 @@
       "asks": "My name. Will you say it again?",
       "when": [
         "named"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Find them a piece of sky",
+      "hotkey": "g",
+      "ref": "glint",
+      "narrated": true,
+      "asks": "How far does it tip?",
+      "follow": "ask-name",
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Say her name twice",
+      "hotkey": "r",
+      "ref": "twice",
+      "narrated": true,
+      "asks": "Ilse. Ilse.",
+      "follow": "ask-name",
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
       ]
     },
     {

@@ -2848,3 +2848,29 @@ Two more tests were calling a straight stretch of gold line a
 window frame. The guide now has that shape too, on the way down
 from the desk. Checked that removing just that spur still keeps
 every window bar out of the street legend.
+
+## A piece of sky
+
+Rivet walked the Ferrymen's mirror up to the ward, in the middle
+of a much bigger job. The receipt put a ceiling lamp in the glass.
+I talked to the doctor, who keeps a mirror by each bed. Neither of
+us could do anything about the ceiling lamp.
+
+Now a named courier can hold it up. It takes both deliveries if
+two of you sign. Ilse knows as soon as the delivery clears, even
+before you go back for wages. When you ask her to say your name
+again she tells you how it felt to hear hers. Tip the mirror towards
+the sky for the people in the beds or say her name twice. You can
+walk away before deciding. Come back to the gurney. Further on, if
+you take the other side of the rail, see what to offer someone else.
+
+I set a screw in either side of the frame and kept the hinge steady
+through three pictures. The light changes as it turns. The red in
+the last one needed to be there on the doctor too. There is room
+for the second card at the far end of the desk, for the milk at the
+near end and for the glass all the way back to the beds.
+
+Uses the existing personal reply, transaction, story and scene
+rules. No change to the posted terms, reward, money, equipment or
+the room the next caller enters. The Ferrymen don't get to name
+anyone. Nothing in the glass can settle where a Wake comes from.

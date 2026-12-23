@@ -885,6 +885,36 @@ who may act and what a small terminal has to show.
   all **392** checks in 593.91 seconds. No change to a timing
   or traffic limit.
 
+### After Rivet
+
+* Walking over to the patient got within reach 36 times out
+  of 36, against zero on the earlier build. Same seed, steps
+  and sizes. 83 tests of walking, contacts and related rules
+  passed. The patient can still leave.
+* 80 passed on supper and neighbours. The 75 quiet frames and
+  88 moving ones in the comparison matched across the change.
+  I checked the strokes and attributes of 12 supper views in the
+  terminal fixture and read them in the offline BBS terminal.
+* The ward changes initially failed 12 comparisons, then one
+  after correcting the appearance of the street. That exposed
+  the missing drawing on the cover of Help. The next 113 checks
+  had two failures on the continuous line in the legend. I
+  separated door trim from street marking. The 15 focused
+  checks passed. See the [changes](changes.md) for what moved.
+  I checked 42 cuts of the ward and 24 at the door, day and
+  night, on the three terminals.
+* 278 tests on the glass, cups, portraits, dialogue, jobs and
+  ward passed. I read the doctor at 16, 256 and truecolour,
+  with the mirror in all three positions. 39 final fixture
+  views through the offline BBS terminal. The position beside
+  Ilse at (14,6) is outside the delivery area. In the first
+  test the second courier stopped there and the work correctly
+  stayed open. Both sides of the actual desk work. I checked
+  that a failed save leaves the mirror alone, that a bystander
+  doesn't get the choice or drawing and that one person can
+  keep the second card, cup and reflection. 11 glass tests
+  passed with that last combination included.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
@@ -927,6 +957,13 @@ the actual welcome and decoded every drawing in it again.
 | --- | ---: | ---: | ---: | ---: |
 | 3.12.10 | 361 | 253,102 | 850 | 6,263 |
 | 3.14.10 | 361 | 253,098 | 854 | 6,263 |
+
+With the glasses on Ilse the two frames measure 253,159
+and 253,155 bytes. That leaves **793** and **797** beyond
+the reserve, and 6,263 expanded. I loaded and decoded both.
+There are 19 local pictures now. The door costs 1,354 bytes,
+the lamp 981, the sky 1,216 and the reflection 1,217. These
+four only travel with the view that needs one.
 
 Future scenes still need to travel locally. There is little
 room for another general addition.

@@ -8,6 +8,30 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "view",
+      "text": "You bring an eye down to the height of the pillow. A little higher and you get the lamp. Down here you can see clean over the roofs.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "speak",
+      "text": "You turn the little mirror on the rail. There's your mouth. On the second try you start to smile before the sound comes out.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "piece",
+      "text": "You guide their finger across the glass. It stops at a gap in the Ring. 'Can they see us?' You bend closer. 'The lights. Can they see us?'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "echo",
+      "text": "Two syllables, almost too faint to hear. You say them back. 'Again.' You do. This time they turn towards you.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "again",
       "text": "You hum it into the pillow. The hand in yours comes down on the rail. Then you feel it, light as a pulse. A second tap.",
       "when": [],
@@ -154,6 +178,54 @@
         "picture": "scene-next-hand",
         "caption": "A print for you this time. FIRST RESPONSE. Underneath, in your own hand, WOULD NOT LET GO."
       }
+    },
+    {
+      "kind": "ask",
+      "label": "Look up from the pillow",
+      "hotkey": "g",
+      "ref": "view",
+      "asks": "What would I have seen?",
+      "when": [
+        "named",
+        "told vantongeren glint",
+        "not_told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Try your name twice",
+      "hotkey": "r",
+      "ref": "speak",
+      "asks": "My turn.",
+      "when": [
+        "named",
+        "told vantongeren twice",
+        "not_told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Point out the Ring",
+      "hotkey": "p",
+      "ref": "piece",
+      "asks": "Those little lights are pieces of things. Here. Follow my hand.",
+      "when": [
+        "named",
+        "told vantongeren glint",
+        "told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask what to call them",
+      "hotkey": "n",
+      "ref": "echo",
+      "asks": "We can try one. Just to hear what it sounds like.",
+      "when": [
+        "named",
+        "told vantongeren twice",
+        "told bedside steady"
+      ]
     },
     {
       "kind": "ask",
