@@ -385,7 +385,7 @@ edges. Even the old method differed from a full redraw, by up to
 149 pixels. I would compare cells and inspect the actual terminal
 before treating a difference in a PNG as lost content.
 
-#### With the final drawing changes
+#### After changing the emitter
 
 On `effe3f47` the same 54 walks took 2,160 successful steps.
 Every case passed the 16 KiB delta and 100 ms p95 drawing checks.
@@ -517,6 +517,55 @@ fixtures and intentional changes to the screens.
   These were development checks. Only the walks use the ordinary
   player route from the door.
 
+### From the signature to the booths
+
+Overlapping checks through `83cb6990`, before another fresh walk.
+
+* The return trip from the signed order exposed two dialogue
+  assertions on the narrow screen. 237 passed. Both sentences
+  survived but broke in the middle. Keeping the last sentence
+  together where there is room gave 295 passes in the wider check.
+  270 passed for the new Q pages and related work, 408 for the
+  deliveries, memories and related systems. I tested crew and solo
+  receipts separately. On the basic palette I also checked 274
+  recordings for letters and significant symbols in their own
+  background colour. No matches.
+* The meeting at Central had six failures and 689 passes. A moving
+  worker could cover a departure light, a platform test still had
+  the old collector's round and a question now broke over two
+  lines. I kept occupied squares clear, followed both the early
+  stop and the actual walk to the steps, and checked the whole
+  question across lines. 155 passed on the next focused run.
+* 202 passed on ink, pictures and the terminal. The new booth
+  checks started with 411 passes and one failure. The directory
+  test lacked the eighth service. I added the actual E target
+  to that real walk with moving residents. 19 passed including
+  all three tables. An additional check of the side column first
+  failed because I forced a full draw and then ran its clock
+  backwards. I used the settled caller instead. 128 passed.
+* I also drew the new pages offline through NetBBS's terminal,
+  checking the text on 32 delivery, 32 station and 32 booth
+  screens against the in-process terminal. These are development
+  views. They do not stand in for walking the route.
+
+An early plan flashed the whole room between seats and cost
+17,673 bytes on one step. I extended the pictures up to the
+dividers. A second walk, including leaving the bench to the north,
+still cost 17,364. Sharing ink and holding the side column steady
+kept all six walks below 16 KiB. Each is 80 moves on the displayed
+plan, with three server ticks per move. The second version of each
+seeds the replies to the three regulars. Every move succeeded.
+
+| Terminal | Largest move in bytes | After talking |
+|---|---:|---:|
+| 80×24, 16 | 3,156 | 3,312 |
+| 120×36, 256 | 11,137 | 11,180 |
+| 132×50, true colour | 15,837 | 15,875 |
+
+Largest server delta here was 4,295 bytes. This exercises the
+thresholds between illustrations. It is a different walk from the
+54 combinations above.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
@@ -543,6 +592,9 @@ pictures, clocks, lamps and terminal presentation passed.
 After changing the two basic inks behind Dolf, 253,755 and
 253,751 bytes. That leaves **197** and **201** beyond the
 reserve, still 366 in the expanded album.
+The three booths and the loose pages in the hands left those
+numbers unchanged on both interpreters. Both albums unpacked
+intact.
 
 ## Looking at the evidence
 
@@ -550,7 +602,6 @@ I checked the offline [comparison](gallery.html) in Edge.
 The first version had 18 pairs. The next had 33, with 64
 individual files. It put a single later walk opposite Tern and
 added two groups for sizes and for separate callers.
-adds two groups for sizes and for separate callers.
 
 For the larger version I also checked image headers, captions and
 links with a stand-in document in Node. The browser check initially
