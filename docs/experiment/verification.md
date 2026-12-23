@@ -90,6 +90,14 @@ All used separate development data. Nobody else was asked to play.
   node. 362 frames checked through the same two terminals,
   163 kept. I saw the doors close on a live curfew. I had
   to ask three times after a patient who was still in view.
+* [Finch](walk-eighteen.md) on the files in `21e3d57c`. New
+  Ghost, Choir card, both training runs, the whole round, a
+  loan deck, a glove, a heated escape, death, recovery and a
+  return to the bedside after all four wages. Same installation
+  and account across a full stop and restart. 80 by 24 in 16
+  colours to 132 by 50 in truecolour, vi throughout after the
+  first look at the band. 108 and 193 marked views checked in
+  the two terminals, 26 and 52 kept.
 
 ## Native checks with fixtures
 
@@ -1121,3 +1129,12 @@ Node. All 47 loaded in offline Edge. I also used the narrow
 selector, keys, buttons, side-by-side modes and direct links
 after reload. I checked the first and last spreads at 1,440
 pixels and the two versions of Sodium Row at 390.
+
+For Finch I compared the complete set of **53 pairs** in
+offline Edge, including the switch between 80 and 132 columns.
+I checked the new chapter at 320 and 1,440 pixels wide,
+the street at 390 and the station after reload at 1,060.
+The viewer loaded only local files. I checked the image
+dimensions and contents separately. 106 distinct PNGs. The
+local links in these notes all resolved, including the three
+links to whole folders of captures.

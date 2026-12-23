@@ -162,7 +162,13 @@ const scenes = [
   ["Sitting down","carrot","tallow/ate","rivet/eat","The clerk wants to know if Vesper ate. She has a question for him too. Try going back once you have been paid."],
   ["The rent book","rent","tallow/coat","rivet/four","Ask Mrs. Oduya whether she really started packing. Ask the superintendent what the tenant actually owes."],
   ["In your hand","write","flax/debt","tallow/next-one","Flax owes them nothing. Tallow wants to be there for the next one. Dolf and Bea have something to say about that."],
-  ["At the bedside","rail","tallow/note-to-bed","rivet/glassanswer","Tallow hums a tune learnt under Sodium Row. In Vat Row a pane of glass can carry a message from the stairs."]
+  ["At the bedside","rail","tallow/note-to-bed","rivet/glassanswer","Tallow hums a tune learnt under Sodium Row. In Vat Row a pane of glass can carry a message from the stairs."],
+  ["Finch calls back","redial","finch/beforequit","redial/return","Finch leaves with a job from Vesper. A fresh connection, a bigger screen, the same drink."],
+  ["The keys I picked","ink","finch/ink","redial/colour","P then K before signing. The new terminal has more colours. It still uses the two choices Finch made by the bed."],
+  ["It comes back down","round","finch/downnote","redial/answer","Low, high, low. Finch closes the circle at the Quarter Tone. After the restart the song makes it all the way to Wake Hall."],
+  ["The price of a copy","training","finch/smudge","redial/bill","On the range they stop at one. At the letting office they don’t. Finch pays 62 chits for a new body."],
+  ["My own hand","hand","finch/name","redial/nextone","You get to fill in just one space on the strip. After the fourth job, turn the paper over. Write something you decide."],
+  ["The other hand","finger","finch/afterhold","redial/sayname","On the gurney you hold on to the person with the cup of tea. Come back after the last wage and see who gets to hold it now."]
 ];
 const standard = "120 × 36 · 256 colours";
 const small = "80 × 24 · 16 colours";
@@ -171,7 +177,8 @@ const visitors = {
   tall:["Clamp", "132 × 50 · truecolour"], small:["Lilt", small],
   spark:["Pin", standard], fuse:["Fuse", small],
   plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"],
-  tallow:["Tallow", standard], flax:["Flax", standard], rivet:["Rivet", standard]
+  tallow:["Tallow", standard], flax:["Flax", standard], rivet:["Rivet", standard],
+  finch:["First call", small], redial:["Return call", "132 × 50 · truecolour"]
 };
 const find = s => document.querySelector(s);
 const number = i => String(i).padStart(2, "0");
@@ -182,7 +189,8 @@ const buttons = [];
 const chapters = {
   0:"At the door", 1:"Through the city", 11:"Work · spoilers",
   18:"Terminal sizes", 25:"One city · spoilers",
-  37:"Second looks · spoilers"
+  37:"Second looks · spoilers",
+  47:"Finch · spoilers"
 };
 let group, current, version;
 scenes.forEach(([title, code], i) => {

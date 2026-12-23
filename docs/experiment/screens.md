@@ -2,7 +2,7 @@
 
 Each image is an actual terminal view from the native door,
 captured in NetBBS's xterm.js in Edge. Ash and Rook used the local
-stdio door. Tern, Tallow, Flax, Rivet, Plum and Mint played over
+stdio door. Tern, Tallow, Flax, Rivet, Plum, Mint and Finch played over
 Telnet on a private NetBBS node. I chose keys as the screens came up.
 These are different people, times, events and decisions. The
 [composition studies](art-direction.md) are separate.
@@ -12,10 +12,11 @@ size. Use **Original**, **Experiment** or **Both**. Continue to
 **Terminal sizes** for seven comparisons of the small and large
 terminals and **One city** for twelve pairs of callers. In
 **Second looks**, ten more pairs follow the things they found
-off the clock. Those are different visits. Switch between names
-or put them side by side. **V** switches views. The arrow keys
-change scenes. Open a picture for its original file. The viewer
-needs no server or network.
+off the clock. [Finch](gallery.html#redial) gets six pairs of
+the same character, seen on two different terminals. Switch
+between names or put them side by side. **V** switches views.
+The arrow keys change scenes. Open a picture for its original
+file. The viewer needs no server or network.
 
 ## The same doorway
 
@@ -139,6 +140,13 @@ hears about [a table](rivet/sale.png), stays for
 commission](rivet/both.png) and goes back for [another
 signature](rivet/kept.png). The [ten pairs](gallery.html#booths)
 put moments from these three visits together.
+
+## The return call
+
+[Finch](walk-eighteen.md) made the first call at 80 by 24 in
+16 colours and [came back](gallery.html#redial) at 132 by 50
+in truecolour. Try the [two hands](gallery.html#finger) after
+you've played through the last job.
 
 ## Working together
 

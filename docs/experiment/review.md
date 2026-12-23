@@ -76,6 +76,8 @@ or give a neighbour access to your file.
 | [Plum and Mint](walk-fourteen.md) | Two workers in the Ledger, a stitch each in the lobby and a second attempt to earn a wage. |
 | [Tallow](walk-fifteen.md) | Three booths at the Halo, a dance at Central and a song that comes back at the bedside. |
 | [Flax](walk-sixteen.md) | A new body, a close call at the office, a round and a name taken off a list. |
+| [Rivet](walk-seventeen.md) | A delivery, a patient on the move and a dinner in the booth. |
+| [Finch](walk-eighteen.md) | One Ghost on two terminals. A pillow, a bill and a second tap. |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what
