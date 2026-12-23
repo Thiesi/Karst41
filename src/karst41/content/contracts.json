@@ -418,7 +418,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       },
       "faction": "vesper",
@@ -664,7 +664,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       }
     },
@@ -3086,7 +3086,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       }
     },
@@ -3463,7 +3463,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       }
     },
@@ -3795,7 +3795,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       }
     },
@@ -4244,7 +4244,7 @@
         "clear": {
           "zone": "terraces-blocks",
           "sign": "Letting office",
-          "text": "East end of Block Street. {target_next} picks threats here. Check for a drone. A Kestrel Issue Sidearm reaches six steps. They hit back."
+          "text": "East end of Block Street. {target_next} picks threats here. Check the name. A Kestrel Issue Sidearm reaches six steps. The drones hit back."
         }
       }
     },
