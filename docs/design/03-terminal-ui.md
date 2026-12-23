@@ -670,6 +670,17 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   can hang it among the cut ends below the contacts. The standing
   wave takes this space back. Movement takes precedence over both
   label and emblem. Keep all links and warnings.
+  The outer circuit can show a pair of pictures in the spare
+  rows. A phone has a handset. The empty NEAR section can list
+  the short stamps and full names if they all fit. A call or a
+  runner takes precedence. Give E to the actual use at this cell.
+- **Local experiment pending adoption.** The server can include
+  an ordered list of local cell IDs in `objective.line` for a
+  marked public building. Follow known, open public wires, one
+  selectable arrow per link. Show the route on the wires and in
+  the spare JOB row. An offsite line ends at a public uplink
+  posted for the district. No live lookup at the far end. Leave
+  the building, the crossing and each step to the player.
 - The frame shows the safety of your body, never the sector's (2.1):
   that is what is at risk while you are down.
 - Tab/Shift-Tab cycle defenders and runners in the same cell or room and

@@ -205,6 +205,15 @@ These marks describe connections and workmanship. They never quote
 a private room, reveal live contents or transmit a person's words
 across a map.
 
+**Local experiment only.** A sector can carry a public `gallery`
+picture named `gallery-<sector id>`. The top and bottom strips
+share a palette and sit one above the other in the source.
+Both sizes must have a multiple of four half rows, so each strip
+is a whole number of terminal rows. No lettering, overprint,
+cutout or night variant. Use the picture checks and keep the ID
+out of the shared album. The outer sector view supplies the pair.
+The welcome, private rooms and descents do not carry it.
+
 `core_placeholder: true` explicitly marks an unavailable entrance, with a
 `planned_core` slug instead of a live `core_id`. This is declared staged
 content, not a missing reference silently accepted by the loader. Normal

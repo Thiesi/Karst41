@@ -613,6 +613,30 @@ Focused reruns overlap. These are counts of checks within each run.
   after a failed payment, two versions of the same receipt and
   the archived copy after another conversation.
 
+### At the switchboard
+
+* On the public job line, 156 passed and 11 failed at first.
+  Four checks still advertised an entrance at an inspection.
+  Another counted the empty line below JOB. Six compared the old
+  permanent invitation to enter across eleven sectors. I updated
+  those specific expectations. The six baseline cases ran with
+  the update flag. Against `ead24c4b`, I checked the 22 texts
+  and 66 style files, 281,160 cells at 80 by 24 and 132 by 50
+  in all three palettes. Only the key hint changed. Its ink and
+  padding still match. Then 167 passed without the update flag,
+  including the journey from Sodium Row to the Ledger and checks
+  on gates, private addresses and changes on the far side.
+* 85 passed with the district prints, including validation, a
+  song taking precedence and the existing circuit references.
+  I tried the walk on a fixture through the real views at 80 by
+  24 in 16 colours, 120 by 36 in 256, and 132 by 50 in true
+  colour. At six stops each, I tried bare margins, contacts like
+  locks and the open version. At the small size I closed up the
+  long banks to get a complete top picture. I checked the result
+  again with the phone list in NetBBS's terminal in offline Edge.
+  The final group of phone, routing and related checks passed
+  131 of 131. These counts overlap.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

@@ -2625,3 +2625,32 @@ The choice is part of the payment. Vesper can hear your answer
 afterwards, but she won't be able to change what you kept. You can
 see the proof under Done. Each copy still has the same number of
 paragraphs.
+
+## The other side of a street
+
+On Tallow's way to the ration clerk, I let go of the keys.
+I was trying to remember which of the boxes was a phone. An empty
+strip above the circuit had more room than the labels themselves.
+It seemed a good place to hang something from upstairs.
+
+Four paired engravings can hang above and below the switchboard.
+Sodium Row gets tin speakers and the long faders from the stage.
+Vatside gets glass and a pulse through the pipes. At the Core a
+roll of paper feeds the records office. In the Terraces you can
+count the bells on a strip of worn metal by the front door.
+I drew short versions as well. If the wires need that space, they
+get it. An earlier attempt to draw live contacts looked too much
+like a row of padlocks. Open contacts, a gold receiver, a split
+uplink and the lights on the front of a building read better.
+
+You can find the name behind a phone stamp in the quiet of the
+right column. When somebody joins you, look there for their name
+instead. Put your hand on a call and you get the key. An unfinished
+cabinet now tells you there's no line.
+
+I also tried the trip without remembering the map. The warm wire
+is the one you need for the job. At the uplink, read the name.
+E makes the crossing. Look at the new bank of wires to see which
+way to go next. One arrow goes one link. Stop anywhere. The
+direction comes from the same public choices you can actually
+take. You can still go looking for that other phone.
