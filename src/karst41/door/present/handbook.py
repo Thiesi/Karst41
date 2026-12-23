@@ -9,7 +9,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.present.paint import Paint
 from karst41.door.present.street import lease_row, tactical
-from karst41.door.screens import bound_key
+from karst41.door.screens import bound_key, movement_keys
 from karst41.layout import Layout, Rect
 
 
@@ -64,11 +64,8 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
     def key(action: str) -> str:
         return bound_key(keymap, keymap_id, action)
 
-    def arrows(stem: str) -> str:
-        return ''.join(key(stem + '_' + d) for d in ('up', 'down', 'left', 'right'))
-
-    steps = arrows('move')
-    fast = arrows('sprint')
+    steps = movement_keys(keymap, keymap_id)
+    fast = movement_keys(keymap, keymap_id, 'sprint')
     e, jack, walk = key('interact'), key('jack'), foot.get('key')
     travel = key('map')
     run = 'Shift-arrows' if fast.startswith('Shift-') else fast

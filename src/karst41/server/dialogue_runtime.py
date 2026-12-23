@@ -356,7 +356,7 @@ class Dialogue:
                 if cell.id == presence.cell:
                     body['handset'] = {'key': key, 'name': voice.name, 'title': voice.title}
                     body['hint'] = lat.encounters.keys(presence,
-                        "{interact} call  {jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig")
+                        "{interact} call  {jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig")
 
     def contact(self, session: Session, target: str = '') -> Contact | None:
         if not isinstance(target, str):

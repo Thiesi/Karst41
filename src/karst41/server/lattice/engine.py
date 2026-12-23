@@ -803,7 +803,7 @@ class Lattice:
                     place = cell.label.removesuffix(" uplink")
                     action = " to "+place if place and place != cell.label else " uplink"
                     use = resolve_keys("{interact}", keys)+action+"  "
-            return use+resolve_keys("{jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig", keys)
+            return use+resolve_keys("{jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig", keys)
         if self.public_link(presence):
             if arrow := presence.next_arrow:
                 label = self.sectors.cells[presence.sector][arrow.cell].label

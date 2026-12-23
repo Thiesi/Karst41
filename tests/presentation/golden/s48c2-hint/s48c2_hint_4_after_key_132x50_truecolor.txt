@@ -46,5 +46,5 @@
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
-║E inspect Gurney rail  ? help  ↑↓←→ walk  , people  Q jobs  I kit  M map  P record  Ctrl-X leave                                  ║
+║E inspect Gurney rail  ? help  ↑↓←→ walk  , people  P band  M map  Ctrl-X leave                                                   ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

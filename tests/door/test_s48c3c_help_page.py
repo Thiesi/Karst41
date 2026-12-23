@@ -72,7 +72,7 @@ def test_keys_come_from_the_callers_keymap(repo_root):
     vi, _ = this_screen([], keymap(repo_root), 'vi', 76, 15)
     assert '↑↓←→ walk' in ' '.join(arrows) and 'J jack in/out' in ' '.join(arrows)
     # vi letters keep their case: `k` walks up, `K` runs up.
-    assert 'kjhl walk' in ' '.join(vi) and 'KJHL run' in ' '.join(vi) and 'f fire / attack' in ' '.join(vi)
+    assert 'hjkl walk' in ' '.join(vi) and 'HJKL run' in ' '.join(vi) and 'f fire / attack' in ' '.join(vi)
     assert 'Ctrl-O jack in/out' in ' '.join(vi)
     assert all(len(line) <= 76 for line in arrows + vi)
 

@@ -3004,3 +3004,26 @@ copies its settings. On a signed character a real change queues a
 save through the existing guard. A fresh call gets the choices with
 the player's record or on attachment after a character choice.
 Quitting before signing leaves the body behind.
+
+## Following my own keys
+
+I picked vi on the band. At the bedside the floor and the keys
+gave me the same four letters in two different orders. Under
+Clinic Row I read that I should take the arrows, followed one
+and stood still. Vesper's board said J would take me to the
+latch. On the street that would have sent me running south.
+
+The [two calls](walk-eighteen.md) keep those screens.
+The ward, the street and both kinds of Help now follow the
+order on a vi keyboard. The phone, the sign on the public
+wire, the inspection prompt and the Silt use the reader's
+own keys. A runner on Sodium Row tells you where you can
+get off the wire cleanly. The keys come from the terminal.
+
+The contract template uses the same key substitutions as
+the job slip. The content check tries each keymap. Vesper
+can now hand a crew a single sheet and each person can read
+the way in correctly. No change to their rights, their pay
+or the time it takes. Before you have a name, the quiet
+floor gives you P for your band and M for the map. The
+older display keeps its original fallback after the lesson.

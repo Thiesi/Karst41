@@ -1048,6 +1048,30 @@ With view comparisons enabled the broader run passed 656 tests
 in 975.54 s. I repeated 98 checks after changing the unsigned
 examples. All passed in 155.72 s.
 
+### After Finch
+
+I asked two crew members on different keys about their route,
+rode a public link with each map, read the first sign and tried
+it on the wire. The first two failures were useful. I had
+looked at the early walking lesson while testing the later
+quiet floor. I now check both. In Vesper's two-column offer
+a unit had wrapped under the line. I shortened the text to keep
+both keys with their prices in seconds. I drew 16 examples at
+three sizes through NetBBS's terminal. At 80 columns I checked
+the next page too. An Operator's extra rate can put the route
+there. The arrow still leaves the vi player where they stand.
+
+After the corrections, 204 passed and seven differed. The
+assertion for the unnamed body expected kit, jobs and a record.
+I changed the two illustrated lines in that test, keeping the
+legacy expectations and the lesson. The other six differences
+were in captures. I compared 134 screens across 100 passing
+test cases with mismatches recorded separately. On just the
+six affected screens (80 by 24 and 132 by 50 at all three
+tiers), all 159 changed cells fell on the quiet key line after
+moving once. 147 visible changes. I replaced just those six
+pairs of references. All nine affected tests passed in 27.68 s.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

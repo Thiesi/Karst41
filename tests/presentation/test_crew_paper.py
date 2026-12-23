@@ -88,6 +88,26 @@ class Table:
         job.contributions.update(actors)
 
 
+def test_the_route_on_the_same_offer_uses_each_readers_keys(tree: ContentTree) -> None:
+    t = Table(tree)
+    t.one.keymap_id = 'vi'
+
+    def read_route(session: Session, jack: str, other: str) -> None:
+        text = t.picture(session, 132, 50)
+        assert 'E manual latch 5s. '+jack+' loan terminal 3s.' in text
+        assert other+' loan terminal' not in text and '{jack}' not in text
+
+    read_route(t.one, 'Ctrl-O', 'J')
+    read_route(t.two, 'J', 'Ctrl-O')
+    t.key(t.one, 'c')
+    read_route(t.two, 'J', 'Ctrl-O')
+    read_route(t.one, 'Ctrl-O', 'J')
+    t.key(t.two, 'a')
+    t.key(t.one, 's')
+    read_route(t.one, 'Ctrl-O', 'J')
+    assert not t.owner.state.engine.instances
+
+
 def test_crew_means_crew_and_nobody_signs_by_reaching_for_the_same_sheet(tree: ContentTree) -> None:
     t = Table(tree, crew=False)
     t.key(t.one, 'c', 'y')

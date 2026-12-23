@@ -1978,6 +1978,7 @@ class _Validator:
         for cid, con in self.each("contracts"):
             assert isinstance(con, s.ContractTemplate)
             owner = ("contracts", cid)
+            self.check_keys(owner, con.approach_label, "approach label")
             for data in con.mission_data:
                 self._check_data(owner, data, 'mission data')
                 if data.scope != 'mission':

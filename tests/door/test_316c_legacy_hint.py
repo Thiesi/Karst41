@@ -48,8 +48,8 @@ def test_both_drop_whole_groups_and_the_quiet_street_offers_exploration(info):
     assert hint_row(info, 200, False) == (
         'E inspect Gurney rail  ? help  Tab target  F fire  X weapon  1-5 quick')
     assert hint_row(info, 200, True) == (
-        'E inspect Gurney rail  ? help  ↑↓←→ walk  , people  Q jobs  I kit  M map')
+        'E inspect Gurney rail  ? help  ↑↓←→ walk  , people  P band  M map')
     legacy, present = hint_row(info, 200, False, clear=True), hint_row(info, 200, True, clear=True)
     assert '...' not in legacy and legacy.endswith('E interact')
     assert legacy == '? help  Tab target  F fire  X weapon  1-5 quick  V abilities  E interact'
-    assert present == '? help  E interact  ↑↓←→ walk  , people  Q jobs  I kit  M map  P record'
+    assert present == '? help  E interact  ↑↓←→ walk  , people  P band  M map  Ctrl-X leave'

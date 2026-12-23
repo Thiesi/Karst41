@@ -43,7 +43,7 @@
       "story": true,
       "crew_scaling": false,
       "chain": "vesper-first-thing",
-      "approach_label": "E: manual latch, 5 s. J: loan flip, 3 s.",
+      "approach_label": "{interact} manual latch 5s. {jack} loan terminal 3s.",
       "consequence": "The street is contested. Both release points are sheltered. The ordinary housing door stays open.",
       "reward": {
         "chits": [
@@ -80,7 +80,7 @@
           "receipt_key": "vesper-first-thing:check-latch",
           "receipt_line": "No fault, says the service slip. A foil strip of pills glints through the grille.",
           "label": "Check the parcel hatch",
-          "cost": "No fee. Inspect the latch; the journal shows both routes."
+          "cost": "No fee. Inspect the latch to see both ways in."
         },
         {
           "id": "release-latch",

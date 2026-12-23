@@ -392,6 +392,10 @@ class Panels:
             return 'Earlier step'
         return ''
 
+    def route_label(self, session: Session, job: ContractTemplate) -> str:
+        """One offer, read by callers who may use different keys."""
+        return resolve_keys(job.approach_label, keymap_named(self.owner.content.keymaps, session.keymap_id))
+
     def card(self, session: Session, panel: Panel, selected: str) -> tuple[list[str], list[dict[str, Any]]]:
         owner, pid = self.owner, session.player_id
         actions: list[dict[str, Any]] = [{'key': 'j', 'label': 'journal' if panel.tab != 'journal' else 'jobs'}]
@@ -504,7 +508,8 @@ class Panels:
                                             bool(panel.confirmation))
                 else:
                     detail = crew_paper.offer(owner, pid, proposal, job, payment(quoted, owner.content),
-                                              helper, consequences(job), bool(panel.confirmation))
+                                              helper, consequences(job), bool(panel.confirmation),
+                                              self.route_label(session, job))
                 if pid not in proposal.consent:
                     actions.insert(0, {'key': 'a', 'label': 'sign'})
                 elif proposal.creator == pid and set(proposal.roster) == proposal.consent:
@@ -512,7 +517,7 @@ class Panels:
                 actions.append({'key': 'x', 'label': 'cancel' if proposal.creator == pid else 'decline'})
                 return detail, actions
             detail = ['Terms: '+(job.name or job.id), 'Your reward: '+payment(quoted, self.owner.content),
-                'Approach: '+(job.approach_label if proposal.approach == 'default' else
+                'Approach: '+(self.route_label(session, job) if proposal.approach == 'default' else
                               next(a.label for a in job.approaches if a.id == proposal.approach)),
                 'Roster: '+', '.join(owner.game.players[p].name for p in proposal.roster),
                 f'Consent: {len(proposal.consent)}/{len(proposal.roster)}. No slots or supplies spent yet.']
@@ -682,7 +687,7 @@ class Panels:
             quoted = offer.reward.scaled(1, False, person.archetype == 'operator')
             detail = ['Your solo reward: '+payment(quoted, owner.content),
                 'Next: '+(job.stages[0].label or job.stages[0].verb),
-                'Route: '+job.approach_label,
+                'Route: '+self.route_label(session, job),
                 'Grade: '+str(job.min_grade)+'. '+('Story; no overall deadline.' if job.story else 'Generated; 60 min after acceptance.'),
                 'Cost: no acceptance fee. Actions and hazards appear on the objective card.']
             if job.post_route:

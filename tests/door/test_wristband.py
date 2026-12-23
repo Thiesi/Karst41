@@ -118,6 +118,19 @@ def test_the_number_then_the_name_on_the_same_band(
             if e.get("immediate") and e.get("player")][-1] == {"keymap": "arrows", "palette": "default"}
 
 
+def test_before_naming_the_sign_and_help_show_the_same_keys(game: HeadlessServer, info: DoorInfo) -> None:
+    caller = Caller(game, replace(info, width=80, height=24, color_depth="16"))
+    for key in ("p", "k", "v", "escape", "escape"):
+        caller.read(key)
+    assert "hjkl walk. Follow the line" in caller.read()
+    game.step(210)  # Let the first lesson give way to the quiet street controls.
+    shown = caller.read()
+    assert shown.count("hjkl walk") == 2  # On the ward sign and on the bottom line.
+    assert "p band" in shown and "m map" in shown
+    assert "q jobs" not in shown and "i kit" not in shown and "p record" not in shown
+    assert "hjkl walk one step" in " ".join(caller.read("?").split())
+
+
 def test_legacy_and_full_snapshots_after_two_quick_closes(game: HeadlessServer, info: DoorInfo) -> None:
     caller = Caller(game, info, illustrated=False)
     player = game.core.characters.players[caller.client.session.player_id]

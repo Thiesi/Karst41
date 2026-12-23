@@ -12,7 +12,9 @@ from karst41.door.directions import Directions
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.layout import compute
 from karst41.door.palette import Palette, resolve_tier
-from karst41.door.screens import SessionWarnings, bound_key, first_run, help_pages, lease_line, this_screen, title
+from karst41.door.screens import (
+    SessionWarnings, bound_key, first_run, help_pages, lease_line, movement_keys, this_screen, title,
+)
 from karst41.door.views import LinePrompt, Renderer, render_menu, render_text
 from karst41.door.views.zone import render_zone
 from karst41.door.views.lattice import render_lattice
@@ -422,8 +424,7 @@ class Display:
             if foot.get('map') and foot['mark']:
                 hint += '  ' + foot['map'] + ' W places'
             return hint
-        moving = ''.join(bound_key(self.keymap, self.selected_keymap, f'move_{direction}')
-                         for direction in ('up', 'down', 'left', 'right'))
+        moving = movement_keys(self.keymap, self.selected_keymap)
         groups = [moving + ' walk'] if moving else []
         if services := self._services(body):
             hint = hint.replace('  ' + services, '')
@@ -434,8 +435,12 @@ class Display:
                 groups.append(foot['map'] + ' W places')
         if self._observe_key() and street.choices(body):
             groups.append(', people')
-        for action, word in (('contracts', 'jobs'), ('inventory', 'kit'), ('map', 'map'),
-                             ('character', 'record'), ('leave', 'leave')):
+        if body.get('me', {}).get('grade') is None:
+            actions = (('character', 'band'), ('map', 'map'), ('leave', 'leave'))
+        else:
+            actions = (('contracts', 'jobs'), ('inventory', 'kit'), ('map', 'map'),
+                       ('character', 'record'), ('leave', 'leave'))
+        for action, word in actions:
             if key := bound_key(self.keymap, self.selected_keymap, action):
                 groups.append(key + ' ' + word)
         quiet = '  '.join(groups)

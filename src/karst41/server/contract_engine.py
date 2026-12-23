@@ -109,7 +109,7 @@ class Contracts:
                         and self.lat.encounters.needs_record(presence)):
                     document['survey_key'] = self.lat.encounters.keys(presence, "{interact}")
                     document['hint'] = self.lat.encounters.keys(presence,
-                        "{interact} record  {jack} jack out  Arrows links  {target_next} target  1-7 cast  R rig")
+                        "{interact} record  {jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig")
             elif ((document.get('circuit') or {}).get('page') == 'room'
                   and isinstance(body.get('room'), dict) and not body.get('observation_label')):
                 # Retain this reader's copy beside the files. A public

@@ -26,7 +26,7 @@ def rate(quoted: str, helper: bool) -> str:
 
 
 def offer(owner: 'Contracts', pid: str, proposal: 'Proposal', job: ContractTemplate,
-          quoted: str, helper: bool, stakes: list[str], signing: bool) -> list[str]:
+          quoted: str, helper: bool, stakes: list[str], signing: bool, approach: str) -> list[str]:
     """The proposer can sign for the crew only after everybody opts in."""
     names = {p: owner.game.players[p].name for p in proposal.roster}
     creator = names[proposal.creator]
@@ -44,7 +44,7 @@ def offer(owner: 'Contracts', pid: str, proposal: 'Proposal', job: ContractTempl
     terms = ['Crew: '+', '.join(names.values()), ' '.join(status)]
     terms.append('No fee or deadline. No late joins. Nothing spent.')
     work = [] if helper else [earn(job)]
-    route = ['Route: '+job.approach_label] if job.approach_label != 'Listed route' else []
+    route = ['Route: '+approach] if approach != 'Listed route' else []
     wage = rate(quoted, helper)
     if signing:
         return [*voice, '', *terms, *route, *stakes, *work, wage]

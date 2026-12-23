@@ -59,7 +59,7 @@ ASKS = {
         ('ask-pink', 'Ask about the pink ones', 'What do the pink ones do?', ('not_marked',), "The shakes pass quicker, then slower once it wears off. Solenne sells them by the card court. I'm not your doctor tonight."),
     ],
     'row-unmoored-runner': [
-        ('ask-jack', 'Ask about jacking in', 'Where do I jack in?', ('not_marked',), "Any public terminal. The Row's got three. Arrows follow the links, J brings you back. Trace down here is Sable's, so jack light."),
+        ('ask-jack', 'Ask about jacking in', 'Where do I jack in?', ('not_marked',), "Any public terminal. The Row's got three. Come back to a public cell for a clean break. Trace down here is Sable's, so jack light."),
         ('ask-oldworks', 'Ask about Old Works', "What's Old Works?", ('completed_contract vesper-first-thing', 'not_marked'), "The next street over, past the Halo. Shuttered from their side tonight. Row 3's terminal is the closest you'll get."),
     ],
     'dolf': [

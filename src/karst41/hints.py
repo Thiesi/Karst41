@@ -7,7 +7,11 @@ from typing import Any
 _KEY = re.compile(r"\{([a-z_0-9]+)\}")
 _NAMES = {"tab": "Tab", "enter": "Enter", "escape": "Esc", "up": "Up", "down": "Down",
           "left": "Left", "right": "Right", "pgup": "PgUp", "pgdn": "PgDn", "home": "Home", "end": "End"}
-_MOVES = ("move_up", "move_left", "move_down", "move_right")
+
+
+def movement_order(keymap_id: str) -> tuple[str, ...]:
+    """UI 5.1. The four arrow glyphs or the four letters in keyboard order."""
+    return ("left", "down", "up", "right") if keymap_id == "vi" else ("up", "down", "left", "right")
 
 
 def key_name(binding: str) -> str:
@@ -39,16 +43,18 @@ def street_keys(keymap: dict[str, Any], keymap_id: str) -> tuple[str, str]:
 
 def resolve_keys(text: str, keymap: Any | None) -> str:
     """Fill `{action}` with the caller's key (#220 section 4: key names come
-    from the caller's keymap). `{move}` is "Arrow keys" on the arrows map,
-    else its four move keys. Raises KeyError for an unknown action."""
+    from the caller's keymap). `{move}` and `{directions}` spell out the
+    four walking keys or say "Arrow keys" and "Arrows" respectively.
+    Raises KeyError for an unknown action."""
     bindings = getattr(keymap, "bindings", None) or {}
 
     def one(match: re.Match[str]) -> str:
         action = match.group(1)
-        if action == "move":
-            keys = [bindings.get(m, ("",))[0] for m in _MOVES]
-            if keys == ["up", "left", "down", "right"] or not bindings:
-                return "Arrow keys"
+        if action in ("move", "directions"):
+            order = movement_order(getattr(keymap, "id", "arrows"))
+            keys = [bindings.get("move_" + d, ("",))[0] for d in order]
+            if not bindings or keys == list(order):
+                return "Arrow keys" if action == "move" else "Arrows"
             return "".join(keys)
         if bindings and action not in bindings:
             raise KeyError(action)

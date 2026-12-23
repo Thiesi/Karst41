@@ -33,6 +33,14 @@ one page. The server applies each choice. Before signing the
 settings live on this temporary body. Signing copies them to your
 record. A signed character keeps them on the next visit.
 
+Print vi movement as `hjkl`, in keyboard order, on the ward
+sign, the bottom line, Help and the wire. Keep the arrow group
+in §5.1 order. Use the reader's actual keys for both routes through
+Stairwell C, even before signing a job or when someone else
+proposed it. The Unmoored runner gives directions in the city.
+The terminal supplies the keys. Before naming, offer the band
+and the map on a quiet floor. Leave work and kit until they open.
+
 At Central Tram Hub or on Clinic Row, M then R opens the public
 staff rounds. R also works from the local directory and the Hub
 ticket office. Up/Down or a number selects a post. Enter starts an

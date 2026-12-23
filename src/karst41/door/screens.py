@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from karst41.hints import binding_name
+from karst41.hints import binding_name, movement_order
 
 
 def title(motd: str = "") -> dict[str, Any]:
@@ -61,6 +61,10 @@ def bound_key(keymap: dict[str, Any], keymap_id: str, action: str) -> str:
     return binding_name(keys) if len(keys[0]) == 1 else key_name(keys[0])
 
 
+def movement_keys(keymap: dict[str, Any], keymap_id: str, stem: str = 'move') -> str:
+    return ''.join(bound_key(keymap, keymap_id, f'{stem}_{d}') for d in movement_order(keymap_id))
+
+
 def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id: str,
                 width: int, rows: int, lease: str = '') -> tuple[list[str], list[str]]:
     """Help's first page in a zone (terminal UI 10): keys, then the legend.
@@ -73,10 +77,10 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
     def first(action: str) -> str:
         return bound_key(keymap, keymap_id, action)
     groups = []
-    walk = ''.join(first(a) for a in ('move_up', 'move_down', 'move_left', 'move_right'))
+    walk = movement_keys(keymap, keymap_id)
     if walk:
         groups.append(walk + ' walk')
-    run = ''.join(first(a) for a in ('sprint_up', 'sprint_down', 'sprint_left', 'sprint_right'))
+    run = movement_keys(keymap, keymap_id, 'sprint')
     if run:
         groups.append((run if not run.startswith('Shift-') else 'Shift-arrows') + ' run')
     groups += [first(a) + ' ' + labels.get(a, {}).get('label', a) for a in ZONE_KEYS if first(a)]

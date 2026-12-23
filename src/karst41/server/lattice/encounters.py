@@ -1746,7 +1746,7 @@ class Encounters:
                     cell["kind"] = graph.band.cell(cell["id"]).role
                 body["edges"] = [e for e in body["edges"] if e["a"] in visible and e["b"] in visible]
                 body.update(title="SILT / "+graph.spec.name.upper(), layout_size=[5, 4],
-                    hint=self.lat.jack_key(session)+" escape  B rise  E survey/sample/lift  Arrows links")
+                    hint=self.keys(presence, "{jack} escape  B rise  {interact} survey/sample/lift  {directions} links"))
                 for row in body["room"]:
                     ice = self.find_ice(row["id"])
                     if ice.template.class_ == "chorister" and not ice.provoked:

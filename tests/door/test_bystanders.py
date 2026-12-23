@@ -118,7 +118,7 @@ def test_ui_10_bound_comma_and_vi(places: ContentTree) -> None:
     view = c.display
     view.selected_keymap = "vi"
     view.dirty = True
-    assert "kjhl walk" in play(c)
+    assert "hjkl walk" in play(c)
     km = next(t for t in view.keymap["keymaps"] if t["id"] == "vi")
     km["bindings"]["inventory"] = [","]
     view.dirty = True
