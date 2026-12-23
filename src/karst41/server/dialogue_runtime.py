@@ -8,6 +8,7 @@ from typing import Any
 import zlib
 
 from karst41.content.schema import DialogueLine, DialogueNode, Exit, Keepsake, Offer, addressed
+from karst41.content.validate import TALK_OFFERS_MAX
 from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
@@ -24,6 +25,12 @@ from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
 from karst41.server.wake import menu
 from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
+
+
+@dataclass(frozen=True, kw_only=True)
+class PaySheet(Offer):
+    """A second way to open one board action. Never sent to a client."""
+    order: str
 
 
 @dataclass(frozen=True)
@@ -154,7 +161,31 @@ class Dialogue:
                         continue
                     offers.append(Offer('vendor', str(label), 'o', vendor.id))
                     break
+            if (facts.awaiting_pay and screen.contact.talker == talker.id
+                    and len(offers) < TALK_OFFERS_MAX and not any(o.hotkey.lower() == 't' for o in offers)):
+                self.offer_sheet(session, talker, facts, offers)
         return offers
+
+    def offer_sheet(self, session: Session, talker: DialogueNode, facts: Facts, offers: list[Offer]) -> None:
+        """A single signed order from this giver, with a personal share.
+
+        The normal board remains available, including for a helper handing
+        in the work for the group. Never displace a question or a service.
+        """
+        pid = session.player_id
+        board = next((i for i, o in enumerate(offers) if o.kind == 'contract'
+                      and self.content.contracts[o.ref].giver == talker.id), None)
+        if board is None or pid in self.game.deleting or self.commerce.service_refusal(session, talker.id):
+            return
+        engine = self.core.contracts.state.engine
+        ready = [job for job in engine.instances.values()
+                 if job.state == 'complete' and job.giver == talker.id and not job.options
+                 and job.template in facts.awaiting_pay and self.content.contracts[job.template].signing
+                 and pid not in job.withdrawn and pid not in job.paid
+                 and any(member.player == pid for member in job.roster)]
+        if len(ready) == 1 and pid in engine.earners(ready[0], self.game.deleting):
+            job = ready[0]
+            offers.insert(board + 1, PaySheet('contract', 'See my pay sheet', 't', job.template, order=job.id))
 
     def hurt(self, session: Session) -> bool:
         avatar = self.sim.avatars.get(session.user_id)
@@ -827,7 +858,7 @@ class Dialogue:
         self.commerce.reach[session.id] = actor.zone, target, actor.position
         return target
 
-    def board(self, session: Session, giver: str, wanted: str = '') -> None:
+    def board(self, session: Session, giver: str, wanted: str = '', *, sheet: bool = False) -> None:
         target = self.counter(session, lambda obj: obj.spec.params.get('contract_handler') == giver)
         reach = self.commerce.reach.get(session.id)
         panels = self.core.contracts.panels
@@ -842,6 +873,17 @@ class Dialogue:
         if reach is not None:
             self.commerce.reach[session.id] = reach
         rows = panels.rows(session, panel)
+        if sheet:
+            # Open precisely the same confirmation as T on this board.
+            # Never pass a request to a replacement row. The next key,
+            # including Y, still belongs to the board and all its checks.
+            index = next((i for i, row in enumerate(rows) if row['id'] == wanted), None)
+            if index is not None:
+                panel.cursor = index
+                _, actions = panels.card(session, panel, wanted)
+                if any(a['key'] == 't' for a in actions):
+                    panels.act(session, panel, 't', wanted)
+            return
         instances = self.core.contracts.state.engine.instances
         # S48e finding 2: a stage pending at this counter takes the cursor, so
         # its board action is the first thing on the card.
@@ -886,6 +928,13 @@ class Dialogue:
             return
         if self.menus[session.id].contact.lattice and offer.kind not in ('ask', 'tell'):
             raise ValueError('Return to the physical counter to use this service.')
+        if isinstance(offer, PaySheet):
+            screen = self.menus[session.id]
+            contact = self.contact(session, screen.contact.target)
+            if not contact or contact.talker != screen.contact.talker:
+                raise ValueError('Catch up to them first.')
+            self.board(session, contact.talker, offer.order, sheet=True)
+            return
         if offer.kind == 'contract':
             template = self.content.contracts[offer.ref]
             owner = self.core.contracts

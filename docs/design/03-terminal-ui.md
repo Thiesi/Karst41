@@ -1118,6 +1118,12 @@ guard the first runner's body. Name a missing wage privately on
 completion. The giver can tell the difference on the pay sheet.
 On hand-in tell the unpaid worker when the story can be taken
 again. A helper who already earned it has no second claim.
+On a physical conversation page, T can also show the personal pay
+sheet for a single finished, signed order from that giver. Only
+offer the key with a share due, a free row and a free key. The
+work board still opens with C. Recheck the contact and the board
+action. Open the same terms with the same Y and Esc/B as at the
+board. Never collect a wage with T.
 
 For posted routes, list only counters that exist in the installation.
 When no such counter is here, lead back to the giver's own desk if
