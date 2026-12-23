@@ -12,7 +12,7 @@ To come back to this character, add `--keep` from your first visit.
 [First keys, colours and how the visit works](play.md).
 There is no need to read anything else before playing.
 
-![The Tin Halo seen from the door](rook/halo.png)
+![The Tin Halo seen from the door](tallow/halo.png)
 
 ## What to look for
 
@@ -42,6 +42,7 @@ up with you. **Q** then **J** opens the book.
 * [The screen pairs and the different terminal sizes](screens.md)
 * [What I found in the original game](field-notes.md)
 * [What changed after the first pass](review.md)
+* [A full playthrough with the back booths and the songbook](walk-fifteen.md)
 * [Changes in the game and decisions for adoption](adoption.md)
 * [Verification and limits](verification.md)
 * [Development record, including changes to the references](changes.md)
