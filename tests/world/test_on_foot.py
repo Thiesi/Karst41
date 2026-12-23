@@ -415,7 +415,7 @@ def test_public_directory_arrives_at_the_service_with_a_live_crowd(city: Content
         "sodium-row": ("The Tin Halo", "Stage intercom", "Row card table", "Public terminal (Row 2)",
                        "Mira Solenne", "Old Works shutter", "Meridian Plaza", "Choir listener"),
         "sodium-tin-halo": ("Vesper", "Halo contract board", "Dolf", "Tin Halo hardware",
-                            "Halo market board", "Ferrymen radio", "Sodium Row"),
+                            "Halo market board", "Ferrymen radio", "Sodium Row", "the notches"),
         "terraces-blocks": ("Stairwell C loan terminal", "Superintendent Rasa Ivey", "Corner grocer",
                             "Residence Lobby", "Meridian Plaza", "Central Tram Hub", "Vat Row",
                             ("Laundry hand", "Laundry press"), "Warden Constable Teo Marsh"),

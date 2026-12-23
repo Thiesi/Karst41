@@ -11,9 +11,10 @@ section 2) and live simulation state (section 3) belong to the server.
 """
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any, Literal
 
-from karst41.picture import Picture
+from karst41.picture import Picture, album
 from karst41.version import CONTENT_SCHEMA
 from karst41.place import Theme
 
@@ -107,6 +108,8 @@ class LookMark:
     glyph: str = ""
     lamps: str = ""
     """A bank of ten lights belonging to a public tram service."""
+    double: str = ""
+    """A second setting of the same inlay on a two-column walking plan."""
 
 
 @dataclass(frozen=True)
@@ -142,6 +145,10 @@ class Observation:
 
     fill_blank: tuple[int, str] | None = None
     """A letter held over a space in the first line of a picture, at this offset."""
+    touch: tuple[str, str, str] | None = None
+    """Verb, object and what the caller feels at an otherwise idle table."""
+    ask: str = ""
+    """A public name to look for among the people in direct sight."""
 
 
 @dataclass(frozen=True)
@@ -251,6 +258,20 @@ class Look:
     marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA
     meeting: Meeting | None = None
+    pendants: Picture | None = None
+    """A pair of hanging lights for the outside margins of a quiet indoor plan."""
+    cutaways: tuple[Picture, ...] = ()
+    """Close views delivered individually, only in their observation rectangles."""
+
+    @cached_property
+    def sheets(self) -> dict[str, dict[str, dict[str, Any]]]:
+        # Only the immutable public drawings. No name, time or other
+        # substitution can enter the plate shared by readers of this look.
+        return {p.id: album({p.id: p}) for p in self.cutaways}
+
+    @cached_property
+    def lights(self) -> dict[str, dict[str, Any]]:
+        return album({self.pendants.id: self.pendants}) if self.pendants else {}
 
 
 KeyContext = Literal["any", "zone", "lattice"]

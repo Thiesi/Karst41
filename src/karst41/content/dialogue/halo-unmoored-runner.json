@@ -49,6 +49,12 @@
       "required": true
     },
     {
+      "id": "cup",
+      "text": "Used to be. Now it's a spare ear. Press it to the brass. You can hear the rail cooling after somebody lets go.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Everything's salvage eventually. Some of us just got there early.",
       "when": [
@@ -107,6 +113,17 @@
       "when": [
         "told halo-unmoored-runner back",
         "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "The wire in Three",
+      "asks": "Is that a jack under the table?",
+      "ref": "cup",
+      "when": [
+        "not_marked",
+        "not_told halo-unmoored-runner cup"
       ]
     }
   ],

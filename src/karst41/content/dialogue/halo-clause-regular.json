@@ -14,6 +14,12 @@
       "required": false
     },
     {
+      "id": "rubbing",
+      "text": "Fold your slip over the cuts. Go over it soft with the chalk. There's a month in there I can't remember.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Day forty and I still check the lease. Nothing on it. I check.",
       "when": [
@@ -37,6 +43,17 @@
       "asks": "What are you checking for?",
       "when": [
         "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Count with them",
+      "asks": "Could I have a copy of your days?",
+      "ref": "rubbing",
+      "when": [
+        "not_marked",
+        "not_told halo-clause-regular rubbing"
       ]
     }
   ],

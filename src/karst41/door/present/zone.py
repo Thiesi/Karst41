@@ -228,7 +228,11 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
                         and not (beside_wall if places else _beside(ids, x, y, opaque))):
                     glyph = ' '
             if pitch == 2:
-                glyph += street.extend(glyph)
+                inlay = None
+                if (places and places.inlay and not warned and index >= 0 and entry.get('plain')
+                        and not entry.get('ground_only')):
+                    inlay = places.inlay.get((vp['x'] + x, vp['y'] + y))
+                glyph = inlay or glyph + street.extend(glyph)
             target.put(sx, oy + y, glyph, style)
     if places:
         buffer.copy_from(target, area.x, area.y, area.width, area.height)
@@ -457,6 +461,10 @@ def at_hand(body: dict[str, Any]) -> list[str]:
                 shape = THINGS.get(obj.get('kind'), (obj.get('glyph', '■'), ''))[0]
                 if obj.get('state', {}).get('open') is False and obj.get('kind') in ('door', 'gate', 'shutter', 'apartment_door'):
                     shape = '≡'
+            elif ((detail := body.get('street')) and detail.get('sheet')
+                  and detail.get('scene') == focus.get('id')):
+                names.append(f"E {focus['verb']} {focus['label']}")
+                continue
             else:
                 shape = '§' if key == 'jack_focus' else '»' if focus.get('id') in body.get('escape', {}).get('routes', []) else '■'
             names.append(shape + ' ' + str(focus['label']))
@@ -783,6 +791,10 @@ def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     street.labels(buffer, body, plan, paint)
     street.footsteps(buffer, body, plan, paint)
     objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    if plan.area.y > layout.viewport.y and (body.get('looks') or {}).get('pendants'):
+        places = for_frame(paint, body)
+        if places and places.pendants:
+            street.pendants(buffer, body, plan, places.pendants)
     panel(buffer, body, layout, paint)
     street.delivery(buffer, body, layout, paint)
     if song := (body.get('event') or {}).get('song'):

@@ -150,12 +150,14 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
     me = next((a for a in body.get('actors', ()) if a.get('role') == 'player_self'), None)
     if street and me and not tactical(body) and not body.get('_plan_only'):
         name = body['me']['zone']
-        if (closer := street.get('scene')) and closer in paint.pictures.sources:
+        closer = street.get('scene', '')
+        book = paint.pictures.page(closer, street.get('sheet'))
+        if closer in book.sources:
             name = closer
         night = bool(street.get('night'))
         # At the floor, leave ten rows to walk in. The small drawing is
         # separately composed. At 120 by 36 there is room for the full one.
-        card = paint.pictures.get(name, min(12, area.height - 11), night)
+        card = book.get(name, min(12, area.height - 11), night)
         if card:
             h = min(area.height - 11, card.height - 1)
             illustration = Rect(area.x, area.y, area.width, h)
@@ -186,9 +188,9 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                     word = ('HELD' if train.get('held') else 'LAST CALL' if 0 < train['seconds'] <= 10
                             else str(train.get('stop', '')).upper())
                     fields[f'{{flap-{gate}}}'] = f'{gate} {word}'.center(14)
-                paint.pictures.draw(buffer, name, illustration, night, fields=fields,
-                                    fill_blank=street.get('fill_blank'))
-                foreground(buffer, paint.pictures, name, body, illustration, night)
+                book.draw(buffer, name, illustration, night, fields=fields,
+                          fill_blank=street.get('fill_blank'))
+                foreground(buffer, book, name, body, illustration, night)
                 line_text = street.get('glance') or street.get('line', '')
                 call = next((t['call'] for t in body.get('timetable', ()) if t.get('call')), '')
                 if paper:
@@ -202,10 +204,15 @@ def frame(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) ->
                     other = next((n for n in body['nearby'] if n['id'] == aid), None)
                     if person and other and aid in street.get('people', {}):
                         direction = bearing(person['x'] - me['x'], person['y'] - me['y'])
-                        line_text = f"[,] {clean_text(other['name'])}  {direction}"
-                        detail = street['people'][aid]['line']
-                        if display_width(line_text + detail) + 5 <= area.width:
-                            line_text += '   ' + detail
+                        key = f"[,] {clean_text(other['name'])}"
+                        if street.get('sheet'):
+                            if display_width(line_text + key) + 5 <= area.width:
+                                line_text += '   ' + key
+                        else:
+                            line_text = f"{key}  {direction}"
+                            detail = street['people'][aid]['line']
+                            if display_width(line_text + detail) + 5 <= area.width:
+                                line_text += '   ' + detail
             words = truncate(line_text, area.width - 2)
             line = area.y + h
             buffer.fill(area.x, line, area.width, 1, paint('panel_rule', 'ground_black'))
@@ -666,3 +673,36 @@ def footsteps(buf: CellBuffer, body: dict[str, Any], plan: Plan, paint: Paint) -
         if (index >= 0 and body["legend"][index].get("plain") and (x, y) not in occupied
                 and buf.cells[sy][sx].glyph in ground):
             buf.put(sx, sy, "·", paint("key_text", bold=True))
+
+
+def pendants(buf: CellBuffer, body: dict[str, Any], plan: Plan,
+             art: tuple[CellBuffer, CellBuffer]) -> None:
+    """Only in the space beyond the plan. A name or arrow cuts the wire."""
+    area = plan.area
+    ox, oy = plan.origin
+    vp = body['viewport']
+    # The walking plan can be narrower than the window the server
+    # sends. Keep even a blank tile on the remembered side clear.
+    left, right = area.right, area.x
+    for field in ('tiles', 'charted', 'remembered'):
+        for y, row in enumerate(body.get(field, ())):
+            if not area.y <= oy + y < area.bottom:
+                continue
+            used = [i for i, t in enumerate(row[:vp['w']]) if t != -1]
+            if used:
+                left = min(left, ox + used[0] * plan.pitch)
+                right = max(right, ox + (used[-1] + 1) * plan.pitch)
+    if left >= right:
+        return
+    strip = art[0] if area.height >= 14 else art[1]
+    height, width = strip.height - 1, strip.width // 2
+    lead = (area.height - height) // 2
+    for side, space in enumerate((left - area.x, area.right - right)):
+        if space <= width:
+            continue
+        inset = min(2, (space - width) // 2)
+        x = area.right - width - inset if side else area.x + inset
+        for dy in range(lead + height):
+            y = area.y + dy
+            if all(c.glyph == ' ' for c in buf.cells[y][x:x+width]):
+                buf.blit(strip, side * width, max(0, dy - lead), x, y, width, 1)

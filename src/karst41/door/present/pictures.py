@@ -4,7 +4,7 @@ from collections import OrderedDict
 from collections.abc import Mapping
 from typing import NamedTuple
 
-from karst41.picture import DISPLAYS, Picture
+from karst41.picture import DISPLAYS, Picture, from_wire
 from karst41.door.cells import Cell, CellBuffer, truncate
 from karst41.door.palette import Color, Style
 from karst41.layout import Rect
@@ -143,6 +143,17 @@ class Pictures:
         self.sources = sources if sources is not None else {}
         self._cache: OrderedDict[tuple[str, int, bool], CellBuffer] = OrderedDict()
         self._figures: OrderedDict[tuple[str, bool, bool], tuple[Picture, Stencil]] = OrderedDict()
+        self._sheet: tuple[Picture, Pictures] | None = None
+
+    def page(self, name: str, packet: object) -> "Pictures":
+        """Compose at most one local illustration. Never add it to the welcome."""
+        if name and packet:
+            picture = from_wire(packet).get(name)
+            if picture is not None:
+                if self._sheet is None or self._sheet[0] != picture:
+                    self._sheet = picture, Pictures(self.tier, {name: picture})
+                return self._sheet[1]
+        return self
 
     def stencil(self, name: str, height: int, night: bool) -> Stencil | None:
         pic = self.sources.get(name)

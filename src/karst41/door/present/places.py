@@ -7,6 +7,8 @@ from karst41.place import Theme, DEFAULT_THEME, theme_over
 from karst41.door.palette import Style
 from karst41.door.cells import Cell, CellBuffer
 from karst41.door.present.paint import Paint
+from karst41.door.present.pictures import compose
+from karst41.picture import from_wire
 
 
 def stable(x: int, y: int) -> int:
@@ -52,6 +54,7 @@ class Places:
         # the viewport reads like another symbol. Only ink whole words.
         self.signs: dict[tuple[int, int], tuple[str, str]] = {}
         self.marks: dict[tuple[int, int], tuple[str, str]] = {}
+        self.inlay: dict[tuple[int, int], str] = {}
         self.words: set[tuple[int, int]] = set()
         left = self.viewport['x'] if self.illustrated else 0
         for field, dest in (('signs', self.signs), ('marks', self.marks)):
@@ -68,6 +71,8 @@ class Places:
                     dest[x+i, y] = ch, mark['role']
                     if word and field == 'marks':
                         self.words.add((x+i, y))
+                    if mark.get('double'):
+                        self.inlay[x+i, y] = mark['double'][2*i:2*i+2]
         self.facades: dict[tuple[int, int], Cell] = {}
         self.canopies: dict[tuple[int, int], Cell] = {}
         self.glints = {tuple(at) for at in self.look.get('glints', [])}
@@ -82,8 +87,17 @@ class Places:
         self.terrain_ids: list[list[str]] = []
         self.terrain_roofs: set[tuple[int, int]] = set()
         self.terrain_near_walls: set[tuple[int, int]] = set()
+        self.pendants: tuple[CellBuffer, CellBuffer] | None = None
 
     def load_walls(self, paint: Paint) -> None:
+        if self.illustrated and self.look.get('pendants'):
+            lights = from_wire(self.look['pendants'])
+            if len(lights) == 1:
+                pic = next(iter(lights.values()))
+                if (len(pic.rows) == 28 and len(pic.small) == 20
+                        and len(pic.rows[0]) == len(pic.small[0]) == 20):
+                    self.pendants = (compose(pic, paint.tier, False, self.night),
+                                     compose(pic, paint.tier, True, self.night))
         for field, dest in (('facades', self.facades), ('canopies', self.canopies)):
             for x, y, image in self.look.get(field, []):
                 facade = paint.pictures.get(image, 40, self.night)

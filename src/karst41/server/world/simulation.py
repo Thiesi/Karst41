@@ -16,7 +16,7 @@ from karst41 import truce_text
 from karst41.server.sessions import Session, Sessions
 from karst41.server.views.delta import ViewStore
 from karst41.server.views.zone_view import Perception, build
-from karst41.server.views import by_street, presentation, tram
+from karst41.server.views import by_street, looks, presentation, tram
 from karst41.server.world.actors import Actor
 from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.quilts import Quilts
@@ -236,6 +236,13 @@ class ZoneSimulation:
                 or not (interact(frame) or key_action(self.keymap, session, frame) == 'interact')):
             return Interaction()
         choice = self.interaction_target(avatar)
+        if choice.value is None and not avatar.walking:
+            look = self.world.content.looks.get(avatar.zone)
+            if look and look.cutaways:
+                sight = looks.under_hand(look, avatar.actor.position, self.told_provider(session))
+                if sight and sight.touch:
+                    verb, name, line = sight.touch
+                    return Interaction(Focus(sight.picture, name, verb), line, avatar.actor.position, kind="touch")
         if choice.focus and isinstance(choice.value, Exit) and (verb := self.gate_verb(session, choice.value)):
             return replace(choice, focus=replace(choice.focus, verb=verb))
         return choice
@@ -263,6 +270,9 @@ class ZoneSimulation:
                 self.transition(session, avatar, self.clock.now_utc().timestamp(), tick)
             return
         if street:
+            return
+        if choice.kind == "touch":
+            self.log(session, choice.value, kind="place")
             return
         if choice.value is not None:
             obj = choice.value

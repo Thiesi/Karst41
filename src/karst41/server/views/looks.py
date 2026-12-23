@@ -37,6 +37,12 @@ def applies(sight: s.Observation, here: s.Tile, told: Mapping[str, Sequence[str]
     return True
 
 
+def under_hand(look: s.Look, here: s.Tile,
+               told: Mapping[str, Sequence[str]] | None) -> s.Observation | None:
+    """Tabletop views depend only on this seat and personal exchanges."""
+    return next((o for o in look.observations if o.touch and applies(o, here, told)), None)
+
+
 def close_up(look: s.Look, target: str, here: s.Tile, told: Mapping[str, Sequence[str]]) -> str:
     """Only for a reached fixed receiver. No live object or bystander conditions."""
     return next((s.picture for s in look.observations if s.close_up == target
@@ -86,6 +92,7 @@ def street(look: s.Look, zone: s.Zone, here: s.Tile, night: bool,
     labels.extend([o['x'], o['y'], look.labels[o['id']]] for o in objects if o['id'] in look.labels)
     return {'night': night, 'line': caption, 'labels': labels,
             **({'personal': True} if personal else {}),
+            **({'sheet': look.sheets[picture]} if picture and picture in look.sheets else {}),
             **({'fill_blank': list(held)} if held else {}),
             **({'scene': picture} if picture else {}), **({'stitches': list(threads)} if threads else {})}
 
@@ -146,6 +153,8 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
     # Each facade is validated as a complete rectangle of public wall.
     # It never reveals a private room, a hidden door or a live state.
     if viewport:
+        if look.pendants:
+            result['pendants'] = look.lights
         vx, vy, vw, vh = viewport
         for x, y, image in look.facades:
             picture = content.pictures.get(image)
@@ -219,6 +228,8 @@ def masked(content: ContentTree, zone: s.Zone, known: set[s.Tile],
         if mark.at is not None:
             if any(at in known for at,ch in cells) and all(dressed(at) for at, ch in cells):
                 floor_mark: dict[str, Any] = {'at': list(mark.at), 'text': mark.text, 'role': mark.role}
+                if mark.double:
+                    floor_mark['double'] = mark.double
                 if mark.lamps and (service := look.services.get(mark.lamps)):
                     floor_mark['lamps'] = service.gatehouse
                 result['marks'].append(floor_mark)

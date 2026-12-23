@@ -315,6 +315,13 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                                 continue
                             if light_distance(paint.palette.style(sign.role).fg, bg) < BAND_STEP:
                                 report('looks', zid, f'{tier}/{variant}: sign contrast fails against wall face')
+        if p := look.pendants:
+            if (not p.id.startswith('pendants-') or p.id in tree.pictures or problems_with(p)
+                    or p.schema != s.CONTENT_SCHEMA or p.foreground or p.cutout
+                    or p.lettering or p.small_lettering or len(p.inks) > 24 or len(p.night) > 8
+                    or len(p.rows) != 28 or len(p.rows[0]) != 20
+                    or len(p.small) != 20 or len(p.small[0]) != 20):
+                report('looks', zid, 'hanging lights need two unlettered strips at both heights')
         for mark in look.marks:
             role_ok(mark.role, 'looks', zid)
             points = [mark.at] if mark.at is not None else list(mark.line or ())
@@ -326,6 +333,12 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
             if any(zone.tile_at(at) is None for at in points):
                 report('looks', zid, 'mark is outside the map')
                 continue
+            if mark.double:
+                if (not mark.at or mark.lamps or len(mark.double) != 2 * len(mark.text)
+                        or not dressing(mark.double)
+                        or any(c.isalnum() or c in '°∩' for c in mark.text + mark.double)
+                        or any(not mark.double[i:i+2].strip() for i in range(0, len(mark.double), 2))):
+                    report('looks', zid, 'a wide inlay needs one nonverbal drawing per floor tile')
             if ((mark.at is None) == (mark.line is None) or not mark_cells(mark)
                     or mark.line is not None and (mark.text or len(mark.glyph) != 1)
                     or mark.at is not None and (mark.glyph or not mark.text)):
@@ -526,12 +539,42 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                         or len(cut.inks) > 24 or cut.night or len(cut.rows) > 22 or len(cut.rows[0]) > 28
                         or len(cut.small) > 10 or len(cut.small[0]) > 18):
                     report('looks', zid, 'a meeting needs full and compact two-person silhouettes')
+        plates = {p.id: p for p in look.cutaways}
+        if len(plates) != len(look.cutaways) or len(plates) > 8:
+            report('looks', zid, 'at most eight distinct local scenes')
+        for pic in plates.values():
+            if (not pic.id.startswith('scene-') or pic.id in tree.pictures or problems_with(pic)
+                    or pic.schema != s.CONTENT_SCHEMA or pic.foreground or pic.cutout
+                    or len(pic.inks) > 24 or len(pic.night) > 12
+                    or len(pic.small_lettering) + len(pic.lettering) > 14
+                    or len(pic.rows) != 24 or not 106 <= len(pic.rows[0]) <= 110
+                    or len(pic.small) != 12 or not 55 <= len(pic.small[0]) <= 72
+                    or not any(o.picture == pic.id for o in look.observations)):
+                report('looks', zid, 'a local scene needs a distinct, bounded drawing in both sizes')
         for i, observation in enumerate(look.observations):
             if observation.dispatch:
                 jack = next((o for o in zone.meta.objects if o.id == observation.dispatch), None)
                 if (not jack or jack.kind != 'terminal' or not observation.picture or not observation.rect
                         or observation.open_door or observation.disabled or observation.quilt or observation.close_up):
                     report('looks', zid, 'a private dispatch needs a local terminal and a nearby scene')
+            if observation.ask and (not observation.touch or observation.ask not in look.people):
+                report('looks', zid, 'a table can point only to a public bystander')
+            if observation.touch:
+                if (observation.picture not in plates or observation.when or not observation.rect
+                        or observation.open_door or observation.disabled):
+                    report('looks', zid, 'a touch needs a local scene with only a seat and optional reply')
+                if observation.rect:
+                    x, y, w, h = observation.rect
+                    for earlier in look.observations[:i]:
+                        if earlier.touch or not earlier.rect:
+                            continue
+                        u, v, a, b = earlier.rect
+                        if x < u+a and y < v+b and u < x+w and v < y+h:
+                            report('looks', zid, 'a table cannot be hidden behind another observation')
+                for text, limit in zip(observation.touch, (12, 20, 124), strict=True):
+                    if (not text.strip() or not text.isascii() or not text.isprintable() or len(text) > limit
+                            or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', text, re.I)):
+                        report('looks', zid, f'a table line needs 1 to {limit} safe cells in the city voice')
             if observation.close_up:
                 obj = next((o for o in zone.meta.objects if o.id == observation.close_up), None)
                 node = tree.dialogue.get(str(obj.params.get('dialogue'))) if obj else None
@@ -556,7 +599,11 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                     obj.id == observation.disabled and obj.kind in ('light', 'terminal')
                     for obj in zone.meta.objects):
                 report('looks', zid, 'an outage needs a local light or terminal')
-            if observation.picture:
+            if observation.picture in plates:
+                if (not observation.rect or observation.quilt or observation.close_up
+                        or observation.dispatch or observation.fill_blank):
+                    report('looks', zid, 'a local scene needs a single street observation and rectangle')
+            elif observation.picture:
                 pic = tree.pictures.get(observation.picture)
                 if (not pic or not observation.picture.startswith('scene-') or pic.cutout
                         or len(pic.rows) != 24 or len(pic.small) != 12

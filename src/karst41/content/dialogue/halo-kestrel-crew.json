@@ -14,6 +14,12 @@
       "required": false
     },
     {
+      "id": "under",
+      "text": "So the late crew can find it. Press the catch. My girl brings me a school picture every year. She does it herself.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Double shift, then a bar. Then the next double.",
       "when": [
@@ -37,6 +43,17 @@
       "asks": "Why not the Long Shift?",
       "when": [
         "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "w",
+      "label": "The watch in One",
+      "asks": "Why chain a watch to the table?",
+      "ref": "under",
+      "when": [
+        "not_marked",
+        "not_told halo-kestrel-crew under"
       ]
     }
   ],
