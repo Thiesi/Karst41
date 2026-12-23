@@ -2494,3 +2494,30 @@ What I learned from their two screens changed several things.
   Put the name under the face to get both halves of a conversation
   on screen. Even the director's reply about tea can now keep the
   question and all eight choices on an 80 by 24 terminal.
+
+## Following the paper
+
+The first time I took the signed line back to Stairwell C I was
+standing at a public jack. The hint offered to take me down the wire.
+Mrs. Oduya was two steps away. A paid caller can now fold that line
+with G and keep directions across the streets they know. The sign
+is a fixed address. At the sign, the comma key can pick her out
+only among the people in sight. The jack still works. A reply
+clears the directions. A failed rewrite leaves them alone.
+
+Returning to Mint's Ledger job, it took me too long to find what
+happened to her pay. On Q the job now looks like the same thing you
+signed. The punch marks are the crew's. Read the wage on your own
+copy and, if you missed it, learn when to go back. A larger sheet
+can repeat the last shared report. The first sixteen-colour trial
+printed the title in black on black. I switched to reverse video
+and checked the contrast of the actual letters as well as the text.
+
+The signed delivery card uses the same inventory check as the handoff.
+I stopped telling a caller holding the package how to replace it.
+The S48e test checks the directions with the package absent and the
+name and binding with it in hand.
+
+Beside a portrait, try to start the speaker's last sentence on
+a fresh line when the same number of rows will do. Mrs. Oduya's
+garden and the closed clinic both read better that way.

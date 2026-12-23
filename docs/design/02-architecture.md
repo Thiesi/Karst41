@@ -540,6 +540,16 @@ the actor registry, private identity, follow or remote interaction.
 A successful save uses the same transient confirmation as payment.
 Keep failures and protected notices on their ordinary schedule.
 
+A private signed `order` on a one-job Q page can repeat the worker's
+own name, whether the job is shared, the count of steps, the labels
+of past steps and the last of those steps' common receipt line. No
+future text, individual attribution, other caller's wage, target
+locations from the instance or private speech. In a crew this is a
+crew report, even when printed beside a personal wage of zero. The
+existing order, duration, page break, signature, reply and claim checks
+still apply. For both solo and crew jobs use the actual delivery check
+before saying whether a copy is in hand.
+
 The crew panel may supply a guard's own reading, on foot and in
 direct sight of the guarded body. It is absent for a private or
 inaccessible crewmate or another instance of the Silt. A guard

@@ -597,17 +597,18 @@ class Panels:
                     source = supplies[0]
                     stage = progress.stage
                     where = self.place(source, with_item=False)
-                    if crew and job.signing and stage.completion == 'delivered' and source.zone:
-                        # Only your hand is visible. The contract binds a
-                        # delivery, not a particular crew member's inventory.
-                        if (source.zone, source.object) == (job.signing.zone, job.signing.desk):
-                            where = job.signing.where
-                        if owner.actions.empty_delivery(owner.game.players[pid], instance, stage):
-                            detail.insert(1, 'Empty-handed. Escort the carrier or take another copy.')
-                            detail.insert(2, 'E for a copy at '+where+'. Bound copies cannot be sold.')
-                        else:
-                            item = owner.content.items[owner.actions.required(stage)]
-                            detail.insert(1, 'In hand: '+item.name+'. Only one copy needs to go in.')
+                    signed = (job.signing and source.zone and stage.verb == 'fetch'
+                              and stage.completion == 'delivered')
+                    if signed and (source.zone, source.object) == (job.signing.zone, job.signing.desk):
+                        where = job.signing.where
+                    # Match the actual handover. Never name another carrier.
+                    if signed and not owner.actions.empty_delivery(owner.game.players[pid], instance, stage):
+                        item = owner.content.items[owner.actions.required(stage)]
+                        rule = 'Only one copy needs to go in.' if crew else 'Bound copies cannot be sold.'
+                        detail.insert(1, 'In hand: '+item.name+'. '+rule)
+                    elif signed and crew:
+                        detail.insert(1, 'Empty-handed. Escort the carrier or take another copy.')
+                        detail.insert(2, 'E for a copy at '+where+'. Bound copies cannot be sold.')
                     else:
                         verb = 'E reissues' if source.zone else 'lift a mission copy'
                         detail.insert(3, 'Missing supply? '+verb+(' at '+where if where else '')
@@ -619,7 +620,7 @@ class Panels:
                     if job.post_route and takes_turnin(panel.handler, instance):
                         detail.insert(0, 'Next: T to turn it in here.')
                     elif crew and job.signing and pid not in owner.state.engine.earners(instance, owner.game.deleting):
-                        detail.insert(0, 'You can turn the work in for the crew at '+job.signing.where+'.')
+                        detail.insert(0, 'You can turn the work in for the crew. See '+job.signing.where+'.')
                     else:
                         detail.insert(0, 'Next: '+self.turn_in(instance)+'.')
                     if job.signing and not panel.handler:
@@ -959,6 +960,19 @@ class Panels:
                 body['stub'] = detail
                 body['hand'] = next((i for i, line in enumerate(detail)
                                      if line in job.signing.notes.values()), None)
+                if (panel.tab == 'jobs' and not panel.handler and not panel.brief and len(rows) == 1
+                        and current.state in ('active', 'complete')
+                        and session.player_id not in current.withdrawn):
+                    # Only the steps behind us. A stamp belongs to the job,
+                    # never proof of a particular participant's contribution.
+                    done = current.stages[:current.index]
+                    body['order'] = {
+                        'worker': self.game.players[session.player_id].name,
+                        'crew': len(current.roster) > 1,
+                        'done': [p.stage.label or p.stage.verb for p in done],
+                        'entry': done[-1].stage.receipt_line if done else '',
+                        'steps': len(current.stages),
+                    }
         if panel.tab == 'journal' and selected and not (panel.confirmation or settled):
             reader = self.game.players[session.player_id].name
             if len(rows) > 1 and any(row['id'].startswith('print:') for row in rows):

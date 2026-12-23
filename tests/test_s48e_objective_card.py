@@ -33,7 +33,7 @@ def card(game, caller, iid) -> list[str]:
     return panels.card(caller.session, Panel(game.clock.now_tick()), iid)[0]
 
 
-def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(content):
+def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(content, monkeypatch):
     game, caller, owner, iid = first_job(ROOT)
     panels = owner.panels
     job = lambda: owner.state.engine.instances[iid]
@@ -49,6 +49,13 @@ def test_vesper_first_job_card_lines_match_the_presentation_leads_targets(conten
     game.commit_commerce()
     lines = card(game, caller, iid)
     assert lines[0] == 'Next: Carry the parcel back to Vesper; The Tin Halo'
+    assert "In hand: Vesper's parcel. Bound copies cannot be sold." in lines
+    assert not any('reissues' in line for line in lines)
+    # This advice is only valid when the caller can actually take a copy.
+    with monkeypatch.context() as absent:
+        absent.setattr(owner.game.players[caller.session.player_id], 'inventory', [])
+        lines = card(game, caller, iid)
+        assert not any(line.startswith('In hand:') for line in lines)
     assert 'Missing supply? E reissues at Parcel shelf, Block Street. Bound copies cannot be sold.' in lines
     place(game, caller, 'sodium-tin-halo', (34, 9))
     act(game, caller, Frame('key', {'k': 'e', 't': 0}))

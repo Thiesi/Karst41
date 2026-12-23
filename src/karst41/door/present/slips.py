@@ -129,6 +129,117 @@ def receipt(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) 
     return True
 
 
+def order_lines(parts: list[str], hand: int | None, width: int) -> list[tuple[str, list[str]]]:
+    """The same complete paragraphs as the card, in their original order."""
+    paragraphs = []
+    for i, words in enumerate(parts):
+        if not words:
+            continue
+        if i == hand:
+            kind = 'hand'
+        elif i == 0:
+            kind = 'next'
+        elif words.startswith(('No step', 'Helper.', 'Nothing on', 'Nobody earned')):
+            kind = 'short'
+        elif words.startswith(('Your work is', 'Your reward:', 'Your rate:')):
+            kind = 'wage'
+        elif words.startswith(('Progress:', 'Action:', 'In hand:', 'Empty-handed.')):
+            kind = 'next'
+        else:
+            kind = 'plain'
+        lines = [t.replace('\xa0', ' ') for t in wrap_text(words, width)]
+        if any(display_width(line) > width for line in lines):
+            return []
+        paragraphs.append((kind, lines))
+    return paragraphs
+
+
+def sheet(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint) -> bool:
+    """One current order. An illustration and the punches on its left edge.
+
+    A time limit, a board or another job keeps the list. Never lose a line
+    of instruction or an action to make the fold fit.
+    """
+    order, parts = body.get('order'), body.get('stub')
+    if not order or not parts or len(body.get('rows', ())) != 1 or body.get('pages') != 1:
+        return False
+    stamp, title = body['rows'][0]['cells']
+    worker = order['worker']
+    name = body['illustration']
+    verbs = key_row(body['actions'], 'back', 1000)
+    done, steps = order['done'], order['steps']
+    art = paint.pictures.whole(name, area.width - 55, area.height - 5)
+    if not art:
+        return False
+    space = 4 if area.width >= 100 else 2
+    left = min(area.width - space - 50, art.width + 2)
+    width = min(area.width - left - space, 60)
+    head = 'Crew steps' if order['crew'] else 'Job steps'
+    if (display_width(verbs) > area.width or display_width(title) + 2 > width
+            or max(display_width(stamp), display_width(worker), len(head) + 1 + steps * 2) > left):
+        return False
+    paragraphs = order_lines(parts, body.get('hand'), width - 2)
+    if not paragraphs:
+        return False
+    count = sum(len(lines) for _, lines in paragraphs)
+    if count + 3 > area.height:
+        return False
+    gap = int(count + len(paragraphs) + 3 <= area.height)
+    text = count + gap * len(paragraphs) + 3
+    picture = art.height + 5
+    captions = done if (len(done) + 1 <= area.height - picture
+                        and all(display_width(s)+3 <= left for s in done)) else []
+    if captions:
+        picture += 1 + len(captions)
+    # A previous receipt is part of the crew's report, never a new sound
+    # nearby. A small screen still has the original entry in the log.
+    report = wrap_text(str(order.get('entry') or ''), width - 2)
+    if report and len(report) + 3 <= area.height - text:
+        text += len(report) + 3
+    else:
+        report = []
+    height = max(text, picture)
+    x = area.x + (area.width - left - space - width) // 2
+    y = area.y + (area.height - height) // 2
+    right = x + left + space
+    paper = paint('ground_black', 'letter')
+    band = paint('paper_light', 'ground_black', reverse=True)
+    left_top = y + (height - picture) // 2
+    buffer.fill(x, left_top, left, 1, paper)
+    buffer.put(x + (left - display_width(worker)) // 2, left_top, worker, paper)
+    buffer.put(x + (left - display_width(stamp)) // 2, left_top + 1, stamp, paint('paper_light', bold=True))
+    paint.pictures.draw(buffer, name, Rect(x, left_top+2, left, art.height))
+    holes = head + '  ' + ' '.join('√' if i < len(done) else '·' for i in range(steps))
+    row = left_top + 2 + art.height
+    buffer.fill(x, row, left, 1, paper)
+    buffer.put(x + (left - len(holes)) // 2, row, holes, paper)
+    for i, line in enumerate(captions):
+        buffer.put(x, row+2+i, '√', paint('log_reward'))
+        buffer.put(x+3, row+2+i, line, paint('panel_label'))
+    first = y + (height - text) // 2
+    buffer.fill(right, first, width, 1, band)
+    buffer.put(right+1, first, title, band)
+    pos = first + 1
+    for kind, lines in paragraphs:
+        pos += gap
+        style = {'hand': paper, 'next': paint('paper_light', bold=True), 'plain': paint('panel_text'),
+                 'wage': paint('log_reward', bold=True), 'short': band}[kind]
+        for line in lines:
+            if kind in ('hand', 'short'):
+                buffer.fill(right, pos, width, 1, style)
+            buffer.put(right+1, pos, line, style)
+            pos += 1
+    if report:
+        mark = ' Crew report ' if order['crew'] else ' Last entry '
+        buffer.put(right+1, pos+1, mark.ljust(width-2, '─'), paint('panel_label'))
+        for i, line in enumerate(report):
+            buffer.put(right+1, pos+2+i, line, paint('log_speech'))
+    buffer.put(x, y + height-2, '─' * (left + space + width), paint('panel_rule'))
+    start = area.x + (area.width - display_width(verbs)) // 2
+    buffer.put(start, y + height-1, verbs, paint('key_text', bold=True))
+    return True
+
+
 def counterfoil(buffer: CellBuffer, body: dict[str, Any], area: Rect, paint: Paint, wide: bool) -> bool:
     """A signed sheet, on small terminals in the space below the list.
     Use the compact drawing only when it costs no words or keys.

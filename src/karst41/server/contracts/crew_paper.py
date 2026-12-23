@@ -73,7 +73,10 @@ def progress(owner: 'Contracts', job: Instance, pid: str, helper: bool, quoted: 
             return ['Your work is in the book.', 'Your reward: '+quoted]
         if helper:
             return [rate(quoted, True)]
-        return ['No step credited to you. You get no pay.']
+        lines = ['No step credited to you. You get no pay.']
+        if job.story and owner.content.contracts[job.template].signing:
+            lines.append('Once the crew hands it in, ask for the job again.')
+        return lines
     if helper:
         return [rate(quoted, True)]
     line = 'Your work is in the book.' if pid in job.contributions else earn(owner.content.contracts[job.template])
