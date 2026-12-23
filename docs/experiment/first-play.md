@@ -10,7 +10,9 @@ The local annotated tag `experiment/first-play-01` preserves
 `92726e9da443586620a81e9e630c5b54697b029f`. It's on the
 `experiment/living-karst` line. The review notes follow it. To
 verify the tag, use `git rev-parse 'experiment/first-play-01^{commit}'`.
-The game, door, launcher and tests in this checkout match that commit.
+The game, door and console launcher still match that commit in Git.
+The [Windows backup](first-play-01-windows.zip) also keeps the exact
+bytes of those files as they were on disk for this visit.
 
 ## Take a seat
 
@@ -31,6 +33,14 @@ close. Repeat the command here to come back. Keep the game files
 and the private `.karst41-visit` folder together. That folder holds
 credentials. The launcher checks the build before reopening it.
 For a separate throwaway visit, leave off `--keep`.
+
+**Keep the same checkout for a save.** Rewriting line endings can
+change the fingerprint, even at the same commit. For a spare copy,
+extract the [archive](first-play-01-windows.zip) to a new private
+directory. Change into `Karst41-first-play-01` and use the same
+Python command. It starts fresh. The archive has no save or secrets.
+Keep a stopped visit private and backed up separately. Never let
+two services use the same visit.
 
 * **@** is you. Walk with the arrows. Read the bottom line. **E**
   acts when you're in reach. **Esc** backs out. **?** shows local
@@ -96,7 +106,9 @@ They leave out the round trip from a key to a painted terminal.
    arrow keys as complete console events.
 3. **Durability and isolation.** The completed run had zero reported
    writer pauses and eight distinct records matched after a clean
-   restart. That's encouraging. Exercise competing purchases,
+   restart. The [competing buyers](verification.md#a-last-item-on-the-shelf)
+   test also checks payment, refunds and who sees each receipt,
+   including a failed sale. Exercise competing purchases,
    disconnects, private views and recovery over the sustained run
    before trusting a shared world. Check the same money, goods and
    owners after restart and no information crossing between players.
