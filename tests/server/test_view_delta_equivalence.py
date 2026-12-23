@@ -153,6 +153,38 @@ def test_grid_sizes_survive_separate_edits_without_crossing_a_door() -> None:
         store.frames(session, {"tiles": [[math.nan]], "scope": "next"})
 
 
+@pytest.mark.parametrize("old,new", [
+    ([-1, -2, 0, 1000], [1, -2, 10**80, 9]),
+    ([1, 0, 3], [True, -100, 4]),
+    ([0, 1, 2], [-0.0, 1, 100]),
+    ([1, False, 2], [1, 300, 2]),
+    ([1, ["a", True], 2], [1, ["a", 1], 3]),
+    ([-2, 18, 30], [8, 14.0, 3]),
+])
+def test_row_cost_tracks_digits_and_falls_back_on_equal_values(old: list, new: list) -> None:
+    m = Measure()
+    assert m(old) == _size(old)
+    path = "/body/tiles/9"
+    assert changes(old, new, path, m) == reference_changes(old, new, path)
+    assert m(new) == _size(new)
+    assert m({"tiles": [new]}) == _size({"tiles": [new]})
+
+
+def test_batches_and_escaped_keys_share_the_same_exact_limit() -> None:
+    known = ["hot", "冷", 1, 10**33, None]
+    fresh = ["file", 2, {"price": 7.5}]
+    for item in ({}, {"x": known}, {2.5: known, None: known}, {"\\/界\n": fresh},
+                 {"\t": known, "/a": fresh, "looks": {"street": "味"}, "tiles": []}):
+        m = Measure()
+        assert m(known) == _size(known)
+        assert m(item) == _size(item)
+        assert not m.nonfinite
+    for bad in ({"x": known, "y": [math.inf]}, {math.nan: known}, {"tiles": [[1, -math.inf]]}):
+        m = Measure()
+        m(known)
+        assert m(bad) == _size(bad) and m.nonfinite
+
+
 def test_a_grid_edited_in_place_after_publishing_fails_loudly() -> None:
     """The carried sizes rely on build() replacing grids; an in-place edit must not pass silently."""
     from karst41.server.views import delta

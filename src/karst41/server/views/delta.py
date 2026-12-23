@@ -31,10 +31,10 @@ def _size(value: object) -> int:
 class Measure:
     """Sizes in bytes of compact JSON values, valid for one publication.
 
-    Measure the top level one child at a time to reuse the sizes of
-    immutable grids. Deeper, a single encoder pass on a whole row or
-    object beats measuring every item individually. Keep the objects
-    alive for as long as their ids are keys in the memo.
+    Reuse the sizes of immutable grids and other measured fields.
+    The rest of the object usually fits in one small encoder pass.
+    Keep the objects alive for as long as their ids are keys in the
+    memo.
     """
 
     __slots__ = ("memo", "nonfinite", "encoder")
@@ -49,13 +49,7 @@ class Measure:
         if hit is not None and hit[0] is value:
             return hit[1]
         if isinstance(value, dict):
-            size = 2 + max(0, len(value) - 1)
-            for key, item in value.items():
-                if isinstance(key, str):
-                    size += self._dump(key)
-                else:  # json converts the key to text; measure it the same way.
-                    size += len(json.dumps({key: None}, **_COMPACT).encode("utf-8")) - 7
-                size += 1 + self._child(item)
+            size = self._object(value)
         elif isinstance(value, list) and value and type(value[0]) in (int, dict):
             # A row of tiles, or a list of actor updates or patch ops.
             # Encode the list once instead of starting one encoder per
@@ -69,6 +63,29 @@ class Measure:
             size = self._dump(value)
         self.memo[id(value)] = (value, size)
         return size
+
+    def _object(self, value: dict[Any, Any]) -> int:
+        """Measure the fields we haven't already counted in one batch."""
+        rest: dict[Any, Any] = {}
+        known = 0
+        for key, item in value.items():
+            previous = self.memo.get(id(item))
+            if previous is not None and previous[0] is item:
+                amount = previous[1]
+            elif key in ("tiles", "remembered", "looks", "legend", "charted", "service"):
+                # Keep the large, often unchanged parts for the next view.
+                amount = self._child(item)
+            else:
+                rest[key] = item
+                continue
+            # One colon and a comma per known field. For a non-string
+            # key, let the encoder convert it and subtract {:null}.
+            name = self._dump(key) if isinstance(key, str) else self._dump({key: None}) - 7
+            known += name + 2 + amount
+        if rest:
+            return known + self._dump(rest)
+        # Just braces and known fields. The last field has no comma.
+        return known + (1 if value else 2)
 
     def replacement(self, path: str, new: object) -> int:
         """The size of [{"op":"replace","path":path,"value":new}] without building it.
@@ -148,15 +165,30 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
                 ops.extend(_changes(old[key], new[key], child, measure))
     elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
         only_cells = True
+        # A previous survey row has the same brackets, commas and
+        # unchanged cells. Adjust its exact cost by the changed digits.
+        previous = measure.memo.get(id(old))
+        row_size = previous[1] if previous is not None and previous[0] is old else 0
         for index, (before, after) in enumerate(zip(old, new)):
-            if before is after or before == after:
+            if before is after:
+                continue
+            if before == after:
+                # Equal needn't mean the same JSON, e.g. True, 1 and 1.0.
+                row_size = 0
                 continue
             child = path + f"/{index}"
             if type(after) is int:
+                if row_size:
+                    if type(before) is int:
+                        row_size += len(str(after)) - len(str(before))
+                    else:
+                        row_size = 0
                 ops.append({"op": "replace", "path": child, "value": after})
             else:
                 only_cells = False
                 ops.extend(_changes(before, after, child, measure))
+        if only_cells and row_size:
+            measure.memo[id(new)] = new, row_size
         if only_cells and len(ops) > 1:
             # Compare a few cell replacements with the whole row. Their
             # values cost the same either way. Each extra op adds the
@@ -242,7 +274,7 @@ class ViewStore:
         full, delta = self.frames(session, body, kind)
         if session.publish_view(full, delta, tick):
             self.previous = {"kind": kind, "body": body}
-            memo = self.measure.memo if self.measure is not None else {}
+            memo = self.measure.memo if self.measure is not None and not self.measure.nonfinite else {}
             self.carry = {id(value): memo[id(value)] for value in body.values()
                           if id(value) in memo and memo[id(value)][0] is value}
             for key in ("tiles", "remembered"):
