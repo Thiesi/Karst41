@@ -191,7 +191,9 @@ def test_the_same_lesson_can_be_heard_on_the_public_stage_line(city: ContentTree
 def test_the_feed_carries_my_own_last_note_between_two_districts(
         city: ContentTree, size: tuple[int, int], end: str, direction: str,
         other: str, echo: str) -> None:
-    r = street(city, size, (40, 16))
+    r = street(city, size, (39, 10))
+    cantor = size == (132, 50)
+    r.player.archetype = 'cantor' if cantor else 'ghost'
     r.player.progress.pop('introduction', None)
     r.game.core.dialogue.forget(r.session)
 
@@ -205,11 +207,25 @@ def test_the_feed_carries_my_own_last_note_between_two_districts(
     def options() -> set[str]:
         return {a['key'] for a in r.display.body['actions']}
 
+    assert 'Who else can hear us?' in press(r, 'e')
+    assert ('c' in options()) is cantor
+    press(r, 'k')
+    clue = r.display.body['detail']
+    assert 'Wake Hall' in clue and 'Six links right from Stair Foot' in clue and 'Quarter Tone Feed' in clue
+    if cantor:
+        press(r, 'c')
+        assert 'a spoon taps back' in r.display.body['detail']
+        assert 'c' not in options()
+    press(r, 'escape')
+    place(r.game, r.client, 'sodium-row', (40, 16))
+    settle(r)
+    assert ('spoon' in r.display.body['street']['line']) is cantor
     feed = 'lat-sodium-row-c07'
     travel('j', *(['right'] * 6), stop=feed)
     assert 'E call' in r.screen()
     assert 'Quarter Tone' in press(r, 'e')
     assert r.display.body['still']['picture'] == 'scene-tone'
+    assert ('spoon' in r.display.body['detail']) is cantor
     assert not options() & {'h', 'd'}
     assert 'Stage Feed' in press(r, 'k')
     press(r, 'escape')
@@ -222,7 +238,9 @@ def test_the_feed_carries_my_own_last_note_between_two_districts(
     assert r.display.kind == 'zone'
     place(r.game, r.client, 'sodium-row', (39, 10))
     settle(r)
-    for k in ('e', 'p', end):
+    press(r, 'e')
+    assert not options() & {'c', 'k'}
+    for k in ('p', end):
         press(r, k)
     assert r.display.body['keepsake']['picture'] == 'scene-answer-'+direction
     press(r, 'escape')
@@ -248,6 +266,7 @@ def test_the_feed_carries_my_own_last_note_between_two_districts(
         assert spoken.startswith(words)
     restored = Player.from_record(r.player.record())
     heard = restored.progress['told']
+    assert ('spoon' in heard['row-choir-listener']) is cantor
     assert heard['ward-line'] == ['listen']
     assert heard['quarter-feed'] == ['knock', 'send']
     assert heard['sound-check'] == ['pitch']  # No Surge, no note in the strings.

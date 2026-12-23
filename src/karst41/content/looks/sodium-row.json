@@ -104,6 +104,11 @@
   ],
   "observations": [
     {
+      "rect": [39, 15, 3, 3],
+      "when": ["told row-choir-listener spoon", "not_told quarter-feed knock", "not_told sound-check pitch"],
+      "text": "The spoon taps again inside the jack."
+    },
+    {
       "rect": [77, 9, 15, 7],
       "when": ["contract_stage vesper-first-thing 0"],
       "text": "Two hundred. How much of a door would that buy?",

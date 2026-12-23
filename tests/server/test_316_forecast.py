@@ -152,7 +152,7 @@ def test_the_halo_runner_keeps_read_it_first_and_asks_carry_the_forecast(content
     assert [(line.id, line.when) for line in runner.lines] == [
         ('forecast-read', ('got_forecast',)),
         ('ink', ('told halo-unmoored-runner back', 'not_marked')),
-        ('ask-forecast', ()), ('ask-compass', ()), ('back', ()), ('back-ask', ()),
+        ('ask-forecast', ()), ('ask-compass', ()), ('back', ()), ('back-ask', ()), ('cup', ()),
         ('greeting', ('visits_below 1',)), ('greeting-again', ())]
     from karst41.server.dialogue import Facts, evaluate
     from random import Random
@@ -163,6 +163,8 @@ def test_the_halo_runner_keeps_read_it_first_and_asks_carry_the_forecast(content
     assert offer.kind == 'ask' and offer.asks == 'Where does Vesper keep her forecast?'
     assert offer.when == ('completed_contract vesper-first-thing', 'not_marked')
     assert next(line for line in runner.lines if line.id == 'ask-forecast').text == ASK_FORECAST
+    assert 'back of booth Three' in next(line for line in runner.lines if line.id == 'back').text
+    assert next(o for o in runner.offers if o.ref == 'cup').when == ('not_marked', 'not_told '+RUNNER+' cup')
 
 
 # --- helpers for the city's schedule ---------------------------------------------

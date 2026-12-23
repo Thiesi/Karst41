@@ -145,6 +145,18 @@
       "required": false
     },
     {
+      "id": "pillow",
+      "text": "There's an earphone on a pillow at Wake Hall. Sing them something? Public terminal just below us. Jack in. Six links right from Stair Foot. Call the Quarter Tone Feed. Knock twice.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "spoon",
+      "text": "You hum through your teeth. She taps a spoon and holds the handle to your jaw. Under the bass a spoon taps back. 'Hear that? Somebody down the line.'",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "glass",
       "text": "She sets two glasses on the table. Pours a finger of water into yours. Shall I sing with you? Or would you like to try alone?",
       "when": [],
@@ -198,6 +210,35 @@
       "asks": "What are you listening for?",
       "when": [
         "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Who else can hear us?",
+      "hotkey": "k",
+      "ref": "pillow",
+      "asks": "How far does it carry?",
+      "when": [
+        "not_marked",
+        "not_told quarter-feed knock",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Hum through your teeth",
+      "hotkey": "c",
+      "ref": "spoon",
+      "narrated": true,
+      "asks": "Can you hear this?",
+      "when": [
+        "archetype cantor",
+        "not_told row-choir-listener spoon",
+        "not_marked",
+        "not_told quarter-feed knock",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
       ]
     },
     {

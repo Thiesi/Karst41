@@ -89,6 +89,15 @@
       "required": true
     },
     {
+      "id": "spoon",
+      "text": "Have you got a spoon in your mouth? That's how she got me into this. Go on. Two taps on the glass. I'll tell you if they're coming through.",
+      "when": [
+        "told row-choir-listener spoon",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "open",
       "text": "Hear the little clink at the end? That's a bed rail in Vatside. We send them a song and they tap for another one.",
       "when": [],
