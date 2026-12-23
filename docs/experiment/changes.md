@@ -2770,3 +2770,24 @@ the next key. Keep the confirmation up on the top line while
 the paper's out. If you collect the pay, four seconds. If
 someone else collects while you're busy, leave time to read.
 Keep the warnings and the price of an action in place.
+
+## Walking over to the patient
+
+[Three tries](rivet/chase2.png) in front of the same person. They
+could still see me. I could see them. One step towards me was
+enough to end the walk. I tried 36 consecutive starts at the
+Wake Hall door on Clinic Row with the shipped crowd and alternating
+80 by 24 and 132 by 50 terminals. This is the deterministic door
+fixture, one seed and overlapping moments on the same street. It
+measures the problem at that spot, not a citywide success rate.
+
+Before the change all 36 stopped short. With the new game §5.2
+rule, all 36 got to the same patient and E opened the conversation.
+Eleven trips saw the patient move twice, 23 three times and two
+four times. The patient keeps walking. The approach now allows
+four steps by the speaker, each to an adjacent square in the
+caller's next direct sighting. Same person and public name, same
+movement costs and interrupts, no action on arrival. It can't
+change to another patient, use a scout or follow another player.
+A refused step still needs the old check. 83 tests of walking,
+sight, patrols and the ward passed.

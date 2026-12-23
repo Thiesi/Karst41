@@ -93,6 +93,10 @@ take a step round them or wait for them to pass. When two things are
 in reach, read the action line before using E. In menus, follow the
 keys on that page.
 
+If someone takes a few steps as you come over, you'll adjust your
+walk while you can still see them. E speaks when you're in reach.
+If they go on ahead, you can choose again.
+
 The songbook uses Up and Down. A Cantor with the right equipment can
 use Enter to sing. A number puts it on that key. Look first at what
 the key does now. The first one can be your last medical patch.

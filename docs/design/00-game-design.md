@@ -340,6 +340,15 @@ danger, mark the next posted way on the caller's own visited map.
 Use the normal mark key for each stretch. Esc clears a displayed
 trip. Choosing a local sign or arriving also releases it.
 
+On the way to speak to someone you can adjust to at most four
+of their steps. Each must be to a neighbouring square on your
+own next street view. You must still see the same person by the
+same public name. Never use a scout, another player or a forecast
+of where someone will be. On losing sight or reaching the limit
+let the caller choose again. A new square cannot excuse a refused
+step or extend the wait for room. No movement after arrival, even
+if the person walks away. It still takes a key to speak.
+
 If another walker is in the way, prefer the right side between
 otherwise equal first steps. If an ordinary move is refused, look
 at the next street view. Only detour if the caller now sees a body

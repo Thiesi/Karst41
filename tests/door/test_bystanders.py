@@ -12,6 +12,7 @@ from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
 from karst41.server.views.by_street import GLANCE
 from karst41.server.views.zone_view import Perception, build
+from karst41.server.world import on_foot
 from tests.combat.test_firing_view import play
 from tests.presentation.budget import Caller
 
@@ -144,6 +145,60 @@ def test_5_4_follow_the_last_disclosed_spot_only(places: ContentTree, moved: boo
     else:
         assert max(abs(p-q) for p, q in zip(c.avatar.actor.position, old)) == 1
         assert c.display.body["street"]["people"][target]["beside"]
+
+
+@pytest.mark.parametrize("w,h", [(80, 24), (132, 50)])
+def test_5_2_walk_over_to_a_patient_taking_a_step(places: ContentTree, w: int, h: int) -> None:
+    c = Caller(places, w, h, "256", "vatside-clinics", start=(2, 2), presentation=True)
+    play(c, ",")
+    v = c.display
+    who = v.observing
+    assert who and "Clinic patient" in v.previous.screen_text()
+    play(c, ".")
+    walk = c.avatar.walking
+    assert walk and walk.person == who
+    # The actual line outside Complaints. Keep the queue moving, and
+    # check every published step. Arrival cannot start a conversation.
+    for _ in range(32):
+        before = c.avatar.actor.position
+        play(c)
+        assert on_foot.distance(before, c.avatar.actor.position) <= 1
+        assert v.kind == "zone" and v.observing == who
+        if not c.avatar.walking:
+            break
+    assert 0 < walk.adjustments <= 4 and not c.avatar.walking
+    assert v.body["street"]["people"][who]["beside"]
+    assert "hinge in my ankle" in play(c, "e", 4)
+
+
+def test_5_2_5_4_four_public_steps_and_no_more(places: ContentTree) -> None:
+    c = Caller(places, 80, 24, "256", "vatside-clinics", start=(2, 2), presentation=True)
+    actor = c.avatar.actor
+    assert on_foot.VISIBLE_STEPS == 4
+    title = "Clinic patient"
+    walk = on_foot.Walk(actor.zone, actor.position, actor.health, title, ((7, 2),), False,
+                        person="one", wait_until=80, detours=3, gave_way=1)
+
+    def shown(x: int, who: str = "one", name: str = title, *, relay: bool = False) -> dict[str, Any]:
+        return {"actors": [{"id": who, "x": x, "y": 2, "relay": relay}],
+                "nearby": [{"id": who, "name": name}],
+                "street": {"people": {who: {"talk": True}}}}
+
+    for view in (shown(8, "two"), shown(8, name="Warden"), shown(8, relay=True), shown(9)):
+        assert not on_foot.in_sight(walk, actor, view)
+    assert not on_foot.in_sight(replace(walk, yielded=True), actor, shown(8))
+    assert not on_foot.in_sight(walk, replace(actor, visible=set()), shown(8))
+    assert not on_foot.in_sight(walk, actor, {**shown(8), "street": {}})
+    assert walk.goals == ((7, 2),) and not walk.adjustments
+    for step, x in enumerate((8, 7, 8, 7), 1):
+        walk.steps = (((3, 2), "right"),)
+        assert on_foot.in_sight(walk, actor, shown(x))
+        assert not walk.steps and walk.goals == ((x, 2),)
+        assert on_foot.in_sight(walk, actor, shown(x))  # Still there.
+        assert walk.adjustments == step
+    assert (walk.wait_until, walk.detours, walk.gave_way) == (80, 3, 1)
+    assert not on_foot.in_sight(walk, actor, shown(8))
+    assert walk.goals == ((7, 2),)
 
 
 def test_5_4_railway_work_is_at_the_published_platform(places: ContentTree) -> None:

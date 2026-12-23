@@ -456,7 +456,7 @@ class ZoneSimulation:
             self.published.pop(session.id, None)
 
     def toward(self, session: Session, avatar: Avatar, target: object) -> None:
-        """Walk to the place where you saw someone. Never track a person.
+        """Walk up to someone in sight. Each adjustment needs a new sighting.
 
         Take the coordinate from the actual published street. A stale
         request can neither follow someone out of sight nor talk or
@@ -519,14 +519,17 @@ class ZoneSimulation:
                     self.log(session, "You're at the door. Look inside for the counter.")
                 return
         if walk.person:
-            # Do not silently substitute another worker. Stay with the
-            # original sighting, never pursue a moving or unseen actor.
-            present = body.get("street", {}).get("people", {})
-            if walk.person not in present or not any(
-                    a["id"] == walk.person and (a["x"], a["y"]) in walk.goals for a in body["actors"]):
+            old = walk.goals
+            if not on_foot.in_sight(walk, actor, body):
                 self.stop_walking(session)
                 self.log(session, f"{walk.title} has moved on. Look around again.")
                 return
+            if on_foot.at_goal(walk):
+                self.arrivals[session.id] = walk
+                self.stop_walking(session)
+                return
+            if old != walk.goals:
+                self.published.pop(session.id, None)
         if on_foot.make_room(walk, actor, body, avatar.perception) and on_foot.at_goal(walk):
             self.arrivals[session.id] = walk
             self.stop_walking(session)

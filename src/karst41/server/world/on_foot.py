@@ -22,6 +22,7 @@ from karst41.server.world.zone import ZoneInstance
 # of the size or shape of an operator-supplied map.
 MAX_VISITS = 4800
 PASSING_TICKS = 2  # Game 5.2. One walking stride per guided walk.
+VISIBLE_STEPS = 4  # Game 5.2. A brief approach to a moving speaker.
 DIRECTIONS = ((1, 0, 'right'), (-1, 0, 'left'), (0, 1, 'down'), (0, -1, 'up'),
               (1, 1, 'down_right'), (-1, 1, 'down_left'),
               (1, -1, 'up_right'), (-1, -1, 'up_left'))
@@ -50,6 +51,7 @@ class Walk:
     wait_until: int = 0
     passing: bool = False
     gave_way: int = 0
+    adjustments: int = 0
 
 
 def distance(a: Tile, b: Tile) -> int:
@@ -181,6 +183,35 @@ def interrupted(body: dict[str, Any]) -> bool:
     return bool(body.get('target') or body.get('hazards') or body.get('boarding')
                 or me.get('pvp') or me.get('hunted') or me.get('marked_until')
                 or me.get('channel') or any(n['relation'] == '!' for n in body.get('nearby', ())))
+
+
+def in_sight(walk: Walk, actor: Actor, body: dict[str, Any]) -> bool:
+    """Adjust a short approach only between consecutive, direct sightings.
+
+    Use the same public identity as the door's people list. Do not query
+    the zone, someone's destination, their underlying job or patrol.
+    """
+    person = body.get('street', {}).get('people', {}).get(walk.person)
+    if not person or not any(a['id'] == walk.person and a['name'] == walk.title
+                             for a in body['nearby']):
+        return False
+    seen = next(((a['x'], a['y']) for a in body['actors']
+                 if a['id'] == walk.person and not a.get('relay')), None)
+    if seen is None or seen not in actor.visible:
+        return False
+    if seen == walk.goals[0]:
+        return True
+    if (not person['talk'] or walk.yielded or walk.adjustments >= VISIBLE_STEPS
+            or distance(seen, walk.goals[0]) != 1):
+        return False
+    walk.adjustments += 1
+    walk.goals = (seen,)
+    # Replan from the current square, keeping the walk's original limits
+    # for detours, giving way and waiting. No reservation at the new spot.
+    walk.steps = ()
+    walk.crowd = frozenset()
+    walk.passing = False
+    return True
 
 
 def make_room(walk: Walk, actor: Actor, body: dict[str, Any], perception: Perception) -> bool:
