@@ -3582,7 +3582,7 @@
       "tier": 1,
       "weight": 0.1,
       "base_price": 0,
-      "description": "A contract card. *Vesper, Tin Halo, Sodium Row.*",
+      "description": "A contract card. Vesper, Tin Halo, Sodium Row.",
       "secured_default": true,
       "quality": {
         "kind": "none",

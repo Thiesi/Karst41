@@ -5,7 +5,7 @@ from copy import deepcopy
 import re
 from typing import Any
 
-from karst41.hints import focus_context
+from karst41.hints import focus_context, street_keys
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door import chrome
 from karst41.door.directions import Directions
@@ -366,9 +366,12 @@ class Display:
         A live timer, objective or extra instruction stays in place. Local
         keys use the same collision checks as the actual control.
         """
-        weapons = 'Tab target  F fire  X weapon  1-5 quick  V abilities  '
         if not body.get('street') or street.tactical(body):
             return hint
+        weapons, inventory = street_keys(self.keymap, self.selected_keymap)
+        if weapons not in hint and self.selected_keymap != 'arrows':
+            # A view built before the selected keymap arrived.
+            weapons, inventory = street_keys({}, 'arrows')
         if weapons not in hint:
             foot = body.get('on_foot')
             if self.layout.wide or not body.get('objective') or not foot:
@@ -394,7 +397,7 @@ class Display:
             if key := bound_key(self.keymap, self.selected_keymap, action):
                 groups.append(key + ' ' + word)
         quiet = '  '.join(groups)
-        return hint.replace(weapons, '').replace('I inventory', quiet)
+        return hint.replace(weapons, '').replace(inventory, quiet)
 
     def _job_controls(self, body: dict[str, Any], context: list[tuple[str, str]]) -> str:
         """The job has its own line. Keep what E and J will do in sight."""

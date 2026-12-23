@@ -6,7 +6,7 @@ from typing import Any, Literal
 from collections.abc import Callable, Mapping, Sequence
 
 from karst41.layout import compute as screen_layout
-from karst41.hints import focus_context, key_name, keymap_named, mark_tiles
+from karst41.hints import focus_context, key_name, keymap_named, mark_tiles, street_keys
 from karst41.server.world import on_foot
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickContext
@@ -1036,7 +1036,8 @@ class ZoneSimulation:
                 body["target"] = self.target_provider(avatar.actor)
                 if self.sight_provider and (sight := self.sight_provider(avatar.actor, session, body, ctx.tick)):
                     body["aim"] = sight
-                body["hint"] = "Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory  ? help"
+                weapons, inventory = street_keys(self.keymap, session.keymap_id)
+                body["hint"] = weapons + "E interact  " + inventory + "  ? help"
                 remaining = max(0,avatar.actor.cooldowns.get("weapon",0)-ctx.tick)/TICK_HZ
                 if remaining: body["hint"] = f"Weapon {remaining:.1f}s  " + body["hint"]
             # The ward strip uses these same authorized E and J choices.

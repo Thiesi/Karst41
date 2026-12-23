@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from karst41.hints import binding_name
+
 
 def title(motd: str = "") -> dict[str, Any]:
     return {"screen": "title", "title": "KARST 41", "lines": ["", "The city was built to keep something in.",
@@ -56,12 +58,7 @@ def bound_key(keymap: dict[str, Any], keymap_id: str, action: str) -> str:
     keys = table.get('bindings', {}).get(action) or []
     if not keys:
         return ''
-    key = keys[0]
-    # A letter bound in both cases reads as the capital, like the hint
-    # row (`F fire`). A case-sensitive one (vi `k`, `K`) keeps its case.
-    if len(key) == 1 and key.lower() in keys and key.upper() in keys:
-        return key.upper()
-    return key_name(key)
+    return binding_name(keys) if len(keys[0]) == 1 else key_name(keys[0])
 
 
 def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id: str,

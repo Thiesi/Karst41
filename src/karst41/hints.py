@@ -1,6 +1,6 @@
 """Presentation groups for already selected E/J targets (terminal UI 11)."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 import re
 from typing import Any
 
@@ -16,6 +16,25 @@ def key_name(binding: str) -> str:
     if len(parts) > 1 and parts[-1]:
         return "-".join([*(p.title() for p in parts[:-1]), key_name(parts[-1])])
     return _NAMES.get(binding, binding.upper() if len(binding) == 1 else binding.title())
+
+
+def binding_name(keys: Sequence[str]) -> str:
+    """A letter is a capital on the key row only if that key works."""
+    key = keys[0]
+    return key if len(key) == 1 and key.upper() not in keys else key_name(key)
+
+
+def street_keys(keymap: dict[str, Any], keymap_id: str) -> tuple[str, str]:
+    """The two generic key groups replaced by the illustrated street."""
+    table = next((t for t in keymap.get('keymaps', ()) if t.get('id') == keymap_id), {})
+    bindings = table.get('bindings', {})
+
+    def label(action: str, default: str) -> str:
+        return binding_name(bindings[action]) if bindings.get(action) else default
+
+    weapons = (f"{label('target_next', 'Tab')} target  {label('fire', 'F')} fire  "
+               f"{label('weapon_cycle', 'X')} weapon  1-5 quick  {label('abilities', 'V')} abilities  ")
+    return weapons, label('inventory', 'I') + ' inventory'
 
 
 def resolve_keys(text: str, keymap: Any | None) -> str:
@@ -34,7 +53,11 @@ def resolve_keys(text: str, keymap: Any | None) -> str:
         if bindings and action not in bindings:
             raise KeyError(action)
         keys = bindings.get(action)
-        return key_name(keys[0]) if keys else action
+        if not keys:
+            return action
+        # Both e and E answer at an interaction, including in vi
+        # (interaction.interact, UI 11). A shot has no such alias.
+        return key_name(keys[0]) if action == "interact" else binding_name(keys)
     return _KEY.sub(one, text)
 
 

@@ -59,6 +59,24 @@ def test_the_drone_wakes_with_the_scripts_lines_not_the_engines(game: HeadlessSe
     assert game.core.opening.script.beats[state["beat"]].id == "the-drone"
 
 
+def test_5_3_both_drone_lessons_use_the_firing_key(game: HeadlessServer) -> None:
+    live = game.connect()
+    bare = game.connect({"user_id": 2, "handle": "Other", "node_name": "test"})
+    game.step(2)
+    game.core.opening.stop(bare.session)
+    for client, tile in ((live, (22, 14)), (bare, (23, 14))):
+        client.session.keymap_id = "vi"
+        said(game, client)
+        place(game, client, HALL, tile)
+    game.step(3)
+    assert any("f fires." in t for t in texts(said(game, bare)))
+    sim = game.core.characters.sim
+    assert "Tab picks" in sim.views[live.session.id].previous["body"]["lesson"]["text"]
+    act(game, live, Frame("key", {"k": "tab", "t": 0}))
+    line = sim.views[live.session.id].previous["body"]["lesson"]["text"]
+    assert "f raises." in line and "f fires." in line
+
+
 def test_with_no_live_script_the_engine_still_speaks_for_the_drone(game: HeadlessServer) -> None:
     """Technical lead, fix 1: a drone with no live script is not silent.
 

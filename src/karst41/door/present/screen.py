@@ -320,6 +320,8 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         zone.render(buffer, body, layout, paint, notice=header_notice)
     elif kind == 'text' and isinstance(body.get('_guide'), handbook.Guide) and body['page'] == 1:
         handbook.draw(buffer, layout, paint, body['_guide'], body['pages'])
+    elif kind == 'text' and isinstance(body.get('_guide'), handbook.Guide) and body['page'] == 2:
+        handbook.directions(buffer, layout, paint, body['_guide'], body['pages'])
     elif kind == 'dead' and records.reprint(buffer, body, layout.full_text_area, paint):
         pass
     elif (kind == 'text' and body.get('band')
@@ -396,9 +398,13 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
     if kind != 'zone':
         me = body.get('me', {})
         known = {**(facts or {}), **{key: me[key] for key in FACTS if key in me}}
+        title = 'IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst'))
+        name = known.get('name') or handle
+        if kind == 'menu' and name and title in (f'CHARACTER - {name}', f'SKILLS - {name}'):
+            name = ''
         chrome.header(buffer, layout, paint,
-                      [('IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
-                      [(truncate(known.get('name') or handle, layout.header_slots.handle_width), 'panel_label'),
+                      [(title, 'head_zone'), *zone.header_words({**known, 'safety': word})],
+                      [(truncate(name, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
     if kind in ('lattice', 'zone') and not flash and body.get('transition'):
         network.pulse(buffer, layout.divider, paint, body['transition'])

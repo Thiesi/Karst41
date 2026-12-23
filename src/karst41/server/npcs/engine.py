@@ -2,6 +2,7 @@
 
 from karst41.server.interaction import Focus, Interaction, interact, object_interaction
 from karst41.content.schema import Spawner
+from karst41.hints import keymap_named, resolve_keys
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -593,7 +594,10 @@ class Npcs:
             self.world.enter(drone,actor.zone,tile)
             self.combat.warnings.pop((player.id,drone.id),None)
             if not self.game.opening_live(player.id):  # Technical lead, fix 1.
-                self.combat.log(actor,"Your training drone wakes. Tab targets; F fires; B skips. Its shots cannot kill.",True)
+                owner = self.combat.session(player.id)
+                keys = keymap_named(self.content.keymaps, owner.keymap_id if owner else None)
+                line = "Your training drone wakes. {target_next} targets. {fire} fires. B skips. Its shots cannot kill."
+                self.combat.log(actor, resolve_keys(line, keys), True)
             self.game.lesson(player, "drone_woke", True)
         self.combat.arm(player)  # In hand while the drone is up (game design 17).
         template = self.content.npcs[drone.behaviour["template"]]

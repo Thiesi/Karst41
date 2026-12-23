@@ -2893,3 +2893,33 @@ bearings. Use only visible people, names and locations. Keep the
 two orderlies separate. Keep the original headings for callers,
 jacks, things, threats and targeting. No new instructions to the
 service, private names or changes to who answers.
+
+## A question mark before a fight
+
+I'd left the range without trying the pistol. Much later I stood
+in Meridian Plaza, with the work order to clear the letting
+office. The key that fired was four pages into Help.
+
+Leave the direction of the desk on the first page when you wake.
+Once you've signed, let you look up targeting and firing before
+anybody has a gun out. Keep the keys in one colour even where
+they share a line with page numbers. Give the shirt on the line
+its six rows over the street guide at 120 by 36. Turn a page for
+the difference between looking at somebody and targeting them.
+Keep the quick explanation of how to get a weapon up and how to
+know when you can use it again. The training range has a page of
+its own. You can still put the pistol down and walk on.
+
+In vi, pressing the key in the sights did nothing. Only a small
+f fires. Keep that case through the first lesson, its fallback
+and the sight, including in the pause between raising and
+firing. Keep the two cases for callers on arrows. The hint and
+the grouping of its keys now share the same spelling. Keep
+the case of a binding distinct from the existing E alias for
+interactions. No change to the keys themselves or to a shot.
+
+Two distractions on the way out of the bar. Keep your name
+once on P and Skills. Lose two stray stars on the Tin Halo
+card. The table in game design §17 feeds the catalogue builder
+literally. I changed the type in that line, its copy in the
+catalogue and the item. The message on the card is the same.

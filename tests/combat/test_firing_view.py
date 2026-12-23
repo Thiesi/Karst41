@@ -65,6 +65,19 @@ def test_5_3_sight_follows_real_keys_and_shot_deadlines(street: ContentTree, w: 
     assert c.avatar.actor.target is None and not c.display.body.get("target")
 
 
+def test_5_3_sight_keeps_the_case_that_fires(street: ContentTree) -> None:
+    c = runner(street, 80, 24, "16")
+    c.client.session.keymap_id = c.display.selected_keymap = "vi"
+    play(c)
+    assert "f raise weapon" in play(c, "tab", 2)
+    assert "f raise weapon" in play(c, "F", 3)
+    assert "Hold 1.3s" in play(c, "f", 8)
+    assert "f fire" in play(c, ticks=13)
+    play(c, "f", 3)
+    assert c.display.body["aim"]["rounds"] == "49"
+    assert c.display.body["aim"]["outcome"] in ("Hit", "Miss")
+
+
 def test_5_3_a_baton_does_not_fire(street: ContentTree) -> None:
     c = runner(street)
     player = c.game.core.characters.players[c.avatar.actor.id]

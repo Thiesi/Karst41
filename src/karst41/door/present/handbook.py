@@ -26,6 +26,7 @@ class Guide:
     lease: str
     sheet: object = None
     inscriptions: tuple[tuple[str, str], ...] = ()
+    tips: tuple[tuple[str, str], ...] = ()
 
 
 def safety_note(me: dict[str, Any]) -> str:
@@ -91,6 +92,8 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
         controls += [(key('contracts'), 'work and journal'), (key('inventory'), 'kit and supplies'),
                      (travel, 'city map'), (key('character'), 'your record'), (key('crew'), 'crew or invite')]
     controls.append((key('scrollback'), 'read the log'))
+    if signed and not fight and not boarding:
+        controls += [(key('target_next'), 'target'), (key('fire'), 'fire/strike')]
     keys = tuple((k, label) for k, label in controls if k)
     if direction := place.get('direction'):
         line = '    '.join(direction[1:])
@@ -108,40 +111,86 @@ def pages(body: dict[str, Any], legend: list[tuple[str, str]], keymap: dict[str,
     sheet = place.get('sheet') if art else None
     inscriptions = (('{name}', me.get('name', '')), ('{clock}', me.get('clock', '')),
                     ('{lease}', lease_row(me))) if sheet else ()
+    # A page is at least fifteen lines. Each group starts with a heading
+    # (an empty key). Put the whole legend, when needed, on its own page.
+    tips = [('', 'GETTING AROUND')]
+    if boarding:
+        tips += [('Esc', 'Close this page. On the platform, press again to leave the queue.'),
+                 (steps, 'Moving cancels your ride. Stay put to board.')]
+        if look and body.get('notices'):
+            tips.append((',', 'Turn the platform notices while you wait.'))
+    elif not fight:
+        if plan:
+            tips.append(('=', 'Switch between the street view and the full floor plan.'))
+        if look:
+            approach = f' [{walk}] walks over.' if walk else ''
+            tips.append((',', f'Look at people. ← → choose.{approach} Esc looks away.'))
+        if walk:
+            tips += [(walk, 'Walk to a mark or list local places if you have none. Esc stops.'),
+                     (e, f'Act on arrival. If two things are in reach, [{walk}] picks the mark.')]
+            if pace := key('walk_pace'):
+                tips.append((pace, 'Run until you tire. Press again to walk.'))
+        if foot.get('map') and travel:
+            tips += [(travel + ' W', 'List local places even during a job. Enter walks.'),
+                     (travel + ' G', 'Choose a place on the map, then G. Follow the marks. Esc clears.')]
+    else:
+        tips += [(steps, 'Move one step. Keep an eye on who can still see you.'),
+                 (fast if not fast.startswith('Shift-') else 'Shift+' + steps, 'Run. Watch your stamina.')]
+    if signed:
+        tips.append(('»', 'A way out. Check for danger. Edge arrows point to a mark.'))
+    if fight and not signed:
+        tips += [('', 'AT THE RANGE'),
+                 (key('target_next'), 'Pick the training drone. Its shots cannot kill you.'),
+                 (key('fire'), 'Raise the pistol. Wait for the cue, then press again to fire.'),
+                 ('B', 'Pass the drone and leave the pistol behind.')]
+    elif signed and not boarding:
+        tips += [('', 'IN A FIGHT'),
+                 (key('target_next'), 'Pick a target. Check the name. Esc clears.'),
+                 (key('target_prev'), 'Cycle the other way. This can include bystanders.'),
+                 (key('fire'), 'Fire or strike. If you raise first, wait. Press again when ready.'),
+                 (key('weapon_cycle'), 'Change weapons. The bottom line tells you when you can attack.'),
+                 (key('abilities'), 'Read your abilities. 1-5 use quick slots on the street.')]
+    elif boarding:
+        tips += [('', 'AT THE NEXT STOP'), (travel, 'Check the city map. Choose a stop to see the way there.'),
+                 (key('contracts') + ' J', 'Check your journal.')]
+    else:
+        tips += [('', 'BEFORE YOU SIGN'),
+                 (e, 'Follow the painted line. At a desk, see what you can ask for.'),
+                 ('$', 'The rack holds cards. Taking one binds you to no one.'),
+                 (jack, 'Try the practice jack for the Lattice.')]
     guide = Guide(me.get('zone_name', ''), art, bool(place.get('night')),
-                  keys, tuple(lines), line, safety, safety_note(me), lease, sheet, inscriptions)
+                  keys, tuple(lines), line, safety, safety_note(me), lease, sheet, inscriptions, tuple(tips))
 
     first = ['THIS SCREEN', *lines, line, safety + '  ' + guide.advice, lease]
     first += [''] * (rows - len(first))
-    second = ['GETTING AROUND', '']
-    if plan:
-        second.append('= opens the full floor plan. Press it again for the street.')
-    if look:
-        second.append(', looks at people in sight. Left and Right choose. Esc puts it away.')
-        if walk:
-            second.append(f'While you look, {walk} walks over. People can move on.')
-    if walk:
-        second.extend([f'{walk} walks to your mark. Esc stops. Use {e} when you arrive.',
-                       f'If two things are in reach, {walk} gives the mark priority.',
-                       f'Without a mark, {walk} lists places on this street.'])
-    if walk and (pace := key('walk_pace')):
-        second.append(f'On the way, {pace} runs until you tire. Press it again to walk.')
-    if foot.get('map'):
-        second.append(f"{foot['map']} then W lists places even during a job. Enter walks.")
-        second.append("G on the map picks a trip. Follow each new mark. Esc clears the trip.")
-    if not signed:
-        second.extend(['', 'You have a number. Follow the painted line to the desk for a name.',
-                       'The rack holds cards. Taking one lets you ask. It binds you to no one.',
-                       'Try the range for a weapon or the practice jack for the Lattice.'])
-    else:
-        second.extend(['', '» marks a way out. You may cross into danger.',
-                       'A mark keeps its shape. An arrow on the edge points towards it.',
-                       'You choose when to open a door, speak or take a job.'])
-    second.extend(['', 'A menu never pauses the city.'])
-    if len(entries) > room:
-        second += ['', 'IN VIEW (all)', *entries]
+    second = [(k + '  ' + text).strip() for k, text in tips]
     second += [''] * (-len(second) % rows)
+    if len(entries) > room:
+        second += ['IN VIEW (all)', *entries]
+        second += [''] * (-len(second) % rows)
     return guide, first + second
+
+
+def directions(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int) -> None:
+    """Page two. Use the same key column at the gurney and in a fight."""
+    area = layout.full_text_area
+    width = min(area.width, 92)
+    x = area.x + (area.width - width)//2
+    gap = max(0, area.height - len(guide.tips))
+    y = area.y + gap//3
+    label = min(12, max(display_width(k) for k, _ in guide.tips)) + 2
+    for i, (k, text) in enumerate(guide.tips):
+        if not k:
+            if i:
+                y += min(2, (gap+1)//2)
+            buf.put(x, y, '─' * width, paint('panel_rule'))
+            buf.put(x, y, text + ' ', paint('paper_light', bold=True))
+        else:
+            buf.put(x, y, truncate(k, label-2), paint('key_text', bold=True))
+            buf.put(x + label, y, truncate(text, width - label), paint('panel_text'))
+        y += 1
+    footer = f'Page 2/{count}   PgUp/PgDn   Esc back      A menu never pauses the city.'
+    buf.put(x, area.bottom, truncate(footer, width), paint('panel_label'))
 
 
 def draw(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int) -> None:
@@ -151,8 +200,13 @@ def draw(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int
     width = min(area.width, 110)
     x = area.x + (area.width - width)//2
     top = area.y-1 if area.height < 18 else area.y
-    wanted = max(11, len(guide.lines), len(guide.keys))
+    # Let the last two controls share the foot of the page before
+    # taking away the picture. Keep the two columns at least 11 deep.
+    wanted = max(11, len(guide.lines), min(13, len(guide.keys)))
     spare = area.height - wanted - 6
+    if guide.art and spare in (5, 11):  # Use the empty row below the top border.
+        top -= 1
+        spare += 1
     if guide.art and spare >= 6:
         height = 12 if spare >= 12 else 6
         book = paint.pictures.page(guide.art, guide.sheet)
@@ -181,7 +235,17 @@ def draw(buf: CellBuffer, layout: Layout, paint: Paint, guide: Guide, count: int
         role = 'log_place' if i == bottom+1 else 'panel_text'
         buf.put(x, i, truncate(line, width), paint(role))
     buf.put(x, bottom+2, guide.safety, paint('word_' + guide.safety.lower(), bold=True))
+    # At 80x24 three keys fit at the foot. Keep the keys in colour.
+    overflow = guide.keys[bottom-first+1:]
     footer = f'Page 1/{count}   PgDn  Getting around'
-    for k, action in guide.keys[bottom-first+1:]:  # At 80x24 the log key can share the last row.
-        footer += '    ' + k + '  ' + action
-    buf.put(x, area.bottom, truncate(footer, width), paint('panel_label'))
+    if len(overflow) > 2:
+        footer = footer.removeprefix('Page ')
+    buf.put(x, area.bottom, footer, paint('panel_label'))
+    end = x + display_width(footer)
+    for k, action in overflow:
+        start = end + 2
+        end = start + display_width(k + ' ' + action)
+        if end > x + width:
+            break
+        buf.put(start, area.bottom, k, paint('key_text', bold=True))
+        buf.put(end - display_width(action), area.bottom, action, paint('panel_text'))

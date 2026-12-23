@@ -69,6 +69,50 @@ def test_ui_2_local_look_leaves_without_a_meeting_and_yields_to_danger(places: C
     assert view.observing is None
 
 
+@pytest.mark.parametrize("km,fire,kit", [("vi", "f", "i"), ("arrows", "F", "I")])
+def test_ui_10_getting_around_before_a_fight(places: ContentTree, km: str, fire: str, kit: str) -> None:
+    c = Caller(places, 80, 24, "16", "terraces-blocks", presentation=True, start=(103, 4))
+    view = c.display
+    c.client.session.keymap_id = view.selected_keymap = km
+    assert f"{kit} kit" in play(c, ticks=2).splitlines()[-2]
+    assert f"{fire} fire" in view.body["hint"] and f"{kit} inventory" in view.body["hint"]
+    now = view.last_render + 1
+    assert view.key("?", now) == [Frame("intent", {"name": "walk_stop", "args": {}})]
+    for i, (w, h) in enumerate(((80, 24), (80, 25), (80, 26), (80, 27), (80, 28), (80, 36),
+                                (120, 36), (132, 50))):
+        view.resize(replace(view.info, width=w, height=h))
+        # Opening or resizing snapshots the guide locally. No new information.
+        guide = view.local["_guide"]
+        t = now + 1 + i
+        view.render(t)
+        cover = " ".join(view.previous.screen_text().split())
+        for key in ("Getting around", "crew or invite", "Ctrl-P read the log",
+                    "Tab target", f"{fire} fire/strike", f"{kit} kit and supplies"):
+            assert key in cover, (w, h, key)
+        for key, action in guide.keys:
+            assert f"{key} {action}" in cover, (w, h, key)
+        assert view.key("pgdn", t+.1) == []
+        view.render(t+.3)
+        instructions = view.previous.screen_text()
+        assert "GETTING AROUND" in instructions and "IN A FIGHT" in instructions
+        assert "A menu never pauses the city." in instructions
+        for key, text in guide.tips:
+            assert text in instructions, (w, h, key, text)
+        assert "Shift-Tab" in instructions and "Press again when ready." in instructions
+    assert view.key("escape", now + 10) == []
+    assert view.local is None
+
+
+def test_ui_2_your_name_once_on_each_sheet(places: ContentTree) -> None:
+    c = Caller(places, 80, 24, "16", "terraces-blocks", presentation=True, start=(103, 4))
+    play(c)
+    name = c.display.body['me']['name']
+    for key, label in (('p', 'CHARACTER'), ('s', 'SKILLS')):
+        header = play(c, key, 3).splitlines()[0]
+        assert f'{label} - {name}' in header and header.count(name) == 1
+        assert 'CONTESTED' in header and 'PvP G5+' in header
+
+
 def test_ui_10_bound_comma_and_vi(places: ContentTree) -> None:
     c = Caller(places, 80, 24, "256", "sodium-tin-halo", presentation=True)
     view = c.display

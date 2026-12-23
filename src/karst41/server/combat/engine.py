@@ -3,7 +3,7 @@
 Game design 4, 5.3, 5.4 and 7.3. No I/O or wall-clock reads occur here.
 """
 
-from karst41.hints import key_name, keymap_named
+from karst41.hints import binding_name, keymap_named
 from karst41.server.combat import hymnal, reprint
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
@@ -360,7 +360,7 @@ class Combat:
         bindings = getattr(keymap_named(self.content.keymaps, session.keymap_id), "bindings", {})
 
         def key(action: str, label: str) -> str:
-            return key_name(bindings[action][0]) + " " + label if bindings.get(action) else ""
+            return binding_name(bindings[action]) + " " + label if bindings.get(action) else ""
 
         equipped = self.weapon(player)
         weapon = equipped[1] if equipped else None
@@ -1230,7 +1230,7 @@ class Combat:
                 threats_only = self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
                 if not actor.target and threats_only:
                     keys = table.get("bindings", {}).get("target_prev")
-                    hint = f" {key_name(keys[0])} selects anyone." if keys else ""
+                    hint = f" {binding_name(keys)} selects anyone." if keys else ""
                     self.log(actor, "No threats in sight." + hint)
                 return True
             if action == "target_clear":

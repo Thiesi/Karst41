@@ -414,7 +414,8 @@ def below(buf: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
         return
     if tactical(body):
         if body.get('target'):
-            text = 'Tab switch  F fire' if body['target'].get('relation') == 'hostile' else 'Check before firing'
+            # Without a live sight, never suggest firing.
+            text = 'Tab switch target' if body['target'].get('relation') == 'hostile' else 'Check before firing'
         else:
             text = 'Tab select target'
         buf.put(x, limit - 1, text, paint('log_danger', bold=True))

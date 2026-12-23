@@ -83,6 +83,8 @@ and around the corner. You can try out a body before signing for it.
 | F9 | At a public terminal, check notices, offers or deliveries. |
 | Tab | Pick a target. Esc clears it. On a drone job in the Terraces, or after firing at a hostile, Tab stays on threats. |
 | Shift-Tab | Include other people in the cycle. |
+| F | Fire or strike. If you have to raise your weapon first, wait for the cue and press again. |
+| X | Change your weapon. Check what's in your hand. |
 | J | Use a jack. Your body stays behind. |
 | Ctrl-P | Read back what you missed. |
 
