@@ -288,6 +288,42 @@ def test_4_ghost_can_tell_their_own_rig_from_the_hall_terminal(ward: ContentTree
     assert "J practice" in body["street"]["direction"]
 
 
+@pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
+def test_the_name_on_the_band_picks_out_one_visible_face(
+        ward: ContentTree, info: DoorInfo, w: int, h: int, tier: str) -> None:
+    from tests.character_helpers import create_in_the_opening
+    game = HeadlessServer(ward, character_state={})
+    caller = game.connect(width=w, height=h)
+    create_in_the_opening(game, caller)
+    display = Display(replace(info, width=w, height=h, color_depth=tier), presentation=True)
+    session = caller.session
+    place(game, caller, HALL, (35, 14))
+    assert "recognise" not in view(game, caller)["street"]
+    game.core.opening.push(session, "lifted")
+    game.step(2)
+    now = game.clock.now_tick() * .1
+    for frame in game.frames_for(caller):
+        display.receive(frame, now)
+    display.prompt = display.key_prompt = None
+    display.render(now)
+    body = display.body
+    bea = next(p["id"] for p in body["nearby"] if p["name"] == "Nurse Bea Okafor")
+    assert body["focus"]["id"] == "wake-outfitter"
+    assert body["street"]["recognise"] == bea
+    page = display.previous.screen_text()
+    assert "Ask Bea about it" in page and "[,] Nurse Bea Okafor" in page
+    # The local view cancels any simultaneous walk. From here even E
+    # cannot issue a talk intent across the gap.
+    stop = [Frame("intent", {"name": "walk_stop", "args": {}})]
+    assert display.key(",", now + .1) == stop and display.observing == bea
+    assert display.key("e", now + .2) == stop
+    player = game.core.characters.players[session.player_id]
+    player.progress.setdefault("told", {})["okafor"] = ["finger"]
+    game.step(2)
+    after = view(game, caller)["street"]
+    assert "Bea held on too." in after["direction"] and "recognise" not in after
+
+
 def test_4_offer_the_key_where_it_works(ward: ContentTree) -> None:
     game = HeadlessServer(ward, character_state={})
     caller = game.connect()
@@ -311,9 +347,10 @@ def test_4_offer_the_key_where_it_works(ward: ContentTree) -> None:
 
 def test_4_all_directions_fit_all_keymaps_on_the_smallest_call(ward: ContentTree) -> None:
     script = ward.scripts["wake-opening"]
-    bad = replace(script.signs[0], focus="pension-desk", lines=("x" * 21, "{missing_key}"),
+    bad = replace(script.signs[0], focus="pension-desk", ask="Missing nurse", lines=("x" * 21, "{missing_key}"),
                   region=replace(script.signs[0].region, x=-1))
     errors = str(validate(replace(ward, scripts={script.id: replace(script, signs=(bad,))})))
     assert "rectangle inside the hall" in errors
     assert "unknown fixture 'pension-desk'" in errors
+    assert "unknown face 'Missing nurse'" in errors
     assert "20 at most" in errors and "unknown key" in errors

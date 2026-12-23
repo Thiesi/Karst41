@@ -20,6 +20,18 @@ def period(tick: int, zone: str) -> int:
     return (tick + crc32(zone.encode()) % GLANCE) // GLANCE
 
 
+def recognise(body: dict[str, Any], name: str) -> bool:
+    """Let a sign point to a face, never reveal someone beyond direct sight."""
+    street = body.get('street')
+    if not street or not (faces := street.get('people')):
+        return False
+    for person in body.get('nearby', ()):
+        if person['name'] == name and person['id'] in faces:
+            street['recognise'] = person['id']
+            return True
+    return False
+
+
 def watch(content: ContentTree, zone: ZoneInstance, actor: Actor, tick: int,
           nearby: list[dict[str, Any]], street: dict[str, Any], direct: set[str],
           told: Mapping[str, Sequence[str]] | None = None) -> None:

@@ -5,7 +5,7 @@ from math import ceil
 from typing import Any
 
 from karst41.content.loader import ContentTree
-from karst41.server.views import presentation
+from karst41.server.views import by_street, presentation
 from karst41.server.world.actors import Actor
 from karst41.server.world.exits import DepartureHolds, Travel, schedule, TRAM_INTERVAL_SECONDS, TRAM_RIDE_SECONDS
 from karst41.server.world.on_foot import Sign, Walk, wayfinding
@@ -52,7 +52,7 @@ def recognise(tree: ContentTree, zone: str, body: dict[str, Any],
     """Pick someone out *among* the faces already published to this caller."""
     look = tree.looks.get(zone)
     street = body.get('street')
-    if not look or not look.rounds or not street or not (faces := street.get('people')):
+    if not look or not look.rounds or not street or not street.get('people'):
         return
     for sheet in look.rounds:
         name = tree.npcs[sheet.worker].name
@@ -66,10 +66,8 @@ def recognise(tree: ContentTree, zone: str, body: dict[str, Any],
             if not any(arrival.title == post and arrival.goals == ((x, y),)
                        for (x, y, _), (post, _) in zip(look.people[name].stops, sheet.posts, strict=True)):
                 continue
-        for other in body['nearby']:
-            if other['name'] == name and other['id'] in faces:
-                street['recognise'] = other['id']
-                return
+        if by_street.recognise(body, name):
+            return
 
 
 LAST_CALL_SECONDS = 10  # Terminal UI §11, also the length of the row of lamps.

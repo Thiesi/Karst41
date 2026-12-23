@@ -350,11 +350,7 @@ def build(actor: Actor, zone: ZoneInstance, perception: Perception, content: Con
             if result['street'].get('sheet'):
                 table = looks.under_hand(look, actor.position, told)
                 if table and table.ask:
-                    faces = result['street'].get('people', {})
-                    for person in nearby:
-                        if person['name'] == table.ask and person['id'] in faces:
-                            result['street']['recognise'] = person['id']
-                            break
+                    by_street.recognise(result, table.ask)
             _light_signs(zone, content, actor.position, body_visible, result)
         # A second immutable legend keeps the no-look form byte-identical.
         # Neither the glyphs nor these material facts change as we move.

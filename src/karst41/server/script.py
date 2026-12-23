@@ -68,6 +68,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.danger import TRAINING, holds, released
 from karst41.server.loop import TickContext
 from karst41.server.sessions import Session
+from karst41.server.views import by_street
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
 SCRIPT_ID = "wake-opening"
@@ -793,6 +794,8 @@ class Opening:
                     continue
             if sign.region.contains(avatar.actor.position) and flags.issuperset(sign.when):
                 street["direction"] = [resolve_keys(line, keymap) for line in (sign.heading, *sign.lines)]
+                if sign.ask and not street.get("recognise"):
+                    by_street.recognise(body, sign.ask)
                 if (("down" in sign.when or "passed" in sign.when)
                         and held and (strip := held.punches())):
                     street["range_copy"] = strip

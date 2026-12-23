@@ -658,12 +658,7 @@ class ZoneSimulation:
     def visit(self, body: dict[str, Any], sign: str, reader: str) -> None:
         """At the sign pick out a familiar face only among the ones already on the glass."""
         body["lesson"].update(text="At " + sign + "  Esc clears", short="At " + sign, visit=True)
-        people = body["street"].get("people", {})
-        name = self.world.content.dialogue[reader].name
-        for other in body["nearby"]:
-            if other["name"] == name and other["id"] in people:
-                body["street"]["recognise"] = other["id"]
-                return
+        by_street.recognise(body, self.world.content.dialogue[reader].name)
 
     def journey(self, session: Session, avatar: Avatar, body: dict[str, Any], trip: Bookmark) -> None:
         """Fill an empty address slot from the same visited chart as M, G.
