@@ -73,6 +73,8 @@ or give a neighbour access to your file.
 | [Reed and Tack](walk-eleven.md) | Two desks, two answers from Lost property and a song that comes back. |
 | [ace and Awl](walk-twelve.md) | A delivery before Vesper, a lost shoe and two versions of the same handoff. |
 | [Blue and Gold](walk-thirteen.md) | Two cups, a worn shoe, a missing wage and two ways back to the bed. |
+| [Plum and Mint](walk-fourteen.md) | Two workers in the Ledger, a stitch each in the lobby and a second attempt to earn a wage. |
+| [Tallow](walk-fifteen.md) | Three booths at the Halo, a dance at Central and a song that comes back at the bedside. |
 
 These are developer walks through the actual native door. I steered
 by reading the terminal. They establish what could happen and what

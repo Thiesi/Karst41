@@ -169,6 +169,47 @@ def test_2b_a_long_title_is_cut_at_a_whole_word_and_no_threat_word_drops(content
     assert WIDE_HANDLE.text in top or 'HUNTED' in top
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_the_name_on_the_band_follows_the_body(content, sector_views, size):
+    model = display(content, *size)
+    facts = {"safety": "pocket", "name": "No. 0247"}
+    street = zone_with(content, size, facts)
+    model.receive(Frame("view", {"rev": 1, "kind": "zone", "body": street}), 1)
+    kind, body = page("wake", sector_views, "pocket")
+    body["body"]["_draft"] = "Practice"
+    model.receive(Frame("view", {"rev": 2, "kind": kind, "body": body}), 1)
+    top = header_row(model)
+    assert "No. 0247" in top and "Practice" not in top and WIDE_HANDLE.text not in top
+    street["me"]["name"] = "Lamp界"
+    model.receive(Frame("view", {"rev": 3, "kind": "zone", "body": street}), 1)
+    for rev, view in enumerate(("talker", "lattice", "dead", "text"), 4):
+        kind, body = page(view, sector_views, "pocket")
+        model.receive(Frame("view", {"rev": rev, "kind": kind, "body": body}), 1)
+        top = header_row(model)
+        assert "Lamp界" in top and "No. 0247" not in top and WIDE_HANDLE.text not in top
+        assert display_width(top) == size[0]
+    kind, body = page("wake", sector_views, "pocket")
+    body["body"].pop("body_safety")
+    model.receive(Frame("view", {"rev": 8, "kind": kind, "body": body}), 1)
+    top = header_row(model)
+    assert "Lamp界" not in top and WIDE_HANDLE.text in top
+
+
+def test_a_long_wristband_gives_way_to_all_the_threats(content):
+    name = "界" * 12
+    for size in SIZES:
+        model = display(content, *size)
+        facts, words = STATES["all"]
+        street = zone_with(content, size, {**facts, "name": name})
+        model.receive(Frame("view", {"rev": 1, "kind": "zone", "body": street}), 1)
+        body = {"title": "Registration at the kitchen", "lines": ["x"]}
+        model.receive(Frame("view", {"rev": 2, "kind": "text", "body": body}), 1)
+        top = header_row(model)
+        assert all(word in top for word in (*words, "Registration")), top
+        assert top.count("界") == (0 if size[0] == 80 else 12), top
+        assert display_width(top) == size[0]
+
+
 LEGACY = {
     'truce': ['CONTESTED─TRUCE─PvP G5+'],
     'pvp': ['CONTESTED', 'PvP G5+'],

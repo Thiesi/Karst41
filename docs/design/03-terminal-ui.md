@@ -13,6 +13,13 @@ Read the [branch rules and limits](../experiment/adoption.md) with
 this document. They leave the terminal floor and reserved corner
 intact.
 
+Across the illustrated pages the right side of the header can carry
+the name on your band. Use the same name or gurney number as the
+last street view, never an unfinished name in a prompt. A new
+connection or a Wake without a body drops the name. The BBS handle
+can appear when the band has no name. Leave out this field if the
+title's first word or a safety or threat word needs the space.
+
 At Central Tram Hub or on Clinic Row, M then R opens the public
 staff rounds. R also works from the local directory and the Hub
 ticket office. Up/Down or a number selects a post. Enter starts an

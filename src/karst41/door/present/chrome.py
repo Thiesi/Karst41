@@ -97,13 +97,16 @@ def header(buffer: CellBuffer, layout: Layout, paint: Paint, left: list[tuple[st
         return display_width(' '.join(text for text, _ in entries))
 
     gap = 2
+    if notice or (right and right[0][1] == 'panel_label'):
+        fixed = [entry for entry in shown[1:] if not optional(entry)]
+        least = zone_cut(zone, display_width(zone_minimum(zone))) if zone else ''
+        used = width_of([*([(least, '')] if least else []), *fixed])
+        if not notice and used + gap + width_of(right) > area.width:
+            right = right[1:]  # Give up the name before a warning or title.
     if notice:
         # The notice replaces the clock, so the header runs to one frame cell
         # before the corner (#261: 78 inside at 80x24, `─┐` closing it).
         area = Rect(area.x, area.y, layout.width - 2 * area.x, area.height)
-        fixed = [entry for entry in shown[1:] if not optional(entry)]
-        least = zone_cut(zone, display_width(zone_minimum(zone))) if zone else ''
-        used = width_of([*([(least, '')] if least else []), *fixed])
         text = clean_text(notice[0])
         if display_width(text) > area.width - used - gap:
             gap = 1

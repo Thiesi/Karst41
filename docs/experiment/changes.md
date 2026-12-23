@@ -2689,3 +2689,13 @@ on Sodium Row with a second caller in the pit. Or raise two brass
 rods at the Ledger doors and listen in the Plaza. All three send
 one answer down the wire, with the amount of trace really added.
 The street doesn't get a name, an order or a trace reading.
+
+## What you just signed
+
+As Tallow I kept getting called Wick. One name was on the band
+and the other was the account at the BBS. The number can now
+follow you into the record. Type in a name and watch the number
+stay put until the body comes back. Next time you see a page in
+the Lattice, there's your name, just where you left the number.
+A long name can give up its space for a warning. The account
+handle still has a place on the character sheet.

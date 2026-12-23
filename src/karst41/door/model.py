@@ -48,7 +48,7 @@ class Display:
         self.context = Context()
         self.body_safety: str | None = None
         self.header_facts: dict[str, Any] = {}
-        """The last zone view's threat facts; page headers repeat them (#316 batch 2b)."""
+        """Threat facts and the name on the last body's band (UI 2)."""
         self.kind = "text"
         self.body = title()
         self.revision = 0
@@ -122,6 +122,7 @@ class Display:
             self.directions = None
         if frame.type == "welcome":
             self.street_id = ''
+            self.header_facts.pop("name", None)
             self.observing = None
             self.connected = True
             self.release_seen = None  # #253: a new connection starts with no stamp; the server re-sends.

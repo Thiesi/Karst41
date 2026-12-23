@@ -660,6 +660,27 @@ Focused reruns overlap. These are counts of checks within each run.
   Ledger I checked failure to commit and then a successful retry.
   No message for a failed switch and separate answers on success.
 
+### The name you give the desk
+
+* I put the last name or gurney number received from the service
+  across the top of the illustrated pages. The unsigned name on
+  the page below can still change. In tests I used a wide name,
+  left a Wake, and made every warning appear at once. The long
+  name made way for them at the small size.
+* The first group passed 317 checks and failed six. All six were
+  the older P5 illustrations of the Core, still showing the old
+  plugs, margins and the invitation to use E without an action.
+  The example starts on the wire without a street view and keeps
+  the BBS name. I updated these six alone. I compared 25,560
+  cells with the files in `cbf8c355`, including attributes and
+  colours. Changes were confined to unlettered block work at the
+  contacts and in the margins, plus the key line. All labels,
+  the runner, the side panel, the header and the three lower
+  rows of the field were unchanged. I checked the small 16-colour
+  and large true colour illustrations in the offline BBS terminal.
+  All 323 name, Wake, header, firing and screen checks passed
+  together on the repeat.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

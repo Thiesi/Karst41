@@ -33,8 +33,8 @@ def flow(lines: list[object], width: int) -> list[str]:
     return out
 
 
-FACTS = ('truce', 'heat_until', 'marked_until', 'hunted')
-"""The zone view's threat facts a page header repeats (UI 2, #316 batch 2b)."""
+FACTS = ('truce', 'heat_until', 'marked_until', 'hunted', 'name')
+"""The zone view's threat facts and wristband for page headers (UI 2)."""
 
 
 def safety(body: dict[str, Any], last_body: str | None = None) -> str:
@@ -305,9 +305,9 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
            whole: set[int] | None = None) -> None:
     """Compose all kinds, including nested Wake and talker menus.
 
-    `facts` are the threat facts of the body's last zone view (`truce`,
-    `heat_until`, `marked_until`, `hunted`): a page header shows them as
-    the zone header does (#316 batch 2b)."""
+    Keep the body's threat facts from the last zone (#316 batch 2b).
+    Use the same name or gurney number here and in the street. Only a
+    delivered view can replace it, never a draft on the naming page."""
     word = safety(body, body_safety)
     chrome.frame(buffer, layout, paint, word, side=kind in ('zone', 'lattice'), flash=flash)
     header_notice = toast if notice_in_header else None
@@ -398,7 +398,7 @@ def render(buffer: CellBuffer, layout: Layout, paint: Paint, kind: str, body: di
         known = {**(facts or {}), **{key: me[key] for key in FACTS if key in me}}
         chrome.header(buffer, layout, paint,
                       [('IN TRANSIT' if 'ride' in body else str(body.get('title', 'Karst')), 'head_zone'), *zone.header_words({**known, 'safety': word})],
-                      [(truncate(handle, layout.header_slots.handle_width), 'panel_label'),
+                      [(truncate(known.get('name') or handle, layout.header_slots.handle_width), 'panel_label'),
                        (str(me.get('clock', '')), 'head_info')], notice=header_notice)
     if kind in ('lattice', 'zone') and not flash and body.get('transition'):
         network.pulse(buffer, layout.divider, paint, body['transition'])
