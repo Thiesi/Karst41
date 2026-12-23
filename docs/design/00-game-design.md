@@ -2085,6 +2085,14 @@ saved invitation, a reminder of the conversation after an exchange,
 or both. This illustration belongs to the paper. It makes no claim
 about a person's location or availability.
 
+G on the saved line can mark a way back to its reader's usual
+place, if you know the way. Only offer this on a paid copy before
+the exchange. Writing never starts travel. Neither does G here.
+Walk the streets and take the crossings yourself. Keep the existing
+priority for danger, work and the first card. At the sign you still
+have to look, walk over and speak. Clear with Esc on the street,
+by saving a different line or after a successful exchange.
+
 | Job | Preparation and field action | Decision and observable result |
 |---|---|---|
 | Vesper's first thing | inspect the stair latch at Block 4; use a 5 s manual release or jack at the adjacent loan terminal for a 3 s flip; both routes are sheltered from NPC fire | carry the package via the longer lit stair or the short dark landing; same 200 chits, 100 XP, explicit +5 to each faction; no moral quiz or surprise duel |

@@ -338,6 +338,12 @@ class Display:
 
     def _lesson_hint(self, body: dict[str, Any], context: list[tuple[str, str]]) -> str:
         lesson, foot = body['lesson'], body.get('on_foot')
+        if self.presentation and lesson.get('visit') and self._observe_key() and (faces := street.choices(body)):
+            first = body['street'].get('recognise')
+            if first not in faces or first != (body.get('focus') or {}).get('id'):
+                name = next((p['name'] for p in body['nearby'] if p['id'] == first == faces[0]), 'people')
+                call = '[,] ' + name
+                lesson = {**lesson, 'text': lesson['short'] + '  ' + call + '  Esc clears', 'short': call}
         walk = ''
         if (foot and foot.get('mark') and not foot.get('reached') and not foot.get('close')
                 and lesson.get('short') and lesson.get('marks') and not street.tactical(body)):
@@ -751,10 +757,11 @@ class Display:
     def _notice_to_header(self, now: float) -> bool:
         """Only declared fields protect prompts and current danger; no inference."""
         shown = self.body.get('body', {}) if self.kind == 'wake' else self.body
+        route = shown.get('objective') or (shown.get('lesson') or {}).get('trip')
         return bool(self.confirm_exit or self.prompt or self.key_prompt
                     or shown.get('me', {}).get('channel') or shown.get('hazards')
                     or not self.notice_hold and (shown.get('exchange_board')
-                                                 or shown.get('objective') and shown.get('street'))
+                                                 or route and shown.get('street'))
                     or (shown.get('target') or {}).get('relation') in ('hostile', '!')
                     or any(line.get('kind') in ('danger', 'combat')
                            and not present_chrome.released(present_chrome.seconds(line), self.danger_release())

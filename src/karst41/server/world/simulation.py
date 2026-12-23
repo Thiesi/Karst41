@@ -22,7 +22,7 @@ from karst41.server.world.movement import direction, move, regenerate
 from karst41.server.world.quilts import Quilts
 from karst41.server.world.registry import World
 from karst41.server.world.exits import DepartureHolds, Travel, permitted, schedule
-from karst41.server.world.city import connections, first_sign, itinerary, overview, page_lines, stops
+from karst41.server.world.city import Bookmark, connections, first_sign, itinerary, overview, page_lines, stops
 from karst41.server.wake import wrapped
 from karst41.content.schema import Exit
 
@@ -80,7 +80,7 @@ class ZoneSimulation:
         self.map_opened: dict[str, int] = {}
         # A bookmark reselects a destination on M. It never advances
         # the walk and never takes the job's movement key.
-        self.bookmarks: dict[str, str] = {}
+        self.bookmarks: dict[str, Bookmark] = {}
         self.arrivals: dict[str, on_foot.Walk] = {}
         self.overlays: dict[str, object] = {}
         self.external_views: dict[str, tuple[str, dict[str, Any]]] = {}
@@ -186,7 +186,7 @@ class ZoneSimulation:
             self.world.zones[target].activate(session.id, tick)
             avatar.travel = None
             self.reset_view(session, avatar)
-            if self.bookmarks.get(session.id) == target:
+            if self.bookmarks.get(session.id) == Bookmark(target):
                 self.bookmarks.pop(session.id)
             self.arrival_hook(session, avatar)
             self.log(session, "You arrive at " + self.world.zones[target].template.meta.name + ".")
@@ -612,10 +612,50 @@ class ZoneSimulation:
             return
         path = itinerary(connections(content, known), avatar.zone, known[cursor])
         if sign := first_sign(content, avatar.zone, path, self.ways(avatar.zone, session)):
-            self.bookmarks[session.id] = path[-1]
+            # Resuming the same trip at M keeps its last street sign.
+            current = self.bookmarks.get(session.id)
+            if not current or current.zone != path[-1]:
+                self.bookmarks[session.id] = Bookmark(path[-1])
             self.start_walk(session, avatar, sign)
 
-    def journey(self, session: Session, avatar: Avatar, body: dict[str, Any], goal: str) -> None:
+    def posted_turn(self, session: Session, avatar: Avatar,
+                    trip: Bookmark) -> tuple[on_foot.Sign, str, bool] | None:
+        """One posted sign, using only visited streets and the caller's own chart."""
+        content = self.world.content
+        known = stops(content, avatar.zone, avatar.seen_zones)
+        if trip.zone not in known or not self.can_guide(session):
+            return None
+        if trip.sign:
+            # A paper can suggest a fixed public sign. No personal drop,
+            # live counter, direction to a body, or unseen part of the ward.
+            look = content.looks.get(trip.zone)
+            if not look:
+                return None
+            memory = avatar.perception.remembered.get(trip.zone, {})
+            final = next((s for s in look.ways + look.familiar
+                          if s[2] == trip.sign and (s in look.ways or s[:2] in memory)), None)
+            if not final:
+                return None
+            if trip.zone == avatar.zone:
+                return on_foot.entrance(final, look.entrances, avatar.actor.position), trip.sign, False
+        path = itinerary(connections(content, known), avatar.zone, trip.zone)
+        sign = first_sign(content, avatar.zone, path, self.ways(avatar.zone, session))
+        if not sign:
+            return None
+        return sign, content.zones[trip.zone].meta.name, len(path) > 2
+
+
+    def visit(self, body: dict[str, Any], sign: str, reader: str) -> None:
+        """At the sign pick out a familiar face only among the ones already on the glass."""
+        body["lesson"].update(text="At " + sign + "  Esc clears", short="At " + sign, visit=True)
+        people = body["street"].get("people", {})
+        name = self.world.content.dialogue[reader].name
+        for other in body["nearby"]:
+            if other["name"] == name and other["id"] in people:
+                body["street"]["recognise"] = other["id"]
+                return
+
+    def journey(self, session: Session, avatar: Avatar, body: dict[str, Any], trip: Bookmark) -> None:
         """Fill an empty address slot from the same visited chart as M, G.
 
         The caller gets a fresh mark in each street. A job, Vantongeren's
@@ -623,20 +663,14 @@ class ZoneSimulation:
         """
         if body.get("objective") or body.get("lesson") or on_foot.interrupted(body):
             return
-        content = self.world.content
-        known = stops(content, avatar.zone, avatar.seen_zones)
-        if goal not in known:
-            return
-        path = itinerary(connections(content, known), avatar.zone, goal)
-        if sign := first_sign(content, avatar.zone, path, self.ways(avatar.zone, session)):
-            title = content.zones[goal].meta.name
-            lead = title + " via " + sign[2] if len(path) > 2 else "To " + title
-            # A personal trip is another address, with the same public
-            # tile, edge arrow and explicit walk key as the first card.
+        if step := self.posted_turn(session, avatar, trip):
+            notice, title, indirect = step
+            via = notice[2]
+            lead = title + " via " + via if indirect else "To " + title
             body["lesson"] = {
                 "text": lead + "  Esc clears", "short": "To " + title,
-                "marks": marked(self.world, avatar.zone, (sign[:2],)).mark_list(),
-                "route": sign[2], "trip": True,
+                "marks": marked(self.world, avatar.zone, (notice[:2],)).mark_list(),
+                "route": via, "trip": True,
             }
 
     def foot_view(self, session: Session, avatar: Avatar, body: dict[str, Any]) -> None:
@@ -646,14 +680,20 @@ class ZoneSimulation:
         keys = keymap.bindings.get("walk_route", ()) if keymap else ()
         if not keys:
             return
-        if goal := self.bookmarks.get(session.id):
-            self.journey(session, avatar, body, goal)
+        if trip := self.bookmarks.get(session.id):
+            if trip.reader and trip.exchange in (self.told_provider(session) or {}).get(trip.reader, ()):
+                self.bookmarks.pop(session.id)
+            else:
+                self.journey(session, avatar, body, trip)
         marks = mark_tiles(body)
         local = self.ways(avatar.zone)
         if marks or local:
             body["on_foot"] = {"key": key_name(keys[0]), "mark": bool(marks)}
             look = self.world.content.looks.get(avatar.zone)
             if marks and (walk := on_foot.marked_walk(avatar.actor, body, look)) and on_foot.at_goal(walk):
+                if (trip and trip.reader and trip.zone == avatar.zone
+                        and (body.get("lesson") or {}).get("trip")):
+                    self.visit(body, trip.sign, trip.reader)
                 # The first press beside a mark can switch E away from
                 # a bystander. Do not keep inviting the same press.
                 stop = self.arrival(session)
@@ -730,7 +770,7 @@ class ZoneSimulation:
             self.follow(session, avatar)
         elif action == "map" or key in ("m", "M"):
             known = stops(self.world.content, avatar.zone, avatar.seen_zones)
-            selected = self.bookmarks.get(session.id, avatar.zone)
+            selected = self.bookmarks.get(session.id, Bookmark(avatar.zone)).zone
             self.maps[session.id] = (known.index(selected if selected in known else avatar.zone), None)
             self.map_opened[session.id] = tick
         elif action == "interact" or key in ("e", "E"):

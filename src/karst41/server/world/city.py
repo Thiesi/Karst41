@@ -2,12 +2,20 @@
 
 import heapq
 import textwrap
-from typing import Any
+from typing import Any, NamedTuple
 
 from karst41.content.loader import ContentTree
 from karst41.content.schema import Exit
 from karst41.server.wake import menu
 from karst41.server.world.on_foot import Sign
+
+
+class Bookmark(NamedTuple):
+    """Where the caller chose to go. A sign and an optional reader and reply."""
+    zone: str
+    sign: str = ""
+    reader: str = ""
+    exchange: str = ""
 
 
 def stops(content: ContentTree, current: str, visited: set[str]) -> list[str]:

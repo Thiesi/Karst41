@@ -1408,6 +1408,7 @@ class Inscription:
     reader: str = ""
     exchange: str = ""
     memory: str = ""
+    address: tuple[str, str] | None = None  # Public directory and sign, never a live person.
 
 
 @dataclass(frozen=True)

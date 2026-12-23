@@ -14,7 +14,7 @@ from karst41.door.present.pictures import Pictures
 from karst41.door.present.screen import render
 from karst41.layout import compute
 from karst41.server.protocol import Frame
-from karst41.server.world.city import connections, first_sign, itinerary, overview, stops
+from karst41.server.world.city import Bookmark, connections, first_sign, itinerary, overview, stops
 from tests.fake_terminal import FakeTerminal
 from tests.world.test_on_foot import Reader
 
@@ -228,7 +228,7 @@ def test_personal_directions_cannot_steal_a_mark_or_start_a_fight() -> None:
                     {"lesson": {"text": "Test"}}, {"target": {"id": "test"}},
                     {"nearby": [{"relation": "!"}]}, {"boarding": "Clinic Row"}, {}):
         body = {"me": {}, **barrier}
-        r.manager.sim.journey(r.session, r.avatar, body, WAKE if barrier else HUB)
+        r.manager.sim.journey(r.session, r.avatar, body, Bookmark(WAKE if barrier else HUB))
         assert body == {"me": {}, **barrier}
 
 

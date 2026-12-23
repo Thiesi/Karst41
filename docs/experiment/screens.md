@@ -113,7 +113,7 @@ pay](awl/difference.png). Then see what [one](ace/drop.png) and
 memories. Follow the [old shoe](blue/shoe.png) or the
 [glove](gold/punch.png). Watch Vesper [take the parcel](blue/hand.png)
 and [change her question](gold/hand.png). Try the two endings
-after [the pen](blue/pen.png).
+after [the signature](blue/finish.png).
 
 [Plum and Mint](walk-fourteen.md) see the same quilt, but each has
 sewn in a different memory. At the Ledger only one gets paid.

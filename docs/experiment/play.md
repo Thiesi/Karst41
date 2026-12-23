@@ -114,6 +114,9 @@ C puts the job to the crew. The others can read it in Q and
 sign with A or decline with X. The person who proposed it uses
 S then Y to start when everyone has signed. After payment, try
 Q then D to see your own copy.
+On the last one, **P** turns it over. Write a line with Enter.
+Try **G** there for directions if you know the way. At the other
+end look for a face with **,** and take the copy over.
 
 ## A persistent local NetBBS door
 

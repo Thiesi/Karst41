@@ -1990,6 +1990,12 @@ class _Validator:
                             or any(not t.strip() or not t.isascii() or not t.isprintable()
                                    for t in (i.line, i.lead))):
                         self.report(*owner, "expected a short id, one 39-cell inscription and a short lead")
+                    if i.address is not None:
+                        place, sign = i.address
+                        look = self.t.looks.get(place)
+                        if (not i.reader or not look or place not in self.t.zones or not sign
+                                or not any(name == sign for _, _, name, _ in look.ways + look.familiar)):
+                            self.report(*owner, f"{i.id}: expected a reader and an existing street sign")
                     if i.reader or i.exchange or i.memory:
                         if (not i.memory.strip() or not i.memory.isascii()
                                 or not i.memory.isprintable() or len(i.memory) > 110):

@@ -19,6 +19,7 @@ from karst41.server.lattice.copies import copies
 from karst41.server.commerce import CommerceMenu
 from karst41.server.sessions import Session
 from karst41.server.wake import menu
+from karst41.server.world.city import Bookmark
 from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
 from karst41.server.clock import TICK_HZ
 from karst41.server.crews import GUARD_SECONDS
@@ -743,6 +744,18 @@ class Panels:
                 return job
         raise ValueError('That copy is unavailable.')
 
+    def invitation(self, session: Session, job: ContractTemplate, note: Inscription) -> Bookmark | None:
+        """The person can be anywhere. Only offer directions to a familiar sign."""
+        if (not note.address or self.written(session.player_id, job) != note
+                or not self.owner.commerce.ready(session)):
+            return None
+        progress = self.game.players[session.player_id].progress
+        if note.exchange in progress.get('told', {}).get(note.reader, ()):
+            return None
+        trip = Bookmark(*note.address, note.reader, note.exchange)
+        avatar = self.sim.avatars[session.user_id]
+        return trip if self.sim.posted_turn(session, avatar, trip) else None
+
     def writing(self, session: Session, panel: Panel) -> dict[str, Any]:
         """A reversible, private annotation. Up and down only preview the words."""
         pid = session.player_id
@@ -776,13 +789,16 @@ class Panels:
         body.update(kind='contracts', illustration=job.illustration, page=1, pages=1,
                     columns=['Up/down    '+str(panel.cursor+1)+'/'+str(len(rows))],
                     actions=[{'key': 'enter', 'label': label}])
+        if self.invitation(session, job, choice):
+            body['actions'] = [{'key': 'enter', 'label': 'fold'}, {'key': 'g', 'label': 'mark route'}]
         return body
 
     def inscribe(self, session: Session, panel: Panel) -> None:
         pid = session.player_id
         job = self.paper(pid, panel.writing)
         choice = job.inscriptions[panel.cursor]
-        if self.written(pid, job) == choice:
+        previous = self.written(pid, job)
+        if previous == choice:
             panel.put_down_pen()
             return
         player = self.game.players[pid]
@@ -790,8 +806,13 @@ class Panels:
         commerce = self.owner.commerce
 
         def committed(success: bool) -> None:
+            if success and previous and previous.address:
+                old = Bookmark(*previous.address, previous.reader, previous.exchange)
+                if self.sim.bookmarks.get(session.id) == old:
+                    self.sim.bookmarks.pop(session.id)
             self.owner.log(pid, 'You write: '+choice.line if success
-                           else 'The line could not be saved. Your old copy stands.')
+                           else 'The line could not be saved. Your old copy stands.',
+                           confirmation=success)
 
         if not commerce.settle(player, {'progress': {**player.progress, 'inscriptions': notes}},
                                commerce.items, commerce.caches, commerce.serial, committed):
@@ -962,6 +983,12 @@ class Panels:
         if panel.writing:
             if key == 'enter':
                 self.inscribe(session, panel)
+            elif key == 'g':
+                job = self.paper(pid, panel.writing)
+                if trip := self.invitation(session, job, job.inscriptions[panel.cursor]):
+                    self.sim.bookmarks[session.id] = trip
+                    self.close(session)
+                    self.sim.log(session, 'You fold the copy. ' + trip.sign + ' goes on your map.')
             return
         if key == 'n' and panel.tab == 'jobs':
             panel.brief, panel.page = '' if panel.brief else selected, 0

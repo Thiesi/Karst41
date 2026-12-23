@@ -528,6 +528,18 @@ The cursor remains independent. Discard the extra composition if
 the picture or the complete text and actions cannot fit together.
 The server still checks the current row, payment and completion.
 
+An inscription can carry an `address` comprising a zone ID and
+one public directory sign there. Use the caller's visited network
+and, for a familiar sign, their own memory of its tile. A validated
+G on the saved line sets a session bookmark. Rebuild the directions
+at every crossing. A private `lesson.visit` marks reaching that
+final sign, even if nobody is there. The server may put the reader
+first using `street.recognise` only by public name in the intersection
+of current nearby entries and directly visible people. No search of
+the actor registry, private identity, follow or remote interaction.
+A successful save uses the same transient confirmation as payment.
+Keep failures and protected notices on their ordinary schedule.
+
 The crew panel may supply a guard's own reading, on foot and in
 direct sight of the guarded body. It is absent for a private or
 inaccessible crewmate or another instance of the Silt. A guard
