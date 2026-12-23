@@ -117,6 +117,10 @@ def test_5_4_all_the_way_back_and_an_interrupted_transfer(duel) -> None:
     assert victim.progress["last_decant"] == before and ammo in commerce.caches[cid]["items"]
     assert commerce.items[other].stack == 2
 
+    from tests.presentation.test_client_foundations import display
+    book = display(engine.content, 132, 50)
+    game.frames_for(two)  # Put the earlier refusal behind us.
+    messages: list[str] = []
     for n, iid in enumerate([ammo, *(i for i in cache["items"] if i != ammo)], 1):
         commerce.propose(two.session, "inv.pickup", {"target": cid, "item": iid})
         message = commerce.outbox[0]["message"]
@@ -131,6 +135,19 @@ def test_5_4_all_the_way_back_and_an_interrupted_transfer(duel) -> None:
         assert bill == saved["player"]["progress"]["last_decant"] == {**before, "recovered": n}
         assert bool(engine.recovery_sign(two.session)) == (n < total)
         assert (cid in saved["caches"]) == (n < total)
+        messages.append(message)
+        for frame in game.frames_for(two):
+            if frame.type in ("log", "toast"):
+                book.receive(frame, n)
+        assert book.toast and book.toast[0] == message and not book.notice_hold
+        assert [line["text"] for line in book.logs] == messages
+        assert all(line.get("id") for line in book.logs)
+    book.key("ctrl-p", total + 1)
+    book.render(total + 1)
+    view = book.layout.viewport
+    history = "\n".join(book.previous.screen_text().splitlines()[view.y:view.bottom])
+    assert "SCROLLBACK" in history and history.count("Picked up ") == total
+    assert history.count("You got it all back.") == 1
     assert reprint.account(bill, engine.content, bill["expires"] + 1, journal=True)[-1] == (
         "You got every last thing back.")
 

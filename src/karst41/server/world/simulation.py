@@ -2,7 +2,7 @@
 
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, Literal
 from collections.abc import Callable, Mapping, Sequence
 
 from karst41.layout import compute as screen_layout
@@ -154,6 +154,17 @@ class ZoneSimulation:
         self.published.pop(session.id, None)
         self.overlays.pop(session.id, None)
         session.needs_full_view = True
+
+    def feedback(self, session: Session, text: str, *, confirmation: bool = False,
+                 channel: Literal["zone", "system"] = "zone",
+                 kind: Literal["system", "reward"] = "system") -> None:
+        """One reply, two surfaces. Both frames travel in the same beat."""
+        session.emit(text, kind=kind, channel=channel, role="chan_zone" if channel == "zone" else "chan_sys",
+                     at=self.clock.now_utc().isoformat())
+        banner: dict[str, Any] = {"text": text, "role": "ui_text", "seconds": 4, "logged": True}
+        if confirmation:
+            banner["kind"] = "confirmation"
+        session.send(Frame("toast", banner))
 
     def log(self, session: Session, text: str, *, kind: LogKind = "system") -> None:
         session.emit(text, kind=kind, channel="zone", role="chan_zone",

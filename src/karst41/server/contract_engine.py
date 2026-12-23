@@ -463,8 +463,7 @@ class Contracts:
         session = self.game.combat.session(pid)
         if session:
             with paced.through(session) if through else nullcontext():
-                self.sim.log(session, text)
-                self.commerce.toast(session, text, confirmation=confirmation)
+                self.sim.feedback(session, text, confirmation=confirmation)
 
     def participant(self, pid: str) -> Participant:
         player = self.game.players[pid]
@@ -1293,7 +1292,7 @@ class Contracts:
                         self.panels.deliver(payout.player, iid)
                         if self.content.contracts[job.template].afterword:
                             message += ' Q then D for your copy.'
-                    self.log(payout.player, message)
+                    self.log(payout.player, message, confirmation=payout.player == player)
                 else:
                     self.log(payout.player, 'The reward could not be saved. Your turn-in remains available.')
             if success:

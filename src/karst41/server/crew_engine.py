@@ -115,8 +115,7 @@ class Crews:
         session = self.session(pid)
         if session:
             with paced.through(session) if through else nullcontext():
-                self.sim.log(session, text)
-                self.chat.toast(session, text)
+                self.sim.feedback(session, text)
 
     def name(self, pid: str) -> str:
         player = self.game.players.get(pid)

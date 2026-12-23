@@ -80,8 +80,7 @@ class Factions:
     def log(self, player: Player, text: str) -> None:
         session = self.game.combat.session(player.id)
         if session:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text)
+            self.sim.feedback(session, text)
 
     def standing_patch(self, player: Player, changes: dict[str, int],
                        mode: str = "propagate") -> dict[str, Any]:

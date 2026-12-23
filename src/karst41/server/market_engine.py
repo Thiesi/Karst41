@@ -66,9 +66,7 @@ class Trading:
     def notify(self, pid: str, text: str, *, own: bool = False) -> None:
         session = self.core.combat.session(pid)
         if session:
-            session.emit(text, kind="system", channel="system", role="chan_sys",
-                         at=self.clock.now_utc().isoformat())
-            self.commerce.toast(session, text, confirmation=own)
+            self.sim.feedback(session, text, confirmation=own, channel="system")
 
     def terminal(self, session: Session, target: str = '', bank: bool = False) -> Any:
         if not isinstance(target, str):

@@ -98,8 +98,7 @@ class Apartments:
     def log(self, player: Player, text: str) -> None:
         session = self.game.combat.session(player.id)
         if session and not session.closed:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text)
+            self.sim.feedback(session, text)
 
     def ready(self, session: Session) -> Player:
         if not self.commerce.ready(session):

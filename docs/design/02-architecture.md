@@ -349,7 +349,7 @@ disconnect rather than assuming that every disconnect is an auth error.
 | delta | rev, base, ops[] | JSON-patch-like ops on the last view; the client falls back to requesting a full view if base does not match |
 | log | lines[] {channel, text, role, at, id?}, replay? | opaque line IDs suppress replay duplicates |
 | prompt | id, kind (key, line), label, max_len | |
-| toast | text, role, seconds | transient banner |
+| toast | text, role, seconds, kind?, price?, logged? | transient banner |
 | bye | reason, text | |
 | pong | t | |
 
@@ -756,6 +756,13 @@ displayed speaker name, and `speaker_role` is its presented class for
 this recipient, never a hidden faction. Reconnect queues historical replay
 before character attachment can emit a new first-entry line, so that
 line is delivered once and after older history.
+
+**Local experiment.** A reply can have both a world line and a
+transient banner. Send the line and banner together in that order.
+Only on that banner set the optional boolean `logged`. It tells an
+updated door to use the matching history entry it just received.
+Keep both frames, the ordinary replay policy and the confirmation
+timer. No notice about a price or the service uses this flag.
 Ambient lines come from one emitter with a
 per-caller rate budget and their own random stream derived per zone
 instance; they never draw from the zone's simulation RNG. Ambient lines

@@ -68,8 +68,7 @@ class Relays:
     def log(self, pid: str, message: str) -> None:
         session = self.game.combat.session(pid)
         if session:
-            self.sim.log(session, message)
-            self.commerce.toast(session, message)
+            self.sim.feedback(session, message)
 
     def near(self, pid: str, rid: str) -> bool:
         relay = self.content.relays.get(rid)

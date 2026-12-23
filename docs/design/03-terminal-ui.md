@@ -612,6 +612,15 @@ speaker and subject. Allow for both memories being present in a save.
   new Wake sees no node notice in its world log in the first five
   minutes; a rule's price notice still shows, because it warns before
   a cost.
+- **Replies** (experiment). A transfer you just made shows for four
+  seconds like your own signature. Keep the keys on a signature or
+  receipt visible while the preceding confirmation is still on
+  screen. A reply already in the world log appears once in Ctrl-P,
+  even when the door also shows the same text in a banner. Each
+  distinct action still gets an entry. Unpaired notices, refusals
+  and price warnings keep their reading time. The person who turns
+  work in gets a short confirmation. Other people paid on the same
+  order get time to read the notice wherever they are.
 
 ### 2.6 The place card
 

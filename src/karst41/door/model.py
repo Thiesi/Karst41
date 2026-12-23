@@ -206,7 +206,7 @@ class Display:
                     # Feedback is never held back; the price returns after it.
                     self.notice_queue.appendleft((self.toast[0], self.toast[1], NOTICE_SECONDS, True))
                 self._show(data['text'], data['role'], data['seconds'], price, now,
-                           confirmation=data.get('kind') == 'confirmation')
+                           confirmation=data.get('kind') == 'confirmation', logged=data.get('logged') is True)
         elif frame.type == "bye":
             self.connected = False
         elif frame.type == "pong":
@@ -735,17 +735,17 @@ class Display:
             self.notice_queue.remove(ordinary)
 
     def _show(self, text: str, role: str, seconds: float, price: bool, now: float, *,
-              confirmation: bool = False) -> None:
+              confirmation: bool = False, logged: bool = False) -> None:
         if self.presentation:
-            self._notice(text, role, seconds, now, price=price, hold=not confirmation)
+            self._notice(text, role, seconds, now, price=price, hold=not confirmation, logged=logged)
         else:
             # The default renderer's toast; a price notice stays its 8 s.
             self.toast = (text, role, now + (max(NOTICE_SECONDS, seconds) if price else seconds))
             self.notice_price = price
 
     def _notice(self, text: str, role: str, seconds: float, now: float, *, price: bool = False,
-                hold: bool = True) -> None:
-        """UI 2.5: one local history entry, separate from the world log.
+                hold: bool = True, logged: bool = False) -> None:
+        """UI 2.5: one history entry per reply.
 
         A notice holds 8 s and until a key. A confirmation of the player's own
         action (`hold` False, #316 7276106667) shows for the server's seconds
@@ -754,11 +754,18 @@ class Display:
         self.notice_started, self.notice_pressed = now, False
         self.notice_price = price
         self.notice_hold = hold
+        self.dirty = True
+        if logged and not price and self.logs:
+            # Paired server feedback only. Never merge by wording alone,
+            # even for two consecutive pickups of the same item.
+            line = self.logs[-1]
+            if (line.get('id') and line.get('kind') in ('system', 'reward')
+                    and line.get('text') == text):
+                return
         if len(self.logs) == self.logs.maxlen:
             self.log_ids.discard(self.logs[0].get('id'))
         self.logs.append({'kind': 'notice', 'channel': 'system', 'text': text,
                           'role': role, '_arrived': now})
-        self.dirty = True
 
     def _expire_notice(self, now: float) -> None:
         if (self.presentation and self.toast is not None and self.notice_price
@@ -794,6 +801,7 @@ class Display:
         return bool(self.confirm_exit or self.prompt or self.key_prompt
                     or shown.get('me', {}).get('channel') or shown.get('hazards')
                     or not self.notice_hold and (shown.get('exchange_board') or shown.get('study')
+                                                 or shown.get('signature') or shown.get('receipt')
                                                  or route and shown.get('street'))
                     or (shown.get('target') or {}).get('relation') in ('hostile', '!')
                     or any(line.get('kind') in ('danger', 'combat')
