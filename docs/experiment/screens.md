@@ -148,6 +148,13 @@ put moments from these three visits together.
 in truecolour. Try the [two hands](gallery.html#finger) after
 you've played through the last job.
 
+## On the first play build
+
+[The nineteenth walk](walk-nineteen.md) follows one visitor at
+120 by 36 in 256 colours. See [the watch](inn/ticket.png), [three
+beats](inn/heel.png), [the view through the grille](inn/hatch.png)
+and [the gurney on the way back](inn/returnrail.png).
+
 ## Working together
 
 Follow [Ash and Rook](walk-nine.md) on their two keyboards. A new

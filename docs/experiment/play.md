@@ -91,7 +91,8 @@ and around the corner. You can try out a body before signing for it.
 | Ctrl-P | Read back the latest exchange. PgUp for earlier pages, V for voices, End to catch up. |
 
 Some controls appear only once you've signed. The street is live while
-you read. Walking gets you close enough to act. It won't take a job,
+you read. Wait for the prompt at the end of a walk before pressing
+**E**. Pressing early can stop you short. Walking won't take a job,
 fire a shot or sign for you. If another person stands in your way,
 take a step round them or wait for them to pass. When two things are
 in reach, read the action line before using E. In menus, follow the

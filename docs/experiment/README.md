@@ -1,5 +1,8 @@
 # Karst 41 • The first evening
 
+[Play the preserved build and see its limits](first-play.md)
+on `experiment/first-play-01` (`92726e9d`).
+
 **Start here to play.** In an interactive UTF-8 terminal, from the
 root of this worktree with Python 3.12 or newer, run
 
@@ -47,6 +50,7 @@ up with you. **Q** then **J** opens the book.
 * [An Operator on the wire and the cost of a new body](walk-sixteen.md)
 * [Rivet at supper and a ride on the last pea](walk-seventeen.md)
 * [Two calls, one tune and four wages](walk-eighteen.md)
+* [On the back of a ticket, on the pinned build](walk-nineteen.md)
 * [Changes in the game and decisions for adoption](adoption.md)
 * [Verification and limits](verification.md)
 * [Development record, including changes to the references](changes.md)

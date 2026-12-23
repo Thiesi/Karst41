@@ -100,6 +100,16 @@ All used separate development data. Nobody else was asked to play.
   the two terminals, 26 and 55 kept, including three examples
   of broken signs or names retained after the fixes.
 
+* [inn](walk-nineteen.md) on the tagged `92726e9d`. New Ghost,
+  Kestrel card, vi, 120 by 36 in 256 colours. Real clock, native
+  stdio door and private NetBBS node. I went out of my way on
+  staff rounds, danced, stopped at the booths, took the four
+  contracts, died, collected everything, got paid and took my
+  paper back to the bar. I walked back to the ward as the gates
+  closed. The replay matched all 298 points I marked while
+  playing. I kept 61 of them and one very short beat between
+  marks. The notes explain how to see it.
+
 ## Native checks with fixtures
 
 These are separate rehearsals. They request an actual local Telnet
@@ -444,6 +454,8 @@ each window. The readings exclude the walks to get there.
 | `1d16df04` | later | 8 | 853 | 22.394 | 34.627 | 42.832 | 65.812 | 20 | 0 |
 | `9d1fd627` | later | 5 | 854 | 13.207 | 29.471 | 45.024 | 76.805 | 13 | 2 |
 | `9d1fd627` | later | 8 | 851 | 25.219 | 54.252 | 79.828 | 113.492 | 149 | 2 |
+| `92726e9d` | later | 5 | 847 | 20.613 | 34.811 | 43.671 | 64.031 | 18 | 4 |
+| `92726e9d` | later | 8 | 848 | 32.225 | 55.755 | 70.599 | 85.826 | 202 | 4 |
 
 * The service measures stepping, including preparing views and
   character writes. There is also work to get the input, encode and
@@ -484,6 +496,28 @@ each window. The readings exclude the walks to get there.
   missed the p99 goal. The host, BBS, accounts, trips and
   walking routines were the same as in the earlier trials. I
   did not control other use of the machine.
+
+* On the [pinned game](first-play.md), the first attempt failed
+  before the first window. Chalk got as far as (15, 4) on Clinic
+  Row. The driver was walking to (77, 2) with arrows. The [stalled
+  terminal](inn/chalk-stop.png) shows an empty Say prompt.
+  The driver never pressed Enter to submit anything. The walk
+  timed out at 120 seconds. No time
+  from that attempt is included in the table.
+* I replayed the failed caller's output and checked the decoder
+  separately. Feed Esc and flush it at 199 ms. The following
+  `[` and `C` can still make a right arrow. Flush at 200 ms
+  or later, then send the same bytes. Esc, bracket and C arrive
+  separately. C on the street opens chat. That's one possible
+  explanation. The recording doesn't establish how the original
+  keystroke arrived or where any delay happened.
+* On a fresh node with the same files, [all eight
+  returned](connected-92726e9d.json) and their records matched
+  on restart. The two windows took 85.08 and 85.20 seconds.
+  Each had four jumps of two clock ticks and no writer pauses.
+  The longest intervals between input checks were 248.243 and
+  214.022 ms. Five and eight both missed the p99 goal. At
+  eight almost one step in four took more than 40 ms.
 
 Keep the one-hour load exercise separate. This is a sample from
 one development machine including a local BBS, with the three
