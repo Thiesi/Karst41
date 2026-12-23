@@ -1034,6 +1034,11 @@ are ordinary text. Arrow navigation cannot move the character.
     from the end as fit (`...Drone 12`, `...Drone 13`). Rows not drawn, such as NEARBY rows cut off by a
     short panel, don't count. A name with no word left to choose uses
     the prefix.
+  - On an experimental street, two staff under one public name
+    can carry bearings. Keep the occupation if it fits beside
+    both arrows. Use the spare cell before the frame and close up
+    the spaces between arrows first. A caller never gets a bearing
+    by sharing someone's name. Danger takes the ordinary rows.
   - **The name row's handle** (2.4 item 7) is optional: it shows whole
     or not at all. If `name · handle` and the grade don't fit, ` · handle`
     is left out and the name and grade stay, as at 80x24. The full handle

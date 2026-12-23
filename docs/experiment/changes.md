@@ -3092,3 +3092,12 @@ close up to the first letter. People, objects and marked routes
 have priority. If there is no space, the original paint stays.
 Danger keeps the full tactical field. No data leaves the door
 and nobody learns a tile that wasn't already on their map.
+
+## Who is playing
+
+On the last walk back up the Row, NEARBY called two people at
+the table “player”. They could have been callers. When two staff
+share a public name, the panel now spends its spare space on the
+occupation and puts the two arrows closer together if necessary.
+You can see both card players and their seats. News keeps its own
+mark. A caller never gets a bearing just by sharing a name.

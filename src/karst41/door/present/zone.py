@@ -628,7 +628,9 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
     others = street.passers(body) if nearby else []
     suffixes: dict[int, str] = {}
-    offsets = street.namesakes(body, others, actors, here)
+    # Staff bearings can use the spare cell before the frame. Reserve
+    # the glyph, its two gutters and the two cells for the relation.
+    offsets = street.namesakes(body, others, actors, here, w - 5)
 
     def neighbour(entry: dict[str, Any], count: int) -> None:
         nonlocal y
@@ -662,8 +664,8 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if display_width(vector) <= 8:
                 suffix = '  ' + vector + suffix
         elif entry['id'] in offsets:
-            suffix = '  ' + offsets[entry['id']] + suffix
-        budget = w - 4 - display_width(suffix)  # 16 cells beside ` ~`.
+            suffix = offsets[entry['id']] + suffix
+        budget = w - (3 if entry['id'] in offsets else 4) - display_width(suffix)
         names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
                       paint("log_danger" if hostile else "panel_text"), "name"))
         suffixes[y] = suffix

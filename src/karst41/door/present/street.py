@@ -334,8 +334,13 @@ def passers(body: dict[str, Any]) -> list[tuple[dict[str, Any], int]]:
 
 
 def namesakes(body: dict[str, Any], others: list[tuple[dict[str, Any], int]],
-              actors: dict[str, dict[str, Any]], here: dict[str, Any] | None) -> dict[str, str]:
-    """Two staff with the same public name. Point out which one has news."""
+              actors: dict[str, dict[str, Any]], here: dict[str, Any] | None,
+              budget: int) -> dict[str, str]:
+    """Two staff with the same public name. Point out which one has news.
+
+    Keep both the occupation and the bearing on one line when possible.
+    A lone 'player' might be mistaken for another caller at the card table.
+    """
     faces = body.get('street', {}).get('people')
     if not here or not faces or len(others) < 2 or tactical(body):
         return {}
@@ -350,10 +355,18 @@ def namesakes(body: dict[str, Any], others: list[tuple[dict[str, Any], int]],
             continue
         actor = actors[n['id']]
         vector = bearing(actor['x'] - here['x'], actor['y'] - here['y'])
-        # The 16 cells for the label must still hold a whole word.
-        word = words.person_word(n['name'])
-        if word and display_width(vector) <= 7 and display_width(word + '  ' + vector) <= 16:
-            offsets[n['id']] = vector
+        if display_width(vector) > 7:
+            continue
+        name = clean_text(n['name']).strip()
+        compact = vector.replace(' ', '')
+        variants = ('  ' + vector, ' ' + vector, ' ' + compact)
+        if compact.startswith(('→', '←', '↑', '↓')):
+            variants += (compact,)
+        offset = next((v for v in variants if display_width(name + v) <= budget), '')
+        if offset:
+            offsets[n['id']] = offset
+        elif (word := words.person_word(name)) and display_width(word + '  ' + vector) <= budget:
+            offsets[n['id']] = '  ' + vector
     return offsets
 
 

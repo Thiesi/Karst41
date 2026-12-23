@@ -1172,6 +1172,19 @@ With the refreshed references, 76 tests passed in 183.44 s.
 That includes the mechanics fingerprint, the two views of a
 Ghost, far signs, roof checks and the street captures.
 
+### Seats at the table
+
+I tried three arrangements against the view from (44, 13) on
+Sodium Row, then checked the same panel standing at (52, 20).
+The working version reads “Card player” in both rows and all
+three sizes. I checked six final screens in the offline NetBBS
+terminal. The smaller panel keeps the E action, the relation at
+the right edge and the direction to the seat eleven places away.
+A fixture puts another caller with the same name on the panel
+beside these two. Only the two staff get the bearings.
+All 78 checks passed in 242.05 s including observations,
+card scenes, orderly directions, beacons and objectives.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In

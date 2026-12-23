@@ -392,6 +392,27 @@ def test_which_orderly_has_news() -> None:
     assert nearby.count('Sablier orderly ~') == 2
 
 
+def test_a_pair_of_card_players_and_a_caller_with_the_same_name() -> None:
+    body = crowd_on_the_corner()
+    here = body['actors'][0]
+    for i, dx in enumerate((5, 11)):
+        body['nearby'][i].update(name='Card player', **{'class': 'service'})
+        body['actors'][1+i].update(x=here['x'] + dx, y=here['y'] + 5)
+    body['nearby'][3].update(name='Card player', **{'class': 'caller'})
+    body['nearby'][0]['speech'] = True
+    paint = brush()
+    for w, h in ((80, 24), (132, 50)):
+        layout = compute(w, h)
+        buf = CellBuffer(w, h)
+        zone.panel(buf, body, layout, paint)
+        rows = [line[layout.side.x:layout.side.right].rstrip() for line in buf.screen_text().splitlines()]
+        assert '"☻ Card player →5 ↓5 ~' in rows
+        assert ' ☻ Card player →11↓5 ~' in rows
+        assert ' ☻ Card player ~' in rows
+        assert all(line[layout.side.right:] == ' ' * (w - layout.side.right)
+                   for line in buf.screen_text().splitlines())
+
+
 def test_a_long_title_no_longer_shows_the_next_person_instead() -> None:
     body = crowd_on_the_corner()
     body['nearby'][1]['name'] = 'Dr. Ilse Vantongeren'
