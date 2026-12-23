@@ -2654,3 +2654,24 @@ E makes the crossing. Look at the new bank of wires to see which
 way to go next. One arrow goes one link. Stop anywhere. The
 direction comes from the same public choices you can actually
 take. You can still go looking for that other phone.
+
+## The red stamp
+
+Tallow had a pistol with six metres of reach. Two machines left
+the street as far as I could see. I found them together again,
+each at ten percent. Had I hit the same one
+twice? When it disappeared from the sights, was it dead?
+
+One machine at a time now tips over in the sights. Its foot is
+a red rubber stamp. When the machine reaches the edge of its
+patrol it turns on you with a hot red eye. Try it on a narrow
+terminal too. Look for FLEEING and STANDS FAST, and watch the
+bearing. If you see it go, you can get one last impression of
+the rubber. The machine is still a threat.
+
+I first had the picture under the name of the gun. It looked
+like something you could equip. I moved it above IN HAND and
+brought the rounds and weapon down to the next shot. Both sizes
+of drawing fit there on a tall enough terminal. The street always
+gets the full floor in a fight. The machine makes the same choices
+as before. Its decision to pull away can come after the hit.

@@ -215,6 +215,20 @@ class Meeting:
 
 
 @dataclass(frozen=True)
+class Pursuit:
+    """One local machine in three attitudes, each a separate small packet."""
+
+    level: Picture
+    retreat: Picture
+    cornered: Picture
+    lost: str
+
+    @cached_property
+    def sheets(self) -> dict[str, dict[str, dict[str, Any]]]:
+        return {p.id: album({p.id: p}) for p in (self.level, self.retreat, self.cornered)}
+
+
+@dataclass(frozen=True)
 class Look:
     """Entities 1.21; no scene, place, light or disclosure policy here."""
 
@@ -262,6 +276,8 @@ class Look:
     """A pair of hanging lights for the outside margins of a quiet indoor plan."""
     cutaways: tuple[Picture, ...] = ()
     """Close views delivered individually, only in their observation rectangles."""
+    sights: dict[str, Pursuit] = field(default_factory=dict)
+    """By NPC template, only for selected machines in this street."""
 
     @cached_property
     def sheets(self) -> dict[str, dict[str, dict[str, Any]]]:

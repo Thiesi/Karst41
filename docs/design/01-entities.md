@@ -921,6 +921,14 @@ A look, one per zone, keyed by zone id:
 | names | tile id to text | what a tile is here (`cover-2`: `barrels`), used by HERE |
 | ambient | list of text | the place's ambient lines (UI 2.5; voice rules apply) |
 
+**Local experiment only.** A look's optional `sights` maps an
+undisguised street drone template to three distinct public drawings
+and one short `lost` line. The line fits 66 printable cells. Each
+of `level`, `retreat` and `cornered` is an unlettered `sight-`
+picture in two sizes, 20 by 8 and 20 by 4, with up to 24 inks.
+The current target can supply one drawing to this viewer. No new
+actor attribute, clock or saved state.
+
 Places (named parts of a zone with a fixed camera) and scenes (lights
 and set pieces at eye level) are drafts for the scene track (V3, issue
 #68) and not part of this record yet.

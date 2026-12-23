@@ -431,6 +431,14 @@ TARGET and the pinned vitals.
    right-aligned on their name row in the warning role, and the name is
    cut first. NPC rows never show it, so a Warden, a Sable enforcer or a
    cover can't be told apart by it.
+   - **Local experiment pending adoption.** A selected street
+     machine can fill a gap above IN HAND. A warning takes
+     precedence. Only a clear view of an undisguised hostile
+     permits the picture. FLEEING and STANDS FAST take the place
+     of the heading during a retreat from you and at the limit
+     where it fights again. Keep the bearing at both sizes.
+     The machine can leave your sight with a line in the combat
+     log. Never give its new position in that line.
    - **WEAPON** (only while you are drawn) follows TARGET: the weapon's
      name with `DRAWN` right-aligned in the warning role, bold. The name
      is cut first and `DRAWN` never is. Its rows are reserved before

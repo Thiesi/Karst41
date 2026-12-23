@@ -265,7 +265,7 @@ class Combat:
         truce_warning = f"Truce: {self.content.factions[keeper].short} answers" if keeper else ""
         if len(truce_warning) > TARGET_WARNING_WIDTH:
             truce_warning = truce_warning.removeprefix("Truce: ")
-        return {"id":target.id, "name":presentation.name(target, actor, self.content), "handle":target.handle,
+        view = {"id":target.id, "name":presentation.name(target, actor, self.content), "handle":target.handle,
             "faction": shown_class.title() if hidden or neutral_npc else target.faction or "Freelance",
             "class": shown_class, "jacked": target.stance == "jacked",
             "name_role": presentation.role(target, actor, self.content, legacy_role),
@@ -277,6 +277,34 @@ class Combat:
             "warning":"Protected" if not self.legal(actor,target) else "Obscured; no clear shot" if obscured
                 else "Firing marks you" if self.would_mark(actor, target,
                     indirect=bool(target.behaviour.get("player_drone"))) else truce_warning}
+        # S42. Only the current line of sight can put a machine in the
+        # sights. Never supply its drawing from a relay or through a wall.
+        if (not hidden and not obscured and not view["warning"] and view["relation"] == "hostile"):
+            view.update(self.study(actor, target))
+        return view
+
+    def study(self, actor: Actor, target: Actor) -> dict[str, Any]:
+        """Only for an unmasked, visible hostile. Its retreat is a tell in
+        our own fight. No target, health threshold or tether on the wire.
+        """
+        look = self.content.looks.get(actor.zone)
+        sight = look.sights.get(target.behaviour.get("template")) if look and target.kind == "npc" else None
+        if not sight:
+            return {}
+        pose, motion = sight.level, ""
+        if self.falling_back(actor, target):
+            if self.game.npcs.leashed(target):
+                pose, motion = sight.cornered, "STANDS FAST"
+            else:
+                pose, motion = sight.retreat, "FLEEING"
+        return {"pose": pose.id, "sheet": sight.sheets[pose.id], "motion": motion}
+
+    @staticmethod
+    def falling_back(actor: Actor, target: Actor) -> bool:
+        return bool(target.kind == "npc" and target.target == actor.id
+                    and target.behaviour.get("state") == "flee"
+                    and target.behaviour.get("powered") is not False
+                    and not target.behaviour.get("interlock_diversion"))
 
     def sight_time(self, actor: Actor, tick: int) -> tuple[bool, int, int, int, bool]:
         """Only this body's clocks (game 5.3). No opponent timer on the wire."""

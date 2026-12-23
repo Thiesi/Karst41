@@ -704,7 +704,18 @@ class Npcs:
                 destinations = [ex.tile for ex in zone.template.meta.exits] + [o.spec.tile for o in zone.objects.values() if o.spec.kind == "vat"]
                 destinations.sort(key=lambda p: (distance(actor.position, p)-distance(target.position, p), p))
                 away = (actor.x + (1 if actor.x >= target.x else -1), actor.y + (1 if actor.y >= target.y else -1))
+                # Only the player who is watching this machine can see
+                # it break contact. No bearing or pursuit beyond sight.
+                lost = ""
+                if (target.kind == "player" and target.target == actor.id
+                        and (look := self.content.looks.get(zone.id))
+                        and (study := look.sights.get(template.id))
+                        and not presentation.covered(actor, target, self.content)
+                        and self.combat.visible(target, actor)):
+                    lost = study.lost
                 step_toward(actor, zone, destinations[0] if destinations else away, tick, avoid=avoid)
+                if lost and not self.combat.visible(target, actor):
+                    self.combat.log(target, lost, about=actor)
                 return
             arm = weapon(self.content, template)
             if arm and self.combat.visible(actor, target) and distance(actor.position, target.position) <= (1.5 if arm.melee else arm.range):

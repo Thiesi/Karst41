@@ -1,13 +1,17 @@
 """Game 5.3 and UI 2. Fight the drones without cycling into Rasa Ivey."""
 
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from karst41.content.loader import ContentTree, load_content
+from karst41.content.validate import validate
 from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
 from karst41.server.rules import combat as rules
+from tests.character_helpers import create, place
 from tests.presentation.budget import Caller
 
 
@@ -199,3 +203,89 @@ def test_5_3_clock_and_quick_key_do_not_guess(street: ContentTree) -> None:
     assert before["action"] == "F aim/fire"
     engine.world.actors[actor.target].cooldowns["combat"] = now + 50
     assert engine.sight(actor, session, c.display.body, now) == before
+
+
+@pytest.mark.parametrize("w,h,tier", [(80, 24, "16"), (120, 36, "256"), (132, 50, "truecolor")])
+def test_5_5_watch_a_machine_turn_at_its_post(street: ContentTree, w: int, h: int, tier: str) -> None:
+    c = runner(street, w, h, tier)
+    play(c)
+    play(c, "tab", 2)
+    core, me = c.game.core, c.avatar.actor
+    unit = core.world.actors[me.target]
+    study = street.looks[me.zone].sights[unit.behaviour["template"]]
+    unit.health = 4
+    unit.target = me.id
+    home = unit.position
+    unit.behaviour.update(mission="sample", mission_roster=[me.id], leash=home, phase=0)
+    # Low health alone doesn't select a pose. Let the NPC decide.
+    assert core.combat.target_view(me)["pose"] == study.level.id
+    play(c, ticks=5)
+    assert unit.position != home and unit.behaviour["state"] == "flee"
+    assert not core.npcs.leashed(unit)
+    for pic, title in ((study.retreat, "FLEEING"), (study.cornered, "STANDS FAST")):
+        target = c.display.body["target"]
+        assert target["pose"] == pic.id and target["sheet"] == study.sheets[pic.id]
+        assert "leash" not in target and "mission" not in target
+        screen = c.display.previous.screen_text()
+        assert title in screen and "10%" in screen and "Tab threats" in screen
+        rows = [r[-23:-1] for r in screen.splitlines()]
+        assert any(title in r and "←" in r for r in rows)
+        # No illustration at the floor. An entire pose above the shot clock otherwise.
+        art = sum(any(ch in r for ch in "▀▄") for r in rows)
+        assert art == {24: 0, 36: 4, 50: 8}[h]
+        if art:
+            hand = next(i for i, row in enumerate(rows) if "IN HAND / 50 left" in row)
+            assert all(i < hand for i, row in enumerate(rows) if "▀" in row or "▄" in row)
+            assert "Sidearm" in rows[hand + 1] and c.display.body["aim"]["action"] in rows[hand + 2]
+        if pic is study.retreat:
+            play(c, ticks=16)
+    assert core.npcs.leashed(unit) and "Too far" in screen
+    assert not any(m["text"] == study.lost for m in c.display.logs)
+
+
+def test_5_4_lost_sight_is_local_and_never_guesses_where_it_went(street: ContentTree) -> None:
+    c = runner(street, 120, 36)
+    core, me = c.game.core, c.avatar.actor
+    friend = c.game.connect({"user_id": 2, "handle": "Other界", "node_name": "P2"})
+    create(c.game, friend, name="Other界", card="none")
+    place(c.game, friend, me.zone, (103, 10))
+    other = core.characters.sim.avatars[friend.session.user_id].actor
+    play(c, "tab", 2)
+    unit = core.world.actors[me.target]
+    study = street.looks[me.zone].sights[unit.behaviour["template"]]
+    unit.target = me.id
+    unit.health = 4
+    unit.behaviour.update(state="flee", mission="sample", mission_roster=[me.id], leash=unit.position)
+    other.target = unit.id
+    assert core.combat.target_view(other) is None
+    unit.behaviour["mission_roster"].append(other.id)
+    assert core.combat.target_view(other)["motion"] == ""
+    assert core.combat.target_view(me)["motion"] == "FLEEING"
+    # The other body is closer. Keep this the first caller's mission
+    # so the machine doesn't switch targets when it next evaluates.
+    unit.behaviour["mission_roster"].remove(other.id)
+    core.world.enter(me, me.zone, (111, 11))
+    assert core.combat.visible(me, unit)
+    play(c, ticks=11)
+    assert not core.combat.visible(me, unit)
+    assert not c.display.body.get("target")
+    assert [m["text"] for m in c.display.logs].count(study.lost) == 1
+    assert all(m["text"] != study.lost for m in friend.session.log_ring)
+    unit.behaviour["mission_roster"].append(other.id)
+    assert core.combat.target_view(other)["pose"] == study.level.id
+
+
+def test_1_21_sights_need_three_safe_poses_of_a_street_machine(street: ContentTree) -> None:
+    tree = deepcopy(street)
+    look = tree.looks["terraces-blocks"]
+    study = look.sights["npc-maintenance-drone"]
+    damage = replace(study.cornered, small=study.cornered.small[:-2])
+    tree.looks[look.id] = replace(look, sights={"npc-maintenance-drone": replace(study, lost="界" * 33)})
+    assert not validate(tree)
+    tree.looks[look.id] = replace(look, sights={"npc-maintenance-drone": replace(study, lost="界" * 34)})
+    assert any("losing contact" in problem.message for problem in validate(tree))
+    tree.looks[look.id] = replace(look, sights={
+        "missing-machine": replace(study, lost="cursor\x1b", cornered=damage, retreat=study.level)})
+    errors = " ".join(map(str, validate(tree)))
+    for issue in ("undisguised street drone", "losing contact", "three distinct poses", "20 by 4"):
+        assert issue in errors, errors

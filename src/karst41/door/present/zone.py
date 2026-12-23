@@ -620,7 +620,9 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         other = shown.get(target.get('id'))
         self = next((a for a in shown.values() if a.get('role') == 'player_self'), None)
         direction = street.bearing(other['x'] - self['x'], other['y'] - self['y']) if self and other else ''
-        section(truncate(("TARGET  " + direction).strip(), w - 3),
+        label = target.get('motion') or 'TARGET'
+        gap = '  ' if display_width(label + direction) + 2 <= w - 3 else ' '
+        section(truncate((label + gap + direction).strip(), w - 3),
                 "log_danger" if target.get("warning") or target.get("relation") == "hostile" else "key_text")
     elif target or not live:
         section("TARGET")
@@ -709,8 +711,20 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             if member.get('beacon') and route:
                 line("→ " + word_prefix(route, w - 3), "key_text")
     if aiming and y < limit:
-        rounds = aiming.get("rounds")
-        if me.get("weapon") and me["weapon"] != "None" and y < limit - 2:
+        armed = me.get("weapon") and me["weapon"] != "None" and y < limit - 2
+        spare = limit - 1 - y - (2 if armed else 0)
+        if target and (pose := target.get('pose')) and spare >= 4:
+            # Keep the machine above IN HAND. Leave the weapon, ammunition
+            # and shot clock together, even on the first frame of a retreat.
+            pages = paint.pictures.page(pose, target.get('sheet'))
+            shape = pages.whole(pose, w, spare)
+            if shape:
+                left = x + (w - shape.width) // 2
+                top = y + (spare - shape.height) // 2
+                pages.draw(buffer, pose, Rect(left, top, shape.width, shape.height))
+                y += spare
+        if armed:
+            rounds = aiming.get("rounds")
             section("IN HAND" + (" / " + truncate(rounds, 4) + " left" if rounds else ""), "key_text")
             line(me["weapon"], "panel_text")
         if y < limit:

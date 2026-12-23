@@ -315,6 +315,23 @@ def validate_places(tree: ContentTree, report: Callable[[str, str, str], None]) 
                                 continue
                             if light_distance(paint.palette.style(sign.role).fg, bg) < BAND_STEP:
                                 report('looks', zid, f'{tier}/{variant}: sign contrast fails against wall face')
+        for template, study in look.sights.items():
+            npc = tree.npcs.get(template)
+            if not npc or not npc.drone or npc.training or npc.presents:
+                report('looks', zid, 'a sight needs an undisguised street drone')
+            if (not study.lost.strip() or not study.lost.isprintable() or sum(map(display_width, study.lost)) > 66
+                    or '—' in study.lost or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', study.lost, re.I)):
+                report('looks', zid, 'a sight needs a line of up to 66 cells for losing contact')
+            poses = study.level, study.retreat, study.cornered
+            if len({pic.id for pic in poses}) != len(poses):
+                report('looks', zid, 'a sight needs three distinct poses')
+            for pic in poses:
+                if (not pic.id.startswith('sight-') or pic.id in tree.pictures or problems_with(pic)
+                        or pic.schema != s.CONTENT_SCHEMA or pic.foreground or pic.cutout
+                        or pic.lettering or pic.small_lettering or len(pic.inks) > 24 or pic.night
+                        or len(pic.rows) != 16 or len(pic.rows[0]) != 20
+                        or len(pic.small) != 8 or len(pic.small[0]) != 20):
+                    report('looks', zid, 'a sight needs an unlettered study at 20 by 8 and 20 by 4')
         if p := look.pendants:
             if (not p.id.startswith('pendants-') or p.id in tree.pictures or problems_with(p)
                     or p.schema != s.CONTENT_SCHEMA or p.foreground or p.cutout
