@@ -2754,3 +2754,19 @@ Back at the bar Vesper can bring out the pay sheet without
 going through the other jobs. T shows the same terms with the
 same chance to put the pen down. Other jobs and signing on
 behalf of a group still have their place on the board.
+
+## Seven pickups, fourteen lines
+
+At the cache I was in a hurry. I read the history afterwards.
+Seven transfers looked like fourteen. The banner had copied
+each line. The service now tells the door when it has just
+sent a logged reply. Keep the line with the stamp. The next
+pickup gets its own stamp, even if it's another packet with
+the same name. Two real actions can still look like one reply
+with a count on the live strip. Ctrl-P shows both.
+
+At the bar I'd seen words from the last job in the space for
+the next key. Keep the confirmation up on the top line while
+the paper's out. If you collect the pay, four seconds. If
+someone else collects while you're busy, leave time to read.
+Keep the warnings and the price of an action in place.

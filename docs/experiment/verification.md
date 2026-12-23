@@ -258,6 +258,36 @@ view differences, market race, exits and apartments.
 | `1d16df04` | 16 | 80 × 24 | 60.614 | 70.674 | 74.860 | 87.248 |
 | `1d16df04` | 16 | 132 × 50 | 62.346 | 73.816 | 81.276 | 97.728 |
 
+### Sight at the door
+
+After supper and the new paperwork I compared two more sets.
+At `f7df11ab` the service checks sight in rows. Close a door
+and the wall stops the same rays from either side. The current
+light, stance and disclosure rules still apply.
+
+| Build | People | Cells | p50 | p95 | p99 | Max |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| `28ff9dab` | 5 | 80 × 24 | 22.294 | 27.019 | 27.878 | 29.277 |
+| `28ff9dab` | 5 | 132 × 50 | 22.494 | 27.705 | 29.901 | 33.775 |
+| `28ff9dab` | 8 | 80 × 24 | 33.725 | 39.341 | 41.570 | 43.299 |
+| `28ff9dab` | 8 | 132 × 50 | 35.215 | 40.707 | 42.979 | 46.059 |
+| `28ff9dab` | 16 | 80 × 24 | 62.577 | 73.083 | 75.435 | 80.932 |
+| `28ff9dab` | 16 | 132 × 50 | 63.876 | 74.584 | 79.569 | 84.475 |
+| `f7df11ab` | 5 | 80 × 24 | 21.490 | 25.899 | 27.160 | 38.916 |
+| `f7df11ab` | 5 | 132 × 50 | 22.061 | 26.345 | 28.723 | 36.350 |
+| `f7df11ab` | 8 | 80 × 24 | 33.041 | 37.954 | 39.436 | 40.814 |
+| `f7df11ab` | 8 | 132 × 50 | 33.430 | 38.462 | 40.562 | 47.654 |
+| `f7df11ab` | 16 | 80 × 24 | 61.121 | 70.152 | 73.115 | 77.134 |
+| `f7df11ab` | 16 | 132 × 50 | 62.599 | 70.811 | 74.891 | 85.913 |
+
+I compared all six pairs against one another across the change.
+Same positions, health, encoded frames and sizes, including the
+order of changes. All 109 selected checks passed, including
+the private apartments, interlocks and market race. A separate
+walk through the calculations used 720 fields of view across
+the ten maps, with doors and changes to the floor. All 94,224
+visible cells agreed with the independent reference.
+
 ### Through the BBS
 
 I also [ran the native door](play.md#several-keyboards) with five
@@ -731,6 +761,30 @@ who may act and what a small terminal has to show.
   same visit. The clerk now puts the saucers first. All 21
   clinic and dialogue checks passed. The assertions still
   require the whole phrase at the narrowest size.
+* At the signing I checked both sides of Y with actual replies,
+  including P on the last pay sheet. Ctrl-P shows two separate
+  records of the same words while the live strip can count two.
+  I checked repeat pickups, a second worker, an interrupted save
+  and replay. My first assertion counted the whole screen. It
+  failed at both sizes because the live strip was visible below
+  the history. With both regions checked separately, all 41 in
+  the next set passed. In a wider group 360 passed, six failed
+  and 32 couldn't set up.
+* All 32 needed a private housing map. The S18 fixture removes
+  the hall's public signs. The new note pointing to Nurse Okafor
+  still named one. I removed just that optional address in the
+  fixture, keeping the person and the exchange. One crew check
+  expected silence after the report. An unpaid worker now also
+  gets the reason. The check requires both messages once in
+  order, behind what that worker was already hearing. The
+  84 checks of timing, recovery, work and housing passed.
+* Five P8 screens had changed. Across the four pictures in 256
+  or full colour, 1,926 cells have different encodings. I
+  compared upper and lower colours, attributes and lettering.
+  The visible change was in the fifth picture at 132 by 50
+  in 16 colours. Thirteen formerly black cells now show the
+  shading in a portrait. After updating these five references
+  the 128 checks of pictures, notices, cells and log passed.
 
 ## Size and framing
 
