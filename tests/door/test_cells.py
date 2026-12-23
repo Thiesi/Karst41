@@ -234,3 +234,24 @@ def test_6_repeated_colour_changes_have_a_fixed_space_limit() -> None:
         scene.put(i % 132, i // 132, '▀', Style((0, i // 256, i % 256), 0, tier='truecolor'))
     assert scene.full()
     assert len(scene._transitions) <= MAX_TRANSITIONS
+
+
+def test_6_two_background_changes_can_keep_the_same_ink() -> None:
+    from karst41.door.cells import _by_ink
+
+    # Seven fully distinct pens. The repeated foregrounds arrive in
+    # the wrong order. The last span is still the caller's final pen.
+    pens = [Style(fg, bg) for fg, bg in (
+        (76, 222), (120, 222), (153, 99), (76, 99), (15, 20), (153, 20), (208, 12))]
+    data = bytes(_by_ink([(p, i, 1, bytes([65+i])) for i, p in enumerate(pens)]))
+    assert data.count(b"\x1b[0;") == 2  # Start and the reserved tail.
+    assert data.count(b"\x1b[48;5;") == 2
+    expected = CellBuffer(80, 24)
+    for i, style in enumerate(pens):
+        expected.put(i, 1, chr(65+i), style)
+    plain, moved = FakeTerminal(), FakeTerminal()
+    plain.write(expected.diff(CellBuffer(80, 24)))
+    moved.write(data)
+    assert moved.screen_text() == plain.screen_text()
+    assert moved.renditions == plain.renditions
+    assert (moved.x, moved.y, moved.rendition) == (plain.x, plain.y, plain.rendition)

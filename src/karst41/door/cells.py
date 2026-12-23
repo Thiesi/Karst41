@@ -3,7 +3,7 @@
 import re
 import unicodedata
 from collections.abc import Iterator
-from itertools import compress
+from itertools import compress, pairwise
 from operator import ne
 from typing import NamedTuple
 
@@ -80,12 +80,31 @@ def _by_ink(spans: list[Span]) -> bytearray:
         line.extend(f"\x1b[{y + 1};{x + 1}H".encode("ascii"))
         line.extend(glyphs)
 
+    # Keep one ink across the seam between two backgrounds when
+    # possible. A band entered on a particular pen keeps that pen
+    # first. The cursor is still explicit on every disjoint span.
+    order = [list(band) for band in bands.values()]
+    joined = False
+    for band, following in pairwise(order):
+        starts = {(p.fg, p.tier, p.attrs): i for i, p in enumerate(following)}
+        keep = joined and len(band) > 1
+        joined = False
+        for i, p in enumerate(band):
+            if keep and i == 0:
+                continue
+            j = starts.get((p.fg, p.tier, p.attrs))
+            if j is not None:
+                band[i], band[-1] = band[-1], p
+                following[j], following[0] = following[0], following[j]
+                joined = True
+                break
+
     output = bytearray()
     active: Style | None = None
-    for band in bands.values():
-        for pen, data in band.items():
+    for band in order:
+        for pen in band:
             output.extend(pen.after(active))
-            output.extend(data)
+            output.extend(bands[pen.bg][pen])
             active = pen
     output.extend(f"\x1b[{y_end + 1};{x_end + 1}H".encode("ascii"))
     output.extend(last.after(active))

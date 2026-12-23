@@ -27,6 +27,10 @@ def pair(top: Color, bottom: Color, tier: str) -> tuple[str, Style]:
             return "▄", Style(bottom, top % 8, tier=tier)
     if top == bottom:
         return " ", Style(7, bottom, tier=tier)
+    # Turn the block instead of changing the pen for the same two
+    # inks. A cutout over unpainted paper can mix RGB and an index.
+    if tier != "16" and type(bottom) is type(top) and bottom > top:
+        return "▄", Style(bottom, top, tier=tier)
     return "▀", Style(top, bottom, tier=tier)
 
 
@@ -97,6 +101,15 @@ def compose(picture: Picture, tier: str, small: bool, night: bool) -> CellBuffer
             end = x + 1
             while end < buf.width and rows[y][end] == key[0] and rows[y+1][end] == key[1]:
                 end += 1
+            if glyph == " " and tier != "16":
+                # A flat wash can share the unused foreground with
+                # either edge. All lettering is set afterwards.
+                if x and buf.cells[y // 2][x - 1].style.bg == style.bg:
+                    style = buf.cells[y // 2][x - 1].style
+                elif end < buf.width:
+                    a, b = colours[rows[y][end]], colours[rows[y+1][end]]
+                    if a != b and min(a, b) == style.bg:
+                        style = Style(max(a, b), style.bg, tier=tier)
             buf.put(x, y // 2, glyph * (end - x), style)
             x = end
     for x, y, text, fg, bg in picture.small_lettering if small else picture.lettering:

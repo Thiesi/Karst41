@@ -363,3 +363,29 @@ def test_keyed_album_checks_one_version_and_still_reads_earlier_servers() -> Non
     for extra in ({'id': 'wrong'}, {'schema': True}, {'id': 'sheet-0', 'schema': SAMPLE.schema}):
         assert from_wire(packet | {'sheet-0': sample | extra}) == rest
     assert from_wire(album(originals | {'wrong': SAMPLE})) == originals
+
+
+@pytest.mark.parametrize("tier", ("256", "truecolor"))
+def test_6_a_flat_wash_joins_its_edges_without_changing_either_pixel(tier: str) -> None:
+    from itertools import product
+
+    from karst41.door.cells import Cell
+    from karst41.door.present.crowd import light
+    from karst41.door.present.pictures import colour, compose, pair
+
+    # Every possible pair and both neighbours. Compare actual light,
+    # including a transition through the same two inks upside down.
+    pixels = {key: colour(value, tier) for key, value in INKS.items()}
+    for a, b, c, d, e, f in product(INKS, repeat=6):
+        top = a + b + c
+        bottom = d + e + f
+        card = compose(Picture("sample", INKS, (top, bottom)), tier, False, False)
+        assert [light(cell) for cell in card.cells[0]] == [
+            (pixels[x], pixels[y]) for x, y in zip(top, bottom)]
+    strip = compose(Picture("sample", INKS, ("bbabb", "babbb")), tier, False, False)
+    assert "".join(c.glyph for c in strip.cells[0]) == " ▄▀  "
+    assert len({c.style for c in strip.cells[0]}) == 1
+    assert strip.full().count(b"m") < 4
+    rgb = (247, 211, 55)
+    assert light(Cell(*pair(7, rgb, "truecolor"))) == (7, rgb)
+    assert light(Cell(*pair(rgb, 7, "truecolor"))) == (rgb, 7)
