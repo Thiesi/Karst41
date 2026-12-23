@@ -17,7 +17,7 @@
     },
     {
       "id": "ink",
-      "text": "I've seen the mark. First one's on him. Next one's on you. Try the man behind the bar in the Halo.",
+      "text": "I can see the ring. Mr. Reyes only buys once. Try the man behind the bar in the Halo.",
       "when": [
         "told row-enforcer back",
         "not_marked"
@@ -99,7 +99,7 @@
       "kind": "tell",
       "hotkey": "i",
       "label": "Show my Red Sable card",
-      "asks": "Vance said the first one's on him.",
+      "asks": "Is Mr. Reyes still buying?",
       "ref": "back",
       "when": [
         "card red-sable",
