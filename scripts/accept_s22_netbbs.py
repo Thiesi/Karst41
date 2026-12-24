@@ -8,6 +8,7 @@ Travel, crew choices, jacking, pickup, chat, targeting and firing use keys.
 import argparse
 import asyncio
 from collections import deque
+from collections.abc import Callable
 import json
 from pathlib import Path
 import traceback
@@ -19,7 +20,8 @@ from karst41.server.rules.character import grade_threshold
 
 
 class CrewProbe(NativeProbe):
-    async def walk(self, connection: Connection, target: tuple[int, int]) -> None:
+    async def walk(self, connection: Connection,
+                   target: tuple[int, int] | Callable[[], tuple[int, int] | None]) -> None:
         write = connection.caller.write
         async def checked_write(data: bytes) -> None:
             if connection.session.pending_prompts.get('chat'):

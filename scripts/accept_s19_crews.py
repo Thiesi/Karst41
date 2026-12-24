@@ -13,6 +13,7 @@ from pathlib import Path
 import traceback
 from typing import Any
 
+from accept_p4_netbbs import navigate
 from accept_s10_netbbs import Connection, wait
 from accept_s16_netbbs import commit_key, key, select
 from accept_s19_netbbs import ContractProbe, board_row, close_jobs
@@ -88,12 +89,10 @@ async def run_size(probe: ContractProbe, width: int, height: int) -> dict[str,An
     for index,drone in enumerate(drones):
         caller=(a,b)[index%2]
         assert drone.id in owner.world.actors, ('target retired before caller action',drone.id)
-        zone=owner.world.zones[drone.zone]
-        occupied={n.position for n in zone.actors.values() if n is not caller.avatar.actor}
-        adjacent=[(drone.x+dx,drone.y+dy) for dx in (-1,0,1) for dy in (-1,0,1)
-                  if (drone.x+dx,drone.y+dy) not in occupied
-                  and zone.can_enter(caller.avatar.actor,(drone.x+dx,drone.y+dy))]
-        await probe.walk(caller,min(adjacent,key=lambda t:abs(t[0]-caller.avatar.actor.x)+abs(t[1]-caller.avatar.actor.y)))
+        # A previous kill can leave an empty square inside a ring of
+        # drones. Use the same reachable firing position as P4, never
+        # move another caller or a mission target to clear that square.
+        await navigate(probe, caller, drone)
         await probe.target(caller,drone.id)
         await commit_key(probe,caller,b'f',lambda:drone.id not in owner.world.actors)
     await wait(lambda:owner.state.engine.instances[iid].state=='complete')
