@@ -125,6 +125,8 @@ receiving the whole picture showing a step at Central.
    eight on the intended host, including arrivals and busy
    transactions, with server p99 at or below 40 ms. Sixteen
    and above test how it slows down. Keep the street life and art.
+   At 132 by 50 the [door CPU estimate](verification.md#drawing-the-preserved-build)
+   came close to the limit. Check the host's session allowance.
 2. **Input delivery.** Arrows opened chat during some arrivals.
    Esc recovers. I [caught one right arrow](audience.md#where-the-arrow-split)
    splitting across 222.5 ms at a Windows pipe. The door treats
@@ -150,10 +152,12 @@ all ten zones for one caller with the previous renderer. I would
 want both windows below 20 ms p99 at both sizes. The normal
 opening using the new view passed its native check at both sizes.
 
-The [test run on the tag](verification.md#checking-the-pinned-game)
-had six failures. Two concerned the tool for building a larger
-city. Four expected the old screen or an earlier location. Their
-fixes on the review branch leave the playable game unchanged.
+The [full test run](verification.md#checking-the-pinned-game)
+at review commit `777317b2` passed 5,950 tests with three
+Windows skips. The tag itself had six failures. Two concerned
+the tool for building a larger city and four concerned old
+screen or location expectations. I fixed those on the review
+branch. The game and launcher still match the tag.
 
 See [the checks and their limits](verification.md#through-the-bbs).
 The [owner decisions](adoption.md) cover the departures from the

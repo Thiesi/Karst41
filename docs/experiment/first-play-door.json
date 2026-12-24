@@ -1,0 +1,336 @@
+{
+  "game": "92726e9da443586620a81e9e630c5b54697b029f",
+  "test_checkout": "777317b285ae7e499f9937da3432c407f8cf2e8f",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "procedure": "scripts/measure_illustrated_walk.py",
+  "units": "Bytes of terminal output. Wall milliseconds for drawing. CPU seconds per real minute of each activity, then the weighted estimate per hour. V1 weights 10, 20, 15, 15.",
+  "columns": [
+    "width",
+    "height",
+    "tier",
+    "zone",
+    "moves",
+    "full_bytes",
+    "max_delta_bytes",
+    "total_bytes",
+    "full_ms",
+    "p95_delta_ms",
+    "max_delta_ms",
+    "passes_bytes",
+    "passes_drawing"
+  ],
+  "walks": [
+    [80,24,"16","sodium-row",40,7109,1143,32766,9.8704,7.4273,7.7161,true,true],
+    [80,24,"16","sodium-tin-halo",40,9076,1108,33004,13.6219,7.9512,9.0465,true,true],
+    [80,24,"16","terraces-blocks",40,7683,821,20505,12.0957,7.1161,8.3458,true,true],
+    [80,24,"16","vatside-clinics",40,7310,1206,32264,10.3922,7.4906,8.2043,true,true],
+    [80,24,"16","core-tram-hub",40,7909,991,20255,13.0029,7.2909,9.1226,true,true],
+    [80,24,"16","core-plaza",40,7177,3354,38729,9.1793,8.6253,11.8171,true,true],
+    [80,24,"256","sodium-row",40,8381,2200,62100,13.5746,8.2547,9.2843,true,true],
+    [80,24,"256","sodium-tin-halo",40,10267,1760,48630,18.1078,7.7503,9.3219,true,true],
+    [80,24,"256","terraces-blocks",40,8059,1421,40401,16.6591,7.3974,8.1401,true,true],
+    [80,24,"256","vatside-clinics",40,8364,2074,56059,14.0403,7.6888,76.2264,true,true],
+    [80,24,"256","core-tram-hub",40,8790,1502,35141,16.1229,7.7318,7.8341,true,true],
+    [80,24,"256","core-plaza",40,7731,4808,65005,11.47,9.084,11.9769,true,true],
+    [80,24,"truecolor","sodium-row",40,9492,3017,83767,16.6786,7.5633,12.6053,true,true],
+    [80,24,"truecolor","sodium-tin-halo",40,11856,2512,65845,19.567,8.0664,10.2849,true,true],
+    [80,24,"truecolor","terraces-blocks",40,9014,1988,52602,18.2921,6.7063,8.0247,true,true],
+    [80,24,"truecolor","vatside-clinics",40,9489,2869,74398,14.3146,7.4065,9.694,true,true],
+    [80,24,"truecolor","core-tram-hub",40,9758,2061,45280,16.2693,8.2481,10.3621,true,true],
+    [80,24,"truecolor","core-plaza",40,8603,6815,87903,12.6382,8.3225,12.1977,true,true],
+    [120,36,"16","sodium-row",40,17821,3226,76831,25.4679,12.0621,14.581,true,true],
+    [120,36,"16","sodium-tin-halo",40,19156,3437,66676,23.5054,12.72,57.7831,true,true],
+    [120,36,"16","terraces-blocks",40,19126,2609,46521,27.582,9.4218,10.9889,true,true],
+    [120,36,"16","vatside-clinics",40,18280,3107,73328,24.0269,10.2507,12.7567,true,true],
+    [120,36,"16","core-tram-hub",40,17008,3440,70626,19.4534,11.7524,12.075,true,true],
+    [120,36,"16","core-plaza",40,16843,9696,93876,16.4138,17.7144,77.1467,true,true],
+    [120,36,"256","sodium-row",40,19799,5295,127641,35.3142,12.8092,14.3829,true,true],
+    [120,36,"256","sodium-tin-halo",40,21166,5901,102850,34.6054,11.5928,11.9232,true,true],
+    [120,36,"256","terraces-blocks",40,20296,4304,76957,37.4277,8.9212,12.6068,true,true],
+    [120,36,"256","vatside-clinics",40,19065,5083,115288,30.421,10.6461,75.6734,true,true],
+    [120,36,"256","core-tram-hub",40,17985,5520,118642,27.8197,11.0857,12.569,true,true],
+    [120,36,"256","core-plaza",40,17211,10420,124533,21.2309,17.0826,27.6222,true,true],
+    [120,36,"truecolor","sodium-row",40,21820,7456,169798,37.787,13.8744,16.3266,true,true],
+    [120,36,"truecolor","sodium-tin-halo",40,23480,8065,133346,35.2777,11.4423,62.8269,true,true],
+    [120,36,"truecolor","terraces-blocks",40,22304,5949,98466,38.337,8.6904,11.5732,true,true],
+    [120,36,"truecolor","vatside-clinics",40,20798,6933,150218,36.1944,11.8462,14.5347,true,true],
+    [120,36,"truecolor","core-tram-hub",40,19130,7792,157355,29.244,11.6303,14.1509,true,true],
+    [120,36,"truecolor","core-plaza",40,18356,11717,151482,23.3233,17.5367,26.9353,true,true],
+    [132,50,"16","sodium-row",40,28782,3789,106711,35.0499,14.1272,16.573,true,true],
+    [132,50,"16","sodium-tin-halo",40,25734,3197,100029,29.5425,13.8919,16.3847,true,true],
+    [132,50,"16","terraces-blocks",40,30327,4597,76594,42.8491,10.6613,13.4393,true,true],
+    [132,50,"16","vatside-clinics",40,25784,3313,89607,31.186,11.9054,19.3809,true,true],
+    [132,50,"16","core-tram-hub",40,24936,4984,105810,25.1703,14.7865,17.9133,true,true],
+    [132,50,"16","core-plaza",40,24489,11173,121372,27.0958,17.5602,22.9615,true,true],
+    [132,50,"256","sodium-row",40,31224,6240,171252,95.4246,13.2103,16.9911,true,true],
+    [132,50,"256","sodium-tin-halo",40,28071,5013,147019,40.9372,14.0256,16.4578,true,true],
+    [132,50,"256","terraces-blocks",40,33390,7084,117032,51.0374,11.3673,13.0959,true,true],
+    [132,50,"256","vatside-clinics",40,26882,5449,135537,39.8727,12.0187,13.441,true,true],
+    [132,50,"256","core-tram-hub",40,27230,7714,168030,38.3984,12.9485,15.6068,true,true],
+    [132,50,"256","core-plaza",40,26788,11978,158241,39.7387,20.6247,29.7691,true,true],
+    [132,50,"truecolor","sodium-row",40,33695,8172,216163,50.187,15.2787,18.1503,true,true],
+    [132,50,"truecolor","sodium-tin-halo",40,30631,6793,192886,45.7103,14.6275,63.2052,true,true],
+    [132,50,"truecolor","terraces-blocks",40,35911,6820,143181,58.4407,12.2254,16.6853,true,true],
+    [132,50,"truecolor","vatside-clinics",40,28987,7477,175681,43.9414,12.1344,15.3994,true,true],
+    [132,50,"truecolor","core-tram-hub",40,28943,8151,202558,38.929,14.9209,54.0354,true,true],
+    [132,50,"truecolor","core-plaza",40,28283,13366,192390,39.9319,21.0331,25.9399,true,true]
+  ],
+  "activities": [
+    {
+      "cells": [
+        80,
+        24
+      ],
+      "tier": "16",
+      "seconds_each": 60,
+      "cpu_s_per_hour": 82.72716858834875,
+      "activities": [
+        {
+          "activity": "walking in a scene place",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 2.702404358834875,
+          "elapsed_s": 60.01600000006147,
+          "output_frames": 357,
+          "output_bytes": 173194
+        },
+        {
+          "activity": "walking where there is no scene",
+          "zone": "sodium-row",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 2.421875,
+          "elapsed_s": 60,
+          "output_frames": 365,
+          "output_bytes": 145454
+        },
+        {
+          "activity": "standing, a few stops a minute",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 2,
+          "cpu_s_per_minute": 0.265625,
+          "elapsed_s": 60,
+          "output_frames": 51,
+          "output_bytes": 8260
+        },
+        {
+          "activity": "menus, text and help",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 0,
+          "cpu_s_per_minute": 0.21875,
+          "elapsed_s": 60,
+          "output_frames": 50,
+          "output_bytes": 3382
+        }
+      ]
+    },
+    {
+      "cells": [
+        120,
+        36
+      ],
+      "tier": "256",
+      "seconds_each": 60,
+      "cpu_s_per_hour": 111.171875,
+      "activities": [
+        {
+          "activity": "walking in a scene place",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.53125,
+          "elapsed_s": 60,
+          "output_frames": 366,
+          "output_bytes": 734666
+        },
+        {
+          "activity": "walking where there is no scene",
+          "zone": "sodium-row",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.265625,
+          "elapsed_s": 60,
+          "output_frames": 376,
+          "output_bytes": 513048
+        },
+        {
+          "activity": "standing, a few stops a minute",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 2,
+          "cpu_s_per_minute": 0.48437500000000006,
+          "elapsed_s": 60,
+          "output_frames": 51,
+          "output_bytes": 26107
+        },
+        {
+          "activity": "menus, text and help",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 0,
+          "cpu_s_per_minute": 0.21875,
+          "elapsed_s": 60,
+          "output_frames": 50,
+          "output_bytes": 7725
+        }
+      ]
+    },
+    {
+      "cells": [
+        132,
+        50
+      ],
+      "tier": "truecolor",
+      "seconds_each": 60,
+      "cpu_s_per_hour": 119.91888746560763,
+      "activities": [
+        {
+          "activity": "walking in a scene place",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 4.140625,
+          "elapsed_s": 60,
+          "output_frames": 363,
+          "output_bytes": 1261696
+        },
+        {
+          "activity": "walking where there is no scene",
+          "zone": "sodium-row",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.328125,
+          "elapsed_s": 60,
+          "output_frames": 365,
+          "output_bytes": 1015008
+        },
+        {
+          "activity": "standing, a few stops a minute",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 2,
+          "cpu_s_per_minute": 0.5779805048725258,
+          "elapsed_s": 60.015000000130385,
+          "output_frames": 52,
+          "output_bytes": 58639
+        },
+        {
+          "activity": "menus, text and help",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 0,
+          "cpu_s_per_minute": 0.21869532616798276,
+          "elapsed_s": 60.015000000130385,
+          "output_frames": 50,
+          "output_bytes": 16712
+        }
+      ]
+    },
+    {
+      "cells": [
+        132,
+        50
+      ],
+      "tier": "truecolor",
+      "seconds_each": 60,
+      "cpu_s_per_hour": 115.3113752999157,
+      "activities": [
+        {
+          "activity": "walking in a scene place",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 4.078125,
+          "elapsed_s": 60,
+          "output_frames": 370,
+          "output_bytes": 1267855
+        },
+        {
+          "activity": "walking where there is no scene",
+          "zone": "sodium-row",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.140625,
+          "elapsed_s": 60,
+          "output_frames": 358,
+          "output_bytes": 1015535
+        },
+        {
+          "activity": "standing, a few stops a minute",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 2,
+          "cpu_s_per_minute": 0.5,
+          "elapsed_s": 60,
+          "output_frames": 51,
+          "output_bytes": 58633
+        },
+        {
+          "activity": "menus, text and help",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 0,
+          "cpu_s_per_minute": 0.2811750199943801,
+          "elapsed_s": 60.01600000006147,
+          "output_frames": 50,
+          "output_bytes": 16712
+        }
+      ]
+    },
+    {
+      "cells": [
+        120,
+        36
+      ],
+      "tier": "256",
+      "seconds_each": 60,
+      "cpu_s_per_hour": 112.65443798322387,
+      "activities": [
+        {
+          "activity": "walking in a scene place",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.8593749999999996,
+          "elapsed_s": 60,
+          "output_frames": 359,
+          "output_bytes": 740945
+        },
+        {
+          "activity": "walking where there is no scene",
+          "zone": "sodium-row",
+          "ticks": 600,
+          "successful_moves": 299,
+          "cpu_s_per_minute": 3.1875,
+          "elapsed_s": 60,
+          "output_frames": 358,
+          "output_bytes": 503282
+        },
+        {
+          "activity": "standing, a few stops a minute",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 2,
+          "cpu_s_per_minute": 0.45300419888159205,
+          "elapsed_s": 60.01599999982864,
+          "output_frames": 51,
+          "output_bytes": 26107
+        },
+        {
+          "activity": "menus, text and help",
+          "zone": "sodium-tin-halo",
+          "ticks": 600,
+          "successful_moves": 0,
+          "cpu_s_per_minute": 0.234375,
+          "elapsed_s": 60,
+          "output_frames": 50,
+          "output_bytes": 7725
+        }
+      ]
+    }
+  ]
+}

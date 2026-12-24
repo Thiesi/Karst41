@@ -830,6 +830,44 @@ claim here about all combinations of fast cuts, the 20 ms
 input target during painting or the non-picture 5 ms target
 in [architecture §11](../design/02-architecture.md).
 
+#### Drawing the preserved build
+
+On the review checkout `777317b2` I ran the same [six walks
+and activity checks](first-play-door.json) again. The client
+files match the tag. I kept game tests and native rehearsals
+stopped. Input to the timing script went through the normal
+illustrated presentation with NPCs active.
+
+All 54 combinations made 40 moves each. Each passed both the
+16 KiB movement update and 100 ms p95 drawing checks. As
+above, take the largest figure in each column at that size.
+The two byte columns measure terminal output.
+
+| Cells | Steps | Full B | Delta B | Full ms | Delta p95 ms | Delta max ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 80 by 24 | 720 | 11,856 | 6,815 | 19.57 | 9.08 | 76.23 |
+| 120 by 36 | 720 | 23,480 | 11,717 | 38.34 | 17.71 | 77.15 |
+| 132 by 50 | 720 | 35,911 | 13,366 | 95.42 | 21.03 | 63.21 |
+
+Each activity below ran for a real minute. All ten longer
+walks finished all 299 steps. The first large result was so
+close to the 120 CPU second target that I repeated the two
+larger sizes. Same machine and settings. The last column
+estimates a weighted hour with the same V1 mix as above.
+
+| Cells | Tier | Halo | Row | Standing | Help | Weighted hour |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 80 by 24 | 16 | 2.702 | 2.422 | 0.266 | 0.219 | 82.73 |
+| 120 by 36 | 256 | 3.531 | 3.266 | 0.484 | 0.219 | 111.17 |
+| 132 by 50 | truecolor | 4.141 | 3.328 | 0.578 | 0.219 | 119.92 |
+| 132 by 50 | truecolor | 4.078 | 3.141 | 0.500 | 0.281 | 115.31 |
+| 120 by 36 | 256 | 3.859 | 3.188 | 0.453 | 0.234 | 112.65 |
+
+I would verify the available CPU and session limit on the
+intended host, particularly for a large terminal. These
+are single door estimates. See the [separate game
+service](audience.md#two-more-visits) for server response.
+
 ## Full runs along the way
 
 The test command in the worktree uses the repository's fixed scratch
@@ -856,6 +894,7 @@ fixtures and intentional changes to the screens.
 | `f5887580` | 5,611 | 3 | 0 | A bounty panel, the escort's saved stage and leaving an uplink during a survey. |
 | `19171daa` | 5,641 | 2 | 0 | Vesper's repeat greeting and the Clinic board's initial cursor. |
 | `92726e9d` | 5,944 | 6 | 0 | Letting office in the authoring tool twice, radio, uplink twice, Ivey. |
+| `777317b2` | 5,950 | 0 | 0 | Full repeat on the review branch with the same game and launcher. |
 
 * `6c26fdcb` handled the startup case. The test kept its two seconds.
 * The [change record](changes.md) covers the street and action
@@ -1529,6 +1568,24 @@ the table. The follow-up commits change the following things.
 
 No runtime files, playable maps, balance or acceptance thresholds
 changed in these four commits.
+
+I then ran the **whole suite** on a detached copy of
+`777317b285ae7e499f9937da3432c407f8cf2e8f`. I checked the import
+path in that worktree and used Python 3.12.10 on Windows.
+The separate visits and timing probes were stopped.
+
+```powershell
+python -B -m pytest -q -rs --basetemp=.test-tmp/pytest --tb=short
+```
+
+**5,950 passed, 3 skipped, no failures or errors in 7,795.40 s.**
+Windows lacked asyncio Unix sockets. Two scratch tests need
+permission to make symlinks. Those are the same three skips as
+on the tag. I checked the entire `src` tree and
+`scripts/play_local.py` against the pinned commit with
+`git diff --exit-code`. Both matched. This result covers the
+review fixes. It does not erase the six failures on the tag or
+the [separate timing failures](#on-the-preserved-build).
 
 ### The same walks on the candidate
 
