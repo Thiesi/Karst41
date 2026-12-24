@@ -112,7 +112,13 @@ async def controls(probe: NativeProbe, width: int, height: int) -> dict[str, Any
     await wait(lambda:obj.open and not probe.commerce.pending)
     elapsed = time.monotonic()-started
     await wait(lambda:any(o['id'] == obj.spec.id and o['state']['open'] for o in (probe.game.sim.views[a.session.id].previous or {}).get('body',{}).get('objects',[])))
-    assert any('Nobody touches' in line['text'] for line in a.session.log_ring)
+    # The published control has different echoes at the door and on
+    # the wire. Neither witness should receive the other one's line.
+    street = 'The Ledger doors click twice. Nobody turns a key.'
+    wire = 'You feel the pull of two brass rods at once. +10 trace.'
+    for witness, expected in ((a, street), (b, wire)):
+        assert [line['text'] for line in witness.session.log_ring
+                if line['text'] in (street, wire)] == [expected]
     mark = await probe.mark(a)  # #295: a frame after the step, not the old one.
     await probe.walk(a,obj.spec.tile)
     step = obj.spec.tile[0]-before_tile[0], obj.spec.tile[1]-before_tile[1]

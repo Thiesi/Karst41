@@ -162,8 +162,8 @@ def test_design_5_4_down_pickup_dead_debt_cache_and_decant(duel):
     assert victim.legal_at==LEGAL  # Death never removes personhood.
 
 
-@pytest.mark.parametrize("patient", [False, True])
-def test_design_5_4_pickup_crew_ally_before_timer(duel, patient):
+@pytest.mark.parametrize("patient,jacked", [(False, False), (True, False), (True, True)])
+def test_design_5_4_pickup_crew_ally_before_timer(duel, patient, jacked):
     game,a,b=duel
     engine=game.core.combat
     c=game.connect({"user_id":3,"handle":"Ally界","node_name":"test"})
@@ -179,7 +179,20 @@ def test_design_5_4_pickup_crew_ally_before_timer(duel, patient):
                          {'home': (28, 4), 'pause': 10000})
         game.core.world.enter(npc, "vatside-clinics", (28, 4))
         assert game.core.interaction_views(c.session)[0]['id'] == npc.id
+    if jacked:
+        act(game, c, Frame("key", {"k": "j", "t": 0}))
+        game.step(3)
+        game.commit_commerce()
+        assert body(game, c).stance == "jacked" and c.session.id in game.core.characters.sim.external_views
     engine.hurt(body(game,a),body(game,b),1000)
+    if jacked:
+        # A nearby emergency cannot divert E from the runner's wire.
+        use = Frame("key", {"k": "e", "t": 0})
+        assert game.core.resolve_interaction(c.session, use).route.name == "lattice"
+        act(game, c, use)
+        assert body(game, b).stance == "down" and body(game, c).stance == "jacked"
+        act(game, c, Frame("intent", {"name": "lat.jack_out", "args": {}}))
+        assert body(game, c).stance == "normal"
     focus, _ = game.core.interaction_views(c.session)
     assert (focus['id'], focus['verb']) == (b.session.player_id, 'pick up')
     act(game,c,Frame("key",{"k":"e","t":0}))
