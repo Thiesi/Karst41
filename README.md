@@ -25,8 +25,10 @@ From this checkout in a UTF-8 terminal with Python 3.12 or newer,
 run `python scripts/play_local.py` for a fresh, disposable visit.
 Add `--keep` from the start to keep one local caller. Try 120×36.
 The [player guide](docs/experiment/play.md) includes controls and
-a separate route for multiplayer on a private NetBBS node. This
-branch is for local review.
+a separate route for multiplayer on a private NetBBS node. Use
+a fresh world for this build. Keep an existing private visit in
+its original checkout. See the [integration notes](docs/experiment/handover.md)
+before using this on an installed site.
 
 The [experiment guide](docs/experiment/README.md) includes the
 [screen pairs](docs/experiment/screens.md), the

@@ -1,5 +1,36 @@
 # Karst 41 handover • 24 December 2026
 
+## Source integration after the handover
+
+The owner subsequently requested a push and merge. See
+[PR #395](https://github.com/Thiesi/Karst41/pull/395) for the reviewed
+revision, test results and merge status. The owner assigned the
+implementer technical review for this PR only, with disclosure.
+This is source integration. S25 layout acceptance, public opening,
+deployment and installed-world migration
+([#394](https://github.com/Thiesi/Karst41/issues/394)) remain separate.
+
+Use the [player guide](play.md) in a clean checkout for a new visit.
+The original checkout, local tag and backup below preserve First Play 01.
+Keep that checkout at the old build if you have a saved visit there.
+The launcher checks the game files before reopening a visit.
+
+The native crew test caught a real conflict on Clinic Row. With a
+crewmate down beside you, E could open a patient's conversation while
+the five seconds ran out. An eligible rescue now takes priority over
+that conversation. The prompt and key use the same choice. The
+patient is available again after the lift. The original timing,
+eligibility checks and open menus stand.
+
+The acceptance scripts now follow the current signs, paperwork,
+warnings, targeting keys and receipts. They exercise declining a
+freight form under curfew, a pending cancellation losing to a bid,
+and which bank transfer was cancelled. The visibility benchmark pins
+the revised plaza. The water and interlock fixtures use a clear test
+tile and a name that fits the city diagram. No timing limit changed.
+
+## Original local handover at `45447ae2`
+
 **Paused at the owner's request.** The opening is ready for the
 owner's private playthrough. Hold a regular five-to-eight-player
 opening. Wait for the owner to resume work. The next useful input is

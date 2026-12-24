@@ -10,7 +10,11 @@ The local annotated tag `experiment/first-play-01` preserves
 `92726e9da443586620a81e9e630c5b54697b029f`. It's on the
 `experiment/living-karst` line. The review notes follow it. To
 verify the tag, use `git rev-parse 'experiment/first-play-01^{commit}'`.
-The game, door and console launcher still match that commit in Git.
+The owner's handover checkout at `45447ae2` matches the game, door
+and console launcher in that commit. [PR #395](handover.md) subsequently
+changed crew rescue priority. For a fresh game from current source,
+follow the [player guide](play.md). Leave an existing saved visit with
+its original build.
 The [Windows backup](first-play-01-windows.zip) also keeps the exact
 bytes of those files as they were on disk for this visit.
 
