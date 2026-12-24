@@ -45,6 +45,7 @@ from typing import Any
 from acceptance_place import clear as clear_tile
 from accept_s10_netbbs import Connection, NativeProbe, wait
 from acceptance_settle import settled as settle
+from acceptance_text import paragraph
 from acceptance_hall import crossed_quietly
 from accept_p4_netbbs import navigate
 from karst41 import truce_text
@@ -415,11 +416,13 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             await delivered(asker)
             await save(asker, 'enforcer-talk', {'label': 'Ask about the peace'})
             await asker.caller.write(b'a')
-            answer = 'Nobody draws. Somebody does, we come for them'
-            await wait(lambda: answer in asker.caller.screen.screen_text())
-            await delivered(asker)
             shipped = next(line.text for line in core.characters.content.dialogue['row-enforcer'].lines
                            if line.id == 'ask-peace')
+            page = compute(width, height).viewport
+            await wait(lambda: core.dialogue.menus[asker.session.id].line == shipped)
+            await delivered(asker)
+            shown = asker.caller.screen.screen_text().splitlines()[page.y:page.bottom]
+            assert paragraph(shown, shipped), (shipped, shown)
             await save(asker, 'enforcer-ask', {'question': "What's the arrangement here?", 'answer': shipped,
                                          'fixture': 'enforcers held still while the page is open (#225)',
                                          'talker': core.dialogue.menus[asker.session.id].contact.target

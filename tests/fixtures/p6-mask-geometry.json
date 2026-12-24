@@ -2,6 +2,7 @@
   "source": {
     "pull_request": 126,
     "head": "9b2c5da65f59dd725c083ab3d2d7d9724a4173c9",
+    "map_revision": "45447ae20a020e487d9218db601b869278a3f867",
     "themes_sha256": "4f3138332924f7a74ad1070673382bfc68bf3109986f54164a4b11cb92836010"
   },
   "themes": {
@@ -227,7 +228,7 @@
         }
       ],
       "look_sha256": "904f6007b9a65e0e6f51f92055c0a758352c4c3168ba8d9b5d59a95b30abb5bd",
-      "map_sha256": "e33ce6ee67854350b385f6f0161e2438e43aaf4183d85b1039fce8a662b42fb1"
+      "map_sha256": "8cfcdb6b147717084537ab2f31050a8f4dacb2c39cba187b540605b209d59fab"
     },
     "sodium-row": {
       "size": [

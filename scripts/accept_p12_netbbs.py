@@ -28,6 +28,7 @@ from typing import Any
 
 from accept_s10_netbbs import wait
 from acceptance_settle import settled as settle
+from acceptance_text import paragraph
 from acceptance_hall import crossed_quietly
 from accept_s19_netbbs import ContractProbe
 from karst41.content.schema import ObjectSpec
@@ -105,17 +106,13 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                 description = core.commerce.content.items[SIDEARM].description
                 await wait(lambda: 'The starter pistol.' in caller.caller.screen.screen_text())
                 await delivered()
-                detail = layout.menu.detail
-                wrapped = wrap_text(description, detail.width)
-                assert len(wrapped) >= 2  # the description wraps at this width
-                # #316 batch 2b (03-terminal-ui §4): at 80 columns the detail
-                # below the list takes the rows its text needs, so the
-                # description wraps whole at both sizes; `...` (rule 3) is
-                # only the last resort past 13 rows. Read from the column
-                # header's row down: the detail grows upward into the list.
-                shown = [row[detail.x:detail.right].rstrip() for row in screen()[layout.menu.columns.y:detail.bottom]]
-                whole = all(row in shown for row in wrapped)
-                assert whole, shown
+                # The price card can sit to the right of, or underneath,
+                # the sidearm. Require the complete wrapped description
+                # in the actual page, never a repeated line in the log.
+                page = screen()[layout.viewport.y:layout.viewport.bottom]
+                shown = paragraph(page, description)
+                whole = len(shown) >= 2
+                assert whole, page
                 await save('vendor-detail-wraps', {'item': SIDEARM, 'description': description, 'detail_rows': shown,
                                              'description_whole': whole, 'rule_3_fallback': not whole})
                 await caller.caller.write(b'\x1b')
