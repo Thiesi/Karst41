@@ -19,7 +19,7 @@ from tests.character_helpers import create, place as place_caller
 from tests.harness import HeadlessServer
 
 sys.path.insert(0, str(Path(__file__).parents[1]/'scripts'))
-from acceptance_place import clear, place, walk_away_step  # noqa: E402
+from acceptance_place import boarding_spot, clear, place, walk_away_step  # noqa: E402
 
 TILE = (11, 10)
 Row = tuple[World, ZoneInstance, list[Actor]]
@@ -79,4 +79,18 @@ def test_s42_walk_away_keeps_a_second_regular_on_the_street(row: Row) -> None:
     place(world, zone.id, neighbour, (9, 10))
     before = {a.id: a.position for a in zone.actors.values()}
     assert walk_away_step(zone, caller) == (b'\x1b[A', (10, 9))
+    assert {a.id: a.position for a in zone.actors.values()} == before
+
+
+def test_s15_boarding_spot_avoids_a_commuter_beside_the_platform(row: Row) -> None:
+    world, street, (visitor, commuter, *_) = row
+    owner = next(a for a in street.actors.values() if a.position == (10, 10))
+    zone = world.zones['core-tram-hub']
+    place(world, zone.id, owner, (39, 14))
+    place(world, zone.id, visitor, (39, 13))
+    assert boarding_spot(zone, visitor, owner) == (39, 13)
+    place(world, zone.id, commuter, (40, 13))
+    # The north square is free for this visitor but E would talk.
+    before = {a.id: a.position for a in zone.actors.values()}
+    assert boarding_spot(zone, visitor, owner) == (38, 14)
     assert {a.id: a.position for a in zone.actors.values()} == before

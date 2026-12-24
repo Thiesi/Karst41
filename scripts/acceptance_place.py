@@ -52,3 +52,14 @@ def walk_away_step(zone: Any, actor: Any) -> tuple[bytes, Tile]:
         if tile not in occupied and zone.can_enter(actor, tile):
             return key, tile
     raise AssertionError(f'No clear arrow step from {zone.id} {actor.position}')
+
+
+def boarding_spot(zone: Any, actor: Any, companion: Any) -> Tile | None:
+    """Stand beside a caller on the tram stop, out of conversation reach."""
+    x, y = companion.position
+    for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+        tile = x + dx, y + dy
+        if zone.can_enter(actor, tile) and all(
+                other is actor or other is companion for other in zone.adjacent_actors(tile)):
+            return tile
+    return None  # The native walker will replan as the platform clears.

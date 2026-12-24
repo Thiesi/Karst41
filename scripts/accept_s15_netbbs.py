@@ -17,6 +17,7 @@ from typing import Any
 from accept_s10_netbbs import Connection, NativeProbe, wait
 from accept_s13_netbbs import lat_walk
 from accept_s14_netbbs import choose, hub, menu, program, room_walk
+from acceptance_place import boarding_spot
 from karst41 import content as content_package
 from karst41.content.loader import load_content
 from karst41.server.items import make_item
@@ -191,11 +192,28 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     for connection in (a,b):
         await hub(probe,connection)
         await probe.travel(connection,'core-tram-hub')
-    # Board the same scheduled departure from distinct adjacent floor tiles.
-    for connection, tile in ((a,(38,14)),(b,(39,13))):
-        await probe.walk(connection,tile)
-        await connection.caller.write(b'e')
-        await wait(lambda:connection.avatar.travel is not None)
+    # Game 5.6. Beside the platform a commuter can take E. Put one
+    # caller on the threshold and walk the other to a clear approach.
+    # Callable goals never displace bystanders. Both callers use real keys.
+    hub_zone = probe.service.world.zones['core-tram-hub']
+    stop = next(e for e in hub_zone.template.meta.exits
+                if e.kind == 'tram' and e.target_zone == 'terraces-blocks')
+    await probe.walk(a, lambda: stop.tile)
+    await probe.walk(b, lambda: boarding_spot(hub_zone, b.avatar.actor, a.avatar.actor))
+
+    def boarding_ready(connection: Connection) -> bool:
+        session = connection.session
+        view = probe.game.sim.views[session.id].previous or {}
+        focus = view.get('body', {}).get('focus') or {}
+        return (session.ack_revision == session.view_revision
+                and focus.get('id') == stop.id and focus.get('verb') == 'board for')
+
+    await wait(lambda: boarding_ready(a) and boarding_ready(b))
+    boarding_tiles = [c.avatar.actor.position for c in (a, b)]
+    assert boarding_tiles[0] == stop.tile and boarding_tiles[1] != stop.tile
+    await asyncio.gather(a.caller.write(b'e'), b.caller.write(b'e'))
+    await wait(lambda: all(c.avatar.travel is not None for c in (a, b)))
+    assert all(c.avatar.travel.exit.id == stop.id for c in (a, b))
     probe.report(f'S15 private {width}x{height}: both callers boarded the scheduled Terraces tram')
     await wait(lambda:all(c.avatar.zone == 'terraces-blocks' for c in (a,b)),150)
     probe.report(f'S15 private {width}x{height}: both physical bodies arrived in the Terraces')
@@ -284,6 +302,7 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     return {'stage':'private','size':[width,height],'transport':'NetBBS Telnet -> native stdio',
         'rental_storage_fixture':True,'program_loan_fixture':'Passkey','funding_fixture':False,
         'public_canopies_omitted_in_private_fixture':True,
+        'boarding_tiles':boarding_tiles,
         'placement_fixture':False,'passed':True}
 
 
