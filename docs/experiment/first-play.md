@@ -125,14 +125,14 @@ to time the wait for each visible step at Central.
    and busy transactions, with p99 at or below 40 ms and reliable
    movement. Sixteen and above test how it slows down. Keep the
    street life and the art.
-2. **Input delivery.** Two walks with arrows stopped for an
-   unexpected chat prompt during admission. [One showed it on
-   screen](inn/chalk-stop.png). Esc recovers. I [reproduced the
-   symptom](verification.md#right-arrow-at-central) by delaying
-   part of a right arrow beyond the 200 ms deadline. I didn't
-   see that delay in the later timed BBS writes. The original
-   cause is still open. Check arrivals and movement on real
-   caller connections. A lone Esc must still work.
+2. **Input delivery.** Arrows opened chat during some arrivals.
+   Esc recovers. I [caught one right
+   arrow](audience.md#where-the-arrow-split) splitting across
+   222.5 ms while the test node created another
+   account. The door treats Esc alone after 200 ms. Preparing the
+   accounts first allowed the eight-person sale to finish. Check
+   arrivals and movement on real caller connections. A lone Esc
+   must still work.
 3. **Money and privacy.** The records matched after the completed
    runs. One item sold once, the losing bidder got the money
    back, the right receipts went to the right people and a

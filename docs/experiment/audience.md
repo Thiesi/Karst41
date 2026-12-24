@@ -3,8 +3,9 @@
 **I would use [first play 01](first-play.md) for a private visit.
 I would wait before opening a regular game for five to eight
 people.** The problem I can measure is uneven response. There is
-also a fault during arrival that I can reproduce with a delayed
-arrow. I don't yet know why it happened in ordinary local traffic.
+also a fault during arrival. I [caught one
+occurrence](#where-the-arrow-split) at the Windows pipe while
+the test was creating the next account.
 
 These are [the readings](first-play-field.json) from the annotated
 tag `92726e9d` on this Windows development machine. Each test starts
@@ -102,6 +103,69 @@ saw a credit for money already held.
   Esc to the bracket was 3.795 ms. The first attempt has no
   recording of the intervals. The timer only watches the BBS
   side of the pipe.
+
+## Where the arrow split
+
+I replayed the committed sale check on `d6704225`. The game,
+launcher and door still match `92726e9d`. The [five
+replays](first-play-pipe.json) include the failed arrivals.
+Each starts on an empty private node.
+
+* **Five.** Four buyers pressed Y over 0.691 ms. One tick interval.
+  Exactly one item, one debit, one fee, the unsuccessful bidder's
+  escrow returned and the right receipts. All checked on restart.
+* **Eight.** Three walks stopped before a sale. The first stopped
+  in the Hall. In the next, two callers on Clinic Row got a chat
+  prompt. I watched the BBS queue. It put every arrow together
+  within 3.606 ms. That left the behaviour of the pipe to check.
+* **The third stop.** A right arrow opened Say in the Hall at
+  (7, 5). It was the seventh caller's second arrow. The BBS
+  queued the three bytes in 0.146 ms. At the Windows pipe,
+  **222.504 ms** elapsed between submitting Esc and submitting
+  the bracket. During that gap the proof spent 220.741 ms
+  creating account eight on the same event loop. Just one of
+  221 arrows crossed the 200 ms threshold. The seat, key and
+  time all agree with the empty prompt on screen. The driver
+  stopped without submitting text.
+
+The BBS queues a byte at a time. Windows can still have the first
+write in progress when the next two bytes go into the buffer.
+The loop has to run again to submit them. Karst is a separate
+process and its timer keeps running. After 200 ms it can treat
+Esc as a key on its own. The remaining C opens chat. That's why
+timing only the queue missed this. The earlier unmeasured
+stalls could have other causes.
+
+For this check I timed the calls to the BBS input endpoint and
+the Windows asyncio pipe submissions in the private proof
+process. I matched only arrows on the test door pipes. The
+timers forwarded each call. I added no sleeps. This measures
+submission. I couldn't observe a read inside a running door.
+The NetBBS source, game service and doors stayed unchanged.
+
+### With BBS accounts already in place
+
+On a fresh node I created all eight synthetic accounts before
+opening the first door. I used the same registration function,
+roles and order. The walkers still arrived while the other
+callers were moving. All eight had to sign new Karst records.
+The longest gap over 1,494 arrows was 135.386 ms. No chat stops.
+
+Seven buyers pressed Y within 1.063 ms. All confirmations reached
+the service within one tick interval. The losing bidder got the
+escrow back. I disconnected the winner during collection and
+verified personal impound on restart. The buyer returned, claimed
+the item once for free and saw an empty collection list. After
+the next restart the item was in that buyer's inventory. The
+eight balances, one fee and item condition matched.
+
+This identifies a problem in how the test creates users while
+other people play. It doesn't tell us how a particular live node
+handles new arrivals or a slow connection. I would test ordinary
+sign-ins and new registrations on the intended platform. Watch
+both the visible result and the pipe timings. Keep the existing
+Esc behaviour. The [separate key check](verification.md#right-arrow-at-central)
+shows what happens when the same delay occurs upstream.
 
 ## Before opening to regulars
 

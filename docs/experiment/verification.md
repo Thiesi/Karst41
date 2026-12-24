@@ -672,8 +672,10 @@ The count includes arrivals. None of the 5,300 sequences took
 200 ms between the first two writes. The synchronous setup of
 each synthetic account took between 158.829 and 317.049 ms on
 the same loop. I saw no such delay inside a measured arrow.
-This weakens the case for blaming test account creation.
-There could still be a delay further along the path.
+I had measured the BBS queue. A later [trace at the Windows
+pipe](audience.md#where-the-arrow-split) caught a delay of
+222.504 ms on the same right arrow the queue handled in
+0.146 ms. Test account creation occupied that gap.
 
 Both repeats sustained all the seats. No missing tick boundaries
 in the timed windows, no reported writer pauses, all eight people
