@@ -142,6 +142,12 @@ to time the wait for each visible step at Central.
    Use a fresh private installation and matched game and door.
    This branch offers no migration for an existing world.
 
+The separate [NPC timing check](verification.md#on-the-preserved-build)
+also blocked at both sizes on two attempts each. That test wakes
+all ten zones for one caller with the previous renderer. I would
+want both windows below 20 ms p99 at both sizes. The normal
+opening using the new view passed its native check at both sizes.
+
 The [test run on the tag](verification.md#checking-the-pinned-game)
 had six failures. Two concerned the tool for building a larger
 city. Four expected the old screen or an earlier location. Their

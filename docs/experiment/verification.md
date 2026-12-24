@@ -224,6 +224,37 @@ outside these measurements. The 132-column door and service use
 the same changes as its named commit. Only local notes and the
 comparison were in progress.
 
+#### On the preserved build
+
+I ran S11 twice at each size on the detached tag `92726e9d`.
+**No complete run passed on this machine.** I retained all
+[six 100-step samples](first-play-npcs.json). The test keeps
+all ten zones active for one caller. A p99 of 20 ms or more
+blocks it. This is separate from the target for live groups.
+
+| Attempt | Cells | At | p50 ms | p99 ms | Result |
+| --- | --- | --- | ---: | ---: | --- |
+| First | 80 by 24 | Plaza | 15.071 | 28.886 | Blocked |
+| First | 132 by 50 | Plaza | 12.472 | 19.613 | Warning |
+| First | 132 by 50 | Row | 16.350 | 29.421 | Blocked |
+| Repeat | 80 by 24 | Plaza | 13.549 | 20.636 | Blocked |
+| Repeat | 132 by 50 | Plaza | 8.955 | 16.880 | Warning |
+| Repeat | 132 by 50 | Row | 14.046 | 23.489 | Blocked |
+
+At 80 the Plaza reading stopped each run. At 132 both made it
+past the Plaza. I saw two responders in the safe square with no
+damage, pursuit into Clinic Row, the full ten-minute expiry
+and Sable responding to a peer on the Row. The Wardens stayed
+out. Both runs then stopped at the Row timing check.
+No window reported a writer pause or a queue depth over one.
+I left the test and both of its limits unchanged.
+
+The [scripted opening](#native-checks-with-fixtures) uses the
+current renderer. It passed at both sizes on that same tag. The
+[caller measurements](audience.md) are more useful for judging
+what it feels like to move. The S11 failure still needs to be
+accounted for before adoption.
+
 ### How many people are playing?
 
 The owner's initial target is **five to eight simultaneous
