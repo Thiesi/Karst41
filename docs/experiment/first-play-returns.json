@@ -1,0 +1,866 @@
+{
+  "game": "92726e9da443586620a81e9e630c5b54697b029f",
+  "test_checkout": "d6704225d56573ff972dfbd2a4aa6922e8fddf52",
+  "netbbs": "dcf24747",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "notes": [
+    "Fresh private test nodes. No changes to the game, doors or NetBBS source.",
+    "Arrival diagnostic seat numbers start at one. Return driver seat numbers start at zero.",
+    "For returns the service runs under its own karst41 serve process, on the same host. Server p99 is from admin.status, a rolling sample of up to 6000 steps. Early readings include startup and admission.",
+    "Key timing stops on receipt of a complete frame. Only the six-minute checks independently observed server movement outcomes. Unchanged pictures on return need not mean lost keys."
+  ],
+  "shared_loop": [
+    {
+      "setup": "All accounts prepared. Movement during entry.",
+      "result": {
+        "callers": 5,
+        "seconds": 360.41,
+        "steps": 3603,
+        "tick_ms": {
+          "p50": 17.459,
+          "p95": 27.385,
+          "p99": 36.319,
+          "p100": 56.668
+        },
+        "interval_ms": {
+          "p50": 94.653,
+          "p95": 110.865,
+          "p99": 152.709,
+          "p100": 207.051
+        },
+        "tick_jumps": {
+          "1": 3601,
+          "2": 1
+        },
+        "steps_over_40_ms": 20,
+        "paused_ticks": 0,
+        "companions": [
+          {
+            "name": "Nutmeg",
+            "zone": "core-plaza",
+            "tier": "truecolor",
+            "keys": 148,
+            "position_changes": 38,
+            "views": 253,
+            "bytes": 2109438
+          },
+          {
+            "name": "Rivet",
+            "zone": "terraces-blocks",
+            "tier": "256",
+            "keys": 343,
+            "position_changes": 24,
+            "views": 987,
+            "bytes": 377491
+          },
+          {
+            "name": "Carnet",
+            "zone": "vatside-clinics",
+            "tier": "16",
+            "keys": 151,
+            "position_changes": 0,
+            "views": 1026,
+            "bytes": 564170
+          },
+          {
+            "name": "Stitch",
+            "zone": "vatside-wake-hall",
+            "tier": "truecolor",
+            "keys": 152,
+            "position_changes": 0,
+            "views": 195,
+            "bytes": 1629365
+          }
+        ],
+        "service": {
+          "same_directions": true,
+          "outcomes": {
+            "moved": 559,
+            "occupied": 16
+          },
+          "key_to_service_ms": {
+            "p50": 69.479,
+            "p95": 111.471,
+            "p99": 127.444,
+            "p100": 141.743
+          }
+        },
+        "restart_matches": true,
+        "walk": {
+          "sent": 575,
+          "pictured": 559,
+          "exceptions": {
+            "no_step": 16
+          },
+          "chat_frames": 0,
+          "reads": 2420,
+          "frames": 2420,
+          "ms": {
+            "p50": 133.152,
+            "p95": 228.352,
+            "p99": 251.507,
+            "p100": 298.771
+          }
+        }
+      },
+      "intervals": {
+        "registration_ms": [
+          274.688,
+          263.698,
+          270.252,
+          278.266,
+          297.62,
+          273.998
+        ],
+        "native_doors_including_returns": 5,
+        "queue": {
+          "arrows": 1602,
+          "esc_to_bracket_ms": {
+            "p50": 0.12,
+            "p95": 0.242,
+            "p99": 0.567,
+            "p100": 1.762
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.152,
+            "p95": 0.296,
+            "p99": 0.629,
+            "p100": 1.809
+          }
+        },
+        "pipe": {
+          "arrows": 1602,
+          "esc_to_bracket_ms": {
+            "p50": 0.384,
+            "p95": 3.354,
+            "p99": 24.161,
+            "p100": 61.394
+          },
+          "at_least_200_ms": 0,
+          "at_least_100_ms": []
+        }
+      }
+    },
+    {
+      "setup": "All accounts prepared. Movement during entry.",
+      "callers": 8,
+      "result": "timeout on Clinic Row at (22, 3) on the way to (77, 2), before the timed sample",
+      "empty_say": [
+        1,
+        6
+      ],
+      "intervals": {
+        "registration_ms": [
+          288.676,
+          266.395,
+          271.06,
+          269.978,
+          276.052,
+          326.03,
+          361.938,
+          327.364,
+          360.4
+        ],
+        "native_doors_including_returns": 8,
+        "queue": {
+          "arrows": 721,
+          "esc_to_bracket_ms": {
+            "p50": 0.116,
+            "p95": 0.373,
+            "p99": 1.383,
+            "p100": 2.617
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.146,
+            "p95": 0.599,
+            "p99": 1.508,
+            "p100": 2.649
+          }
+        },
+        "pipe": {
+          "arrows": 721,
+          "esc_to_bracket_ms": {
+            "p50": 1.963,
+            "p95": 55.226,
+            "p99": 109.99,
+            "p100": 211.136
+          },
+          "at_least_200_ms": 5,
+          "at_least_100_ms": [
+            {
+              "seat": 4,
+              "gap_ms": 103.134,
+              "right": false,
+              "account_setup": false
+            },
+            {
+              "seat": 5,
+              "gap_ms": 103.045,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 4,
+              "gap_ms": 211.136,
+              "right": false,
+              "account_setup": false
+            },
+            {
+              "seat": 1,
+              "gap_ms": 211.033,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 6,
+              "gap_ms": 210.941,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 5,
+              "gap_ms": 210.857,
+              "right": false,
+              "account_setup": false
+            },
+            {
+              "seat": 3,
+              "gap_ms": 210.772,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 2,
+              "gap_ms": 109.99,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 2,
+              "gap_ms": 132.389,
+              "right": true,
+              "account_setup": false
+            },
+            {
+              "seat": 7,
+              "gap_ms": 132.294,
+              "right": true,
+              "account_setup": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "setup": "All accounts prepared. Movement starts after all doors open, three seconds between walkers.",
+      "result": {
+        "callers": 8,
+        "seconds": 360.53,
+        "steps": 3605,
+        "tick_ms": {
+          "p50": 26.595,
+          "p95": 38.549,
+          "p99": 46.925,
+          "p100": 119.619
+        },
+        "interval_ms": {
+          "p50": 94.826,
+          "p95": 111.781,
+          "p99": 154.624,
+          "p100": 191.306
+        },
+        "tick_jumps": {
+          "1": 3604
+        },
+        "steps_over_40_ms": 137,
+        "paused_ticks": 0,
+        "companions": [
+          {
+            "name": "Nutmeg",
+            "zone": "core-plaza",
+            "tier": "truecolor",
+            "keys": 148,
+            "position_changes": 24,
+            "views": 267,
+            "bytes": 2053371
+          },
+          {
+            "name": "Rivet",
+            "zone": "terraces-blocks",
+            "tier": "256",
+            "keys": 343,
+            "position_changes": 24,
+            "views": 1049,
+            "bytes": 350646
+          },
+          {
+            "name": "Carnet",
+            "zone": "vatside-clinics",
+            "tier": "16",
+            "keys": 151,
+            "position_changes": 0,
+            "views": 1023,
+            "bytes": 562657
+          },
+          {
+            "name": "Stitch",
+            "zone": "vatside-wake-hall",
+            "tier": "truecolor",
+            "keys": 152,
+            "position_changes": 0,
+            "views": 195,
+            "bytes": 1612614
+          },
+          {
+            "name": "Reel",
+            "zone": "sodium-tin-halo",
+            "tier": "256",
+            "keys": 158,
+            "position_changes": 0,
+            "views": 221,
+            "bytes": 800137
+          },
+          {
+            "name": "Plait",
+            "zone": "core-precinct",
+            "tier": "16",
+            "keys": 501,
+            "position_changes": 413,
+            "views": 527,
+            "bytes": 312864
+          },
+          {
+            "name": "Cobalt",
+            "zone": "sodium-row",
+            "tier": "truecolor",
+            "keys": 668,
+            "position_changes": 66,
+            "views": 213,
+            "bytes": 1890237
+          }
+        ],
+        "service": {
+          "same_directions": true,
+          "outcomes": {
+            "moved": 564,
+            "occupied": 10
+          },
+          "key_to_service_ms": {
+            "p50": 48.233,
+            "p95": 125.025,
+            "p99": 171.806,
+            "p100": 219.144
+          }
+        },
+        "restart_matches": true,
+        "walk": {
+          "sent": 574,
+          "pictured": 564,
+          "exceptions": {
+            "no_step": 10
+          },
+          "chat_frames": 0,
+          "reads": 2439,
+          "frames": 2439,
+          "ms": {
+            "p50": 136.553,
+            "p95": 248.19,
+            "p99": 303.276,
+            "p100": 396.641
+          }
+        }
+      },
+      "intervals": {
+        "registration_ms": [
+          251.275,
+          247.271,
+          244.567,
+          233.627,
+          228.503,
+          251.33,
+          269.969,
+          268.758,
+          253.138
+        ],
+        "native_doors_including_returns": 8,
+        "queue": {
+          "arrows": 3351,
+          "esc_to_bracket_ms": {
+            "p50": 0.113,
+            "p95": 0.205,
+            "p99": 0.501,
+            "p100": 1.298
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.142,
+            "p95": 0.27,
+            "p99": 0.573,
+            "p100": 1.922
+          }
+        },
+        "pipe": {
+          "arrows": 3351,
+          "esc_to_bracket_ms": {
+            "p50": 0.498,
+            "p95": 11.487,
+            "p99": 34.273,
+            "p100": 65.417
+          },
+          "at_least_200_ms": 0,
+          "at_least_100_ms": []
+        }
+      }
+    }
+  ],
+  "separate_service": [
+    {
+      "callers": 5,
+      "seconds": 720,
+      "snapshots": [
+        {
+          "s": 0.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.593,
+          "p99_ms": 95.826,
+          "paused": 0,
+          "writer_lag_s": 2.8
+        },
+        {
+          "s": 60.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 20.041,
+          "p99_ms": 49.066,
+          "paused": 0,
+          "writer_lag_s": 2
+        },
+        {
+          "s": 120.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.124,
+          "p99_ms": 43.002,
+          "paused": 0,
+          "writer_lag_s": 5
+        },
+        {
+          "s": 180.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.211,
+          "p99_ms": 41.107,
+          "paused": 0,
+          "writer_lag_s": 8
+        },
+        {
+          "s": 240.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.351,
+          "p99_ms": 39.859,
+          "paused": 0,
+          "writer_lag_s": 0.4
+        },
+        {
+          "s": 300.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 17.918,
+          "p99_ms": 38.521,
+          "paused": 0,
+          "writer_lag_s": 3.4
+        },
+        {
+          "s": 360.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 17.958,
+          "p99_ms": 39.577,
+          "paused": 0,
+          "writer_lag_s": 6.4
+        },
+        {
+          "s": 420.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.055,
+          "p99_ms": 39.152,
+          "paused": 0,
+          "writer_lag_s": 0.9
+        },
+        {
+          "s": 480.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.229,
+          "p99_ms": 38.25,
+          "paused": 0,
+          "writer_lag_s": 3.8
+        },
+        {
+          "s": 540.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.244,
+          "p99_ms": 37.23,
+          "paused": 0,
+          "writer_lag_s": 6.8
+        },
+        {
+          "s": 600.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.172,
+          "p99_ms": 36.478,
+          "paused": 0,
+          "writer_lag_s": 9.7
+        },
+        {
+          "s": 660.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.075,
+          "p99_ms": 35.458,
+          "paused": 0,
+          "writer_lag_s": 2.1
+        },
+        {
+          "s": 720.7,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 18.369,
+          "p99_ms": 35.525,
+          "paused": 0,
+          "writer_lag_s": 5.7
+        }
+      ],
+      "walk": {
+        "keys": 1151,
+        "visible": 1122,
+        "unchanged": 29,
+        "unexpected": 0,
+        "chat": 0,
+        "frames": 4792,
+        "reads": 4791,
+        "ms": {
+          "p50": 131.119,
+          "p95": 227.626,
+          "p99": 249.548,
+          "p100": 267.54
+        },
+        "first": [
+          24,
+          13
+        ],
+        "last": [
+          26,
+          13
+        ]
+      },
+      "pipe": {
+        "n": 1810,
+        "by_door": {
+          "0": 1151,
+          "1": 74,
+          "2": 433,
+          "3": 152
+        },
+        "split_ms": {
+          "p50": 0.263,
+          "p95": 0.778,
+          "p99": 1.681,
+          "p100": 15.005
+        },
+        "at_least_200": 0
+      },
+      "others": [
+        {
+          "seat": 1,
+          "keys": 295,
+          "bytes": 4227842
+        },
+        {
+          "seat": 2,
+          "keys": 688,
+          "bytes": 67011
+        },
+        {
+          "seat": 3,
+          "keys": 303,
+          "bytes": 1128811
+        },
+        {
+          "seat": 4,
+          "keys": 305,
+          "bytes": 3267513
+        }
+      ],
+      "zones_at_start": [
+        "core-plaza",
+        "core-tram-hub",
+        "terraces-lobby",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "zones_at_end": [
+        "core-plaza",
+        "core-tram-hub",
+        "terraces-blocks",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "same_accounts": true,
+      "returned_to_bbs": 5,
+      "same_balances": 5,
+      "same_inventory": 5,
+      "first_hub": [
+        23,
+        23
+      ],
+      "last_hub": [
+        25,
+        23
+      ]
+    },
+    {
+      "callers": 8,
+      "result": "Initial redial timed out before sampling. The driver expected Block Street. Residence Lobby appeared as required by the 60 second sleeper rule. The next attempt used the same accounts and test world."
+    },
+    {
+      "callers": 8,
+      "seconds": 720,
+      "snapshots": [
+        {
+          "s": 0.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 24.567,
+          "p99_ms": 59.459,
+          "paused": 0,
+          "writer_lag_s": 2.8
+        },
+        {
+          "s": 60.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 24.353,
+          "p99_ms": 48.201,
+          "paused": 0,
+          "writer_lag_s": 2
+        },
+        {
+          "s": 120.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.84,
+          "p99_ms": 46.783,
+          "paused": 0,
+          "writer_lag_s": 4.9
+        },
+        {
+          "s": 180.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.727,
+          "p99_ms": 45.784,
+          "paused": 0,
+          "writer_lag_s": 7.9
+        },
+        {
+          "s": 240.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.559,
+          "p99_ms": 44.592,
+          "paused": 0,
+          "writer_lag_s": 0.3
+        },
+        {
+          "s": 300.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.428,
+          "p99_ms": 43.393,
+          "paused": 0,
+          "writer_lag_s": 3.3
+        },
+        {
+          "s": 360.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.471,
+          "p99_ms": 43.087,
+          "paused": 0,
+          "writer_lag_s": 6.3
+        },
+        {
+          "s": 420.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.502,
+          "p99_ms": 43.374,
+          "paused": 0,
+          "writer_lag_s": 0.8
+        },
+        {
+          "s": 480.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.489,
+          "p99_ms": 43.087,
+          "paused": 0,
+          "writer_lag_s": 3.7
+        },
+        {
+          "s": 540.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.526,
+          "p99_ms": 43.087,
+          "paused": 0,
+          "writer_lag_s": 6.7
+        },
+        {
+          "s": 600.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.537,
+          "p99_ms": 42.945,
+          "paused": 0,
+          "writer_lag_s": 9.7
+        },
+        {
+          "s": 660.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.519,
+          "p99_ms": 42.734,
+          "paused": 0,
+          "writer_lag_s": 2.2
+        },
+        {
+          "s": 720.4,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.526,
+          "p99_ms": 42.439,
+          "paused": 0,
+          "writer_lag_s": 5.5
+        }
+      ],
+      "walk": {
+        "keys": 1150,
+        "visible": 1109,
+        "unchanged": 41,
+        "unexpected": 0,
+        "chat": 0,
+        "frames": 4923,
+        "reads": 4923,
+        "ms": {
+          "p50": 132.822,
+          "p95": 225.429,
+          "p99": 254.509,
+          "p100": 361.439
+        },
+        "first": [
+          23,
+          13
+        ],
+        "last": [
+          26,
+          13
+        ]
+      },
+      "pipe": {
+        "n": 3883,
+        "by_door": {
+          "0": 1150,
+          "1": 74,
+          "2": 433,
+          "3": 152,
+          "5": 40,
+          "6": 827,
+          "7": 1207
+        },
+        "split_ms": {
+          "p50": 0.32,
+          "p95": 0.706,
+          "p99": 1.291,
+          "p100": 21.696
+        },
+        "at_least_200": 0
+      },
+      "others": [
+        {
+          "seat": 1,
+          "keys": 295,
+          "bytes": 4126088
+        },
+        {
+          "seat": 2,
+          "keys": 688,
+          "bytes": 66576
+        },
+        {
+          "seat": 3,
+          "keys": 303,
+          "bytes": 1130609
+        },
+        {
+          "seat": 4,
+          "keys": 306,
+          "bytes": 3287947
+        },
+        {
+          "seat": 5,
+          "keys": 319,
+          "bytes": 1565469
+        },
+        {
+          "seat": 6,
+          "keys": 1007,
+          "bytes": 739589
+        },
+        {
+          "seat": 7,
+          "keys": 1348,
+          "bytes": 3491961
+        }
+      ],
+      "zones_at_start": [
+        "core-plaza",
+        "core-plaza",
+        "core-precinct",
+        "core-tram-hub",
+        "sodium-tin-halo",
+        "terraces-lobby",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "zones_at_end": [
+        "core-plaza",
+        "core-plaza",
+        "core-precinct",
+        "core-tram-hub",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "same_accounts": true,
+      "returned_to_bbs": 8,
+      "same_balances": 8,
+      "same_inventory": 8,
+      "first_hub": [
+        22,
+        23
+      ],
+      "last_hub": [
+        25,
+        23
+      ]
+    }
+  ]
+}

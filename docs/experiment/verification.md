@@ -702,6 +702,12 @@ movement. See the [five- and eight-person
 rehearsals](audience.md) for this and the separate measurements
 from key press to a complete frame in the caller's hands.
 
+I later saw a stall at [the Windows pipe](audience.md#where-the-arrow-split)
+on a right arrow while a test account was being created. I
+[reproduced it with accounts already in place](audience.md#while-people-are-joining).
+The longer [return visits](audience.md#a-service-of-its-own)
+put the game service in a separate process.
+
 ### A last item on the shelf
 
 In the [market race](../../tests/server/test_market_rush.py)

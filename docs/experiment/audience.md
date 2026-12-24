@@ -2,19 +2,19 @@
 
 **I would use [first play 01](first-play.md) for a private visit.
 I would wait before opening a regular game for five to eight
-people.** The problem I can measure is uneven response. There is
-also a fault during arrival. I [caught one
-occurrence](#where-the-arrow-split) at the Windows pipe while
-the test was creating the next account.
+people.** I measured uneven response. I also saw two callers
+end up in chat walking with the arrow keys. This happened
+[even with existing accounts](#while-people-are-joining).
 
-These are [the readings](first-play-field.json) from the annotated
-tag `92726e9d` on this Windows development machine. Each test starts
-from its own empty city and private NetBBS node. It uses Telnet, the
-real picker and a native stdio process per caller. I used the three
-terminal sizes and colour tiers together. These rehearsals share
-an event loop between the BBS, the service and the test controller.
-A separate host may give different results. The readings include scheduling
-delays on this host. I could not control other use of it.
+The [first readings](first-play-field.json) come from the tagged
+game `92726e9d` on this Windows development machine. I used
+private NetBBS nodes, Telnet, the real picker, native stdio and
+three terminal sizes and colour tiers together. In the first
+rehearsals the BBS, service and test controller shared a Python
+event loop. I later ran [the service in its own
+process](#a-service-of-its-own). All the readings include
+scheduling delays here. I could not control other use of the
+machine.
 
 ## A step on a caller's screen
 
@@ -166,6 +166,87 @@ sign-ins and new registrations on the intended platform. Watch
 both the visible result and the pipe timings. Keep the existing
 Esc behaviour. The [separate key check](verification.md#right-arrow-at-central)
 shows what happens when the same delay occurs upstream.
+
+## While people are joining
+
+The [next check](first-play-returns.json) changed my assessment
+of the fault. The queue is too early to measure it. **Setting
+up all the accounts first is insufficient.**
+
+I timed both stages again on the same game with all the BBS
+accounts ready before opening the first door. Five people made it
+through. I then tried eight on a new node. As before, I started
+each walk after its own door opened. Five of 721 arrows reached
+the pipe in parts about 211 ms apart. None overlapped account
+creation. Callers one and six both ended up looking at an empty
+Say line. The first caller timed out at (22, 3) on Clinic Row,
+well before the timed sample. At the BBS queue the longest gap
+to a bracket was only 2.617 ms. I can't attribute this stall
+to a particular task on the loop.
+
+To measure settled play at eight I then opened **all** the doors
+before sending the first in-game key. I started one walk every
+three seconds. I left the 200 ms deadline, the movement rules,
+the street population and the artwork alone.
+
+| Six minutes | Server steps | Over 40 ms | p50 ms | p99 ms | Visible p50 ms | Visible p99 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five | 3,603 | 20 | 17.5 | 36.3 | 133 | 252 |
+| Eight, staggered | 3,605 | 137 | 26.6 | 46.9 | 137 | 303 |
+
+The observer compared every arrow on the four tiles at Central
+with the service's decisions. All arrived in order. At five,
+559 of 575 moved. At eight, 564 of 574 moved. All 26 holds had
+another person in the way. Every move appeared before the next
+key. No chat on that walk. One missed clock boundary at five,
+none at eight. No reported writer pauses. I checked the records
+again after shutdown and restart. These two samples used the
+same shared loop as the [earlier ones](#a-step-on-a-callers-screen).
+They show how much results can vary on this machine.
+
+## A service of its own
+
+I brought the same test users back on their own BBS accounts
+and the game back under `karst41 serve` in a separate process.
+Same host and native doors. I used the operator's status and
+roster to check the running service. No test hooks in the game.
+I still timed submissions to the door pipes in the test node.
+
+My first eight-person return stopped at the third person.
+I expected Block Street. I saw Residence Lobby. Under [game
+design §2](../design/00-game-design.md) an exposed sleeper moves
+to shelter after 60 seconds. That can happen during a restart.
+I had checked too early. When I tried again on the same node,
+the Block Street visitor was in the lobby and the visitor from
+Sodium Row was in Meridian Plaza. Both followed the shelter rule.
+
+| Twelve minutes | Starting areas | First minute p99 | Final p99 | Arrows | Visible | Visible p50 | Visible p99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five | 5 | 49.1 | 35.5 | 1,151 | 1,122 | 131 | 250 |
+| Eight | 7 | 48.2 | 42.4 | 1,150 | 1,109 | 133 | 255 |
+
+All times in milliseconds. The two server columns come from the
+service at 60 and 720 seconds. Each reading covers the latest
+6,000 steps or all steps since startup if fewer. The first
+minute includes admissions. Consecutive minute samples in
+the data overlap. The age of the oldest pending write includes
+ordinary scheduled saves. Neither run reported a writer pause.
+
+I turned back at an obstruction if there was room. I measured
+the first changed picture across complete frames. The screen
+stayed in place on 29 and 41 attempts respectively. No wrong
+turns or chat on the measured lane. Here I could see **@** but no longer
+tell from the outside what prevented a step. Across
+the doors the longest interval between Esc and the bracket was
+15.005 ms over 1,810 arrows at five and 21.696 ms over 3,883
+arrows at eight. The other callers used the same key patterns
+as before. What the keys did depended on where they had woken.
+
+All stayed connected. Every caller returned through the picker.
+I restarted each test service and compared accounts, balances
+and inventories. All matched. These are local loopback returns.
+They tell us more about a second visit than an evening with
+people joining in the middle of other people's walks.
 
 ## Before opening to regulars
 

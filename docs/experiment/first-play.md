@@ -93,9 +93,10 @@ The independent first impression is still missing.
 A few things can affect that first impression.
 
 * The world keeps moving while you read. Combat can leave you with
-  a new body and a short trip back for your belongings. The journal
-  can help you find them. A curfew can close normal inbound travel
-  to the Core. Check the gate and the order before retracing a route.
+  a new body and a trip back for your belongings. The journal helps
+  you find them. On contested ground you stay behind for a minute
+  when you leave the game. You may return somewhere safer. A
+  curfew can close normal inbound travel to the Core.
 * On a busy floor a person can stand on part of a sign. A long
   shortcut in the sidebar can end early. The action line and the
   full plan help here. I would start with the recommended size.
@@ -107,32 +108,30 @@ A few things can affect that first impression.
 ## Before inviting regular callers
 
 **I'd wait before opening it to five to eight regulars.**
-On this development machine the pacing varied considerably,
-even at five. The table shows server step p99. The first
-[rehearsal](connected-92726e9d.json) and [three
-repeats](native-first-play.json) used the same routes. The
-[six-minute check](audience.md) changed the first caller's walk
-to time the wait for each visible step at Central.
+The [twelve-minute returns](audience.md#a-service-of-its-own)
+used a separate game service on this Windows machine. I used
+the service's rolling p99 for the first two timings. The
+others measure the wait from pressing an arrow to receiving
+the whole picture showing a step at Central.
 
-| Callers | First four runs | Runs within 40 ms | Six-minute run | Key to visible move, p99 |
+| Callers | First minute | Final reading | Visible p50 | Visible p99 |
 | ---: | ---: | ---: | ---: | ---: |
-| 5 | 28.6–44.6 ms | 2 of 4 | 66.6 ms | 360 ms |
-| 8 | 42.2–70.6 ms | 0 of 4 | 105.3 ms | 527 ms |
+| 5 | 49.1 ms | 35.5 ms | 131 ms | 250 ms |
+| 8 | 48.2 ms | 42.4 ms | 133 ms | 255 ms |
 
-1. **Responsiveness.** Repeat on the intended type of host with
-   its own storage and the native doors. I want sustained mixed
-   sessions at five and eight, including simultaneous arrivals
-   and busy transactions, with p99 at or below 40 ms and reliable
-   movement. Sixteen and above test how it slows down. Keep the
-   street life and the art.
+1. **Responsiveness.** Five met the target on that return.
+   Other [measurements](verification.md#through-the-bbs) varied
+   considerably. I want sustained mixed sessions at five and
+   eight on the intended host, including arrivals and busy
+   transactions, with server p99 at or below 40 ms. Sixteen
+   and above test how it slows down. Keep the street life and art.
 2. **Input delivery.** Arrows opened chat during some arrivals.
-   Esc recovers. I [caught one right
-   arrow](audience.md#where-the-arrow-split) splitting across
-   222.5 ms while the test node created another
-   account. The door treats Esc alone after 200 ms. Preparing the
-   accounts first allowed the eight-person sale to finish. Check
-   arrivals and movement on real caller connections. A lone Esc
-   must still work.
+   Esc recovers. I [caught one right arrow](audience.md#where-the-arrow-split)
+   splitting across 222.5 ms at a Windows pipe. The door treats
+   Esc alone after 200 ms. [Preparing the accounts
+   first](audience.md#while-people-are-joining) didn't eliminate
+   the problem. Verify complete arrows and a working lone Esc
+   on real connections while others join.
 3. **Money and privacy.** The records matched after the completed
    runs. One item sold once, the losing bidder got the money
    back, the right receipts went to the right people and a
