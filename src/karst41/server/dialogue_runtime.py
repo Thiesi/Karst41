@@ -13,6 +13,7 @@ from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
+from karst41.server.contracts.engine import Instance
 from karst41.server.contracts.panels import Panel as ContractPanel
 from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, news, page_line, runs_used, visit_cap
 from karst41.server.event_forecast import got_forecast
@@ -200,23 +201,49 @@ class Dialogue:
                 return looks.lit_signs(look, self.world.zones[actor.zone], actor.visible)[0]
         return ''
 
-    def facts(self, session: Session, talker: DialogueNode | None) -> Facts:
+    def spoken_orders(self, pid: str, follow: str) -> dict[str, Instance]:
+        """Game §9.1. A solo signature and a crew signature can coexist.
+
+        Keep an open greeting with its original copy. On first meeting,
+        prefer further progress, a payable share, then the earliest copy.
+        Only compare claims if this worker actually has parallel papers.
+        """
+        engine = self.core.contracts.state.engine
+
+        def rank(job: Instance) -> tuple[bool, bool, int, bool, float, str]:
+            unpaid = job.state == 'complete' and pid not in engine.earners(job, self.game.deleting)
+            return (job.id != follow, job.state == 'failed', -job.index, unpaid, job.accepted_at, job.id)
+
+        selected: dict[str, Instance] = {}
+        for job in engine.instances.values():
+            if (job.state not in ('active', 'complete', 'failed') or job.failure == 'expired'
+                    or pid in job.withdrawn or not any(p.player == pid for p in job.roster)):
+                continue
+            other = selected.get(job.template)
+            if other is None or rank(job) < rank(other):
+                selected[job.template] = job
+        return selected
+
+    def facts(self, session: Session, talker: DialogueNode | None, *, follow: str = '') -> Facts:
         """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
         contracts = self.core.contracts
         assigned: dict[str, int] = {}
+        orders: dict[str, str] = {}
         awaiting_pay: set[str] = set()
         no_share: set[str] = set()
-        for job in contracts.state.engine.instances.values():
-            if (job.state in ('active', 'complete', 'failed') and job.failure != 'expired'
-                    and player.id in {member.player for member in job.roster}-job.withdrawn):
-                assigned[job.template] = job.index
-                if job.state == 'complete':
-                    awaiting_pay.add(job.template)
-                    if (len(job.roster) > 1 and player.id not in job.paid
-                            and player.id not in contracts.state.engine.earners(job, self.game.deleting)):
-                        no_share.add(job.template)
         completed = frozenset(contracts.state.engine.completed.get(player.id, ()))
+        for tid, job in self.spoken_orders(player.id, follow).items():
+            assigned[tid] = job.index
+            if talker and job.giver == talker.id and job.state in ('active', 'complete'):
+                signing = self.content.contracts[tid].signing
+                if signing and signing.paid:
+                    orders[tid] = job.id
+            if job.state == 'complete':
+                awaiting_pay.add(tid)
+                if ((len(job.roster) > 1 or tid in completed) and player.id not in job.paid
+                        and player.id not in contracts.state.engine.earners(job, self.game.deleting)):
+                    no_share.add(tid)
         receipts = frozenset(job.branch_group for tid in completed
                              if (job := self.content.contracts.get(tid)) and job.branch_group)
         season = self.season_facts(player)
@@ -229,7 +256,7 @@ class Dialogue:
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
             contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
-            no_share=frozenset(no_share),
+            no_share=frozenset(no_share), orders=orders,
             copies=frozenset(copies(player, self.content)),
             shipped=any(not note for note in player.progress.get('freight', {}).values()),
             card=player.progress.get('introduction', ''),
@@ -436,13 +463,13 @@ class Dialogue:
             self.sim.reset_view(session, avatar)
 
     def show(self, session: Session, contact: Contact, text: str, tick: int,
-             greeting: DialogueLine | None = None) -> bool:
+             greeting: DialogueLine | None = None, order: str = '') -> bool:
         if session.closed or self.contact(session, contact.target) is None:
             return False
         caller = self.sim.avatars[session.user_id].actor
         self.menus[session.id] = TalkerMenu(contact, text, tick, caller.zone,
                                           caller.position, int(caller.behaviour.get('hit_serial', 0)))
-        self.reply(session, text, greeting=greeting)
+        self.reply(session, text, greeting=greeting, order=order)
         # A refused or failed introduction, or walking away during
         # the write, is not a meeting. Only a page can end the errand.
         self.game.lesson(self.game.players[session.player_id], "talk_opened", contact.talker)
@@ -495,6 +522,8 @@ class Dialogue:
         player = self.game.players.get(session.player_id)
         facts = self.facts(session, talker)
         chosen = evaluate(talker, facts, self.world.zones[contact.zone].rng)
+        job = self.job_line(chosen)
+        order = facts.orders.get(job[0], '') if job else ''
         line = self.words(session, chosen)
         # #350 4e: an after-run line is said once per run, so its open writes.
         used = runs_used(chosen)
@@ -510,7 +539,7 @@ class Dialogue:
         if met and not counting and not used:
             # A talk that writes nothing else never waits on a settle: the page
             # shows first, and the heard line is kept only if one can start.
-            if self.show(session, contact, line, tick, chosen) and heard is not None:
+            if self.show(session, contact, line, tick, chosen, order) and heard is not None:
                 self.keep_heard(player, heard)
             return
         player = self.game.players[session.player_id]
@@ -520,7 +549,7 @@ class Dialogue:
             if talker.id not in wake.met:
                 wake.met.append(talker.id)
             player.progress['met_talkers'] = sorted(set(wake.met))
-            shown = self.show(session, contact, line, tick, chosen)
+            shown = self.show(session, contact, line, tick, chosen, order)
             if shown and used:
                 self.use_runs(player.progress, used, facts)  # Held live, like its meetings.
             if shown and heard is not None:
@@ -547,7 +576,7 @@ class Dialogue:
                 external = self.sim.external_views.get(session.id)
                 if ((external is None or contact.lattice and external[0] == 'lattice')
                         and session.id not in self.commerce.menus):
-                    if self.show(session, contact, line, tick, chosen):
+                    if self.show(session, contact, line, tick, chosen, order):
                         return
                 self.undo_meeting(player, talker.id, forget=not met, visits=seen if counting else None,
                                   runs=before)
@@ -1133,19 +1162,6 @@ class Dialogue:
                     return job, int(index)
         return None
 
-    def order_for(self, pid: str, talker: DialogueNode, job: tuple[str, int]) -> str:
-        """Bind the giver's greeting to the same worker's open order."""
-        template, index = job
-        spec = self.content.contracts[template]
-        if spec.giver != talker.id or not spec.signing or not spec.signing.paid:
-            return ''
-        for instance in self.core.contracts.state.engine.instances.values():
-            if (instance.template == template and instance.index == index
-                    and instance.state in ('active', 'complete') and pid not in instance.withdrawn
-                    and any(worker.player == pid for worker in instance.roster)):
-                return instance.id
-        return ''
-
     def at_settlement(self, session: Session, screen: TalkerMenu) -> bool:
         """Nobody else's wage, and no new meeting, menu or counter action."""
         order = self.core.contracts.state.engine.instances.get(screen.order)
@@ -1173,12 +1189,14 @@ class Dialogue:
             return False
         screen.checked = revision
         talker = self.content.dialogue[screen.contact.talker]
-        facts = self.facts(session, talker)
+        facts = self.facts(session, talker, follow=screen.order)
         job, index = screen.job
         step = facts.contracts.get(job, -1)
-        if step < 0 and screen.order:
+        if screen.order and facts.orders.get(job) != screen.order:
             return self.at_settlement(session, screen)
-        if step <= index:
+        # A different copy can pay this worker while our own copy is
+        # still on the counter. Its wage then changes without a new step.
+        if step < index or (step == index and not (screen.order and job in facts.no_share)):
             return False
         next_line = page_line(talker, facts)
         if not next_line or self.job_line(next_line) != (job, step):
@@ -1187,7 +1205,7 @@ class Dialogue:
         if words == screen.line:
             screen.job = job, step
             return False
-        self.reply(session, words, greeting=next_line)
+        self.reply(session, words, greeting=next_line, order=screen.order)
         player = self.game.players[session.player_id]
         if heard := self.heard_after(player, talker, facts):
             self.keep_heard(player, heard)
@@ -1195,7 +1213,7 @@ class Dialogue:
 
     def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
               asked: str = '', topic: str = '', greeting: DialogueLine | None = None,
-              narrated: bool = False) -> None:
+              narrated: bool = False, order: str = '') -> None:
         """The talker's answer to an offer: it replaces the page line and enters the log."""
         screen = self.menus.get(session.id)
         if screen is None:
@@ -1204,7 +1222,7 @@ class Dialogue:
         screen.line, screen.printout = text, printout
         screen.topic = topic if topic and any(o.follow == topic for o in talker.offers) else ''
         screen.job = self.job_line(greeting)
-        screen.order = self.order_for(session.player_id, talker, screen.job) if screen.job else ''
+        screen.order = order if screen.job else ''
         before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         if actor is not None and not screen.contact.lattice and not narrated:

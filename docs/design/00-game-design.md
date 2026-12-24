@@ -2114,6 +2114,13 @@ let the speaker give the current definite stage line. Wait out
 paced speech and saves. Never replace an answer, draw a chance
 line, count another meeting or speak in another room.
 
+If you signed the same story twice, alone and with a crew (§9.1),
+the stage and wage in a greeting refer to one copy. Prefer the
+furthest live step, then a copy that owes you a wage, then the
+earliest signature. Once the giver starts speaking about a copy,
+keep following it, including its settlement. The other copy stays
+on the board and cannot promise a second wage.
+
 A crew member at a delivery without the article can still talk to
 the recipient. If another copy is available the card says where.
 Reaching a shut, validated shelf for a replacement can reopen it.

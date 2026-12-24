@@ -22,12 +22,23 @@ that conversation. The prompt and key use the same choice. The
 patient is available again after the lift. The original timing,
 eligibility checks and open menus stand.
 
+Two signatures can put a solo and a crew copy of the same job on
+the board. Vesper used to quote the stage of one and the wages of
+the other. A new greeting follows the furthest live step, preferring
+a payable copy at a tie. An open greeting stays with that signature.
+If the other copy pays first, Vesper can point out the blank wage
+line. Neither the reward nor the rule for earning it changed.
+
 The acceptance scripts now follow the current signs, paperwork,
 warnings, targeting keys and receipts. They exercise declining a
 freight form under curfew, a pending cancellation losing to a bid,
 and which bank transfer was cancelled. The visibility benchmark pins
 the revised plaza. The water and interlock fixtures use a clear test
 tile and a name that fits the city diagram. No timing limit changed.
+The walk-away test chooses a clear neighbouring tile before pressing
+one arrow. The apartment trip checks both callers have the right
+boarding prompt before either tries to get on the tram. Both tests
+keep the other people in the street.
 
 The P6 validation comparison runs the whole current shipment as
 `shipped`. Its two historical cases retain all 15 pinned files.

@@ -134,7 +134,7 @@
     },
     {
       "id": "paper-blank",
-      "text": "My parcel's in. See the gap on the pay sheet? Nothing on your copy. You can still turn it in for the crew.",
+      "text": "My parcel's in. See the gap on the pay sheet? Nothing on your copy. You can still turn it in on the board.",
       "when": [
         "contract_stage vesper-first-thing 4",
         "no_share vesper-first-thing"
@@ -161,7 +161,7 @@
     },
     {
       "id": "drones-blank",
-      "text": "Three went out. None came back. There's no wage beside your name. You can still turn it in for the crew.",
+      "text": "Three went out. None came back. There's no wage beside your name. You can still turn it in on the board.",
       "when": [
         "contract_stage vesper-night-drones 1",
         "no_share vesper-night-drones"

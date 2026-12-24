@@ -135,6 +135,106 @@ def test_the_giver_finishes_the_sentence_inside_the_same_conversation(
     assert t.two.id not in t.panels.menus and not page.order
 
 
+def parallel_copies(tree: ContentTree) -> tuple[Table, str, str]:
+    """One worker signs alone, then accepts the other's crew proposal."""
+    t = Table(tree)
+    t.key(t.one, 'a', 'y')
+    assert t.game.commit_commerce()
+    t.key(t.two, 'c')
+    t.key(t.one, 'a')
+    t.key(t.two, 's', 'y')
+    assert t.game.commit_commerce()
+    solo, crew = t.owner.state.engine.instances
+    t.key(t.one, 'b')
+    beside_vesper(t.game, t.a)
+    return t, solo, crew
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+@pytest.mark.parametrize('earned', ['solo', 'crew'])
+def test_parallel_papers_never_mix_the_stage_wage_or_receipt(
+    tree: ContentTree, reverse: bool, earned: str,
+) -> None:
+    t, solo, crew = parallel_copies(tree)
+    engine = t.owner.state.engine
+    if reverse:
+        engine.instances = dict(reversed(engine.instances.items()))
+    if earned == 'solo':
+        t.complete(solo, t.pa)
+        t.complete(crew, t.pb)  # No share here for the solo worker.
+        order, claimant = solo, t.pa
+    else:
+        t.complete(crew, t.pa, t.pb)  # The solo paper is still at the latch.
+        order, claimant = crew, t.pb
+    press(t, 'e')
+    t.game.commit_commerce()
+    page = t.game.core.dialogue.menus[t.one.id]
+    assert page.order == order
+    assert "See who's on the pay sheet?" in page.line
+    before = page.line
+    for failed in (True, False):
+        t.owner.claim(order, claimant)
+        assert t.game.commit_commerce(error=failed)
+        t.game.step(3)
+        if failed:
+            assert page.line == before and page.order == order
+    assert page.line == tree.contracts[JOBS[0]].signing.paid and not page.order
+    assert t.pa in t.owner.state.engine.instances[order].paid
+    if earned == 'crew':
+        t.complete(solo, t.pa)
+    # Signing two papers never means collecting two wages.
+    press(t, 'escape')
+    press(t, 'e')
+    t.game.commit_commerce()
+    other = crew if order == solo else solo
+    next_page = t.game.core.dialogue.menus[t.one.id]
+    assert next_page.order == other and 'Nothing on your copy' in next_page.line
+    t.owner.claim(other, t.pa)
+    assert t.game.commit_commerce()
+    t.game.step(3)
+    assert t.pa not in t.owner.state.engine.instances[other].paid
+    assert next_page.line == tree.contracts[JOBS[0]].signing.unpaid
+
+
+def test_a_wage_on_another_copy_changes_the_open_quote_only_once(tree: ContentTree) -> None:
+    t, solo, crew = parallel_copies(tree)
+    t.complete(solo, t.pa)
+    t.complete(crew, t.pa, t.pb)
+    press(t, 'e')
+    t.game.commit_commerce()
+    page = t.game.core.dialogue.menus[t.one.id]
+    assert page.order == solo and "See who's on the pay sheet?" in page.line
+    before = page.line
+    for failed in (True, False):
+        t.owner.claim(crew, t.pb)
+        assert t.game.commit_commerce(error=failed)
+        t.game.step(3)
+        if failed:
+            assert page.line == before
+    assert page.order == solo and 'Nothing on your copy' in page.line
+    assert t.pa in t.owner.state.engine.instances[crew].paid
+    t.owner.game.touch(t.pa)
+    t.game.step(3)
+    assert sum(page.line in record['text'] for record in t.one.log_ring) == 1
+
+
+def test_a_second_delivery_cannot_steal_an_open_greeting(tree: ContentTree) -> None:
+    t, solo, crew = parallel_copies(tree)
+    press(t, 'e')
+    t.game.commit_commerce()
+    page = t.game.core.dialogue.menus[t.one.id]
+    assert page.order == solo
+    first = page.line
+    t.complete(crew, t.pb)
+    t.owner.game.touch(t.pa)
+    t.game.step(3)
+    assert page.order == solo and page.line == first
+    t.owner.claim(crew, t.pb)
+    assert t.game.commit_commerce()
+    t.game.step(3)
+    assert page.order == solo and page.line == first
+
+
 @pytest.mark.parametrize('change', ['counter', 'speaker', 'attempt', 'key', 'delay', 'hit'])
 def test_only_the_same_bound_handover_can_follow_an_introduction(tree: ContentTree, change: str) -> None:
     t, iid = waiting(tree)

@@ -65,6 +65,8 @@ class Facts:
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
     no_share: frozenset[str] = frozenset()
+    orders: Mapping[str, str] = field(default_factory=dict)
+    """Giver's copy behind a stage greeting. Server only, never on a page."""
 
 
 def visit_cap(talker: Talker) -> int:
