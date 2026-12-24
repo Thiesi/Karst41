@@ -1,0 +1,443 @@
+{
+  "game": "92726e9da443586620a81e9e630c5b54697b029f",
+  "test_checkout": "d6704225d56573ff972dfbd2a4aa6922e8fddf52",
+  "netbbs": "dcf24747",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "procedure": "scripts/measure_connected_service.py",
+  "script_commit": "e68eb12d",
+  "script_sha256": "4106939cdf74edd099d8e44a0eba32cfd3adb0952bce244e4c1e1579b6f47430",
+  "notes": [
+    "A new private node each time. The final two runs used the identical bytes committed as the script above. Initial attempt did not finish setup.",
+    "The server reports a rolling window up to 6000 steps. Consecutive readings taken 60 seconds apart overlap. The first snapshot includes all of startup and redial.",
+    "Key times stop at a complete frame showing @ one step in the intended direction at Central. Unchanged positions have no timing. No observation inside the game process.",
+    "The number of delivered frames measures changes in the display. The menu choices and conversation outcomes of other visitors are not asserted."
+  ],
+  "runs": [
+    {
+      "callers": 8,
+      "result": "Stopped before sample. Walk timed out in Wake Hall on the approach to the record. No chat prompt. Two scripts wanted to walk in opposite directions and waited for one another.",
+      "error": "('walk timeout', 'vatside-wake-hall', (34, 15), (37, 16))"
+    },
+    {
+      "callers": 8,
+      "seconds": 720,
+      "snapshots": [
+        {
+          "s": 0.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 18.579,
+          "p99_ms": 68.219,
+          "paused": 0,
+          "writer_lag_s": 2.7
+        },
+        {
+          "s": 60.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.015,
+          "p99_ms": 45.945,
+          "paused": 0,
+          "writer_lag_s": 1.9
+        },
+        {
+          "s": 120.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.2,
+          "p99_ms": 43.675,
+          "paused": 0,
+          "writer_lag_s": 4.9
+        },
+        {
+          "s": 180.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.546,
+          "p99_ms": 43.16,
+          "paused": 0,
+          "writer_lag_s": 7.9
+        },
+        {
+          "s": 240.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.795,
+          "p99_ms": 43.037,
+          "paused": 0,
+          "writer_lag_s": 0.4
+        },
+        {
+          "s": 300.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.677,
+          "p99_ms": 42.625,
+          "paused": 0,
+          "writer_lag_s": 3.4
+        },
+        {
+          "s": 360.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.79,
+          "p99_ms": 42.097,
+          "paused": 0,
+          "writer_lag_s": 6.4
+        },
+        {
+          "s": 420.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.838,
+          "p99_ms": 41.728,
+          "paused": 0,
+          "writer_lag_s": 0.8
+        },
+        {
+          "s": 480.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.956,
+          "p99_ms": 41.835,
+          "paused": 0,
+          "writer_lag_s": 3.8
+        },
+        {
+          "s": 540.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 22.957,
+          "p99_ms": 41.728,
+          "paused": 0,
+          "writer_lag_s": 6.8
+        },
+        {
+          "s": 600.1,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.084,
+          "p99_ms": 41.253,
+          "paused": 0,
+          "writer_lag_s": 9.8
+        },
+        {
+          "s": 660.2,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.183,
+          "p99_ms": 40.904,
+          "paused": 0,
+          "writer_lag_s": 2.3
+        },
+        {
+          "s": 720.7,
+          "players": 8,
+          "zones": 7,
+          "p50_ms": 23.35,
+          "p99_ms": 41.275,
+          "paused": 0,
+          "writer_lag_s": 5.9
+        }
+      ],
+      "walk": {
+        "keys": 1151,
+        "visible": 1109,
+        "unchanged": 42,
+        "unexpected": 0,
+        "ms": {
+          "p50": 133.924,
+          "p95": 236.284,
+          "p99": 251.537,
+          "p100": 422.711
+        },
+        "chat": 0,
+        "frames": 4979,
+        "reads": 4979,
+        "first": [
+          23,
+          13
+        ],
+        "last": [
+          24,
+          13
+        ]
+      },
+      "others": [
+        {
+          "seat": 1,
+          "keys": 296,
+          "bytes": 3944427,
+          "frames": 851
+        },
+        {
+          "seat": 2,
+          "keys": 688,
+          "bytes": 67116,
+          "frames": 1413
+        },
+        {
+          "seat": 3,
+          "keys": 304,
+          "bytes": 1137504,
+          "frames": 2253
+        },
+        {
+          "seat": 4,
+          "keys": 306,
+          "bytes": 3292747,
+          "frames": 718
+        },
+        {
+          "seat": 5,
+          "keys": 320,
+          "bytes": 1591701,
+          "frames": 722
+        },
+        {
+          "seat": 6,
+          "keys": 1009,
+          "bytes": 772418,
+          "frames": 2057
+        },
+        {
+          "seat": 7,
+          "keys": 1349,
+          "bytes": 5655707,
+          "frames": 2997
+        }
+      ],
+      "zones_at_start": [
+        "core-plaza",
+        "core-plaza",
+        "core-precinct",
+        "core-tram-hub",
+        "sodium-tin-halo",
+        "terraces-lobby",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "zones_at_end": [
+        "core-plaza",
+        "core-plaza",
+        "core-precinct",
+        "core-tram-hub",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "same_accounts": true,
+      "returned_to_bbs": 8,
+      "same_balances": 8,
+      "same_inventory": 8,
+      "first_hub": [
+        22,
+        23
+      ],
+      "last_hub": [
+        23,
+        23
+      ]
+    },
+    {
+      "callers": 5,
+      "seconds": 720,
+      "snapshots": [
+        {
+          "s": 0.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 12.981,
+          "p99_ms": 37.056,
+          "paused": 0,
+          "writer_lag_s": 4.8
+        },
+        {
+          "s": 60.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.047,
+          "p99_ms": 34.939,
+          "paused": 0,
+          "writer_lag_s": 2
+        },
+        {
+          "s": 120.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.199,
+          "p99_ms": 32.795,
+          "paused": 0,
+          "writer_lag_s": 5
+        },
+        {
+          "s": 180.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.384,
+          "p99_ms": 32.288,
+          "paused": 0,
+          "writer_lag_s": 8
+        },
+        {
+          "s": 240.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.275,
+          "p99_ms": 31.45,
+          "paused": 0,
+          "writer_lag_s": 0.5
+        },
+        {
+          "s": 300.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.121,
+          "p99_ms": 31.232,
+          "paused": 0,
+          "writer_lag_s": 3.5
+        },
+        {
+          "s": 360.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.067,
+          "p99_ms": 30.281,
+          "paused": 0,
+          "writer_lag_s": 6.5
+        },
+        {
+          "s": 420.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.049,
+          "p99_ms": 30.584,
+          "paused": 0,
+          "writer_lag_s": 0.9
+        },
+        {
+          "s": 480.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.014,
+          "p99_ms": 30.215,
+          "paused": 0,
+          "writer_lag_s": 3.9
+        },
+        {
+          "s": 540.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 15.999,
+          "p99_ms": 30.227,
+          "paused": 0,
+          "writer_lag_s": 6.8
+        },
+        {
+          "s": 600.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 16.029,
+          "p99_ms": 30.281,
+          "paused": 0,
+          "writer_lag_s": 9.8
+        },
+        {
+          "s": 660.1,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 15.982,
+          "p99_ms": 30.584,
+          "paused": 0,
+          "writer_lag_s": 2.2
+        },
+        {
+          "s": 720.7,
+          "players": 5,
+          "zones": 5,
+          "p50_ms": 15.949,
+          "p99_ms": 30.584,
+          "paused": 0,
+          "writer_lag_s": 5.8
+        }
+      ],
+      "walk": {
+        "keys": 1151,
+        "visible": 1100,
+        "unchanged": 51,
+        "unexpected": 0,
+        "ms": {
+          "p50": 125.976,
+          "p95": 222.203,
+          "p99": 246.451,
+          "p100": 274.318
+        },
+        "chat": 0,
+        "frames": 4916,
+        "reads": 4915,
+        "first": [
+          23,
+          13
+        ],
+        "last": [
+          23,
+          13
+        ]
+      },
+      "others": [
+        {
+          "seat": 1,
+          "keys": 295,
+          "bytes": 4081233,
+          "frames": 841
+        },
+        {
+          "seat": 2,
+          "keys": 687,
+          "bytes": 67095,
+          "frames": 1412
+        },
+        {
+          "seat": 3,
+          "keys": 303,
+          "bytes": 1131588,
+          "frames": 2257
+        },
+        {
+          "seat": 4,
+          "keys": 305,
+          "bytes": 3307648,
+          "frames": 728
+        }
+      ],
+      "zones_at_start": [
+        "core-plaza",
+        "core-tram-hub",
+        "terraces-lobby",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "zones_at_end": [
+        "core-plaza",
+        "core-tram-hub",
+        "terraces-blocks",
+        "vatside-clinics",
+        "vatside-wake-hall"
+      ],
+      "same_accounts": true,
+      "returned_to_bbs": 5,
+      "same_balances": 5,
+      "same_inventory": 5,
+      "first_hub": [
+        22,
+        23
+      ],
+      "last_hub": [
+        22,
+        23
+      ]
+    }
+  ]
+}

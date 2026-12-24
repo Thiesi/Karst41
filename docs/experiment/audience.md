@@ -248,6 +248,49 @@ and inventories. All matched. These are local loopback returns.
 They tell us more about a second visit than an evening with
 people joining in the middle of other people's walks.
 
+## Two more visits
+
+I made [the separate service check](play.md#return-with-the-service-running-separately)
+repeatable. It builds and drains its own private city, uses the
+same node for the return and lets sleepers reach shelter before
+testing where they wake. It uses the
+service's own status and the pictures received. I ran it on
+the same Windows machine. The [full readings](first-play-service.json)
+include the initial stop.
+
+**A queue at the record.** The first attempt at eight stopped
+in the Hall before a sample. One visitor stood on the exact
+square the script wanted for the next signature. Another stood
+in the single doorway that the first needed to get back into
+the ward. The driver waits if it can't reach its exact spot.
+Neither walked aside. The approach timed out after 120 seconds.
+No Say line. Waiting longer isn't an answer to that situation.
+
+There's a real bottleneck there. A human can step aside and
+read the record with Bea or the outfitter. One screen already
+offered that very action. Whether two new callers recognise
+what's going on needs a check. For the timing test I let the
+outbound walkers pass before one doubled back to the counter.
+I kept the same deadlines, crowd, collisions and routes.
+No actor was moved by the test.
+
+| Twelve minutes | First minute p99 | Final p99 | Arrows | Visible | Visible p50 | Visible p99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Five | 34.9 | 30.6 | 1,151 | 1,100 | 126 | 246 |
+| Eight | 45.9 | 41.3 | 1,151 | 1,109 | 134 | 252 |
+
+Timings in ms. Both visits completed. Every other seat
+sent keys and received frames. The steps at Central all went
+in the expected direction when the person moved. No chat on
+the lane. All identities, balances and inventories matched
+after restart.
+
+In the two pairs of returns, five met the target on both
+final readings. Eight was close and missed both times. On
+this machine it took about a quarter second for the slowest
+one percent of visible steps at Central, sometimes longer.
+This doesn't include a remote connection.
+
 ## Before opening to regulars
 
 Run the [same checks](play.md#checking-the-response-and-the-sale)

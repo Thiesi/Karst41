@@ -108,18 +108,18 @@ A few things can affect that first impression.
 ## Before inviting regular callers
 
 **I'd wait before opening it to five to eight regulars.**
-The [twelve-minute returns](audience.md#a-service-of-its-own)
-used a separate game service on this Windows machine. I used
-the service's rolling p99 for the first two timings. The
-others measure the wait from pressing an arrow to receiving
-the whole picture showing a step at Central.
+I ran two [twelve-minute visits](audience.md#a-service-of-its-own)
+per group with a separate game service on this Windows machine.
+I used its rolling 99th percentile at the end of each run.
+The last column times the wait from pressing an arrow to
+receiving the whole picture showing a step at Central.
 
-| Callers | First minute | Final reading | Visible p50 | Visible p99 |
-| ---: | ---: | ---: | ---: | ---: |
-| 5 | 49.1 ms | 35.5 ms | 131 ms | 250 ms |
-| 8 | 48.2 ms | 42.4 ms | 133 ms | 255 ms |
+| Callers | First p99 | [Repeat p99](audience.md#two-more-visits) | Visible p99 |
+| ---: | ---: | ---: | ---: |
+| 5 | 35.5 ms | 30.6 ms | 246–250 ms |
+| 8 | 42.4 ms | 41.3 ms | 252–255 ms |
 
-1. **Responsiveness.** Five met the target on that return.
+1. **Responsiveness.** Five met the target on both returns.
    Other [measurements](verification.md#through-the-bbs) varied
    considerably. I want sustained mixed sessions at five and
    eight on the intended host, including arrivals and busy
@@ -131,7 +131,10 @@ the whole picture showing a step at Central.
    Esc alone after 200 ms. [Preparing the accounts
    first](audience.md#while-people-are-joining) didn't eliminate
    the problem. Verify complete arrows and a working lone Esc
-   on real connections while others join.
+   on real connections while others join. In the Hall, two
+   scripted walkers also [waited for one another](audience.md#two-more-visits)
+   at a narrow doorway. Check whether people know to step
+   aside. You can sign with Bea or the outfitter too.
 3. **Money and privacy.** The records matched after the completed
    runs. One item sold once, the losing bidder got the money
    back, the right receipts went to the right people and a

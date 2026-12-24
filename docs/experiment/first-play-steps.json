@@ -1,0 +1,282 @@
+{
+  "game": "92726e9d",
+  "review": "e68eb12d",
+  "source": "scripts/measure_first_evening.py",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "compared_to": "54d2e6b7",
+  "compared_equal": [
+    "size",
+    "callers",
+    "zones",
+    "steps",
+    "moves",
+    "trace",
+    "frames",
+    "views",
+    "deltas",
+    "delta_bytes"
+  ],
+  "results": [
+    {
+      "size": [
+        80,
+        24
+      ],
+      "callers": 5,
+      "zones": [
+        "core-plaza",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        147,
+        75,
+        150,
+        150,
+        150
+      ],
+      "trace": "621cd35bcbb996ef37d14c241714aca597eda6e30e12ac510913a155e1b142ef",
+      "frames": "d8bf28e529cfd5ad024aecaf946d11a3a865d8eea1ee8a46e600d76442e63e43",
+      "tick_ms": {
+        "p50": 23.145,
+        "p95": 27.653,
+        "p99": 30.073,
+        "p100": 35.054
+      },
+      "views": 0,
+      "deltas": 825,
+      "delta_bytes": {
+        "p50": 1091,
+        "p95": 2749,
+        "p99": 3243,
+        "p100": 3288
+      }
+    },
+    {
+      "size": [
+        132,
+        50
+      ],
+      "callers": 5,
+      "zones": [
+        "core-plaza",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        147,
+        75,
+        150,
+        150,
+        150
+      ],
+      "trace": "621cd35bcbb996ef37d14c241714aca597eda6e30e12ac510913a155e1b142ef",
+      "frames": "6238b0d1b300b431237f6d9f80b85f57b8a5a0589a0c89d36a4db01412fcd581",
+      "tick_ms": {
+        "p50": 23.488,
+        "p95": 30.289,
+        "p99": 35.359,
+        "p100": 45.29
+      },
+      "views": 0,
+      "deltas": 825,
+      "delta_bytes": {
+        "p50": 1091,
+        "p95": 3224,
+        "p99": 3707,
+        "p100": 4174
+      }
+    },
+    {
+      "size": [
+        80,
+        24
+      ],
+      "callers": 8,
+      "zones": [
+        "core-plaza",
+        "core-tram-hub",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        147,
+        75,
+        150,
+        150,
+        150,
+        150,
+        149,
+        75
+      ],
+      "trace": "181e97b5191874076be817d0d17c30aad79a4ab90bb9fe5bce33bf35ed02b2d8",
+      "frames": "6db658818f6aaeaaf9f4cfa4e9720da399619f96815edb56fe64d28344675d29",
+      "tick_ms": {
+        "p50": 36.137,
+        "p95": 47.904,
+        "p99": 53.882,
+        "p100": 78.747
+      },
+      "views": 0,
+      "deltas": 1534,
+      "delta_bytes": {
+        "p50": 1236,
+        "p95": 2627,
+        "p99": 3243,
+        "p100": 3615
+      }
+    },
+    {
+      "size": [
+        132,
+        50
+      ],
+      "callers": 8,
+      "zones": [
+        "core-plaza",
+        "core-tram-hub",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        147,
+        75,
+        150,
+        150,
+        150,
+        150,
+        149,
+        75
+      ],
+      "trace": "181e97b5191874076be817d0d17c30aad79a4ab90bb9fe5bce33bf35ed02b2d8",
+      "frames": "cad82d12ea018d28cab5cb5dae445fd8f64ecf0b091cacf482235632c7e99ee3",
+      "tick_ms": {
+        "p50": 35.081,
+        "p95": 41.202,
+        "p99": 45.755,
+        "p100": 55.046
+      },
+      "views": 0,
+      "deltas": 1534,
+      "delta_bytes": {
+        "p50": 1236,
+        "p95": 3224,
+        "p99": 3983,
+        "p100": 4501
+      }
+    },
+    {
+      "size": [
+        80,
+        24
+      ],
+      "callers": 16,
+      "zones": [
+        "core-plaza",
+        "core-tram-hub",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        148,
+        75,
+        150,
+        75,
+        146,
+        150,
+        150,
+        75,
+        150,
+        150,
+        150,
+        150,
+        146,
+        75,
+        150,
+        150
+      ],
+      "trace": "7077359413a03253815f142f602cf36c5e4dccc2cf3bf71cada0a93e6670e157",
+      "frames": "e8e4548f8ca1296547a6c9a8941ca40c6f6a567b7ca1d05c6051b8639f05816b",
+      "tick_ms": {
+        "p50": 63.362,
+        "p95": 74.85,
+        "p99": 83.74,
+        "p100": 90.759
+      },
+      "views": 0,
+      "deltas": 3003,
+      "delta_bytes": {
+        "p50": 1205,
+        "p95": 3039,
+        "p99": 3724,
+        "p100": 3893
+      }
+    },
+    {
+      "size": [
+        132,
+        50
+      ],
+      "callers": 16,
+      "zones": [
+        "core-plaza",
+        "core-tram-hub",
+        "sodium-row",
+        "sodium-tin-halo",
+        "terraces-blocks",
+        "vatside-clinics"
+      ],
+      "steps": 300,
+      "moves": [
+        148,
+        75,
+        150,
+        75,
+        146,
+        150,
+        150,
+        75,
+        150,
+        150,
+        150,
+        150,
+        146,
+        75,
+        150,
+        150
+      ],
+      "trace": "7077359413a03253815f142f602cf36c5e4dccc2cf3bf71cada0a93e6670e157",
+      "frames": "cc7e1834d76a3b9e7f0bf56f1cf113e803fa05c8b8c6b6e7b9b2e029c061b69c",
+      "tick_ms": {
+        "p50": 65.435,
+        "p95": 81.697,
+        "p99": 97.581,
+        "p100": 110.8
+      },
+      "views": 0,
+      "deltas": 3003,
+      "delta_bytes": {
+        "p50": 1205,
+        "p95": 3280,
+        "p99": 4261,
+        "p100": 4779
+      }
+    }
+  ]
+}

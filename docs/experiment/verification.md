@@ -1530,6 +1530,27 @@ the table. The follow-up commits change the following things.
 No runtime files, playable maps, balance or acceptance thresholds
 changed in these four commits.
 
+### The same walks on the candidate
+
+I repeated the six headless walks with the candidate game at
+`e68eb12d` on this branch. Their moves, views, deltas, delta
+bytes, frame digests and path digests all matched the earlier
+`54d2e6b7` readings. The [300 steps per
+case](first-play-steps.json) produced these p99 times in ms.
+
+| People | 80 by 24 | 132 by 50 |
+| --- | ---: | ---: |
+| 5 | 30.073 | 35.359 |
+| 8 | 53.882 | 45.755 |
+| 16 | 83.740 | 97.581 |
+
+This is a fixed movement exercise. The [separate game
+service](audience.md#two-more-visits) and visible movement
+readings are closer to play. Both approaches found the goal
+of 40 ms attainable here at five and missed it at eight.
+Sixteen measures slowdown under stress. I left the artwork,
+crowds, content and earlier thresholds alone.
+
 ## Size and framing
 
 With the five Block Street porches there were 360 drawings. In
