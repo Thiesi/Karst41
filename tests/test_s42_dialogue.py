@@ -28,6 +28,7 @@ def street(content):
 
 
 @pytest.mark.parametrize('keymap,key,delta', [
+    ('arrows', 'left', (-1, 0)), ('arrows', 'up', (0, -1)),
     ('arrows', 'down', (0, 1)), ('arrows', 'pgup', (1, -1)),
     ('arrows', 'pgdn', (1, 1)), ('arrows', 'home', (-1, -1)),
     ('arrows', 'end', (-1, 1)), ('vi', 'j', (0, 1)),

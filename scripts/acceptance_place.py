@@ -41,3 +41,14 @@ def place(world: Any, zone_id: str, actor: Any, tile: Tile, *, aside: Tile = (0,
     moved = clear(world, zone_id, tile, keep=(actor,), aside=aside)
     world.enter(actor, zone_id, tile)
     return moved
+
+
+def walk_away_step(zone: Any, actor: Any) -> tuple[bytes, Tile]:
+    """Choose one clear arrow step from a talk page without moving anyone."""
+    x, y = actor.position
+    occupied = {other.position for other in zone.actors.values()}
+    for key, tile in ((b'\x1b[D', (x-1, y)), (b'\x1b[A', (x, y-1)),
+                      (b'\x1b[B', (x, y+1)), (b'\x1b[C', (x+1, y))):
+        if tile not in occupied and zone.can_enter(actor, tile):
+            return key, tile
+    raise AssertionError(f'No clear arrow step from {zone.id} {actor.position}')
