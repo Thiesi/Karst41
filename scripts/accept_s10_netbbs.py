@@ -626,7 +626,9 @@ async def accept(root: Path, door_python: Path, show: bool) -> None:
                 if connection.avatar.zone!="core-plaza": await probe.travel(connection,"core-plaza")
                 await probe.walk(connection,tile)
             before=b.avatar.actor.health
-            await probe.target(a,b.avatar.actor.id)
+            # A may be the Marked winner. Tab can still be locked to a
+            # Warden pursuing A. Select the other player with Shift-Tab.
+            await probe.target(a,b.avatar.actor.id,everyone=True)
             await a.caller.write(b"f");await asyncio.sleep(.3)
             assert b.avatar.actor.health==before
             assert any("Protected" in row["text"] for row in a.session.log_ring)

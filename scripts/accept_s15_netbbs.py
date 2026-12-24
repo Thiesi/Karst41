@@ -65,6 +65,11 @@ def fixture(probe: NativeProbe, stage: str) -> dict[str, Any]:
             params['apartment_id'] = record['id']
         data['objects'].append({'id':oid,'kind':kind,'tile':list(floor[index]),'params':params})
     write('zones/terraces-blocks.json',data)
+    # This overlay adds a private apartment door to a public street.
+    # Private zones cannot advertise entrances with a public canopy.
+    look = read('looks/terraces-blocks.json')
+    look.pop('canopies')
+    write('looks/terraces-blocks.json', look)
     record['menu_tile'] = floor[3]
     return record
 
@@ -278,6 +283,7 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     await probe.leave(b,f's15-private-return-b-{width}x{height}')
     return {'stage':'private','size':[width,height],'transport':'NetBBS Telnet -> native stdio',
         'rental_storage_fixture':True,'program_loan_fixture':'Passkey','funding_fixture':False,
+        'public_canopies_omitted_in_private_fixture':True,
         'placement_fixture':False,'passed':True}
 
 
