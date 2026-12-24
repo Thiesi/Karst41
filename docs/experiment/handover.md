@@ -29,6 +29,17 @@ and which bank transfer was cancelled. The visibility benchmark pins
 the revised plaza. The water and interlock fixtures use a clear test
 tile and a name that fits the city diagram. No timing limit changed.
 
+The P6 validation comparison runs the whole current shipment as
+`shipped`. Its two historical cases retain all 15 pinned files.
+Overwriting today's palette and three maps with the P6b input broke
+388 references and checks, including new signs and directory entries.
+Those cases now use the companion data from `5e7176d5`. The report
+names the earlier shipment, records the original crowd binding and
+lists three shorter decant lines needed by today's 42-cell schema.
+The same three validator passes, ordered diagnostic comparison and
+three-second CPU limit apply to every case. The camera comparison
+uses its own input as before.
+
 ## Original local handover at `45447ae2`
 
 **Paused at the owner's request.** The opening is ready for the
