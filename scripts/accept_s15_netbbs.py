@@ -36,7 +36,8 @@ def fixture(probe: NativeProbe, stage: str) -> dict[str, Any]:
             target.with_suffix('.map').write_bytes((source/name).with_suffix('.map').read_bytes())
     if stage == 'controls':
         zone = read('zones/core-plaza.json')
-        zone.update(name='S15 LABELLED UNSAFE CONTROL FIXTURE', safety='open', pockets=[])
+        # The public city diagram has an 18-cell label at 80 columns.
+        zone.update(name='S15 UNSAFE FIXTURE', safety='open', pockets=[])
         door = next(o for o in zone['objects'] if o['id'] == 'civic-ledger-hall-doors')
         door['params'].update(open=False, locked=True)
         write('zones/core-plaza.json', zone)

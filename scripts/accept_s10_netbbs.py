@@ -484,7 +484,7 @@ async def s10_tram_evacuation(probe: NativeProbe, winner: Connection) -> None:
                 focus = (view or {}).get('body', {}).get('focus') or {}
                 return (avatar.actor.position == exit_.tile
                     and winner.session.ack_revision == winner.session.view_revision
-                    and focus.get('id') == exit_.id and focus.get('verb') == 'go to')
+                    and focus.get('id') == exit_.id and focus.get('verb') == 'board for')
             await wait(boarding_ready)
             await winner.caller.write(b'e')
             await wait(lambda: arrived() or avatar.travel is not None)

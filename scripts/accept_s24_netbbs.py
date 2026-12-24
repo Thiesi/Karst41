@@ -145,17 +145,28 @@ async def run(probe: Any, descriptor: dict[str, Any], size: tuple[int, int]) -> 
     boundary = 'vatside-clinics'
     await probe.route(worker, boundary)
     zone = probe.service.world.zones[worker.avatar.zone]
-    inbound = next(exit for exit in zone.template.meta.exits if exit.target_zone.startswith('core-'))
+    # A worker carrying Vantongeren's card can apply to cross on foot
+    # as freight. Opening the form alone confers no right to enter.
+    street = next(e for e in zone.template.meta.exits if e.target_zone == 'core-plaza')
+    await probe.walk(worker, street.tile)
+    await key(worker, b'e')
+    await wait(lambda: 'Sign as freight' in worker.caller.screen.screen_text())
+    assert worker.avatar.zone == boundary and worker.avatar.travel is None
+    await probe.capture(worker, 's24-curfew-papers-'+str(width))
+    await commit_key(probe, worker, b'\x1b', lambda: worker.session.id not in owner.views.menus)
+    assert not probe.game.players[worker.session.player_id].progress.get('freight')
+    # The passenger gate is restricted even for a qualifying errand.
+    inbound = next(e for e in zone.template.meta.exits if e.kind == 'tram' and e.target_zone.startswith('core-'))
     await probe.walk(worker, inbound.tile)
     await key(worker, b'e')
     await wait(lambda: 'inbound Core' in worker.caller.screen.screen_text())
-    assert worker.avatar.zone == zone.id
+    assert worker.avatar.zone == zone.id and worker.avatar.travel is None
     await probe.capture(worker, 's24-curfew-inbound-'+str(width))
     await probe.travel(cantor, next(exit.target_zone for exit in probe.service.world.zones[cantor.avatar.zone].template.meta.exits
         if not exit.target_zone.startswith('core-') and exit.target_zone in probe.service.world.zones))
     assert not cantor.avatar.zone.startswith('core-')
     assert (await request(probe.service.install_dir, 'event.cancel', {'plan': curfew}))['ok']
-    probe.report(f'S24 PASS {width}x{height}: actual outward Core journey completes and actual inbound attempt is refused; safety remains')
+    probe.report(f'S24 PASS {width}x{height}: unsigned freight form, inbound tram refused, outward Core journey completes; safety remains')
 
     await probe.route(cantor, descriptor['zone'])
     presence = await enter_core(probe, cantor, descriptor['core'], descriptor)

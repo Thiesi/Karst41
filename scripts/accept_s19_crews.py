@@ -68,10 +68,10 @@ async def run_size(probe: ContractProbe, width: int, height: int) -> dict[str,An
              if j.offer==offer.id and j.roster[0].player==players[0].id)
     job=owner.state.engine.instances[iid]
     assert len(job.stages[0].targets)==6
-    # #295: the started job's own row, built as the panel builds it
-    # (contracts/panels.py, job.state then the contract's name). Main
-    # captured the "Proposal" row from before the start.
-    started=f'{job.state}  '+(owner.content.contracts[job.template].name or job.template)
+    # #295: the committed crew sheet must have replaced the proposal.
+    # The word on this one-stage order is Signed, not the storage enum.
+    assert job.state == 'active'
+    started='Signed  '+owner.content.contracts[job.template].name
     await wait(lambda:started in a.caller.screen.screen_text())
     await probe.capture(a,f's19-six-target-terms-{width}')
     await close_jobs(probe,a)
