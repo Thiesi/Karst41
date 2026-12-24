@@ -1,5 +1,5 @@
-You trade from your bank. Your highest bid stays in escrow. A higher bid
-returns your old escrow. Your existing bid counts toward a buyout. The
-five-percent fee rounds up to a whole chit. Your purchase waits in
-personal impound. C collects inside a terminal, market or Kestrel bank
-menu. D bids. B leaves.
+L lists your goods. Set an asking price and choose how long
+to leave them here. Kestrel takes 5% of the sale, rounded up
+to a whole chit. Bids come from your bank. If someone beats
+yours, the bank gives it back. Your bid counts towards a
+buyout. Collect free with C at a terminal or Kestrel bank.

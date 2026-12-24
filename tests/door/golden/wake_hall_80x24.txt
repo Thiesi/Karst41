@@ -4,8 +4,8 @@
 │█···············                                       │NEARBY                │
 │█··Θ·Θ·Θ·Θ······                                       │CREW                  │
 │█···············                                       │None                  │
-│█·····@·····$····                                      │                      │
-│█···············                                       │                      │
+│█·····@·····π····                                      │                      │
+│█·····π·········                                       │                      │
 │█···············                                       │                      │
 │█···············                                       │                      │
 │█···············                                       │                      │
@@ -20,5 +20,5 @@
 │[zone] You wake on a gurney under a number.                                   │
 │                                                                              │
 │                                                                              │
-│Move: arrows  Shift: sprint  E interact  M map  ? help  Ctrl-X leave          │
+│E inspect Gurney rail  ? help  Move: arrows  Shift: sprint  M map             │
 └──────────────────────────────────────────────────────────────────────────────

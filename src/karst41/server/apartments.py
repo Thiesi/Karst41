@@ -98,8 +98,7 @@ class Apartments:
     def log(self, player: Player, text: str) -> None:
         session = self.game.combat.session(player.id)
         if session and not session.closed:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text)
+            self.sim.feedback(session, text)
 
     def ready(self, session: Session) -> Player:
         if not self.commerce.ready(session):
@@ -596,12 +595,11 @@ class Apartments:
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.id in self.prompts or session.id in self.menus:
             return Interaction()
-        if (not self.commerce.ready(session) or session.id in self.sim.external_views
-                or session.pending_prompts or not interact(frame)):
+        if (not interact(frame) or session.pending_prompts or session.id in self.sim.external_views
+                or not self.commerce.ready(session)):
             return None
         actor = self.game.combat.actor(self.game.players[session.player_id])
-        objects = sorted((obj for obj in self.game.world.zones[actor.zone].objects.values()
-            if max(abs(obj.spec.tile[0]-actor.x), abs(obj.spec.tile[1]-actor.y)) <= 1),
+        objects = sorted(self.game.world.zones[actor.zone].adjacent_objects(actor.position),
             key=lambda obj: (obj.spec.tile != actor.position,
                 not (obj.spec.housing and obj.spec.housing.doorstep == actor.position), obj.spec.id))
         if objects:

@@ -11,8 +11,10 @@ section 2) and live simulation state (section 3) belong to the server.
 """
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Any, Literal
 
+from karst41.picture import Picture, album
 from karst41.version import CONTENT_SCHEMA
 from karst41.place import Theme
 
@@ -104,6 +106,126 @@ class LookMark:
     text: str = ""
     line: tuple[Tile, Tile] | None = None
     glyph: str = ""
+    lamps: str = ""
+    """A bank of ten lights belonging to a public tram service."""
+    double: str = ""
+    """A second setting of the same inlay on a two-column walking plan."""
+
+
+@dataclass(frozen=True)
+class Observation:
+    """A detail visible from a stretch of street. First matching rectangle wins."""
+
+    text: str
+    night: str = ""
+    rect: tuple[int, int, int, int] | None = None
+    picture: str = ""
+    """A public reverse angle on the architecture, never the occupants."""
+
+    open_door: str = ""
+    """Require a door that the current view discloses as open."""
+
+    disabled: str = ""
+    """Require a local light or display that the current view shows without power."""
+
+    dispatch: str = ""
+    """A local jack showing a Warden notice to the caller under heat."""
+
+    after_tell: tuple[str, str] | None = None
+    """A detail remembered after an exchange with a named speaker."""
+
+    when: tuple[str, ...] = ()
+    """The observer's own work and papers, read after testing the rectangle."""
+
+    quilt: str = ""
+    """A visible local object with three public rows of stitching."""
+
+    close_up: str = ""
+    """An object whose talk page follows this personal view of the street."""
+
+    fill_blank: tuple[int, str] | None = None
+    """A letter held over a space in the first line of a picture, at this offset."""
+    touch: tuple[str, str, str] | None = None
+    """Verb, object and what the caller feels at an otherwise idle table."""
+    ask: str = ""
+    """A public name to look for among the people in direct sight."""
+
+
+@dataclass(frozen=True)
+class Service:
+    """Public platform number and a view out of each leg of the tram ride."""
+
+    windows: tuple[str, str, str]
+    platform: str = ""
+    gatehouse: str = ""
+    address: str = ""
+    """One public address line for the ride. Silent if absent."""
+    apron: str = ""
+    """The public view from this platform, also on the ticket desk display."""
+    notices: tuple[tuple[str, str], ...] = ()
+    """Short text pairs to read on the platform. No ambient log traffic."""
+    scenery: tuple[str, str, str] | None = None
+    """Unlabelled views through this car's windows, in the same order as the text."""
+    last_call: str = ""
+    """Concourse announcement during the last ten seconds of boarding."""
+
+
+@dataclass(frozen=True)
+class Bystander:
+    """A public appearance, shared by every NPC with this presented name."""
+
+    detail: str
+    moments: tuple[str, ...]
+    night: str = ""
+    stops: tuple[tuple[int, int, str], ...] = ()
+    face: str = ""
+    figures: tuple[str, ...] = ()
+    """One public outfit, or a pose for each moment, stop and night line."""
+
+
+@dataclass(frozen=True)
+class StaffRound:
+    """The duty sheet for a public, unarmed worker on a tram clock."""
+
+    worker: str
+    posts: tuple[tuple[str, str], ...]  # Caption and instruction, in timetable order.
+    between: tuple[tuple[str, str], tuple[str, str]] | None = None
+    """Pick out this public face between two personal exchanges, in direct sight."""
+
+
+@dataclass(frozen=True)
+class Marquee:
+    """The sign faces on one public circuit and the notices they can carry."""
+
+    terminal: str
+    signs: tuple[Tile, ...]
+    street: tuple[int, int, int, int]
+    posters: dict[str, str]
+
+
+@dataclass(frozen=True)
+class Meeting:
+    """A shared gesture at two adjacent public stops, only in direct sight."""
+
+    first: tuple[str, int, int]
+    second: tuple[str, int, int]
+    frames: tuple[tuple[str, Picture], ...]
+    answer: tuple[str, str, int, str] | None = None
+    """A private substitute line in one frame, after an exchange."""
+
+
+@dataclass(frozen=True)
+class Pursuit:
+    """One local machine in three attitudes, each a separate small packet."""
+
+    level: Picture
+    retreat: Picture
+    cornered: Picture
+    lost: str
+
+    @cached_property
+    def sheets(self) -> dict[str, dict[str, dict[str, Any]]]:
+        return {p.id: album({p.id: p}) for p in (self.level, self.retreat, self.cornered)}
 
 
 @dataclass(frozen=True)
@@ -119,7 +241,53 @@ class Look:
     glint_role: str | None = None
     names: dict[str, str] = field(default_factory=dict)
     ambient: tuple[str, ...] = ()
+    song: tuple[str, ...] = ()
+    """What resonates here during a committed Choir Surge, in pairs."""
+    observations: tuple[Observation, ...] = ()
+    labels: dict[str, str] = field(default_factory=dict)
+    facades: tuple[tuple[int, int, str], ...] = ()
+    """Upper left and picture id. Only on charted blocks of solid wall."""
+    canopies: tuple[tuple[int, int, str], ...] = ()
+    """Public drawing over the unknown part of a walled shop, lifted on first sight."""
+    services: dict[str, Service] = field(default_factory=dict)
+    ways: tuple[tuple[int, int, str, str], ...] = ()
+    """Fixed entries in a public street directory, never live reports."""
+
+    map_cell: Tile | None = None
+    """Column and row on the personal connection diagram, never a game tile."""
+    map_note: str = ""
+    """One line from the street, read back after visiting."""
+    landings: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
+    """Which side of a posted counter to stand on for service."""
+    entrances: dict[str, tuple[Tile, ...]] = field(default_factory=dict)
+    """Explicit, interchangeable public doors under the same sign."""
+    familiar: tuple[tuple[int, int, str, str], ...] = ()
+    """Interior signs. Show only after this caller has seen the tile."""
+    counters: dict[str, str] = field(default_factory=dict)
+    """Continue through a posted door to a vendor or work desk once it is in sight."""
+    self_service: dict[str, str] = field(default_factory=dict)
+    """Explicit directory sign to counter id. A conversation has priority elsewhere."""
+    people: dict[str, Bystander] = field(default_factory=dict)
+    rounds: tuple[StaffRound, ...] = ()
+    marquee: Marquee | None = None
     schema: int = CONTENT_SCHEMA
+    meeting: Meeting | None = None
+    pendants: Picture | None = None
+    """A pair of hanging lights for the outside margins of a quiet indoor plan."""
+    cutaways: tuple[Picture, ...] = ()
+    """Close views delivered individually, only in their observation rectangles."""
+    sights: dict[str, Pursuit] = field(default_factory=dict)
+    """By NPC template, only for selected machines in this street."""
+
+    @cached_property
+    def sheets(self) -> dict[str, dict[str, dict[str, Any]]]:
+        # Only the immutable public drawings. No name, time or other
+        # substitution can enter the plate shared by readers of this look.
+        return {p.id: album({p.id: p}) for p in self.cutaways}
+
+    @cached_property
+    def lights(self) -> dict[str, dict[str, Any]]:
+        return album({self.pendants.id: self.pendants}) if self.pendants else {}
 
 
 KeyContext = Literal["any", "zone", "lattice"]
@@ -270,14 +438,20 @@ class Pocket(Region):
 class Post:
     """#319 (Row 1b, from the round-4 demo): a resident's authored place.
 
-    Holding only: each post is one person's home, where they spawn and stay.
-    `seated` marks a seat inside a bar or at the court; the drawn weapon's
-    shy step (Row step 3) and the swaps (step 5) read it. Errand posts and
-    hold times come with step 5.
+    Each post is a possible home. A short errand leaves the home
+    claimed. A seat has a shorter hold than a standing place (§5.5).
     """
 
     tile: Tile
     seated: bool = False
+
+
+@dataclass(frozen=True)
+class Visit:
+    """A temporary stop, never a spawn point (§5.5)."""
+
+    tile: Tile
+    kind: Literal["counter", "doorway", "table"]
 
 
 @dataclass(frozen=True)
@@ -291,6 +465,7 @@ class Spawner:
     condition: str | None = None
     poses_as: str | None = None
     posts: tuple[Post, ...] = ()
+    visits: tuple[Visit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -388,6 +563,7 @@ class ZoneMeta:
     sector: str | None = None
     charted: bool = False
     public: tuple[Region, ...] = ()
+    moving_budget: int = 0
     schema: int = CONTENT_SCHEMA
     truce: str | None = None  # Game design 5.5/7.3: contested-zone keeper.
 
@@ -451,6 +627,14 @@ class Cell:
     """#316 G3: a copy someone left in this cell, logged once per character on
     entering it while `note_when` (dialogue conditions) holds."""
     note_when: tuple[str, ...] = ()
+    badge: str = ""
+    """Short lettering on the wire. The caption always has the full label."""
+    stamp: str = ""
+    """The same destination in the four spaces beside an 80-column glyph."""
+    cable: str = ""
+    """A public inscription beneath the links when standing on this cell."""
+    cable_picture: str = ""
+    """Public mark beside the key, under the same conditions."""
 
     @property
     def access_kind(self) -> str:
@@ -469,6 +653,12 @@ class Sector:
     trace_owner: str | None = None
     theme: str | None = None
     """Presentation id; district is the fallback until sector themes land."""
+    gallery: Picture | None = None
+    """A pair of public views above and below the district wiring."""
+
+    @cached_property
+    def print_pair(self) -> dict[str, dict[str, Any]]:
+        return album({self.gallery.id: self.gallery}) if self.gallery else {}
 
 
 DataKind = Literal[
@@ -488,6 +678,8 @@ class DataSpec:
     scope: Literal["shared", "identity", "mission"] = "shared"
     chance: Number = 1
     programs: tuple[str, ...] = ()
+    cover: str = ""
+    """Optional still on an owned identity text. Never grants a copy."""
 
 
 ControlAction = Literal["open", "close", "disable", "enable", "toggle", "call"]
@@ -520,6 +712,19 @@ class ControlSpec:
     alternate_route: str | None = None
     """Exit id in the target zone that stays open while this one is shut."""
     revision: int = 1
+    messages: tuple[str, ...] = ()
+    """Fixed lettering on a public sign grid. Game §6.4."""
+    echo: tuple[str, str] | None = None
+    """After a committed switch, what the runner feels and what the street hears."""
+
+
+@dataclass(frozen=True)
+class Cutaway:
+    """A view through the casing of a short, unguarded local circuit."""
+    picture: str
+    caption: str
+    open_picture: str = ""
+    open_caption: str = ""
 
 
 @dataclass(frozen=True)
@@ -535,6 +740,13 @@ class Room:
     descent: bool = False
     ice_events: dict[str, str] = field(default_factory=dict)
     ice_patrols: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    exhibit: str = ""
+    """An excerpt from the reader's own acquired evidence in this room."""
+    cutaway: Cutaway | None = None
+    insert: str = ""
+    """Picture for a public second lore sheet in a floor plan."""
+    drawing: str = ""
+    """The room on a public plan. No occupants, contents or live state."""
 
 
 @dataclass(frozen=True)
@@ -562,6 +774,8 @@ class Core:
     affiliation: str | None = None
     trace_policy: Literal["civic", "corporate", "black", "street", "none"] | None = None
     entry: str | None = None
+    seal: str = ""
+    """A public picture on the cabinet, with no facts about its rooms."""
     floor_plan: bool = False
     """#350 4c: the rooms' authored positions mirror a real place, so the door
     may draw them as its floor plan. An opt-in, never inferred from size."""
@@ -689,6 +903,17 @@ class CharacterStart:
     rig_slots: int = 0
     recovery_items: dict[str, int] = field(default_factory=dict)
     schema: int = CONTENT_SCHEMA
+    origin: str = ""
+
+
+@dataclass(frozen=True)
+class Introduction:
+    """The back of a card. Directions to a public post, never a live position."""
+    speaker: str
+    reply: str
+    address: str
+    invitation: str
+    ink: str
 
 
 @dataclass(frozen=True)
@@ -699,6 +924,7 @@ class WakeCard:
     pitch_short: str = ""  # Required by the validator (entities 1.20, #242).
     faction: str | None = None
     schema: int = CONTENT_SCHEMA
+    introduction: Introduction | None = None
 
 
 # --- items (section 1.7) ---------------------------------------------------
@@ -796,6 +1022,7 @@ class SkillDefinition:
     maximum: int = 100
     daily_cap: Number = 2
     schema: int = CONTENT_SCHEMA
+    practice: str = ""
 
 
 @dataclass(frozen=True)
@@ -863,6 +1090,19 @@ class SalvageRules:
 
 
 @dataclass(frozen=True)
+class Study:
+    """Three views of a delivery. A saved reply changes the last caption."""
+
+    picture: Picture
+    turns: tuple[tuple[str, str], ...]
+    """An action and the result of taking it, top to bottom on the strip."""
+    speaker: str
+    reply: str
+    invitation: str
+    memory: str
+
+
+@dataclass(frozen=True)
 class ItemTemplate:
     id: str
     name: str
@@ -889,6 +1129,14 @@ class ItemTemplate:
     no_vendor_sale: bool = False
     door_key: bool = False
     schema: int = CONTENT_SCHEMA
+    illustration: str = ""
+    handling: str = ""
+    serve: Literal["eat", "drink"] | None = None
+    plate: str = ""
+    """A two-size scene for a counter with just this dish on sale."""
+    taste: str = ""
+    """A single private line, after eating or drinking the item."""
+    study: Study | None = None
 
 
 ITEM_BLOCKS: dict[str, str] = {
@@ -920,6 +1168,8 @@ class HymnTemplate:
     description: str = ""
     requires_one_of: tuple[str, ...] = ()
     schema: int = CONTENT_SCHEMA
+    refrain: tuple[str, ...] = ()
+    score: str = ""
 
 
 VendorTier = Literal["list", "member", "restricted"]
@@ -1044,6 +1294,7 @@ class NpcTemplate:
     schema: int = CONTENT_SCHEMA
     presents: Literal["civilian", "warden", "security", "service", "hostile"] | None = None
     cover_name: str | None = None
+    drone: bool = False  # Public appearance only. Training and ownership stay separate.
 
 
 @dataclass(frozen=True)
@@ -1169,6 +1420,8 @@ class Stage:
     receipt_line: str = ""
     """#316 G1: narration logged when this stage completes, after `speech`
     and before the contract's own notices."""
+    through_hatch: bool = False
+    """At an instant pickup, the previous release feeds this shelf forward."""
 
 
 @dataclass(frozen=True)
@@ -1207,6 +1460,57 @@ class ContractApproach:
 
 
 @dataclass(frozen=True)
+class StreetLead:
+    """A public sign to start from. Not a second objective or a moving fix."""
+
+    zone: str
+    sign: str
+    text: str
+    shortcuts: dict[str, str] = field(default_factory=dict)
+    """Optional zone to terminal ID. Only the currently offered jack counts."""
+
+
+@dataclass(frozen=True)
+class Inscription:
+    """One of the lines a reader can put on their own copy."""
+    id: str
+    line: str
+    lead: str
+    reader: str = ""
+    exchange: str = ""
+    memory: str = ""
+    address: tuple[str, str] | None = None  # Public directory and sign, never a live person.
+
+
+@dataclass(frozen=True)
+class Signing:
+    """The giver's preferred public counter and words when signing alone."""
+    zone: str
+    desk: str
+    where: str
+    line: str
+    freight: bool = False
+    """The signed waybill can sponsor freight on its own public street route."""
+    notes: dict[str, str] = field(default_factory=dict)
+    """Handwritten on the counterfoil. Index by current stage only."""
+    sealed: str = ""
+    """Optional alternate picture until the assignment is complete."""
+    paid: str = ""
+    unpaid: str = ""
+    """The giver's aside when a crewmate settles during the greeting."""
+
+
+@dataclass(frozen=True)
+class PersonalLine:
+    """One different paragraph on a paid copy, chosen at settlement."""
+    id: str
+    speaker: str
+    replies: tuple[str, ...]
+    paragraph: int
+    text: str
+
+
+@dataclass(frozen=True)
 class ContractTemplate:
     id: str
     giver: str = field(metadata=_key("faction"))
@@ -1237,6 +1541,21 @@ class ContractTemplate:
     mission_data: tuple[DataSpec, ...] = ()
     event_only: bool = False
     """Offered only by the committed event source, never a board reroll."""
+    leads: dict[str, StreetLead] = field(default_factory=dict)
+    """Optional directions for a stage, by stage id."""
+    pitch: tuple[str, ...] = ()
+    """The giver's words on the offer, before the terms."""
+    afterword: tuple[str, ...] = ()
+    """Personal copy. Only a paid participant can read it or file it under Done."""
+    personal_lines: tuple[PersonalLine, ...] = ()
+    illustration: str = ""
+    """Public drawing of the work, safe to show before acceptance."""
+    inscriptions: tuple[Inscription, ...] = ()
+    signing: Signing | None = None
+    tallies: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    """Short lines for the intervening counts of a multi-target story stage."""
+    post_route: bool = False
+    """Publish this board job's addresses and counts before taking a slot."""
 
 
 @dataclass(frozen=True)
@@ -1259,6 +1578,8 @@ class EvidenceRecord:
     related_stage: str | None = None
     claimed_author: str = ""
     claimed_date: str = ""
+    heading: str = ""
+    cover: str = ""
 
 
 EffectType = Literal[
@@ -1318,9 +1639,18 @@ class ServiceNodeTemplate:
 
 DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "first_meeting": (),
+    "met": ("TALKER",),
+    "not_met": ("TALKER",),
     "grade_below": ("N",),
     "grade_at_least": ("N",),
     "is_wake": (),
+    "unnamed": (),
+    "named": (),
+    "hurt": (),
+    "reprinted": (),
+    "shipped": (),
+    "card": ("CARD",),
+    "sign_reads": ("PLATE",),
     "standing_below": ("FACTION", "N"),
     "standing_at_least": ("FACTION", "N"),
     "member_of": ("FACTION",),
@@ -1331,6 +1661,12 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
     "has_contract": ("CONTRACT",),
     "contract_stage": ("CONTRACT", "N"),
     "completed_contract": ("CONTRACT",),
+    "wrote": ("CONTRACT", "INSCRIPTION"),
+    "finished_contract": ("CONTRACT",),  # Everything done, paid or not.
+    "no_share": ("CONTRACT",),  # A signed worker, no personal pay due on completion.
+    "copied": ("CORE", "PERMANENT_TEXT"),
+    "told": ("TALKER", "REPLY"),
+    "not_told": ("TALKER", "REPLY"),
     "has_item": ("ITEM",),
     "season_stage": ("STAGE",),
     "chronicle_choice": ("N", "OPTION"),
@@ -1356,7 +1692,7 @@ DIALOGUE_CONDITIONS: dict[str, tuple[str, ...]] = {
 }
 """The closed condition set and each condition's argument kinds."""
 
-TALKER_CONDITIONS = frozenset({"first_meeting", "visits_below", "enemy_of_me"})
+TALKER_CONDITIONS = frozenset({"first_meeting", "visits_below", "enemy_of_me", "sign_reads"})
 """#316 step 5: conditions about the talker itself, so never on a terminal note."""
 
 SEASON_STAGES = ("open", "level_open", "finale_done")
@@ -1364,15 +1700,23 @@ BALANCES = ("CUST", "TEN", "EVEN")
 SERVICE_STATES = ("normal", "fault", "repairing", "allocated")
 ARCHETYPES = ("hardline", "ghost", "cantor", "operator")
 
-OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "read", "forecast"]
+OfferKind = Literal["contract", "vendor", "service", "recruit", "travel", "ask", "tell", "read", "forecast"]
 """`read` (S48c2): `ref` names text assets `<ref>-1`, `<ref>-2`, ...; they open as text pages.
 `forecast` (#316, 7386824397): a priced read of the city's next event, sold on
-the talk page; `ref` names the vendor whose price rules apply."""
+the talk page; `ref` names the vendor whose price rules apply.
+`tell` records a chosen exchange in personal progress under (talker, ref)."""
 
 FORECAST_LINES = ("forecast-plan", "forecast-quiet", "forecast-held")
 """#316: a forecast seller's sale lines, in this order: a plan is committed,
 the quiet read, the caller already holds the current read. Like an ask's
 answer, ordinary selection never picks them."""
+
+CHARACTER_NAME_MAX = 24  # Game design 4, cells. Also bounds private spoken greetings.
+
+
+def addressed(text: str, name: str) -> str:
+    """One literal, personal salutation. Neither string is a format string."""
+    return f"{name}. {text}" if name else text
 
 
 @dataclass(frozen=True)
@@ -1383,6 +1727,16 @@ class DialogueLine:
     tag: VoiceTag | None = None
     required: bool = False
     """Never skipped by the balance weighting (00-game-design.md 13.4)."""
+    call_name: bool = False
+    """In this caller's conversation only, say their name if they have signed."""
+
+
+@dataclass(frozen=True)
+class Keepsake:
+    """A private impression of a completed exchange. It has no item value."""
+    title: str
+    picture: str
+    caption: str
 
 
 @dataclass(frozen=True)
@@ -1395,6 +1749,16 @@ class Offer:
     # Entities 1.11 (S44): an `ask` offer's player question; `ref` names the
     # talker's own answer line, which ordinary selection never picks.
     asks: str = ""
+    # A question the speaker can draw attention to on the street.
+    invite: str = ""
+    picture: str = ""
+    keepsake: Keepsake | None = None
+    follow: str = ""
+    """One conversational turn after this speaker's named question.
+    Only available on the live page. No dialogue stack or hidden keys.
+    """
+    narrated: bool = False
+    """A public speaker's answer describes an action in the caller's log."""
 
 
 @dataclass(frozen=True)
@@ -1419,6 +1783,10 @@ class DialogueNode:
     machine_mind: bool = False
     """Scripted machine-mind encounters need a line in each voice."""
     schema: int = CONTENT_SCHEMA
+    stitches: tuple[str, ...] = ()
+    """An opt-in cloth. Only these three replies contribute to public totals."""
+    receiver: str = ""
+    """A fixed view of a public workplace on its Lattice line."""
 
 
 # --- scripts: the opening's beats (S48c2, #220 section 4) -------------------
@@ -1491,6 +1859,8 @@ class ScriptLine:
     technical lead 2026-11-29)."""
     requires: tuple[str, ...] = ()
     unless: tuple[str, ...] = ()
+    call_name: bool = False
+    """A private line of speech can call the signed player by name."""
 
 
 @dataclass(frozen=True)
@@ -1537,6 +1907,8 @@ class Errand:
     target: str | None = None
     """#334: the zone the errand leads to. Marks its way with the same
     route search as job guidance; the text stays presentation-only."""
+    counter: str | None = None
+    """A public fixture at the end of the errand, not a person's live position."""
 
 
 @dataclass(frozen=True)
@@ -1548,6 +1920,24 @@ class OnceHint:
     zone: str = ""
     steps: int = 0
     seconds: int = 0
+    short: str = ""
+
+
+@dataclass(frozen=True)
+class HallSign:
+    """A short, persistent direction on the opening floor."""
+    region: Region
+    heading: str
+    lines: tuple[str, ...]
+    when: tuple[Literal["unnamed", "issued", "cards", "practice", "personal", "armed",
+                        "punched", "down", "passed", "copied", "unread_sheet"], ...] = ()
+    after_tell: tuple[str, str] | None = None
+    focus: str = ""
+    """Require the current E choice by fixture or exit ID, or visible public name."""
+    ask: str = ""
+    """Which public face to show first if already in sight."""
+    after_meeting: str = ""
+    """Require a conversation in this caller's own meeting record."""
 
 
 @dataclass(frozen=True)
@@ -1562,6 +1952,7 @@ class Script:
     hints: tuple[OnceHint, ...] = ()
     late_card: str = ""
     """Caller-only narration when a card is taken after the record."""
+    signs: tuple[HallSign, ...] = ()
     schema: int = CONTENT_SCHEMA
 
 

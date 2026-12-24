@@ -1,1 +1,1 @@
-You hear the signal. You can use resonance implants, hymns and dissonance. Your First Ear starts with Steady.
+You hear the signal. Your First Ear carries two hymns. Steady calms your crew. Mend closes wounds.

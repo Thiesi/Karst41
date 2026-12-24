@@ -79,6 +79,7 @@ class World:
         self.actors.pop(actor.id, None)
         actor.zone = None
         actor.behaviour.pop("private_owner", None)
+        actor.behaviour.pop("threat_cycle", None)
 
     def permits_harm(self, initiator: Actor, body: Actor) -> bool:
         """Use physical bodies at acceptance and again at effect delivery.

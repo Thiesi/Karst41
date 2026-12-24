@@ -8,8 +8,10 @@ import pytest
 
 from karst41.content.loader import load_content
 from karst41.content.schema import Faction
+from karst41.server.commerce import CommerceMenu
 from karst41.server.items import make_item
 from karst41.server.inventory import Inventory
+from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
 from karst41.server.rules import character, combat as rules
 from karst41.server.storage.db import Storage
@@ -160,7 +162,8 @@ def test_design_5_4_down_pickup_dead_debt_cache_and_decant(duel):
     assert victim.legal_at==LEGAL  # Death never removes personhood.
 
 
-def test_design_5_4_pickup_crew_ally_before_timer(duel):
+@pytest.mark.parametrize("patient,jacked", [(False, False), (True, False), (True, True)])
+def test_design_5_4_pickup_crew_ally_before_timer(duel, patient, jacked):
     game,a,b=duel
     engine=game.core.combat
     c=game.connect({"user_id":3,"handle":"Ally界","node_name":"test"})
@@ -170,10 +173,34 @@ def test_design_5_4_pickup_crew_ally_before_timer(duel):
     invitation = next(iter(crews.registry.invites))
     crews.perform(c.session, 'accept', invitation)
     place(game,c,"vatside-clinics",(27,4))
+    if patient:
+        # A caller in Clinic Row can be beside both a talker and a casualty.
+        npc = make_actor(game.core.characters.content.npcs['npc-patient'], 'waiting',
+                         {'home': (28, 4), 'pause': 10000})
+        game.core.world.enter(npc, "vatside-clinics", (28, 4))
+        assert game.core.interaction_views(c.session)[0]['id'] == npc.id
+    if jacked:
+        act(game, c, Frame("key", {"k": "j", "t": 0}))
+        game.step(3)
+        game.commit_commerce()
+        assert body(game, c).stance == "jacked" and c.session.id in game.core.characters.sim.external_views
     engine.hurt(body(game,a),body(game,b),1000)
+    if jacked:
+        # A nearby emergency cannot divert E from the runner's wire.
+        use = Frame("key", {"k": "e", "t": 0})
+        assert game.core.resolve_interaction(c.session, use).route.name == "lattice"
+        act(game, c, use)
+        assert body(game, b).stance == "down" and body(game, c).stance == "jacked"
+        act(game, c, Frame("intent", {"name": "lat.jack_out", "args": {}}))
+        assert body(game, c).stance == "normal"
+    focus, _ = game.core.interaction_views(c.session)
+    assert (focus['id'], focus['verb']) == (b.session.player_id, 'pick up')
     act(game,c,Frame("key",{"k":"e","t":0}))
     assert body(game,b).stance=="normal" and body(game,b).health==35
     assert not game.core.characters.players[b.session.player_id].progress.get("combat")
+    assert c.session.id not in game.core.dialogue.menus
+    if patient:
+        assert game.core.interaction_views(c.session)[0]['id'] == npc.id
 
 
 def test_game_10_actual_victim_recovers_cache_before_killer_crew_window_ends(duel):
@@ -193,6 +220,9 @@ def test_game_10_actual_victim_recovers_cache_before_killer_crew_window_ends(due
     game.commit_commerce()
     place(game, victim, 'vatside-clinics', (27, 4))
     assert game.clock.now_utc().timestamp() < cache['private_until']
+    details = game.core.commerce.body(victim.session, CommerceMenu('cache', cid))
+    assert 'Your old kit.' in details['kit']['facts']
+    assert 'turn' not in details['detail'].split('Quality')[0]  # The crew window closed.
     iid = cache['items'][0]
     game.core.commerce.propose(victim.session, 'inv.pickup', {'target': cid, 'item': iid})
     game.commit_commerce()
@@ -206,10 +236,28 @@ def test_design_5_4_cache_victim_killer_and_third_party_after_sixty_seconds(duel
     cid,cache=next(iter(game.core.commerce.caches.items()))
     c=game.connect({"user_id":3,"handle":"Third","node_name":"test"});create(game,c,name="Third",card="none")
     place(game,c,"vatside-clinics",(27,4))
+    from karst41.server.sessions import choice_state
+
+    panel = CommerceMenu('cache', cid)
+
+    def shown() -> Frame:
+        return Frame('view', {'kind': 'menu', 'body': game.core.commerce.body(c.session, panel)})
+
+    held = shown()
+    facts = held.data['body']['kit']['facts']
+    game.step(10)
+    game.commit_commerce()
+    changed = shown()
+    assert held != changed and choice_state(held) == choice_state(changed)
+    assert 'Others first. Reservation:' in facts and 'Expiry:' in facts
+    assert 'turn' not in facts.split('Quality')[0]
     item=next(i for i in cache["items"] if game.core.commerce.items[i].template=="con_kestrel_ration")
     act(game,c,Frame("intent",{"name":"inv.pickup","args":{"target":cid,"item":item}}))
     assert not game.commit_commerce()
-    game.step(600);game.commit_commerce()
+    game.step(590)  # 600 in all, including the second spent at the panel.
+    game.commit_commerce()
+    assert 'Open to you.' in shown().data['body']['kit']['facts']
+    assert choice_state(held) != choice_state(shown())
     act(game,c,Frame("intent",{"name":"inv.pickup","args":{"target":cid,"item":item}}))
     assert game.commit_commerce()
     assert count(game,c,"con_kestrel_ration")==3
@@ -248,8 +296,27 @@ def test_design_5_4_atomic_storage_and_restart_decant(duel,tmp_path):
         returning=reboot.connect({"user_id":2,"handle":"Wake界2","node_name":"test"})
         reboot.step()
         assert body(reboot,returning).stance=="dead"
-        reboot.step(200);reboot.commit_commerce();reboot.step()
+        reboot.step(200)
+        for effect in reboot.commit_commerce():
+            with_storage.commerce_write(effect)
+        reboot.step()
         assert body(reboot,returning).health==body(reboot,returning).health_max
+
+        # A cache in SQLite and the victim's memory of it now have
+        # independent copies of the settlement timestamp and tile.
+        place(reboot, returning, "vatside-clinics", (27, 4))
+        service = reboot.core.commerce
+        cid, cache = next(iter(service.caches.items()))
+        iid = cache["items"][0]
+        service.propose(returning.session, "inv.pickup", {"target": cid, "item": iid})
+        transfer = service.outbox.pop(0)
+        with_storage.commerce_write(service.prepare(transfer))
+        service.committed(transfer, True)
+        after = with_storage.character_state()
+        recent = next(p for p in after["players"] if p["id"] == returning.session.player_id)
+        assert iid in recent["inventory"] and iid not in after["commerce"]["caches"][cid]["items"]
+        assert recent["progress"]["last_decant"]["recovered"] == 1
+        assert recent["progress"]["last_decant"]["dropped"] == len(cache["items"])
     finally: with_storage.close()
 
 
@@ -327,6 +394,31 @@ def test_design_5_3_last_energy_charge_preserves_rechargeable_cell(duel):
     assert cell.id in manager.items and manager.items[cell.id].stack==0
     act(game,a,Frame("intent",{"name":"inv.use","args":{"item":charger.id}}));game.commit_commerce()
     assert manager.items[cell.id].stack==30
+
+
+@pytest.mark.parametrize("slot", ["1", "3"])
+def test_design_5_3_spare_the_quick_heal_at_full_health(duel: tuple, slot: str) -> None:
+    game, a, _ = duel
+    actor = body(game, a)
+    player = game.core.characters.players[a.session.player_id]
+    commerce = game.core.commerce
+    iid = game.core.combat.quick_item(player, "1")
+    if slot != "1":
+        Inventory(commerce.items, commerce.content.items).equip(player, iid, "quick"+slot)
+    assert iid and actor.health == actor.health_max
+    before = commerce.items[iid].stack
+    act(game, a, Frame("key", {"k": slot, "t": 0}))
+    assert any("Full health. You keep the Sablier Med Patch." in f.data["text"]
+               for f in game.frames_for(a) if f.type == "toast")
+    assert not commerce.pending and not player.progress.get("item_cooldowns")
+    assert iid in player.inventory and commerce.items[iid].stack == before
+
+    # An injury on the very next tick must be treatable.
+    actor.health -= 1
+    act(game, a, Frame("key", {"k": slot, "t": 0}))
+    assert game.commit_commerce()
+    assert actor.health == actor.health_max and player.progress["item_cooldowns"]
+    assert (commerce.items[iid].stack if iid in commerce.items else 0) == before - 1
 
 
 def test_design_5_3_healing_and_damage_in_one_io_batch_preserve_both(duel):

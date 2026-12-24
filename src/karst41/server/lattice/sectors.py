@@ -60,6 +60,10 @@ class Sectors:
     def __init__(self, records: Iterable[Sector]) -> None:
         self.records = {sector.id: sector for sector in records}
         self.cells = {sid: {cell.id: cell for cell in sector.cells} for sid, sector in self.records.items()}
+        # The public exchange directory has no keyholes or room names.
+        self.public_district = {c.core_id: sid for sid, cells in self.cells.items() for c in cells.values()
+                                if c.core_id and c.kind == "core_entrance" and not c.core_placeholder
+                                and access(c) == "public" and not c.requirement}
 
     def entrance(self, sector: str) -> str:
         record = self.records[sector]

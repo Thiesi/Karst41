@@ -72,11 +72,13 @@ def display_for(info, content, width, height, presentation):
     return display
 
 
-def screen(display, body, rev, width, height) -> str:
+def screen(display, body, rev, width, height, *, terminal: FakeTerminal | None = None) -> str:
     frame = Frame('view', {'rev': rev, 'kind': 'lattice', 'body': body})
     encode(frame)
     display.receive(frame, rev)
-    terminal = FakeTerminal(width, height)
+    # The display can emit terminal diffs across complete protocol views.
+    if terminal is None:
+        terminal = FakeTerminal(width, height)
     terminal.write(display.render(rev)[0])
     return terminal.screen_text()
 
@@ -132,8 +134,9 @@ def test_the_caption_counts_the_move_down_and_never_shows_zero(info, content, si
     runner = make_runner()
     bodies = frames_of_a_move(runner, 'entry', 'room-1')
     display = display_for(info, content, *size, presentation)
+    terminal = FakeTerminal(*size)
     for rev, body in enumerate(bodies, start=1):
-        text = screen(display, body, rev, *size)
+        text = screen(display, body, rev, *size, terminal=terminal)
         assert '0.0 s' not in text and 'LINK 0.0s' not in text
         ticks = body['me']['move_ticks']
         if ticks:
@@ -223,17 +226,26 @@ def test_the_arrow_travels_a_node_view_cores_line(info, content, size):
     assert heads == sorted(heads) and heads[-1] > heads[0]
 
 
-def test_a_link_out_of_the_district_shows_link_but_no_caption_or_arrow(info, content):
+@pytest.mark.parametrize("presentation", [False, True], ids=["legacy", "presentation"])
+def test_a_link_out_of_the_district_shows_link_but_no_caption_or_arrow(info, content, presentation):
     runner = make_runner(core=None)
-    _, game, _, lat, presence = runner
+    _, game, caller, lat, presence = runner
     presence.destination = ('lat-terraces', 'lat-terraces-c01')
     presence.move_started, presence.move_until = game.clock.now_tick(), game.clock.now_tick()+9
     body = view(runner)
-    display = display_for(info, content, 80, 24, False)
+    display = display_for(info, content, 80, 24, presentation)
     text = screen(display, body, 1, 80, 24)
-    assert 'LINK 0.9s' in text and 'Esc cancels' not in text
+    assert 'LINK 0.9s' in text
+    # The footer now advertises the working cancel key even on an
+    # uplink. No caption, destination or arrow for a district off-screen.
+    assert 'Esc cancels' in text.splitlines()[-2]
+    assert text.count('Esc cancels') == 1 and 'public link' not in text
+    assert body['me']['move_to'] is None and move_caption(body, 80) is None
     field = text.splitlines()[1:15]
     assert not any(glyph in row[:56] for row in field for glyph in ARROW_GLYPHS)
+    act(game, caller, Frame('key', {'k': 'escape', 't': 0}))
+    game.step(10)
+    assert presence.destination is None and presence.sector == 'lat-sodium-row'
 
 
 @pytest.mark.parametrize('keymap', ['arrows', 'vi'])
@@ -268,7 +280,8 @@ def test_esc_cancels_a_core_room_move_as_the_caption_says(keymap):
 # --- the crowded panel --------------------------------------------------------
 
 @pytest.mark.parametrize('crowd', [False, True], ids=['target-cast-shield', 'and-peers-decoy-event'])
-def test_at_80x24_link_gives_way_in_a_crowded_panel_and_no_danger_row_leaves(info, content, crowd):
+@pytest.mark.parametrize('presentation', [False, True])
+def test_at_80x24_link_gives_way_in_a_crowded_panel_and_no_danger_row_leaves(info, content, crowd, presentation):
     """The TL's case: TARGET, a cast, a shield and LINK at once in the Back
     room (Tripwire, Turnstile, Liar). A cast can't start a move in play, so
     this is the panel's worst case, not a reachable one. The crowded variant
@@ -287,10 +300,11 @@ def test_at_80x24_link_gives_way_in_a_crowded_panel_and_no_danger_row_leaves(inf
         body['event'] = {'plans': [{'summary': 'Sweep due', 'warning': True}, {'summary': 'Relay hold'}]}
     still = {**body, 'me': {**body['me'], 'move_ticks': 0, 'move_to': None, 'move_total': 0}}
     moving = {**body, 'me': {**body['me'], 'move_ticks': 7, 'move_to': 'room-1', 'move_total': 9}}
-    display = display_for(info, content, 80, 24, False)
+    display = display_for(info, content, 80, 24, presentation)
     side = slice(display.layout.side.x, display.layout.side.x+display.layout.side.width)
-    before = [row[side].rstrip() for row in screen(display, still, 1, 80, 24).splitlines()]
-    after = [row[side].rstrip() for row in screen(display, moving, 2, 80, 24).splitlines()]
+    terminal = FakeTerminal(80, 24)
+    before = [row[side].rstrip() for row in screen(display, still, 1, 80, 24, terminal=terminal).splitlines()]
+    after = [row[side].rstrip() for row in screen(display, moving, 2, 80, 24, terminal=terminal).splitlines()]
     assert any(row.startswith('LINK 0.7s') for row in after)
     danger = ('> Tam 80%', 'Umbrella 1.2s', 'at 50:', 'BODY ', 'INTEG', 'TRACE', *(('Sweep due',) if crowd else ()))
     for prefix in danger:

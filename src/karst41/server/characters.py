@@ -1,5 +1,6 @@
 """Pure character/Wake lifecycle. The I/O layer executes the write outbox."""
 
+from karst41.server import controls
 from karst41.server.copying import fastcopy
 from karst41.server.interaction import Focus, Interaction, interact, object_interaction
 from copy import deepcopy
@@ -9,6 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from karst41.content.loader import ContentTree
+from karst41.hints import binding_name, keymap_named
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickContext
 from karst41.server.players import Player, pack_memory, unpack_memory
@@ -22,7 +24,7 @@ from karst41.server.views.delta import ViewStore
 from karst41.server.wake import MENU_STAGES, Wake, card_rows, cards, menu, wrapped
 from karst41.server.world.registry import World
 from karst41.server.world.simulation import Avatar, ZoneSimulation
-from karst41.server.world.exits import Travel, complete_paid_pass
+from karst41.server.world.exits import Travel, close_waybills, complete_paid_pass
 from karst41.server.world.safety import safety_at
 from karst41.content.schema import Exit, Requirement
 
@@ -37,11 +39,15 @@ class Characters:
         self.identities = deepcopy(state.get("identities", {}))
         self.serial, self.cap = state.get("serial", 0), max(1, int(state.get("cap") or 1))
         self.sim = ZoneSimulation(world, sessions, clock, "vatside-wake-hall", keymap)
+        for player in self.players.values():
+            self.sim.quilts.restore(player.progress.get('told', {}))
         self.sim.me_provider = self.me
+        self.sim.heat_provider = self.heat_left
         self.sim.access_provider = self.access
         # S48 (#220 beat 7): an unread body cannot leave the hall; the street
         # door opens the decant record instead, on E or on a step.
         self.sim.travel_refusal = self.unread_door
+        self.sim.can_guide = lambda session: not self.unread(session.player_id)
         # Game 5.6: S26 supplies committed story/season route permissions.
         self.route_permissions: Callable[[Player], frozenset[str]] = lambda player: frozenset()
         self.item_templates = {row["id"]: row["template"] for row in state.get("items", [])}
@@ -119,6 +125,14 @@ class Characters:
         """An unread body: a Wake that has not yet read its decant record (S48)."""
         return pid in self.unread_ids
 
+    def signed_name(self, session: Session) -> str:
+        """For private speech only. Never read a proposed name or a BBS handle."""
+        pid = session.player_id
+        if not pid or self.unread(pid):
+            return ""
+        player = self.players.get(pid)
+        return player.name if player and player.archetype and rules.valid_name(player.name) else ""
+
     def owned(self, user: str) -> list[Player]:
         return sorted((p for p in self.players.values() if p.bbs_user_id == user and p.origin == self.sessions.origin
                        and p.id not in self.unread_ids), key=lambda p: p.id)
@@ -132,6 +146,7 @@ class Characters:
         player.tile = tuple(travel["exit"]["target_tile"])
         player.progress.pop("travel")
         complete_paid_pass(player.progress, player.zone)
+        close_waybills(player.progress, player.zone)
         player.progress["offline_at"] = datetime.fromtimestamp(travel["arrival"], timezone.utc).isoformat()
         if not self.protected(player):
             remaining = rules.SLEEPER_SECONDS - (now - travel["arrival"])
@@ -301,7 +316,7 @@ class Characters:
         if drone.zone in self.world.zones:
             self.world.zones[drone.zone].revision += 1
 
-    def lesson(self, player: Player, key: str, value: Any) -> None:
+    def lesson(self, player: Player, key: str, value: Any, *, shot_hit: bool | None = None) -> None:
         """A Wake lesson fact (S48c1b, D2).
 
         An unread body's facts live in the wake record, applied at creation;
@@ -313,6 +328,8 @@ class Characters:
         wake = self.wakes.get(session.id) if session else None
         from karst41.content.schema import LESSON_FACTS
         if self.unread(player.id) and wake is not None and (key in ("drone", "lifted") or key in LESSON_FACTS):
+            if key == "fired" and shot_hit is not None:
+                wake.punch(shot_hit)
             wake.lessons[key] = value
             self.identities[player.bbs_user_id]["wake"] = wake.saved()
             self.queue("identity", player.bbs_user_id)
@@ -334,6 +351,15 @@ class Characters:
         self.lesson(self.players[session.player_id], "record_opened", source)
         wake.cursor = names.index(wake.archetype) if wake.archetype in names else 0
         return True
+
+    def held_card(self, session: Session) -> None:
+        """A provisional introduction, never a promise of recorded standing."""
+        card = self.wakes[session.id].card
+        if entry := self.content.wake_cards.get(card or ""):
+            self.sim.log(session, f"{entry.name} card under your band. At naming, +{rules.CARD_STANDING} "
+                         "standing with them. No oath.")
+        else:
+            self.sim.log(session, "One card per BBS account. Yours has already been taken.")
 
     def take_card(self, session: Session, card: str) -> None:
         """A recruiter card counts when it is taken at the table (#220 ruling 4).
@@ -358,8 +384,16 @@ class Characters:
         standing = {**player.standing, key: max(player.standing.get(key, 0), rules.CARD_STANDING)}
         identity = {**deepcopy(self.identity(session.user_id)), "wake_card": card}
         commerce = self.combat.commerce
-        if not commerce.settle(player, {"standing": standing}, commerce.items, commerce.caches,
-                               commerce.serial, lambda ok: None, identity):
+        def settled(ok: bool) -> None:
+            if not session.closed and session.player_id == player.id:
+                self.sim.log(session, f"{selected.name} card. Your standing with them is now {standing[key]:+d}."
+                             if ok else "The card stays on the table. Try again.")
+
+        # The account owns the limit. Only the player who took the card
+        # can present it. Another character may have comparable standing.
+        progress = {**player.progress, "introduction": card}
+        if not commerce.settle(player, {"standing": standing, "progress": progress}, commerce.items, commerce.caches,
+                               commerce.serial, settled, identity):
             raise ValueError("Let the current transfer settle before taking a card.")
 
     def enter(self, session: Session, player: Player) -> None:
@@ -400,6 +434,8 @@ class Characters:
         self._place(session, player)
         self.wakes.pop(session.id, None)
         self.screens.pop(session.id, None)
+        from karst41.server.script import reconcile_meeting
+        reconcile_meeting(player.progress)
         player.progress.pop("offline_at", None)
         player.update_personhood(self.identity(session.user_id), self.clock.now_utc())
         self.queue("save", session.user_id, player, immediate=True)
@@ -459,7 +495,7 @@ class Characters:
             avatar.seen_zones = set(player.progress.get("seen_zones", []))
             self.world.enter(actor, player.zone, self.world.free_tile(player.zone, player.tile, actor, resume=True))
         session.player_id, session.subscribed, session.player_name = player.id, player.zone, player.name
-        session.keymap_id = player.settings.get("keymap", "arrows")
+        controls.bind(session, player, chooser=self.cap > 1)
         self.world.zones[player.zone].activate(session.id, self.clock.now_tick())
         self.sim.avatars[session.user_id] = avatar
         self.sim.views[session.id] = ViewStore()
@@ -488,7 +524,14 @@ class Characters:
         for zone_id, cells in avatar.perception.remembered.items():
             if zone_id not in memory or (zone_id == avatar.zone and previous_grid != avatar.perception.grid_key):
                 zone = self.world.zones[zone_id].template
-                memory[zone_id] = pack_memory(cells, zone.width, zone.height)
+                # A changed field of view need not add a single cell to
+                # the map. Compare the entire record, including terrain
+                # overwritten in place by an event or a scouting feed.
+                packed = avatar.perception.packed
+                if packed is None or packed[0] is not zone or packed[1] != cells:
+                    record = pack_memory(cells, zone.width, zone.height)
+                    avatar.perception.packed = packed = (zone, cells.copy(), record)
+                memory[zone_id] = packed[2]
         player.progress["seen_zones"] = sorted(avatar.seen_zones)
         if avatar.travel and avatar.travel.departed:
             player.progress["travel"] = {"exit": asdict(avatar.travel.exit), "departure": avatar.travel.departure,
@@ -497,6 +540,9 @@ class Characters:
             player.progress.pop("travel", None)
 
     def disconnect(self, session: Session, avatar_override: Avatar | None = None) -> None:
+        self.sim.stop_walking(session)
+        self.sim.bookmarks.pop(session.id, None)
+        self.sim.arrivals.pop(session.id, None)
         if session.role == "caller" and session.player_id:
             self.end_drone_lesson(session.player_id)
         wake = self.wakes.pop(session.id, None)
@@ -629,6 +675,8 @@ class Characters:
         start = self.content.starts[player.archetype]
         items = grant_starter_kit(player, start, self.content.items, serial)
         player.progress = {"points": 0, "known_programs": list(start.programs), "known_hymns": list(start.hymns), "memory": {}}
+        if card and card != "none":
+            player.progress["introduction"] = card
         # Read mid-fight (S48c1b, technical lead): the drone goes inert, the
         # pistol reels back, and "skipped" is held and applied at creation.
         drone = next((a for a in self.world.actors.values() if a.owner == player.id and a.behaviour.get("training")), None)
@@ -719,7 +767,9 @@ class Characters:
         elif action == "delete":
             self.deleting.discard(effect["player"]["id"])
             if not error:
-                self.players.pop(effect["player"]["id"], None)
+                former = self.players.pop(effect["player"]["id"], None)
+                if former:
+                    self.sim.quilts.restore(former.progress.get('told', {}), -1)
                 for iid in [key for key, item in self.items.items() if item.owner == effect["player"]["id"]]:
                     self.items.pop(iid)
                     self.item_templates.pop(iid, None)
@@ -768,18 +818,21 @@ class Characters:
                     and (not unread or self.wakes[session.id].card is None)):
                 # The same hint the recruiter menu gave at this table (#104 labels).
                 return replace(object_interaction(obj), value=("cards", obj.spec.id), kind="wake")
+            if unread and obj.spec.params.get("recruiters"):
+                return Interaction(Focus(obj.spec.id, "recruiter card", "check"), ("held", obj.spec.id),
+                                   obj.spec.tile, kind="wake")
             if unread and obj.spec.params.get("vendor") == "wake-outfitter":
-                return Interaction(Focus(obj.spec.id, str(obj.spec.params.get("name", "Wake Outfitter")), "ask"),
+                return Interaction(Focus(obj.spec.id, str(obj.spec.params.get("name", "Wake Outfitter")), "read record at"),
                                    ("record", "outfitter"), obj.spec.tile, kind="wake")
         if unread:
             # E on Okafor opens the record too (#220 beat 7, S48c staging).
             for other in zone.actors.values():
                 if other.behaviour.get("template") == "npc-cast-okafor" and near(other.position):
-                    return Interaction(Focus(other.id, other.name, "talk to"), ("record", "okafor"),
+                    return Interaction(Focus(other.id, other.name, "read record with"), ("record", "okafor"),
                                        other.position, other.id, kind="wake")
             for exit in zone.template.meta.exits:
                 if near(exit.tile) and not exit.hidden:
-                    return Interaction(Focus(exit.id, self.world.zones[exit.target_zone].template.meta.name, "go to"),
+                    return Interaction(Focus(exit.id, self.world.zones[exit.target_zone].template.meta.name, "read record to enter"),
                                        ("record", "door"), exit.tile, kind="wake")
         return None
 
@@ -787,7 +840,9 @@ class Characters:
         """The record, the name prompt and the card table, over the hall (S48c1)."""
         if interaction is not None and interaction.kind == "wake" and interaction.value:
             kind, target = interaction.value
-            if kind == "cards":
+            if kind == "held":
+                self.held_card(session)
+            elif kind == "cards":
                 self.screens[session.id] = ("cards", 0)
                 self.card_tables[session.id] = target
                 self.dirty_screens.add(session.id)
@@ -821,6 +876,8 @@ class Characters:
                 else:
                     try:
                         self.take_card(session, card)
+                        if card != "none" and self.unread(session.player_id):
+                            self.held_card(session)
                     except ValueError as exc:
                         session.send(Frame("toast", {"text": str(exc), "role": "ui_text", "seconds": 4}))
             self.dirty_screens.add(session.id)
@@ -913,6 +970,18 @@ class Characters:
         if session.id in self.sim.maps or (self.sim.avatars.get(session.user_id) and self.sim.avatars[session.user_id].travel):
             self.sim.input(session, frame, tick, interaction=interaction)
             return
+        if screen == "controls":
+            if name == "menu_close":
+                self.screens[session.id] = ("sheet", cursor)
+                self.dirty_screens.add(session.id)
+            elif name == "menu_select" and controls.choose(session, player, frame.data):
+                # Before naming, the band exists only on this body. create()
+                # takes a copy at the same moment it takes the name.
+                if not self.unread(player.id):
+                    self.queue("save", session.user_id, player, immediate=True)
+                self.dirty_screens.add(session.id)
+                session.needs_full_view = True
+            return
         if screen == "delete" and player.id in self.unread_ids:
             self.screens[session.id] = ("sheet", 0)  # S48: an unread body has nothing to delete.
             self.dirty_screens.add(session.id)
@@ -945,11 +1014,16 @@ class Characters:
                 self.sim.views[session.id] = ViewStore()
                 self.sim.published.pop(session.id, None)
             elif name == "menu_cursor":
-                last = len(self.sheet(player, cursor)["rows"]) - 1
+                last = 0 if self.unread(player.id) else len(self.sheet(player, cursor)["rows"]) - 1
                 self.screens[session.id] = ("sheet", max(0, min(last, cursor + frame.data.get("args", {}).get("delta", 0))))
+                self.dirty_screens.add(session.id)
+            elif (name == "menu_select" and frame.data.get("args", {}).get("key") == "k"
+                  and session.fresh(frame.data.get("expected_revision"))):
+                self.screens[session.id] = ("controls", cursor)
                 self.dirty_screens.add(session.id)
             elif (name == "menu_select" and frame.data.get("args", {}).get("key") == "s"
                   and session.fresh(frame.data.get("expected_revision"))
+                  and not self.unread(player.id)
                   and hasattr(self, "progression")):
                 self.progression.open_skills(session)
         elif key in ("p", "P"):
@@ -958,24 +1032,49 @@ class Characters:
         else:
             self.sim.input(session, frame, tick, interaction=interaction)
 
+    def heat_left(self, session: Session, now: float) -> int:
+        player = self.players.get(session.player_id)
+        return player.heat_left(now) if player else 0
+
     def me(self, session: Session) -> dict[str, Any]:
         player = self.players[session.player_id]
         identity = self.identities[session.user_id]
         days = max(0, (self.clock.now_utc() - datetime.fromisoformat(identity["first_decanted_at"])).days)
         equipped = self.combat.weapon(player) if hasattr(self,"combat") else None
+        stealth: tuple[str, ...] = ()
+        if player.archetype == "ghost":
+            keys = keymap_named(self.content.keymaps, session.keymap_id)
+            stealth = keys.bindings.get("stealth", ()) if keys else ()
         return {"name_role": "player_hostile" if player.marked_until and datetime.fromisoformat(player.marked_until) > self.clock.now_utc() else self.content.factions[player.faction].colour if player.faction in self.content.factions else "title",
                 "faction": player.faction, "rank": self.factions.rank_of(session) if hasattr(self, "factions") else "",
                 "name": player.name, "handle": player.bbs_handle,
+                **({"controls": session.controls} if session.controls else {}),
+                **({"stealth_key": binding_name(stealth)} if stealth else {}),
                 "grade": None if self.unread(player.id) else player.grade,
                 "chits": player.chits_hand, "weapon": self.content.items[equipped[0].template].name if equipped else "None",
                 "in_combat": self.clock.now_utc().timestamp()-player.progress.get("last_exchange",0)<combat_rules.COMBAT_SECONDS,
                 "hit_serial": self.sim.avatars[session.user_id].actor.behaviour.get("hit_serial",0),
                 "marked_until": player.marked_until,
-                "heat_until": player.warden_heat_until if player.warden_heat_until and datetime.fromisoformat(player.warden_heat_until) > self.clock.now_utc() else None,
+                "heat_until": player.warden_heat_until if player.heat_left(self.clock.now_utc().timestamp()) else None,
                 "lease_days": days, "legal_at": player.legal_at,
                 "discharge_xp": rules.grade_threshold(rules.DISCHARGE_GRADE), "xp": player.xp,
                 **({"effects": [*deepcopy(self.sim.avatars[session.user_id].actor.effects),
                                  *self.progression.substances.effects(player)]} if hasattr(self, "progression") else {})}
+
+    def papers(self, session: Session, player: Player, cursor: int) -> dict[str, Any]:
+        if self.unread(player.id):
+            actor = self.sim.avatars[session.user_id].actor
+            body = self.wakes[session.id].inspect_band(
+                self.content, days=self.me(session)["lease_days"], spent=self.card_taken(session.user_id),
+                health=f"Health {actor.health:g}/{actor.health_max:g}",
+                stamina=f"Stamina {actor.stamina:g}/{actor.stamina_max:g}")
+        else:
+            body = self.sheet(player, cursor)
+        # Keep deletion to the far right. The band has no such action.
+        body["actions"].insert(0, {"key": "k", "label": "keys & colours"})
+        if session.controls:
+            body["controls"] = session.controls
+        return body
 
     def sheet(self, player: Player, cursor: int) -> dict[str, Any]:
         if hasattr(self, "progression"):
@@ -1049,7 +1148,7 @@ class Characters:
                     wake.dirty = False
                     if wake.stage == "name":
                         wake.prompt_id = f"wake:{session.id}:{session.view_revision}"
-                        session.send(Frame("prompt", {"id": wake.prompt_id, "kind": "line", "label": "Name (Enter keeps default)", "max_len": 24}))
+                        session.send(Frame("prompt", {"id": wake.prompt_id, "kind": "line", "label": "Name (Enter signs, Esc returns)", "max_len": 24}))
                 continue
             player = self.players.get(session.player_id)
             if session.id in self.screens and (session.id in self.dirty_screens or session.needs_full_view):
@@ -1061,10 +1160,13 @@ class Characters:
                         rows.append({"id": "new", "cells": ["Create a new character"]})
                     body = menu("YOUR CHARACTERS", rows, cursor, "One active body per BBS identity.")
                 elif screen == "sheet":
-                    body = self.sheet(player, cursor)
+                    body = self.papers(session, player, cursor)
+                elif screen == "controls":
+                    body = controls.panel(player, self.unread(player.id))
                 elif screen == "cards":
                     body = cards(self.content, cursor, session.caps["width"], session.caps["height"],
-                                 ask=not self.unread(session.player_id))
+                                 ask=not self.unread(session.player_id),
+                                 standing=player.standing if player else None)
                 elif screen == "rename":
                     pid, error = self.renaming.get(session.id, ("", ""))
                     target = self.players.get(pid)
@@ -1074,7 +1176,7 @@ class Characters:
                     body = {"title": "DELETE CHARACTER" if screen == "delete" else "SAVING", "lines": [
                         "This removes your character and its items.", "Your identity clock and receipts remain.", "Type the exact name: " + player.name],
                         "hint": "Esc cancels", "clear_prompt": screen != "delete"}
-                kind = "menu" if screen in ("characters", "sheet", "cards") else "text"
+                kind = "menu" if screen in ("characters", "sheet", "controls", "cards") else "text"
                 if session.publish_view(Frame("view", {"rev": session.view_revision + 1, "kind": kind, "body": body}), None, ctx.tick):
                     self.dirty_screens.discard(session.id)
                     if screen == "delete":

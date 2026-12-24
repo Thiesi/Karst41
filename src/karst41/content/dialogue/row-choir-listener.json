@@ -8,6 +8,113 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "rail",
+      "text": "The other day I heard something come through the wire under the drum. Metal on metal. In perfect time.",
+      "when": [
+        "told quarter-feed send",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "two",
+      "text": "You can take the low part today. I remember yours.",
+      "when": [
+        "told row-choir-listener together"
+      ],
+      "required": true
+    },
+    {
+      "id": "one",
+      "text": "I tried again after you went. Put a crack in the empty one.",
+      "when": [
+        "told row-choir-listener alone"
+      ],
+      "required": true
+    },
+    {
+      "id": "choice",
+      "text": "Shall I sing with you? Tap the glass when you're ready.",
+      "when": [
+        "told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "quiet",
+      "text": "You've got a note caught in your teeth. Let it out a little.",
+      "when": [
+        "told sound-check hum"
+      ],
+      "required": true
+    },
+    {
+      "id": "hear",
+      "text": "Someone at the sound desk knows how to hold that note. Take the cup at the stage. Hurry, while it's loud.",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
+      "id": "play",
+      "text": "You've got two notes. Go on. Finish it.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-low",
+      "text": "I caught myself humming your tune on the tram. The schoolkids know it now. Try the Quarter Tone Feed. They take requests.",
+      "when": [
+        "told row-choir-listener low",
+        "not_marked",
+        "not_told quarter-feed send"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-high",
+      "text": "I've been trying your tune on the cups. It makes the spoons dance. You could ring the Quarter Tone Feed if you'd like to pass it on.",
+      "when": [
+        "told row-choir-listener high",
+        "not_marked",
+        "not_told quarter-feed send"
+      ],
+      "required": true
+    },
+    {
+      "id": "two-notes",
+      "text": "She flattens a strip of card on the table. Two dots. One low and one high. A third tap of the pen. Your turn.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "low",
+      "text": "The note settles right back where it started. She goes round again with you. By the fifth time you've forgotten whose breath is whose.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "high",
+      "text": "You stay up there as long as you can. The sound goes on after you run out of breath. She opens one side of her mouth. 'Me,' she says. 'This time.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ink",
+      "text": "You kept it rolled up. You can try it against the wall too. Some nights the whole room is a throat.",
+      "when": [
+        "told row-choir-listener back",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "cantor",
       "text": "You hear it too, don't you. Sit. The music's kept low so we can.",
       "when": [
@@ -38,6 +145,48 @@
       "required": false
     },
     {
+      "id": "pillow",
+      "text": "There's an earphone on a pillow at Wake Hall. Sing them something? Public terminal just below us. Jack in. Six links right from Stair Foot. Call the Quarter Tone Feed. Knock twice.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "spoon",
+      "text": "You hum through your teeth. She taps a spoon and holds the handle to your jaw. Under the bass a spoon taps back. 'Hear that? Somebody down the line.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "glass",
+      "text": "She sets two glasses on the table. Pours a finger of water into yours. Shall I sing with you? Or would you like to try alone?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "together",
+      "text": "She fills hers. A note above yours turns the water to lace. You run out of breath together. For a moment you hear a third.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "alone",
+      "text": "She folds both hands over her mouth. Your glass goes still. The empty one sings the whole thing back. A little lower.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back",
+      "text": "Roll it up. Small end to your ear. Leave it there a moment. It's only paper. I should get that written on the card. Only paper.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "I spent a year trying to get past mine. Ask for the low note on the wire at the stage. Bring it here. The one in a glass costs money.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Keep your voice down, please. Not for us.",
       "when": [
@@ -62,6 +211,165 @@
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "Who else can hear us?",
+      "hotkey": "k",
+      "ref": "pillow",
+      "asks": "How far does it carry?",
+      "when": [
+        "not_marked",
+        "not_told quarter-feed knock",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Hum through your teeth",
+      "hotkey": "c",
+      "ref": "spoon",
+      "narrated": true,
+      "asks": "Can you hear this?",
+      "when": [
+        "archetype cantor",
+        "not_told row-choir-listener spoon",
+        "not_marked",
+        "not_told quarter-feed knock",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Hum what the strings taught you",
+      "hotkey": "s",
+      "ref": "glass",
+      "narrated": true,
+      "asks": "I picked this up at the stage.",
+      "when": [
+        "told sound-check hum",
+        "not_told row-choir-listener glass"
+      ],
+      "invite": "Give the listener the note."
+    },
+    {
+      "kind": "tell",
+      "label": "Ask her to join in",
+      "hotkey": "t",
+      "ref": "together",
+      "narrated": true,
+      "asks": "Sing the other part.",
+      "when": [
+        "told row-choir-listener glass",
+        "not_told row-choir-listener together",
+        "not_told row-choir-listener alone"
+      ],
+      "keepsake": {
+        "title": "Two voices",
+        "picture": "scene-duet",
+        "caption": "She draws the pattern in biro on a beer mat. You hold it up to the light and turn it until the rings touch."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Take it alone",
+      "hotkey": "l",
+      "ref": "alone",
+      "narrated": true,
+      "asks": "Just me. Please.",
+      "when": [
+        "told row-choir-listener glass",
+        "not_told row-choir-listener together",
+        "not_told row-choir-listener alone"
+      ],
+      "keepsake": {
+        "title": "One voice",
+        "picture": "scene-solo",
+        "caption": "Two rings on a beer mat. One wet. One in silver ink. She presses your hand shut around it."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Ninefold Choir card",
+      "asks": "I heard something. Mostly me.",
+      "ref": "back",
+      "when": [
+        "card choir",
+        "not_told row-choir-listener back",
+        "not_marked"
+      ],
+      "invite": "She rolls a card into a little horn."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "r",
+      "label": "What am I listening for?",
+      "asks": "I can hear my own voice.",
+      "ref": "back-ask",
+      "when": [
+        "told row-choir-listener back",
+        "not_marked",
+        "not_told sound-check pitch",
+        "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "p",
+      "label": "Try the two notes",
+      "ref": "two-notes",
+      "narrated": true,
+      "asks": "Low. Then high.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "invite": "She taps a pen on the table."
+    },
+    {
+      "kind": "tell",
+      "hotkey": "d",
+      "label": "Come back down",
+      "ref": "low",
+      "narrated": true,
+      "asks": "Low again.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "follow": "two-notes",
+      "keepsake": {
+        "title": "Going round again",
+        "picture": "scene-answer-low",
+        "caption": "An arrow back to the start. In the loop, in pencil, 'Send it to the ward? Ring the Quarter Tone Feed.'"
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "h",
+      "label": "Hold it high",
+      "ref": "high",
+      "narrated": true,
+      "asks": "High. Stay up here.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "follow": "two-notes",
+      "keepsake": {
+        "title": "Out of breath",
+        "picture": "scene-answer-high",
+        "caption": "She puts your name under the three notes. On the back, in pencil, 'Send it to the ward? Ring the Quarter Tone Feed.'"
+      }
     }
   ],
   "barks": [

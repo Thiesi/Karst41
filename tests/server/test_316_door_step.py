@@ -64,13 +64,15 @@ def test_e_on_the_shutter_still_answers_after_the_step():
 
 def test_a_boundary_without_its_own_words_logs_the_shared_line_on_the_step():
     game, caller, _ = street()
-    zone = game.core.world.zones['core-tram-hub']
+    # Central's three shutters have individual notices. Block Street
+    # still has a construction boundary with only the common warning.
+    zone = game.core.world.zones['terraces-blocks']
     door = next(obj for obj in zone.objects.values() if obj.spec.params.get('unavailable_target')
                 and 'unavailable_text' not in obj.spec.params and zone.passable(obj.spec.tile))
     x, y = door.spec.tile
     start, key = next(((x+dx, y+dy), key) for (dx, dy), key in (((0, 1), 'up'), ((0, -1), 'down'),
                       ((1, 0), 'left'), ((-1, 0), 'right')) if zone.passable((x+dx, y+dy)))
-    place(game, caller, 'core-tram-hub', start)
+    place(game, caller, zone.id, start)
     since = len(caller.session.log_ring)
     walk(game, caller, key)
     assert game.core.world.actors[caller.session.player_id].position == door.spec.tile

@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "resident",
+  "name": "Block resident",
+  "title": "The Terraces",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "steps",
+      "text": "Whoever's on days gets the room tonight. You let your brother have the bed still warm. First one in buys the loaf.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "patch",
+      "text": "Torn shirts. You can put a square of your own on the quilt. Through any of the lobby doors. Down to the mailboxes.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "floor",
+      "text": "Twenty-four, they say. I lost count. On the way down one more light comes on than on the way up.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Apple skin boiled twice. Get the ends off the grocer behind the fifth block. Let it cool. Tastes expensive.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "after",
+      "text": "You can hear everything. Right down to next door chewing. I missed that when the notices were coming.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "marked",
+      "text": "Leave the keys on the string. You don't want the Wardens up here.",
+      "when": [
+        "marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "intro",
+      "text": "Don't stand too near the drain. Twenty floors wash up at once. There. Now you've got the smell of all their tea.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "day",
+      "text": "What are you listening for? If it's the tram, wait till the forks start rattling.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Where does everyone sleep?",
+      "hotkey": "s",
+      "ref": "steps",
+      "asks": "Where does everyone sleep?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What are the coloured squares?",
+      "hotkey": "q",
+      "ref": "patch",
+      "asks": "What are the coloured squares?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How many floors?",
+      "hotkey": "f",
+      "ref": "floor",
+      "asks": "How many floors?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What's for tea?",
+      "hotkey": "n",
+      "ref": "tea",
+      "asks": "What's for tea?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

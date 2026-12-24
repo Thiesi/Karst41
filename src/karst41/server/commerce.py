@@ -10,8 +10,9 @@ from typing import Any
 from collections.abc import Callable
 
 from karst41.content.schema import ObjectSpec, Vendor, VendorStock
-from karst41.server import bank, drugs
+from karst41.server import bank, drugs, kit
 from karst41.server.characters import Characters
+from karst41.server.combat import reprint
 from karst41.server.inventory import Inventory
 from karst41.server.items import CACHE_SECONDS, CONSUMABLE_SECONDS, ItemInstance, availability, cooldown_line, make_item
 from karst41.server.lattice.programs import can_acquire, learn as learn_program
@@ -81,6 +82,10 @@ class Commerce:
         self.requests: dict[str, list[str]] = {}
         self.outbox: list[dict[str, Any]] = []
         self.pending = False
+        # Only a personal meeting, note or discovery, also while the
+        # storage writer has the effect. Never infer this from an empty
+        # outbox, or from the primary ID of a multi-party transaction.
+        self.record_owner: str | None = None
         self.waiting: deque[tuple[str,str,dict[str,Any],bool] | Callable[[], None]] = deque()
         self.player_jobs = 0  # Player entries in waiting (tuples and PlayerJob); the rest are system jobs.
         self.breach: int | None = None  # S47: the system queue's depth if it ever reached SYSTEM_LIMIT.
@@ -223,6 +228,7 @@ class Commerce:
         message = "Your transfer settles."
         actor_effects: list[dict[str, Any]] | None = None
         purchase: tuple[str, str | None] | None = None
+        taste = ""
         if name.startswith("vendor."):
             vendor, budget_key = self.vendor(session, target)
             if not permitted(player, vendor):
@@ -284,7 +290,8 @@ class Commerce:
             if self.nearby(session, target).spec.kind != "bank":
                 raise ValueError("Choose a bank branch.")
             bank.transfer(draft, args.get("amount"), name == "bank.deposit")
-            message = f"Bank balance: {draft.chits_bank}. Hand: {draft.chits_hand}."
+            verb = "Deposited" if name == "bank.deposit" else "Withdrew"
+            message = f"{verb} {args['amount']}. Bank balance: {draft.chits_bank}. Hand: {draft.chits_hand}."
         elif name == "inv.equip": inventory.equip(draft, iid, args.get("slot", ""))
         elif name == "inv.unequip": inventory.unequip(draft, args.get("slot", ""))
         elif name == "inv.secure": inventory.secure(draft, iid)
@@ -311,10 +318,13 @@ class Commerce:
             item = items[iid]
             if item.owner != target:
                 raise ValueError("That item is no longer in the cache.")
+            count = item.stack  # Adding it can merge the whole stack.
+            label = self.content.items[item.template].name
             cache["items"].remove(iid)
             inventory.add(draft, item)
             if not cache["items"]: del caches[target]
-            message = "You pick up the item."
+            amount = "" if count == 1 else f" (x{count})" if count else " (empty)"
+            message = f"Picked up {label}{amount}." + reprint.collect(draft, cache)
         elif name == "inv.use" and self.content.items[inventory.owned(draft, iid).template].schematic:
             item = inventory.owned(draft, iid)
             template = self.content.items[item.template]
@@ -381,19 +391,23 @@ class Commerce:
             if item.charges > 1: item.charges -= 1
             else: inventory.remove(draft, iid, 1, next_id)
             draft.progress.setdefault("item_cooldowns", {})[block.cooldown_class] = now + CONSUMABLE_SECONDS
-            message = f"Used {template.name}."
+            message = kit.use_result(player, draft, template)
+            taste = template.taste
         else: raise ValueError("Unknown item action.")
         if message == "Your transfer settles.":
             verb = {"inv.equip":"Equipped", "inv.unequip":"Unequipped", "inv.secure":"Changed secured status for", "inv.split":"Split"}.get(name, "Updated")
             label = self.content.items[self.items[iid].template].name if iid in self.items else args.get("slot", "equipment")
             message = f"{verb} {label}."
+            if name == "inv.equip":
+                slot = next(s for s, value in draft.equipment.items() if value == iid)
+                message = f"Equipped {label} in {kit.slot_name(slot)}."
         patches = {key: deepcopy(getattr(draft, key)) for key in ("inventory", "equipment", "chits_hand", "chits_bank", "health", "stamina", "shock", "implants", "drugs_active", "dependencies", "progress")
                    if getattr(draft, key) != getattr(player, key)}
         self.outbox.append({"session": session.id, "player_id": player.id, "patch": patches,
             "progress_base":deepcopy(player.progress),
             "items": {key: item for key, item in items.items() if item != self.items.get(key)},
             "delete_items": sorted(set(self.items) - set(items)), "caches": caches, "budgets": budgets, "serial": serial,
-            "message": message, "actor_effects": actor_effects, "purchase": purchase})
+            "message": message, "actor_effects": actor_effects, "purchase": purchase, "taste": taste})
         self.pending = True
 
     def can_commit(self, effect: dict[str, Any]) -> bool:
@@ -472,7 +486,8 @@ class Commerce:
 
     def settle(self, player: Player | None, patch: dict[str, Any], items: dict[str, ItemInstance],
                caches: dict[str, dict[str, Any]], serial: int,
-               callback: Callable[[bool], None], identity: dict[str, Any] | None = None) -> bool:
+               callback: Callable[[bool], None], identity: dict[str, Any] | None = None, *,
+               personal: bool = False) -> bool:
         """A server proposal; only its commit callback changes live combat."""
         if self.pending or (player is not None and self.unread(player.id)):
             return False
@@ -485,6 +500,7 @@ class Commerce:
             "callback":callback}
         if identity is not None: effect["identity"] = deepcopy(identity)
         self.outbox.append(effect)
+        self.record_owner = player.id if personal and player else None
         self.pending = True
         return True
 
@@ -510,6 +526,7 @@ class Commerce:
 
     def committed(self, effect: dict[str, Any], success: bool) -> None:
         self.pending = False
+        self.record_owner = None
         session = self.game.sessions.active.get(effect["session"])
         if success:
             self.game.identities.update(deepcopy(effect.get("identities", {})))
@@ -539,11 +556,12 @@ class Commerce:
                         if key in effect["patch"]: setattr(av.actor, key, effect["patch"][key])
                     if effect["actor_effects"] is not None: av.actor.effects = effect["actor_effects"]
                     self.sim.world.zones[av.zone].revision += 1
-                session.emit(effect["message"], kind="system", channel="system", role="chan_sys",
-                             at=self.clock.now_utc().isoformat())
+                self.sim.feedback(session, effect["message"], confirmation=True, channel="system")
                 if effect.get("purchase"):
                     self.purchase_line(session, av, *effect["purchase"])
-                self.toast(session, effect["message"])
+                if taste := effect.get("taste"):
+                    session.emit(taste, kind="place", channel="zone", role="chan_zone",
+                                 at=self.clock.now_utc().isoformat())
         elif session:
             self.toast(session, "The transfer could not be saved. Your goods remain.")
         if effect.get("callback"): effect["callback"](success)
@@ -594,7 +612,8 @@ class Commerce:
         self.prompt_serial += 1
         token = f"item:{session.id}:{self.prompt_serial}"
         self.prompts[session.id] = {"id": token, "name": name, "args": args}
-        session.send(Frame("prompt", {"id": token, "kind": "line", "label": "Chits" if name.startswith("bank.") else "Quantity", "max_len": 10}))
+        label = {"bank.withdraw": "Withdraw chits", "bank.deposit": "Deposit chits"}.get(name, "Quantity")
+        session.send(Frame("prompt", {"id": token, "kind": "line", "label": label, "max_len": 10}))
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if not self.ready(session) or session.pending_prompts.get('chat'):
@@ -606,9 +625,8 @@ class Commerce:
         if interact(frame) or key_action(self.sim.keymap, session, frame) == 'interact':
             av = self.sim.avatars[session.user_id]
             zone = self.sim.world.zones[av.zone]
-            objects = sorted((o for o in zone.objects.values()
-                if max(abs(o.spec.tile[0]-av.actor.x), abs(o.spec.tile[1]-av.actor.y)) <= 1),
-                key=lambda o: (o.spec.tile != av.actor.position, o.spec.id))
+            objects = sorted(zone.adjacent_objects(av.actor.position),
+                             key=lambda o: (o.spec.tile != av.actor.position, o.spec.id))
             if objects:
                 obj = objects[0]
                 if obj.spec.kind == 'bank' or obj.spec.id in self.caches or obj.spec.params.get('vendor'):
@@ -678,9 +696,23 @@ class Commerce:
     def select(self, session: Session, screen: CommerceMenu, action: str, row: str) -> None:
         if screen.kind == "vendor":
             if action == "t": screen.sell, screen.cursor = not screen.sell, 0; return
+            if action == "u":
+                # Never turn a stale drink key into a second purchase.
+                vendor, _ = self.vendor(session, screen.target)
+                stock = self.stock(vendor)
+                if (screen.sell or not 0 <= screen.cursor < len(stock)
+                        or stock[screen.cursor].item != row):
+                    raise ValueError("Check what the counter has.")
+                player = self.game.players[session.player_id]
+                iid = kit.serving(Inventory(self.items, self.content.items), player, row)
+                if not iid:
+                    raise ValueError("You have none loose in your bag.")
+                self.propose(session, "inv.use", {"item": iid})
+                return
             self.propose(session, "vendor.reserve" if action == "r" and not screen.sell else "vendor.sell" if screen.sell else "vendor.buy", {"target": screen.target, "item": row})
         elif screen.kind == "bank":
-            self.prompt(session, "bank.withdraw" if row == "withdraw" else "bank.deposit", {"target": screen.target})
+            if row in ("withdraw", "deposit") and action == "enter":
+                self.prompt(session, "bank." + row, {"target": screen.target})
         elif screen.kind == "cache": self.propose(session, "inv.pickup", {"target": screen.target, "item": row})
         elif screen.kind == "equipment":
             if action == "enter": self.propose(session, "inv.unequip", {"slot": row})
@@ -722,7 +754,8 @@ class Commerce:
                 for iid in player.inventory:
                     item = self.items[iid]
                     locked = (item.bound or item.secured or item.template.startswith("story_")
-                              or item.template == "slv_intact" or iid in player.implants.values())
+                              or item.template == "slv_intact" or iid in player.implants.values()
+                              or item.mission is not None or self.content.items[item.template].no_vendor_sale)
                     proceeds = self.resale(vendor, item, item.stack)
                     rows.append({"id": iid, "cells": [self.content.items[item.template].name,
                         str(item.stack), str(proceeds) if proceeds and not locked else "not for sale"]})
@@ -760,9 +793,11 @@ class Commerce:
             rows = [{"id": slot, "cells": [slot.replace("_"," ").title(), self.content.items[self.items[iid].template].name]} for slot,iid in player.equipment.items() if iid in self.items]
             actions = [{"key":"enter", "label":"unequip"}]
         elif screen.kind == "slots":
-            title = "CHOOSE EQUIPMENT SLOT"
-            rows = [{"id":slot,"cells":[slot.replace("_"," ").title(), self.content.items[self.items[player.equipment[slot]].template].name if slot in player.equipment else "Empty"]}
-                    for slot in inventory.slots(player,screen.target)]
+            allowed = inventory.slots(player, screen.target)
+            title = "EQUIP / " + self.content.items[self.items[screen.target].template].name
+            bindings = {slot: kit.binding(player, inventory, self.content.hymns, slot) for slot in allowed}
+            rows = [{"id": slot, "cells": [kit.slot_name(slot), binding.label]}
+                    for slot, binding in bindings.items()]
         else:
             ids = player.inventory if screen.kind == "inventory" else self.caches.get(screen.target, {}).get("items", [])
             if screen.kind == "cache": self.nearby(session, screen.target)
@@ -773,21 +808,52 @@ class Commerce:
             mods = self.game.progression.modifiers(player)
             detail = f"Carry {inventory.weight(player):g}/{mods.attribute(player,'frame')/2+mods.bonus('carry_kg'):g} kg. {inventory.secured_slots} secured slots."
             if screen.kind == 'cache':
+                actions = [{"key": "enter", "label": "take"}]
                 cache = self.caches.get(screen.target, {})
-                turn = self.game.crews.offer_label(cache.get('crew_offer', {}))
-                if turn:
-                    detail += '\n'+turn
-                if player.id == cache.get('victim'):
-                    detail += '\nYou can recover your own goods during that turn.'
+                detail += '\n' + self.game.crews.recovery(player.id, cache)
             if screen.kind == "inventory":
                 actions = [{"key":k,"label":v} for k,v in (("q","equip"),("f","slot"),("e","equipment"),("s","secure"),("d","drop"),("x","split"),("u","use"))]
         screen.cursor = max(0, min(screen.cursor, len(rows)-1))
+        card = None
+        study = None
+        if rows and screen.kind in ("inventory", "equipment", "slots", "cache", "vendor"):
+            mode = ("sell" if screen.sell else "buy") if screen.kind == "vendor" else screen.kind
+            row = rows[screen.cursor]
+            selected = row["id"]
+            summary = detail
+            if mode in ("inventory", "cache"):
+                used = sum(self.items[i].secured for i in player.inventory)
+                summary = f"Carry {inventory.weight(player):g}/{mods.attribute(player,'frame')/2+mods.bonus('carry_kg'):g} kg"
+                summary += f"    Secured {used}/{inventory.secured_slots}    Hand {player.chits_hand}"
+            if mode == "buy" and kit.serving(inventory, player, selected):
+                actions.append({"key": "u", "label": f"{self.content.items[selected].serve} yours"})
+            if mode == "slots":
+                summary = "Choose a slot    /    Current contents"
+                label, change = kit.fitting(player, screen.target, selected, bindings[selected])
+                actions = [{"key": "enter", "label": label}]
+            card = kit.inspect(player, inventory, mode, row, summary, self.clock.now_utc().timestamp(),
+                               self.sim.avatars[session.user_id].actor, in_hand=screen.target)
         if rows:
             selected = rows[screen.cursor]["id"]
             template = self.content.items.get(selected) if screen.kind == "vendor" and not screen.sell else self.content.items.get(self.items[selected].template) if selected in self.items else None
+            if screen.kind in ("equipment", "slots"):
+                selected = screen.target if screen.kind == "slots" else player.equipment.get(selected, "")
+                template = self.content.items.get(self.items[selected].template) if selected in self.items else None
+            if screen.kind == "vendor" and not screen.sell and selected in self.content.programs:
+                program = self.content.programs[selected]
+                use = "Passive" if program.cast_seconds is None else f"Cast {program.cast_seconds:g}s"
+                detail += f"\n{program.slots} rig slot{'s' if program.slots != 1 else ''}. {use}.\n{program.description}"
             if template:
                 selected_item = self.items.get(selected)
                 detail += "\n" + quality_detail(template, selected_item.quality if selected_item else 1)
+                if screen.kind == "inventory" and selected_item:
+                    study = kit.study(player, selected_item, template)
+                if (screen.kind == "inventory" and selected_item and selected_item.mission is None
+                        and (template.drug or template.class_ == "consumable")
+                        and template.requires_archetype in (None, "", player.archetype)):
+                    one = kit.binding(player, inventory, self.content.hymns, "quick1")
+                    if one.ability or one.item and one.item != selected:
+                        card["limit"] = f"Q replaces {one.label} on 1. F picks a key."
                 if selected_item and selected_item.key_for:
                     detail += f"\nDoor key tier {selected_item.key_tier}."
                 detail += "\n" + "\n".join(line for line in (availability(template), template.description) if line)
@@ -795,8 +861,17 @@ class Commerce:
                     detail += "\nInstall or remove at a clinic. Open its counter and press C."
                     if template.implant.effects.get("surge_inspect") and self.game.progression.surge_preview(player) is None:
                         detail += "\nNo effect yet: Surge forecasts are not available."
+        if screen.kind == "bank":
+            card = bank.statement(player, rows[screen.cursor]["id"])
+            actions.insert(0, {"key": "enter", "label": "select"})
+        elif card is not None:
+            card["facts"] = detail.partition("\n")[2] if screen.kind in ("vendor", "inventory", "cache", "slots") else detail
+            if screen.kind == "slots":
+                card["change"] = change
+                detail = change + detail
         return {**menu(title, rows, screen.cursor, detail, "Esc/B returns"), "actions": actions,
-                "page": 2 if screen.sell else 1}
+                **({"study": study} if study else {}),
+                **({"kit": card} if card is not None else {}), "page": 2 if screen.sell else 1}
 
     def tick(self, ctx: TickContext) -> None:
         now = self.clock.now_utc().timestamp()

@@ -91,8 +91,9 @@ def test_b1_the_vi_jack_key_is_context_too():
 @pytest.mark.parametrize('presentation', [False, True], ids=['legacy', 'present'])
 def test_b1_both_renderers_lead_the_district_row_with_next(info, ledger, size, presentation):
     row = hint_row(screen_of(info, ledger.content, view(ledger), size, presentation))
-    head = 'Next: Enter the selected cabinet rooms  E uplink / enter  J jack out  ? help'
-    assert row == (head if size == (80, 24) else head+'  Arrows links  Tab target  1-7 cast  R rig'), row
+    # The runner is standing at Tram Signal. Only inspection uses E here.
+    head = 'Next: Enter the selected cabinet rooms  E inspect  J jack out  ? help'
+    assert row == head+('  R rig' if size == (80, 24) else '  Arrows links  Tab target  1-7 cast  R rig'), row
 
 
 @pytest.mark.parametrize('presentation', [False, True], ids=['legacy', 'present'])
@@ -173,11 +174,11 @@ def job_section(buffer, layout) -> list[str]:
 
 def test_b3_with_a_free_row_the_action_wraps_at_whole_words_before_the_marked_row(ledger):
     buffer, layout, _ = draw(view(ledger), (80, 24))
-    assert job_section(buffer, layout) == ['Enter the selected', 'cabinet rooms', 'Civic Ledger  marked']
+    assert job_section(buffer, layout) == ['Enter the selected', 'cabinet rooms', 'Civic Ledger  marked', '→  1 link']
     body = view(ledger)
     body['objective']['next_action'] = LOOK['next_action']
     buffer, layout, _ = draw(body, (80, 24))
-    assert job_section(buffer, layout) == ['Look in the Civic', "Ledger's records", 'Civic Ledger  marked']
+    assert job_section(buffer, layout) == ['Look in the Civic', "Ledger's records", 'Civic Ledger  marked', '→  1 link']
 
 
 def test_b3_the_wrap_only_takes_a_free_row_and_the_rest_of_the_panel_stays(ledger):

@@ -1,0 +1,105 @@
+{
+  "core-plaza": {
+    "reason": "Public buildings around the fountain, crossing workers and the photographer.",
+    "idle": {
+      "frame_sha256": "4d34a1fda7aa5a97cd621eb9ccbb714ad16081414b96ae5ada827ca29ade49b3",
+      "body_sha256": "b1e54dad7a0d3f5c3c17c41f646b37210f2550de019ef759d4e641c0367c7c94"
+    },
+    "walk": {
+      "frame_sha256": "7659d200b3d0d5390c7a4d7428a4c253191dabe5064d7abab53f1142f3930cd0",
+      "body_sha256": "11754f154eb3e4b62a77cdc36c2142ad739ab4854a1687d628d978a014059f0e"
+    }
+  },
+  "core-precinct": {
+    "reason": "Street record, public plan and guarded entry. No new interior disclosure.",
+    "idle": {
+      "body_sha256": "e498b36e823fb0d0b3a3b4a313812fa07334fbaef66a82d3e7235970b0a2b6a7"
+    },
+    "walk": {
+      "frame_sha256": "37cb4bad86ab053f5d9579238cb95ff79b0101c6c80375c8be051676e891ec07",
+      "body_sha256": "8cf8b4c7d3f3dd18a5db6a08b04d71ec12702dc638b2a6d9f875ab254896023f"
+    }
+  },
+  "core-tram-hub": {
+    "reason": "Travel office, live departures and a dotted line through the gaps between barriers.",
+    "idle": {
+      "frame_sha256": "77928de6230ecb2be4983166e6fa0b59e9fb992d655f30ae41c65766b314ec22",
+      "body_sha256": "24242bf0ddfaeac9f3d19124b494f8cce40a9b000288010672fb8e66ea968f9f"
+    },
+    "walk": {
+      "frame_sha256": "4a443a00c0a3571f5f4471867a06a8b185698a80ac858208f0cf31a804e7e789",
+      "body_sha256": "b73784bd06bc968ce75cdbb8abc6014e3ec143a7f15ad8bf251803587f417277"
+    }
+  },
+  "sodium-row": {
+    "reason": "Five counters, signs, street portraits and the stage intercom.",
+    "idle": {
+      "body_sha256": "eb0c99fdf40441fd8459e4fd8ad98e95063345ccf3e58dd2bf1b866371702b80"
+    },
+    "walk": {
+      "body_sha256": "92164c4a84ab4585a9da01740018ff60a1e5daba9a796a248272fd0100b68336"
+    }
+  },
+  "sodium-tin-halo": {
+    "reason": "Ferrymen, customers, counter, hanging lamps, distinct bar fittings and three numbered booths.",
+    "idle": {
+      "body_sha256": "846b96079bcb6d834ad90803c4ab62ecd88c7eeecbf0c75a025327de2bf6ad00"
+    },
+    "walk": {
+      "body_sha256": "8333cd3ad86f5e7bb98561be00594e78c106643486a2638778cab6b8beb919a8"
+    }
+  },
+  "terraces-blocks": {
+    "reason": "Numbered porches, block facades, next-door residents, apple counter and laundry.",
+    "idle": {
+      "frame_sha256": "7b3e320273d28da4af3cc8c203d7a81c8a42b5dc14457a6bc49f652350b70836",
+      "body_sha256": "f2021944b93958b861cd58438dcaf93682aa4f1268a60c0804f4939bf87560dd"
+    },
+    "walk": {
+      "frame_sha256": "23df944a236a325525e2dceb408f827d828e9dd73bab582de2e7bf3a4e08ce09",
+      "body_sha256": "c3016e33172b02a0a6d04ae9698f1157129b48ec453ca4ff0b38b8fe20b60338"
+    }
+  },
+  "terraces-lobby": {
+    "reason": "Concierge, lift, mail slots and the shared quilt. A supper sign and one more neighbour. The three residents move differently with the new arrival.",
+    "idle": {
+      "frame_sha256": "1420ef438f3a8f223df783bd82a70bfd055b379adc33dc72f5b7c83e9fe04899",
+      "body_sha256": "d5b72d3b1677cc1247b76784526dfdc3eb1b213c685e0ed1581e2eef2d12fee7"
+    },
+    "walk": {
+      "frame_sha256": "dd3c51673471e41803392ec8b34b5dbee5c96151864fc6109e6d7bf21de517ed",
+      "body_sha256": "adfd1a9aae720b70d1bed2b9921d4ff7ccde5ed8a238fbdb95bb64c169a89c2d"
+    }
+  },
+  "vatside-clinics": {
+    "reason": "Canopies, linen run, pharmacy and the complaint counter.",
+    "idle": {
+      "frame_sha256": "a66357f54eca2ecdcaa5780e3631367b110ea3f4872560ef7d3c9786638aee97",
+      "body_sha256": "fa6e33d4249ed088098086fb5a1b5c5649ed06dd725421083990777960d6d987"
+    },
+    "walk": {
+      "frame_sha256": "71d463f1721fef93dd961ce093f0a9715b5ab24d8859c45915c08d867f9b3cf1",
+      "body_sha256": "92f71974eb9c8d307235ec7f1b48854aa3e38b20a9f65903948d1d36c83c93fc"
+    }
+  },
+  "vatside-vat-row": {
+    "reason": "Bank of tanks, trolley lane, return glass and technician.",
+    "idle": {
+      "body_sha256": "d376c6a1d508fbf56f5ade6e1c1b7b78de5df5fb4c8da5048089c5b5f8b94aa7"
+    },
+    "walk": {
+      "frame_sha256": "aabf0c0cf64c7fee781d090ad6944f4d7e7624e9b4b478b18ac67786b3e27d27",
+      "body_sha256": "b3991fa9414a435c2c51197fdbc0e658db3f7361e9d1f68d7de13fb0792dd4c7"
+    }
+  },
+  "vatside-wake-hall": {
+    "reason": "The gurney, staffed lessons and lettering. A second stripe leads down from the cards to the turn for the range.",
+    "idle": {
+      "body_sha256": "8ef24d84eb1c842725bb581745fac533025e6e0bff073559f72f91c2944a32ad"
+    },
+    "walk": {
+      "frame_sha256": "ca74d6ec4b5265a91860732b8233cf0cd76d7d02a67ce3b37403c3799d2667dd",
+      "body_sha256": "df16ce2ed6cdd6d6d9b5db852e97b9f65ed3e5939f0aeaf851adb2a7447d4bcf"
+    }
+  }
+}

@@ -143,8 +143,10 @@ class Views:
         actor = owner.world.actors.get(session.player_id)
         holding = bool(actor and actor.behaviour.get('channel', {}).get('owner') == 'relay')
         if holding or owner.commerce.ready(session):
-            # #355: near() first; active() only for the relay beside the caller.
-            rid = next((rid for rid in owner.content.relays if owner.near(session.player_id, rid) and owner.active(rid)), None)
+            # Keep authored priority. Only a local terminal can be near.
+            rid = next((rid for rid, relay in owner.content.relays.items()
+                        if actor and relay.zone == actor.zone
+                        and owner.near(session.player_id, rid) and owner.active(rid)), None)
             if rid:
                 relay = owner.content.relays[rid]
                 obj = owner.world.zones[relay.zone].objects[relay.terminal]
@@ -221,9 +223,13 @@ class Views:
             body['patrol_routes'] = [{'name': route['name'], 'waypoints': [
                 {'x': x, 'y': y} for x, y in route['waypoints'] if visible(x, y)]} for route in routes]
             body['hint'] = body.get('hint', '')+'  + patrol waypoints (live street)'
-        for obj in body.get('objects', []):
-            rid = next((rid for rid, relay in owner.content.relays.items()
-                        if relay.zone == actor.zone and relay.terminal == obj.get('id') and owner.active(rid)), None)
+        # Check the zone once per relay across all visible objects.
+        # Check activation only for a terminal the player actually sees.
+        local = [(rid, relay.terminal) for rid, relay in owner.content.relays.items()
+                 if relay.zone == actor.zone]
+        for obj in (body.get('objects', ()) if local else ()):
+            rid = next((rid for rid, terminal in local
+                        if terminal == obj.get('id') and owner.active(rid)), None)
             if rid:
                 faction = owner.owner(rid)
                 obj['role'] = owner.content.factions[faction].colour if faction in owner.content.factions else 'relay'

@@ -258,6 +258,16 @@ Its Tripwire has integrity 10 and damage 5. Briefing progress is
 resumable; reading every screen is not required. The first job teaches
 the route choice in §9.4 and explicitly labels the Terraces contested.
 
+**Local experiment only.** The grip punches a strip, one mark for
+each resolved shot at your own training drone. Keep the last twelve
+hits and misses, including attempts before a redial. The strip fits
+beside the result on a short terminal. Merely raising the weapon
+leaves it blank. Returning the pistol after shooting is a way to end
+the lesson without finishing the drone. Both outcomes print the
+same strip on the way out of the range. The clerk has a copy by
+the time you choose a name. The marks have no effect on a roll,
+the outcome of the lesson, the template or the player record.
+
 ## 5. Meatspace
 
 Safe/pocket areas reject hostile damage, hazards, abduction, and forced
@@ -317,9 +327,73 @@ only, never PvP. Tutorial simulation is the bounded exception in §4.
   the public spawn. Recovery respects private entry permissions; it
   cannot place a returning outsider inside someone else's apartment.
 
+**Local experiment only, pending adoption.** A guided walk uses only
+the public chart, the caller's own memory and things in sight. Press
+`.` for a mark or a person under study, or pick a posted sign or
+known route. Each step uses the ordinary movement checks and costs.
+`>` switches pace on this walk. Drop to a walk on insufficient
+stamina. Stop for direct input, Esc, damage or visible danger. Allow
+no more than one guided step per tick. The walk cannot use an exit,
+board, fight, agree to terms or continue across a disconnect. Only a
+chosen destination may survive a street crossing. With no active job, lesson or
+danger, mark the next posted way on the caller's own visited map.
+Use the normal mark key for each stretch. Esc clears a displayed
+trip. Choosing a local sign or arriving also releases it.
+
+On the way to speak to someone you can adjust to at most four
+of their steps. Each must be to a neighbouring square on your
+own next street view. You must still see the same person by the
+same public name. Never use a scout, another player or a forecast
+of where someone will be. On losing sight or reaching the limit
+let the caller choose again. A new square cannot excuse a refused
+step or extend the wait for room. No movement after arrival, even
+if the person walks away. It still takes a key to speak.
+
+If another walker is in the way, prefer the right side between
+otherwise equal first steps. If an ordinary move is refused, look
+at the next street view. Only detour if the caller now sees a body
+on the step or across its diagonal. Otherwise stop. Keep the same
+limit of six detours on a walk. No swaps or extra steps.
+
+After one detour, if a visible person crosses the next diagonal,
+give way for up to one walking stride, two ticks in total per
+walk. Check again on each tick. Resume on the first opening or
+take a normal detour at the limit. No waiting on a refused move
+here. Every interrupt above still applies.
+
+If the route is blocked only by a visible neighbour within one
+step, allow one second (ten ticks) for room. Show the wait. Keep
+the same interrupts including Esc and damage. Never reserve a
+step. Reconsider the route on a gap and take only a legal step.
+If the wait expires, hand movement back to the caller.
+
+Give the caller the planned number of steps to the local stop
+when the route reaches it. Omit the count while giving way, on a
+partial path and when a door can lead on to a desk. Refresh the
+number as the route changes. Pressing E early with nothing in
+reach still stops the walk. Say why the street stays put.
+
 ### 5.3 Combat
 
 Real time, cooldown-based, server-resolved.
+
+**Local experiment only, pending adoption.** On foot, forward cycling
+stays on visible hostiles even between exchanges or out of weapon
+range. Use the disposition shown under TARGET, respecting cover.
+If the last threat disappears during an exchange, forward cycling
+clears the selection. After firing at a selected hostile, hit or
+miss, keep that protection even after the exchange ends. Training
+is separate. Reverse cycling deliberately selects from everyone
+in sight. Use it or leave the street to release the protection.
+A held trigger never follows a target change.
+
+On an active, private lethal clearance job on the target street,
+forward cycling stays on threats even on first approach or after
+a new decant. It can leave the sights empty and say why. Reverse
+still selects from everyone in sight. The next forward press
+returns to threats while the order applies. Check the signed job
+and its street alone. Don't test whether a hidden actor exists.
+No change to the public convoy, restraint, firing or safety rules.
 
 - **Target** the nearest hostile or cycle. Fire with one key. A weapon has
   range, base damage, cooldown (0.5 to 3.0 s), accuracy, ammo type, and
@@ -346,8 +420,21 @@ Real time, cooldown-based, server-resolved.
   attacker on the other side applies it.
 - **Consumables** (med patches, stims) are instant with a 10 s cooldown
   per class, except the trauma kit's 2 s interruptible use in §17.1.
+  In the living city experiment a quick slot with an instant,
+  health-only heal keeps the dose at full health. No cooldown starts.
+  This applies to the automatic first slot and deliberate bindings.
+  A direct use from the bag still follows the ordinary rules.
+  When fitting an item, show what the selected key does now,
+  including a bound ability or the automatic patch on 1. State the
+  effect of replacing it. Keep the existing default slot, F for a
+  chosen slot and the same checks and commit order.
 - **Hymns and dissonance** are Cantor abilities with the same cooldown
   model; hymns affect crew members within 6 tiles.
+  In the local experiment V opens the Choir's songbook. Anyone
+  can read. Show a compatible implant, access, the current five
+  bindings, time to sing, reach and cooldown. A fitted piece may
+  still need a target. Press a number to bind it or Enter to sing.
+  The same restrictions apply from the page and the street.
 - **Drones** are actors controlled by a player with a drone slot. They
   have their own position, health, and one weapon or tool; they follow
   or hold.
@@ -485,6 +572,15 @@ cache rights survive restart. A combat sleeper still present after the
 and fade, retaining carried equipment; actual death uses the normal
 corpse-cache rule. Bank principal is never charged. Private training
 exchanges create neither combat-logout penalties nor death debt.
+
+**Local experiment only, pending adoption.** Keep a single private
+bill for the latest death in the journal. Record the charge, payment,
+debt, fade, location and number of stacks dropped. Mark each stack
+personally recovered with its successful transfer, even if it merges
+into another. The bill never looks into a live cache. When the player
+personally recovers every stack, retire the route to that cache.
+Taking somebody else's gear changes neither bill. The deadline and
+permissions on the cache are unchanged.
 
 ### 5.5 NPCs
 
@@ -676,6 +772,37 @@ hold at posts instead of wandering, and few people move at once.
 - **Arrivals and departures at an exit** in view still wait for a change
   to the spawn rule above.
 
+**Local experiment only, pending adoption.** A resident entering the
+active simulation is already partway through a stay. Pick the first
+remaining time uniformly from zero to the rolled hold. An errand
+keeps one slot until the return is complete, including time at the
+destination. After five seconds without a move on a blocked route,
+release the slot and try to get home again five seconds later.
+A deliberate pause for a caller does not count towards this timeout.
+Block Street and the Tin Halo opt in with one slot apiece. Meridian
+Plaza has two slots, one for the petitioner and one for the fountain
+hand. These are errands only, with no exchanges of home posts.
+Unarmed workers with patrols and a voice also pause for a caller in
+reach, with the same activity, conversation and doorway rules. Exclude
+drones, contract targets and reserved tiles. Their rounds resume on
+the current timetable once clear. A tram never waits for a conversation.
+
+On a street served by public trams, a duty sheet may list an
+unarmed worker's public stops. The sheet shows where the worker
+is due by the tram clock. They may be delayed or away. A caller
+can walk to the posted place and look for them. The sheet never
+gives a position, availability or a way to follow a moving person.
+
+Experimental Central rounds, measured in seconds from the bell
+on the worker's own line. The porter goes to the freight side
+of the Plaza steps at 0, the stamp window at 29, the boxes at 47
+and Two at 69. The collector goes to the seats at 0, the steps
+at 7, lost property at 39 and Three at 72. At adjacent stops
+they can dance. They have to make the walk. Neither waits for
+the other. A hold or a conversation can cost them the dance.
+A caller can give the third beat after offering to keep time.
+It carries no wage, standing or change to the tram schedule.
+
 S11 evaluates decisions every five ticks, staggered by actor identity;
 movement and weapon cooldowns still run at ten ticks per second. Patrols
 loop or bounce through authored passable waypoints. Hunt follows the last
@@ -781,10 +908,40 @@ dialogue, including a contract giver's dialogue, whichever subsystem
 delivers it. Contract mission actions, boards and already open screens
 keep their precedence. A vendor, interactive prop or salvage node underfoot also keeps
 its precedence. Explicit targeted talk and `J` keep their existing order.
+During the five seconds in §5.4, Interact picks up an eligible
+crewmate before starting a conversation with a nearby person. Once
+they are up, or the window ends, the person can take the key again.
 Credential refusals name the missing credential; a disabled control
 reports that the machinery is locked. Every destination retains
 its ordinary outward route; an authorized ride already in flight still
 completes if a permission later expires.
+
+**Local experiment only, pending adoption.** An arrival at a sign
+can prefer its visible, reachable desk to incidental conversation
+or the inspection of nearby hardware. Choosing the person again
+turns you back. The tie-breaker ends when you move. The same
+holds for the posted public exit. A terminal with a named public
+desk offers its service on Interact in place of its usual jack
+shortcut. The Halo market board opens offers. The precinct's
+bounty desk opens bounties. Both keep the jack and services keys.
+A desk opens a menu. No purchase, post or jack occurs on arrival.
+At a service window with a public notice, a clerk in reach still
+speaks first. When a visitor deliberately walks to that window,
+a visible notice can answer in place of inspecting nearby hardware.
+Step away and the normal choice applies again.
+At a back booth chosen from the directory, Interact touches the
+table even with a regular beside you. Choose the person with Look
+to talk from that seat. Walking up to the person or moving a step
+keeps the usual order.
+
+For a job at a shop, keep pointing at the street door until the
+worker is as close to the visible counter as the door is. A guided
+approach can follow that change of mark at the threshold. Only a
+fixed public counter served by this door, visible now, on the same
+job step qualifies. Changing the job or losing sight still stops
+the walk. At a public crossing underfoot or one deliberately
+chosen, Interact takes the crossing before it offers to take the
+lead from a fellow courier.
 
 Trams depart every 90 seconds on a stable UTC schedule. Waking a zone or
 restarting the service does not restart that schedule. S15 may hold a
@@ -794,6 +951,17 @@ Leaving the platform before departure cancels boarding. Disconnecting in
 flight preserves the destination and arrival deadline; reconnecting
 continues the same ride. There is no physical body in either zone during
 the ride. After offline arrival, ordinary destination logout rules apply.
+
+**Local experiment only, pending adoption.** As in
+[the tram proposal](proposals/tram-ride.md) T2 and T6, visibility
+on a departing car replaces street range. Only connected callers
+from that origin on the same exit and actual departure can see one
+another. A public Mark shows, and stealth does not hide a rider.
+Private, mission and training isolation still apply. The car shares
+names, never targets, hunt relationships, handles or identities for
+actions. An absent rider vanishes. Reconnecting can restore them
+until the scheduled arrival. The ride has the same length as before.
+No names carry into the log at the stop.
 
 **Rooms by the hour** (Warmwater). A room at a Compact counter is a paid
 scene: the caller pays, a line of description plays, and the scene fades
@@ -824,6 +992,19 @@ rules, and a room in the contested Courts gives no cover from attack.
   rounded up to ticks after modifiers, with the same 0.2 s floor.
   Lifting data or flipping a control takes 3 s. Integrity recovers 5 per
   second after jacking out.
+- **Local experiment only, pending adoption.** During the last three
+  ticks of a public link an arrow can name one following public cell
+  in the same sector. No second step on the same input tick as the
+  first. Only one direction waits. Another key replaces or cancels
+  it. Recheck the direction after arrival and discovery. Apply full
+  movement time again. Drop the key on a hit, menu, interruption,
+  lost link or changed route. No such input through a district change,
+  Redline, gate, hidden cell or room. E waits for a new press after
+  arrival. Esc cancels both the move and any waiting direction.
+  At a sector address still due on a survey, Interact records it.
+  No district transfer or call on that key. Only after a successful
+  save can a new press reach the uplink, core entrance or phone.
+  Inside a core, inspecting the room still opens its menu.
 - A runner in the Lattice is a **presence** with its own health analog,
   **integrity** (100), and a **trace** meter (0 to 100). Integrity 0 means
   forced jack-out with shock 100 and, if black ICE did it, real damage.
@@ -877,6 +1058,21 @@ real encounter. District gate counts and public uplinks remain intact.
   are.
 
 ### 6.4 Interlock rules
+
+**Local experiment only, pending adoption.** House Lights now lets a
+runner choose a line from the sign press. The Row uses fixed plates
+that fit its shortest wired shopfront. The upper limit remains 20
+columns (world Lattice §3.9). A later committed choice can replace a
+plate or restore the names. The same three-second flip, base trace
+and 60-second reset apply. No message can carry arbitrary input.
+The other lighting control still cuts the stage for 30 seconds. The
+design for stealth across the whole street remains outstanding.
+
+The apprentice can show someone who has been inside how to bend an
+R. Remember the question and the lesson separately. A wire held at
+arm's length lines up with one of two gaps as the caller crosses the
+street. This is a private view. The shop names on the plan stay as
+they were. A message on the circuit still has priority.
 
 - Each control in a core maps to one object in one zone. The one
   exception is Grid's `yard lights`, which targets the yard lamp group
@@ -1900,6 +2096,60 @@ an eight-faction introduction (nine once the Lamp Compact is built, planned, #90
 
 ### 9.4 Authored jobs that establish the game
 
+**Local experiment only, pending adoption.** In the opening, everyone
+sees the same bolt at Stair C but the order belongs to the job.
+A release brings the shelf forward into reach from either side. If
+the latch resets after two minutes before collection, the holder
+can do the same work again to open it. No duplicate progress. The
+cabinet has no trace monitor. Vesper's four paid slips can carry
+personal replies. They change no wages, standing or lease terms.
+A small kindness can change a line Vesper writes at settlement. Use
+only what that worker has done by then. Keep that choice when the
+slip is read again, even if the worker has since been further.
+
+On a shared job, label what another worker saw as a crew report.
+Keep its delivery order. If a conversation is still open to an
+unanswered stage greeting when the crew advances the same job,
+let the speaker give the current definite stage line. Wait out
+paced speech and saves. Never replace an answer, draw a chance
+line, count another meeting or speak in another room.
+
+If you signed the same story twice, alone and with a crew (§9.1),
+the stage and wage in a greeting refer to one copy. Prefer the
+furthest live step, then a copy that owes you a wage, then the
+earliest signature. Once the giver starts speaking about a copy,
+keep following it, including its settlement. The other copy stays
+on the board and cannot promise a second wage.
+
+A crew member at a delivery without the article can still talk to
+the recipient. If another copy is available the card says where.
+Reaching a shut, validated shelf for a replacement can reopen it.
+Issuing a copy never advances the job. All copies expire together.
+
+At the Civic Ledger the public count can be enough. In that case the
+reader says so and points to the journal. Nothing requires a theft.
+
+One inscription on the last slip can lead back to Stair C. A second
+signature gives the caller a way to knock. There is a place to sit,
+a print for the book and a chance to take the sound back to the
+test glass. A reply there still precludes the other two. Only the
+caller who hears three knocks can take that answer to the landing.
+
+On the back of the slip, leave the saved mark beside its own line as
+the pen moves. Show the three choices together even on a short call.
+Enter writes. Reopening the paper can show the face named in the
+saved invitation, a reminder of the conversation after an exchange,
+or both. This illustration belongs to the paper. It makes no claim
+about a person's location or availability.
+
+G on the saved line can mark a way back to its reader's usual
+place, if you know the way. Only offer this on a paid copy before
+the exchange. Writing never starts travel. Neither does G here.
+Walk the streets and take the crossings yourself. Keep the existing
+priority for danger, work and the first card. At the sign you still
+have to look, walk over and speak. Clear with Esc on the street,
+by saving a different line or after a successful exchange.
+
 | Job | Preparation and field action | Decision and observable result |
 |---|---|---|
 | Vesper's first thing | inspect the stair latch at Block 4; use a 5 s manual release or jack at the adjacent loan terminal for a 3 s flip; both routes are sheltered from NPC fire | carry the package via the longer lit stair or the short dark landing; same 200 chits, 100 XP, explicit +5 to each faction; no moral quiz or surprise duel |
@@ -1935,6 +2185,13 @@ referenced content. Seasons 2 and 3 remain design
 specifications until separately authored and accepted.
 
 ## 10. Crews
+
+**Local experiment only, pending adoption.** The crew panel can show
+a guard the time remaining beside a crewmate on the ground, or that
+the guard is ready. This needs direct sight. Neither a beacon nor
+another person's view is enough. An eligible step must still happen
+for the work to count. The panel does not award credit. The existing
+distances and times below apply.
 
 - A crew is 2 to 5 players. Invite, accept, leave, kick by leader.
 - Crew chat, crew list in the side panel with health and zone, a
@@ -2341,6 +2598,18 @@ other shelters. It does not imprison a player in the Core or cancel a
 journey already underway. NPC transit permits in historical reports are
 not necessarily Curfew Passes.
 
+**Local experiment only, pending adoption.** A Wake under lease can
+offer to sign as freight when an inbound street gate refuses entry.
+The signing costs nothing. One crossing for the introduction, then
+one per outward or payable return leg of each of the four opening
+jobs marked for freight. The current task must actually require that
+approach. A live mark or Warden heat rules it out. A regular pass
+takes priority. A signature is for one character, leg and street.
+Check again at departure. A tram, a shutter and an exit needing a
+credential never accept this form. Only an actual restricted crossing
+spends it. The labour record keeps the count. Once inside, ordinary
+Core rules apply, even if the caller changes their mind.
+
 Surge swaps only compatible non-black variants of equal or lower tier.
 
 The first compatible Ticker variant keeps its existing counterplay,
@@ -2516,6 +2785,42 @@ actions without requiring a reply. An idle bark requires a player
 within six tiles, defaults to a 90-second per-talker interval, and stays
 silent while anyone is interacting. Authored bark intervals may differ.
 Talking never pauses the world or changes the location's safety rules.
+
+**Local experiment only, pending adoption.** A chosen personal reply
+can wait for a save in the existing player queue. Keep one place per
+session. Recheck the page, offer, person, reach and speaker when the
+turn comes. A changed page or a walk away cancels it. Only a
+successful write makes a memory. Once submitted, a save may still
+finish after the player leaves. Purchases and the public quilt
+remain separate actions.
+
+After Warm freight a named courier can ask the doctor about
+memory and decide what to do with a cup of milk. The taste and
+the doctor's reply belong to this character. Waiting leaves both
+answers open. Each choice keeps one signed cup in the journal.
+No other character inherits the preference. The next question about the previous
+Wake depends on this decision and works from the same chair.
+
+In the same experiment a first conversation or a direct jack key
+at a fixed terminal may wait one second behind another caller's
+personal save. Include the Hall training chair for a named caller.
+No delayed jack via a portable rig or Relay. A bound story
+delivery can also wait if the recipient takes it in one action.
+Require the same carrier, item, order, attempt and point of
+handover. An intervening key, hit or step cancels the wait.
+
+A signed order can close while someone talks to its giver. Keep a
+specific unanswered greeting in step with that order. On settlement,
+give the worker the paid or unpaid reply for their own copy. Leave
+questions, papers and decisions alone. No extra meeting, report of
+another worker's wages or claim on behalf of the listener.
+
+**Local experiment only, pending adoption.** One optional public
+square per character on the lobby quilt. Wait for me, come back safe
+or I'm home. The permanent choice is made at the needles, announced
+as public before selection. Count only occupied squares of saved
+characters. Their deletion takes the squares with them. No names,
+items, charges, effects on tenancy or effect on the season.
 
 ### 13.5 Population switches
 
@@ -2864,6 +3169,9 @@ valid; zone/core instance IDs retain their own documented convention.
 | `con_sablier_patch` | Sablier Med Patch | Sablier | heal | health +25 | 40 |
 | `con_sablier_trauma_kit` | Sablier Trauma Kit | Sablier | heal | health +60; 2 s use time | 150 |
 | `con_kestrel_ration` | Kestrel Ration Bar | Kestrel Issue | food | stamina +20; removes Ring-dust crash | 10 |
+| `con_halo_sour` | Halo sour | The Tin Halo | food | stamina +10; shock −10 | 12 |
+| `con_block_apple` | Apple slice | Corner grocer | food | stamina +10 | 6 |
+| `con_hub_noodles` | Hub noodles | Hub noodle counter | food | stamina +20 | 10 |
 | `con_sable_stim` | Sable Works Stim | Sable Works | stim | stamina full; shock +10 | 45 |
 | `con_sablier_neutraliser` | Sablier Neutraliser | Sablier | antidote | ends chemical damage-over-time | 60 |
 | `con_ow_cell_charger` | Old Works Cell Charger | Old Works Collective | tool | recharges one energy cell anywhere; 3 uses | 200 |
@@ -2976,6 +3284,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | Ostrom Showroom | The Core | `wpn_ostrom_pinlight`, `imp_ostrom_lowlight`, `imp_ostrom_rangefinder`, `drn_ostrom_eye`, `ammo_cell` | list |
 | Ostrom Contract Sales | The Spire | `wpn_ostrom_lance`, `wpn_ostrom_arc_projector`, `arm_ostrom_weave`, `imp_ostrom_target_lock`; `wpn_ostrom_scalpel`, `wpn_ostrom_sunlance`, `wpn_ostrom_pulse_carbine` (Halvard or Sablier member, standing +50) | restricted |
 | Sablier Clinic | Vatside, faction halls | all Sablier implants, `con_sablier_patch`, `con_sablier_trauma_kit`, `con_sablier_neutraliser`, `con_sablier_pickup`, `drug_sablier_focus`, `drug_sablier_calm`, detox, surgery | list |
+| Sablier Pharmacy | Vatside | `con_sablier_patch`, `con_sablier_trauma_kit`, `con_sablier_neutraliser`, `con_sablier_pickup`, `drug_sablier_focus`, `drug_sablier_calm` | list |
 | Sablier Wake Outfitter | Vatside | starter kit items, `arm_wake_coverall` | list |
 | Warden Quartermaster | The Core | Civic Pattern equivalents of `arm_halvard_guard_suit`, `wpn_halvard_hv9`, `wpn_halvard_shock_baton` (same stats, blue) | member |
 | Sink Market | The Sink | `wpn_sable_streetsweeper`, `wpn_sable_spitter`, `wpn_sable_shiv`, `arm_sable_leathers`, `con_sable_stim`, all Sable drugs, `ammo_gel`, `ammo_needle` | list |
@@ -2988,6 +3297,9 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
 | The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
+| Halo bar | Sodium Row | `con_halo_sour` | list |
+| Hub noodle counter | The Core | `con_hub_noodles` | list |
+| Corner grocer | The Terraces | `con_block_apple` | list |
 | Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
 | The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
 | The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
@@ -3013,7 +3325,7 @@ Before the starter kit, during the Wake (design §4), the caller wears an
 | `key_visitor_pass` | Spire Visitor's Pass | pass | Halvard vendor, or lifted from the Gatehouse pass registry | 0.1 | 600 | Admits one non-Halvard character to the Spire Mezzanine for 30 minutes. |
 | `key_silt_beacon` | Silt Beacon | consumable | Choir vendor, standing +30 | 0.5 | 900 | Marks a descent cell for the crew for one hour; crew members see it on the sector view from any cell. |
 | `key_ringfall_chart` | Ring-fall Chart | data | Ferrymen Kin rank (+90) reads it free at the Landing | 0.2 | 1 200 | Names the next Ring-fall ring one hour early. Sells to anyone who did not earn it. |
-| `story_vesper_card` | Vesper's Card | misc | starter kit | 0.1 | — | A contract card. *Vesper, Tin Halo, Sodium Row.* |
+| `story_vesper_card` | Vesper's Card | misc | starter kit | 0.1 | — | A contract card. Vesper, Tin Halo, Sodium Row. |
 | `story_telemetry_unit_warm` | Warm Telemetry Unit | data | Halvard Season 1 | 0.5 | — | Site Zero salvage that is still warm. |
 | `story_halvard_seal_beacon` | Seal Beacon | misc | Halvard Season 1 | 0.5 | — | A monitor beacon Halvard wants planted at the seal. |
 | `story_sealed_template_canister` | Sealed Template Canister | misc | Sablier Season 1 | 0.5 | — | A canister from below the outworks. Sablier does not say what is in it. |

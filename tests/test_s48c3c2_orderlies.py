@@ -97,12 +97,16 @@ def settles(game, monkeypatch):
     return calls
 
 
-def test_the_record_is_bound_to_the_orderlies_with_no_offers(shipped):
+def test_the_record_is_bound_to_the_orderlies_with_two_questions(shipped):
     assert shipped.npcs['npc-sablier-orderly'].dialogue == TALKER
     talker = shipped.dialogue[TALKER]
-    assert [line.text for line in talker.lines] == [O1, O2, O3, AFTER]
-    assert [line.when for line in talker.lines] == [('visits_below 1',), ('visits_below 2',), ('visits_below 3',), ()]
-    assert talker.offers == () and [bark.text for bark in talker.barks] == [AFTER]
+    assert [(o.hotkey, o.kind, o.ref) for o in talker.offers] == [
+        ('d', 'ask', 'ask-doc'), ('r', 'ask', 'ask-range')]
+    replies = {o.ref for o in talker.offers}
+    visits = [line for line in talker.lines if line.id not in replies]
+    assert [line.text for line in visits] == [O1, O2, O3, AFTER]
+    assert [line.when for line in visits] == [('visits_below 1',), ('visits_below 2',), ('visits_below 3',), ()]
+    assert [bark.text for bark in talker.barks] == [AFTER]
     assert talker.barks[0].min_interval_seconds == 90  # P8's default interval.
     assert shipped.active('dialogue', TALKER)
 

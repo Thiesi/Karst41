@@ -32,13 +32,42 @@
       "required": true
     },
     {
+      "id": "ask-doc",
+      "text": "At the far end of this desk. Glasses. Band like yours. If she tells you to take it easy, look at her shoes. Worn right through.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-range",
+      "text": "Past the cards and through the range to get a name. The pistol's on a cord. You can walk past. I did.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "after",
       "text": "Four today. Vat three's slow again.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Where's the doctor?",
+      "hotkey": "d",
+      "ref": "ask-doc",
+      "asks": "I was meant to see somebody.",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What's through that door?",
+      "hotkey": "r",
+      "ref": "ask-range",
+      "asks": "What's the gold line for?",
+      "when": []
+    }
+  ],
   "barks": [
     {
       "text": "Four today. Vat three's slow again.",

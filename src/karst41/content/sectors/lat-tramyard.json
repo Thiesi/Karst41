@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-tramyard",
   "district": "Tramyard",
+  "theme": "wire_amber",
   "entry": "lat-tramyard-c01",
   "layout_size": [
     8,
@@ -19,6 +20,7 @@
         "lat-tramyard-c02",
         "lat-tramyard-c09"
       ],
+      "badge": "East",
       "label": "Gate Bus East"
     },
     {
@@ -33,6 +35,7 @@
         "lat-tramyard-c03",
         "lat-tramyard-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +54,8 @@
         "lat-tramyard-c04",
         "lat-tramyard-c11"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -69,6 +74,7 @@
         "lat-tramyard-c05",
         "lat-tramyard-c12"
       ],
+      "badge": "West",
       "label": "Gate Bus West"
     },
     {
@@ -83,6 +89,8 @@
         "lat-tramyard-c06",
         "lat-tramyard-c13"
       ],
+      "badge": "Depot",
+      "stamp": "Yard",
       "label": "Depot Floor"
     },
     {
@@ -97,6 +105,8 @@
         "lat-tramyard-c07",
         "lat-tramyard-c14"
       ],
+      "badge": "Convoy",
+      "stamp": "Road",
       "label": "Convoy Staging"
     },
     {
@@ -111,6 +121,8 @@
         "lat-tramyard-c08",
         "lat-tramyard-c15"
       ],
+      "badge": "Office",
+      "stamp": "Disp",
       "label": "Dispatch Approach"
     },
     {
@@ -124,6 +136,7 @@
         "lat-tramyard-c07",
         "lat-tramyard-c16"
       ],
+      "badge": "R08",
       "label": "Signal rack 08"
     },
     {
@@ -138,6 +151,7 @@
         "lat-tramyard-c01",
         "lat-tramyard-c17"
       ],
+      "badge": "R09",
       "label": "Signal rack 09"
     },
     {
@@ -153,6 +167,7 @@
         "lat-tramyard-c02",
         "lat-tramyard-c18"
       ],
+      "badge": "R10",
       "label": "Signal rack 10"
     },
     {
@@ -168,6 +183,7 @@
         "lat-tramyard-c03",
         "lat-tramyard-c19"
       ],
+      "badge": "R11",
       "label": "Signal rack 11"
     },
     {
@@ -183,6 +199,7 @@
         "lat-tramyard-c04",
         "lat-tramyard-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12"
     },
     {
@@ -198,6 +215,7 @@
         "lat-tramyard-c05",
         "lat-tramyard-c21"
       ],
+      "badge": "R13",
       "label": "Signal rack 13"
     },
     {
@@ -213,6 +231,7 @@
         "lat-tramyard-c06",
         "lat-tramyard-c22"
       ],
+      "badge": "R14",
       "label": "Signal rack 14"
     },
     {
@@ -228,6 +247,7 @@
         "lat-tramyard-c07",
         "lat-tramyard-c23"
       ],
+      "badge": "R15",
       "label": "Signal rack 15"
     },
     {
@@ -242,6 +262,7 @@
         "lat-tramyard-c08",
         "lat-tramyard-c24"
       ],
+      "badge": "R16",
       "label": "Signal rack 16"
     },
     {
@@ -256,6 +277,7 @@
         "lat-tramyard-c09",
         "lat-tramyard-c25"
       ],
+      "badge": "GATE",
       "label": "Gatehouse East entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -275,6 +297,8 @@
         "lat-tramyard-c10",
         "lat-tramyard-c26"
       ],
+      "badge": "DEPOT",
+      "stamp": "DEP",
       "label": "Depot Control entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -294,6 +318,7 @@
         "lat-tramyard-c11",
         "lat-tramyard-c27"
       ],
+      "badge": "DESK",
       "label": "Dispatch entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -313,6 +338,8 @@
         "lat-tramyard-c12",
         "lat-tramyard-c28"
       ],
+      "badge": "RELAY",
+      "stamp": "RLY",
       "label": "Depot Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -332,6 +359,7 @@
         "lat-tramyard-c13",
         "lat-tramyard-c29"
       ],
+      "badge": "NINE",
       "label": "Gate Relay Nine entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -351,6 +379,7 @@
         "lat-tramyard-c14",
         "lat-tramyard-c30"
       ],
+      "badge": "R22",
       "label": "Signal rack 22",
       "requirement": "program:key:2"
     },
@@ -367,6 +396,7 @@
         "lat-tramyard-c15",
         "lat-tramyard-c31"
       ],
+      "badge": "R23",
       "label": "Signal rack 23",
       "requirement": "program:key:2"
     },
@@ -382,6 +412,7 @@
         "lat-tramyard-c16",
         "lat-tramyard-c32"
       ],
+      "badge": "R24",
       "label": "Signal rack 24",
       "requirement": "program:key:2"
     },
@@ -396,6 +427,7 @@
         "lat-tramyard-c26",
         "lat-tramyard-c17"
       ],
+      "badge": "R25",
       "label": "Signal rack 25",
       "requirement": "program:key:2"
     },
@@ -411,6 +443,7 @@
         "lat-tramyard-c27",
         "lat-tramyard-c18"
       ],
+      "badge": "R26",
       "label": "Signal rack 26",
       "requirement": "program:key:2"
     },
@@ -426,6 +459,7 @@
         "lat-tramyard-c28",
         "lat-tramyard-c19"
       ],
+      "badge": "R27",
       "label": "Signal rack 27",
       "requirement": "program:key:2"
     },
@@ -441,6 +475,8 @@
         "lat-tramyard-c29",
         "lat-tramyard-c20"
       ],
+      "badge": "Yards",
+      "stamp": "Rail",
       "label": "Sidings",
       "requirement": "program:key:2",
       "access": "gated"
@@ -457,6 +493,7 @@
         "lat-tramyard-c30",
         "lat-tramyard-c21"
       ],
+      "badge": "R29",
       "label": "Signal rack 29"
     },
     {
@@ -471,6 +508,7 @@
         "lat-tramyard-c31",
         "lat-tramyard-c22"
       ],
+      "badge": "R30",
       "label": "Signal rack 30"
     },
     {
@@ -485,6 +523,7 @@
         "lat-tramyard-c32",
         "lat-tramyard-c23"
       ],
+      "badge": "R31",
       "label": "Signal rack 31"
     },
     {
@@ -498,6 +537,7 @@
         "lat-tramyard-c31",
         "lat-tramyard-c24"
       ],
+      "badge": "R32",
       "label": "Signal rack 32"
     }
   ],

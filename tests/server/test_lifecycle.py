@@ -9,7 +9,7 @@ import pytest
 
 from tests import storage_reader
 from karst41.server.app import Server
-from karst41.content.loader import content_hash
+from karst41.content.loader import ContentTree, content_hash
 from karst41.server.auth import load_secret
 from karst41.server.protocol import Frame, encode, read_frame
 from karst41.server.transport import connect
@@ -76,6 +76,78 @@ def test_content_copied_on_first_start(scratch_dir: Path) -> None:
             assert len(rows[0]["content_hash"]) == 64
         finally:
             await server.stop()
+    asyncio.run(scenario())
+
+
+def test_stop_during_content_refresh_preserves_the_published_world_and_retries(
+    scratch_dir: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from karst41.server import app
+
+    async def scenario() -> None:
+        first = Server(scratch_dir, tcp=True)
+        await first.start()
+        await first.stop()
+        old = scratch_dir/'content'/'tiles.json'
+        original = old.read_bytes()
+        local = scratch_dir/'content.local'/'text'/'motd.txt'
+        local.parent.mkdir()
+        local.write_text("A rain check.\n", encoding="utf-8")
+        secret = load_secret(scratch_dir/'secrets'/'door.secret')
+        refresh = Server(scratch_dir, tcp=True)
+        copy = app.shutil.copyfile
+        copies = 0
+
+        def interrupt(source: Path, destination: Path) -> None:
+            nonlocal copies
+            copy(source, destination)
+            copies += 1
+            if copies == 2:
+                refresh.request_stop()
+
+        monkeypatch.setattr(app, 'PACKAGE_VERSION', 'test-update')
+        with monkeypatch.context() as during:
+            during.setattr(app.shutil, 'copyfile', interrupt)
+            await refresh.run()
+        assert copies == 2
+        assert refresh.core.stop_requested and refresh.stopped.is_set()
+        assert refresh.io.writer.closed and refresh.exit_code == 0
+        assert refresh.world is None and refresh.status()['content_hash'] is None
+        assert not refresh.connections and not refresh.tasks and not list((scratch_dir/'run').iterdir())
+        assert not (scratch_dir/'content.next').exists() and not (scratch_dir/'content.previous').exists()
+        assert old.read_bytes() == original and local.read_text(encoding="utf-8") == "A rain check.\n"
+        assert storage_reader.meta(scratch_dir/'world.db', 'content_package_version') == PACKAGE_VERSION
+        assert load_secret(scratch_dir/'secrets'/'door.secret') == secret
+
+        retry = Server(scratch_dir, tcp=True)
+        await retry.start()
+        try:
+            assert retry.core.motd == "A rain check."
+            assert retry.world is not None
+        finally:
+            await retry.stop()
+        assert storage_reader.meta(scratch_dir/'world.db', 'content_package_version') == 'test-update'
+    asyncio.run(scenario())
+
+
+def test_stop_after_publishing_content_closes_the_real_world_before_admission(
+    scratch_dir: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        server = Server(scratch_dir, tcp=True)
+        rebuild = server.rebuild
+
+        def stop_after_rebuild(content: ContentTree) -> None:
+            rebuild(content)
+            server.request_stop()
+
+        monkeypatch.setattr(server, "rebuild", stop_after_rebuild)
+        await server.run()
+        assert server.core.stop_requested and server.stopped.is_set()
+        assert server.core.characters is not None and server.world is not None
+        assert server.io.writer.closed and not server.tasks
+        assert not list((scratch_dir/'run').iterdir())
+        assert storage_reader.meta(scratch_dir/'world.db', 'content_package_version') == PACKAGE_VERSION
     asyncio.run(scenario())
 
 

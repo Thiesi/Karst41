@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "lobby-host",
+  "name": "Woman with a pan",
+  "title": "Four chairs. Six bowls.",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "driver",
+      "text": "I tried your game. Saved the last pea. This is going to sound silly. I had to find a saucer for it to go home to.",
+      "call_name": true,
+      "when": [
+        "told stairwell-c-haskell driver"
+      ],
+      "required": true
+    },
+    {
+      "id": "peace",
+      "text": "Listen. Just the sound of the pot cooling. I could sit here with you till it gets cold.",
+      "call_name": true,
+      "when": [
+        "told stairwell-c-haskell peace"
+      ],
+      "required": true
+    },
+    {
+      "id": "late",
+      "text": "I had a word with the concierge. Says I can put a little stop for your tram on the end of the bench.",
+      "call_name": true,
+      "when": [
+        "told lobby-host tram"
+      ],
+      "required": true
+    },
+    {
+      "id": "bread",
+      "text": "See that shine on the lid? Been trying to get it like that for years. All it took was you and a heel of bread.",
+      "call_name": true,
+      "when": [
+        "told lobby-host mash"
+      ],
+      "required": true
+    },
+    {
+      "id": "chairs",
+      "text": "Never sold. That's my reply under it. She had the pan. I bought the chairs. We brought it all down when the queue got too long for the stairs.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "rent",
+      "text": "A man came about the rent on this corner. Concierge put a tag on the table. MAIL FOR ALL TENANTS. Now the man comes for soup.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "blue",
+      "text": "Haskell. Counts tram cars. Comes home, counts the peas. Some days you can't get the shift out of your fingers.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "lid",
+      "text": "She turns the lid over. Closes your hand round the knob. 'Hot, mind. Here's your bread.' A few peas roll to one side. You get them level.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tram",
+      "text": "You bite windows in the crust. A pea in each. One in the cab. 'Eat from the back.' You save the driver till last. 'Tell Haskell. That one's good.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "mash",
+      "text": "You press till there's nothing left to count. The woman tears a heel of bread in two. You mop the tin clean. 'Show Haskell that one.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "more",
+      "text": "First night here I waited outside with an empty tin. I could smell the onions. Took me an hour to knock. That's why I wrote COME ANYWAY.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "welcome",
+      "text": "Come round this side. You hungry? Good. I hate eating alone. Mind the blue bowl. That's Haskell's.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "hotkey": "s",
+      "label": "Sit down to supper",
+      "ref": "lid",
+      "asks": "I didn't bring a bowl.",
+      "when": [
+        "not_told lobby-host tram",
+        "not_told lobby-host mash"
+      ],
+      "narrated": true,
+      "invite": "One place left. Sit down to supper."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "t",
+      "label": "FOR SALE under the salt",
+      "ref": "chairs",
+      "asks": "One table for sale. This one?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "r",
+      "label": "Who lets you cook here?",
+      "ref": "rent",
+      "asks": "Do you pay rent on this corner?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "h",
+      "label": "The blue bowl",
+      "ref": "blue",
+      "asks": "Who's Haskell?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "hotkey": "n",
+      "label": "COME ANYWAY on the back",
+      "ref": "more",
+      "asks": "Who wrote COME ANYWAY?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "hotkey": "l",
+      "label": "Line the peas up in the crust",
+      "ref": "tram",
+      "asks": "Make a tram.",
+      "when": [
+        "not_told lobby-host tram",
+        "not_told lobby-host mash"
+      ],
+      "narrated": true,
+      "follow": "lid",
+      "keepsake": {
+        "title": "The last passenger",
+        "caption": "A tram made of bread. A driver you left till last. You can talk to Haskell about it, on Block Street by the hatch at Stairwell C.",
+        "picture": "scene-crust"
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "m",
+      "label": "Mash the peas with the spoon",
+      "ref": "mash",
+      "asks": "Stop counting.",
+      "when": [
+        "not_told lobby-host tram",
+        "not_told lobby-host mash"
+      ],
+      "narrated": true,
+      "follow": "lid",
+      "keepsake": {
+        "title": "Nothing left to count",
+        "caption": "The mark of a spoon on tin. You can ask Haskell about the counting, on Block Street by the hatch at Stairwell C.",
+        "picture": "scene-spoonful"
+      }
+    }
+  ],
+  "barks": []
+}

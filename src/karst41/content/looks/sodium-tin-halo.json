@@ -1,0 +1,1009 @@
+{
+  "schema": 1,
+  "id": "sodium-tin-halo",
+  "map_cell": [2, 3],
+  "map_note": "Tin cans above the bar. Each one used to hold a meal.",
+  "song": [
+    "All the tin above you sings at once.",
+    "A ripple holds in the beer."
+  ],
+  "theme": "sodium-street",
+  "pendants": {
+    "schema": 1,
+    "id": "pendants-tin",
+    "inks": {
+      ".": [0, 233, "#0E141B"],
+      ":": [4, 17, "#171d37"],
+      ",": [0, 234, "#211427"],
+      ";": [1, 52, "#491f28"],
+      "+": [3, 130, "#A9512d"],
+      "t": [3, 173, "#ce7440"],
+      "u": [11, 179, "#D79a51"],
+      "y": [11, 215, "#ffb05b"],
+      "L": [7, 223, "#ffdcac"],
+      "W": [15, 230, "#fff8dd"],
+      "G": [8, 60, "#535178"],
+      "Z": [4, 24, "#19405b"],
+      "a": [6, 30, "#1b7781"],
+      "B": [12, 26, "#006acf"],
+      "c": [14, 80, "#5bdbd8"],
+      "D": [7, 109, "#79a3ad"],
+      "V": [14, 153, "#bbdef6"]
+    },
+    "night": {
+      "u": [11, 221, "#ffd656"],
+      "D": [7, 110, "#819aba"],
+      "y": [11, 216, "#ffc465"],
+      "c": [14, 117, "#6ee9fc"]
+    },
+    "rows": [
+      "...Z..G......Z..G...",
+      "...Z..G......Z..G...",
+      "...Z.:D:.....Z..G...",
+      "...ZGGDGG....Z..G...",
+      "...:GGG:G:...Z.:D:..",
+      "...:G;;:G:...uGGDGG.",
+      "...:G;;tt:...:GGG:G:",
+      "...:t+u+t:...:G;;:G:",
+      "...ZtyWy+....:G;;tt:",
+      "...Z..L......:t+u+t:",
+      "...Z.........ZtyWy+.",
+      "...Z.........Z..L...",
+      "...Z.........Z......",
+      "...Z.........Z......",
+      "...u.........u......",
+      "...Z........:G:.....",
+      "..:G:......GGDDG....",
+      ".GGDDG....G:::G:,...",
+      "G:::G:,...:GG:G:....",
+      ":GG:G:....:GaGGZ:...",
+      ":GaGGZ:...:G::Z:,...",
+      ":G::Z:,...ZZBZBZZ...",
+      "ZZBZBZZ....acWca....",
+      ".acWca.......V......",
+      "...V.........Z......",
+      "...Z................",
+      "....................",
+      "...................."
+    ],
+    "small": [
+      "...Z..G......Z.:D:..",
+      "...Z.:D:.....ZGGDGG.",
+      "...ZGGDGG....:GGG:G:",
+      "...:GGG:G:...:G;;:G:",
+      "...:G;;:G:...:G;;tt:",
+      "...:G;;tt:...:t+u+t:",
+      "...:t+u+t:...ZtyWy+.",
+      "...ZtyWy+....Z..L...",
+      "...Z..L......Z......",
+      "...Z.........Z......",
+      "...Z.........Z......",
+      "...Z........:D:.....",
+      "..:D:......GGDGG....",
+      ".GGDGG....:GGG:G:...",
+      ":GGG:G:...:G:::G:...",
+      ":G:::G:...:G::ZZ:...",
+      ":G::ZZ:...:ZBaBZ:...",
+      ":ZBaBZ:....ZcWcB....",
+      ".ZcWcB.......V......",
+      "...V................"
+    ]
+  },
+  "regions": [
+    {"rect": [8, 5, 6, 12], "theme": "sodium-alley"},
+    {"rect": [8, 9, 27, 3], "theme": "sodium-lamp"},
+    {"circle": [11, 7, 2], "theme": "sodium-door-blue"},
+    {"circle": [10, 14, 1], "theme": "sodium-door-teal"},
+    {"rect": [13, 5, 20, 3], "theme": "sodium-door-orange"},
+    {"circle": [32, 8, 2], "theme": "sodium-door-pink"},
+    {"rect": [13, 12, 15, 5], "theme": "sodium-alley"},
+    {"rect": [13, 13, 4, 3], "theme": "sodium-door-blue"},
+    {"rect": [18, 13, 4, 3], "theme": "sodium-door-orange"},
+    {"rect": [23, 13, 4, 3], "theme": "sodium-door-violet"},
+    {"circle": [30, 14, 2], "theme": "sodium-door-teal"}
+  ],
+  "signs": [
+    {"at": [9, 4], "text": " TIN HALO ", "role": "thing_sign_amber"},
+    {"at": [23, 4], "text": " BAR  ", "role": "thing_sign_orange"},
+    {"at": [13, 17], "text": "1", "role": "thing_sign_pink"},
+    {"at": [18, 17], "text": "2", "role": "thing_sign_pink"},
+    {"at": [23, 17], "text": "3", "role": "thing_sign_pink"},
+    {"at": [29, 17], "text": " FERRY ", "role": "thing_sign_cyan"}
+  ],
+  "marks": [
+    {"at": [14, 5], "text": "╥┴╥", "role": "brass", "double": " ╥╨╥╨╥"},
+    {"at": [17, 5], "text": "╪│┴", "role": "window_warm", "double": "╨╥╨┴╥╥"},
+    {"at": [20, 5], "text": "┴╥╥", "role": "brass", "double": "┴╨╥╥┴╨"},
+    {"at": [25, 5], "text": "╥╥┴", "role": "window_warm", "double": "╥╥╥╨╨┴"},
+    {"at": [28, 5], "text": "╥┴╥", "role": "stool", "double": "╥╨╨╥╥╨"},
+    {"at": [14, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [16, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [18, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [20, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [22, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [26, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [28, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [30, 8], "text": "╤", "role": "stool", "double": "╒╕"},
+    {"at": [14, 11], "text": "─ ─ ─ ─ ─ ─ ─ ─ →", "role": "brass"},
+    {"at": [13, 13], "text": "╓", "role": "window_cool", "double": "╓─"},
+    {"at": [14, 13], "text": "1", "role": "letter"},
+    {"at": [15, 13], "text": "─╖", "role": "window_cool", "double": "───╖"},
+    {"at": [13, 14], "text": "╙·─╜", "role": "window_cool", "double": "╙─·────╜"},
+    {"at": [13, 15], "text": "╔┘└╗", "role": "booth", "double": "╔═┘··└═╗"},
+    {"at": [13, 16], "text": "╚╛╘╝", "role": "booth", "double": "╚═╛  ╘═╝"},
+    {"at": [18, 13], "text": "╓", "role": "window_warm", "double": "╓─"},
+    {"at": [19, 13], "text": "2", "role": "letter"},
+    {"at": [20, 13], "text": "─╖", "role": "window_warm", "double": "───╖"},
+    {"at": [18, 14], "text": "╙┬┬╜", "role": "window_warm", "double": "╙─┬┬┬┬─╜"},
+    {"at": [18, 15], "text": "╔┘└╗", "role": "brass", "double": "╔═┘··└═╗"},
+    {"at": [18, 16], "text": "╚╛╘╝", "role": "brass", "double": "╚═╛  ╘═╝"},
+    {"at": [23, 13], "text": "╓", "role": "booth", "double": "╓─"},
+    {"at": [24, 13], "text": "3", "role": "letter"},
+    {"at": [25, 13], "text": "─╖", "role": "booth", "double": "───╖"},
+    {"at": [23, 14], "text": "╙~─╜", "role": "booth", "double": "╙──~~──╜"},
+    {"at": [23, 15], "text": "╔┘└╗", "role": "stool", "double": "╔═┘··└═╗"},
+    {"at": [23, 16], "text": "╚╛╘╝", "role": "stool", "double": "╚═╛  ╘═╝"},
+    {"at": [30, 13], "text": "┌┬┐", "role": "brass", "double": "┌─┬┬─┐"},
+    {"at": [30, 15], "text": "└┴┘", "role": "stool", "double": "└─┴┴─┘"},
+    {"at": [10, 8], "text": "╔╗", "role": "brass"},
+    {"at": [11, 9], "text": "╚", "role": "brass"},
+    {"at": [11, 11], "text": "╔", "role": "brass"},
+    {"at": [10, 12], "text": "╚╝", "role": "brass"}
+  ],
+  "names": {
+    "cover-1": "Bar rail",
+    "cover-2": "Bar rail"
+  },
+  "ambient": [
+    "A clean glass joins the row. The others ring.",
+    "You hear somebody count out a small debt twice.",
+    "Two pieces of tin touch overhead.",
+    "A chair scrapes. For a moment you can hear the music in the street.",
+    "A little drift of peel collects at one end of the bar."
+  ],
+  "observations": [
+    {
+      "rect": [
+        26,
+        1,
+        10,
+        3
+      ],
+      "text": "You can hear the glasses. The words stop at the door."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "The gap between you and the bar fits the parcel."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Somebody's drink comes very close to the paper."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A ring on the bar where the envelope lay.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [8, 13, 3, 3],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "A note. First right. Core uplink. Five more right."
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "Two wet rings. One drink or two?",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "He didn't ask her to change the books.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "One thumb goes down twice. You try it.",
+      "picture": "scene-wet-rings"
+    },
+    {
+      "rect": [15, 10, 16, 3],
+      "when": ["contract_stage vesper-night-drones 1", "told stairwell-c-oduya paid-up"],
+      "text": "Pinches of silver in the creases of your hand."
+    },
+    {
+      "rect": [
+        31,
+        7,
+        6,
+        6
+      ],
+      "text": "Three screens. A drink that never gets any lower.",
+      "night": "Three screens light the same untouched drink.",
+      "picture": "scene-screens"
+    },
+    {
+      "rect": [
+        20,
+        5,
+        8,
+        6
+      ],
+      "after_tell": [
+        "dolf",
+        "ask-copy"
+      ],
+      "picture": "scene-shirt",
+      "text": "A shirt. All three brass buttons. Nobody's size yet."
+    },
+    {
+      "rect": [
+        20,
+        5,
+        8,
+        6
+      ],
+      "picture": "scene-sour",
+      "text": "A twist of fruit peels away from the tin.",
+      "night": "Yellow oil from the fruit floats on the sour."
+    },
+    {
+      "rect": [
+        28,
+        13,
+        7,
+        4
+      ],
+      "text": "A field radio crackles in a booth. Sand on the map.",
+      "picture": "scene-set"
+    },
+    {
+      "rect": [
+        8,
+        5,
+        5,
+        4
+      ],
+      "text": "Half the work slips have the same neat tear."
+    },
+    {
+      "rect": [
+        8,
+        13,
+        5,
+        4
+      ],
+      "text": "A ring of coins marks the varnish by the market."
+    },
+    {
+      "rect": [23, 15, 5, 2],
+      "after_tell": [
+        "halo-unmoored-runner",
+        "back"
+      ],
+      "text": "A patch of blue behind the witness line.",
+      "picture": "scene-booth-sky",
+      "touch": [
+        "raise",
+        "the slip",
+        "You let the lease cover the city. One pinhole of blue stays. You carry it down the paper to your name."
+      ]
+    },
+    {
+      "rect": [13, 13, 5, 4],
+      "after_tell": [
+        "halo-kestrel-crew",
+        "under"
+      ],
+      "text": "Two people on the back of a ticket. One in blue.",
+      "picture": "scene-booth-watch-open",
+      "touch": [
+        "turn",
+        "the ticket",
+        "More pink pencil on the back. CAN WE RIDE ALL THE WAY ROUND ONE DAY?"
+      ]
+    },
+    {
+      "rect": [13, 13, 5, 4],
+      "text": "A chained watch. Due at six.",
+      "picture": "scene-booth-watch",
+      "touch": [
+        "lift",
+        "the chain",
+        "It reaches the seat with one link to spare. Blue wool from a Kestrel cuff is wound tight around that link."
+      ],
+      "ask": "Kestrel crew"
+    },
+    {
+      "rect": [18, 13, 5, 4],
+      "after_tell": [
+        "halo-clause-regular",
+        "rubbing"
+      ],
+      "text": "You feel forty days through your own slip.",
+      "picture": "scene-booth-days-rubbing",
+      "touch": [
+        "match",
+        "the print",
+        "There is a thumbprint beside the last day. You put your thumb over it. About the same size."
+      ]
+    },
+    {
+      "rect": [18, 13, 5, 4],
+      "text": "Eight sets of five in chalk.",
+      "picture": "scene-booth-days",
+      "touch": [
+        "feel",
+        "the notches",
+        "Every fifth cut is deep enough to catch a nail. Grey dust. A scrap of Clause band packed into the last one."
+      ],
+      "ask": "Clause regular"
+    },
+    {
+      "rect": [23, 13, 5, 4],
+      "after_tell": [
+        "halo-unmoored-runner",
+        "cup"
+      ],
+      "text": "A spare ear. You can hear the brass cooling.",
+      "picture": "scene-booth-ear-rail",
+      "touch": [
+        "tap",
+        "the rail",
+        "You tap once. A tick against your teeth. You tap again and the first one is still travelling."
+      ]
+    },
+    {
+      "rect": [23, 13, 5, 4],
+      "text": "A wire crackles in a tin.",
+      "picture": "scene-booth-ear",
+      "touch": [
+        "try",
+        "the wire",
+        "The plug fits in your ear. Your thumb finds a word pressed into the tin. UNMOORED."
+      ],
+      "ask": "Unmoored runner"
+    },
+    {
+      "rect": [
+        6,
+        4,
+        8,
+        13
+      ],
+      "text": "Forty years of smoke on the lids of those cans.",
+      "night": "The cans give a little chime when the door shuts."
+    },
+    {
+      "rect": [
+        13,
+        5,
+        17,
+        5
+      ],
+      "text": "You smell cut fruit. Someone here can afford it.",
+      "night": "Along the bar a line of wet glass rings overlaps."
+    },
+    {
+      "rect": [
+        12,
+        13,
+        20,
+        5
+      ],
+      "text": "In the booths every coat hangs inside out."
+    },
+    {
+      "text": "A stitch of light runs along the weld over the bar.",
+      "night": "You catch the red of the street in the bottles."
+    }
+  ],
+  "labels": {
+    "halo-contract-board": "Work",
+    "halo-market-board": "Market",
+    "ferrymen-liaison": "Ferrymen",
+    "halo-bar": "Bar",
+    "halo-cabinet-hardware": "Cabinet",
+    "halo-back-room": "Back room"
+  },
+  "self_service": {"Signal cabinet": "halo-cabinet-hardware", "Market": "halo-market-board"},
+  "landings": {
+    "Dolf's bar": [[23, 7], [24, 7], [25, 7]],
+    "Vesper's end": [[33, 10], [34, 10]]
+  },
+  "ways": [
+    [34, 10, "Vesper's end", "Far end of the bar. The owner deals in errands as well as drinks."],
+    [9, 6, "Work board", "Pinned under glass beside the entrance. A job that needs paying for comes back to a board."],
+    [24, 8, "Dolf's bar", "File marks on the rim of a tin cup. Dolf will talk or serve you the house sour."],
+    [25, 8, "Signal cabinet", "A cable runs under the lip of the bar. Bring a rig to follow it down into the Lattice."],
+    [9, 14, "Market", "Opposite the work board. Bids, parcels and a jack. One link to the Core uplink."],
+    [31, 14, "Ferrymen's table", "A roll of maps under the bench. A radio to the Landing. Use E to put a call through."],
+    [7, 10, "Sodium Row", "The only way out onto the street. The Neon Stair is at the other end."],
+    [20, 15, "Back booths", "One keeps Kestrel time. Two keeps count. Ask the runner what's wired under Three."]
+  ],
+  "cutaways": [
+    {
+      "schema": 1,
+      "id": "scene-booth-watch-open",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ",": [0, 234, "#211427"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "y": [11, 215, "#ffb05b"],
+        "b": [11, 221, "#ffd656"],
+        "L": [7, 223, "#ffdcac"],
+        "W": [15, 230, "#fff8dd"],
+        "m": [5, 54, "#58245a"],
+        "p": [13, 169, "#e6609b"],
+        "R": [9, 203, "#ff5355"],
+        "G": [8, 60, "#535178"],
+        "Z": [4, 24, "#19405b"],
+        "a": [6, 30, "#1b7781"],
+        "B": [12, 26, "#006acf"],
+        "c": [14, 80, "#5bdbd8"],
+        "D": [7, 109, "#79a3ad"],
+        "s": [10, 121, "#8ff5a9"]
+      },
+      "rows": [
+        ".................................:::ytytyt:::............:::::::::::::::...::::::::...........................",
+        "::::::::::::::::::::::::::::::::::::yuuuuuZZZZZZZZZZZZZZZZZZ....ZZZZZuuuuuZZZZZZZZZZ::::::::::::::::::::::::::",
+        "....................::::::::::::uuuLLyyyyyLLuuu::::ZZZZZZZZZZZZZuuuLLyyyyyLLuuuZZZZZZZZZZZZZZ:::::::::::::::::",
+        "ZZZZZZZZZZZZZZZZZZZZ::::::::::uuyyyyy;;;;;yyyyyuuZZZZZZZZZZZZZuuyyyyy;;;;;yyyyyuuZZ::::ZZZZZZZ:::::::::::::ZZZ",
+        "............::::............uuWWy;;;;ZZZZZ;;;;yyyuuZZZZZZZZZuuWWy;;;;LLLLL;;;;yyyuu:::::::::::::::::::::::::::",
+        ":::::::........::::::::::::uLW;;;ZZZD::b:.DZZZ;;;yLuZZZZZZZuLW;;;LLLLLLLLLLLLL;;;yLuZ:::::::::::::::::::......",
+        ":::::::::::::::::ZZZZZZZ::utt;;Za:::::::......aZ;;yyu,,,ZZutt;;LRLLLLLLLLLLLLLLL;;yyu,,,ZZZZZZZZZZZZZZZZZZZZZZ",
+        ":::::::ZZZZZZZZZZZZZZZZZZutt;ZD::::::::.........DZ;yyu,,,utt;LLRRRLLLLLLLLLLLLLLLL;yyuZZZZZZZZZZZZZZZZZZZZZZZZ",
+        ".....uGGuuG.............uut;ZZ::::::::...........Za;yuu:uut;LLRbbbRLLLLLLLLLLLLLLLL;yuu.......................",
+        "ZZZZutL;ytLGuZZZZZZZZZZZut;Za::::::::.............ZZ;yu.ut;LLLLRRRLLpppLLLL..::..LLL;yu.,,,,,,,ZZZZZZZZZZZZZZZ",
+        "::GGy::::::;yu::::::::::utDZ::::::::...............ZDyu..t;LLLLLRLLp...pLLL.GGGG.LLL;yu..::::::..............:",
+        ":uL;:......::tGG:::::::ut;ZZ:::::::................ZZ;yu.;LLLLLLLLLLL.LLLLLZZZZZZLLLL;yu.ZZZZZZ...............",
+        "ut::.ZZZZZZ..:L;u:::::Z.ttbZ::::::.................ZbtL..tLLLLLLLLLLtttLLLLL..:LLLLLLtL..,,,....,,ZZZZZZZZZZZZ",
+        "y:..::::::....::yu......ttZZ:::::..................ZZtL...LLLLLLLLLLpppLLLLZZZZZLLLLLtL...::::::::::::::::::::",
+        ":.::::::::::::..:tG......tDZ::::...................ZDL....tLLLLLLLppppppttZLZZZLZLLLtL....ZZZZZ:::::::::::::::",
+        ".ZZZZZZZZZZZZZZZ.:LGu::..ttZZ::...................ZZtL....tuuuuuupupppppuuuuZZZuuZuutL....ZZZZZZZZZZZZZZZZZZ::",
+        "..................:;yuGG..ttaZ......ZZaZaZ.......ZatL.....ttuuuuuupppppppuuuZZZuuuutL.........................",
+        "::::::::::::::::::.::tL;..tttZD.................DZtLL.....tttuuuuuuu:u:uuuuuZuZuuutLL....:::::::::::::::::::::",
+        "::::::::...::::::::..:::...ttttZZa............aZttLL.......ttttuuuu::u::uuuZZuZZttLL.....ZZZZZZZZZZ:ZZZZZZZZZZ",
+        ".........::::::::::::.......-utttZZZD..b..DZZZtttL-.....Z...-utttuuuuuuuuuuuuutttL-.....ZZZZZZZ:::::::::::::::",
+        ".........................:....uuuttttZZZZZttttLLL......ZZZ....uuuttttuuuuuttttLLL......::::....:::::::::::::::",
+        "ZZZZZZZZZZZZZZZ....ZZZZZZZZ.....uuuuutttttuuuuL.......,,,ZZ.....uuuuutttttuuuuL.......,,,ZZZZZZZZZZZZZZZZZZZZZ",
+        ";;;tt;;;tt;;;tt;;;tt;;;tt;;;t......--uuuuu--........;tt;;;tt;......--uuuuu--........t;;;tt;;;tt;;;tt;;;tt;;;tt",
+        ":::::::::::::::::::ZZZZZZZZZZZ.....................ZZ,,,,,,,,,.....................ZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+      ],
+      "small": [
+        "............ZZ......uuuuu....:::::::::uuuuu::.....................",
+        ".................uLLLyyyLLLu......ZuLLLyyyLLLuZZZZZ:::::::::::::::",
+        "::::::::::::::::LWyyy;;;yyyyLZZZZZLWyyRLLLyyyyLZZZZ:::::::::::::::",
+        ":::::::::::::::LtW;a.ZbZ.a;yyL,,,LtWWRLLLLGGGyysZZZZZZ..ZZZZZZZZZZ",
+        "::::uuGGuuGG::Lt;.Z.......ZD;yLuLt;LR.LL.LGGGL;yLZZZZZZZ...::.....",
+        "..GGytL;ytL;uuLt.D...........yLuLt.LLmLR.....L.yLu.:::::::::::....",
+        "uuL;::::::::y.ttb...........btL..tLLLmmmLLLBLLLtL..,,,,ZZZZZZZZZZZ",
+        "yt::........:.-t.............L-....LLLmLLLBBBL.L-...,,ZZZZZZZZZZZZ",
+        "::............-ttDZ.......ZDtL-...tLLmLmLLBLBLtL-.....ZZZ.........",
+        "..ZZZZZZZZ.....-tuta.ZbZ.atLL-....tuuuuuuuuuuLL-....ZZZZZZZZZZZZZZ",
+        ";;;tt;;;tt;;;t..-uuuutttuuLL-.....-uuuuuuuuuLL-....;;tt;;;tt;;;tt;",
+        ":::::::::::::::...---uuu---.....Z...---uuu---.....::::::::::::::::"
+      ],
+      "lettering": [
+        [67, 3, "ME", ";", "L"],
+        [74, 3, "YOU", ";", "L"],
+        [36, 6, "{clock}  ", "c", "."],
+        [37, 4, "K 41", "y", "."]
+      ],
+      "small_lettering": [
+        [19, 3, "{clock}  ", "c", "."]
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-watch",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ",": [0, 234, "#211427"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "y": [11, 215, "#ffb05b"],
+        "b": [11, 221, "#ffd656"],
+        "L": [7, 223, "#ffdcac"],
+        "W": [15, 230, "#fff8dd"],
+        "R": [9, 203, "#ff5355"],
+        "G": [8, 60, "#535178"],
+        "Z": [4, 24, "#19405b"],
+        "a": [6, 30, "#1b7781"],
+        "B": [12, 26, "#006acf"],
+        "c": [14, 80, "#5bdbd8"],
+        "D": [7, 109, "#79a3ad"],
+        "V": [14, 153, "#bbdef6"]
+      },
+      "rows": [
+        ".................................:::ytytyt:::............:::::::::::::::...::::::::...........................",
+        "::::::::::::::::::::::::::::::::::::yuuuuuZZZZZZZZZZZZZZZZZZ....ZZZZZZZZZZZZZZZZZZZZ::::::::::::::::::::::::::",
+        "....................::::::::::::uuuLLyyyyyLLuuu::::ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ:::::::::::::::::",
+        "ZZZZZZZZZZZZZZZZZZZZ::::::::::uuyyyyy;;;;;yyyyyuuZZZWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWaW:ZZZZZZZ:::::::::::::ZZZ",
+        "............::::............uuWWy;;;;ZZZZZ;;;;yyyuuZZccccccBBBBBBBBBBBBBBBBBBBBBBBBccac:::::::::::::::::::::::",
+        ":::::::........::::::::::::uLW;;;ZZZD::b:.DZZZ;;;yLu.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaD:::::::::::::::::......",
+        ":::::::::::::::::ZZZZZZZ::utt;;Za:::::::......aZ;;yyu.DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaDZZZZZZZZZZZZZZZZZZZZZZ",
+        ":::::::ZZZZZZZZZZZZZZZZZZutt;ZD::::::::.........DZ;yyuDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaDZZZZZZZZZZZZZZZZZZZZZZ",
+        ".....uGGuuG.............uut;ZZ::::::::...........Za;yuuDDDBBDDDDDDDDDDDDDDDDDDDDDDDDDDaD......................",
+        "ZZZZutL;ytLGuZZZZZZZZZZZut;Za::::::::.............ZZ;yu.DDBBDDDDDDDDDDDDDDDDDDDDDDDDDDDaD,,,,,,ZZZZZZZZZZZZZZZ",
+        "::GGy::::::;yu::::::::::utDZ::::::::...............ZDyu..DBBDDDDDDDDDDDDDDDDDDDDDDDDDDDaD::::::..............:",
+        ":uL;:......::tGG:::::::ut;ZZ:::::::................ZZ;yu.DBBDDZZZZZZZZZZZZZZZZZZZZZZZZZZD.ZZZZZ...............",
+        "ut::.ZZZZZZ..:L;u:::::Z.ttbZ::::::.................ZbtL..DBBDDDDDDDDDDDDDDDDDDDDDDDDDDDDaD,,....,,ZZZZZZZZZZZZ",
+        "y:..::::::....::yu......ttZZ:::::..................ZZtL...BBDDDDDDDDDDDDDDDDDDDDDDDDDDDDaD::::::::::::::::::::",
+        ":.::::::::::::..:tG......tDZ::::...................ZDL....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaDZZZZ:::::::::::::::",
+        ".ZZZZZZZZZZZZZZZ.:LGu::..ttZZ::...................ZZtL....DDDaDDDDaDDDDaDDDDaDDDDaDDDDDDDaDZZZZZZZZZZZZZZZZZ::",
+        "..................:;yuGG..ttaZ......ZZaZaZ.......ZatL....DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD;;;...................",
+        "::::::::::::::::::.::tL;..tttZD.................DZtLL.....DDDDDDDDDDDDDDDDDDDDDDDDDDDD;;;;;;;:::::::::::::::::",
+        "::::::::...::::::::..:::...ttttZZa............aZttLL......DDDD.DD.DD.DD.DD.DD.DD.DD.D;;;RRR;;;ZZZZZ:ZZZZZZZZZZ",
+        ".........::::::::::::.......-utttZZZD..b..DZZZtttL-.....Z:.ZZZZZZZZZZZZZZZZZZZZZZZZZZZ;;;;;;;ZZ:::::::::::::::",
+        ".........................:....uuuttttZZZZZttttLLL......ZZZ..............................;;;....:::::::::::::::",
+        "ZZZZZZZZZZZZZZZ....ZZZZZZZZ.....uuuuutttttuuuuL.......,,,ZZ...................................ZZZZZZZZZZZZZZZZ",
+        ";;;tt;;;tt;;;tt;;;tt;;;tt;;;t......--uuuuu--........;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt;;;tt",
+        ":::::::::::::::::::ZZZZZZZZZZZ.....................ZZ,,,,,,,,,,,,,,ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ"
+      ],
+      "small": [
+        "............ZZ......uuuuu....::::::::::::::::.....................",
+        ".................uLLLyyyLLLu....WWWWWWWWWWWWWWWWWWaW::::::::::::::",
+        "::::::::::::::::LWyyy;;;yyyyLZZZccccccccccccccccccac::::::::::::::",
+        ":::::::::::::::LtW;a.ZbZ.a;yyL,,DDDDDDDDDDDDDDDDDDaD.Z..ZZZZZZZZZZ",
+        "::::uuGGuuGG::Lt;.Z.......ZD;yLZ.DDDDDDDDDDDDDDDDDDaDZZZ...::.....",
+        "..GGytL;ytL;uuLt.D...........yLu.DDDDDDDDDDDDDDDDDDaD:::::::::....",
+        "uuL;::::::::y.ttb...........btL...DDDDDDDDDDDDDDDDDDaD,ZZZZZZZZZZZ",
+        "yt::........:.-t.............L-...DDDDDDDDDDDDDDDDD;;;ZZZZZZZZZZZZ",
+        "::............-ttDZ.......ZDtL-...DDDD.DD.DD.DD.DD;RR;;ZZ.........",
+        "..ZZZZZZZZ.....-tuta.ZbZ.atLL-.....ZZZZZZZZZZZZZZZZ;;;ZZZZZZZZZZZZ",
+        ";;;tt;;;tt;;;t..-uuuutttuuLL-....t.....................;;;tt;;;tt;",
+        ":::::::::::::::...---uuu---.....ZZZ.....................::::::::::"
+      ],
+      "lettering": [
+        [64, 3, " K E S T R E L ", ".", "V"],
+        [65, 4, "   CREW    02  ", ".", "V"],
+        [65, 6, "  DUE   06:00  ", "W", ":"],
+        [36, 6, "{clock}  ", "c", "."],
+        [37, 4, "K 41", "y", "."]
+      ],
+      "small_lettering": [
+        [37, 2, "KESTREL", ".", "V"],
+        [38, 3, "DUE 06:00", "V", ":"],
+        [19, 3, "{clock}  ", "c", "."]
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-days-rubbing",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ",": [0, 234, "#211427"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "+": [3, 130, "#A9512d"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "y": [11, 215, "#ffb05b"],
+        "L": [7, 223, "#ffdcac"],
+        "m": [5, 54, "#58245a"]
+      },
+      "rows": [
+        "...........................................,,,..........,,,,,,...,,,,,......................,,,,,,,,...,,,,,,.",
+        ",,,,,,,,,,,,,LyyyLLLLLyyLLLyLLLLLLLLLLttttLLLLLtttttLLLLLLLLLLLLLtLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL,,,,,,,,,,,,,",
+        ".............uuuuuuyyyyuttyyuuuuuuyyuuuuuuuuuuuuuuuuuttuuuuuuuuuuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu,,,,,,,,,,,,,",
+        ";;;;;;;;;;;;;;yyuuu;uuuuu;.uuuu;ttu;uu.utuuuu;y;yy.uuuu;u;u;uu.uutuuu:::::::::::::::::::::::uuuuu..,,,,,,,,;;;",
+        "............,,yyyyu.t;u;u.t.utu.t;u.t.u.uyy;y.t.t.t.uuu.t.t.t.u.uLuuu:::::::::::::::::::::::uuuuuu.,,,,,,,,,,,",
+        ",,,,,,,.......uuuuu;t.t....utuu;t.t;...uuuu.t;t;...yyyy;t;t;...uutuuutttttttttttttttttttttttuuuuuu.,,,,,......",
+        ",,,,,,,,,,,,,,uuuuu;t;t..;tuuyy;t;t..;tyyuu;t;t..;tuttt;t;t..;tuuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..;;;;;;;;;;",
+        ",,,,,,,;;;;;;;uttt;ut...;utttt;yt...t;tuuuu;;...t;tttt;u;...t;tuutuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..,,,;;;;;;;",
+        "..............uuuu;t...y;tuttt;t...t;utuut;t...t;utyyu;t...t;utuuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu............",
+        ";;;;;;;;;;;;;;;uuu;..t;t;tuutt;..t;t;tyyuu;..t;t;tyytt;..t;t;tuuutuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..;;;;;;;;;;",
+        ",,,,,,,,,,,,,,,uuu..;t;t;tuuuu..;t;t;tuttt..;t;t;tyyuu..;t;t;tuuuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu...........,",
+        ",,,,,,,,,,,,,,,uu.ytutututttt.ututututuuu.utututtttuu.ututytutuuutuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu............",
+        ";;;;;;;;;;;;;,,uyttuuuuuuuuuuuuuuuutttyuuuuuuuuyyuuuuuuuuuuuuuuuuLuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.;;;;;;;;;;",
+        ",,,,,,,,,,.....uuuu;u;u;u;.tyyyyu;uuuu.tuuuuuuuyy;.uttt;uuu;u;.uutuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,uuuu.t.t.t.t.uuu;u.t;y.t.uuu;y;u;t.t.uuu.t;t.t.t.uLuuuuuuuuuuuuuuuuut+++tuuuuuuuuuuu..,,,,,,,,,",
+        ";;;;;;;;;;;;;;;;yyy;t;t;...uuuu.t;t....tttt.t.t....tutt;t.t;...uutuuttttttttttuuu++ttuut+uuuuuuuuuu..;,,;;;;,,",
+        "...;;;..........uuu;t;t..;tuutt;t;t..;tuuuu;t;t..;ttuyy;t;t..;tuuLuuu--------uuu+tu++++ut+uuuuuuuuu...........",
+        ",,,,,,,,,,,,,,,,uu;u;...;utuuuu;;...t;tuuut;t...;utuyu;ut...;utuutuuuu---u---uuutu+tuu+tutuuuuuuuuu..,,,,,,,,,",
+        ",,,,,,,,...,,,,,ty;t...t;tuuuu;u...u;ttttu;u...u;tuyyy;t...t;tuuuLuuuuu--uu--uu+t+u+++ut+tuuuuuuuuu..;;;;;;;;;",
+        ".........,,,,,,,uu;..t;t;tuuuu;..t;t;tuuuy;..t;t;tuutt;..t;t;tuuutuuuuuu-uuu-uu+utu+tt+t+tuuuuuuuuu..,,,,,,,,,",
+        "................yy..;t;t;tyyyy..;t;t;tttyy..;t;t;tyyyy..;t;t;tyyyLyyyyyyyyyyyyyyt+ut++u++yyyyyyyyyyy.,,,,,,,,,",
+        ";;;;;;;;;;;;;;;...ytttytytyyy.ttytytytyty.ytytytytyyy.ytytytytyyytyyyyyyyyyyyyyyy+ttt+tyyyyyyyyyyyyy.;;;;;;;;;",
+        ",,,....,,,,,,,,,,tyyyyyytttttttttttttttttttttttttttttttttttttttttLtttttttttttttttttttttttttttttttttt..,,,,,,,,",
+        ",,,,,,,;;;;;;,,,,,,...................................................................................;;;;;;;,"
+      ],
+      "small": [
+        "............,,...........,,,,,,,,,...............,,,,,............",
+        "...LLLLLL.L.L.LmmLL.L.y.LmmLL.L.L.LmmLL.L.L.LmmLtLLLLLLLLLL,,,,,,,",
+        ",,,,LLLLL.L.ymm.LLL.L.Lmm.LLL.L.Lmm.LLL.L.Lmm.LLLLLLLLLLLLLL,,,,,,",
+        ",,,,LLLLL.mmm.L.yyL.mmm.L.LLL.mmm.L.LLL.mmm.L.LLtLLLLLLLLLLL.,,,,,",
+        ",,,,LLLLmmL.L.L.LLmmL.L.L.LLmmL.y.L.LLmmL.L.L.LLLLLLLLLLLLLL......",
+        ".....LLLLLLyyyyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtLLLLLLLLLLL......",
+        ",,,,,LLLL.L.L.LmmLL.L.L.LmmLL.L.L.LmmLL.L.L.LmmLLLLLLLLLLLLLL.,,,,",
+        ",,,,,LLLL.L.Lmm.LLL.L.Lmm.LLL.L.Lmm.yLL.L.Lmm.LLtLLLLLLLLLLLL.,,,,",
+        "......LLL.mmm.L.LLL.mmm.L.LLL.mmm.L.yyy.mmm.L.LLLLLL+tt+LLLLL.....",
+        ",,,,,,LLmmL.L.y.LLmmL.L.L.LLmmL.L.L.LLmmL.L.L.LLtLL+tuu++LLLL..,,,",
+        ",,,,,,LLLLLLLLLLLLLLLLLLLLLLyLLLLLLLLLLLLLLLLLLLLLLu+t+t+LLLLL.,,,",
+        ",,,,,,,,............................................+ttu.......,,,"
+      ],
+      "lettering": [
+        [69, 2, "  CLAUSE / COPY      ", "L", "."],
+        [69, 4, "{name}                ", ".", "L"],
+        [69, 6, "{lease}             ", ".", "L"]
+      ],
+      "small_lettering": [
+        [48, 2, "YOUR COPY", ".", "L"],
+        [48, 3, "{lease}    ", ".", "L"]
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-days",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ",": [0, 234, "#211427"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "L": [7, 223, "#ffdcac"],
+        "W": [15, 230, "#fff8dd"]
+      },
+      "rows": [
+        "...........................................,,,..........,,,,,,...,,,,,......................,,,,,,,,...,,,,,,.",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "....................,,,,,,,,,,,,,,,,,,........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;;;;;;;,,,,,,,,,,,,,,,,,",
+        ";;;;;;;;;;;;;;;;;;;;,,,,,,W,,,,,,u,u,,W,,,,L,u,,,,W,,,,,,,,u,,W,,,,,,,,;;;;;;;;,,,,,,,,,,,,,,,,,,,,,,,,,,,,;;;",
+        "............,,,,...L.u.u.W..;;;L;W-W-W,.,,,W-W-u,W,.,,,L,u,W-W,.,,,,,,,,,,,,,,....................,,,,,,,,,,,,",
+        ",,,,,,,........,,,,W-W-WW..,,,,W-u-uW..,,,,L-u-WW..,,,,W-W-uW..,,,,,,,,,,,,,,,,,;;WWW,,,,,,,,,,,,,,,,,,,......",
+        ",,,,,,,,,,,,,,,,,;;L-u-W.L-,,,,L-u-W.L-;;;;L-u-W.L-,;;;L-u-W.L-;;;;;;;;;;;;;;;;;WWWWWWWu;;;;;;;;;;;;;;;;;;;;;;",
+        ",,,,,,,;;;;;;;;;;;;L-WW.-L-,,;;LuWW.-L-,,,L,uWW.-L-;;;;L-WW.-L-;;;;;;;;;;;;;;;;uWWWWWuu,,,,,,;;;,,,,,,,;;;;;;;",
+        "..................L.W...L.-...L.W..-L.-...L-W...L.-...L.W..-L.-.......,,......uWWWLLuu........................",
+        ";;;;;;;;;;;;;;;;;;LW.-u-L-;;;;LW.-u-L-;;;;LW.-u-L-,,;;LW.-u-L-;;;;,,,,,,,;;;;uWWWLLuu...;;;;;;;;;;;;;;;;;;;;;;",
+        ",,,,,,,,,,,,,,,,,,W.u-u-L-,,,,W.u-u-L-,,,,W.u-u-L-,,,,W.u-u-L-,,;;,,,,,,,,,,uWWWLLuu....,,,,,,,,,,,..........,",
+        ",,,,,,,,,,,,,,,,,.,-,-,-,-.....-.-.-.-.....-,-,-,-,,;.;-;-,-,-,,,,,,,,,,,,,uWWWLLuu...,,,,,,,,,...............",
+        ";;;;;;;;;;;;;,,,,,,,,,;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;,,,,,,,,,,,,,uWWWLLuu...;;;;;;;....;;;;;;;;;;;;;;",
+        ",,,,,,,,,,.............u..W..,,L,,,;;;W,,,,,,u,u,,W,,,,L,,,,,LW,,,,,,,,,,uWWWLLuu...,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,....L.u.W-W..,,,W-u,u,W,.,,,L,W-W-W,.,,,W-u,u,W-.,,,,,,,,uWWWLLuu...,,,,,,,,,;,,,,,,,,,,,,,,,,,",
+        ";;;;;;;;;;;;;;;;;;;W-W-uW..,,,,L-W-WW..;;;;W-u-uW..,,,,L-W-WW..,,,,,,,,utttLLuu...,,,,.;;;;;;;;;;;;;;;,,;;;;,,",
+        "...;;;.............L-u-W.L-..;;L-u-W.L-....L-u-W.L-....L-u-W.L-.....,,ttttttt.................................",
+        ",,,,,,,,,,,,,,,,,,.L-WW.-L-,,,L,-WW.-L-,,,,LuWW.-L-,,,L,-WW.L,-,,,,,,,,uttt.....,WLu,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,...,,,,,,,L,W..-L;-;;;L-W..;L;-;;;L;W..-L;-;;;L-W..;L-;;;;,,,LuuL,,u,,,,LLLtu,,;;;;;;;;;;;;,;;;;;;;;;;",
+        ".........,,,,,,,,,LW.-u-L-,,,,LW.-u-L-,,,,LW.-u-L-,,,,LW.-u-L-.....,,,,,u,u,,,u,Ltu;,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "..................W.u-u-L-,,,,W.u-u-L-,,,,W.u-u-L-,,,,W.u-u-L-,,,,,,,,,,,,L,,,,,u,u,,,,,,,,....,,,,,,,,,,,,,,,",
+        ";;;;;;;;;;;;;;;....-;-;-;-;;;.;-;-;-;-;;;.;-;-;-;-;;;.;-;-,-;-,,,,,,;u;;LLu;;;;;u;;u;;;;;;;;;;;;;;;;;;;;;;;;;;",
+        ",,,....,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,;;;;;;;;,,,,,,,,.............;;;;;,,,,,,,,,,,,,;;;;;;;,,,,,,,,,,",
+        ",,,,,,,;;;;;;,,,,,,;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;,,,,,;,,,,,,,,,,,,,,,,;;;;;;;;;;;;;;;;;;;;,"
+      ],
+      "small": [
+        "............,,...........,,,,,,,,,...............,,,,,............",
+        ".........L.u.u.WW..L,u.u.WW.,L,u.u,WW,,L,u,u,WW,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,L,u,WWL,,,L,u,WWL,,,L,u,WWL,,.L.u,WWL,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,LWWWu,L,,,LWWWu,L,,,LWWWu,L,,,LWWWu,L,,,,,,,WWWW,,,,,,,,,",
+        ",,,,,,,,WW,u,u,L,,WW,u,u,L,,WW,u,u,L,,WW,u,u,L,,,,,,WLLLt..,,.....",
+        "............,,.,,,,,,,..............,,,,,,,,.......WWWLt..,,,,....",
+        ",,,,,,,,,L,u,u,WW,,L,u,u,WW,,L,u,u,WW,,L,u,u,WW,,,,uLLt,,,,,,,,,,,",
+        ",,,,,,,,,L,u,WWL,,,L,u,WWL,,,L,u,WWL,,,L,u,WWL,,,,,WLu,,,,,,,,,,,,",
+        ".......,,LWWWu.L...LWWWu,L...LWWWu.L...LWWWu.L.....LL.,,,.........",
+        ",,,,,,,,WW.u.u,L,,WW,u,u,L,,WW,u,u,L,,WW,u,u.L...,tu.,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,.,,,,....,....,,,,,,,,,,,u,uu,,t,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.......,,,,,,,,,,,,,,"
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-ear-rail",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ",": [0, 234, "#211427"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "+": [3, 130, "#A9512d"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "y": [11, 215, "#ffb05b"],
+        "L": [7, 223, "#ffdcac"],
+        "W": [15, 230, "#fff8dd"],
+        "m": [5, 54, "#58245a"],
+        "p": [13, 169, "#e6609b"],
+        "G": [8, 60, "#535178"],
+        "Z": [4, 24, "#19405b"],
+        "a": [6, 30, "#1b7781"],
+        "D": [7, 109, "#79a3ad"],
+        "V": [14, 153, "#bbdef6"]
+      },
+      "rows": [
+        "..............................................................................................................",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "....................,,,,,,,,,,,,,,,,,VVVVVVV..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "::::::::::::::::::::,,,,,,,,,,,,VVVVVGGGZZZZVVVVV,,,,,,,,,,,,,,,,,,,,,,::::::::,,,,,,,,,,,,,,,,,,,,,,,,,,,,:::",
+        ";;;;;;;;;;;;;;;;;;;;;;;;;;;;;;VVGGGGGGGGZZZZZZZZZVV;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,VWGGGG...mmmmmmm...ZZZZVV,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "--------------------------VVGGG.mmmmmmG.G.Gmmmmmm.ZZZVV-----------------------------------ppppppppppp---------",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuVVGGGmmm......ppp......mmmZZZVVuuuuuuuuuuuuuuuuuuuuWuuLuuuuuuuuppmmmmmmmmmmmppppppppp",
+        "WWWWWWWWWWWWWWWWWWWWWWWWWVGGmmm.G.G.ppVVVVVpp.G.G.mmmZZV.WWWWWWWWWWWWWWWWWWLWWWLWWWLWWppmm...........mmmmmmmmm",
+        "yyyyyyyyyyyyyyyyyyyyyyyyVGGGmm.....ppVVWVVVVpp.....mmZZZV.yyyyyyyyyyyyyLyyWLWLWLWyWLWpWmW.yyyyyyyyyyy.........",
+        "tttyyyyyyyyyytttttttttttVGGmmmG.G.ppVVVVVVVVVpp.G.GmmmZZV.ttttttttttttWLWLWLWLWLWLWLWLWLWLyyyttttttttttttttttt",
+        "++++++++++++++++++++++++VGGGaa.....ppVVVVVVVpp.....aa:::V..++++++++++++++++LW+WLWpmL..++++++++++++++++++++++++",
+        "ttttttttttttttttttttttttmDGGaaa.G.G.ppVVVVVpp.G.G.aaa::DZ..tttttttttttttttttWtpLWm..tttttttttttttttttttttttttt",
+        ";;;;;;;;;;;;;;;;;;;;;;;;mDDGGGaaa......ppp......aaa:::DDZ..p;;;;;;;;;;;;;;;;ppmL..;;;;;;;;;;;;;;;;;;;;;;;;;;;;",
+        "------------------------mmDDGGG.aaaaaaG.G.Gaaaaaa.:::DDZZ..mp-------------ppmm..------------------------------",
+        "-------------------------mmmDDGGGG...aaaaaaa...::::VDZZZ..-.mp----------ppmm..--------------------------------",
+        ";;;;;;;;;;;;;;;;;;;;;;;;;mmmGGDDGGGGGGGG:::::::::DDZZZZZ.;;;.mppppppppppmm..;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;",
+        ",,,,,,,,,,,,,,,,,,....,,,,mmGGGGDDDDDGGG::::DDDDDaZZZZZ.,,,,,.mmmmmmmmmm..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,...,,,,,,,,,,:::::::GGGGGGGGGDDDDDDDaaaaaaZZZ.::::::::..........,,,,,,,,,,,,,,,::::::::::::,::::::::::",
+        ".........,,,,,,,,,,,,,,,,,,,,,GGGGGGGGGGaaaaaaaaaaZ..,,,,,,,....................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ".........................,,,,,,,GGGGGGGGaaaaaaaaa.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,,,,,",
+        ":::::::::::::::....::::::::::::::::::GGGaaaa.::::::::::::::::,,,,,,,::::::::::::::::::::::::::::::::::::::::::",
+        ",,,....,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,,,,,::::,,,,..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,::::::::::::::::::::::::::::::::::::::::::::::::,,,,,:,,,,,,,,,,,,,,,,:::::::::::::::::::::"
+      ],
+      "small": [
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "----------------------GGZZZ---------------------------------------",
+        "uuuuuuuuuuuuuuuuuVGGG.......ZZZVuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "WWWWWWWWWWWWWWWWGG....mmmmm....ZZWWWWWWWWWWWWWWWWWWWWpppppppWWWWWW",
+        "yyyyyyyyyyyyyyyVG.mm...Wpp...mm.ZV.yyyyyyyyyyyyyyyyppmmmmmmmpppppp",
+        "ttttttttyyyyyyVGGmm.GpVVVVVpG.mmZZV.yyyyyyyyttttyppmm.......mmmmmm",
+        "++++++++++++++mVG.aa...ppp...aa.:VZ.+++++++++++ppmm..+++++++......",
+        "ttttttttttttttmmGG....aaaaa....::ZZ..ttttttttppmm..ttttttttttttttt",
+        ";;;;;;;;;;;;;;mmmDGGG.......:::DZZZ.p;;;;ppppmm..;;;;;;;;;;;;;;;;;",
+        "---------------mmGGGGGGG:::aaaZZZZ..mppppmmmm..-------------------",
+        "----------------mGGGGGGGaaaaaaZZZ....mmmm....---------------------",
+        ";;;;;;;;;;;;;;;;;GGGGGGGaaaaaaZZ.;;;;....;;;;;;;;;;;;;;;;;;;;;;;;;"
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-ear",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ",": [0, 234, "#211427"],
+        "-": [1, 88, "#732d23"],
+        "t": [3, 173, "#ce7440"],
+        "y": [11, 215, "#ffb05b"],
+        "W": [15, 230, "#fff8dd"],
+        "m": [5, 54, "#58245a"],
+        "p": [13, 169, "#e6609b"],
+        "G": [8, 60, "#535178"],
+        "Z": [4, 24, "#19405b"],
+        "a": [6, 30, "#1b7781"],
+        "c": [14, 80, "#5bdbd8"],
+        "D": [7, 109, "#79a3ad"],
+        "V": [14, 153, "#bbdef6"]
+      },
+      "rows": [
+        "..............................................................................................................",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "....................,,,,,,,,,,,,,,,,,VVVVVVV..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "::::::::::::::::::::,,,,,,,,,,,,VVVVVGGGZZZZVVVVV,,,,,,,,,,,,,,,,,,,,,,::::::::,,,,,,,,,,,,,,,,,,,,,,,,,,,,:::",
+        "............,,,,............::VVGGGGGGGGZZZZZZZZZVV,,,,,,,,,,,,,,,,,,,,,,,,,,,.ttttyyy............,,,,,,,,,,,,",
+        ",,,,,,,........,,,,,,,,,,,,,VWGGGG...mmmmmmm...ZZZZVV,,,,,,,,,,,,,,,,,,,ttttyyy,:::::,,,mpmm,,,,,,,,,,,,......",
+        ",,,,,,,,,,,,,,,,,:::::::,,VVGGG.mmmmmmG.G.Gmmmmmm.ZZZVV:,,,,:::::::ttt:tt::::::::yyy::::mpmmyy::::::::::::::::",
+        ",,,,,,,::::::::::::::::::VVGGGmmm......aaa......mmmZZZVV::::::::tt:::tttttyyy::,,,tttyyympmm,:yy::::::::::::::",
+        ".........................VGGmmm.G.G.aaZZZZZaa.G.G.mmmZZV......tt.ttt.t,,.....ttyyy.....ympmmyy.y..............",
+        "::::::::::::::::::::::::VGGGmm.....aaZZcZZZZaa.....mmZZZV.::::tt::,,--t,,,tt:::::::yy:::mpmm:::yy:::::::::::::",
+        ",,,,,,,,,,,,,,,,,,,,,,,,VGGmmmG.G.aaZZZZZZZZZaa.G.GmmmZZV.,,tt-,::,,tt-,ttttttyyy....yy.mpmm,,,y.yy..........,",
+        ",,,,,,,,,,,,,,,,,,,,,,,,VGGGaa.....aaZZZZZZZaa.....aa:::V..,t,-,,,,t--.tt,,,,,,,,,,yyyy,mpmm,,yy..y...........",
+        ":::::::::::::,,,,,,,,,::mDGGaaa.G.G.aaZZZZZaa.G.G.aaa::DZ..--,--,tt-..,--,,,,,,,::::::yyppppyy..::yy::::::::::",
+        ",,,,,,,,,,..............mDDGGGaaa......aaa......aaa:::DDZ..,-,,tt--.,,,,-,---,,,,,,,,yy,yZZ,,,,,,,y,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,.........mmDDGGG.aaaaaaG.G.Gaaaaaa.:::DDZZ.,,--t--..---,,--,,,,,--yyyyyy,,ZZ,:,,,,yy,,,,,,,,,,,",
+        ":::::::::::::::::::,,,,,tmmmDDGGGG...aaaaaaa...::::VDZZZ..,,tt-..,,,,,,,----yyy,,,,yy,.::ZZy:::yy:::::::::::,,",
+        "........................-mmmGGDDGGGGGGGG:::::::::DDZZZZZ...t--..----,,.......--yyy.......DDyyy................",
+        ",,,,,,,,,,,,,,,,,,....,,-,mmGGGGDDDDDGGG::::DDDDDaZZZZZ.,tt-..,,--,pmm----yyy,,,,,----yyyWD,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,...,,,,,,,,,,:::-tt:GGGGGGGGGDDDDDDDaaaaaaZZZ.:tt--.:::DDc-WWWyDGGtt:,,,,,,,,,,yyDD::::::::,::::::::::",
+        ".........,,,,,,,,,,,,,,,---tttGGGGGGGGGGaaaaaaaaaaZ..tt--..,.....ZZZ----ttt.....,,,yyy,,,DD,,,,,,,,,,,,,,,,,,,",
+        "...........................----tGGGGGGGGaaaaaaaaa.-----..,,,,,,,,,,,,,,,,,----yyy,,,,,,,,DD....,,,,,,,,,,,,,,,",
+        ":::::::::::::::....::::::::....------GGGaaaa...........::::::,,,,,,,::::::::::::::::::::::::::::::::::::::::::",
+        ",,,....,,,,,,,,,,,,,,,,,,,,,,,,.............,,,,,,::::,,,,..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,,,::::::::::::::::::::::::::::::::::::::::::::::::,,,,,:,,,,,,,,,,,,,,,,:::::::::::::::::::::"
+      ],
+      "small": [
+        "............::....................................................",
+        "......................GGZZZ.......,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,VGGG.......ZZZV,,,,,,....tttyytyy,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,GG....mmmmm....ZZ:::::tt,tttyy,ttyyyyy..::::::::::",
+        ",,,,,,,,,,,,,,,VG.mm...caa...mm.ZV.,,tt,t,,tttyyyy,y,,yy...,,.....",
+        "..............VGGmm.GaZZZZZaG.mmZZV.t,,tt,t,......yyy..yy.,,,,....",
+        "::::::::::,,,:mVG.aa...aaa...aa.:VZ.,-tt--,::::::::yy:y::y::::::::",
+        ",,,:::::::::::mmGG....aaaaa....::ZZ..t--:--::::::yy:yy::y:::::::::",
+        "..............mmmDGGG.......:::DZZZ.--....---yy-yy..y.yy:.........",
+        "::::::::::...::mmGGGGGGG:::aaaZZZZ....:-----yy.---yy::::::::::::::",
+        ",,,,,,,,,,,,,,,,mGGGGGGGaaaaaaZZZ.....,,,,,---yy,,,,,,,,,,,,,,,,,,",
+        ",,,,,,,,,,,,,,,,,GGGGGGGaaaaaaZZ..,,,,,,,,,,,.......,,,,,,,,,,,,,,"
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "scene-booth-sky",
+      "inks": {
+        ".": [0, 232, "#0c0b16"],
+        ":": [4, 17, "#171d37"],
+        ";": [1, 52, "#491f28"],
+        "-": [1, 88, "#732d23"],
+        "t": [3, 173, "#ce7440"],
+        "u": [11, 179, "#D79a51"],
+        "y": [11, 215, "#ffb05b"],
+        "L": [7, 223, "#ffdcac"],
+        "W": [15, 230, "#fff8dd"],
+        "m": [5, 54, "#58245a"],
+        "R": [9, 203, "#ff5355"],
+        "B": [12, 26, "#006acf"],
+        "c": [14, 80, "#5bdbd8"],
+        "V": [14, 153, "#bbdef6"]
+      },
+      "rows": [
+        ".....................uuu.uuuuuttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu...........",
+        "::::::::::::::::::::uuuyuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu:::::::::::",
+        "....................LLLyLLLttttttttttttttttttttttttLLLLLLLLLLLLLLLLtttttttLLLLLLLLLLLLLLLLLLLLLLLLLL::::::::::",
+        "mmmmmmmmmmmmmmmmmmmLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtttttWWWWW;;tttttLLLLLLLLLLLLLLLLLLLLL:::::::mmm",
+        "............::::...LLLyLLtttttttttttttttttttttLLLLLLLLLLLLLtttWWWWWBBBBBBB;;;;;tttLLLLLLLLLLLLLLLLLLL:::::::::",
+        ":::::::........:::LLLyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLttWWWBBBBBBBBBBBBBBBBB;;;ttLLLLLLLLLLLLLLLL::::......",
+        ":::::::::::::::::mLLL.LLtttttttttttttttttLLLLLLLLLLLLLLttWWBBBBBBBBBBBBBBBBBBBBBBB;;ttLLLLLLLLLLLLLLLmmmmmmmmm",
+        ":::::::mmmmmmmmmmLLLyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtWWBBBBBBBBBBBBBBBBBBBBBBBBBBB;;tLLLLLLLLLLLLLLmmmmmmmmm",
+        ".................LLLyLLLttttttttttttttttttLLLLLLLLLLLtWW:::cccccccccccccccccccccc:::c;;tLLLLLLLLLLLLLL........",
+        "mmmmmmmmmmmmmmmmmLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtWWcccc::::cccccccccccccc::::ccccc;;tLLLLLLLLLLLLLLmmmmmmm",
+        "::::::::::::::::LLLyLLttttttttttttttttttttttttLLLLLLtWccccccccc:::::ccccW::::cccccccccc;tLLLLLLLLLLLLLL......:",
+        "::::::::::::::::LLLyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtWWWWWWWWWWWWWWWW:::::ccccccccccccccc;tLLLLLLLLLLLLL.......",
+        "mmmmmmmmmmmmm::LLL.LLLLLLLttttttttttttttttttttLLLLLtWcccccccRccccccccccccccccccccccRcccc;tLLLLLLLLLLLLLmmmmmmm",
+        "::::::::::.....LLLyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtWVVVVVV:::VVVVVVVVV::::VVVVVVV::VVVV;tLLLLLLLLLLLLLL::::::",
+        "::::::::::::::LLLyLLLLttttttttttttttttttLLLLLLLLLLLLtWVVVVV:::V:VVVVVV:::::VVVVVVV::VVV;tLLLLLLLLLLLLLLL::::::",
+        "mmmmmmmmmmmmmmLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtWWVVR:y:y:y::VVV::y:y:VRVV::V:y::;;tLLLLLLLLLLLLLLLLmmm::",
+        ".............LLLyLLttttttttttttttttttttttttttttttttLLtWW::::::::::::R::::::::V:::::::;;tLLLLLLLLLLLLLLLLL.....",
+        ":::::::::::::LLLyLLLLLLLL-----------------LLLLLLLLLLLLtWWy:y:y:y:y:y:y:y:y:y:::y:y:y;;tLLLLLLLLLLLLLLLLLLL::::",
+        "::::::::...:LLL.LLLtttttttttttttttLLLLLLLLLLLLLLLLLLLLLtt--:::::::::::::::::::::::;;ttLLLLLLLLLLLLLLLLLLLmmmmm",
+        ".........:::LLLyLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLtt---:y:y:y:y:y:y:y:y:;;;ttLLLLLLLLLLLLLLLLLLLLLL::::",
+        "............LLLyLLLLLLLLtttttttttttttttttLLLLLLLLLLLLLLLLLLttt-----:::::::-----tttLLLLLLLLLLLLLLLLLLLLLLLLL:::",
+        "mmmmmmmmmmmLLL.LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLttttt-------tttttLLLLLLLLLLLLLLLLLLLLLLLLLLLLmmm",
+        ":::....::::tttyttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt::",
+        "::::::::::tttyttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttmm"
+      ],
+      "small": [
+        "............muuu.uuuuuuttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuu......",
+        ".............uuuyuuuuuuuuuuuuuuuuuuuuuuu;;;;;uuuuuuuuuuuuuuuu:::::",
+        "::::::::::::LLLyLLttttttttttttttLLLWWWW;BBBBB;;;;;LLLLLLLLLLL:::::",
+        "::::::::::::LLL.LLLLLLLLLLLLLLLLLWWBBBBBBBBBBBBBBB;;LLLLLLLLLmmmmm",
+        ":::::::::::LLLyLLLLtttttttttttttWWccccccccccWWWWccc;;tLLLLLLL.....",
+        "...........LLLyLLLLLLLLLLLLLLLLtWWWWWWWWcccccccccccc;tLLLLLLLL....",
+        "mmmmmmmmmmLLL.LLtttttttttttttLtWcccccccccccccccRccccc;tLLLLLLLmmmm",
+        ":::mmmmmmmLLLyLLLLLLLLLLLLLLLLLtWVVVV::VVVVVVVV:::VV;tLLLLLLLLLmmm",
+        "..........LLLyLLttttttttttttttttW-::R::RVV:V::V:::V;;tLLLLLLLLLL..",
+        "mmmmmmmmmLLL.LLLLLLLLLLLLLLLLLLLL--:::y:::y:y:::y:;;LLLLLLLLLLLLmm",
+        ":::::::::tttytttttttttttttttttttttt-----:::::--;;;tttttttttttttt::",
+        "::::::::tttytttttttttttttttttttttttttttt-----ttttttttttttttttttt::"
+      ],
+      "lettering": [
+        [27, 4, "   CLAUSE   9   ", ".", "L"],
+        [26, 6, "    WITNESS     ", ".", "L"]
+      ],
+      "small_lettering": [
+        [13, 2, "CLAUSE  9", ".", "L"],
+        [12, 3, " WITNESS ", ".", "L"]
+      ]
+    }
+  ],
+  "people": {
+    "Halo bouncer": {
+      "figures": ["figure-bouncer"],
+      "detail": "A padded coat. Someone has mended the lining with green thread.",
+      "moments": [
+        "The bouncer keeps one shoe against the door.",
+        "You catch the bouncer watching your hands."
+      ],
+      "night": "The bouncer counts heads again.",
+      "face": "face-bouncer"
+    },
+    "Kestrel crew": {
+      "figures": ["figure-kestrel"],
+      "detail": "The thumb that would punch your ticket is stained blue.",
+      "moments": [
+        "A Kestrel thumb rolls the bill of a cap.",
+        "A shift badge lies face down on a palm."
+      ],
+      "night": "A Kestrel coat hangs open at the throat.",
+      "face": "face-halo-kestrel-crew",
+      "stops": [
+        [
+          22,
+          8,
+          "A blue thumb slides a chit along the counter."
+        ],
+        [
+          11,
+          10,
+          "A Kestrel cap tilts to listen at the door."
+        ],
+        [
+          15,
+          13,
+          "A Kestrel sleeve wipes a table clean."
+        ]
+      ]
+    },
+    "Clause regular": {
+      "figures": ["figure-band"],
+      "detail": "Forty little marks on the band. You could do that to yours.",
+      "moments": [
+        "A thumb rubs salt off a glass.",
+        "You see a strip of wristband under a cuff."
+      ],
+      "night": "The regular rubs the day's mark with a thumb.",
+      "face": "face-halo-clause-regular",
+      "stops": [
+        [
+          27,
+          8,
+          "You hear salt rattle in a little glass jar."
+        ],
+        [
+          11,
+          9,
+          "A cuff rolls down as the street comes in."
+        ],
+        [
+          20,
+          13,
+          "A finger counts old scratches in the wood."
+        ]
+      ]
+    },
+    "Unmoored runner": {
+      "figures": ["figure-cans"],
+      "detail": "Cable ends, a bent spoon and an empty socket by one ear.",
+      "moments": [
+        "The runner coils a lead around two fingers.",
+        "You hear a plug tap against a wedding ring."
+      ],
+      "night": "The runner tucks a spare lead inside a boot.",
+      "face": "face-halo-unmoored-runner",
+      "stops": [
+        [
+          30,
+          8,
+          "A runner tests a loose lead on the brass."
+        ],
+        [
+          10,
+          11,
+          "You see one eye in the crack of the door."
+        ],
+        [
+          25,
+          13,
+          "You hear a plug tap twice under the table."
+        ]
+      ]
+    },
+    "Vesper": {
+      "figures": ["figure-screen", "figure-temple", "figure-temple"],
+      "detail": "You have to look twice to see the tiny jack at her temple.",
+      "moments": [
+        "Vesper watches the door in her black screen.",
+        "A finger moves. Vesper's drink stays where it is."
+      ],
+      "night": "The ring lights Vesper's eyes from below.",
+      "face": "face-vesper"
+    },
+    "Dolf": {
+      "figures": ["figure-rim", "figure-dolf", "figure-rim"],
+      "detail": "One hand could close around your head. It holds a glass by the rim.",
+      "moments": [
+        "Dolf rinses a glass. Then he rinses it again.",
+        "You see Dolf catch a drip on the back of a hand."
+      ],
+      "night": "Dolf holds a clean glass up to the dead sign.",
+      "face": "face-dolf"
+    }
+  }
+}

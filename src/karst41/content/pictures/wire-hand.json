@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "wire-hand",
+  "inks": {
+    ".": [
+      0,
+      232,
+      "#090E19"
+    ],
+    "n": [
+      0,
+      17,
+      "#102B42"
+    ],
+    "m": [
+      4,
+      24,
+      "#174A61"
+    ],
+    "s": [
+      6,
+      31,
+      "#207895"
+    ],
+    "t": [
+      6,
+      37,
+      "#1DAAAA"
+    ],
+    "z": [
+      14,
+      86,
+      "#51F7BC"
+    ],
+    "w": [
+      14,
+      123,
+      "#99F2E0"
+    ]
+  },
+  "rows": [
+    "......................................",
+    "..................www.................",
+    ".nn...nn...nn...nnwztwn...nn...nn...nn",
+    "............www...wzmw..www...........",
+    "............wztw..wztw..wzw...........",
+    "............wztw..nnnn.wszw...........",
+    "............wzmw..wzmw.wmzw...........",
+    "............nnnn..wztw.nnnn...........",
+    ".n....nwww.nwzzwn.wzsw.wtzw....n....n.",
+    "......wmzw..wzzw..wzmw.wzzw...........",
+    ".......wzw..wzztwwtzsw.wzzw...........",
+    ".......wzw..wtzstttztw.nnnn...........",
+    ".......nnnn.wmzmmmmzmmwmzzw...........",
+    ".......wtzttssztsttzsttsztw....www....",
+    ".n....n.wztsttzsttsztsstzsw...wtstw.n.",
+    "........nnnnmmzmmmmzmmmmzmw..wmzzmw...",
+    "........nzztstzstttzttstztw.wszztw....",
+    ".........nntttzttstztsnnztnnnnnnn.....",
+    ".........wmnnnnnnnnnnmmmmnmmmzzw......",
+    "........wttsttssttsttnsnnsttzzttw.....",
+    ".n....n.wssttsttsstnntnnsttzztssw...n.",
+    "........wmmmmmmmnnmmmmnmnnnnnnmw......",
+    ".........nnnnnnttstttnttszztstw.......",
+    ".........wttstttsttstntszzsttw........",
+    ".........wmmmmmmmmmmmmmmzmmmw.........",
+    "..........wttsttzzttnttssttw..........",
+    ".n....n....wsttszzssntsttsw....n....n.",
+    "............wmmmzzmmmmmmmw............",
+    ".............tmmmmmmsssst.............",
+    ".............tmmmmmmsssst.............",
+    ".............nnnnnnnnnnnn.............",
+    "..............tmmmmmsssst.............",
+    ".n....n....n..tmmmmmsssst.n....n....n.",
+    ".nn...nn...nn.nnnnnnnnnnn.nn...nn...nn",
+    "......................................",
+    "......................................"
+  ],
+  "small": [
+    "........ww........",
+    ".....zw.zw........",
+    ".....tw.sw.zw.....",
+    ".....sw.tw.tw.....",
+    "..zt.tw.tw.sw.....",
+    "..zw.sw.sw.tw.....",
+    "..tw.tw.zw.zw.....",
+    "..tssttsztstt..zz.",
+    "...wststztsst.ztw.",
+    "...tmzzmmssmtztw..",
+    "...ttsstmtzsstt...",
+    "...zsttmtszttw....",
+    "....tsmmzztsz.....",
+    "....wstzstts......",
+    ".....wstttw.......",
+    ".....ttsmtw.......",
+    ".....tzsmtw.......",
+    ".....ssmmtw......."
+  ]
+}

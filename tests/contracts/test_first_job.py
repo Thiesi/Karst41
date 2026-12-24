@@ -106,7 +106,13 @@ def test_game_9_4_fresh_wake_shared_latch_delivery_and_once_only_reward(repo_roo
         intent(game, caller, 'lat.enter', core='lat-stairwell-c')
         assert presence.core == 'lat-stairwell-c'
         assert not lat.encounters.defenders(presence)
+        intent(game, caller, "interact")
+        _, choice = lat.encounters.view(caller.session, presence, lat.view(caller.session, presence))
+        assert 'no trace' in choice['detail'] and '+10' not in choice['detail']
+        assert 'shut' in ' '.join(choice['rows'][0]['cells'])
+        intent(game, caller, 'menu_close')
         flip(game, caller, 'parcel-release')
+        assert any('3s, no trace' in entry['text'] for entry in caller.session.log_ring)
         assert presence.trace == 0
     assert not hatch.open and owner.state.engine.instances[iid].index == 1
     game.commit_commerce()

@@ -76,6 +76,8 @@ def build_fixture(shipped: Path, local: Path) -> dict[str,Any]:
                 affiliation=None,hardware=[dict(zone=zone_id,object_id='fx-core-hardware',tile=[9,10],label='FIXTURE bay cabinet')])
     entry=core['entry']
     for room in core['rooms']:
+        # This cabinet uses different hardware from its source graph.
+        room.pop('cutaway', None)
         room['controls']=[]
         room['data']=[]
         room['ice']=[]

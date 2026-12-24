@@ -1,2 +1,2 @@
-You pass balconies hung with washing. You see two officers and a drone at
-the outpost. Between the blocks, you find alleys beyond the lights.
+You pass balconies hung with washing. At the outpost, two coat hooks
+and a drone pad. The lights stop. The alley goes on.

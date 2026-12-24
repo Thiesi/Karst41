@@ -180,7 +180,8 @@
       "essential": false,
       "params": {
         "name": "Row ticket tout",
-        "inspect_verb": "look at"
+        "inspect_verb": "look at",
+        "dialogue": "row-booth"
       }
     },
     {
@@ -192,7 +193,8 @@
       "kind": "light",
       "essential": false,
       "params": {
-        "name": "Row stage"
+        "name": "Row stage",
+        "dialogue": "sound-check"
       }
     },
     {
@@ -292,7 +294,8 @@
       "essential": false,
       "params": {
         "name": "Upstairs",
-        "vendor": "row-upstairs"
+        "vendor": "row-upstairs",
+        "order": "See the menu at Upstairs"
       }
     },
     {
@@ -305,7 +308,8 @@
       "essential": false,
       "params": {
         "name": "The Long Shift",
-        "vendor": "row-long-shift"
+        "vendor": "row-long-shift",
+        "order": "See the menu at The Long Shift"
       }
     },
     {
@@ -318,7 +322,8 @@
       "essential": false,
       "params": {
         "name": "The Quarter Tone",
-        "vendor": "row-quarter-tone"
+        "vendor": "row-quarter-tone",
+        "order": "See the menu at The Quarter Tone"
       }
     },
     {
@@ -331,7 +336,8 @@
       "essential": false,
       "params": {
         "name": "The Clause",
-        "vendor": "row-clause"
+        "vendor": "row-clause",
+        "order": "See the menu at The Clause"
       }
     },
     {
@@ -344,7 +350,8 @@
       "essential": false,
       "params": {
         "name": "Spare Parts",
-        "vendor": "row-spare-parts"
+        "vendor": "row-spare-parts",
+        "order": "See the menu at Spare Parts"
       }
     },
     {
@@ -684,7 +691,7 @@
     },
     {
       "id": "halo-doorstep-2",
-      "npc": "npc-row-halo-doorstep",
+      "npc": "npc-row-roll",
       "count": 1,
       "respawn_seconds": 60,
       "condition": "always",

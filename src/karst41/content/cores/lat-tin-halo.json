@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-tin-halo",
+  "seal": "wire-tab",
   "name": "Tin Halo",
   "owner": "vesper",
   "owner_kind": "npc",
@@ -23,13 +24,16 @@
     {
       "id": "entry",
       "label": "Front door",
+      "drawing": "under-threshold",
       "pos": [
         0,
         1
       ],
       "lore": [
-        "lattice-halo-room-front-door"
+        "lattice-halo-room-front-door",
+        "lattice-halo-turn"
       ],
+      "insert": "scene-wet-rings",
       "neighbours": [
         "room-1",
         "room-2"
@@ -41,13 +45,16 @@
     {
       "id": "room-1",
       "label": "The Board",
+      "drawing": "under-board",
       "pos": [
         0,
         0
       ],
       "lore": [
-        "lattice-halo-room-the-board"
+        "lattice-halo-room-the-board",
+        "lattice-halo-pencil"
       ],
+      "insert": "scene-short-work",
       "neighbours": [
         "entry",
         "room-3"
@@ -59,6 +66,7 @@
     {
       "id": "room-2",
       "label": "Back bar",
+      "drawing": "under-backbar",
       "pos": [
         1,
         1
@@ -77,6 +85,7 @@
           "label": "Contract archive",
           "kind": "text",
           "asset": "lattice-halo-contract-archive",
+          "cover": "scene-wet-rings",
           "scope": "identity",
           "respawn_seconds": 0
         }
@@ -86,6 +95,7 @@
     {
       "id": "room-3",
       "label": "Back room",
+      "drawing": "under-backroom",
       "pos": [
         1,
         0

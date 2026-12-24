@@ -47,11 +47,17 @@ def test_game_6_4_flip_commits_before_object_and_trace(runners):
     spec = control_room(game, presence)
     zone = game.core.world.zones[spec.target.zone]
     obj = zone.objects[spec.target.object]
+    assert game.core.lattice.interlock.control_view(presence.core, spec)['trace_cost'] == 10
     flip(game, a)
+    assert any('+10 base trace' in entry['text'] for entry in a.session.log_ring)
     before_trace = presence.trace
     assert not obj.open and game.core.commerce.pending
     effects = game.commit_commerce()
     assert obj.open and presence.trace == before_trace+10
+    answer = "You feel the pull of two brass rods at once. +10 trace."
+    sound = "The Ledger doors click twice. Nobody turns a key."
+    assert [m["text"] for m in a.session.log_ring if m["text"] in (sound, answer)] == [answer]
+    assert [m["text"] for m in b.session.log_ring if m["text"] in (sound, answer)] == [sound]
     assert effects[0]["interlock_state"]["effects"]["lat-civic-ledger:hall-doors"]["expires"] > game.clock.now_utc().timestamp()
     assert any("Nobody" in line["text"] for f in game.frames_for(b) if f.type == "log" for line in f.data["lines"])
 
@@ -65,9 +71,13 @@ def test_game_6_4_failed_save_does_not_flip_or_charge_trace(runners):
     game.commit_commerce(error=True)
     assert not game.core.world.zones[spec.target.zone].objects[spec.target.object].open
     assert presence.trace == before
+    for client in (a, b):
+        assert not any(m["text"].startswith(spec.echo) for m in client.session.log_ring)
     flip(game, a)
     game.commit_commerce()
     assert game.core.world.zones[spec.target.zone].objects[spec.target.object].open
+    assert sum(m["text"].startswith(spec.echo[0]) for m in a.session.log_ring) == 1
+    assert sum(m["text"] == spec.echo[1] for m in b.session.log_ring) == 1
 
 
 def test_game_6_4_flip_interrupts_on_damage_and_cancel(runners):

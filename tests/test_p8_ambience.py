@@ -18,7 +18,7 @@ from tests.character_helpers import act, create, place
 from tests.harness import HeadlessServer
 
 ROW = 'sodium-row'
-TRAM = 'A tram goes over somewhere above the roofs. The puddles shiver.'
+TRAM = 'Feel that? You can tell which tram it is by the rings in your drink.'
 
 
 @pytest.fixture(scope='module')
@@ -137,6 +137,31 @@ def test_p8_bark_weights_pick_by_authored_weight(shipped):
     assert 300 < picks.count('common') < 400
 
 
+def test_the_regulars_share_a_repertoire_and_only_heard_lines_rotate(shipped) -> None:
+    node = shipped.dialogue['row-street-regular']
+    scheduler = BarkScheduler()
+    rng = amb.stream(ROW)
+    recent: list[str] = []
+    heard = set()
+    for i in range(40):
+        bark = scheduler.choose(node, i, rng, nearby=True, interacting=False, key=str(i))
+        assert bark and bark.text not in recent[-2:]
+        if i % 2:
+            scheduler.heard(node, bark)
+            recent.append(bark.text)
+            heard.add(bark.text)
+    assert len(heard) >= 5 and len(scheduler.recent[node.id]) == 2
+    # Authored, unequal odds retain their weight on later draws too.
+    mixed = replace(node, barks=(Bark('rare', 1, 1), Bark('common', 9, 1)))
+    taken = []
+    for i in range(400):
+        bark = scheduler.choose(mixed, i*10, rng, nearby=True, interacting=False, key='one')
+        assert bark
+        taken.append(bark.text)
+        scheduler.heard(mixed, bark)
+    assert 300 < taken.count('common') < 400
+
+
 def test_p8_a_talker_is_silent_while_anyone_talks_to_it(shipped):
     game = HeadlessServer(quiet(shipped), character_state={})
     client = caller(game, 1, (26, 6))
@@ -146,7 +171,7 @@ def test_p8_a_talker_is_silent_while_anyone_talks_to_it(shipped):
     assert game.core.dialogue.talking(actor.id)
     lines(game, client)
     heard = run(game, [client], 60)
-    assert not [line for _, line in heard[0] if line['kind'] == 'speech' and TRAM in line['text']]
+    assert not [line for _, line in heard[0] if line['kind'] == 'speech']
 
 
 def test_p8_covered_npc_barks_as_its_cover_until_it_reveals_itself(shipped):
@@ -208,6 +233,8 @@ def test_p8_ambience_only_where_authored_at_its_cadence(shipped):
     assert all(line['text'] in shipped.looks[ROW].ambient and line['role'] == 'log_ambient'
                and 'speaker' not in line for _, line in heard[0])
     assert len(times) >= 4
+    spoken = [line['text'] for _, line in heard[0] if line['kind'] == 'ambient']
+    assert all(a != b for a, b in zip(spoken, spoken[1:]))
     assert all(amb.AMBIENT_SECONDS <= b - a <= amb.AMBIENT_SECONDS + amb.AMBIENT_JITTER_SECONDS + 1
                for a, b in zip(times, times[1:]))
     assert not [line for _, line in heard[1] if line['kind'] == 'ambient']

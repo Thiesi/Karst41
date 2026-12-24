@@ -6,13 +6,14 @@ vi keymap jack-in is Ctrl-O (core.py:338, keymaps.json), so the row showed
 "J loan terminal 3s", and at 132x50 the legacy row also kept "Ctrl-O jack in
 …", because the #334 dedup compared against "J". The keys now come from the
 caller's keymap through `hints.resolve_keys`, the lookup the lessons and the
-journal use. Under the default keymap every row stays as it was
-(presentation lead's baseline on main 7a9cf307, #348 7303676547).
+journal use. The original renderer retains its main reference
+(7a9cf307, #348 7303676547). On the illustrated street the objective
+has its own line. Both actionable prices stay next to the caller's
+keys, including on wide screens.
 """
 
 from dataclasses import replace
 from pathlib import Path
-import tempfile
 
 import pytest
 
@@ -62,11 +63,14 @@ def at_the_latch(content, width, height, keymap):
 
 
 def hint_row(game, caller, raw, width, height, keymap, presentation) -> str:
-    folder = Path(tempfile.mkdtemp(prefix='s348-'))
+    folder = Path('.')
     info = DoorInfo(folder/'door_info.json', folder, raw, width, height, '256', 3600)
     model, terminal = Display(info, presentation=presentation), FakeTerminal(width, height)
-    model.selected_keymap = keymap  # The door's own selection, as its settings frame sets it.
-    game.frames_for(caller)
+    # Read the actual bindings from this session before the full view.
+    # Otherwise Q, I and the movement hints disappear from the test.
+    welcome = next(frame for frame in game.frames_for(caller) if frame.type == 'welcome')
+    model.receive(welcome, 0)
+    model.selected_keymap = keymap
     caller.session.needs_full_view = True
     game.step()
     now = game.clock.now_tick()/TICK_HZ
@@ -75,24 +79,25 @@ def hint_row(game, caller, raw, width, height, keymap, presentation) -> str:
     model.update(now, now)
     out, _ = model.render(now)
     terminal.write(out)
+    if presentation:
+        text = terminal.screen_text()
+        assert 'Release the parcel' in text or 'Release the' in text and 'parcel hatch' in text
     return terminal.screen_text().splitlines()[compute(width, height).hint.y][1:-1].rstrip()
 
 
 ROWS = {
-    # The default keymap: unchanged from main (presentation lead's baseline).
+    # Arrows. Both presentations keep the original two prices.
     (80, 24, 'arrows', False): 'Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s  ? help',
-    (80, 24, 'arrows', True): 'Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s  ? help',
+    (80, 24, 'arrows', True): 'E by hand 5s  J loan terminal 3s  F9 services  Q jobs  ? help  M W places',
     (132, 50, 'arrows', False): ('Next: Release the parcel hatch  E by hand 5s  J loan terminal 3s  ? help  Q jobs  '
                                  'F8 relays  F9 services'),
-    (132, 50, 'arrows', True): ('E hack Stairwell C parcel hatch  J jack in at Stairwell C loan terminal  ? help  '
-                                'Q jobs  F8 relays  F9 services'),
+    (132, 50, 'arrows', True): 'E by hand 5s  J loan terminal 3s  F9 services  Q jobs  ? help  M W places  I kit',
     # Vi: the J way is Ctrl-O, and the 132x50 legacy row no longer repeats the jack-in key.
     (80, 24, 'vi', False): 'Next: Release the parcel hatch  E by hand 5s  Ctrl-O loan terminal 3s  ? help',
-    (80, 24, 'vi', True): 'Next: Release the parcel hatch  E by hand 5s  Ctrl-O loan terminal 3s  ? help',
+    (80, 24, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  F9 services  q jobs  ? help  M W places',
     (132, 50, 'vi', False): ('Next: Release the parcel hatch  E by hand 5s  Ctrl-O loan terminal 3s  ? help  Q jobs  '
                              'F8 relays  F9 services'),
-    (132, 50, 'vi', True): ('E hack Stairwell C parcel hatch  Ctrl-O jack in at Stairwell C loan terminal  ? help  '
-                            'Q jobs  F8 relays  F9 services'),
+    (132, 50, 'vi', True): 'E by hand 5s  Ctrl-O loan terminal 3s  F9 services  q jobs  ? help  M W places  i kit',
 }
 
 

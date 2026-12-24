@@ -8,6 +8,95 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "other-side",
+      "text": "Show me your hand. Oh, that's a good one. Look. We're a pair.",
+      "when": [
+        "told bedside steady"
+      ],
+      "required": true
+    },
+    {
+      "id": "hand-under",
+      "text": "Wash up to the elbow. That's right. Back to the bed beside the vats. They're slippery as fish.",
+      "when": [
+        "told okafor ask-copy"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-high",
+      "text": "I have to remember to take a breath before I open your drawer. I always want to go on a little longer.",
+      "when": [
+        "told okafor leave-high"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-low",
+      "text": "The last note is a very good place to start. I have to be careful with it. I can lose a whole tea break that way.",
+      "when": [
+        "told okafor leave-low"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-carbon",
+      "text": "Someone came in yesterday with a complaint about a memory they did get. I may have to start a second drawer.",
+      "when": [
+        "told okafor leave-carbon"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-light",
+      "text": "All those lights down there. I can pick you out by the set of your shoulders.",
+      "when": [
+        "told okafor leave-light"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-water",
+      "text": "That gold on your shoulders. Anyone would think you could turn round and take it down.",
+      "when": [
+        "told okafor leave-water"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-palm",
+      "text": "I went to put my finger on the copy. Much easier to get it back this time.",
+      "when": [
+        "told okafor leave-palm"
+      ],
+      "required": true
+    },
+    {
+      "id": "kept-pay",
+      "text": "I file the wages upside down. You can have a whole drawer of them and never think to add them up.",
+      "when": [
+        "told okafor leave-pay"
+      ],
+      "required": true
+    },
+    {
+      "id": "letter-filed",
+      "text": "There. Under your own name. You can have ten numbers by the end of the week. There's one drawer here that doesn't use them.",
+      "when": [
+        "contract_stage vesper-night-envelope 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "after-letter",
+      "text": "Your envelope's dry. And you can stop trying to read the front of the drawer. It says SPARES. Least interesting word I could find.",
+      "when": [
+        "completed_contract vesper-night-envelope",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
       "id": "situation",
       "text": "Your day count's on the record. Keep an eye on it. Vantongeren does the speech; I do the walking.",
       "when": [
@@ -36,6 +125,84 @@
       "required": false
     },
     {
+      "id": "ask-property",
+      "text": "On paper? All of you. Try asking the paper to get you up in the morning. The days count even when you're away. Ninety. That bit I do like.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-drawer",
+      "text": "Letters. First payslips. The vats keep a copy of you. They don't keep a copy of the first thing you were proud of. Room for one. You keep the original.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-copy",
+      "text": "Back to the rail by the vats. Hand under the head. Spread your fingers. When they turn towards the sound of you, say your name.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "finger",
+      "text": "Here. See the little white half moon? That's your nail. I stood there a good five minutes with a cup of tea going cold in my other hand.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "answer",
+      "text": "I used to take my tea down and do that on my break. Did you feel them count your fingers?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-pay",
+      "text": "Here. You hold this end. There's a tiny tooth where it tears. See? Yours will always fit mine. Even if you come back in a different skin.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-palm",
+      "text": "That's a good one. Two hands on the same form. Here, you take this half. See that tooth in the tear? It'll find me for you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-water",
+      "text": "I used to take my lunch up there. You hold it up to that light. There. See where the hole goes through? One half each.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-light",
+      "text": "It looks different from the top. I always start at the bottom. Here, you keep this half. Only yours fits the tear.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-carbon",
+      "text": "Good. If they find it you'll want proof it was ever gone. Here, pull. See how the red circle tears? You keep that half.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-high",
+      "text": "Hold it there. I want to get the line the right length. There. See where it runs off the end of my half? Right onto yours.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-low",
+      "text": "There's your arrow. I can start all over again. Here, tear it through the middle of the circle. You keep that bit.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "leave-blank",
+      "text": "Plenty of time. I'll keep the space.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Up you get. Ask me about the clinic before you sit down. Nobody needs a speech from me as well.",
       "when": [],
@@ -57,6 +224,189 @@
       "hotkey": "w",
       "ref": "ask-way",
       "asks": "Where do I go now?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Am I really property?",
+      "hotkey": "r",
+      "ref": "ask-property",
+      "asks": "How much of me do they own?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Show her what you wrote",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "invite": "Show Okafor the line you wrote.",
+      "picture": "scene-spares",
+      "asks": "I'll be there for the next one.",
+      "when": [
+        "wrote vesper-night-drones witness",
+        "not_told okafor ask-copy"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "The drawer marked SPARES",
+      "hotkey": "d",
+      "ref": "ask-drawer",
+      "invite": "A drawer for spares. Ask what's in it.",
+      "picture": "scene-spares",
+      "asks": "What goes in there?",
+      "when": [
+        "finished_contract vesper-night-envelope",
+        "not_told okafor leave-pay",
+        "not_told okafor leave-palm",
+        "not_told okafor leave-water",
+        "not_told okafor leave-light",
+        "not_told okafor leave-carbon",
+        "not_told okafor leave-low",
+        "not_told okafor leave-high"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Ask about the hand on the sheet",
+      "hotkey": "g",
+      "ref": "finger",
+      "invite": "Ask whose hand you held.",
+      "asks": "Was it your finger I wouldn't let go of?",
+      "when": [
+        "copied lat-wake-hall decant-record",
+        "not_told okafor finger"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "I put a hand on the test glass.",
+      "hotkey": "t",
+      "ref": "answer",
+      "asks": "I put my hand against the one in the tank.",
+      "when": [
+        "told test-glass palm"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "p",
+      "label": "Copy the parcel pay slip",
+      "asks": "This one. Just a parcel. Look where it says paid. That's my name.",
+      "ref": "leave-pay",
+      "follow": "ask-drawer",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ],
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "The parcel wage, on file",
+        "caption": "You keep the wages. Bea keeps a copy of the slip under SPARES. You both have half a red circle. Only the torn edges will fit."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "h",
+      "label": "Copy the hand on the sheet",
+      "asks": "Before the name, there was this.",
+      "ref": "leave-palm",
+      "follow": "ask-drawer",
+      "when": [
+        "copied lat-wake-hall decant-record"
+      ],
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "Two hands, on file",
+        "caption": "Bea keeps a copy of your first grip on the world. You have half a red circle. Yours fits hers."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "f",
+      "label": "Copy the photograph at the fountain",
+      "asks": "See that bit of gold across my coat?",
+      "ref": "leave-water",
+      "follow": "ask-drawer",
+      "when": [
+        "told photographer water"
+      ],
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "A strip of the Ring, on file",
+        "caption": "Bea gets a little of the light off the fountain. You get half a ticket. The teeth of the tear fit those on her half."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "s",
+      "label": "Copy the photograph on the Stair",
+      "asks": "I like that you can see both lights.",
+      "ref": "leave-light",
+      "follow": "ask-drawer",
+      "when": [
+        "told photographer stair"
+      ],
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "The Neon Stair, on file",
+        "caption": "A copy under SPARES. Half a claim ticket in your hand. A long sharp point of paper splits the red circle in two."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Copy my missing memory form",
+      "asks": "I want a copy where they'll never look.",
+      "ref": "leave-carbon",
+      "follow": "ask-drawer",
+      "when": [
+        "told complaints missing"
+      ],
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "An absence, on file",
+        "caption": "The clerk has one copy. You have one. Bea keeps a third under SPARES. Your half of the ticket fits the rip in hers."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "u",
+      "label": "Copy my tune. It ends up high",
+      "ref": "leave-high",
+      "asks": "This one. I held it until I ran out of air.",
+      "when": [
+        "told row-choir-listener high"
+      ],
+      "follow": "ask-drawer",
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "A long note, on file",
+        "caption": "Bea keeps a copy of the tune. A line runs through the tear in your ticket. You can hold the last note as long as you like."
+      }
+    },
+    {
+      "kind": "tell",
+      "hotkey": "l",
+      "label": "Copy my tune. It comes back down",
+      "ref": "leave-low",
+      "asks": "My part is the bit that brings it back.",
+      "when": [
+        "told row-choir-listener low"
+      ],
+      "follow": "ask-drawer",
+      "keepsake": {
+        "picture": "scene-claim",
+        "title": "A round, on file",
+        "caption": "Your last note, back where you started. Bea copies the arrow too. One half of the circle each."
+      }
+    },
+    {
+      "kind": "ask",
+      "hotkey": "n",
+      "label": "Keep the space for later",
+      "asks": "Can I think about it?",
+      "ref": "leave-blank",
+      "follow": "ask-drawer",
       "when": []
     }
   ],

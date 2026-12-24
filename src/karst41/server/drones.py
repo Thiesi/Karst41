@@ -2,11 +2,13 @@
 
 from karst41.server.interaction import Interaction
 from copy import deepcopy
+from math import ceil
 from typing import Any, TYPE_CHECKING
 
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
-from karst41.server.npcs.behaviours import step_toward
+from karst41.server.npcs.behaviours import Route, route_toward, step_toward
+from karst41.server.world.movement import bearing, move
 from karst41.server.players import Player
 from karst41.server.drugs import detox_until
 from karst41.server.protocol import Frame
@@ -38,6 +40,8 @@ class Drones:
         self.pending_attacks: set[str] = set()
         self.pending_tools: set[str] = set()
         self.sim.scout_provider = self.scout
+        self.sim.yield_to_owner = self.yield_to_owner
+        self.detours: dict[str, Route] = {}
         self.lattice = progression.lattice
         if self.lattice:
             self.lattice.mobile_terminal = self.mobile_terminal
@@ -429,6 +433,44 @@ class Drones:
             self.progression.record_use(player.id,Use("drone_command","drones",f"medic:{iid}:{self.game.clock.now_utc().isoformat()}",
                 True,changed=True))
 
+    def yield_to_owner(self, body: Actor, drone: Actor, tick: int) -> bool:
+        """Only on a voluntary physical step, with two quiet bodies."""
+        if (not drone.behaviour.get("player_drone") or drone.owner != body.id
+                or drone.behaviour.get("mode") != "follow" or self.connected(drone)
+                or drone.behaviour.get("item") in self.pending
+                or self.controller_body(drone, acting=True) is not body
+                or any(a.stance != "normal" or a.behaviour.get("channel")
+                       or tick < a.cooldowns.get("combat", 0) for a in (drone, body))):
+            return False
+        zone = self.world.zones[body.zone]
+        safety = zone.safety_at(body.position)
+        return bool(safety != "open" and zone.safety_at(drone.position) == safety and
+                    not any(zone.tiles[zone.tile_id(a.position)].hazard for a in (drone, body)))
+
+    def follow(self, iid: str, drone: Actor, body: Actor, tick: int) -> None:
+        """Take the same corner as the controller, at ordinary walking speed.
+
+        A long diagonal used to separate a walking pair by a cell every
+        other tick. If a body cuts in or the controller sprints ahead,
+        use the ordinary bounded neighbourhood search to get round a wall.
+        """
+        previous = drone.behaviour.get("heel")
+        drone.behaviour["heel"] = body.position
+        if distance(body.position, drone.position) <= 1.5:
+            self.detours.pop(iid, None)
+            return
+        if tick < drone.cooldowns.get("move", 0):
+            return
+        zone = self.world.zones[drone.zone]
+        if (isinstance(previous, tuple) and previous != drone.position
+                and distance(previous, drone.position) <= 1.5
+                and move(drone, zone, bearing(drone.position, previous), tick)):
+            self.detours.pop(iid, None)
+            return
+        if iid not in self.detours and move(drone, zone, bearing(drone.position, body.position), tick):
+            return
+        route_toward(drone, zone, body.position, tick, self.detours.setdefault(iid, Route()))
+
     def relocate_follow(self, player: Player, iid: str, actor: Actor, body: Actor) -> None:
         if self.commerce.pending or iid in self.pending or body.zone is None:
             return
@@ -449,6 +491,8 @@ class Drones:
                 except ValueError:
                     return  # Retry next tick; never duplicate an occupied body.
                 actor.target = None
+                actor.behaviour.pop("heel", None)
+                self.detours.pop(iid, None)
                 self.progression.sync_actor(player)
         self.commerce.settle(player,{"progress":progress},items,self.commerce.caches,self.commerce.serial,committed)
 
@@ -476,6 +520,28 @@ class Drones:
         self.commerce.settle(player,{key:deepcopy(getattr(draft,key)) for key in
             ("progress","skills","attributes")},self.commerce.items,self.commerce.caches,self.commerce.serial,committed)
 
+    def link(self, player: Player, iid: str, drone: Actor | None) -> str:
+        """The owner's link, never a body position or an unseen target."""
+        if not drone:
+            if iid in self.records(player):
+                return "Waiting for room to deploy."
+            if len(self.records(player)) >= self.slots(player):
+                return "No free control slot."
+            return "Packed. Deploy on a free square beside you."
+        if self.connected(drone):
+            return "In use. A runner holds the cable."
+        if not self.in_range(player, drone):
+            return ("Out of range. It will try to catch up." if drone.behaviour.get("mode") == "follow"
+                    else "Out of range. Move closer to give orders.")
+        delay = ceil((drone.cooldowns.get("combat", 0) - self.game.clock.now_tick()) / TICK_HZ)
+        if delay > 0:
+            return f"In range. Recall in {delay}s if it stays quiet."
+        if drone.behaviour.get("mode") == "hold":
+            return "In range. Stays here if you leave."
+        if drone.behaviour.get("mode") == "follow":
+            return "In range. Walks with you. No sprint."
+        return "In range. Under orders."
+
     def view(self, session: Session) -> dict[str, Any]:
         player = self.game.players[session.player_id]
         ids = [iid for iid in player.inventory if self.game.content.items[self.commerce.items[iid].template].drone]
@@ -488,10 +554,12 @@ class Drones:
             template = self.game.content.items[item.template]
             actor = self.actors.get(iid)
             health = actor.health if actor else item.health if item.health is not None else template.drone.health
-            status = str(actor.behaviour["mode"]) if actor else "packed"
+            status = (str(actor.behaviour["mode"]) if actor else
+                      "waiting" if iid in self.records(player) else "packed")
             rows.append({"id":iid,"cells":[template.name,status,f"{health}/{template.drone.health}"]})
         cursor = min(self.menus[session.id],max(0,len(rows)-1))
         detail = f"Drone slots {len(self.records(player))}/{self.slots(player)}. Select a unit. Idle mode toggles earn no skill."
+        card = None
         if rows:
             item = self.commerce.items[rows[cursor]["id"]]
             template = self.game.content.items[item.template]
@@ -502,17 +570,36 @@ class Drones:
             actor = self.actors.get(rows[cursor]["id"])
             body = self.body(player)
             target = self.world.actors.get(body.target) if body else None
-            if actor and template.drone.attack and target:
+            order = ""
+            if actor and template.drone.attack and target and self.game.combat.visible(body, target):
                 if not self.game.combat.legal(actor,target):
                     status = "protected; no attack"
                 else:
                     marked = self.game.combat.would_mark(body, target, indirect=True)
                     status = "order marks you for 15 minutes" if marked else "order gives a two-second warning"
-                detail = f"Target {presentation.name(target, body, self.game.content)}: {status}.\n"+detail
+                order = f"Target {presentation.name(target, body, self.game.content)}: {status}."
+                detail = order + "\n" + detail
+            link = self.link(player, item.id, actor)
+            detail = link + "\n" + detail
+            unit = template.drone
+            mode, health = rows[cursor]["cells"][1:]
+            # A fitted tool can have a different magnitude from its stock label.
+            quality = quality_detail(template, item.quality).splitlines()
+            tool = unit.tool
+            if len(quality) > 1 and item.quality != 1:
+                tool = "Stock: " + tool + "\nFitted: " + "    ".join(quality[1:])
+            card = {"mode": "unit", "name": template.name, "art": template.illustration,
+                    "summary": f"Drone slots {len(self.records(player))}/{self.slots(player)}    /    {template.maker or 'Controls'}",
+                    "offer": f"Hull {health}    {mode.capitalize()}",
+                    "limit": f"Control range {unit.control_range}    {quality[0]}",
+                    "feed": link, "facts": tool.replace(";", "."),
+                    "note": order or "Recall keeps its health. Hold leaves it behind when you go.",
+                    "handling": template.handling}
         else:
             rows = [{"id":"none","cells":["You carry no drone."]}]
         details = "\n".join(line for paragraph in detail.split("\n") for line in wrapped(paragraph,52))
         return {**menu("DRONES",rows,cursor,details,"U deploy  R recall  F follow  H hold  T current target  Esc/B returns"),
+                **({"kit": card} if card else {}),
                 "actions":[{"key":key,"label":label} for key,label in
                     (("u","deploy"),("r","recall"),("f","follow"),("h","hold"),("t","target"))]}
 
@@ -609,8 +696,11 @@ class Drones:
                 if body and body.zone and body.zone != actor.zone and actor.behaviour.get("mode") == "follow":
                     self.relocate_follow(player,iid,actor,body)
                     continue
-                if body and body.zone == actor.zone and actor.behaviour.get("mode") == "follow" and distance(body.position,actor.position) > 1.5:
-                    step_toward(actor,self.world.zones[actor.zone],body.position,tick)
+                if body and body.zone == actor.zone and actor.behaviour.get("mode") == "follow":
+                    self.follow(iid, actor, body, tick)
+                else:
+                    actor.behaviour.pop("heel", None)
+                    self.detours.pop(iid, None)
                 self.attack(player,iid,actor,tick)
                 self.objective(player,iid,actor,tick)
                 self.tool(player,iid,actor,tick)
@@ -622,6 +712,8 @@ class Drones:
         for iid,actor in tuple(self.actors.items()):
             if actor.owner not in self.game.players or iid not in self.commerce.items:
                 self.world.leave(actor); self.actors.pop(iid,None)
+        for iid in self.detours.keys() - self.actors.keys():
+            self.detours.pop(iid)
         for sid in tuple(self.menus):
             session = self.game.sessions.active.get(sid)
             if session is None or session.closed or not self.commerce.ready(session):

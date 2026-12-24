@@ -3,6 +3,8 @@
 Game design 4, 5.3, 5.4 and 7.3. No I/O or wall-clock reads occur here.
 """
 
+from karst41.hints import binding_name, keymap_named
+from karst41.server.combat import hymnal, reprint
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from collections import deque
@@ -14,8 +16,8 @@ from collections.abc import Callable
 
 from karst41.content.schema import HymnTemplate, WeaponBlock
 from karst41.server.commerce import Commerce
-from karst41.server.inventory import Inventory
-from karst41.server.items import ItemInstance, make_item
+from karst41.server.inventory import Inventory, quick_item
+from karst41.server.items import ItemInstance, make_item, protection
 from karst41.server.loop import TickContext
 from karst41.server.players import Player
 from karst41.server.progression import Grant
@@ -25,7 +27,6 @@ from karst41.server.danger import TRAINING
 from karst41.server.sessions import Session
 from karst41.server.skills import Use
 from karst41.server.quality import value as quality_value, damage_multiplier
-from karst41.server.wake import menu
 from karst41.server.world.actors import Actor
 from karst41.server.views import presentation
 from karst41.server.world.sight import line, sees_actor, visible_tiles, line_of_sight, sight_radius, detection_limit
@@ -53,6 +54,7 @@ class Combat:
         self.npc_death_hook: Callable[[Actor, Actor], None] = lambda source, target: None
         self.npc_armour: Callable[[Actor, str], int] = lambda actor, kind: 0
         self.relation_provider: Callable[[Actor, Actor], str] | None = None
+        self.clearing_street: Callable[[str, str | None], bool] = lambda player, zone: False
         self.cover_relation_provider: Callable[[Actor, Actor, bool], str | None] = lambda viewer, target, nearby: None
         self.training_provider: Callable[[Player, Actor, int], None] = lambda player, actor, tick: None
         # S48c1b (game design 17, canon #238): the hall training pistol, held
@@ -63,6 +65,9 @@ class Combat:
         self.crew_together: Callable[[str, str], bool] = lambda one, other: False
         self.ability_effect: Callable[[Player, HymnTemplate], dict[str, Any]] = lambda player, ability: dict(ability.effect)
         self.sim.target_provider = self.target_view
+        self.sim.sight_clock = self.sight_stamp
+        self.sim.sight_provider = self.sight
+        self.sim.personal_sign = self.recovery_sign
         self.sim.cover_relation_provider = self.presented_relation
         self.sim.pvp_provider = self.pvp_eligible
         self.game.combat = self
@@ -185,17 +190,34 @@ class Combat:
             return line_of_sight(zone, actor.position, target.position)
         return sees_actor(actor, target, visible_tiles(actor, zone, radius), radius)
 
-    def select(self, actor: Actor, backwards: bool = False) -> None:
-        candidates = sorted((a for a in self.world.zones[actor.zone].actors.values()
-            if a is not actor and a.stance not in ("down", "dead") and self.visible(actor, a)
-            and not (a.behaviour.get("training") and a.behaviour.get("inert"))),
-            key=lambda a:(self.presented_relation(actor, a)!="hostile",
-                          rules.distance(actor.position, a.position), a.id))
-        ids = [a.id for a in candidates]
+    @staticmethod
+    def selectable(other: Actor) -> bool:
+        return (other.stance not in ("down", "dead")
+                and not (other.behaviour.get("training") and other.behaviour.get("inert")))
+
+    def select(self, actor: Actor, backwards: bool = False, *, fighting: bool = False) -> bool:
+        """Return whether this press restricted the list to visible threats."""
+        # Game 5.3. Never walk off the end of a flight of drones onto a
+        # bystander just because ten seconds have elapsed between shots.
+        # Disposition is public TARGET information, including under cover.
+        candidates = sorted(
+            (self.presented_relation(actor, other) != "hostile",
+             rules.distance(actor.position, other.position), other.id)
+            for other in self.world.zones[actor.zone].actors.values()
+            if other is not actor and self.selectable(other) and self.visible(actor, other)
+        )
+        if backwards:
+            actor.behaviour.pop("threat_cycle", None)
+        threats_only = not backwards and (
+            fighting or actor.behaviour.get("threat_cycle") or any(not safe for safe, _, _ in candidates)
+            or self.clearing_street(actor.id, actor.zone)
+        )
+        ids = [aid for safe, _, aid in candidates if not threats_only or not safe]
         if not ids: actor.target = None
         elif actor.target not in ids: actor.target = ids[-1 if backwards else 0]
         else: actor.target = ids[(ids.index(actor.target) + (-1 if backwards else 1)) % len(ids)]
         self.world.zones[actor.zone].revision += 1
+        return threats_only
 
     def cover(self, source: Actor, target: Actor) -> int:
         zone = self.world.zones[target.zone]
@@ -248,7 +270,7 @@ class Combat:
         truce_warning = f"Truce: {self.content.factions[keeper].short} answers" if keeper else ""
         if len(truce_warning) > TARGET_WARNING_WIDTH:
             truce_warning = truce_warning.removeprefix("Truce: ")
-        return {"id":target.id, "name":presentation.name(target, actor, self.content), "handle":target.handle,
+        view = {"id":target.id, "name":presentation.name(target, actor, self.content), "handle":target.handle,
             "faction": shown_class.title() if hidden or neutral_npc else target.faction or "Freelance",
             "class": shown_class, "jacked": target.stance == "jacked",
             "name_role": presentation.role(target, actor, self.content, legacy_role),
@@ -260,15 +282,159 @@ class Combat:
             "warning":"Protected" if not self.legal(actor,target) else "Obscured; no clear shot" if obscured
                 else "Firing marks you" if self.would_mark(actor, target,
                     indirect=bool(target.behaviour.get("player_drone"))) else truce_warning}
+        # S42. Only the current line of sight can put a machine in the
+        # sights. Never supply its drawing from a relay or through a wall.
+        if (not hidden and not obscured and not view["warning"] and view["relation"] == "hostile"):
+            view.update(self.study(actor, target))
+        return view
 
-    def warn(self, source: Actor, target: Actor, tick: int) -> bool:
+    def study(self, actor: Actor, target: Actor) -> dict[str, Any]:
+        """Only for an unmasked, visible hostile. Its retreat is a tell in
+        our own fight. No target, health threshold or tether on the wire.
+        """
+        look = self.content.looks.get(actor.zone)
+        sight = look.sights.get(target.behaviour.get("template")) if look and target.kind == "npc" else None
+        if not sight:
+            return {}
+        pose, motion = sight.level, ""
+        if self.falling_back(actor, target):
+            if self.game.npcs.leashed(target):
+                pose, motion = sight.cornered, "STANDS FAST"
+            else:
+                pose, motion = sight.retreat, "FLEEING"
+        return {"pose": pose.id, "sheet": sight.sheets[pose.id], "motion": motion}
+
+    @staticmethod
+    def falling_back(actor: Actor, target: Actor) -> bool:
+        return bool(target.kind == "npc" and target.target == actor.id
+                    and target.behaviour.get("state") == "flee"
+                    and target.behaviour.get("powered") is not False
+                    and not target.behaviour.get("interlock_diversion"))
+
+    def sight_time(self, actor: Actor, tick: int) -> tuple[bool, int, int, int, bool]:
+        """Only this body's clocks (game 5.3). No opponent timer on the wire."""
+        fighting = tick < actor.cooldowns.get("combat", 0)
+        knock = max(0, ceil(actor.cooldowns.get("knockdown", 0) - tick))
+        cycle = max(0, ceil(actor.cooldowns.get("weapon", 0) - tick))
+        raised = self.warnings.get((actor.id, actor.target)) if actor.target else None
+        # -1 is an untouched pair. -2 means only the other body's *private*
+        # exchange clock could keep it raised. Never use that clock for a cue.
+        wait = -1
+        if raised is not None:
+            elapsed = tick - raised
+            if not fighting and elapsed > rules.ticks(rules.COMBAT_SECONDS) and actor.id not in self.training_arms:
+                wait = -2
+            else:
+                wait = max(0, rules.ticks(rules.WARNING_SECONDS) - elapsed)
+        return fighting, knock, cycle, wait, actor.id in self.casts
+
+    def sight_stamp(self, actor: Actor, tick: int) -> object:
+        player = self.game.players.get(actor.id)
+        return (self.sight_time(actor, tick),
+                self.patch_wait(player) if player and player.progress.get("item_cooldowns") else 0)
+
+    def patch_wait(self, player: Player) -> int:
+        patch = self.content.items.get("con_sablier_patch")
+        if not patch or not patch.consumable:
+            return 0
+        until = player.progress.get("item_cooldowns", {}).get(patch.consumable.cooldown_class, 0)
+        return max(0, ceil(until - self.now())) if until else 0
+
+    def patch_on_one(self, player: Player, actor: Actor) -> bool:
+        if player.progress.get("quick_abilities", {}).get("1") or any(e.get("hush") for e in actor.effects):
+            return False
+        iid = self.quick_item(player, "1")
+        item = self.commerce.items.get(iid) if iid else None
+        return bool(item and item.template == "con_sablier_patch" and item.stack > 0)
+
+    def quick_item(self, player: Player, slot: str) -> str | None:
+        return quick_item(player, slot, self.commerce.items)
+
+    def sight(self, actor: Actor, session: Session, body: dict[str, Any], tick: int) -> dict[str, str] | None:
+        """A street sight may refer only to a target that made this very view."""
+        player = self.game.players.get(actor.id)
+        target = body.get("target")
+        fighting, knock, cycle, wait, casting = self.sight_time(actor, tick)
+        if not player or not (target or fighting or any(n.get("relation") == "!" for n in body.get("nearby", ()))):
+            return None
+        bindings = getattr(keymap_named(self.content.keymaps, session.keymap_id), "bindings", {})
+
+        def key(action: str, label: str) -> str:
+            return binding_name(bindings[action]) + " " + label if bindings.get(action) else ""
+
+        equipped = self.weapon(player)
+        weapon = equipped[1] if equipped else None
+        ammo = None
+        if weapon and weapon.ammo and actor.id not in self.training_arms:
+            ammo = sum(item.stack for i in player.inventory if (item := self.commerce.items.get(i))
+                       and item.owner == actor.id and item.template == weapon.ammo)
+        spread = weapon and (weapon.cone or weapon.targets > 1)
+        # A scouting feed does not extend the sight. NEARBY marks a
+        # pursuer. Tab uses the disposition shown when picked (S42).
+        threats = fighting or actor.behaviour.get("threat_cycle") or any(
+            self.selectable(other) and self.presented_relation(actor, other) == "hostile"
+            for entry in body.get("actors", ())
+            if entry["id"] != actor.id and not entry.get("relay")
+            and (other := self.world.actors.get(entry["id"])) is not None
+        ) or self.clearing_street(actor.id, actor.zone)
+        use = key("target_next", "threats" if threats else "target")
+        tip = ""
+        if knock:
+            tip = f"Down {knock * rules.TICK_SECONDS:.1f}s"
+        elif not target:
+            pass
+        elif target["protected"] or target["warning"].startswith("Obscured"):
+            tip = target["warning"]
+        elif not weapon:
+            tip = key("inventory", "equip a weapon")
+        elif casting:
+            tip = "Casting"
+        elif ammo == 0:
+            tip = "Out of ammo"
+        elif weapon.melee and actor.stamina < weapon.stamina:
+            tip = "Low stamina"
+        elif rules.distance(actor.position, self.world.actors[target["id"]].position) > self.reach(weapon):
+            tip = f"Too far / {self.reach(weapon):g} m max"
+        elif max(wait, cycle):
+            delay = max(wait, cycle) * rules.TICK_SECONDS
+            tip = f"Hold {delay:.1f}s" if wait > 0 else f"Ready in {delay:.1f}s"
+        elif wait == -1:
+            tip = key("fire", "raise weapon")
+        elif wait == -2:
+            tip = key("fire", "ready/strike" if weapon.melee else "aim/fire")
+        else:
+            tip = key("fire", "strike" if weapon.melee else "fire")
+        patch = ""
+        if self.patch_on_one(player, actor):
+            delay = self.patch_wait(player)
+            patch = f"Patch in {delay}s" if delay else key("quick_1", "patch")
+        cues = [tip, "Spread" if spread and target else "", use,
+                patch,
+                "Esc clear" if target else "", key("target_prev", "all") if threats else "",
+                key("weapon_cycle", "weapon"), key("abilities", "abilities"), key("help", "help")]
+        note = actor.behaviour.get("last_shot")
+        result = ""
+        if (target and cycle and isinstance(note, tuple)
+                and note[:2] == (target["id"], actor.cooldowns.get("weapon"))):
+            result = note[2]
+        return {"action": tip or use, "keys": "  ".join(filter(None, cues)),
+                "rounds": "" if ammo is None else str(ammo),
+                **({"outcome": result} if result else {})}
+
+    @staticmethod
+    def reach(weapon: WeaponBlock) -> float:
+        return 1.5 if weapon.melee else weapon.range
+
+    def warn(self, source: Actor, target: Actor, tick: int, *, action: str = "fire") -> bool:
         self.reveal(source, target)
         key = source.id, target.id
         private_training = source.behaviour.get("training") or target.behaviour.get("training")
         if key not in self.warnings or (not private_training and tick-self.warnings[key] > rules.ticks(rules.COMBAT_SECONDS)
                 and tick>=max(source.cooldowns.get("combat",0),target.cooldowns.get("combat",0))):
             self.warnings[key] = tick
-            self.log(source, "You raise your weapon. Fire again after two seconds; the target can move to safety.", True, about=target)
+            ready = "You take a breath." if action == "cast" else "You raise your weapon."
+            self.log(source, f"{ready} You can {action} in {rules.WARNING_SECONDS}s. "
+                     "The target can still get clear.", True, about=target)
             self.log(target, source.name + " raises a weapon at you. Move to cover or safety.", True, about=source)
             return False
         return tick >= self.warnings[key] + rules.ticks(rules.WARNING_SECONDS)
@@ -370,6 +536,16 @@ class Combat:
         target = self.world.actors.get(requested or actor.target)
         if (not target or target.stance in ("down","dead") or not self.visible(actor,target)
                 or (target.behaviour.get("training") and target.behaviour.get("inert"))):
+            # The cable has already taken the only pistol a numbered Wake
+            # can have. Typematic F must not bury the outcome of the lesson.
+            if (not requested and not actor.target and self.game.unread(pid)
+                    and player.progress.get("wake_combat") in ("done", "skipped")):
+                return
+            # The fight already shows the next-target key. Typematic
+            # fire over a lost target must not bury the last outcome or
+            # pick a new body for the caller (including via the queue).
+            if tick < actor.cooldowns.get("combat", 0):
+                return
             self.log(actor,"Select a visible target with Tab."); return
         if not self.legal(actor,target):
             self.log(actor,self.game.crews.text("friendly_fire") if self.crew_together(actor.id, target.id) else "Protected: you cannot harm that body.",True)
@@ -378,12 +554,13 @@ class Combat:
         equipped = self.weapon(player)
         if not equipped: self.log(actor,"Equip a weapon first."); return
         item, weapon = equipped
-        range_ = 1.5 if weapon.melee else weapon.range
+        range_ = self.reach(weapon)
         distance = rules.distance(actor.position,target.position)
         if distance > range_ or not line_of_sight(self.world.zones[actor.zone],actor.position,target.position):
             self.log(actor,"Out of range or line of sight."); return
         targets = self.weapon_targets(actor,target,weapon)
-        warned = [self.warn(actor,other,tick) for other in targets]
+        warned = [self.warn(actor, other, tick, action="strike" if weapon.melee else "fire")
+                  for other in targets]
         if not all(warned): return
         if weapon.melee and actor.stamina < weapon.stamina: self.log(actor,"You need stamina."); return
         training = item.id.startswith("training:")
@@ -407,10 +584,14 @@ class Combat:
         def resolved(success: bool) -> None:
             if not success: self.log(actor,"The shot did not settle. Try again.",True); return
             if actor.stance in ("down","dead","sleeper") or actor.zone is None: return
-            if actor.zone == "vatside-wake-hall":
+            # The private pistol is recorded at the roll. A cancelled
+            # queued shot must not leave a mark on the strip.
+            if not training and actor.zone == "vatside-wake-hall":
                 self.game.lesson(player, "fired", True)
             actor.cooldowns["weapon"] = rules.cooldown_deadline(self.clock.now_tick(), seconds,
                                                                actor.cooldowns.get("weapon", 0))
+            if actor.stance == "stealth":
+                self.log(actor, "Your attack breaks stealth.")
             actor.stance = "normal"
             if weapon.melee: actor.stamina -= weapon.stamina
             # The queue can outlive an input frame. Recheck physical safety at impact.
@@ -503,6 +684,22 @@ class Combat:
         hit = roll < chance
         viewer = self.world.actors.get(source.owner or '', source) if source.behaviour.get('player_drone') else source
         label = presentation.name(target, viewer, self.content)
+        if (target.behaviour.get("training") and target.owner == source.id
+                and source.id in self.training_arms and source.id in self.game.players):
+            self.game.lesson(self.game.players[source.id], "fired", True, shot_hit=hit)
+        if source.kind == "player" and source.target == target.id:
+            # One ephemeral result per trigger. A burst which lands a
+            # hit keeps it. Do not copy the roll or enemy timers into
+            # the display. This expires with our own weapon cycle.
+            deadline = source.cooldowns.get("weapon", 0)
+            last = source.behaviour.get("last_shot")
+            landed = hit or last == (target.id, deadline, "Hit")
+            source.behaviour["last_shot"] = (target.id, deadline, "Hit" if landed else "Miss")
+            # After the last shot, a pause to read the outcome must not
+            # turn the same keystrokes against a neighbour. Only the
+            # disclosed disposition counts. Training has its own exit.
+            if not target.behaviour.get("training") and self.presented_relation(source, target) == "hostile":
+                source.behaviour["threat_cycle"] = True
         self.log(source,f"{'Hit' if hit else 'Miss'}: {label}." + (f" Roll {roll:.1f}, hit {chance:.1f}%, cover {self.cover(source,target)}." if source.id in self.verbose else ""), about=target)
         if not hit: return
         amount = rules.damage(weapon.damage*quality,skill,self.armour(target,weapon.damage_type),weapon.melee)
@@ -597,11 +794,18 @@ class Combat:
     def _apply_damage(self, source: Actor | None, target: Actor, amount: int, shock: float,
                       source_id: str, source_name: str, training: bool, damage_type: str = "") -> None:
         responsible = self.world.actors.get(source.behaviour.get("interlock_initiator"), source) if source else None
-        target.health = max(1 if training else 0,target.health-amount)
+        before = target.health
+        target.health = max(1 if training else 0, before - amount)
         target.shock = min(100,target.shock+amount/2+shock)
         target.cooldowns["last_hit"] = self.clock.now_tick()
         target.behaviour["hit_serial"] = int(target.behaviour.get("hit_serial",0))+1
-        self.log(target,f"{source_name} hits you for {amount}.",True, about=source)
+        if training and target.health == 1:
+            lost = before - target.health
+            hit = f"hits you for {lost}" if lost else "hits"
+            text = f"{source_name} {hit}. The safety holds at 1 HP."
+        else:
+            text = f"{source_name} hits you for {amount}."
+        self.log(target, text, True, about=source)
         self.casts.pop(target.id,None)
         if target.shock >= rules.SHOCK_KNOCK:
             if damage_type == "dissonance" and target.modifiers.get("dissonance_knockdown_immune"):
@@ -628,7 +832,7 @@ class Combat:
                 controller = self.game.progression.controller(responsible) if responsible is not None else None
                 self.game.players[target.id].progress["combat"] = {"stage":"down", "until":self.now()+rules.DOWN_SECONDS,
                     "killer":controller.id if controller else source_id}
-                self.log(target,"You are down. A nearby ally can press E to pick you up.",True)
+                self.log(target,"You are down. A crew member beside you can press E to pick you up.",True)
             else:
                 if source is not None:
                     self.npc_death_hook(responsible, target)
@@ -653,25 +857,32 @@ class Combat:
     def next_serial(self) -> int:
         return max(self.commerce.serial,max((int(i.rsplit(":",1)[-1]) for i in self.commerce.items),default=0))
 
+    def recovery_sign(self, session: Session) -> tuple[int, int, str, str] | None:
+        player = self.game.players.get(session.player_id)
+        actor = self.actor(player) if player else None
+        return reprint.way(self.world, actor, player, self.now()) if player and actor else None
+
     def die(self, player: Player, actor: Actor) -> None:
         if player.id in self.pending_deaths or self.commerce.pending: return
         progress = deepcopy(player.progress)
         state = progress["combat"]
-        state.update(stage="dead",until=self.now()+rules.DECANT_SECONDS)
+        fallen_at = self.now()
+        state.update(stage="dead", until=fallen_at + rules.DECANT_SECONDS)
         inventory,equipment,items,caches = list(player.inventory),dict(player.equipment),deepcopy(self.commerce.items),deepcopy(self.commerce.caches)
         serial = self.next_serial()+1
         zone = self.world.zones[player.zone]
         if zone.allows_hostile(player.tile):
-            dropped = [iid for iid in inventory if not items[iid].secured and not items[iid].bound
-                and iid not in player.implants.values() and not items[iid].template.startswith("story_")]
+            dropped = [iid for iid in inventory if not protection(player, items[iid])]
             if dropped:
                 cid = f"{player.origin}:cache:{serial}"
-                caches[cid] = {"zone":player.zone,"tile":list(player.tile),"items":dropped,"expires":self.now()+rules.CACHE_SECONDS,
-                    "victim":player.id,"killer":state.get("killer"),"private_until":self.now()+rules.LOOT_PRIVATE_SECONDS}
+                caches[cid] = {"zone":player.zone,"tile":list(player.tile),"items":dropped,"expires":fallen_at+rules.CACHE_SECONDS,
+                    "victim":player.id,"killer":state.get("killer"),"private_until":fallen_at+rules.LOOT_PRIVATE_SECONDS}
                 for iid in dropped: items[iid].owner = cid; inventory.remove(iid)
                 equipment = {s:i for s,i in equipment.items() if i not in dropped}
         hand,debt,xp,charge = rules.clone_settlement(player.chits_hand,player.grade,player.xp,character.grade_threshold(player.grade),player.clone_debt)
         state["charge"] = charge
+        progress["last_decant"] = reprint.receipt(player, fallen_at, charge, player.chits_hand - hand,
+                                                   debt, player.xp - xp, len(player.inventory) - len(inventory))
         # S44: the death's own durable patch clears the keeper's answer,
         # online or offline, and keeps the respawn line across a restart.
         settled = self.keeper_settles(player)
@@ -831,6 +1042,8 @@ class Combat:
         obj = self.world.zones[actor.zone].objects.get(target)
         if not obj or obj.spec.kind!="vat" or max(abs(actor.x-obj.spec.tile[0]),abs(actor.y-obj.spec.tile[1]))>1:
             self.log(actor,"Move next to a public vat for recovery supplies."); return
+        if label := obj.spec.params.get("look"):
+            self.log(actor, str(label))
         draft,items,serial = self.recovery_items(player)
         if draft.inventory==player.inventory:
             self.log(actor,"You already carry usable recovery supplies."); return
@@ -862,10 +1075,7 @@ class Combat:
         return True
 
     def unlocked(self, player: Player, ability: HymnTemplate) -> bool:
-        mods = self.game.progression.modifiers(player)
-        tier = mods.bonus("hymn_tier" if ability.kind == "hymn" else "dissonance_tier")
-        return player.archetype == "cantor" and tier >= ability.tier and (not ability.requires_one_of
-            or bool(mods.installed_templates.intersection(ability.requires_one_of)))
+        return hymnal.unlocked(player, self.game.progression.modifiers(player), ability)
 
     def cast(self, player: Player, actor: Actor, aid: str) -> None:
         ability = self.content.hymns.get(aid)
@@ -880,11 +1090,11 @@ class Combat:
                 self.refused_hook(actor, target)
                 raise ValueError("Choose an unprotected visible target.")
             if rules.distance(actor.position,target.position)>rules.ABILITY_RANGE: raise ValueError("Out of ability range.")
-            if not self.warn(actor,target,tick): return
+            if not self.warn(actor, target, tick, action="cast"): return
             self.mark(actor,target)
-        self.casts[player.id] = {"ability":aid,"until":tick+rules.ticks(rules.action_seconds(ability.cast_seconds*actor.modifiers.get("cantor_cast_multiplier", 1),actor.shock)),
+        self.casts[player.id] = {"ability": aid, "until": tick + hymnal.duration(actor, ability),
             "tile":actor.position,"zone":actor.zone,"target":target.id,"last_hit":actor.cooldowns.get("last_hit")}
-        self.log(actor,"You begin "+ability.name+".")
+        self.log(actor, hymnal.verse(f"You begin {ability.name}.", ability))
 
     def complete_cast(self, actor: Actor, cast: dict[str,Any]) -> None:
         if self.commerce.pending:
@@ -909,9 +1119,9 @@ class Combat:
         effect = self.ability_effect(player, ability)
         recipients = [target]
         if ability.kind == "hymn":
-            recipients = [a for a in self.allies_provider(actor) if a.zone==actor.zone
-                and rules.distance(actor.position,a.position)<=max(rules.ABILITY_RANGE, actor.modifiers.get("hymn_radius", 0))
-                    +actor.modifiers.get('hymn_radius_bonus', 0)]
+            reach = hymnal.radius(actor)
+            recipients = [a for a in self.allies_provider(actor) if a.zone == actor.zone
+                          and rules.distance(actor.position, a.position) <= reach]
         if effect.get("revive"):
             recipients = [a for a in recipients if a.stance=="down"][:1]
             if not recipients:
@@ -937,10 +1147,17 @@ class Combat:
             if ongoing:
                 other.effects.append({"kind":ability.id,"source":actor.id,"until_tick":self.clock.now_tick()+rules.ticks(float(effect.get("seconds",0))),
                     "next_tick":self.clock.now_tick()+10,**ongoing,"scale":factor,"use_receipt":receipt})
-            restored |= other.health > before_health or other.shock < before_shock
-            if other.id in self.game.players: self.remember(self.game.players[other.id],other)
+            changed = other.health > before_health or other.shock < before_shock
+            restored |= changed
+            if other.id in self.game.players:
+                self.remember(self.game.players[other.id], other)
+                # Only a recipient can hear the answer. No extra scan,
+                # name, origin or report of who was in range.
+                if (other is not actor and ability.kind == "hymn" and ability.refrain
+                        and (changed or ongoing)):
+                    self.log(other, hymnal.verse(f"{ability.name} reaches you.", ability, answer=True))
         actor.cooldowns["ability:"+ability.id] = self.clock.now_tick()+rules.ticks(ability.cooldown_seconds)
-        self.log(actor,ability.name+" settles.")
+        self.log(actor, hymnal.verse(ability.name + " settles.", ability, answer=True))
         self.remember(player,actor)
         self.world.zones[actor.zone].revision += 1
         if ability.kind == "hymn" and restored:
@@ -966,7 +1183,7 @@ class Combat:
             for other in self.world.zones[actor.zone].actors.values():
                 if other is not actor and self.can_pickup(actor, other):
                     return Interaction(Focus(other.id, presentation.name(other, actor, self.content), 'pick up'),
-                                       other, other.position, other.id)
+                                       other, other.position, other.id, kind='rescue')
             vat = next((o for o in self.world.zones[actor.zone].objects.values() if o.spec.kind == 'vat'
                 and max(abs(actor.x-o.spec.tile[0]), abs(actor.y-o.spec.tile[1])) <= 1), None)
             if vat:
@@ -999,17 +1216,44 @@ class Combat:
                     if hotkey in tuple("12345"):
                         player.progress.setdefault("quick_abilities",{})[hotkey] = aid
                         player.equipment.pop("quick"+hotkey,None)
-                        self.remember(player,actor); self.log(actor,"Ability bound to "+hotkey+".")
+                        self.remember(player, actor)
+                        self.log(actor, f"{self.content.hymns[aid].name} bound to {hotkey}.")
+                    elif wait := hymnal.wait_seconds(actor, aid, tick):
+                        self.commerce.toast(session, f"{self.content.hymns[aid].name} needs another {wait}s.")
+                    elif player.id in self.casts:
+                        self.commerce.toast(session, "Finish the note you started.")
                     else:
-                        self.close_menu(session); self.cast(player,actor,aid)
+                        self.close_menu(session)
+                        self.cast(player, actor, aid)
                 return True
             if session.id in self.game.screens or session.id in self.sim.maps or session.id in self.commerce.menus or session.id in self.commerce.prompts: return False
-            if action in ("target_next","target_prev"): self.select(actor,action == "target_prev"); return True
-            if action == "target_clear": actor.target = None; self.world.zones[actor.zone].revision += 1; return True
+            if action in ("target_next", "target_prev"):
+                previous = action == "target_prev"
+                threats_only = self.select(actor, previous, fighting=tick < actor.cooldowns.get("combat", 0))
+                if not actor.target and threats_only:
+                    keys = table.get("bindings", {}).get("target_prev")
+                    hint = f" {binding_name(keys)} selects anyone." if keys else ""
+                    self.log(actor, "No threats in sight." + hint)
+                return True
+            if action == "target_clear":
+                actor.target = None
+                self.world.zones[actor.zone].revision += 1
+                return True
             if action == "fire":
                 target = args.get("target")
                 if target is not None and not isinstance(target,str): raise ValueError("Choose a target.")
-                self.commerce.enqueue_player(lambda:self.fire(player.id,target)); return True
+                # A pending save must never turn a second press into a shot
+                # at the *next* selection. A typed, named shot stays named.
+                selected = actor.target
+
+                def fire_selected() -> None:
+                    if target:
+                        self.fire(player.id, target)
+                    elif self.actor(player) is actor and actor.target == selected:
+                        self.fire(player.id, selected)
+
+                self.commerce.enqueue_player(fire_selected)
+                return True
             if name == "combat_log_verbose":
                 if actor.id in self.verbose: self.verbose.remove(actor.id)
                 else: self.verbose.add(actor.id)
@@ -1027,9 +1271,19 @@ class Combat:
                 if aid: self.cast(player,actor,aid)
                 else:
                     if any(e.get("hush") for e in actor.effects): raise ValueError("You cannot use consumables yet.")
-                    iid = player.equipment.get("quick"+slot)
-                    if not iid and slot == "1": iid = next((i for i in player.inventory if self.commerce.items[i].template == "con_sablier_patch"),None)
-                    if iid: self.commerce.propose(session,"inv.use",{"item":iid})
+                    iid = self.quick_item(player, slot)
+                    if iid:
+                        item = self.commerce.items.get(iid)
+                        template = self.content.items.get(item.template) if item else None
+                        dose = template.consumable if template else None
+                        if (actor.health >= actor.health_max and dose and not dose.use_seconds
+                                and dose.effects.keys() == {'health'} and dose.effects['health'] > 0):
+                            # A number can follow a map key. Do not spend
+                            # the emergency heal or start a cooldown.
+                            self.commerce.toast(session, 'Full health. You keep the '+template.name+'.',
+                                                confirmation=True)
+                        else:
+                            self.commerce.propose(session, "inv.use", {"item": iid})
                 return True
             if action == "weapon_cycle" or name == "weapon_select":
                 slots = [s for s in ("weapon_main","weapon_side","melee") if s in player.equipment]
@@ -1039,8 +1293,14 @@ class Combat:
                 player.progress["weapon_slot"] = selected; self.remember(player,actor); self.world.zones[actor.zone].revision += 1; return True
             if name == "stance" or action == "stealth":
                 if player.archetype != "ghost": raise ValueError("Stealth stance requires Ghost.")
-                actor.stance = "normal" if actor.stance == "stealth" else "stealth"
-                self.world.zones[actor.zone].revision += 1; return True
+                if actor.stance == "stealth":
+                    actor.stance = "normal"
+                    self.log(actor, "Stealth off. You straighten up.")
+                else:
+                    actor.stance = "stealth"
+                    self.log(actor, "Stealth on. You cover the print on your wrist. Up close they can see you.")
+                self.world.zones[actor.zone].revision += 1
+                return True
             if action == "interact" or key in ("e","E") or name == "pickup":
                 # pickup is also a typed intent; its selection is the E query.
                 choice = interaction or self.interaction(session, Frame('intent', {'name': 'interact'}))
@@ -1111,9 +1371,7 @@ class Combat:
                 if session:
                     self.game.screens.pop(session.id,None)
                     self.commerce.menus.pop(session.id,None)
-                    self.sim.external_views[session.id] = "dead",{"title":"DOWN" if state["stage"]=="down" else "SABLIER DECANT",
-                        "seconds_left":max(0,ceil(state["until"]-now)),"lines":[f"{max(0,ceil(state['until']-now))} seconds.",
-                            *self.content.text["dead-screen"].body.splitlines(),f"Clone charge {state.get('charge',0)}. Debt owed {player.clone_debt}."],"hint":"Your log remains below. Ctrl-X leaves; the timer continues.","clear_prompt":True}
+                    self.sim.external_views[session.id] = "dead", reprint.page(player, state, session, self.content, now)
                 continue
             if actor.zone:
                 self.training_provider(player,actor,tick)
@@ -1146,10 +1404,12 @@ class Combat:
             if session is None or session.closed:
                 self.menus.pop(sid);self.sim.external_views.pop(sid,None);continue
             player = self.game.players[session.player_id]
-            rows = [{"id":a.id,"cells":[a.name,f"T{a.tier}","ready" if self.unlocked(player,a) else "locked"]} for a in self.content.hymns.values()]
-            if rows:
-                ability = self.content.hymns[rows[cursor]["id"]]
-                self.sim.external_views[sid] = "menu",{**menu("ABILITIES",rows,cursor,ability.description,"Enter uses  1-5 binds  Esc/B returns"),"actions":[{"key":k,"label":"bind "+k} for k in "12345"]}
+            actor = self.actor(player)
+            if actor and self.content.hymns:
+                page = hymnal.page(player, actor, self.game.progression.modifiers(player),
+                                   Inventory(self.commerce.items, self.content.items),
+                                   self.content.hymns, cursor, tick, player.id in self.casts)
+                self.sim.external_views[sid] = "menu", page
 
     def heal(self, actor: Actor, amount: int, healer: str = "", receipt: str = "") -> None:
         if actor.stance not in ("down","dead"):

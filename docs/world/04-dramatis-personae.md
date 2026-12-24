@@ -1017,13 +1017,18 @@ slice change:
 | Condition | Meaning |
 |---|---|
 | `first_meeting` | player has never interacted with this talker |
+| `met TALKER` / `not_met TALKER` (experiment) | this character has or has not recorded a meeting with the specified speaker |
 | `grade_below N` / `grade_at_least N` | character grade |
+| `hurt` | the caller's current body has less than full health |
+| `reprinted` | the caller has a settled replacement receipt from the vat |
 | `is_wake` | `legal_at` unset; grade protection is a separate check |
 | `standing_below FACTION N` / `standing_at_least FACTION N` | standing with a faction |
 | `member_of FACTION` / `not_member_of FACTION` | membership |
 | `enemy_of_me` | player's faction is hostile to the talker's in the relations matrix |
 | `marked` / `not_marked` | Marked state |
 | `has_contract SLUG` / `contract_stage SLUG N` / `completed_contract SLUG` | contract state |
+| `finished_contract SLUG` | all steps complete or already paid |
+| `no_share SLUG` | crew finished, no personal wage due on this open copy |
 | `has_item SLUG` | carrying an item |
 | `season_stage STAGE` | `open`, `level_open`, `finale_done` |
 | `chronicle_choice SEASON OPTION` | what a past season's finale recorded |

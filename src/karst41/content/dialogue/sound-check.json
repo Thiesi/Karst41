@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "id": "sound-check",
+  "name": "Stage intercom",
+  "title": "One working earphone",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "match",
+      "text": "Still have that note? A Choir listener at the Quarter Tone will know what to do. Third bar up the Row.",
+      "when": [
+        "told sound-check hum",
+        "not_told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "sung",
+      "text": "Did it make a pattern? You can hear it all over the city but the glasses only do that at the Quarter Tone.",
+      "when": [
+        "told row-choir-listener glass"
+      ],
+      "required": true
+    },
+    {
+      "id": "loud",
+      "text": "Wait. I've cut the amp. Hear how the loose strings sing to each other? You could take that with you.",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
+      "id": "practice",
+      "text": "I can't give you the last one. Make it up. Try it on your friend at the Quarter Tone. Third bar up the Row.",
+      "when": [
+        "told sound-check pitch",
+        "not_told row-choir-listener high",
+        "not_told row-choir-listener low",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "pitch",
+      "text": "Put the cup to your ear. A low note makes the paper shake. Then a high one. Take those two to the Quarter Tone. You choose the third.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tape",
+      "text": "Water first. Then the wounded. Then the load. The drum stops. A small voice, close to the microphone. Again, Mum.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Load. A string rings. The drum cuts out. Again, Mum. A breath as the needle lifts.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "wax",
+      "text": "A guide. Sang it here and walked back out to the Landing. Try the Ferrymen's radio at the Tin Halo. It's on the little table.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "first-set",
+      "text": "My shadow pays a second rent. My shadow earns a wage. My shadow takes the evening car. I never see the change.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "room",
+      "text": "Across the street in the Quarter Tone. If the drummer's still drinking when you get there, tell her we've started.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "echo",
+      "text": "Same child again? I've left it cued up. You can hear one of the strings still going when the singing stops.",
+      "when": [
+        "told field-set ending"
+      ],
+      "required": true
+    },
+    {
+      "id": "heard",
+      "text": "Want the last bar again? The Ferrymen keep a set on the table at the Halo. They might want to know what's on this.",
+      "when": [
+        "told sound-check tape"
+      ],
+      "required": true
+    },
+    {
+      "id": "query",
+      "text": "They still play that one outside? Here. Brass button. Hold the cup to your ear. I'll give you the whole count.",
+      "when": [
+        "told field-set count"
+      ],
+      "required": true
+    },
+    {
+      "id": "hum",
+      "text": "Open your mouth a little. Yes. Close it. Good. You can hum it now. Take it to a Choir listener at the Quarter Tone. Third bar on the Row.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Mind the cable. The audience gets the bass. This little earphone gets the rest. You want a song?",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Play the road count",
+      "hotkey": "s",
+      "ref": "tape",
+      "asks": "The one on the brass button. Right to the end.",
+      "when": [
+        "not_told sound-check tape"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Play those last seconds again",
+      "hotkey": "r",
+      "ref": "again",
+      "asks": "Just the end this time.",
+      "when": [
+        "told sound-check tape"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Who's on the recording?",
+      "hotkey": "w",
+      "ref": "wax",
+      "asks": "Who's on the recording?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What opens the set?",
+      "hotkey": "a",
+      "ref": "first-set",
+      "asks": "What opens the set?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where's the rest of the band?",
+      "hotkey": "h",
+      "ref": "room",
+      "asks": "Where's the rest of the band?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Learn the note in the strings",
+      "hotkey": "l",
+      "ref": "hum",
+      "asks": "Show me how to keep it.",
+      "when": [
+        "event_active choir-surge",
+        "not_told sound-check hum"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "p",
+      "label": "The low note on the wire",
+      "ref": "pitch",
+      "asks": "Can you give me a note I can carry?",
+      "when": [
+        "told row-choir-listener back",
+        "not_told sound-check pitch",
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Tap the glass twice",
+      "ref": "pitch",
+      "asks": "Like this?",
+      "when": [
+        "told quarter-feed knock",
+        "not_told row-choir-listener back",
+        "not_told sound-check pitch",
+        "not_marked"
+      ]
+    }
+  ],
+  "barks": []
+}

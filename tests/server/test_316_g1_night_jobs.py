@@ -14,7 +14,7 @@ from random import Random
 
 import pytest
 
-from karst41.content.loader import load_content
+from karst41.content.loader import ContentTree, load_content
 from karst41.content.validate import validate
 from karst41.server.contract_engine import COMPLETED
 from karst41.server.contracts.engine import Fact
@@ -31,7 +31,7 @@ ENVELOPE, LEDGER, DRONES = 'vesper-night-envelope', 'vesper-night-ledger', 'vesp
 ITEM = 'story_vesper_envelope'
 OKAFOR = "That's Vesper's hand on the front. Give it here before it gets wet."
 RECEIPTS = {ENVELOPE: 'Okafor files the envelope without opening it. The drawer it goes in is nearly empty.',
-            LEDGER: "The Halo's line has one ration keyed twice, a minute apart. A clerk's thumb, not a plot.",
+            LEDGER: "A thumb mark beside the Halo. You follow the white nick in it down to the next line.",
             DRONES: 'The last drone stops mid-notice. The paper says FINAL in three places.'}
 ROOMS = {'r-entry': "The city's front counter, down here. Everyone's on file. Nobody's waiting.", 'r-foyer': "Where the city checks who's asking before it answers.", 'r-records': 'Every ration the city ever counted, line by line, name by name.', 'r-cache': "The Ledger's petty cash. Even the city keeps a drawer.", 'r-hall-panel': 'The hall doors upstairs, from underneath.'}
 AFTER = {'stairwell-c-oduya': "No notices this morning. I'd frame the quiet if I could.",
@@ -180,6 +180,73 @@ def test_g1_entering_the_ledger_records_logs_its_receipt(content):
     assert lines[receipt+1] == (COMPLETED, 'system'), lines
 
 
+def test_only_the_runner_who_files_the_line_gets_the_counterfoil(content):
+    """§5.5.4. Share a room and a source without sharing a receipt."""
+    from tests.lattice.test_engine import intent, jack
+    from tests.lattice.test_encounters import room
+
+    game, reader, owner, pid = caller_after_first_thing(content, 0)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, reader, owner, pid, LEDGER)
+    second = game.connect({'user_id': 2, 'handle': 'Mica', 'node_name': 'G1'})
+    create(game, second, archetype=0, card='none', name='Mica')
+    lat = game.core.lattice
+
+    def document(client, p):
+        kind, body = lat.encounters.view(client.session, p, lat.view(client.session, p))
+        assert kind == "lattice"
+        return body
+
+    def visit(client):
+        place(game, client, 'core-plaza', (30 if client is reader else 56, 5))
+        presence = jack(game, client)
+        presence.cell = 'lat-core-c14'
+        intent(game, client, 'lat.enter', core='lat-civic-ledger')
+        room(game, client, 'r-foyer')
+        assert 'exhibit' not in document(client, presence)
+        room(game, client, 'r-records')
+        game.commit_commerce()
+        return presence
+
+    other = visit(second)
+    p = visit(reader)
+    assert other.instance == p.instance and other.room == p.room == 'r-records'
+    assert owner.state.engine.instances[iid].state == 'complete'
+    text = ['TIN HALO     CHIT      ISSUE', '14.06        00416     1 BOWL',
+            '14.07        00416     1 BOWL', 'Queries  /  Civic Hall Annex']
+    seen = document(reader, p)
+    assert seen['exhibit'] == text
+    assert 'exhibit' not in document(second, other)
+    assert 'halo-tally' not in owner.state.journal.get(second.session.player_id, {})
+    assert owner.state.journal[pid]['halo-tally']['asset'] == 'lattice-halo-tally'
+    assert not owner.exhibit(pid, p, 'r-foyer')
+    assert all(not data.get('recorded') for data in seen['room']['data'])
+    # Opening E changes the presentation, not the right to see the receipt.
+    for client, presence, filed in ((reader, p, True), (second, other, False)):
+        intent(game, client, 'interact')
+        kind, panel = lat.encounters.view(client.session, presence, lat.view(client.session, presence))
+        assert kind == 'menu' and panel['circuit']['page'] == 'room'
+        assert (panel['circuit'].get('exhibit') == text) is filed
+        assert ('00416' in str(panel)) is filed
+
+
+def test_failed_ledger_write_leaves_neither_a_claim_nor_an_excerpt(content):
+    from types import SimpleNamespace
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    p = SimpleNamespace(core='lat-civic-ledger', room='r-records', player_id=pid, descent=None)
+    owner.entered(p)
+    assert not owner.exhibit(pid, p, p.room)
+    game.commit_commerce(error=True)
+    assert not owner.exhibit(pid, p, p.room)
+    assert 'halo-tally' not in owner.state.journal.get(pid, {})
+    assert owner.state.engine.instances[iid].state == 'active'
+    owner.entered(p)
+    game.commit_commerce()
+    assert owner.exhibit(pid, p, p.room)
+
+
 def test_g1_the_third_drone_down_logs_its_receipt(content):
     game, client, owner, pid = caller_after_first_thing(content)
     owner.state.engine.completed[pid].update({ENVELOPE, LEDGER})
@@ -192,12 +259,23 @@ def test_g1_the_third_drone_down_logs_its_receipt(content):
     drones = sorted((a for a in game.core.world.actors.values() if a.behaviour.get('mission') == iid), key=lambda a: a.id)
     assert len(drones) == 3
     before = len(client.session.log_ring)
+    first, second = content.contracts[DRONES].tallies['clear']
+    # Nothing has counted if the kill failed to stick.
+    drones[0].health = 0
+    game.core.npcs.died(me, drones[0])
+    assert not owner.state.engine.instances[iid].stages[0].counts
+    game.commit_commerce(error=True)
+    assert (first, 'place') not in log(client)[before:]
+    assert not owner.state.engine.instances[iid].stages[0].counts
     for index, drone in enumerate(drones):
         drone.health = 0
         game.core.npcs.died(me, drone)
         game.commit_commerce()
         if index < 2:
             assert RECEIPTS[DRONES] not in [text for text, _ in log(client)[before:]]
+            assert log(client)[before:].count((first, 'place')) == 1
+            assert log(client)[before:].count((second, 'place')) == index
+            assert not client.session.pace
     wait_out_the_pace(game, client)
     assert owner.state.engine.instances[iid].state == 'complete'
     lines = log(client)[before:]
@@ -218,8 +296,17 @@ def test_g1_the_civic_ledger_is_a_floor_plan_with_its_place_lines(content):
 def test_g1_stairwell_c_remembers_the_drones(content):
     for slug, text in AFTER.items():
         talker = content.dialogue[slug]
-        first = talker.lines[0]
-        assert (first.text, first.when) == (text, ('completed_contract '+DRONES,))
+        before_pay = Facts(awaiting_pay=frozenset({DRONES}), met=frozenset({slug}))
+        if slug == 'stairwell-c-oduya':
+            assert talker.lines[0].when == ('told stairwell-c-oduya three',)
+            assert talker.lines[1].when == ('told stairwell-c-oduya kettle',)
+            assert talker.lines[2].when == ('told stairwell-c-oduya ask-copy',)
+            assert "catch on my door" in evaluate(talker, before_pay, Random(0)).text
+            assert talker.lines[3].when == ('told stairwell-c-oduya paid-up',)
+            assert (talker.lines[4].text, talker.lines[4].when) == (text, ('completed_contract '+DRONES,))
+        else:
+            assert (talker.lines[0].text, talker.lines[0].when) == (text, ('finished_contract '+DRONES,))
+            assert evaluate(talker, before_pay, Random(0)).text == text
         done = Facts(completed=frozenset({'vesper-first-thing', DRONES}), met=frozenset({slug}))
         assert evaluate(talker, done, Random(0)).text == text
         assert evaluate(talker, Facts(completed=frozenset({'vesper-first-thing'}), met=frozenset({slug})), Random(0)).text != text
@@ -301,18 +388,27 @@ def said(content, **facts) -> str:
     return evaluate(content.dialogue['vesper'], Facts(met=frozenset({'vesper'}), **facts), Random(0)).text
 
 
+DUE = {
+    ENVELOPE: "You gave it to her? Did you see where she put it? Come on. Turn it in on the board. I'll show you my copy.",
+    LEDGER: "Two entries? Here. Get your pay off the board. Let me dry a bit of the bar so you can show me.",
+    DRONES: "There's something here for you. Two things, counting the money. Turn it in on the board, sweetheart.",
+}
+
+
 @pytest.mark.parametrize('job', [ENVELOPE, LEDGER, DRONES])
-def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_at_turn_in(content, job):
+def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_invites_settlement_at_turn_in(content, job):
     """Ruling B (creative lead's check 7463698107 §1): while the job's work is open
     she says its line, over the hook a Halo run or the forecast would bring; with
-    the work done and the job held for turn-in, her page falls through to
-    `first-done`. Live: the dialogue runtime's facts at each point."""
+    the work done and held for turn-in the experimental branch has a personal
+    invitation in place of the old forecast prompt. Check the original prompt
+    with only the first job paid, then each new invitation through live facts."""
     done = frozenset({'vesper-first-thing'})
     run = {'lat-tin-halo': {'at': 1.0, 'traced': False, 'took': 'nothing', 'said': False}}
+    assert said(content, completed=done) == FIRST_DONE
     for stage in WORK[job]:
         assert said(content, completed=done, contracts={job: stage}) == in_hand(job, stage)
         assert said(content, completed=done, contracts={job: stage}, core_runs=run, got_forecast=True) == in_hand(job, stage)
-    assert said(content, completed=done, contracts={job: len(WORK[job])}) == FIRST_DONE
+    assert said(content, completed=done, contracts={job: len(WORK[job])}) == DUE[job]
     game, client, owner, pid = caller_after_first_thing(content)
     completed = owner.state.engine.completed[pid]
     for earlier in (ENVELOPE, LEDGER, DRONES)[:(ENVELOPE, LEDGER, DRONES).index(job)]:
@@ -324,7 +420,7 @@ def test_g1_vesper_says_the_in_hand_line_while_the_work_is_open_and_first_done_a
     assert page() == IN_HAND[job]
     instance = owner.state.engine.instances[iid]
     instance.index, instance.state = len(instance.stages), 'complete'  # The work done, not yet turned in.
-    assert page() == FIRST_DONE
+    assert page() == DUE[job]
 
 
 def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_her_next_line_lights_the_mark_once(content):
@@ -368,3 +464,82 @@ def test_g1_vesper_says_take_this_as_she_hands_over_the_envelope_and_her_next_li
     game.core.dialogue.close(client.session)
     game.step(2)
     assert not vesper_mark(game, client)  # Heard: once only.
+
+
+def test_public_jack_is_a_street_lead_and_never_completes_the_ledger(content: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].add(ENVELOPE)
+    iid = take(game, client, owner, pid, LEDGER)
+    # The job exists on the street before its room can be visited.
+    place(game, client, 'sodium-tin-halo', (10, 12))
+    context = owner.game.sim.views[client.session.id]
+    local = context.previous['body']['objective']
+    assert local['place'] == 'Halo market board'
+    assert local['marks'][0][:2] == [9, 14] and not local['route']
+    # The market sign is public. Reaching it never pays for a visit.
+    place(game, client, 'sodium-tin-halo', (8, 14))
+    halo = context.previous['body']
+    assert halo['jack_focus']['id'] == 'halo-market-board'
+    assert halo['objective']['place'] == 'Halo market board'
+    assert halo['objective']['marks'][0][:2] == [9, 14] and not halo['objective']['route']
+    actor = owner.world.actors[pid]
+    instance = owner.state.engine.instances[iid]
+    assert owner.guide(instance, instance.stages[0], actor, {}).place == 'Halo market board'
+    place(game, client, 'sodium-tin-halo', (9, 6))
+    assert context.previous['body']['objective']['marks'] == local['marks']
+    place(game, client, 'sodium-row', (16, 5))
+    assert context.previous['body']['objective']['route'] == 'Meridian Plaza'
+    place(game, client, 'core-plaza', (80, 31))
+    street = context.previous['body']
+    assert street['objective']['place'] == 'Public jack 4'
+    assert street['objective']['marks'][0][:2] == [80, 30]
+    assert street['jack_focus']['id'] == 'plaza-public-4'
+    assert owner.state.engine.instances[iid].state == 'active'
+    assert not owner.state.engine.instances[iid].stages[0].counts
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_walk_to_the_public_jack_in_the_room_without_connecting(content: ContentTree, size: tuple[int, int]) -> None:
+    from tests.world.test_on_foot import Reader
+
+    r = Reader(content, 'sodium-tin-halo', (34, 11), size=size, residents=True)
+    owner = r.game.core.contracts
+    owner.state.engine.completed.setdefault(r.actor.id, set()).update({'vesper-first-thing', ENVELOPE})
+    iid = take(r.game, r.client, owner, r.actor.id, LEDGER)
+    r.session.needs_full_view = True
+    r.advance()
+    assert r.display.body['objective']['marks'][0][:2] == [9, 14]
+    r.go('.')
+    assert r.avatar.walking
+    for _ in range(160):
+        r.advance()
+        if not r.avatar.walking:
+            break
+    assert not r.avatar.walking and not r.avatar.travel
+    assert r.actor.zone == 'sodium-tin-halo' and r.display.body['jack_focus']['id'] == 'halo-market-board'
+    assert 'J jack in' in r.screen()
+    assert r.actor.id not in r.game.core.lattice.presences
+    assert owner.state.engine.instances[iid].state == 'active'
+    r.go('j')
+    r.advance()
+    assert r.actor.id in r.game.core.lattice.presences
+
+
+def test_unseen_drones_have_only_the_published_office_address(content: ContentTree) -> None:
+    game, client, owner, pid = caller_after_first_thing(content)
+    owner.state.engine.completed[pid].update({ENVELOPE, LEDGER})
+    iid = take(game, client, owner, pid, DRONES)
+    place(game, client, 'terraces-blocks', (45, 3))
+    owner.scenes.reconcile()
+    game.step(2)
+    body = owner.game.sim.views[client.session.id].previous['body']
+    assert body['objective']['place'] == 'Letting office'
+    assert body['objective']['marks'][0][:2] == [103, 10]
+    instance = owner.state.engine.instances[iid]
+    stage = instance.stages[0]
+    target = owner.scenes.unit(instance, stage, 0)
+    drone = game.core.world.actors[target]
+    actor = game.core.world.actors[pid]
+    guide = owner.guide(instance, stage, actor, {'actors': []})
+    assert guide.marks == ((103, 10),)
+    assert owner.guide(instance, stage, actor, {'actors': [{'id': target}]}).marks == (drone.position,)

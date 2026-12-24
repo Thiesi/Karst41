@@ -34,10 +34,34 @@ class Style:
                 codes.extend((48 if background else 38, 5, value))
         return ("\x1b[" + ";".join(map(str, codes)) + "m").encode("ascii")
 
+    def after(self, old: "Style | None") -> bytes:
+        """Only change the ink when both ends agree on every attribute.
+
+        Each draw starts with a reset. Keep the 16-colour convention
+        (bold is also the high foreground bit) entirely in sgr().
+        """
+        if old is None or old.tier != self.tier or self.tier == '16' or old.attrs != self.attrs:
+            return self.sgr()
+        if self.bg == old.bg:
+            value, code = self.fg, 38
+        elif self.fg == old.fg:
+            value, code = self.bg, 48
+        else:
+            return self.sgr()
+        if isinstance(value, tuple):
+            red, green, blue = value
+            return f"\x1b[{code};2;{red};{green};{blue}m".encode("ascii")
+        return f"\x1b[{code};5;{value}m".encode("ascii")
+
 
 class Palette:
-    def __init__(self, data: dict[str, Any], tier: str = "256", variant: str = "default") -> None:
-        self.roles = data.get("roles", {})
+    def __init__(self, data: dict[str, Any], tier: str = "256", variant: str = "default",
+                 *, classic: bool = False) -> None:
+        roles = data.get("roles", {})
+        # Opting out of the illustrated door also keeps the original terminal
+        # background and reading colours. Never edit the welcome in place.
+        self.roles = ({k: roles.get("classic_" + k, v) for k, v in roles.items()
+                       if k != "ui_paper"} if classic else roles)
         self.tier = tier
         self.variant = variant if variant in ("default", "deutan", "protan") else "default"
         self.styles: dict[tuple[str, bool] | tuple[str, bool, str], Style] = {}
@@ -53,7 +77,9 @@ class Palette:
         if key in self.styles:
             return self.styles[key]
         color = self.colour(role, 7)
-        back = self.colour(bg, 0) if bg else 0
+        # A caller's ANSI black can be a mid-grey. Give reading surfaces
+        # an explicit ground on terminals with a colour cube.
+        back = self.colour(bg or "ui_paper", 0)
         # Terminal UI 1: backgrounds at 16 colours are restricted to 0-7.
         if self.tier == '16' and isinstance(back, int) and back > 7:
             back = 0

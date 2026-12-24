@@ -10,7 +10,7 @@
       "id": "haskell-drones-done",
       "text": "Three, was it? I'd have got one.",
       "when": [
-        "completed_contract vesper-night-drones"
+        "finished_contract vesper-night-drones"
       ],
       "required": true
     },
@@ -47,12 +47,63 @@
       "required": true
     },
     {
+      "id": "ask-count",
+      "text": "Count. Empty cars out, full cars in. Sometimes at home I get halfway through my dinner and I know how many peas there were.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "driver",
+      "text": "I always leave the driver. Look. Roll the last one onto the rim. Right to the edge. That's the driver going home.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "peace",
+      "text": "I tried that. Counted the strokes. But the bit after, when I put the spoon down. I remember how quiet it was.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "haskell-default",
       "text": "I tried holding the latch. Got to four and my shift started.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "What do you do on shift?",
+      "hotkey": "f",
+      "ref": "ask-count",
+      "asks": "What do you do on shift?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "hotkey": "d",
+      "label": "Tell Haskell about the driver",
+      "ref": "driver",
+      "asks": "I made a tram out of the peas. I ate the driver last.",
+      "when": [
+        "told lobby-host tram",
+        "not_told stairwell-c-haskell driver"
+      ],
+      "invite": "Tell Haskell about the little tram."
+    },
+    {
+      "kind": "tell",
+      "hotkey": "m",
+      "label": "Ask Haskell about counting",
+      "ref": "peace",
+      "asks": "I mashed mine. Did that ever work for you?",
+      "when": [
+        "told lobby-host mash",
+        "not_told stairwell-c-haskell peace"
+      ],
+      "invite": "Tell Haskell about your supper."
+    }
+  ],
   "barks": []
 }

@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "stall",
+  "name": "Noodle cook",
+  "title": "The hooks under the counter",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "sixty-three",
+      "text": "Sixty-three. Her mum boils the bones here. Tell the collector we've got the little girl's glove? Staff rounds on the map.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "punch",
+      "text": "R for rounds on the map. The punch goes up and down this floor. Look for it at Lost property or over by Three.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "hours",
+      "text": "First car to last car. I go home and someone puts in a clean set of bones. The broth stays.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "fold",
+      "text": "The little girl puts both gloves on to eat. Can barely hold the spoon. Won't take them off.",
+      "when": [
+        "told hub-collector hook"
+      ],
+      "required": true
+    },
+    {
+      "id": "ready",
+      "text": "Left glove. Grey. Sixty-three. Can you catch the collector for me? I've got both hands in soup.",
+      "when": [
+        "told stall sixty-three"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Bag under the counter, elbow on top. Mind the grey glove. Takes half an hour to dry a glove in here.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Hold the bowl like this. There. You can feel a tram coming before the bell goes.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "vendor",
+      "ref": "hub-bowls",
+      "label": "Order a bowl",
+      "hotkey": "o",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Read the number on the glove",
+      "hotkey": "s",
+      "ref": "sixty-three",
+      "asks": "Is that a shift number on the thumb?",
+      "when": [
+        "not_told stall sixty-three"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How do I catch the collector?",
+      "hotkey": "c",
+      "ref": "punch",
+      "asks": "How do I catch the collector?",
+      "when": ["told stall sixty-three", "not_told hub-collector hook"]
+    },
+    {
+      "kind": "ask",
+      "label": "How long do the bones boil?",
+      "hotkey": "h",
+      "ref": "hours",
+      "asks": "How long do the bones boil?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Hold it by the rim, love.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Bowl back under the shutter if you're running.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Three wants the short noodles. She's on the clock.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Lids for the ride. Don't tell the porter I gave you one.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the spoon in. Stops the skin forming.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

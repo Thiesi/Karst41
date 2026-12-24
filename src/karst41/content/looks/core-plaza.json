@@ -1,204 +1,140 @@
 {
   "schema": 1,
   "id": "core-plaza",
+  "map_cell": [1, 2],
+  "map_note": "A white fork in the pavement. Follow the sound of the fountain.",
+  "song": [
+    "The loudspeakers find the same low note.",
+    "The fountain grille sings under your heels."
+  ],
   "theme": "core-street",
   "regions": [
-    {
-      "theme": "core-lane",
-      "rect": [
-        1,
-        1,
-        88,
-        3
-      ]
-    },
-    {
-      "theme": "core-lane",
-      "rect": [
-        1,
-        35,
-        88,
-        4
-      ]
-    },
-    {
-      "theme": "core-paving",
-      "rect": [
-        30,
-        9,
-        30,
-        19
-      ]
-    },
-    {
-      "theme": "core-lamp",
-      "circle": [
-        36,
-        13,
-        3
-      ]
-    },
-    {
-      "theme": "core-lamp",
-      "circle": [
-        54,
-        13,
-        3
-      ]
-    },
-    {
-      "theme": "core-rim",
-      "rect": [
-        39,
-        13,
-        12,
-        11
-      ]
-    },
-    {
-      "theme": "core-water",
-      "rect": [
-        40,
-        14,
-        10,
-        9
-      ]
-    }
+    {"theme": "core-lane", "rect": [1, 1, 88, 3]},
+    {"theme": "core-lane", "rect": [1, 35, 88, 4]},
+    {"theme": "core-paving", "rect": [30, 9, 30, 19]},
+    {"theme": "core-lamp", "circle": [36, 13, 3]},
+    {"theme": "core-lamp", "circle": [54, 13, 3]},
+    {"theme": "core-rim", "rect": [39, 13, 12, 11]},
+    {"theme": "core-water", "rect": [40, 14, 10, 9]},
+    {"rect": [4, 5, 12, 2], "theme": "core-paving"},
+    {"rect": [62, 28, 12, 4], "theme": "core-paving"},
+    {"rect": [1, 30, 12, 6], "theme": "core-lane"},
+    {"rect": [61, 10, 3, 17], "theme": "core-lane"},
+    {"rect": [58, 33, 8, 2], "theme": "sodium-door-pink"},
+    {"rect": [73, 5, 10, 2], "theme": "core-paving"},
+    {"rect": [25, 4, 34, 4], "theme": "core-lane"},
+    {"rect": [76, 12, 11, 17], "theme": "core-paving"},
+    {"rect": [15, 28, 8, 5], "theme": "core-paving"},
+    {"rect": [53, 32, 4, 3], "theme": "sodium-door-pink"},
+    {"rect": [68, 32, 4, 3], "theme": "sodium-door-pink"},
+    {"rect": [30, 33, 8, 2], "theme": "core-lane"}
   ],
   "signs": [
-    {
-      "at": [
-        4,
-        0
-      ],
-      "text": " KESTREL BANK ",
-      "role": "thing_sign_amber"
-    },
-    {
-      "at": [
-        24,
-        0
-      ],
-      "text": " CIVIC AUTHORITY ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        44,
-        0
-      ],
-      "text": " NOODLES ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        55,
-        0
-      ],
-      "text": " TICKETS ",
-      "role": "thing_sign_green"
-    },
-    {
-      "at": [
-        67,
-        0
-      ],
-      "text": " OSTROM SHOWROOM ",
-      "role": "thing_sign_cyan"
-    },
-    {
-      "at": [
-        24,
-        39
-      ],
-      "text": " PRECINCT ",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        55,
-        39
-      ],
-      "text": " NEON STAIR ",
-      "role": "thing_sign_pink"
-    }
+    {"at": [4, 0], "text": " KESTREL BANK ", "role": "thing_sign_amber"},
+    {"at": [24, 0], "text": " CIVIC AUTHORITY ", "role": "thing_sign_blue"},
+    {"at": [67, 0], "text": " OSTROM SHOWROOM ", "role": "thing_sign_cyan"},
+    {"at": [24, 39], "text": " PRECINCT ", "role": "thing_sign_blue"},
+    {"at": [55, 39], "text": " NEON STAIR ", "role": "thing_sign_pink"},
+    {"at": [44, 0], "text": " EXCHANGE ", "role": "thing_sign_cyan"},
+    {"at": [55, 0], "text": " FOUNTAIN ", "role": "thing_sign_blue"},
+    {"at": [80, 39], "text": " BLOCKS ", "role": "thing_sign_amber"},
+    {"at": [1, 39], "text": " TRAMS ", "role": "thing_sign_green"}
   ],
   "marks": [
-    {
-      "line": [
-        [
-          1,
-          4
-        ],
-        [
-          88,
-          4
-        ]
-      ],
-      "glyph": "─",
-      "role": "paint"
-    },
-    {
-      "at": [
-        75,
-        2
-      ],
-      "text": "CLINIC ROW →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        4,
-        36
-      ],
-      "text": "← TRAMS",
-      "role": "paint"
-    },
-    {
-      "at": [
-        30,
-        36
-      ],
-      "text": "PRECINCT",
-      "role": "paint"
-    },
-    {
-      "at": [
-        58,
-        36
-      ],
-      "text": "SODIUM ROW",
-      "role": "paint"
-    },
-    {
-      "at": [
-        80,
-        36
-      ],
-      "text": "TERRACES",
-      "role": "paint"
-    },
-    {
-      "at": [
-        75,
-        3
-      ],
-      "text": "← NEON STAIR",
-      "role": "paint"
-    },
-    {
-      "at": [
-        56,
-        8
-      ],
-      "text": "NEON STAIR ↓",
-      "role": "paint"
-    }
+    {"line": [[1, 4], [88, 4]], "glyph": "─", "role": "paint"},
+    {"at": [70, 2], "text": "CLINIC ROW →", "role": "paint"},
+    {"at": [4, 36], "text": "← TRAMS", "role": "paint"},
+    {"at": [30, 36], "text": "PRECINCT", "role": "paint"},
+    {"at": [80, 36], "text": "TERRACES", "role": "paint"},
+    {"at": [70, 3], "text": "← NEON STAIR", "role": "paint"},
+    {"at": [56, 8], "text": "NEON STAIR ↓", "role": "paint"},
+    {"at": [4, 6], "text": "╘═══╤═══╧═══╛", "role": "brass"},
+    {"at": [72, 6], "text": "╘═══╤═══╧═══╛", "role": "window_cool"},
+    {"at": [39, 13], "text": "╔══════════╗", "role": "window_cool"},
+    {"at": [39, 23], "text": "╚══════════╝", "role": "window_cool"},
+    {"line": [[39, 14], [39, 22]], "glyph": "║", "role": "platform"},
+    {"line": [[50, 14], [50, 22]], "glyph": "║", "role": "platform"},
+    {"at": [33, 12], "text": "╔═══", "role": "road"},
+    {"at": [53, 12], "text": "═══╗", "role": "road"},
+    {"at": [33, 24], "text": "╚═══", "role": "road"},
+    {"at": [53, 24], "text": "═══╝", "role": "road"},
+    {"at": [36, 27], "text": "─  ─  ─  ─  ─  ─", "role": "road"},
+    {"at": [5, 32], "text": "← HUB", "role": "guide_blue"},
+    {"at": [13, 31], "text": "╔═══╧═══╗", "role": "platform"},
+    {"at": [14, 32], "text": "WARDENS", "role": "chalk"},
+    {"at": [56, 30], "text": "LEDGER →", "role": "guide_blue"},
+    {"at": [65, 31], "text": "╞═══╧══╧══╡", "role": "platform"},
+    {"line": [[62, 11], [62, 27]], "glyph": "│", "role": "booth"},
+    {"at": [60, 19], "text": "  ↓", "role": "booth"},
+    {"at": [5, 13], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [81, 13], "text": "╨╨╨╨", "role": "stool"},
+    {"line": [[87, 6], [87, 10]], "glyph": "│", "role": "letter"},
+    {"at": [85, 11], "text": "┌─┤", "role": "chalk"},
+    {"line": [[85, 12], [85, 19]], "glyph": "│", "role": "letter"},
+    {"line": [[87, 12], [87, 17]], "glyph": "│", "role": "chalk"},
+    {"at": [82, 20], "text": "───┘", "role": "chalk"},
+    {"at": [5, 23], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [81, 23], "text": "╨╨╨╨╨", "role": "stool"},
+    {"at": [75, 18], "text": " CLINICS ↑", "role": "chalk"},
+    {"at": [16, 9], "text": "┌────┐", "role": "stool"},
+    {"at": [16, 12], "text": "└────┘", "role": "stool"},
+    {"at": [16, 27], "text": "└────┘", "role": "stool"},
+    {"at": [69, 9], "text": "┌────┐", "role": "stool"},
+    {"at": [69, 12], "text": "└────┘", "role": "stool"},
+    {"at": [69, 27], "text": "└────┘", "role": "stool"},
+    {"at": [16, 28], "text": "╚══════╝", "role": "platform"},
+    {"at": [65, 28], "text": "JACKS", "role": "letter"},
+    {"at": [27, 4], "text": "PLAZA 01", "role": "guide_blue"},
+    {"at": [54, 4], "text": "PLAZA 02", "role": "guide_blue"},
+    {"at": [4, 28], "text": "JACK 03", "role": "guide_blue"},
+    {"at": [34, 10], "text": "M E R I D I A N", "role": "letter"},
+    {"at": [75, 17], "text": "╘═══╤═══╛", "role": "platform"},
+    {"at": [56, 17], "text": "FOUNTAIN", "role": "window_cool"},
+    {"at": [4, 18], "text": "╘═════╛", "role": "brass"},
+    {"at": [34, 30], "text": "│  │  │  │  │  │  │  │", "role": "road"},
+    {"at": [29, 32], "text": "PRECINCT ↓", "role": "chalk"},
+    {"at": [76, 33], "text": "BLOCK ST ↓", "role": "brass"},
+    {"at": [58, 33], "text": "╔╤╤╤╤╤╤╤╗", "role": "booth"},
+    {"at": [58, 34], "text": "╚╧╧╧╧╧╧╧╝", "role": "booth"},
+    {"at": [57, 36], "text": "║", "role": "booth"},
+    {"at": [67, 36], "text": "║", "role": "booth"},
+    {"at": [75, 19], "text": "↓TERRACES", "role": "chalk"},
+    {"at": [23, 16], "text": "CLOCKS", "role": "window_cool"},
+    {"at": [5, 19], "text": "TRAMS ↓", "role": "chalk"},
+    {"at": [65, 18], "text": "ROW ↓", "role": "booth"},
+    {"at": [32, 16], "text": "╨╨╨╨╨", "role": "window_cool"},
+    {"at": [32, 20], "text": "╨╨╨╨╨", "role": "window_cool"},
+    {"at": [53, 16], "text": "╨╨╨╨╨", "role": "window_cool"},
+    {"at": [53, 20], "text": "╨╨╨╨╨", "role": "window_cool"},
+    {"at": [4, 21], "text": "╠══╡", "role": "road"},
+    {"at": [4, 25], "text": "╠══╡", "role": "road"},
+    {"at": [81, 21], "text": "╠══╡", "role": "road"},
+    {"at": [81, 25], "text": "╠══╡", "role": "road"},
+    {"at": [25, 34], "text": "═══╤═══", "role": "platform"},
+    {"at": [45, 34], "text": "═══╤═══", "role": "platform"},
+    {"at": [23, 13], "text": "│", "role": "road"},
+    {"at": [22, 6], "text": "┬─┬─┬", "role": "road"},
+    {"at": [22, 8], "text": "┬─┬─┬", "role": "road"},
+    {"at": [27, 19], "text": "╘╤╤╛", "role": "brass"},
+    {"at": [39, 25], "text": "40 YEARS", "role": "brass"},
+    {"at": [34, 8], "text": "┌──┴──┐", "role": "platform"},
+    {"at": [56, 21], "text": "←", "role": "road"},
+    {"at": [31, 35], "text": "│  │  │", "role": "road"},
+    {"at": [77, 28], "text": "PLAZA 04", "role": "guide_blue"},
+    {"at": [65, 24], "text": "CIVIC──HALL", "role": "guide_blue"},
+    {"at": [58, 35], "text": "↓ ROW ↓", "role": "chalk"},
+    {"at": [13, 24], "text": "WARDENS", "role": "brass"},
+    {"at": [74, 12], "text": "CAMERA", "role": "chalk"},
+    {"at": [68, 35], "text": "PHOTO", "role": "chalk"}
   ],
   "glints": [
     [
+      40,
+      19
+    ],
+    [
       41,
-      18
+      19
     ],
     [
       42,
@@ -206,7 +142,7 @@
     ],
     [
       43,
-      17
+      18
     ],
     [
       44,
@@ -227,6 +163,22 @@
     [
       48,
       18
+    ],
+    [
+      49,
+      19
+    ],
+    [
+      45,
+      19
+    ],
+    [
+      45,
+      20
+    ],
+    [
+      45,
+      21
     ]
   ],
   "glint_role": "ring_glint",
@@ -238,7 +190,523 @@
   "ambient": [
     "Tram bells from the hub.",
     "The fountain hisses. It has run on the same water for forty years.",
-    "A Warden checks a pass and hands it back.",
-    "A courier drone ticks past at head height."
+    "Someone calls for the next person in line. Half the line moves.",
+    "A little roll of date slips whips across the paving.",
+    "A shutter comes down hard enough to make your teeth meet.",
+    "All the clocks click at once."
+  ],
+  "observations": [
+    {
+      "rect": [
+        28,
+        3,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-1",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        54,
+        3,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-2",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        6,
+        28,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-3",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [
+        77,
+        28,
+        7,
+        5
+      ],
+      "dispatch": "plaza-public-4",
+      "picture": "scene-dispatch",
+      "text": "A slip curls out of the jack. You know the name.",
+      "night": "Your name. Still warm from the slot."
+    },
+    {
+      "rect": [54, 31, 34, 8],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "The cord slips. You curl a finger under the knot."
+    },
+    {
+      "rect": [57, 31, 31, 8],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You hold the envelope under your chin."
+    },
+    {
+      "rect": [75, 18, 14, 13],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "A dozen clocks. No dates on the envelope.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [73, 1, 16, 12],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Twice on file now. The copy in your hand is warm.",
+      "picture": "scene-roll"
+    },
+    {
+      "rect": [73, 1, 16, 12],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your file lights up before you reach the glass.",
+      "picture": "scene-roll"
+    },
+    {
+      "rect": [75, 18, 14, 13],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your fingers are blue at the tips. Ink.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [56, 31, 32, 8],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "The music is loud enough to lift your feet.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["told vesper ate", "not_told ration-clerk dinner"],
+      "text": "The clerk is owed an answer. Civic Hall Annex.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "You have his question. Did she get to eat?",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["has_evidence halo-tally", "not_told ration-clerk nick"],
+      "text": "Who made that print? One link below the Ledger.",
+      "picture": "scene-imprint"
+    },
+    {
+      "rect": [60, 27, 29, 12],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "Civic Ledger. Four public jacks. Look for No. 4.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [60, 30, 29, 9],
+      "when": ["contract_stage vesper-night-drones 0", "told ration-clerk dinner"],
+      "text": "The last carrot. You can hear him scrape the bowl."
+    },
+    {
+      "rect": [74, 20, 15, 12],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You know the hand that took your first print.",
+      "picture": "scene-imprint"
+    },
+    {
+      "rect": [74, 1, 15, 13],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You pass the camera. This time you look back.",
+      "picture": "scene-roll"
+    },
+    {
+      "rect": [
+        77,
+        11,
+        12,
+        9
+      ],
+      "text": "A white stripe forks. You can see the old line.",
+      "night": "Under the lamps you see two white lines."
+    },
+    {
+      "rect": [
+        76,
+        20,
+        13,
+        9
+      ],
+      "text": "The glass stands ten floors above your head.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [
+        70,
+        32,
+        8,
+        7
+      ],
+      "text": "You hear a camera wind. This one asks first."
+    },
+    {
+      "rect": [
+        1,
+        1,
+        16,
+        7
+      ],
+      "text": "You hear the slot click. A warm smell of brass.",
+      "picture": "scene-brass"
+    },
+    {
+      "rect": [
+        26,
+        2,
+        10,
+        5
+      ],
+      "picture": "scene-roll",
+      "text": "The shutter opens as soon as you look up."
+    },
+    {
+      "rect": [
+        1,
+        30,
+        17,
+        9
+      ],
+      "text": "The tram bells carry up through the stone."
+    },
+    {
+      "rect": [
+        31,
+        10,
+        27,
+        17
+      ],
+      "text": "You feel the mist. Forty years on the same water.",
+      "night": "The Ring is whole in the water for a second."
+    },
+    {
+      "rect": [
+        60,
+        24,
+        24,
+        8
+      ],
+      "text": "A clerk's thumb has gone through the decree.",
+      "picture": "scene-city-time"
+    },
+    {
+      "rect": [
+        74,
+        29,
+        15,
+        10
+      ],
+      "text": "You smell the Terraces before you reach the steps."
+    },
+    {
+      "rect": [
+        53,
+        32,
+        17,
+        7
+      ],
+      "text": "One step down, the music comes through your shoes.",
+      "night": "Pink light climbs the steps out of Sodium Row.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [
+        78,
+        1,
+        11,
+        7
+      ],
+      "text": "The first thing you see is your face on a screen.",
+      "picture": "scene-roll",
+      "night": "A camera turns. Your name comes up in lights."
+    },
+    {
+      "rect": [
+        1,
+        24,
+        35,
+        12
+      ],
+      "text": "Two old bullet holes in the Warden crest."
+    },
+    {
+      "rect": [
+        25,
+        5,
+        39,
+        7
+      ],
+      "text": "Shoe prints dry in perfect arcs around the pool."
+    },
+    {
+      "rect": [
+        69,
+        9,
+        20,
+        20
+      ],
+      "text": "Every planter is just tall enough to hide behind."
+    },
+    {
+      "text": "The civic clocks agree down to the second.",
+      "night": "The Ring hangs in pieces above the fountain."
+    }
+  ],
+  "labels": {
+    "plaza-general-vendor": "Ostrom",
+    "warden-recruiter": "Wardens",
+    "civic-notice-board": "Civic",
+    "civic-descent": "Descent",
+    "kestrel-bank": "Bank",
+    "plaza-public-1": "Public jack",
+    "plaza-public-2": "Public jack",
+    "plaza-public-3": "Public jack",
+    "plaza-public-4": "Public jack 4",
+    "to-clinics": "Clinic Row",
+    "to-sodium-row": "Sodium Row",
+    "to-tram-hub": "Tram Hub",
+    "to-terraces-blocks": "Block Street"
+  },
+  "self_service": {"Kestrel bank": "kestrel-bank", "Ostrom showroom": "plaza-general-vendor"},
+  "landings": {
+    "Ostrom showroom": [[76, 5], [75, 5], [76, 4], [77, 5]],
+    "Kestrel bank": [[9, 5], [8, 4], [8, 5], [8, 6]],
+    "Street photographer": [
+      [
+        66,
+        36
+      ],
+      [
+        65,
+        35
+      ],
+      [
+        67,
+        35
+      ],
+      [
+        67,
+        36
+      ]
+    ]
+  },
+  "ways": [
+    [
+      62,
+      37,
+      "Sodium Row",
+      "Take the Neon Stair down. The Tin Halo is at the far end of the Row."
+    ],
+    [
+      86,
+      37,
+      "Block Street",
+      "The Terraces. Stairs, babies, registered mail. Look for the number beside each door."
+    ],
+    [
+      80,
+      30,
+      "Public jack 4",
+      "A public terminal for the Core. Follow the links to the Civic Ledger. The descent console is a different way down."
+    ],
+    [
+      3,
+      37,
+      "Central Tram Hub",
+      "Kestrel runs both cars and accounts. Two services through the south doors."
+    ],
+    [
+      9,
+      5,
+      "Kestrel bank",
+      "They set the coin slot at eye level. You see the teller through a piece of glass the size of your hand."
+    ],
+    [
+      33,
+      37,
+      "Warden precinct",
+      "Approach the desk with empty hands. A different rate for every kind of trouble."
+    ],
+    [
+      76,
+      5,
+      "Ostrom showroom",
+      "Laser weapons, a drone and energy cells. A faint smell of burnt paper under the arcade."
+    ],
+    [
+      87,
+      2,
+      "Clinic Row",
+      "Sablier keeps the lights on down there. Wake Hall takes the end of the street."
+    ],
+    [
+      66,
+      35,
+      "Street photographer",
+      "She works by the top step in the spill of the pink sign. One print while the light holds."
+    ]
+  ],
+  "people": {
+    "Warden patrol": {
+      "figures": ["figure-guard"],
+      "detail": "You see a line of brass buttons reflected under the boots.",
+      "moments": [
+        "You hear a Warden repeat a street number.",
+        "A patrol light travels up the polished stone."
+      ],
+      "night": "A Warden's visor doubles the lights.",
+      "face": "face-patrol"
+    },
+    "Plaza resident": {
+      "face": "face-marble",
+      "figures": ["figure-glass-eye"],
+      "detail": "Good shoes up here. You look down at your own.",
+      "moments": [
+        "Someone steps over a seam in the marble.",
+        "A resident puts away a neatly folded map."
+      ],
+      "night": "Only the soles of the good shoes light up."
+    },
+    "Courier drone": {
+      "face": "face-red-bag",
+      "figures": ["figure-drone"],
+      "detail": "A red bag under a cage of fans. Six signatures on the seal.",
+      "moments": [
+        "You feel air come off the courier's fans.",
+        "The courier's bag swings on its hook."
+      ],
+      "night": "You see two red lights through the fan cage."
+    },
+    "Ostrom Showroom": {
+      "figures": ["figure-glass-eye"],
+      "detail": "You can see your reflection a fraction late in the clerk's lenses.",
+      "moments": [
+        "A showroom clerk lifts a lens against the light.",
+        "The clerk breathes on a strip of glass."
+      ],
+      "night": "A clerk winds in the awning by hand.",
+      "face": "face-showroom"
+    },
+    "Sergeant Ama Quaye": {
+      "figures": ["figure-guard"],
+      "detail": "The cap is too small. You see the line it leaves across the brow.",
+      "moments": [
+        "Quaye checks a signature on a folded card.",
+        "A thumb rubs brass bright on Quaye's badge."
+      ],
+      "night": "Quaye holds a card up to the nearest lamp.",
+      "face": "face-quaye"
+    },
+    "Yusuf Ranke": {
+      "figures": ["figure-coat"],
+      "detail": "A ruined jack sits in his shirt pocket, pointed end down.",
+      "moments": [
+        "You see Ranke check the fuse on his lead.",
+        "Ranke wipes a free hand on his trouser leg."
+      ],
+      "night": "The glow from a jack runs along Ranke's scars.",
+      "face": "face-ranke"
+    },
+    "Street photographer": {
+      "figures": ["figure-shawl"],
+      "detail": "A black cloth and an old camera. The woman holds out a plate.",
+      "moments": [
+        "A woman holds a picture up to the light.",
+        "A shutter clicks by the Neon Stair."
+      ],
+      "night": "The photographer checks her bulb.",
+      "face": "face-photographer"
+    },
+    "Fountain hand": {
+      "figures": ["figure-rail-hand"],
+      "detail": "You see a pair of white hands and a stain where the water stops.",
+      "moments": [
+        "A sleeve rolls up past a pale elbow.",
+        "You hear a spanner tap on wet stone."
+      ],
+      "night": "A work lamp glides over the water.",
+      "face": "face-fountain",
+      "stops": [
+        [
+          52,
+          14,
+          "You hear the pressure valve squeal."
+        ],
+        [
+          50,
+          22,
+          "A wet sleeve dips into the spill."
+        ],
+        [
+          48,
+          25,
+          "A spanner holds a log book open."
+        ]
+      ]
+    },
+    "Petitioner": {
+      "figures": ["figure-window"],
+      "detail": "You see a thick sheaf of papers and the mark of a boot sole in ink.",
+      "moments": [
+        "Someone in line wets a thumb.",
+        "You hear the snap of stiff paper."
+      ],
+      "night": "You hear a strip of paper come off a pad.",
+      "face": "face-petitioner",
+      "stops": [
+        [
+          75,
+          30,
+          "A woman checks the small print by a jack."
+        ],
+        [
+          80,
+          24,
+          "A woman waves her number at the office."
+        ],
+        [
+          81,
+          28,
+          "Papers rustle in an open bag."
+        ]
+      ]
+    },
+    "Street sweeper": {
+      "figures": ["figure-cap"],
+      "detail": "A crooked broom. One side of the brush has twice the wear.",
+      "moments": [
+        "You hear a brush drag on the paving.",
+        "The sweeper clears a seam with one thumb."
+      ],
+      "night": "Red light catches in the bristles.",
+      "face": "face-cleaner"
+    }
+  },
+  "facades": [
+    [3, 7, "plaza-vault"],
+    [75, 7, "plaza-showroom"],
+    [6, 14, "plaza-camera"],
+    [75, 14, "plaza-camera"],
+    [11, 20, "plaza-precinct"],
+    [64, 20, "plaza-office"],
+    [41, 5, "plaza-exchange"],
+    [24, 12, "plaza-time"],
+    [65, 13, "plaza-time"],
+    [53, 32, "plaza-pillars"],
+    [68, 32, "plaza-pillars"]
   ]
 }

@@ -3,6 +3,15 @@
   "id": "core-tram-hub",
   "name": "Central Tram Hub",
   "district": "The Core",
+  "charted": true,
+  "public": [
+    [
+      0,
+      0,
+      80,
+      30
+    ]
+  ],
   "safety": "safe",
   "sight_radius": 12,
   "spawn": [
@@ -60,7 +69,9 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Kestrel ticket office"
+        "name": "Kestrel ticket office",
+        "timetable": true,
+        "dialogue": "ticket-drawer"
       }
     },
     {
@@ -69,10 +80,11 @@
         38,
         4
       ],
-      "kind": "vendor",
+      "kind": "fixture",
       "essential": false,
       "params": {
-        "name": "Kestrel recruiter",
+        "name": "Kestrel cards",
+        "look": "A card slides down the brass chute. Ask for Sunny Achterberg at the far side of the desk. New boots welcome.",
         "inspect_verb": "look at"
       }
     },
@@ -85,7 +97,9 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Hub noodle counter"
+        "name": "Hub noodle counter",
+        "vendor": "hub-bowls",
+        "order": "Order a bowl"
       }
     },
     {
@@ -122,7 +136,9 @@
       "params": {
         "open": true,
         "unavailable_target": "tramyard-market",
-        "name": "Construction boundary"
+        "name": "Market shutter",
+        "unavailable_text": "No service. In the pocket for timetables you find a seed packet. The date is six years past.",
+        "inspect_verb": "look at"
       }
     },
     {
@@ -135,7 +151,9 @@
       "params": {
         "open": true,
         "unavailable_target": "chapel-towers",
-        "name": "Construction boundary"
+        "name": "Chapel shutter",
+        "unavailable_text": "No service. A brass plate asks you to leave a light. Someone else has scratched a warning about the draught.",
+        "inspect_verb": "look at"
       }
     },
     {
@@ -148,7 +166,9 @@
       "params": {
         "open": true,
         "unavailable_target": "sink-rim",
-        "name": "Construction boundary"
+        "name": "Sink shutter",
+        "unavailable_text": "No service. Each time the pipes knock you hear the lock answer, a little farther down.",
+        "inspect_verb": "look at"
       }
     },
     {
@@ -204,6 +224,28 @@
   ],
   "spawners": [
     {
+      "id": "hub-porter",
+      "npc": "npc-hub-porter",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        16,
+        25
+      ]
+    },
+    {
+      "id": "hub-collector",
+      "npc": "npc-hub-collector",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        40,
+        18
+      ]
+    },
+    {
       "id": "warden-response",
       "npc": "npc-warden-response",
       "count": 2,
@@ -232,14 +274,14 @@
     {
       "id": "commuter",
       "npc": "npc-commuter",
-      "count": 5,
+      "count": 3,
       "respawn_seconds": 60,
       "condition": "always",
       "region": {
-        "x": 28,
-        "y": 3,
-        "w": 15,
-        "h": 2
+        "x": 12,
+        "y": 18,
+        "w": 13,
+        "h": 8
       }
     },
     {
@@ -254,6 +296,30 @@
         "w": 1,
         "h": 1
       }
+    },
+    {
+      "id": "terraces-commuter",
+      "npc": "npc-commuter",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 33,
+        "y": 15,
+        "w": 10,
+        "h": 8
+      }
+    },
+    {
+      "id": "hub-noodles",
+      "npc": "npc-hub-noodles",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        67,
+        4
+      ]
     }
   ],
   "sector": "lat-core"

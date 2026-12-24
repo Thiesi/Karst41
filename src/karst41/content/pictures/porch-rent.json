@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "porch-rent",
+  "inks": {
+    ".": [0, 232, "#090915"],
+    "r": [1, 88, "#792735"],
+    "p": [7, 223, "#ffdbad"]
+  },
+  "rows": [
+    "rrrrrrrrrrr",
+    "pppprrrrppp",
+    "p..prrrrp.p",
+    "pppprrppr.r",
+    "rrrppp..r.r",
+    "rrrp.prrr.r"
+  ]
+}

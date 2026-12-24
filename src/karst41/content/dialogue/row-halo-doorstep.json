@@ -16,6 +16,71 @@
       "required": true
     },
     {
+      "id": "us",
+      "text": "Same Shift. I put a bench in at that one. You won't need it. We might.",
+      "when": [
+        "told row-halo-doorstep same"
+      ],
+      "required": true
+    },
+    {
+      "id": "them",
+      "text": "Same Shift. I put a bench in at that one. You won't need it. We might.",
+      "when": [
+        "told row-roll same"
+      ],
+      "required": true
+    },
+    {
+      "id": "late",
+      "text": "We've put a window in at that last stop. A little table. I might get to sit on both sides of it.",
+      "when": [
+        "told row-halo-doorstep off"
+      ],
+      "required": true
+    },
+    {
+      "id": "other",
+      "text": "We've put a window in at that last stop. A little table. I might get to sit on both sides of it.",
+      "when": [
+        "told row-roll off"
+      ],
+      "required": true
+    },
+    {
+      "id": "after",
+      "text": "She knows me. Six years. Look at that. I've put my watch in my pocket for the first time in my life. What about the last stop?",
+      "when": [
+        "told row-halo-doorstep join"
+      ],
+      "required": true
+    },
+    {
+      "id": "named",
+      "text": "I thought she was waiting for permission to go in. Turns out she wants me to go with her. Let her have the last stop.",
+      "when": [
+        "told row-roll join"
+      ],
+      "required": true
+    },
+    {
+      "id": "quiet",
+      "text": "You know the other hand? Don't tell me you know the other hand.",
+      "when": [
+        "told row-roll roll",
+        "told row-halo-doorstep roll"
+      ],
+      "required": true
+    },
+    {
+      "id": "watch",
+      "text": "I gave them Somewhere Warm. They gave me Two Clean Shirts. I'd know that writing anywhere.",
+      "when": [
+        "told row-halo-doorstep roll"
+      ],
+      "required": true
+    },
+    {
       "id": "job-in-hand",
       "text": "She gave you something, then. I've been out here all week.",
       "when": [
@@ -61,6 +126,42 @@
       "required": false
     },
     {
+      "id": "roll",
+      "text": "We draw a tram line on our till roll. I work days. I drew Somewhere Warm. Nights put Two Clean Shirts beside it. Six years. Never seen their face.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "half",
+      "text": "I'm on days. It's my turn to meet the person who works my till at night. Hard to do if they don't turn up.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "join",
+      "text": "Her? All this time I thought she was waiting for the door to open. That's her writing. Here, you name the last stop.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "paper",
+      "text": "It started with Somewhere Warm. One day there was a tiny stove in the shelter and two shirts hanging over it to dry.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "same",
+      "text": "Together? I get off work and stay with her? Give us your hand a minute. There. You can have the first ticket.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "off",
+      "text": "You hear that? Sounds lovely. No reason to be early, no reason to be late. Let me punch that for you.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "I'm waiting for someone. They're late. They're always late.",
       "when": [],
@@ -75,7 +176,93 @@
       "ref": "ask-waiting",
       "asks": "Who are you waiting for?",
       "when": [
-        "not_marked"
+        "not_marked",
+        "not_told row-halo-doorstep join",
+        "not_told row-roll join"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "r",
+      "label": "Where does that paper go?",
+      "asks": "Is that a tram on your sleeve?",
+      "ref": "roll",
+      "when": [
+        "not_marked",
+        "not_told row-halo-doorstep roll"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "Why the watch?",
+      "asks": "Why the watch?",
+      "ref": "half",
+      "when": [
+        "not_marked",
+        "not_told row-halo-doorstep join",
+        "not_told row-roll join"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Point out the night clerk",
+      "asks": "The clerk with the roll drew Two Clean Shirts.",
+      "ref": "join",
+      "when": [
+        "not_marked",
+        "told row-halo-doorstep roll",
+        "told row-roll roll",
+        "not_told row-halo-doorstep join",
+        "not_told row-roll join"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "p",
+      "label": "Ask about the two stops",
+      "asks": "What were the first two?",
+      "ref": "paper",
+      "when": [
+        "not_marked",
+        "told row-halo-doorstep roll"
+      ]
+    },
+    {
+      "kind": "tell",
+      "ref": "same",
+      "hotkey": "s",
+      "label": "Name it Same Shift",
+      "asks": "Last stop. Same Shift.",
+      "keepsake": {
+        "title": "On the back of a till roll",
+        "picture": "scene-same-shift",
+        "caption": "Six years in two hands. The ink changes halfway along each rail. You circle the last stop. Same shift."
+      },
+      "when": [
+        "not_marked",
+        "told row-halo-doorstep join",
+        "not_told row-halo-doorstep same",
+        "not_told row-halo-doorstep off"
+      ]
+    },
+    {
+      "kind": "tell",
+      "ref": "off",
+      "hotkey": "d",
+      "label": "Name it A Day Off",
+      "asks": "Last stop. A Day Off.",
+      "keepsake": {
+        "title": "On the back of a till roll",
+        "picture": "scene-a-day-off",
+        "caption": "The line branches at Two Clean Shirts. Half an inch to the sun. Somebody has punched your ticket twice."
+      },
+      "when": [
+        "not_marked",
+        "told row-halo-doorstep join",
+        "not_told row-halo-doorstep same",
+        "not_told row-halo-doorstep off"
       ]
     }
   ],

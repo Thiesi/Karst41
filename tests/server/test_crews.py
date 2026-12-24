@@ -211,9 +211,16 @@ def test_game_10_frozen_cache_offer_victim_exemption_and_failed_rotation(callers
              'private_until': game.clock.now_utc().timestamp()+60}
     effect = {'caches': {'drop': cache}, 'callback': lambda success: None}
     crews.stage_cache(effect, 'drop', one.session.player_id)
+    cache['expires'] = game.clock.now_utc().timestamp() + 300
     now = game.clock.now_utc().timestamp()
     assert crews.cache_permits(victim.session.player_id, cache, now)
     assert not crews.cache_permits(two.session.player_id, cache, now)
+    for caller, message in ((victim, 'Your old kit. No need to wait.'),
+                            (one, 'Open to you.'), (two, 'Others first. Reservation: 10 s')):
+        note = crews.recovery(caller.session.player_id, cache)
+        assert 'Crew turn:' in note and message in note and 'Expiry: 300 s' in note
+    assert 'Others first. Reservation: 60 s' in crews.recovery('stranger', cache)
+    assert 'gone' in crews.recovery(victim.session.player_id, {**cache, 'expires': now})
     effect['callback'](False)
     assert crew.next_loot == 0
     effect['callback'](True)

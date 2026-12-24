@@ -543,8 +543,11 @@ class City:
                  params={'exits': ['to-spire-shaft-head']})
         self.obj('terraces-lobby', 'lobby-letting-terminal', 'terminal', 'Residence letting office',
                  essential=True, params={'letting': True})
-        self.obj('terraces-blocks', 'letting-office', 'vendor', 'Letting office',
-                 essential=True, params={'letting': True})
+        office = self.obj('terraces-blocks', 'letting-office', 'vendor', 'Letting office',
+                          essential=True, params={'letting': True})
+        # The preview lets you read a slip at the shut window. Once this
+        # counter handles lettings, E belongs to the service on this tile.
+        office['params'].pop('placard', None)
         lobby = self.meta['terraces-lobby']
         # Existing S08 apartment doors remain until C1/S25c approves its
         # physical residence geometry. Bindings cannot erase those anchors.
@@ -905,6 +908,48 @@ class City:
         changes = [dict(tile=list(tile), tile_id='floor') for tile in walls]
         self.layout(zid, 'exhale-shortcut', changes)
 
+    def signposts(self) -> None:
+        """Move the signs as the S08 boundaries become real S25 exits."""
+        ladder = self.output/'looks/vatside-vat-row.json'
+        vat = read(ladder)
+        labels = vat['labels']
+        if 'boundary-under-service' in labels:
+            labels['to-under-service'] = labels.pop('boundary-under-service')
+            write(ladder, vat)
+
+        path = self.output/'looks/core-tram-hub.json'
+        hub = read(path)
+        # 2 and 3 have live clocks on their facades. The new lines use
+        # the same departures board and ticket office, without clocks.
+        routes = {
+            'to-tramyard-market': ('1', 'Market', 'The short gate beside the ticket office.',
+                ['The rails below you divide.', 'The sound of a whistle goes under the floor.',
+                 'The roofs are all one sheet of patched tin.']),
+            'to-chapel-towers': ('4', 'Chapel', 'Follow the wall to the candle stubs.',
+                ['Wax on the window. Your thumb fits the mark.',
+                 'The wheels turn over the same three notes.',
+                 'You see the towers. The tops of them keep going.']),
+            'to-sink-rim': ('5', 'Sink', 'The far gate. Look for the pipes beside the steps.',
+                ['You pass the pipe that runs under the station.',
+                 'Below the rim there is another rim.', 'The windows mist up on the outside.']),
+        }
+        exits = {ex['id']: ex for ex in self.meta['core-tram-hub']['exits']}
+        signs = {'1 4 5   NO SERVICE': '4 CHAPEL   5 SINK', 'GATES 2-3 ↑': 'GATES 1-5 ↑'}
+        for key, (number, name, note, windows) in routes.items():
+            if key not in hub['services']:
+                hub['services'][key] = dict(platform=number, windows=windows)
+                hub['ways'].append([*exits[key]['tile'], number+' / '+name, note])
+            signs[number+' SEALED'] = number+'   ↑'
+        for mark in hub['marks']:
+            if mark.get('text') in signs:
+                mark.update(text=signs[mark['text']], role='guide')
+        hub['facades'] = [row for row in hub['facades'] if row[2] != 'shed-shut']
+        for view in hub['observations']:
+            if view.get('picture') in ('scene-shutter-1', 'scene-shutter-2', 'scene-shutter-3'):
+                del view['picture']
+        hub['map_note'] = 'Five lines meet under the ribs of the old freight shed.'
+        write(path, hub)
+
     def commission(self) -> None:
         for name in ('s25-commerce', 's25-cores', 's25-faction-sites', 's25-relays',
                      's19-future-services', 's24-future-events'):
@@ -1177,6 +1222,7 @@ def build(output: Path) -> None:
         shutil.copytree(SHIPPED, output, dirs_exist_ok=True)
     city = City(output)
     city.exits()
+    city.signposts()
     city.hardware()
     city.merchants()
     city.factions()

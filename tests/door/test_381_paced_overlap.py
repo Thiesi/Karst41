@@ -155,12 +155,15 @@ def test_381_a_crewmate_who_did_not_press_e_keeps_their_pace(info, content):
     door.client.send(Frame('key', {'k': 'e', 't': 0}))
     door.step(3)
     assert owner.state.engine.instances[iid].state == 'complete'
-    assert session.pace is theirs and waiting(session) == ['Crew test beat.', RECEIPT]  # No turn-in notice: not hers.
-    assert 'Crew test beat.' not in [line['text'] for line in session.log_ring]
+    expected = ['Crew test beat.', 'Crew report: '+RECEIPT,
+                'Crew finished. No step credited to you. Q shows the job.']
+    assert session.pace is theirs and waiting(session) == expected
+    assert not set(expected).intersection(line['text'] for line in session.log_ring)
     door.step(int((5 + sum(pace_seconds(w) for w in WORDS)) * TICK_HZ))
     ring = [line['text'] for line in session.log_ring]
-    assert ring[ring.index('Crew test beat.'):][:2] == ['Crew test beat.', RECEIPT]
-    assert COMPLETED not in ring
+    assert ring[ring.index('Crew test beat.'):][:3] == expected
+    assert all(ring.count(line) == 1 for line in expected)
+    assert COMPLETED not in ring  # Only people who can turn in the job.
 
 
 def test_381_a_raise_after_the_capture_begins_still_ends_it(info, content, monkeypatch):

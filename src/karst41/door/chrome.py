@@ -5,6 +5,7 @@ renderers receive Layout and draw only inside their content rectangles.
 """
 
 import re
+from itertools import product
 from typing import Any
 
 from karst41.layout import Layout, Rect
@@ -46,7 +47,7 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
       target is marked; nothing beside it (the ways replace it), when the
       next zone is the target's zone, or when the label already names the
       zone (it isn't repeated, `names_place`);
-    - `route`: `→ <next zone>`, or nothing;
+    - `route`: `via <next zone>`, or nothing;
     - `ways`: the stage's ways beside the target, `E by hand 5s`, seconds
       and a real cost (`E by hand 4s 2 shock`) only when non-zero: the
       objective's cost shows only here (terminal UI 11, #334 7272457539);
@@ -62,11 +63,13 @@ def objective_parts(objective: dict[str, Any]) -> dict[str, Any]:
             for way in objective.get('approach') or ()]
     where = ('' if ways or place and (place == route or names_place(label, place))
              else place or (MARKED if objective.get('marks') else ''))
-    return {'label': label, 'where': where, 'route': '→ ' + route if route else '', 'ways': ways,
+    if route == place and names_place(label, route):
+        route = ''
+    return {'label': label, 'where': where, 'route': 'via ' + route if route else '', 'ways': ways,
             'window': clean_text(str(objective.get('window') or ''))}
 
 
-def _whole_words(text: str, budget: int) -> str:
+def whole_words(text: str, budget: int) -> str:
     """The longest whole-word prefix of `text` within `budget`, keeping at
     least its first word and never adding `...` (#334)."""
     words = text.split(' ')
@@ -80,16 +83,16 @@ def _whole_words(text: str, budget: int) -> str:
 
 def objective_groups(objective: dict[str, Any], width: int | None = None) -> list[str]:
     """#334: the 80x24 hint row's objective groups, two spaces apart:
-    `Next: <label>, <where>`, then `→ <route>`, then the ways. Too wide:
+    `Next: <label>, <where>`, then `via <route>`, then the ways. Too wide:
     the zone goes, then the label is cut at whole words. `Next:`, the first
-    verb and the arrow are never dropped; the route's zone name is cut at
+    verb and the first word of the route are never dropped; the route's zone name is cut at
     whole words too."""
     parts = objective_parts(objective)
     head = 'Next: ' + parts['label']
     lead = [parts['window']] if parts['window'] else []
     def groups(where: str, label_budget: int | None = None, route_budget: int | None = None) -> list[str]:
-        text = head if label_budget is None else _whole_words(head, label_budget)
-        route = parts['route'] if route_budget is None else _whole_words(parts['route'], route_budget)
+        text = head if label_budget is None else whole_words(head, label_budget)
+        route = parts['route'] if route_budget is None else whole_words(parts['route'], route_budget)
         return [*lead, text + (', ' + where if where else ''), *([route] if route else []), *parts['ways']]
     full = groups(parts['where'])
     if width is None or display_width('  '.join(full)) <= width:
@@ -102,7 +105,7 @@ def objective_groups(objective: dict[str, Any], width: int | None = None) -> lis
     cut = groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])))
     if display_width('  '.join(cut)) <= width or not parts['route']:
         return cut
-    route_budget = max(display_width('→ ' + parts['route'][2:].split(' ')[0]),
+    route_budget = max(display_width('via ' + parts['route'].removeprefix('via ').split(' ')[0]),
                        width - display_width('  '.join(cut[:len(lead)+1])) - 2
                        - (display_width('  '.join(parts['ways'])) + 2 if parts['ways'] else 0))
     return groups('', max(budget, display_width('Next: ' + parts['label'].split(' ')[0])), route_budget)
@@ -119,14 +122,14 @@ def objective_rows(objective: dict[str, Any], width: int) -> list[tuple[str, str
     parts = objective_parts(objective)
     label = wrap_text(parts['label'], width) or ['']
     if len(label) > 3:
-        label = [*label[:2], _whole_words(' '.join(label[2:]), width)]
+        label = [*label[:2], whole_words(' '.join(label[2:]), width)]
     rows = [(text, 'label') for text in label]
     if parts['window']:
         rows.append((parts['window'], 'window'))
     if parts['where']:
         rows.append((parts['where'] if parts['where'] == MARKED else 'at ' + parts['where'], 'where'))
     if parts['route']:
-        rows.append((_whole_words(parts['route'], width), 'route'))
+        rows.append((whole_words(parts['route'], width), 'route'))
     rows += [(way, 'way') for way in parts['ways']]
     return rows
 
@@ -264,13 +267,12 @@ def word_suffix(text: str, budget: int) -> str:
     return '...' + shown if shown else word_prefix(text, budget)
 
 
-def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]]) -> str:
-    """Terminal UI 11 (presentation lead's build for S48c2).
+def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str]], *,
+                walk: str = '', services: str = '', shared: bool = False) -> str:
+    """Keep the live verbs alongside the lesson. Never cut the lesson.
 
-    The lesson hint (or errand), then the E/J context, then `? help`, two
-    spaces apart; no other key group. Too wide: the errand's short form
-    first, then the context's short form, then no context, then no `? help`.
-    The lesson hint itself is never cut.
+    The short address can save a key in a crowd. At a public jack
+    prioritise access to the desk over a reminder about the walk.
     """
     full_ctx = [(prefix + ' ' + clean_text(label)).rstrip() for prefix, label in context]
     # Short form (terminal UI 11, #253): the key and verb, then the name's
@@ -282,22 +284,31 @@ def lesson_hint(lesson: dict[str, Any], width: int, context: list[tuple[str, str
                  for (prefix, label), short in zip(context, shorts)]
     text, short = clean_text(str(lesson.get('text', ''))), clean_text(str(lesson.get('short', '')))
     heads = [text] + ([short] if short and short != text else [])
-    for head in heads:
-        for groups in (full_ctx, short_ctx):
-            row = '  '.join([head, *groups, '? help'])
+    forms = [full_ctx]
+    if shared:
+        # Two verbs on the very same desk. Say its name once before
+        # shortening any names or dropping a way in.
+        forms.append([full_ctx[0], context[1][0].removesuffix(' at')])
+    if short_ctx != full_ctx:
+        forms.append(short_ctx)
+    steps = (walk, '') if walk else ('',)
+    for service in ((services, '') if services else ('',)):
+        gaps = ('  ', ' ') if service else ('  ',)
+        help_keys = ('? help', '') if service else ('? help',)
+        # Keep desk access, then general help, then the walk reminder.
+        for help_key, step, head, groups, gap in product(help_keys, steps, heads, forms, gaps):
+            row = gap.join(filter(None, (head, step, *groups, service, help_key)))
             if display_width(row) <= width:
                 return row
     head = heads[-1]
-    for row in ('  '.join([head, '? help']), head):
-        if display_width(row) <= width:
-            return row
-    return head
+    row = head + '  ? help'
+    return row if display_width(row) <= width else head
 
 
 def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
                objective: dict[str, Any] | None = None, *,
                fit_all: bool = False, primary: bool = False,
-               objective_in_panel: bool = False, escape: str = '') -> str:
+               objective_in_panel: bool = False, escape: str = '', add_help: bool = True) -> str:
     """UI 11: objective/cost, E/J, then whole help groups; never clip a key."""
     raw = '  '.join((prefix + ' ' + label).rstrip() for prefix, label in context)
     if primary:
@@ -332,6 +343,11 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
         groups = [prefix+(' '+name if name else '') for prefix, name in zip(prefixes, names)]
         return display_width('  '.join(([objective_group] if objective_group else [])+groups))
 
+    # A generic map reminder has no destination in it. Fit the actual
+    # handover, person or door first. Keep real place names and times.
+    if (objective_group and prefixes and not objective.get('place') and objective.get('marks')
+            and row_width(shorts()) > width):
+        objective_group = _objective_hint({**objective, 'marks': ()})
     # Try the short names before dropping J, then E. The full objective
     # only shortens after both lower-priority groups are gone.
     while prefixes and row_width(shorts()) > width:
@@ -360,7 +376,8 @@ def focus_hint(hint: str, width: int, context: list[tuple[str, str]],
         window = objective_parts(objective)['window']
         tail = ['Q jobs' if 'Next:' in group and 'Q jobs' in group else group
                 for group in tail if group != window and ('Next:' not in group or 'Q jobs' in group)]
-    tail = ['? help', *(group for group in tail if group != '? help')]
+    if add_help:
+        tail = ['? help', *(group for group in tail if group != '? help')]
     for group in tail:
         if display_width('  '.join([*groups, group])) <= width:
             groups.append(group)

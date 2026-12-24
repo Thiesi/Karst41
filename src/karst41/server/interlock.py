@@ -16,6 +16,7 @@ from karst41.door.cells import display_width as text_width
 from karst41.server.rules.combat import distance
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import Procedure, Presence
+from karst41.server.lattice.cores import core_policy
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
@@ -35,7 +36,7 @@ THEFT_SECONDS = 86400  # Game 6.4: rolling 24 h, per apartment.
 HACK_LOG_LIMIT = 20  # Entity 2.9.
 
 
-FLIP_COST = "3s / +10 base trace"
+FLIP_COST = f"{FLIP_SECONDS}s / +{FLIP_TRACE} base trace"
 ORDINARY_STATES = ("on", "off")
 
 
@@ -131,15 +132,31 @@ class Interlock:
             raise ValueError("The core is offline.")
         return control
 
-    def start_flip(self, presence: Presence, cid: str) -> None:
+    def flip_trace(self, core: str) -> int:
+        """The policy's base cost. The runner's modifiers apply at completion."""
+        spec = self.content.cores[core]
+        return 0 if core_policy(spec) == 'none' else FLIP_TRACE
+
+    def start_flip(self, presence: Presence, cid: str, *, plate: int | None = None) -> None:
         control = self.control(presence, cid)
+        message = ""
+        if plate is not None:
+            if not 0 <= plate < len(control.messages):
+                raise ValueError("That sign is not on this circuit.")
+            message = control.messages[plate]
+        elif control.messages and self.control_view(presence.core, control)["state"] == "on":
+            # A plain flip (including older clients) takes the first plate
+            # or restores the ordinary names. The room lists every choice.
+            message = control.messages[0]
         if not self.lat.encounters.idle(presence):
             raise ValueError("Finish or cancel your current action first.")
         layout = self.check_effect(control, presence.player_id, presence.core)
         presence.procedure = Procedure("flip", cid, self.clock.now_tick()+FLIP_SECONDS*TICK_HZ,
             presence.instance, self.lat.encounters.hit_serial(presence), control.revision, layout or "",
-            self.claim_of(presence.player_id, presence.core, cid))
-        self.lat.encounters.log(presence, f"{control.label}: {control.action}, 3s channel, +10 trace on completion. Esc cancels.")
+            self.claim_of(presence.player_id, presence.core, cid), message=message)
+        charge = self.flip_trace(presence.core)
+        cost = f"+{charge} base trace on completion" if charge else "no trace"
+        self.lat.encounters.log(presence, f"{control.label}: {FLIP_SECONDS}s, {cost}. Esc cancels.")
 
     def check_effect(self, control: ControlSpec, player_id: str = "", core: str = "") -> str | None:
         zone = self.game.world.zones[control.target.zone]
@@ -197,6 +214,14 @@ class Interlock:
             "enabled": not enabled if control.action == "toggle" else control.action not in ("close", "disable"),
             "expires": None if persistent else self.now()+control.warning_seconds+control.reset_seconds,
             "serial": proposal["serial"], "actor": player.id, "starts": self.now()+control.warning_seconds}
+        if control.messages:
+            # Intent survives another runner using the switch in the same
+            # three seconds. A requested plate never means "toggle theirs".
+            if procedure.message and procedure.message not in control.messages:
+                raise ValueError("The lettering changed. Inspect the signs again.")
+            proposal["effects"][key]["enabled"] = not procedure.message
+            if procedure.message:
+                proposal["effects"][key]["message"] = procedure.message
         apartment = self.private.apartment(presence.core)
         if apartment and apartment.get("unit") and control.id == "apartment-door":
             proposal["apartments"][apartment["id"]].setdefault("vestibule_access_until", {})[player.id] = self.now()+control.reset_seconds
@@ -218,8 +243,19 @@ class Interlock:
                 self.game.crews.control_committed(player.id, presence.core)
             if self.lat.presences.get(presence.player_id) is presence:
                 self.lat.encounters.trace(presence, FLIP_TRACE)
-            self.zone_log(control.target.zone, self.effect_line(control))
-            self.lat.encounters.log(presence, f"{control.label} changes. {max(0, presence.trace-before):g} trace.")
+            # Send the two answers only for this committed effect. A
+            # delayed or blocked switch keeps the ordinary notice.
+            if (control.echo and obj.state.get("serial") == proposal["serial"]
+                    and not obj.state.get("pending") and not obj.state.get("warning")):
+                answer, sound = control.echo
+                self.zone_log(control.target.zone, sound, except_player=player.id)
+                gain = max(0, presence.trace - before)
+                cost = f"+{gain:g} trace." if gain else "No trace added."
+                self.lat.encounters.log(presence, answer + " " + cost)
+            else:
+                self.zone_log(control.target.zone, self.effect_line(control))
+                change = f'The signs read "{procedure.message}"' if procedure.message else f"{control.label} changes"
+                self.lat.encounters.log(presence, f"{change}. {max(0, presence.trace-before):g} trace.")
         self.commit(proposal, applied)
         if hasattr(self.game, 'contracts'):
             from karst41.content.schema import StageTarget
@@ -266,16 +302,19 @@ class Interlock:
 
     def effect_line(self, control: ControlSpec) -> str:
         obj = self.game.world.zones[control.target.zone].objects[control.target.object]
+        if control.messages:
+            return ("You hear six starters kick at once." if obj.state.get("message")
+                    else "The signs flicker. The names come back.")
         if obj.state.get("pending"):
             return "The latch waits for the floor and return route to clear."
         key = "interlock-"+obj.spec.kind.replace("_", "-")+("-enabled" if obj.state.get("enabled", True) else "-disabled")
         asset = self.content.text.get(key) or self.content.text.get("interlock-"+control.action)
         return asset.body.strip() if asset else f"{control.label} changes. Nobody touches it."
 
-    def zone_log(self, zid: str, text: str) -> None:
+    def zone_log(self, zid: str, text: str, *, except_player: str | None = None) -> None:
         for session in self.game.sessions.active.values():
             avatar = self.lat.avatar(session)
-            if avatar and avatar.actor.zone == zid and not session.closed:
+            if avatar and avatar.actor.zone == zid and not session.closed and avatar.actor.id != except_player:
                 self.sim.log(session, text)
 
     @staticmethod
@@ -299,6 +338,11 @@ class Interlock:
             if layers:
                 value.update(enabled=layers[-1][1]["enabled"], actor=layers[-1][1]["actor"],
                              warning=layers[-1][1]["starts"] > now, serial=layers[-1][1]["serial"])
+                _, effect, control = layers[-1]
+                message = effect.get("message")
+                if (control and message and message in control.messages
+                        and not value["enabled"] and not value["warning"]):
+                    value["message"] = message
             pending = False
             if obj.spec.kind in ("door", "apartment_door", "gate", "shutter") and (layers or (zid, oid) in self.applied):
                 if self.applied.get((zid, oid)) != value:
@@ -322,12 +366,27 @@ class Interlock:
                       and (effect["expires"] is None or effect["expires"] > self.now()))
         enabled = obj.open if obj.open is not None else obj.state.get("enabled", True)
         return {"state": "waiting for safe closure" if obj.state.get("pending") else "on" if enabled else "off",
+                "cast_seconds": FLIP_SECONDS, "trace_cost": self.flip_trace(core),
                 "reset_in": ceil(max(0, effect["expires"]-self.now())) if active and effect["expires"] else None}
+
+    def sign_detail(self, core: str, control: ControlSpec) -> str:
+        """Show the current lettering and quote a fresh whole posting."""
+        obj = self.game.world.zones[control.target.zone].objects[control.target.object]
+        view = self.control_view(core, control)
+        _, _, _, price = self.control_cells(core, control)
+        line = obj.state.get("message", "")
+        current = f'{line} ({view["reset_in"]}s remaining)' if line and view["reset_in"] else 'shop names'
+        return f'{control.label}: {current}. All signs for {control.reset_seconds}s. {price}.'
 
     def control_cells(self, core: str, control: ControlSpec) -> list[str]:
         """A control's full values: "Flip <label>", the state, the reset, the cost."""
         view = self.control_view(core, control)
         reset = f"{view['reset_in']}s remaining" if view["reset_in"] is not None else f"{control.reset_seconds}s ordinary reset"
+        if view.get('trace_cost', FLIP_TRACE) == 0:
+            state = view['state']
+            if control.action in ('open', 'close'):
+                state = {'on': 'open', 'off': 'shut'}.get(state, state)
+            return [control.label, state, reset, f"{FLIP_SECONDS}s / no trace"]
         return ["Flip "+control.label, view["state"], reset, FLIP_COST]
 
     def control_row(self, core: str, control: ControlSpec, budget: int | None = None) -> dict[str, Any]:
@@ -510,12 +569,12 @@ class Interlock:
             return None
         actor = avatar.actor
         zone = self.game.world.zones[actor.zone]
+        beside = zone.adjacent_objects(actor.position)
         if any(obj.spec.tile == actor.position and (obj.spec.kind in ('bank', 'vendor', 'cache', 'terminal', 'workshop', 'salvage_node')
-                or obj.spec.params.get('vendor')) for obj in zone.objects.values()):
+                or obj.spec.params.get('vendor')) for obj in beside):
             return None
-        apartment_door = next((obj for obj in zone.objects.values() if obj.spec.kind == 'apartment_door'
-            and obj.spec.params.get('apartment_id')
-            and max(abs(actor.x-obj.spec.tile[0]), abs(actor.y-obj.spec.tile[1])) <= 1), None)
+        apartment_door = next((obj for obj in beside if obj.spec.kind == 'apartment_door'
+            and obj.spec.params.get('apartment_id')), None)
         if apartment_door:
             choice = object_interaction(apartment_door, 'inspect')
             return Interaction(choice.focus, ('apartment', apartment_door), choice.tile)
@@ -526,7 +585,7 @@ class Interlock:
             zid, oid = min(candidates, key=lambda key: (
                 self.game.world.zones[key[0]].objects[key[1]].spec.tile != actor.position, key))
             choice = object_interaction(zone.objects[oid], 'inspect')
-            return Interaction(choice.focus, ('hardware', (zid, oid)), choice.tile)
+            return Interaction(choice.focus, ('hardware', (zid, oid)), choice.tile, kind='hardware')
         return None
 
     def input(self, session: Session, frame: Frame, tick: int, *, interaction: Interaction | None = None) -> bool:

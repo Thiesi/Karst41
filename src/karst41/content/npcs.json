@@ -118,10 +118,12 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "plaza-resident"
     },
     {
       "id": "npc-courier",
+      "drone": true,
       "name": "Courier drone",
       "faction": "kestrel",
       "grade": 1,
@@ -172,7 +174,8 @@
           }
         }
       ],
-      "xp": 0
+      "xp": 0,
+      "dialogue": "hub-clerk"
     },
     {
       "id": "npc-commuter",
@@ -199,7 +202,8 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "hub-shift"
     },
     {
       "id": "npc-sablier-orderly",
@@ -278,7 +282,8 @@
           "chance": 1,
           "count": 1
         }
-      ]
+      ],
+      "dialogue": "patient"
     },
     {
       "id": "npc-sable-enforcer",
@@ -475,6 +480,7 @@
     },
     {
       "id": "npc-resident",
+      "dialogue": "resident",
       "name": "Block resident",
       "faction": null,
       "grade": 1,
@@ -532,6 +538,7 @@
     },
     {
       "id": "npc-maintenance-drone",
+      "drone": true,
       "name": "Maintenance drone",
       "faction": null,
       "grade": 1,
@@ -846,6 +853,7 @@
     },
     {
       "id": "npc-oldworks-patrol",
+      "drone": true,
       "name": "Maintenance drone",
       "faction": null,
       "grade": 1,
@@ -1167,6 +1175,29 @@
       "dialogue": "stairwell-c-haskell"
     },
     {
+      "id": "npc-lobby-host",
+      "name": "Woman with a pan",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "lobby-host"
+    },
+    {
       "id": "npc-cast-dolf",
       "name": "Dolf",
       "faction": null,
@@ -1444,6 +1475,444 @@
           "count": 1
         }
       ]
+    },
+    {
+      "id": "npc-hub-porter",
+      "name": "Kestrel porter",
+      "faction": "kestrel",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                20,
+                25
+              ],
+              [
+                12,
+                6
+              ],
+              [
+                23,
+                8
+              ],
+              [
+                22,
+                15
+              ]
+            ],
+            "platform": "to-clinics",
+            "duty": [
+              0,
+              29,
+              47,
+              69
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "hub-porter"
+    },
+    {
+      "id": "npc-hub-collector",
+      "name": "Fare collector",
+      "faction": "kestrel",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                40,
+                18
+              ],
+              [
+                21,
+                25
+              ],
+              [
+                43,
+                6
+              ],
+              [
+                41,
+                15
+              ]
+            ],
+            "platform": "to-terraces-blocks",
+            "duty": [
+              0,
+              7,
+              39,
+              72
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "hub-collector"
+    },
+    {
+      "id": "npc-hub-noodles",
+      "name": "Noodle cook",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "stall"
+    },
+    {
+      "id": "npc-mender",
+      "name": "Laundry hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "mender"
+    },
+    {
+      "id": "npc-photographer",
+      "name": "Street photographer",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "photographer"
+    },
+    {
+      "id": "npc-fountain",
+      "name": "Fountain hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "fountain"
+    },
+    {
+      "id": "npc-petitioner",
+      "name": "Petitioner",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "petitioner"
+    },
+    {
+      "id": "npc-cleaner",
+      "name": "Street sweeper",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                85,
+                12
+              ],
+              [
+                86,
+                19
+              ],
+              [
+                83,
+                27
+              ],
+              [
+                73,
+                31
+              ],
+              [
+                79,
+                31
+              ],
+              [
+                86,
+                21
+              ],
+              [
+                85,
+                11
+              ],
+              [
+                74,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "cleaner"
+    },
+    {
+      "id": "npc-complaints",
+      "name": "Complaints clerk",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "complaints"
+    },
+    {
+      "id": "npc-linen",
+      "name": "Linen hand",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "patrol",
+          "params": {
+            "waypoints": [
+              [
+                6,
+                30
+              ],
+              [
+                2,
+                22
+              ],
+              [
+                10,
+                22
+              ],
+              [
+                11,
+                29
+              ],
+              [
+                5,
+                30
+              ]
+            ],
+            "platform": "to-tram-hub",
+            "duty": [
+              0,
+              12,
+              39,
+              55,
+              72
+            ]
+          }
+        },
+        {
+          "kind": "talker",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "linen"
+    },
+    {
+      "id": "npc-row-roll",
+      "name": "Night clerk",
+      "faction": null,
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "idle",
+          "params": {}
+        }
+      ],
+      "xp": 0,
+      "dialogue": "row-roll",
+      "loot": [
+        {
+          "item": "con_kestrel_ration",
+          "chance": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "npc-grocer",
+      "name": "Corner grocer",
+      "grade": 1,
+      "attributes": {
+        "frame": 10,
+        "nerve": 10,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 10
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "grocer"
+    },
+    {
+      "id": "npc-vat-tech",
+      "name": "Vat technician",
+      "faction": "sablier",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "vat-tech"
+    },
+    {
+      "id": "npc-vat-porter",
+      "name": "Tank porter",
+      "faction": "sablier",
+      "grade": 1,
+      "attributes": {
+        "frame": 20,
+        "nerve": 20,
+        "cortex": 10,
+        "resonance": 5,
+        "vitals": 20
+      },
+      "behaviours": [
+        {
+          "kind": "talker",
+          "params": {
+            "anchor": true
+          }
+        }
+      ],
+      "xp": 0,
+      "dialogue": "vat-porter"
     }
   ]
 }

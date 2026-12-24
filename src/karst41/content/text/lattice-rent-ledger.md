@@ -1,1 +1,7 @@
-You copy the rent totals and the filing dates. Reading the ledger changes neither a lease nor a resident lock.
+You copy the rent totals for a winter month.
+
+In the last column a tenant pays a chit short. On the next
+line a neighbour pays a chit over. Someone has drawn a small
+arrow between the two.
+
+The ledger balances. The locks have their own circuit.

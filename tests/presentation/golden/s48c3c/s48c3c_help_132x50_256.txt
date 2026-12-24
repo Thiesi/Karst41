@@ -1,30 +1,28 @@
-╔═HELP═POCKET════════════════════════════════════════════════════════════════════════════════════════════════════════════Noor══════╗
-║ HELP                                                                                                                             ║
-║ THIS SCREEN                                                                                                                      ║
-║ ↑↓←→ walk  Shift-arrows run  Tab target next  F fire / attack  E interact  J jack in/out  M map  P character  Q contracts        ║
-║ Ctrl-P log scrollback  ? help  Ctrl-X leave door                                                                                 ║
+╔═HELP═POCKET════════════════════════════════════════════════════════════════════════════════════════════════════════No. 0001══════╗
 ║                                                                                                                                  ║
-║ In view                                                                                                                          ║
-║ @  you                                                                                                                           ║
-║ │─└  painted line                                                                                                                ║
-║ Θ  decant vat                                                                                                                    ║
-║ $  desk, table or counter                                                                                                        ║
-║ █  wall                                                                                                                          ║
-║ ☻  Sablier orderly                                                                                                               ║
-║ ☻  Dr. Ilse Vantongeren                                                                                                          ║
+║          ▀▀▀ ▄▄▄▄ ▄▄ ▄▄▄ ▀▀▀▀▀▀▀▀▀▀ ▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ▄▄▄▄▄▄▄▄▄▄▄ ▀▀▀▀▀  ▀ ▄▄▄ ▄▄ ▄▄▄▄ ▀▀▀▀▀          ║
+║          ▄▄▄  ▄▄▄ ▄▄ ▄▄▄▄  ▄▄▄  ▄▄▄ ▄▄ ▄▄▄▄▀▄▄▄▄▄▄▄▄▄ ▄▄ ▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▄▄▄▄▄▄▄▄▄▄▀▀▀▀▄▄  ▄▄▄ ▄▄ ▄▄▄▄  ▄▄▄▄          ║
+║            ▄ ▄▄▄▄▀▄▄▀▄▄▄▄▀▀  ▄ ▄▄▄▄▀▄▄▀▄▄▄▄▀▀  ▄ ▄▄▄▄▀▄▄▀▄▄▄▄▀▀                                    ▄ ▄▄▄▄▀▄▄▀▄▄▄▄▀▀              ║
+║                   ▄  ▄  ▄▄          ▄  ▄  ▄▄          ▄  ▄  ▄▄         S A B L I E R  ▄▀▀▀▀▀▄             ▄  ▄  ▄▄               ║
+║             ▀       ▄▀  ▄▄    ▀       ▄▀  ▄▄    ▀       ▄▀  ▄▄           BIOMEDICAL    ▀▄▄▄▀        ▀       ▄▀  ▄▄               ║
+║                 ▀▄   ▀  ▄▄        ▀▄   ▀  ▄▄        ▀▄   ▀  ▄▄                         ▀▀▀▀▀            ▀▄   ▀  ▄▄               ║
+║          ▀      ▄▀  ▀▀▄▄▄▄        ▄▀  ▀▀▄▄▄▄        ▄▀  ▀▀▄▄▄▄   ▀▀▀▀▀DECANT▀         ▄▄▄▄▄▄▄           ▄▀  ▀▀▄▄▄▄               ║
+║             ▄    ▄▀ ▀▄▄ ▄▄    ▄    ▄▀ ▀▄▄ ▄▄    ▄    ▄▀ ▀▄▄ ▄▄          ▀                         ▀▄▄    ▄▀ ▀▄▄ ▄▄               ║
+║                    ▄    ▄▄           ▄    ▄▄           ▄    ▄▄    ▄▀▀▀▄▀▄ ▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄     ▄         ▄    ▄▄               ║
+║               ▀                 ▀                 ▀        ▀▄    ▄     ▄         ▀   ▄▀      ▀▀▄      ▀                          ║
+║          ▀▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▄▄▄▄▄▄▄▄▀▀▄▄▄▀▀▀▄▄▄▄▀▀▀▀▀▄▄▄▀▀▀▀▀▀  ▄▄▄▄▄▄▄▄▄▄▄▄▄  ▀▀▀          ║
+║          ▀▀▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀▀▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▀▀▀          ║
 ║                                                                                                                                  ║
-║ day 1/90  Under lease: day 1 of 90. No renting or joining yet                                                                    ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
-║                                                                                                                                  ║
+║          THIS SCREEN   Wake Hall                                KEYS                                                             ║
+║          ──────────────────────────────────────────────────────────────────────────────────────────────────────────────          ║
+║          @  you                                                 ↑↓←→          walk one step                                      ║
+║          π  shelf or fixture                                    Shift-arrows  run                                                ║
+║          │║═╚╟↓→  painted line                                  E             talk or use nearby                                 ║
+║          Θ  decant vat                                          ,             look at people                                     ║
+║          $  desk, table or counter                              =             switch floor plan                                  ║
+║          █  wall                                                J             jack in or out                                     ║
+║          ☻  Sablier orderly                                     P             band, K keys/colour                                ║
+║          ☻  Dr. Ilse Vantongeren                                Ctrl-P        read the log                                       ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
@@ -35,8 +33,10 @@
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
-║                                                                                                                                  ║
-║ Page 1/5  PgUp/PgDn  Esc back                                                                                                    ║
+║          E feel the rail    Arrow keys walk    ↓ Cards    → Desk                                                                 ║
+║          POCKET  Safe ground. Watch the safety word as you leave.                                                                ║
+║          day 1/90  Under lease: day 1 of 90. No renting or joining yet                                                           ║
+║          Page 1/6   PgDn  Getting around                                                                                         ║
 ╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╢
 ║» You wake on a gurney under a number.                                                                                            ║
 ║" Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays on.                                                 ║
@@ -46,5 +46,5 @@
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
 ║                                                                                                                                  ║
-║? help  Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory                                             ║
+║PgUp/PgDn pages    Esc/B back    Ctrl-X leave                                                                                     ║
 ╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

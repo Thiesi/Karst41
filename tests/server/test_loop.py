@@ -1,9 +1,36 @@
 """Architecture §6.1: manual ticks, ordered effects, no I/O in hooks."""
 
+from types import SimpleNamespace
+
+import pytest
+
+from karst41.server import clock
+from karst41.server.app import _wake_delay
 from karst41.server.bus import Event
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from tests.harness import HeadlessServer
+
+
+def test_6_1_busy_tick_leaves_only_the_time_to_the_next_boundary(
+        monkeypatch: pytest.MonkeyPatch) -> None:
+    # The writer can also wake us earlier than this upper bound. Patch
+    # only the game clock module. The event loop has its own clocks.
+    now = 120.0
+    monkeypatch.setattr(clock, 'time', SimpleNamespace(monotonic=lambda: now))
+    real = clock.RealClock()
+    assert _wake_delay(real, 0) == 0.05
+    now += 0.16
+    tick = real.now_tick()
+    assert tick == 1
+    assert _wake_delay(real, tick) == pytest.approx(0.04)
+    now += 0.035
+    assert _wake_delay(real, tick) == pytest.approx(0.005)
+    now += 0.04
+    assert _wake_delay(real, tick) == 0
+    # A paused writer does not advance the last simulated tick.
+    assert _wake_delay(real, real.now_tick()) == 0.05
+    assert _wake_delay(clock.ManualClock(), 1) == 0.05
 
 
 def test_ten_ticks_per_second_manual_clock() -> None:

@@ -12,6 +12,11 @@
         "shock": -20
       },
       "description": "You settle your breathing. Shock falls by twenty.",
+      "refrain": [
+        "They bring you water on a tray.",
+        "Sing till the cups fall quiet."
+      ],
+      "score": "1020304030201010",
       "requires_one_of": []
     },
     {
@@ -26,6 +31,11 @@
         "seconds": 5
       },
       "description": "You hold the note. Health returns over five seconds.",
+      "refrain": [
+        "You count the stitches in the dark.",
+        "One for your skin. One for the rent."
+      ],
+      "score": "1120012333022100",
       "requires_one_of": []
     },
     {
@@ -40,6 +50,11 @@
         "seconds": 10
       },
       "description": "You keep time. Sprinting costs half the stamina.",
+      "refrain": [
+        "You put a heel down on the bridge.",
+        "A hundred soles come down with it."
+      ],
+      "score": "1303130513031305",
       "requires_one_of": [
         "imp_res_chord",
         "imp_res_ninefold_lattice"
@@ -57,6 +72,11 @@
         "seconds": 12
       },
       "description": "You brace. Every armour type gains five.",
+      "refrain": [
+        "You have two hands and one coat.",
+        "Open the coat. Make room."
+      ],
+      "score": "1335053313350533",
       "requires_one_of": [
         "imp_res_chord",
         "imp_res_ninefold_lattice"
@@ -73,6 +93,11 @@
         "revive": 1
       },
       "description": "You pick up one downed crew member within hymn range.",
+      "refrain": [
+        "Eight voices hold a place for you.",
+        "You breathe into the ninth."
+      ],
+      "score": "1234505432012345",
       "requires_one_of": [
         "imp_res_ninefold_lattice"
       ]
@@ -89,6 +114,11 @@
         "seconds": 4
       },
       "description": "You break the rhythm. The target's weapon takes longer to recover.",
+      "refrain": [
+        "Your finger knows the second shot.",
+        "Now teach it to forget."
+      ],
+      "score": "4501405011015000",
       "requires_one_of": []
     },
     {
@@ -102,7 +132,12 @@
         "move_ticks": 4,
         "seconds": 4
       },
-      "description": "You catch a step. The target moves at four ticks per tile.",
+      "description": "You catch a step. Each step takes at least 0.4 seconds.",
+      "refrain": [
+        "One more stair than you remember.",
+        "One less than you need."
+      ],
+      "score": "3100310031031000",
       "requires_one_of": []
     },
     {
@@ -117,6 +152,11 @@
         "shock": 20
       },
       "description": "You pull the note apart. The target takes dissonance and shock.",
+      "refrain": [
+        "You find the seam beside the ear.",
+        "Put a fingernail of sound in it."
+      ],
+      "score": "5555443322115501",
       "requires_one_of": [
         "imp_res_chord",
         "imp_res_ninefold_lattice"
@@ -134,6 +174,11 @@
         "seconds": 6
       },
       "description": "You close the note. The target cannot use consumables or hymns.",
+      "refrain": [
+        "You bring a cup to your mouth.",
+        "You wait for the word for water."
+      ],
+      "score": "5151241120010000",
       "requires_one_of": [
         "imp_res_chord",
         "imp_res_ninefold_lattice"
@@ -152,6 +197,11 @@
         "area": 4
       },
       "description": "You release the chord. Hostile bodies within four tiles take dissonance.",
+      "refrain": [
+        "You start with a single voice.",
+        "The towers give it back in pieces."
+      ],
+      "score": "1052305142513451",
       "requires_one_of": [
         "imp_res_ninefold_lattice"
       ]

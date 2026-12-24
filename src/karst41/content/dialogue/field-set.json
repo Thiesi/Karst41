@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "id": "field-set",
+  "name": "Ferrymen radio",
+  "title": "The Landing",
+  "faction": "ferrymen",
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "ink",
+      "text": "Where's your card? You might have to find it in the dark. Yes, I can hear you patting your pockets. We all do it.",
+      "when": [
+        "told field-set back"
+      ],
+      "required": true
+    },
+    {
+      "id": "count",
+      "text": "My mother sang the road count. My copy cuts out on the word load. The stage west along the Row has the rest. Tell me how it ends?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ending",
+      "text": "Me. That's me at four. I thought I could remember how she sounded. I'd forgotten what I sounded like.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "road",
+      "text": "New boots forget what to do when a car goes over. A tune stays in you. Water first. Then the wounded. Then the load.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "place",
+      "text": "Get to Grade 5 or live ninety days. We sign you on at +30 standing. Wake Hall handles papers. The card alone gets you +10.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "war",
+      "text": "The Ring. Hull plates, coils. A sealed room with a blue chair in it. Kestrel's got a deed for all of that, right down to the chair.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "more",
+      "text": "I used to take long shifts to get away from that song. Now I put it on to get all the way home.",
+      "when": [
+        "told field-set ending"
+      ],
+      "required": true
+    },
+    {
+      "id": "tape",
+      "text": "Is that the Row I can hear? I've been trying to find the end of a record. The one about the load.",
+      "when": [
+        "told sound-check tape"
+      ],
+      "required": true
+    },
+    {
+      "id": "request",
+      "text": "Try the stage, west along the Row. The last few seconds of the road count. Past the part about the load.",
+      "when": [
+        "told field-set count"
+      ],
+      "required": true
+    },
+    {
+      "id": "open",
+      "text": "You're a long way from the Landing. Want to do something for one of your own? There's a record I want played.",
+      "when": [
+        "member_of ferrymen"
+      ],
+      "required": true
+    },
+    {
+      "id": "known",
+      "text": "We've got your name on file. Say, you're in the bar. Can you get a record played?",
+      "when": [
+        "standing_at_least ferrymen 10"
+      ],
+      "required": true
+    },
+    {
+      "id": "back",
+      "text": "That's a good number. Try writing these down over it. One, water. Two, wounded. Three, load. Pocket it where you can reach it with either hand.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "You're through to the Landing. A little sand in the switch, that's all. Give it a tap. Can you get a record played?",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "What record?",
+      "hotkey": "s",
+      "ref": "count",
+      "asks": "I can listen. What record?",
+      "when": [
+        "not_told field-set count",
+        "not_told sound-check tape"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Tell them what you heard",
+      "hotkey": "e",
+      "ref": "ending",
+      "asks": "There's a little voice after the last word. Again, Mum.",
+      "when": [
+        "told sound-check tape",
+        "not_told field-set ending"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Why sing on the road?",
+      "hotkey": "r",
+      "ref": "road",
+      "asks": "Why sing on the road?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How do I get on the road?",
+      "hotkey": "p",
+      "ref": "place",
+      "asks": "How do I get on the road?",
+      "when": [
+        "not_member_of ferrymen"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What falls out there?",
+      "hotkey": "k",
+      "ref": "war",
+      "asks": "What falls out there?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Read out my Ferrymen card",
+      "asks": "Kettle's card. It says zero, zero, six.",
+      "ref": "back",
+      "when": [
+        "card ferrymen",
+        "not_told field-set back"
+      ]
+    }
+  ],
+  "barks": []
+}

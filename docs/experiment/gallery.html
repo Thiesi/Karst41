@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Karst 41 · Terminal walks</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f7f1df;--soft:#adc1c9;--light:#75e3ef;--lamp:#ffce72;--rule:#283339;--night:#0b0f13;
+  font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--night)}
+body{margin:0}
+a{color:var(--light);text-underline-offset:.25em}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;
+  border:1px solid var(--rule);padding:.38rem .8rem;min-height:2.5rem}
+button:hover,a:hover{color:white;background:#20282c}
+:focus-visible{outline:2px solid white;outline-offset:3px;z-index:2}
+button[aria-pressed=true]{color:var(--night);background:var(--lamp);border-color:var(--lamp);font-weight:600}
+.mono,aside button:before,.chapter,small,.count{font:500 .84rem/1.5 Consolas,monospace}
+main{max-width:118rem;margin:auto;height:100dvh;min-height:38rem;
+  display:grid;grid-template-columns:14.5rem minmax(0,1fr);grid-template-rows:1fr}
+aside{display:flex;flex-flow:column;padding:1.55rem 0 1.1rem;border-right:1px solid var(--rule);min-height:0}
+.brand{font:bold 1.85rem/1 Consolas,monospace;letter-spacing:-.045em;padding-left:1.1rem}
+.brand b{color:var(--lamp)}
+.brand span{display:block;color:var(--soft);font-size:.87rem;letter-spacing:.065em;margin-top:.62rem}
+nav{flex:1;overflow:auto;scrollbar-width:thin;margin:.9rem 0;padding-right:.3rem}
+.chapter{color:var(--soft);text-transform:uppercase;letter-spacing:.1em;
+  padding:1rem 1rem .42rem}
+nav button{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;
+  padding:.42rem .45rem .42rem .9rem;font-size:.94rem;min-height:2.02rem;white-space:nowrap}
+nav button:before{content:attr(data-n);margin-right:.72rem;color:#89a2ad}
+nav button[aria-current=true]{border-left-color:var(--light);background:#15282e;color:var(--light)}
+nav button[aria-current=true]:before{color:inherit}
+nav button:focus-visible{outline-offset:-3px}
+aside small{padding:0 1rem;color:var(--soft)}
+section{padding:1.1rem clamp(.8rem,2.4vw,2.8rem) 1.35rem;display:flex;flex-flow:column;min-width:0;gap:1rem}
+header,.info,.end{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+h1{font-size:clamp(1.48rem,2.35vw,2.3rem);line-height:1.17;letter-spacing:-.035em;margin:0;font-weight:580}
+.tools,.pager{display:flex;align-items:center}
+.tools button+button,.pager button+button{border-left:0}
+.stage{display:flex;align-items:stretch;justify-content:center;flex:1 1 0;gap:1rem;min-height:0}
+figure{margin:0;display:flex;min-width:0;min-height:0;flex-flow:column;justify-content:center;flex:1 1 0}
+figure[hidden]{display:none}
+.shot{flex:0 1 auto;width:100%;min-height:0;aspect-ratio:3/2;display:grid;grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr);background:#05070a}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.shot:hover{background:#05070a;cursor:zoom-in}
+figcaption{color:var(--soft);margin-top:.55rem;display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;gap:.1rem .5rem}
+figcaption span{color:var(--light)}
+#then span{color:var(--lamp)}
+.end{border-top:1px solid var(--rule);padding-top:.95rem;flex-wrap:nowrap}
+p{margin:0;font-size:1.08rem;line-height:1.45;max-width:52rem;color:#e3e1d6}
+.count{color:var(--soft);padding:0 .88rem;white-space:nowrap}
+.pager button{font-size:1.3rem;padding:.13rem .95rem}
+#places{display:none}
+@media(min-width:1000px) and (max-aspect-ratio:7/5){
+  .stage{flex-direction:column}
+}
+@media(max-width:999px){
+  main{display:block;height:auto;min-height:0}
+  aside{display:none}
+  #places{display:block;width:100%;background:#121c22;color:var(--light);padding:.6rem;min-height:2.8rem}
+  section{padding-top:.8rem}
+  .stage{display:block;flex:none}
+  figure+figure:not([hidden]){margin-top:1rem}
+  .shot{display:block;flex:none}
+  img{height:auto}
+  .end{align-items:flex-start;flex-wrap:wrap}
+  p{font-size:1rem}
+  .pager{margin-left:auto}
+}
+@media(max-width:520px){
+  .tools{width:100%}.tools button{flex:1;padding:.45rem}
+  .mono,.count{font-size:.8rem}
+}
+</style>
+<main>
+<aside>
+  <div class="brand">KARST <b>41</b><span>TERMINAL WALKS</span></div>
+  <nav aria-label="Scenes"></nav>
+  <small>← → change scene<br>V switches views<br>Open a shot for full size</small>
+</aside>
+<section aria-label="Terminal captures">
+  <select id="places" aria-label="Choose a scene"></select>
+  <header>
+    <h1 aria-live="polite">The Tin Halo</h1>
+    <div class="tools" role="group" aria-label="View">
+      <button data-mode="old" aria-pressed="false">Original</button>
+      <button data-mode="new" aria-pressed="true">Experiment</button>
+      <button data-mode="both" aria-pressed="false">Both</button>
+    </div>
+  </header>
+  <div class="stage">
+    <figure id="then" hidden>
+      <a class="shot" target="_blank" rel="noopener"><img alt=""></a>
+      <figcaption class="mono"><span>Original · Tern</span>120 × 36 · 256 colours</figcaption>
+    </figure>
+    <figure id="now">
+      <a class="shot" href="inn/halo.png" target="_blank" rel="noopener"><img alt="The Tin Halo on first play 01"></a>
+      <figcaption class="mono"><span>First play 01 · inn</span>120 × 36 · 256 colours</figcaption>
+    </figure>
+  </div>
+  <div class="end">
+    <p id="caption">Actual native door sessions. The captions give away story events.</p>
+    <div class="pager">
+      <span class="count"></span>
+      <button aria-label="Previous scene">←</button>
+      <button aria-label="Next scene">→</button>
+    </div>
+  </div>
+  <noscript>For the full set open <a href="screens.md">the screen list</a>.</noscript>
+</section>
+</main>
+<script>
+"use strict";
+// Scene, local link, left and right captures, caption. No network or player data.
+const scenes = [
+  ["The Tin Halo","halo","before/halo","inn/halo","Forty years of smoke on the tin lids. Past the bouncer there’s the work board, Dolf at the counter and Vesper at the far end."],
+  ["Wake Hall","wake","before/wake","inn/wake","Before you get a name you can reach for the rail, look at the band on your wrist, or see whose hand you have hold of."],
+  ["Choosing a body","templates","before/templates","inn/ghost","The Ghost already has a jack behind one ear. You can try the Hall chair before you sign."],
+  ["Clinic Row","clinic","before/clinic","inn/clinic","A dryer blows the vat smell out of your clothes. The first street runs past a pharmacy and the complaints desk."],
+  ["Meridian Plaza","plaza","before/plaza","inn/plaza","The name you just signed is on a public screen. Under it, the days on your lease."],
+  ["Sodium Row","row-middle","before/row","inn/row","Both callers have just come down the Neon Stair. Look at Spare Parts. The same two letters are missing on the street and on the sign above it."],
+  ["At Vesper’s table","vesper","before/vesper","inn/vesper","First one’s on Vantongeren. Vesper can tell you what she got paid to say."],
+  ["The public wire","lattice","before/lattice","inn/market","Under the Halo, the signs have addresses. Try the switch that operates all six."],
+  ["Central Tram Hub","hub","before/hub","inn/hub","Kestrel runs two services here. Three more gates face a city you cannot ride to yet."],
+  ["In transit","ride","before/ride","inn/ride","Seven seconds to Central. A child has drawn a house on the glass. The Dispatcher has a word for you."],
+  ["Block Street","blocks","before/blocks","inn/blocks","From the Plaza, follow the galleries, the stair numbers and the lights in the kitchens. The laundry hand wants you to hold the other end."],
+  ["On the board","board","before/board","inn/board","Read the price and the risk. You can take a job alone or send a copy round the crew."],
+  ["The hatch","hatch","before/hatch","inn/hatch","At Stair C two approaches turn the same latch. One caller can open it while another takes the parcel."],
+  ["Wages","paid","before/paid","inn/pay1","Slide your copy across the counter. Before you spend those 200 chits, find the page in your journal."],
+  ["The envelope","letter-reply","before/letter-reply","inn/drawer","Bea keeps things the vats forget. If you ask for a place in the drawer she can keep a copy of the first wages you earned."],
+  ["The Civic Ledger","civic","before/ration","inn/index","Chit 00416. Two bowls a minute apart. There’s a thumbprint next to each entry. Who can you ask about the second one?"],
+  ["The machines","fire","before/fire","inn/shot","The floor gets the whole height when a weapon comes out. Check the name and the range before firing."],
+  ["A last signature","last-pay","before/last-pay","inn/lastpay","Someone left a list on the back of a final notice. Turn yours over. The pen is on your side of the bar."],
+  ["Two beds","beds","small/pair","tall/wake","Two numbers in the same room. Each sees the other body. Each gets to choose what happens at the rail."],
+  ["Inside the bar","tin","small/halo","tall/halo","Lilt and Clamp at the Tin Halo. On the small terminal, notice how much of the room still fits under the ring."],
+  ["Under Sodium","under","small/wired","tall/wired","The two callers follow the same set of links under the street."],
+  ["The archive","archive","small/archive","tall/archive","They can find the same book. Lilt pays for a copy. Clamp leaves it where it is."],
+  ["Five gates","gates","small/hub","tall/hub","Three sets of gates stay dark. Find the platform for the Terraces and keep an eye on the clock."],
+  ["Two tickets","tickets","small/ride","tall/ride","Clamp stepped off the platform and came back. They caught the same tram."],
+  ["Off at the Blocks","terraces","small/blocks","tall/blocks","Here the trams bring you to the far side of the street. Follow the stair numbers."],
+  ["The lights go up","starters","fuse/day","spark/day","Pin gets into House Lights and borrows the street for one minute. Fuse is out under the tubes."],
+  ["Vesper knows","remembers","fuse/outsider","spark/coaster","Pin has seen something of hers in the archive. Fuse is still a stranger."],
+  ["One letter short","letters","ash/compare2","rook/compare2","Both Rs are out. Only Rook has held a wire up against the gap. It fits in two places."],
+  ["At the hatch","latch","ash/opened","rook/cabinet","Read it from the pavement and from inside the cabinet. A change to the latch downstairs slides a shelf out upstairs."],
+  ["Who came in?","trace","plum/knows","mint/squarehand","Plum let the trace reach a hundred in the archive. They both go up to Vesper at once. She has a word for each."],
+  ["Two copies","copies","ash/hand","rook/plate","They made one delivery. The nurse has a different way of making a copy for each of them."],
+  ["On guard","guard","ash/guard2","rook/civic","Ash stays with the bodies. Rook goes down the wire. Look for each other in the crew list."],
+  ["One step short","credit","plum/line","mint/explain","Plum gets to the records first. Mint only makes it into the foyer. Both draw attention. Read the small print on Mint’s job sheet."],
+  ["Light in the window","quilt","plum/joint","mint/checklight","Mint sewed a square first. Plum added a strip of blue. The lobby shows the same quilt to everyone. Each remembers their own stitch."],
+  ["Paid in full","wages","ash/last-pay","rook/last-pay","Each reader gets a wage and a copy of the account. The same small handwriting. Different terms."],
+  ["What will you put?","pen","ash/pledge","rook/neighbour","Ash makes a promise at the bar. Rook signs as a neighbour. Those decisions lead them to different doors."],
+  ["What is left","knock","plum/barend","mint/secret","On the way back through the bar Plum finds a shirt for the next arrival. Mint tries a knock from the stairs on a pane of glass in Vat Row."],
+  ["In the booths","booths","tallow/watch","flax/rubbing","A watch due at six. Forty days pressed into the table. Try a fingernail in the cuts in the wood."],
+  ["Which end?","cord","flax/loop","rivet/loop","Flax tries the label. Rivet shows the loose end to Mrs. Oduya. Ask about it while you still have it."],
+  ["Come anyway","supper","tallow/notice4","rivet/dinner","Tallow finds an invitation under three layers of tape at the tram stop. Rivet eats off a lid in the lobby and makes a tram out of bread."],
+  ["The third beat","waltz","flax/seats","tallow/heel","Flax catches the collector at the steps. Tallow gets there between cars, when the porter and collector can dance. Listen for two clicks."],
+  ["On blue paper","lost","rivet/part","flax/office","Rivet makes a formal complaint about a missing memory. Flax gets through to Lost property. Try the phone downstairs."],
+  ["The second card","ilse","flax/afterall","rivet/thumb","Someone has a second record of you. Flax asks for the card back. Rivet leaves a print."],
+  ["Sitting down","carrot","tallow/ate","rivet/eat","The clerk wants to know if Vesper ate. She has a question for him too. Try going back once you have been paid."],
+  ["The rent book","rent","tallow/coat","rivet/four","Ask Mrs. Oduya whether she really started packing. Ask the superintendent what the tenant actually owes."],
+  ["In your hand","write","flax/debt","tallow/next-one","Flax owes them nothing. Tallow wants to be there for the next one. Dolf and Bea have something to say about that."],
+  ["At the bedside","rail","tallow/note-to-bed","rivet/glassanswer","Tallow hums a tune learnt under Sodium Row. In Vat Row a pane of glass can carry a message from the stairs."],
+  ["Finch calls back","redial","finch/beforequit","redial/return","Finch leaves with a job from Vesper. A fresh connection, a bigger screen, the same drink."],
+  ["The keys I picked","ink","finch/ink","redial/colour","P then K before signing. The new terminal has more colours. It still uses the two choices Finch made by the bed."],
+  ["It comes back down","round","finch/downnote","redial/answer","Low, high, low. Finch closes the circle at the Quarter Tone. After the restart the song makes it all the way to Wake Hall."],
+  ["The price of a copy","training","finch/smudge","redial/bill","On the range they stop at one. At the letting office they don’t. Finch pays 62 chits for a new body."],
+  ["My own hand","hand","finch/name","redial/nextone","You get to fill in just one space on the strip. After the fourth job, turn the paper over. Write something you decide."],
+  ["The other hand","finger","finch/afterhold","redial/sayname","On the gurney you hold on to the person with the cup of tea. Come back after the last wage and see who gets to hold it now."]
+];
+const standard = "120 × 36 · 256 colours";
+const small = "80 × 24 · 16 colours";
+const visitors = {
+  before:["Original · Tern", standard], rook:["Rook", standard], ash:["Ash", small],
+  tall:["Clamp", "132 × 50 · truecolour"], small:["Lilt", small],
+  spark:["Pin", standard], fuse:["Fuse", small],
+  plum:["Plum", small], mint:["Mint", "132 × 50 · truecolour"],
+  tallow:["Tallow", standard], flax:["Flax", standard], rivet:["Rivet", standard],
+  inn:["inn", standard],
+  finch:["First call", small], redial:["Return call", "132 × 50 · truecolour"]
+};
+const find = s => document.querySelector(s);
+const number = i => String(i).padStart(2, "0");
+const menu = find("#places");
+const rail = find("nav");
+const versions = [...document.querySelectorAll(".tools button")];
+const buttons = [];
+const chapters = {
+  0:"At the door", 1:"Through the city", 11:"Work · spoilers",
+  18:"Terminal sizes", 25:"One city · spoilers",
+  37:"Second looks · spoilers",
+  47:"Finch · spoilers"
+};
+let group, current, version;
+scenes.forEach(([title, code], i) => {
+  if (chapters[i]) {
+    const label = document.createElement("div");
+    label.className = "chapter";
+    label.textContent = chapters[i];
+    rail.append(label);
+    group = document.createElement("optgroup");
+    group.label = chapters[i];
+    menu.append(group);
+  }
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.n = number(i + 1);
+  button.textContent = title;
+  button.onclick = () => choose(i);
+  rail.append(button);
+  group.append(new Option(number(i + 1) + "   " + title, String(i)));
+  buttons.push(button);
+});
+function picture(id, path, title, comparison) {
+  const fig = find(id);
+  const [name, size] = visitors[path.split("/")[0]];
+  const label = comparison && id === "#now" ? "First play 01 · " + name : name;
+  const caption = fig.querySelector("figcaption");
+  caption.querySelector("span").textContent = label;
+  caption.lastChild.textContent = size;
+  fig.querySelector("a").href = path + ".png";
+  const image = fig.querySelector("img");
+  image.alt = title + " with " + label + ". " + size;
+  image.src = path + ".png";
+  return name;
+}
+function page(i) {
+  current = (i + scenes.length) % scenes.length;
+  const [title, , left, right, caption] = scenes[current];
+  const comparison = left.startsWith("before/");
+  find("h1").textContent = title;
+  find(".count").textContent = number(current + 1) + " / " + number(scenes.length);
+  find("#caption").textContent = caption;
+  const first = picture("#then", left, title, comparison);
+  const second = picture("#now", right, title, comparison);
+  versions[0].textContent = comparison ? "Original" : first;
+  versions[1].textContent = comparison ? "Experiment" : second;
+  menu.value = String(current);
+  buttons.forEach((b, n) => b.setAttribute("aria-current", n === current));
+  if (rail.offsetParent) buttons[current].scrollIntoView({ block:"nearest" });
+  document.title = title + " · Karst 41";
+}
+function choose(i) {
+  const next = (i + scenes.length) % scenes.length;
+  location.hash = scenes[next][1];
+  if (next !== current) page(next);
+}
+function show(mode) {
+  version = mode;
+  versions.forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  find("#then").hidden = mode === "new";
+  find("#now").hidden = mode === "old";
+}
+function openScene() {
+  const i = Math.max(0, scenes.findIndex(([, key]) => key === location.hash.slice(1)));
+  if (current !== i) page(i);
+}
+window.addEventListener("hashchange", openScene);
+menu.onchange = () => choose(Number(menu.value));
+versions.forEach(b => b.onclick = () => show(b.dataset.mode));
+const [prev, next] = document.querySelectorAll(".pager button");
+prev.onclick = () => choose(current - 1);
+next.onclick = () => choose(current + 1);
+window.addEventListener("keydown", event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.target === menu) return;
+  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    event.preventDefault();
+    choose(current + (event.key === "ArrowRight" ? 1 : -1));
+    if (rail.contains(document.activeElement)) buttons[current].focus({preventScroll:true});
+  }
+  if (event.key === "v" || (event.key === " " && !event.target.closest("button,a"))) {
+    event.preventDefault();
+    if (!event.repeat) show(version === "new" ? "old" : "new");
+  }
+});
+openScene();
+show("new");
+</script>
+</html>

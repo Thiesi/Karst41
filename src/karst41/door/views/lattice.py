@@ -7,11 +7,12 @@ where you are, then every link from there as an arrow and a name. The side
 panel is in headed sections in canon's priority order.
 """
 
+from collections.abc import Callable
 from typing import Any
 
 from karst41.door.cells import CellBuffer, display_width, truncate
 from karst41.door.chrome import short_name, word_prefix
-from karst41.layout import Layout
+from karst41.layout import Layout, Rect
 from karst41.door.palette import Palette
 from karst41.formatting import display_number
 
@@ -77,7 +78,15 @@ def bar(value: float, maximum: float, mark: float | None = None) -> str:
 def place_name(zone: str, width: int) -> str:
     """The body's zone for BODY: without a leading "The", else its short form."""
     name = zone[4:] if zone.startswith('The ') else zone
-    return name if display_width(name) <= width else short_name(name)
+    if display_width(name) <= width:
+        return name
+    street = name.removesuffix(' Street') + ' St'
+    if name.endswith(' Street') and display_width(street) <= width:
+        return street
+    for suffix in (' Row', ' Street'):
+        if name.endswith(suffix) and display_width(name.removesuffix(suffix)) <= width:
+            return name.removesuffix(suffix)
+    return truncate(short_name(name), max(0, width))
 
 
 def link_step(here: dict[str, Any], other: dict[str, Any]) -> tuple[int, int]:
@@ -168,6 +177,22 @@ def render_travel(buffer: CellBuffer, body: dict[str, Any], path: list[tuple[int
     buffer.put(x, y, glyphs.get(ARROW_IDS[step], ARROWS[step]), style)
 
 
+def neighbours(by_id: dict[Any, dict[str, Any]], edges: list[dict[str, Any]],
+               here_id: Any) -> list[tuple[tuple[int, int], str]]:
+    """Only links incident on this contact whose other end has been disclosed."""
+    here = by_id.get(here_id)
+    if here is None:
+        return []
+    links = []
+    for edge in edges:
+        other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
+        if other not in by_id:
+            continue
+        step = link_step(here, by_id[other])
+        links.append((step, str(by_id[other].get('label', ''))))
+    return sorted(links, key=lambda pair: (list(ARROWS).index(pair[0]), pair[1]))
+
+
 def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: Any, width: int) -> list[str]:
     """Terminal UI 3 l.601-602: where you are, then every link as an arrow and a name, in 2 rows."""
     by_id = {cell['id']: cell for cell in cells}
@@ -176,14 +201,7 @@ def caption(cells: list[dict[str, Any]], edges: list[dict[str, Any]], here_id: A
         return []
     # The place is the cell's name alone; the frame title already names the sector.
     place = str(here.get('label', ''))
-    links = []
-    for edge in edges:
-        other = edge['b'] if edge['a'] == here_id else edge['a'] if edge['b'] == here_id else None
-        if other not in by_id:
-            continue
-        step = link_step(here, by_id[other])
-        links.append((list(ARROWS).index(step), ARROWS[step]+' '+str(by_id[other].get('label', ''))))
-    groups = [text for _, text in sorted(links)]
+    groups = [ARROWS[step]+' '+label for step, label in neighbours(by_id, edges, here_id)]
     # #350 4a (presentation lead's ruling): row 1 starts with where you are and
     # the links follow, each a whole "→ name" on one row, never cut, beside the
     # place whenever a whole group fits. Fewest rows wins: the widest groups
@@ -356,6 +374,8 @@ def job_label(body: dict[str, Any], marked: set[Any], hidden_item: dict[str, Any
     if not marked:
         return None
     if body.get('room') is None:
+        if body.get('me', {}).get('cell') in marked and (entry := body['objective'].get('entrance')):
+            return str(entry), ''
         return str(mark.get('core_label') or ''), ''
     if body.get('me', {}).get('cell') != mark.get('room'):
         return next((str(c.get('label', '')) for c in body.get('cells', []) if c['id'] == mark.get('room')), ''), ''
@@ -431,20 +451,26 @@ def render_plan(buffer: CellBuffer, body: dict[str, Any], boxes: dict[Any, tuple
             buffer.put(x+w-2, y, "♦", palette.style(peer.get("marker_role", "player_neutral")))
 
 
-def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> None:
+Field = Callable[[CellBuffer, dict[str, Any], Rect, dict[str, str], set[Any],
+                  dict[Any, tuple[int, int, int, int]] | None], bool]
+
+
+def render_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
+                   *, field: Field | None = None) -> None:
     """#350 4f (technical lead 7380144223, presentation lead 7380126303): the
     fill follows the word. A map mark is drawn only while `marked` is on
     screen, on the JOB row or a contents row; where the panel's fit ladder
     (#351, danger first) leaves neither, the frame is drawn as with no job."""
     saved = [row[:] for row in buffer.cells] if target_mark(body) else None
-    if draw_lattice(buffer, body, layout, palette) or saved is None:
+    if draw_lattice(buffer, body, layout, palette, field=field) or saved is None:
         return
     buffer.cells[:] = saved
     draw_lattice(buffer, {**body, 'objective': {k: v for k, v in body['objective'].items() if k != 'target_mark'}},
-                 layout, palette)
+                 layout, palette, field=field)
 
 
-def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette) -> bool:
+def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
+                 *, field: Field | None = None) -> bool:
     """The frame; False when a map mark was drawn without `marked` on screen."""
     area = layout.viewport
     columns, rows = body.get("layout_size", [8, 6])
@@ -464,7 +490,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
     building = room is None and spacing >= 4  # Room for ╔═╗ ║T║ ╚═╝; else ▐T▌ (l.595-598).
     boxes = (plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height)
              if room is not None and body.get("floor_plan") else None)
-    if boxes is not None and isinstance(room, dict) and places_fit(body, boxes, glyphs):
+    if boxes is not None and isinstance(room, dict):
         # #350 4d (presentation lead, canon :621): where the plan has rows to
         # spare, every ICE gets its counter line. The details area grows into
         # the plan one row at a time, only while every box still shows its
@@ -473,18 +499,33 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
         wanted = sum(len(group)+len(counter_rows(row, area.width-2))
                      for group, row in zip(ice_lines(room_ice, me.get("target"), glyphs, area.width-2), room_ice))
         wanted += 1 if room.get("data") or room.get("controls") else 0
-        while area.height-graph_height-caption_rows < wanted:
+        if (field and not room.get('cutaway') and not body.get('wire_lesson')
+                and any(c.get('drawing') for c in cells)):
+            # Use vacant rows below the details for the printed contacts.
+            # Reserve every exit, ICE state, counter and inspection first.
+            needed = wanted + int(bool(room.get('read')) and not room_ice)
+            taller = area.height-caption_rows-max(2, needed)
+            if taller > graph_height:
+                expanded = plan_boxes(cells, area.x+1, area.y, area.width-2, taller)
+                if expanded and expanded != boxes:
+                    graph_height, boxes = taller, expanded
+        while area.height-graph_height-caption_rows < wanted and places_fit(body, boxes, glyphs):
             smaller = plan_boxes(cells, area.x+1, area.y, area.width-2, graph_height-1)
             if smaller is None or not places_fit(body, smaller, glyphs):
                 break
             graph_height, boxes = graph_height-1, smaller
-    for y in range(area.y, area.y+graph_height) if boxes is None else ():
+    # The illustrated door may compose the field within these same bounds.
+    # It shares the caption, disclosure, danger and whole-group fit rules.
+    drawn = field and field(buffer, body, Rect(area.x+1, area.y, area.width-2, graph_height),
+                            glyphs, marked, boxes)
+    nodes = not drawn and boxes is None
+    for y in range(area.y, area.y+graph_height) if nodes else ():
         for x in range(area.x+1, area.x+area.width-1, 2):
             buffer.put(x, y, glyphs['lattice-field'], palette.style("muted"))
-    if boxes is not None:
+    if not drawn and boxes is not None:
         render_plan(buffer, body, boxes, glyphs, palette, marked)
         render_travel(buffer, body, travel_path(body, positions, boxes), glyphs, palette)
-    for edge in edges if boxes is None else ():
+    for edge in edges if nodes else ():
         if edge["a"] not in positions or edge["b"] not in positions:
             continue
         ax, ay = positions[edge["a"]]
@@ -499,7 +540,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 # A found hidden passage is drawn in the cells' light, apart
                 # from the dim dot field by shape and colour (#351 ruling).
                 buffer.put(x, y, glyph, palette.style("lattice_cell" if kind == "hidden" else "muted"))
-    if boxes is None:
+    if nodes:
         # The cells, buildings and their marker columns are drawn over the
         # links; the arrow travels only where the link shows.
         covered = set()
@@ -513,7 +554,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                                      and area.x <= x < area.x+area.width and area.y <= y < area.y+graph_height],
                       glyphs, palette)
     peers = body.get("presences", [])
-    for cell in cells if boxes is None else ():
+    for cell in cells if nodes else ():
         x, y = positions[cell["id"]]
         reverse = cell["id"] == me.get("cell")
         if cell["kind"] == "core_entrance":
@@ -572,7 +613,7 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
         # there is no teal building for the row to name.
         cell = filled
         initial = core_initial(cell)
-        glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building
+        glyph = (glyphs['box2-v']+initial+glyphs['box2-v'] if building and not drawn
                  else glyphs['lattice-core-left']+initial+glyphs['lattice-core-right'])
         text = ' '+str(target_mark(body).get('core_label') or cell.get('label', ''))+'  '+MARKED
         if display_width(glyph+text) <= area.width-2:
@@ -580,25 +621,40 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
             buffer.put(area.x+1, y, glyph, mark_style)
             put_row(buffer, area.x+1+display_width(glyph), y, text, 'marked:text', palette)
             legend = True
+    # The cable sleeve sits below the exits and the job key. Leave it
+    # off while following the moving contact, and whenever it cannot fit.
+    if (drawn and room is None and not me.get('move_ticks') and (text := body.get("cable"))
+            and len(lines)+int(legend) < free and display_width(text)+4 <= area.width-2):
+        ink = palette.style(body["theme"] if body.get("theme") in palette.roles else "guide_blue",
+                            bg="wire_seat")
+        ribbon = "  " + text + "  "
+        width = display_width(ribbon)
+        x, y = area.x + (area.width-width)//2, area.bottom-1
+        buffer.put(x, y, ribbon, palette.style("paper_light", bg="wire_seat"))
+        buffer.put(x, y, "▐", ink)
+        buffer.put(x+width-1, y, "▌", ink)
     item = marked_item(body) if marked else None
     item_hidden = False  # #350 4f guard (b): the marked item's row was counted away.
     marked_group = None
     if room is not None:
         # Groups of rows, each shown whole or counted: the title (node view),
         # one group per ICE (a long state wraps onto its own rows), then "In here".
-        groups: list[list[Row]] = [] if boxes is not None else [[("ROOM / "+str(body.get("label", "")), "title")]]
+        # The lit circuits label their own rooms just as a floor plan
+        # does. Spend the spare row on the names of what can be handled.
+        labelled = boxes is not None or (drawn and isinstance(room, dict))
+        groups: list[list[Row]] = [] if labelled else [[("ROOM / "+str(body.get("label", "")), "title")]]
         ice_groups = ice_lines(room_ice, me.get("target"), glyphs, area.width-2)
         groups += ice_groups
-        if not ice_groups and boxes is None:
+        if not ice_groups and not labelled:
             data_count = len(room.get("data", [])) if isinstance(room, dict) else 0
             controls_count = len(room.get("controls", [])) if isinstance(room, dict) else 0
             groups.append([(f"No active defender. E inspects {data_count} data / {controls_count} controls.", "text")])
-        if item is not None and boxes is None:
+        if item is not None and not labelled:
             # #350 4f (presentation lead, call 2): one row for the marked item,
             # after the ICE groups, inside the whole-or-counted rule.
             marked_group = len(groups)
             groups.append([marked_row(item, room, glyphs)])
-        if boxes is not None and isinstance(room, dict):
+        if labelled and isinstance(room, dict):
             # #350 4c: the plan names the room; beneath it, what's in here.
             # #350 4d: the ICE have their own rows above; "In here" lists the room's controls and data.
             # #350 4f: the marked item reads "<glyph> <label>  marked" here too.
@@ -619,6 +675,10 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 groups.append([(listed, "marked:text" if item is not None and not item_hidden else "text")])
         top = area.y+graph_height+max(CAPTION_ROWS, len(lines))
         free = max(0, area.y+area.height-top)
+        if drawn and not ice_groups and not marked and (sheet := body.get("wire_lesson", {}).get("sheet")):
+            copy = sheet.splitlines()
+            if copy and len(copy) <= free and all(display_width(s) <= area.width-2 for s in copy):
+                groups = [[(s, "paper_light" if s.isupper() else "text") for s in copy]]
         details: list[Row] = []
         for index, group in enumerate(groups):
             rest = len(groups)-index-1
@@ -643,18 +703,69 @@ def draw_lattice(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palet
                 if hint and len(hint) <= spare:
                     counters[index], spare = hint, spare-len(hint)
             if counters:
-                head = len(groups[0]) if boxes is None else 0
+                head = 0 if labelled else len(groups[0])
                 body_rows = [row for index, group in enumerate(ice_groups) for row in group+counters.get(index, [])]
                 after = head+sum(map(len, ice_groups))
                 details = details[:head]+body_rows+details[after:]
+        if (drawn and not ice_groups and isinstance(room, dict) and room.get("read")
+                and not me.get("move_ticks") and len(details) < free):
+            details += [(room["read"], "wire_pearl")]
+        if (drawn and not ice_groups and isinstance(room, dict) and (cut := room.get("cutaway"))
+                and not me.get("move_ticks")):
+            # Give actions and hardware state precedence, then the whole caption.
+            hint = [(s, "wire_pearl") for s in wrapped(cut["hint"], area.width-2)]
+            note = [(s, "text") for s in wrapped(cut["caption"], area.width-2)]
+            if len(details)+len(hint) <= free:
+                if len(details)+len(note)+len(hint) <= free:
+                    details = note+details
+                details += hint
         for index, (text, role) in enumerate(details[:free]):
             put_row(buffer, area.x+1, top+index, truncate(text, area.width-2), role, palette)
-    job_word = render_side(buffer, body, layout, palette, cells, job_label(body, marked, item if item_hidden else None))
+    job_word = render_side(buffer, body, layout, palette, cells,
+                           job_label(body, marked, item if item_hidden else None),
+                           contacts=bool(drawn and room is None),
+                           places_shown=bool(boxes and places_fit(body, boxes, glyphs)))
     transition = body.get("transition")
-    if transition:
+    if transition and field is None:
         text = ("Cells resolve" if transition["direction"] == "in" else "Your body returns")+"."*transition["frame"]
-        buffer.put(area.x+1, area.y, truncate(text, area.width-2), palette.style("title"))
+        buffer.put(area.x+1, layout.separator.y, truncate(text, area.width-2), palette.style("title"))
     return not marked or job_word or legend or (marked_group is not None and not item_hidden)
+
+
+def public_line(body: dict[str, Any]) -> list[str]:
+    """Local contacts only. The server supplies the order and the destination."""
+    job = body.get('objective') or {}
+    path = (job.get('line') or {}).get('path')
+    if not path or not job.get('target_mark') or body.get('room') is not None:
+        return []
+    here = body['me'].get('cell')
+    return path if path[0] == here and not body['me'].get('move_ticks') else []
+
+
+def line_label(body: dict[str, Any], width: int) -> str:
+    """One arrow per link, followed by the name on the building or uplink."""
+    path = public_line(body)
+    if not path:
+        return ''
+    cells = {c['id']: c for c in body['cells']}
+    if any(cid not in cells for cid in path):
+        return ''
+    end = cells[path[-1]]
+    if end.get('uplink'):
+        label = end['label']
+    elif end.get('core') == target_mark(body).get('core'):
+        n = len(path)-1
+        label = f"{n} link" if n == 1 else f"{n} links"
+    else:
+        return ''
+    keys = (''.join(ARROWS[link_step(cells[a], cells[b])] for a, b in zip(path, path[1:]))
+            if len(path) > 1 else body['objective']['line'].get('key', ''))
+    if len(path) > 2 and 2*len(keys)+1+display_width(label) <= width:
+        return ' '.join(keys)+'  '+label
+    for name in (label, end.get('badge'), end.get('stamp')):
+        if keys and name and display_width(keys)+2+display_width(name) <= width:
+            return keys+'  '+name
+    return ''
 
 
 def heading(name: str, width: int) -> Row:
@@ -662,8 +773,46 @@ def heading(name: str, width: int) -> Row:
     return (text+'─'*max(0, width-display_width(text)), 'panel_rule')
 
 
+def contact_width(pitch: int, room: bool = False) -> int:
+    return min(pitch-(2 if pitch >= 8 else 1), 24 if room else 10)
+
+
+def contact_name(cell: dict[str, Any], width: int) -> str:
+    name = str(cell.get("badge") or cell.get('label', ''))
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
+        name = str(cell.get("stamp") or '')
+    if display_width(name) > width-(2 if cell.get('dial') else 1):
+        name = ''
+    return name
+
+
+def switchboard(cells: list[dict[str, Any]], width: int, side: int) -> list[Row]:
+    """Expand the stamped names on the visible phones. No directory
+    lookup and no inference about the voice at the other end.
+    """
+    phones = [cell for cell in cells if cell.get('dial')]
+    if not phones:
+        return []
+    xs = [int(c['x']) for c in cells]
+    span = contact_width((width+1)//(max(xs)-min(xs)+1))
+    title = str(phones[0]['dial'])+' AT A PHONE'
+    if display_width(title)+4 > side:
+        return []
+    rows = [heading(title, side)]
+    for cell in phones:
+        name = str(cell['label'])
+        badge = contact_name(cell, span)
+        if badge and badge.casefold() not in name.casefold().split():
+            name = badge+'  '+name
+        if display_width(name) > side:
+            return []
+        rows.append((name, 'paper_light'))
+    return rows
+
+
 def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palette: Palette,
-                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None) -> bool:
+                cells: list[dict[str, Any]], marked_label: tuple[str, str] | None = None,
+                *, contacts: bool = False, places_shown: bool = False) -> bool:
     """Terminal UI 3 l.608-611: RUNNER (with BODY), TARGET, NOW, NEAR, RIG, then JOB and ROOM.
     `marked_label` (#350 4f, from `job_label`): JOB's second row reads
     `<label>  marked` in place of the cost; None keeps it as today. True
@@ -735,7 +884,7 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         if len(beacons) > 1:
             label = truncate(label, 16)+f" +{len(beacons)-1}"
         near.append((label, "player_crew"))
-    crew = body.get('crew', [])
+    crew = [r for r in body.get('crew', []) if not r.get('self')]
     if crew:
         near.append(('CREW / G', 'player_crew'))
         for member in crew[:2]:
@@ -783,13 +932,21 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         job = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight')]
     job_head = [(action, 'ui_highlight')] if objective else []  # JOB at one row: today's cut label.
     job_wrap: list[Row] = []
-    if job and (cost or marked_label is not None) and display_width(action) > side_w:
+    if job and (cost.strip() or marked_label is not None) and display_width(action) > side_w:
         # #316 stumble (b3) (presentation lead 7499961374): where the panel
         # has a free row, the action wraps at whole words to two rows before
         # JOB's second row; with none, today's ladder and its cut stay.
         first, *rest = wrapped(action, side_w)
         job_wrap = [(first, 'ui_highlight'), (' '.join(rest), 'ui_highlight'), job[1]]
-    room_rows = [(str(body.get("label", "")), "text")] if body.get("room") is not None else []
+    room = body.get('room')
+    illustrated = isinstance(room, dict) and (room.get('cutaway') or room.get('insert') or body.get('exhibit'))
+    room_rows = [(str(body.get("label", "")), "text")] if room is not None and not illustrated else []
+
+    phone = body.get('handset')
+    # Never displace a runner, even on a crowded district map.
+    numbers = switchboard(cells, area.width-2, side_w) if contacts and not near and not phone else []
+    if phone and not room_rows:
+        room_rows = [(phone['key']+'  '+phone['name'], 'paper_light')]
 
     def section(name: str, rows: list[Row]) -> list[Row]:
         return [heading(name, side_w), *rows] if rows else []
@@ -824,11 +981,12 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
         head = [heading('RUNNER', side_w), *runner_rows]
         if level < 7:
             head += [*section('TARGET', target_rows), *section('NOW', now_rows),
-                     *section('NEAR', near_rows or ([] if level >= 3 else [('nobody', 'muted')]))]
+                     *section('NEAR', near_rows or ([] if level >= 3 or illustrated or phone or numbers
+                                                   else [('nobody', 'muted')]))]
         else:
             shared = [*target_rows, *now_rows, *near_rows]
             head += shared if level >= 8 else section('NOW', shared)
-        tail = [*section('JOB', job_rows), *(section('ROOM', room_rows) if level < 1 else [])]
+        tail = [*section('JOB', job_rows), *(section('CALL' if phone else 'ROOM', room_rows) if level < 1 else [])]
         available = height-len(head)-len(tail)-1
         rig = next((lines for lines in (rig_lines(1), rig_lines(2)) if len(lines) <= available), None)
         if rig is None:
@@ -872,10 +1030,30 @@ def render_side(buffer: CellBuffer, body: dict[str, Any], layout: Layout, palett
     status = status or last_resort()
     if level == 0 and job_wrap and len(wide := build(0, wrap=True)) == len(status)+1 <= height:
         status = wide  # Only a free row: the rig keeps its form.
+    # A phone can occupy the end of the panel. Keep the public line
+    # under the job and never trade a rig slot, cost or warning for it.
+    if level == 0 and len(status) < height and (route := line_label(body, side_w)):
+        status.insert(len(status)-len(room_rows)-int(bool(room_rows)), (route, 'paper_light'))
+    if level == 0 and len(status)+len(numbers) <= height:
+        status += numbers
+    # The job and the rig have first use of these rows. On the plans
+    # too small for *all* the place lines, show this room's public one
+    # if it fits whole. Never add a caption to a Liar's unverified map.
+    if (level == 0 and illustrated and not room_rows and not phone and not body.get('observation_label')
+            and len(status)+2 <= height):
+        label = [(body.get("label", ""), "text")]
+        note = wrapped(room.get("place", ""), side_w)
+        if not places_shown and len(status)+2+len(note) <= height:
+            label += [(line, "muted") for line in note]
+        status += section('ROOM', label)
     for index, (text, role) in enumerate(status[:height]):
         # S48e (presentation lead): a side-panel row too wide for the panel
         # is cut at a whole word, as terminal UI 6 cuts names (#261).
         text = str(text)
         shown = text if display_width(text) <= side_w else word_prefix(text, side_w)
         put_row(buffer, side_x, area.y+index, shown, role, palette)
+        if role == 'panel_rule' and "ui_paper" in palette.roles:
+            name = shown.strip("─ ")
+            if name:
+                buffer.put(side_x+2, area.y+index, name, palette.style("panel_label"))
     return any(role.startswith('marked:') for _, role in status[:height])

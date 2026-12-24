@@ -22,7 +22,8 @@ from karst41.server.event_forecast import FORECAST_ASSET
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
 from karst41.server.items import make_item
-from karst41.server.lattice.cores import CORE_IDLE_RESET_SECONDS, TRACE_PER_SECOND, CoreGraph, trace_thresholds
+from karst41.server.lattice.cores import CORE_IDLE_RESET_SECONDS, TRACE_PER_SECOND, CoreGraph, core_policy, trace_thresholds
+from karst41.server.lattice.inspection import direction as inspection_direction
 from karst41.server.lattice.ice import Ice, IceEvent, Location, Runner
 from karst41.server.lattice.lines import CORE_ENTRY, PINNED, SILT_ENTRY
 from karst41.server.lattice.presence import INTEGRITY_MAX, Presence, Procedure, directional_neighbour, movement_ticks
@@ -46,10 +47,10 @@ LIFT_TRACE = 10  # World Lattice 7.
 FORCED_SHOCK = 100  # Game 6.1.
 KEY_WINDOW_SECONDS = 10  # Game 17.2, Locksmith.
 DISTRICT_HUNTER_TIER = 3  # Game 6.7: baseline hunter outside a tiered core.
-# #350 4d (owner-approved step 4 text, #316 7311610949 §2): what each ICE fears
+# #350 4d (#316 7311610949 §2), with explicit retreat: what each ICE fears
 # and its 80x24 short form. Other ICE keep their content counter_label.
 ICE_TEXT = {"tripwire": ("Any attack hurts it. Break it to stop it.", "wire on the door"),
-            "turnstile": ("Break it, or open it with a key.", "way out barred"),
+            "turnstile": ("Break it, or open it with a key.", "passage gate"),
             "liar": ("Compass shows the real map. Breaking it removes the fake.", "one thing is fake")}
 # #350 4d (owner decision #350 7343032578): the next trace threshold's
 # consequence, at most 21 cells, keyed like the crossing log in trace().
@@ -123,6 +124,7 @@ class Encounters:
         self.contract_rows: Callable[[Presence], list[dict[str, Any]]] = lambda presence: []
         self.start_contract_plant: Callable[[Presence, str], None] = lambda presence, job: None
         self.finish_contract_plant: Callable[[Presence, Procedure], None] = lambda presence, procedure: None
+        self.needs_record: Callable[[Presence], bool] = lambda presence: False
         self.inspect_contract: Callable[[Presence], None] = lambda presence: None
 
     def known_programs(self, player: Player) -> set[str]:
@@ -566,12 +568,11 @@ class Encounters:
 
     def policy(self, presence: Presence) -> str:
         instance = self.core(presence)
-        return instance.graph.spec.trace_policy or "street" if instance else self.lat.sectors.records[presence.sector].trace_policy
+        return core_policy(instance.graph.spec) if instance else self.lat.sectors.records[presence.sector].trace_policy
 
     def trace(self, presence: Presence, amount: float, *, fixed: bool = False, entered: bool = False) -> None:
         instance = self.core(presence)
-        if (instance and instance.graph.spec.training or self.policy(presence) == "none"
-                or self.lat.public(presence)):
+        if self.policy(presence) == "none" or self.lat.public(presence):
             return
         sector = self.lat.sectors.records[presence.sector]
         scope = instance.id if instance else sector.id
@@ -859,6 +860,22 @@ class Encounters:
             return f"{self.lat.season}:silt:{self.core(presence).graph.sites[data.id]}{suffix}"
         return f"{self.lat.season}:{presence.core}:{data.id}{suffix}"
 
+    def held_copy(self, presence: Presence, key: str) -> bool:
+        """A lesson sheet held until naming is already readable in the room."""
+        if not self.game.unread(presence.player_id):
+            return False
+        session = self.session(presence.player_id)
+        wake = self.game.wakes.get(session.id) if session else None
+        return bool(wake and wake.lessons.get("lifted", {}).get("key") == key)
+
+    def data_barrier(self, ice: Ice, presence: Presence) -> str:
+        """The same check for inspection and touch. Only touch can provoke ICE."""
+        if ice.template.params.get("shields_data"):
+            return ice.template.name+" shields this data. Break the pane first."
+        if ice.blocks(self.clock.now_utc().timestamp()) and ice.id not in presence.opened:
+            return ice.template.name+" blocks the source. Open or destroy it first."
+        return ""
+
     def start_lift(self, presence: Presence, target: str, generation: int) -> None:
         if not self.idle(presence):
             raise ValueError("Finish or cancel the current action first.")
@@ -880,23 +897,29 @@ class Encounters:
         if source.generation != generation or not source.available:
             raise ValueError("Inspect the current source availability before lifting.")
         for ice in self.defenders(presence):
-            if ice.template.params.get("shields_data"):
+            if barrier := self.data_barrier(ice, presence):
                 self.activate(ice, presence, "data")
-                raise ValueError(ice.template.name+" shields this data. Break the pane first.")
-            if ice.blocks(self.clock.now_utc().timestamp()) and ice.id not in presence.opened:
-                self.activate(ice, presence, "data")
-                raise ValueError(ice.template.name+" blocks the source. Open or destroy it first.")
+                raise ValueError(barrier)
             if ice.template.trigger in ("data", "touch"):
                 self.activate(ice, presence, "data")
         if data.scope == 'shared':
             self.game.crews.check_data(player.id, self.lat.sources.unit_id(key, generation))
-        multiplier = float(self.content.programs["prg_ledger"].effect.params["lift_multiplier"]) if "prg_ledger" in presence.rig else 1
-        presence.procedure = Procedure("lift", target, self.clock.now_tick()+ticks(LIFT_SECONDS*multiplier),
+        duration, cost = self.lift_quote(presence, player)
+        presence.procedure = Procedure("lift", target, self.clock.now_tick()+ticks(duration),
                                       self.location(presence)[0], self.hit_serial(presence), generation, key)
-        cost = trace_gain(LIFT_TRACE, presence.effects, self.clock.now_tick(),
-            multiplier=self.game.progression.modifiers(player).multiplier("trace_multiplier")) if self.policy(presence) != "none" else 0
         self.trace(presence, LIFT_TRACE)
-        self.log(presence, f"Lifting {data.label or data.id}: {LIFT_SECONDS*multiplier:g}s, {cost:g} trace on start.")
+        self.log(presence, f"Lifting {data.label or data.id}: {duration:g}s, {cost:g} trace on start.")
+
+    def lift_quote(self, presence: Presence, player: Player) -> tuple[float, float]:
+        """One price for the file, the inspection and the start receipt.
+        Temporary effects count only while they last. Requote on action.
+        """
+        ledger = self.content.programs["prg_ledger"] if "prg_ledger" in presence.rig else None
+        duration = LIFT_SECONDS * (float(ledger.effect.params["lift_multiplier"]) if ledger else 1)
+        if self.policy(presence) == "none":
+            return duration, 0
+        multiplier = self.game.progression.modifiers(player).multiplier("trace_multiplier")
+        return duration, trace_gain(LIFT_TRACE, presence.effects, self.clock.now_tick(), multiplier=multiplier)
 
     def lift(self, presence: Presence, procedure: Procedure) -> None:
         instance = self.core(presence)
@@ -961,6 +984,9 @@ class Encounters:
                 draft.progress['lattice_units'][unit_id].update(binding)
         elif data.kind == "text":
             draft.progress.setdefault("lattice_records", {})[data.asset or data.id] = unit_id
+            if data.scope == "identity" and data.asset in self.content.text:
+                page = f"copy:{instance.graph.spec.id}:{data.id}"
+                draft.progress["journal_latest"] = {"id": page, "at": self.clock.now_utc().timestamp()}
         for pid in data.programs or ((data.asset,) if data.kind == 'program' else ()):
             learn_program(self.content.programs[pid], draft.progress, draft.archetype, draft.standing,
                           self.lat.season, allow_known=data.kind != 'program')
@@ -993,6 +1019,8 @@ class Encounters:
                 if offer:
                     self.game.crews.registry.commit_offer(offer)
                 self.log(presence, "Transfer committed: "+(data.label or data.id)+".")
+                if data.scope == "identity" and data.kind == "text" and data.asset in self.content.text:
+                    self.log(presence, "Upstairs, press Q then J to read your copy.")
                 if kept:
                     self.log(presence, kept)
                 self.game.progression.notify_reward(player, reward)
@@ -1301,12 +1329,22 @@ class Encounters:
                      {"id": "risk:"+core_id, "cells": ["Enter with NPC risk", "BLACK ICE may injure body"]}]
                     if core_id else []) + [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]}]
         room = instance.graph.room(presence.room)
-        rows = self.contract_rows(presence)+[{"id": "ice:"+i.id, "cells": [i.template.name, f"{display_number(i.integrity)} integrity", i.phase]}
+        rows = self.contract_rows(presence)+[{"id": "ice:"+i.id, "cells": [i.template.name,
+                 f"{display_number(i.integrity)} integrity", "spent" if i.spent else i.phase]}
                 for i in self.defenders(presence)]
         for ice in self.defenders(presence):
             if ice.template.class_ == "liar" and instance.id not in presence.verified_maps:
                 rows.append({"id": "bait:"+ice.id, "cells": ["UNVERIFIED data room", "suspect", "10s dead end / 15 trace"]})
-        rows += [self.lat.interlock.control_row(presence.core, control, budget) for control in room.controls]
+        for control in room.controls:
+            if control.messages:
+                # These ids are checked against the live room on input.
+                # A plate number can never carry a caller-supplied line.
+                rows.extend({"id": f"post:{i}:{control.id}", "cells": ["Put up", text]}
+                            for i, text in enumerate(control.messages))
+                if self.lat.interlock.control_view(presence.core, control)["state"] == "off":
+                    rows.append({"id": "control:"+control.id, "cells": ["Restore shop names"]})
+            else:
+                rows.append(self.lat.interlock.control_row(presence.core, control, budget))
         rows += self.lat.interlock.private.rows(presence)
         if presence.descent:
             rows += [{"id": "survey", "cells": ["Survey", "3s / 10s cooldown"]},
@@ -1324,7 +1362,7 @@ class Encounters:
             # `:mission:unassigned`; a receipt under any earlier mission means
             # the caller already lifted it, and done beats locked.
             lifted = locked and any(k.startswith(key.rpartition(":mission:")[0]+":mission:") for k in receipts)
-            done = data.scope != "shared" and (key in receipts or lifted)
+            done = data.scope != "shared" and (key in receipts or lifted or self.held_copy(presence, key))
             read = done and data.kind == "text" and data.asset in self.content.text
             evidence = done and data.kind == "evidence" and data.asset in self.content.evidence
             rows.append({"id": "read:"+data.asset if read else "evidence:"+data.asset if evidence else f"lift:{data.id}:{source.generation}", "cells": [data.label or data.id,
@@ -1389,6 +1427,9 @@ class Encounters:
                 self.location(presence)[0], self.hit_serial(presence))
             self.trace(presence, 15)
             self.log(presence, "You follow an unverified route. Esc withdraws; spent trace remains.", True)
+        elif row.startswith("post:"):
+            _, plate, cid = row.split(":", 2)
+            self.lat.interlock.start_flip(presence, cid, plate=int(plate))
         elif row.startswith("control:"):
             self.lat.interlock.start_flip(presence, row[8:])
         self.menus.pop(session.id, None)
@@ -1401,6 +1442,8 @@ class Encounters:
             room = self.core(presence).graph.room(presence.room)
             focus = Focus(presence.instance+':'+room.id, room.label, 'inspect') if room.label else None
             return Interaction(focus, room, kind='encounter')
+        if self.needs_record(presence):
+            return Interaction(Focus(presence.sector+':'+cell.id, cell.label, 'record'), cell, kind='survey')
         if cell.core_id or cell.kind == 'descent' or self.can_enter(presence, 'lat-wake-hall'):
             return Interaction(Focus(presence.sector+':'+cell.id, cell.label, 'inspect'), cell, kind='encounter')
         return None
@@ -1464,8 +1507,10 @@ class Encounters:
             presence.cast = presence.procedure = None
             presence.destination = presence.room_destination = None
         elif action == "interact" or key in ("e", "E"):
-            self.inspect_contract(presence)
             choice = interaction or self.interaction(session, presence)
+            self.inspect_contract(presence)
+            if choice and choice.kind == 'survey':
+                return True  # Never take an uplink on the key that recorded it.
             if choice and choice.kind == 'encounter':
                 self.menus[session.id] = EncounterMenu("room")
             else:
@@ -1484,7 +1529,7 @@ class Encounters:
 
     def ice_intent(self, ice: Ice, presence: Presence, core: str, tick: int) -> dict[str, str | None]:
         """#350 4d: what this ICE is doing to this runner now, in the approved
-        words, what it fears and its 80x24 short form. A state with no approved
+        words with gate and spent-wire corrections. A state with no applicable
         text is None: the door shows the short form alone (TL ruling 2)."""
         kind = ice.template.class_
         if kind not in ICE_TEXT:
@@ -1507,7 +1552,12 @@ class Encounters:
             plan = ice.volley_plan(present, tick)
             mine = any(pid == presence.player_id for _, pid in plan)
             if ice.shots >= shots:
-                intent = f"done firing, now +{display_number(float(params.get('surviving_trace_per_second', 0)))} trace a second until broken"
+                rate = float(params.get('surviving_trace_per_second', 0))
+                if ice.spent:
+                    intent = "spent. No more shots"
+                    fears = "Pick still breaks it. Or leave it alone."
+                else:
+                    intent = f"done firing, now +{display_number(rate)} trace a second until broken"
             elif mine and tick < active.warned:
                 intent = f"alarm in {max(0, active.warned-tick)/TICK_HZ:.1f} s, then {display_number(ice.attack)} to you"
             else:
@@ -1515,8 +1565,11 @@ class Encounters:
                 # warning to end, not next_attack (#358, re-check 7354634870).
                 at = plan[0][0] if plan else ice.next_attack
                 intent = f"firing: hit {ice.shots+1} of {shots} in {max(0, at-tick)/TICK_HZ:.1f} s"
-        elif kind == "turnstile" and ice.blocks(self.clock.now_utc().timestamp()):
-            intent = "holding the exit"
+        elif kind == "turnstile":
+            # Use the same gate as move() and data_barrier(). B remains
+            # available and a key can open the gate for just one caller.
+            closed = ice.blocks(self.clock.now_utc().timestamp()) and ice.id not in presence.opened
+            intent = "blocks passage. Retreat open" if closed else "gate open"
         elif kind == "liar" and core not in presence.verified_maps:
             intent = "one thing in this room isn't real"
         return {"intent": intent, "fears": fears, "short": short}
@@ -1535,6 +1588,82 @@ class Encounters:
         key = (self.policy(presence), threshold)
         return ((None if instance else TRACE_NEXT_DISTRICT.get(key)) or TRACE_NEXT.get(key)
                 or TRACE_NEXT_OTHER[threshold])
+
+    def inspection(self, presence: Presence, row: dict[str, Any] | None, room: dict[str, Any]) -> str:
+        blocker = ""
+        if row and row['id'].startswith('lift:'):
+            for ice in self.defenders(presence):
+                if self.data_barrier(ice, presence):
+                    blocker = ice.template.name
+                    break
+        detail = inspection_direction(row, room, blocker)
+        if row and row['cells'][-1].startswith('Crew turn:'):
+            detail = row['cells'][-1]+'\n'+detail
+        return detail
+
+    def reading(self, result: dict[str, Any], body: dict[str, Any], room: Any,
+                control: Any, stats: str, presence: Presence) -> None:
+        """A service sheet or public notice may occupy the unused list.
+        Other cores' lore is private walkthrough text. Never send that.
+        """
+        occupied = body['room']
+        cut = occupied.get('cutaway')
+        if result['rows'] and not (cut and control and len(result['rows']) == 1):
+            return
+        if body.get('black_risk') or body.get('observation_label') or body.get('sweep_warnings'):
+            return
+        picture = cut['picture'] if cut else occupied.get('insert', '')
+        if not picture:
+            return
+        page = self.content.text[room.lore[0 if cut else 1]].body.strip()
+        quote = ''
+        action = ''
+        if control:
+            quote = '  '.join(self.lat.interlock.control_cells(presence.core, control))
+            if cut.get("permitted"):
+                action = "Enter   Start release"
+                if control.permission == 'contract' and occupied['controls'][0]['state'] == 'on':
+                    action = 'Enter   Release your order'
+            else:
+                result['actions'] = []
+                action = 'Work order required'
+        else:
+            result['detail'] = stats+'\n'+page
+        result['reading'] = {'picture': picture, 'label': room.label, 'text': page, 'stats': stats,
+                             'quote': quote, 'action': action}
+
+    def cutaway(self, presence: Presence, room: Any, controls: list[dict[str, Any]]) -> dict[str, Any]:
+        """Only for the room the caller occupies. The hardware state is
+        already in its interlock view. Sharing a release does not share the job.
+        """
+        cut = room.cutaway
+        opened = bool(cut.open_picture and controls and controls[0]['state'] == 'on')
+        key = self.keys(presence, "{interact}")
+        permit = False
+        hint = key + "   Read the small print"
+        working: dict[str, int] = {}
+        if controls:
+            c = controls[0]
+            permit = c['permission'] == 'public' or self.lat.interlock.permit(
+                presence.player_id, presence.core, c['id'])
+            state = {'on': 'open', 'off': 'shut'}.get(c['state'], c['state'])
+            if c['reset_in'] is not None:
+                state += f"  {c['reset_in']}s"
+            procedure = presence.procedure
+            if procedure and procedure.kind == 'flip' and procedure.target == c['id']:
+                hint = "B cancels release"
+                working['charge_ticks'] = round(c['cast_seconds'] * TICK_HZ)
+            elif permit:
+                hint = key + ("   Inspect your order" if opened and c['permission'] == 'contract'
+                              else "   Inspect switch")
+            elif opened:
+                hint = self.keys(presence, "{jack}   Escape to the street")
+            else:
+                hint = key + "   Inspect   /   work order required"
+            hint = state.upper() + '   /   ' + hint
+        return {'picture': cut.open_picture if opened else cut.picture,
+                'caption': cut.open_caption if opened else cut.caption, 'hint': hint,
+                'permitted': permit, **working}
 
     def view(self, session: Session, presence: Presence, body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         instance = self.core(presence)
@@ -1583,6 +1712,8 @@ class Encounters:
             body.update(title=graph.spec.name.upper()+" / CORE", layout_size=[8, 4], floor_plan=getattr(graph.spec, "floor_plan", False),
                 label=graph.room(presence.room).label,
                 hint=self.lat.jack_key(session)+" escape  B retreat  E room  Tab target  1-7 cast  R rig")
+            if presence.room_destination:
+                body["hint"] = self.lat.jack_key(session) + " escape  Esc cancels link  Tab target  R rig"
             body["cells"] = [{"id": room.id, "x": room.pos[0], "y": room.pos[1], "kind": "room",
                 "label": room.label, "place": self.place_line(room, graph.spec),
                 "owner": "private" if graph.spec.owner_kind == "private" else graph.spec.owner,
@@ -1594,7 +1725,7 @@ class Encounters:
             body["presences"] = [{**row, "cell": self.lat.presences[row["id"].removesuffix(":presence")].room}
                 for row in body["presences"]]
             body["room"] = [{"id": ice.id, "name": ice.template.name, "role": ice.template.role,
-                "trigger": ice.template.trigger, "phase": ice.phase, "integrity": ice.integrity,
+                "trigger": ice.template.trigger, "phase": "spent" if ice.spent else ice.phase, "integrity": ice.integrity,
                 "maximum": ice.maximum, "target": ice.target, "counter": ice.template.counter_label,
                 "damage": ice.attack, "meat": ice.meat_damage,
                 "black_ice": (instance.id, ice.id) in presence.surveyed_black,
@@ -1620,31 +1751,68 @@ class Encounters:
                     cell["kind"] = graph.band.cell(cell["id"]).role
                 body["edges"] = [e for e in body["edges"] if e["a"] in visible and e["b"] in visible]
                 body.update(title="SILT / "+graph.spec.name.upper(), layout_size=[5, 4],
-                    hint=self.lat.jack_key(session)+" escape  B rise  E survey/sample/lift  Arrows links")
+                    hint=self.keys(presence, "{jack} escape  B rise  {interact} survey/sample/lift  {directions} links"))
                 for row in body["room"]:
                     ice = self.find_ice(row["id"])
                     if ice.template.class_ == "chorister" and not ice.provoked:
                         phase, remaining = ice.signal_phase(tick)
                         row["phase"] = f"{phase} {remaining/TICK_HZ:.1f}s"
+            # Like the public place line, the shape of the room is visible
+            # from the plan. No file seals, switches, private cores or Silt.
+            if (body["floor_plan"] and not presence.descent and graph.spec.owner_kind != "private"
+                    and not body.get("observation_label")):
+                for cell in body["cells"]:
+                    if drawing := graph.room(cell["id"]).drawing:
+                        cell["drawing"] = drawing
             room = graph.room(presence.room)
+            if graph.spec.training:
+                wires = self.defenders(presence)
+                body["wire_lesson"] = {
+                    "spent": bool(wires) and all(guard.spent for guard in wires),
+                    "select": self.keys(presence, "{target_next}"),
+                    "open": self.keys(presence, "{interact}"),
+                    "naming": self.game.unread(player.id),
+                }
             data_rows = []
+            if room.data:
+                duration, cost = self.lift_quote(presence, player)
             for data in room.data:
                 key = self.source(presence, data)
                 source = self.lat.sources.refresh(key, data, tick)
-                recorded = data.scope != "shared" and key in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+                recorded = data.scope != "shared" and (
+                    key in self.game.identity(player.bbs_user_id).get("lattice_receipts", {})
+                    or self.held_copy(presence, key))
+                if graph.spec.training and not data_rows:
+                    body["wire_lesson"]["private_copy"] = (
+                        self.held_copy(presence, key) or
+                        (key in player.progress.get("lattice_receipts", {}) and
+                         player.progress.get("lattice_records", {}).get(data.asset)
+                         == player.progress["lattice_receipts"][key]))
+                    if (recorded and body["wire_lesson"]["private_copy"] and data.kind == "text"
+                            and data.asset and (sheet := self.content.text.get(data.asset)) and len(sheet.body) <= 256):
+                        body["wire_lesson"]["sheet"] = sheet.body
                 data_rows.append({"id": data.id, "label": data.label or data.id, "kind": data.kind,
                     "amount": data.amount, "generation": source.generation,
                     "available": source.available and not recorded,
                     "recorded": recorded, "scope": data.scope,
                     "requires_contract": data.scope == "mission" and not self.mission_of(player.id, data.id),
-                    "cast_seconds": LIFT_SECONDS*(float(self.content.programs["prg_ledger"].effect.params["lift_multiplier"]) if "prg_ledger" in presence.rig else 1),
+                    "cast_seconds": duration, "trace_now": cost,
                     "trace_cost": 0 if self.policy(presence) == "none" else LIFT_TRACE})
             body["room"] = {"id": room.id, "label": room.label, "place": self.place_line(room, graph.spec), "ice": body["room"], "data": data_rows,
                 "controls": [{"id": c.id, "label": c.label, "action": c.action,
                     "target": {"zone": c.target.zone, "object": c.target.object},
                     "reset_seconds": c.reset_seconds, "scope": c.scope,
-                    "permission": c.permission, "cast_seconds": LIFT_SECONDS,
+                    "permission": c.permission,
                     **self.lat.interlock.control_view(presence.core, c)} for c in room.controls]}
+            if (not presence.descent and getattr(room, "cutaway", None) and not body["room"]["ice"]
+                    and not body.get("observation_label") and not body["sweep_warnings"]):
+                body['room']['cutaway'] = self.cutaway(presence, room, body['room']['controls'])
+            if (not presence.descent and getattr(room, 'insert', '') and not body["room"]["ice"]
+                    and not body.get("observation_label") and not body["sweep_warnings"]
+                    and not body.get("black_risk") and not self.contract_rows(presence)):
+                heading = self.content.text[room.lore[1]].body.splitlines()[0].strip()
+                body['room'].update(insert=room.insert, read=self.keys(presence, "{interact}   Read the notice"),
+                                    heading=heading if heading.isupper() and len(heading) <= 42 else "")
         screen = self.menus.get(session.id)
         if screen:
             shape = screen_layout(session.caps['width'], session.caps['height'])
@@ -1660,12 +1828,15 @@ class Encounters:
                         f"Slots {program.slots}; cast {program.cast_seconds if program.cast_seconds is not None else 'passive'}s; "
                         f"cooldown {program.cooldown_seconds if program.cooldown_seconds is not None else 'single use'}s.")
             if screen.kind == "room":
-                detail = "Select ICE to inspect and target. Select data to start a three-second lift."
-                if rows and rows[screen.cursor]['cells'][-1].startswith('Crew turn:'):
-                    detail = rows[screen.cursor]['cells'][-1]+'\n'+detail
+                detail = self.inspection(presence, rows[screen.cursor] if rows else None,
+                                         body['room'] if instance else {})
                 selected = rows[screen.cursor]['id'] if rows else ''
-                control = next((c for c in room.controls if selected == "control:"+c.id), None) if instance else None
-                if control:
+                cid = (selected.split(":", 2)[2] if selected.startswith("post:")
+                       else selected.removeprefix("control:"))
+                control = next((c for c in room.controls if c.id == cid), None) if instance else None
+                if control and control.messages:
+                    detail = self.lat.interlock.sign_detail(presence.core, control)
+                elif control:
                     # #316 batch 2b: the selected control's full values, which
                     # the fitted row may not show, replace the guidance line.
                     detail = '  '.join(self.lat.interlock.control_cells(presence.core, control))
@@ -1685,8 +1856,35 @@ class Encounters:
             result = menu(title, rows, screen.cursor, detail,
                           self.lat.jack_key(session)+" escape  Esc/B returns without acting")
             result.update(me=body['me'], scope=body['scope'], sector=body['sector'],
+                          body_safety=body['body_safety'],
                           black_risk=body.get('black_risk', False), jack_key=self.lat.jack_key(session).lower())
+            if screen.kind == "room":
+                if not rows:
+                    result['actions'] = []
+                if instance and not presence.descent:
+                    self.reading(result, body, room, control, stats, presence)
+            if not result.get("reading"):
+                # The seal belongs to the public contact. Never derive it
+                # from defenders, unread data, the owner or a hidden link.
+                at = next((r["id"][6:] for r in rows if r["id"].startswith("enter:")), None)
+                spec = instance.graph.spec if instance else self.content.cores.get(at)
+                alarms = []
+                if instance:
+                    for guard in body['room']['ice']:
+                        if guard['intent']:
+                            alarms.append([guard['name'], guard['intent']])
+                result["circuit"] = {
+                    "label": body["label"], "seal": getattr(spec, "seal", ""),
+                    "page": screen.kind, "theme": body.get("theme", ""),
+                    "alarms": alarms, "stats": stats,
+                    "body": body['body_zone'], "safety": body['body_safety'],
+                }
             return "menu", result
+        if body["me"]["cast"]:
+            # The first back key cancels a program or procedure, even in a
+            # training room. A menu above it keeps its own back key.
+            leave = self.lat.jack_key(session) + (" escape" if instance else " jack out")
+            body["hint"] = f"B cancels action  {leave}  Tab target  R rig"
         return "lattice", body
 
     def leave(self, presence: Presence) -> None:

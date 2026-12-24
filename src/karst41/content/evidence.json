@@ -30,7 +30,24 @@
       "claim": "Conflicting dates do not establish foreknowledge."
     },
     {
+      "id": "halo-tally",
+      "heading": "Two bowls, one chit",
+      "cover": "scene-imprint",
+      "asset": "lattice-halo-tally",
+      "observation": "Two lines for the Tin Halo. You see the same little break in the thumb mark.",
+      "source": "Civic Ledger, ration desk",
+      "claim": "Two bowls issued against a single chit.",
+      "claimed_author": "Clerk on the split shift",
+      "claimed_date": "Undated counterfoil",
+      "related_objective": "vesper-night-ledger",
+      "related_stage": "audit",
+      "question": "Which bowl did Vesper get?",
+      "next_action": "Take the two lines to Vesper. For the clerk, go one link down from the Ledger entrance to the Civic Hall Annex."
+    },
+    {
       "id": "stairwell-c-latch-record",
+      "heading": "Stairwell C / service label",
+      "cover": "scene-cert",
       "asset": "stairwell-c-label",
       "observation": "You find a jammed parcel hatch and a working loan terminal beside it.",
       "source": "The cabinet service label",
@@ -40,7 +57,7 @@
       "related_objective": "vesper-first-thing",
       "related_stage": "check-latch",
       "question": "Which release do you want to use?",
-      "next_action": "Hold {interact} on the latch for 5 s, or jack in at the loan terminal beside it ({jack}) and flip the release, 3 s. No fee, no trace. It shuts again after two minutes."
+      "next_action": "Press {interact} once at the latch. Stay still for 5 s. Or use the loan terminal ({jack}) and flip the release, 3 s. No fee, no trace. It shuts again after two minutes."
     },
     {
       "id": "s19-hal-s1-1-recovery",

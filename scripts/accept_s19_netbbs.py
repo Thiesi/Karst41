@@ -125,7 +125,12 @@ async def first_job(probe: ContractProbe, width: int, height: int, network: bool
     panel = await board_row(probe,caller,'vesper-first-thing')
     await commit_key(probe,caller,b'a',lambda:panel.confirmation is not None)
     # #295: the terms confirmation (main captured the job list before it).
-    await wait(lambda:'Your chosen terms:' in caller.caller.screen.screen_text())
+    def signing() -> bool:
+        paper = caller.caller.screen.screen_text()
+        return ('y sign' in paper and 'Your reward: 200 chits' in paper
+                and ('SIGN   /   '+player.name in paper or 'Sign for this job?' in paper))
+
+    await wait(signing)
     await probe.capture(caller,f's19-first-terms-{route}-{width}')
     await commit_key(probe,caller,b'y',lambda:any(j.template == 'vesper-first-thing'
         and any(p.player == player.id for p in j.roster) for j in owner.state.engine.instances.values()))
@@ -179,6 +184,10 @@ async def first_job(probe: ContractProbe, width: int, height: int, network: bool
     assert all(player.standing[f]-before[2].get(f,0) == 5 for f in owner.content.factions)
     assert parcel.id not in probe.commerce.items
     assert 'stairwell-c-latch-record' in owner.state.journal[player.id]
+    # Read the signed copy before putting it down to open the journal.
+    await wait(lambda:'Paid: 200 chits' in caller.caller.screen.screen_text())
+    await probe.capture(caller,f's19-first-paid-{route}-{width}')
+    await commit_key(probe,caller,b'\r',lambda:not owner.panels.paid(caller.session,panel))
     await commit_key(probe,caller,b'j',lambda:panel.tab == 'journal')
     await wait(lambda:'Observed:' in caller.caller.screen.screen_text())
     await probe.capture(caller,f's19-first-journal-{route}-{width}')

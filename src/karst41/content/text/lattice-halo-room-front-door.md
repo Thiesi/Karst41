@@ -1,1 +1,1 @@
-The bar's door, down here. Everyone who comes in passes it.
+You hear glass on wood. A wheel turns in the door.

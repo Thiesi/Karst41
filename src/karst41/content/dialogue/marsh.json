@@ -16,11 +16,43 @@
       "required": true
     },
     {
+      "id": "notices",
+      "text": "The house calls stopped. If Kestrel comes asking, I was on my break.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
       "id": "first",
       "text": "I'm one man and a radio. The Marshal's very sorry. She said to say.",
       "when": [
         "first_meeting"
       ],
+      "required": true
+    },
+    {
+      "id": "work",
+      "text": "They've got stamps. Civic paperwork. Highest rank on the street.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "break",
+      "text": "I saw three notices being delivered to the road. I asked the road if it wanted to make a statement.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "radio",
+      "text": "Mainly the lady upstairs telling me when my sandwich is ready. Sometimes I get the one in the missing flat too.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "meal",
+      "text": "Lift the corner. No, don't smell it. They put the best part right on the edge.",
+      "when": [],
       "required": true
     },
     {
@@ -30,6 +62,47 @@
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "The machines at the office?",
+      "hotkey": "d",
+      "ref": "work",
+      "asks": "Why won't you deal with those drones?",
+      "when": [
+        "has_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Did you see who did it?",
+      "hotkey": "o",
+      "ref": "break",
+      "asks": "Did you see who brought them down?",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What's on the radio?",
+      "hotkey": "r",
+      "ref": "radio",
+      "asks": "What comes in on the radio?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What's in the sandwich?",
+      "hotkey": "c",
+      "ref": "meal",
+      "asks": "What's in the sandwich?",
+      "when": [
+        "not_marked"
+      ]
+    }
+  ],
   "barks": []
 }

@@ -1,0 +1,50 @@
+╔═CONTRACTS / JOBS═POCKET════════════════════════════════════════════════════════════════════════════════════════════════Noor══════╗
+║          ┌─ CONTRACTS / JOBS ─────────────────────────────────────────────────────────────────────────────────────────┐          ║
+║          │ Choice 1/6; detail 1/1                              │                                                      │          ║
+║          │ Ready  A thing in the Terraces                      │                                                      │          ║
+║          │ Slip 1  Mark the service approaches                 │                                                      │          ║
+║          │ Slip 2  Halvard: head count                         │                                                      │          ║
+║          │ Slip 3  Kestrel: flour on paper                     │                                                      │          ║
+║          │ Slip 4  Kestrel: lost weight                        │                                                      │          ║
+║          │ Slip 5  Choir: for the ear                          │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                   ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          │                                                      │          ║
+║          │                ▀▀ ▄ ▀▀ ▄   ▀  ▀  ▀▀▄▄ ▄ ▀▀          │Next: Collect from Vesper at the Tin Halo.            │          ║
+║          │            ▀▀ ▄ ▀▀ ▄         ▀▀▄▄▄▄ ▀▀              │Your reward: 200 chits; 100 XP; +5 with every faction │          ║
+║          │             ▀  ▄ ▀         ▄▄   ▀       ▄▄▀         │Signed by Noor alone.                                 │          ║
+║          │            ▄▀▀▄ ▀▄▀▀▀               ▄▄▀▀▄▄          │                                                      │          ║
+║          │          ▀▀▀▀▀ ▀▀ ▀ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄              │                                                      │          ║
+║          │              ▄▀  ▄▀   HALO          ▀  ▀  ▀         │                                                      │          ║
+║          │              ▀        |||| | ▀        ▀▀▄▄          │                                                      │          ║
+║          │          ▄▀▀                      ▀▀▄▄              │                                                      │          ║
+║          │          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▀▀▀▀▀▀▀▀         │                                                      │          ║
+║          │             ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀           │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │                                                     │                                                      │          ║
+║          │ j journal  d done  v trade  n brief  t turn in  w withdraw  Esc/B back                                     │          ║
+║          └────────────────────────────────────────────────────────────────────────────────────────────────────────────┘          ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╢
+║" Unmoored runner: Don't buy a program off anyone who's smiling.                                                                  ║
+║+ You arrive at The Tin Halo.                                                                                                     ║
+║" Vesper: My parcel. That hatch sticks, doesn't it?                                                                               ║
+║+ Objective recorded.                                                                                                             ║
+║+ Contract complete. Turn it in to get paid.                                                                                      ║
+║" Vesper: My parcel's in. See who's on the pay sheet? Work board. Turn it in there. I want to show you what your name looks like  ║
+║  in print.                                                                                                                       ║
+║+ Contract settled: 200 chits, 100 XP.                                                                                            ║
+║Contract complete. Turn it in to get paid.  Esc/B returns; the world continues.  Ctrl-X leave                                     ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

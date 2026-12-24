@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "hub-shift",
+  "name": "Commuter",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "first",
+      "text": "I put my good shoes on here. If you wear them from the block they'll be the same as your other pair.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "next",
+      "text": "That bell's the same note as our kettle. Sets me reaching for the cups.",
+      "when": [
+        "visits_below 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "shoes",
+      "text": "I wish. Watch the Plaza steps after both trams go. Give it a few seconds. Look for a cold box and a ticket punch.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "last",
+      "text": "Up to the Plaza? Walk with your head down. They polish the pavement so you can see the sky.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Dancing shoes?",
+      "hotkey": "d",
+      "ref": "shoes",
+      "asks": "Are those dancing shoes?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

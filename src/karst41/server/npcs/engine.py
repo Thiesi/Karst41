@@ -2,6 +2,7 @@
 
 from karst41.server.interaction import Focus, Interaction, interact, object_interaction
 from karst41.content.schema import Spawner
+from karst41.hints import keymap_named, resolve_keys
 from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
@@ -14,6 +15,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.items import make_item
 from karst41.server.loop import TickContext
 from karst41.server.npcs.behaviours import Route, patrol, route_toward, step_toward
+from karst41.server.npcs.outings import Outings, at_threshold
 from karst41.server.npcs.spawn import Spawners
 from karst41.server.npcs.templates import (
     DORMANT_SECONDS, EVALUATION_TICKS, FLEE_FRACTION, HEAT_SECONDS, MISSION_LEASH,
@@ -46,13 +48,14 @@ class Npcs:
         self.content, self.sim = combat.content, combat.sim
         self.game.npcs = self
         self.spawners = Spawners(self.world, deepcopy(state), self.game.sessions.origin)
+        self.outings = Outings()
         self.dormant: dict[str, float] = {}
         self.provocations: dict[tuple[str, str, str], float] = {}
         # S44: zone -> player -> expiry of the keeper's stored answer. A
         # mirror of Player.keeper_answer, so a guard that spawns or wakes
         # while it is live takes it up; `hunted` reads only the record.
         self.answers: dict[str, dict[str, float]] = {}
-        self.routes: dict[str, Route] = {}  # S44: hunt routes by actor id.
+        self.routes: dict[str, Route] = {}  # Hunt and escort routes by actor id.
         self.patrol_routes: dict[str, Route] = {}  # #284: waypoint routes by actor id.
         self.answer_saved_at: dict[str, float] = {}
         self.menus: set[str] = set()
@@ -239,15 +242,24 @@ class Npcs:
         template, covered, explicit = self._facts(actor.behaviour.get("template"))
         if template is None:
             return False
-        now = self.combat.now()
-        if self.provocations.get((actor.zone, self._group(actor, covered), other.id), 0) > now:
-            return True
+        # A match between two bodies needs an absolute time only for a
+        # pending provocation or heat. Use one reading for both expiries.
+        now = None
+        if self.provocations:
+            until = self.provocations.get((actor.zone, self._group(actor, covered), other.id))
+            if until is not None:
+                now = self.combat.now()
+                if until > now:
+                    return True
         if covered:
             return False  # Game 5.5: the cover enforces nothing while unarmed.
-        player = self.game.players.get(other.id)
-        if actor.faction == "wardens" and player:
-            if other.marked or (player.warden_heat_until and datetime.fromisoformat(player.warden_heat_until).timestamp() > now):
+        if actor.faction == "wardens" and (player := self.game.players.get(other.id)):
+            if other.marked:
                 return True
+            if player.warden_heat_until:
+                expiry = datetime.fromisoformat(player.warden_heat_until).timestamp()
+                if expiry > (now if now is not None else self.combat.now()):
+                    return True
         if self.world.zones[actor.zone].template.meta.truce:
             return False  # Game 5.5: only provocation/heat breaks the truce.
         return explicit or relation(self.content, actor.faction, other.faction) == "H"
@@ -591,7 +603,10 @@ class Npcs:
             self.world.enter(drone,actor.zone,tile)
             self.combat.warnings.pop((player.id,drone.id),None)
             if not self.game.opening_live(player.id):  # Technical lead, fix 1.
-                self.combat.log(actor,"Your training drone wakes. Tab targets; F fires; B skips. Its shots cannot kill.",True)
+                owner = self.combat.session(player.id)
+                keys = keymap_named(self.content.keymaps, owner.keymap_id if owner else None)
+                line = "Your training drone wakes. {target_next} targets. {fire} fires. B skips. Its shots cannot kill."
+                self.combat.log(actor, resolve_keys(line, keys), True)
             self.game.lesson(player, "drone_woke", True)
         self.combat.arm(player)  # In hand while the drone is up (game design 17).
         template = self.content.npcs[drone.behaviour["template"]]
@@ -668,8 +683,18 @@ class Npcs:
         target = self.world.actors.get(actor.target)
         escort = self.world.actors.get(actor.behaviour.get("escort"))
         if escort and escort.zone == actor.zone and actor.behaviour.get("willing"):
-            if distance(actor.position, escort.position) > 1.5:
-                step_toward(actor, zone, escort.position, tick, avoid=avoid)
+            if not actor.behaviour.get('contract_target'):
+                if distance(actor.position, escort.position) > 1.5:
+                    step_toward(actor, zone, escort.position, tick, avoid=avoid)
+                return
+            # At the counter, reach the counter. Stopping one pace
+            # behind the worker can leave the delivery two paces out.
+            goal = escort.position
+            stop = actor.behaviour.get('handover')
+            if stop and stop[0] == zone.id and distance(goal, stop[1]) <= 1.5:
+                goal = stop[1]
+            if distance(actor.position, goal) > 1.5:
+                route_toward(actor, zone, goal, tick, self.routes.setdefault(actor.id, Route()), avoid)
             return
         if actor.behaviour.get('contract_target') and actor.behaviour.get('willing'):
             # Game 9.3: meet the willing group at its labelled source.
@@ -677,6 +702,7 @@ class Npcs:
             # unassigned escorts or move them while their worker is away.
             return
         if target and state in ("hunt", "flee"):
+            self.outings.rounds.pop(actor.id, None)
             if self.shared_crowd(actor) and not self.hostile(actor, target):
                 # One declared crowd shares its deadline, independent of
                 # each member's five-tick evaluation phase.
@@ -691,7 +717,18 @@ class Npcs:
                 destinations = [ex.tile for ex in zone.template.meta.exits] + [o.spec.tile for o in zone.objects.values() if o.spec.kind == "vat"]
                 destinations.sort(key=lambda p: (distance(actor.position, p)-distance(target.position, p), p))
                 away = (actor.x + (1 if actor.x >= target.x else -1), actor.y + (1 if actor.y >= target.y else -1))
+                # Only the player who is watching this machine can see
+                # it break contact. No bearing or pursuit beyond sight.
+                lost = ""
+                if (target.kind == "player" and target.target == actor.id
+                        and (look := self.content.looks.get(zone.id))
+                        and (study := look.sights.get(template.id))
+                        and not presentation.covered(actor, target, self.content)
+                        and self.combat.visible(target, actor)):
+                    lost = study.lost
                 step_toward(actor, zone, destinations[0] if destinations else away, tick, avoid=avoid)
+                if lost and not self.combat.visible(target, actor):
+                    self.combat.log(target, lost, about=actor)
                 return
             arm = weapon(self.content, template)
             if arm and self.combat.visible(actor, target) and distance(actor.position, target.position) <= (1.5 if arm.melee else arm.range):
@@ -707,9 +744,11 @@ class Npcs:
         if self.event_motion(actor, zone, tick, avoid):
             return
         if actor.behaviour.get("posted"):
-            # #319 (Row 1b): a resident holds its post. Its template's ordinary
-            # behaviours don't run, so holding costs no movement work or RNG;
-            # one moved off (a flight, a shove) walks back. Errands are step 5.
+            if actor.behaviour.get("outings"):
+                self.outings.step(actor, zone, tick, avoid, self.reach_holders)
+                return
+            # #319: without authored errands, hold a post without work
+            # or random draws, and walk back after a shove or flight.
             home = tuple(actor.behaviour["home"])
             if actor.position != home:
                 route_toward(actor, zone, home, tick, self.routes.setdefault(actor.id, Route()), avoid)
@@ -731,7 +770,19 @@ class Npcs:
                 actor.behaviour["pause"] = tick + zone.rng.randint(*WANDER_PAUSE_TICKS)
                 return
             if behaviour.kind == "patrol":
+                # Game §5.5. Let a passer-by catch an unarmed worker.
+                # A timetable carries on while they are speaking. When
+                # released, they go straight to the currently due stop.
+                if (template.dialogue and not template.weapon and not template.drone
+                        and not actor.behaviour.get("contract_target") and actor.position not in avoid
+                        and not at_threshold(actor, zone) and self.reach_holders(actor, zone, tick)):
+                    return
                 points = params.get("waypoints", [])
+                if platform := params.get("platform"):
+                    due = self.sim.departures.duty_index((zone.id, platform), self.combat.now(), params['duty'])
+                    # A single point holds the worker on station. Normal
+                    # patrol collision, avoidance and path bounds still apply.
+                    points = [points[due]]
                 patrol(actor, zone, [tuple(p) for p in points], tick, bool(params.get("bounce")), avoid,
                        self.patrol_routes.setdefault(actor.id, Route()))
                 return
@@ -741,17 +792,19 @@ class Npcs:
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.id in self.menus:
             return Interaction()
-        if not self.commerce.ready(session) or session.id in self.sim.external_views or not interact(frame):
+        if not interact(frame) or session.id in self.sim.external_views or not self.commerce.ready(session):
             return None
         actor = self.sim.avatars[session.user_id].actor
         zone = self.world.zones[actor.zone]
-        for other in sorted(zone.actors.values(), key=lambda a: (a.id != actor.target, a.id)):
+        # On the integer grid the nine cells in reach are exactly those
+        # at Euclidean distance <= 1.5. Keep the target and vendor order.
+        for other in sorted(zone.adjacent_actors(actor.position), key=lambda a: (a.id != actor.target, a.id)):
             template = self.content.npcs.get(other.behaviour.get('template'))
-            if other is actor or template is None or distance(actor.position, other.position) > 1.5 or other.stance == 'dead':
+            if other is actor or template is None or other.stance == 'dead':
                 continue
             if template.vendor:
-                counter = next((o for o in zone.objects.values() if o.spec.params.get('vendor') == template.vendor
-                                and distance(actor.position, o.spec.tile) <= 1.5), None)
+                counter = next((o for o in zone.adjacent_objects(actor.position)
+                                if o.spec.params.get('vendor') == template.vendor), None)
                 if counter:
                     choice = object_interaction(counter)
                     return Interaction(choice.focus, ('vendor', counter), counter.spec.tile, kind='vendor')
@@ -791,8 +844,10 @@ class Npcs:
                 self.menus.discard(sid)
                 self.sim.external_views.pop(sid, None)
         if ctx.tick % EVALUATION_TICKS == 0:
+            self.outings.prune(self.world.actors)
             self.routes = {aid: route for aid, route in self.routes.items()
-                           if (actor := self.world.actors.get(aid)) and actor.behaviour.get("state") == "hunt"}
+                           if (actor := self.world.actors.get(aid))
+                           and (actor.behaviour.get("state") == "hunt" or actor.behaviour.get('escort'))}
             self.patrol_routes = {aid: route for aid, route in self.patrol_routes.items() if aid in self.world.actors}
             self.combat.warnings = {pair: tick for pair, tick in self.combat.warnings.items()
                 if pair[0] in self.world.actors and pair[1] in self.world.actors}

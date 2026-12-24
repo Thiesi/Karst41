@@ -1,254 +1,127 @@
 {
   "schema": 1,
   "id": "vatside-clinics",
+  "map_cell": [
+    0,
+    1
+  ],
+  "map_note": "Everyone in the queue is holding a part of themselves.",
+  "song": [
+    "The steel in a trolley hums.",
+    "A rattle of glass in a locked fridge."
+  ],
   "theme": "vat-street",
   "regions": [
-    {
-      "theme": "vat-boulevard",
-      "rect": [
-        1,
-        1,
-        78,
-        4
-      ]
-    },
-    {
-      "theme": "vat-alley",
-      "rect": [
-        22,
-        5,
-        16,
-        8
-      ]
-    },
-    {
-      "theme": "vat-alley",
-      "rect": [
-        60,
-        5,
-        5,
-        8
-      ]
-    },
-    {
-      "theme": "vat-yard",
-      "rect": [
-        1,
-        13,
-        78,
-        20
-      ]
-    },
-    {
-      "theme": "vat-facade",
-      "rect": [
-        4,
-        5,
-        18,
-        8
-      ]
-    },
-    {
-      "theme": "vat-facade",
-      "rect": [
-        38,
-        5,
-        22,
-        8
-      ]
-    },
-    {
-      "theme": "vat-facade",
-      "rect": [
-        65,
-        5,
-        12,
-        8
-      ]
-    },
-    {
-      "theme": "vat-interior",
-      "rect": [
-        5,
-        6,
-        16,
-        6
-      ]
-    },
-    {
-      "theme": "vat-interior",
-      "rect": [
-        39,
-        6,
-        20,
-        6
-      ]
-    },
-    {
-      "theme": "vat-interior",
-      "rect": [
-        66,
-        6,
-        10,
-        6
-      ]
-    }
+    {"theme": "vat-boulevard", "rect": [1, 1, 78, 4]},
+    {"theme": "vat-alley", "rect": [22, 5, 16, 8]},
+    {"theme": "vat-alley", "rect": [60, 5, 5, 8]},
+    {"theme": "vat-yard", "rect": [1, 13, 78, 20]},
+    {"theme": "vat-facade", "rect": [4, 5, 18, 8]},
+    {"theme": "vat-facade", "rect": [38, 5, 22, 8]},
+    {"theme": "vat-facade", "rect": [65, 5, 12, 8]},
+    {"theme": "vat-interior", "rect": [5, 6, 16, 6]},
+    {"theme": "vat-interior", "rect": [39, 6, 20, 6]},
+    {"theme": "vat-interior", "rect": [66, 6, 10, 6]},
+    {"rect": [12, 6, 8, 4], "theme": "vat-yard"},
+    {"rect": [42, 6, 9, 4], "theme": "vat-yard"},
+    {"rect": [23, 6, 8, 7], "theme": "vat-alley"},
+    {"rect": [6, 14, 13, 2], "theme": "vat-boulevard"},
+    {"rect": [26, 17, 14, 5], "theme": "vat-alley"},
+    {"rect": [2, 25, 4, 8], "theme": "sodium-door-blue"},
+    {"rect": [22, 4, 9, 10], "theme": "vat-boulevard"},
+    {"rect": [23, 16, 3, 16], "theme": "vat-alley"},
+    {"rect": [14, 30, 62, 3], "theme": "vat-boulevard"},
+    {"rect": [46, 23, 24, 2], "theme": "vat-alley"},
+    {"rect": [68, 15, 3, 14], "theme": "vat-alley"},
+    {"rect": [1, 21, 4, 8], "theme": "vat-facade"},
+    {"rect": [1, 25, 4, 8], "theme": "sodium-door-blue"},
+    {"rect": [55, 1, 24, 4], "theme": "core-lane"}
   ],
   "signs": [
-    {
-      "at": [
-        1,
-        0
-      ],
-      "text": " WAKE HALL ",
-      "role": "thing_sign_cyan"
-    },
-    {
-      "at": [
-        22,
-        0
-      ],
-      "text": " CLONE INSURANCE: RENEW TODAY ",
-      "role": "thing_sign_cyan"
-    },
-    {
-      "at": [
-        61,
-        0
-      ],
-      "text": " MERIDIAN PLAZA ",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        5,
-        5
-      ],
-      "text": " SABLIER CLINIC ",
-      "role": "thing_sign_sablier"
-    },
-    {
-      "at": [
-        40,
-        5
-      ],
-      "text": " SABLIER PHARMACY ",
-      "role": "thing_sign_sablier"
-    },
-    {
-      "at": [
-        65,
-        5
-      ],
-      "text": " MEMBERS ",
-      "role": "thing_sign_sablier"
-    },
-    {
-      "at": [
-        13,
-        12
-      ],
-      "text": " SURGERY ",
-      "role": "thing_sign_sablier"
-    },
-    {
-      "at": [
-        48,
-        12
-      ],
-      "text": " RECRUITING ",
-      "role": "thing_sign_sablier"
-    }
+    {"at": [1, 0], "text": " WAKE HALL ", "role": "thing_sign_cyan"},
+    {"at": [12, 0], "text": " COMPLAINTS ", "role": "thing_sign_sablier"},
+    {"at": [24, 0], "text": " EAST TO MERIDIAN PLAZA ", "role": "thing_sign_street"},
+    {"at": [48, 0], "text": " CLONE INSURANCE: RENEW TODAY ", "role": "thing_sign_cyan"},
+    {"at": [5, 5], "text": " SABLIER CLINIC ", "role": "thing_sign_sablier"},
+    {"at": [40, 5], "text": " SABLIER PHARMACY ", "role": "thing_sign_sablier"},
+    {"at": [65, 5], "text": " MEMBERS ", "role": "thing_sign_sablier"},
+    {"at": [13, 12], "text": " SURGERY ", "role": "thing_sign_sablier"},
+    {"at": [38, 12], "text": " VANE ", "role": "thing_sign_sablier"},
+    {"at": [48, 12], "text": " PHARMACY ", "role": "thing_sign_sablier"},
+    {"at": [2, 33], "text": " CENTRAL TRAM HUB ", "role": "thing_sign_cyan"},
+    {"at": [26, 33], "text": " EMERGENCY SUPPLIES ", "role": "thing_sign_sablier"},
+    {"at": [55, 33], "text": " VAT ROW ", "role": "thing_sign_amber"}
   ],
   "marks": [
-    {
-      "line": [
-        [
-          26,
-          15
-        ],
-        [
-          44,
-          15
-        ]
-      ],
-      "glyph": "─",
-      "role": "paint_bay"
-    },
-    {
-      "line": [
-        [
-          26,
-          23
-        ],
-        [
-          44,
-          23
-        ]
-      ],
-      "glyph": "─",
-      "role": "paint_bay"
-    },
-    {
-      "line": [
-        [
-          26,
-          16
-        ],
-        [
-          26,
-          22
-        ]
-      ],
-      "glyph": "│",
-      "role": "paint_bay"
-    },
-    {
-      "line": [
-        [
-          44,
-          16
-        ],
-        [
-          44,
-          22
-        ]
-      ],
-      "glyph": "│",
-      "role": "paint_bay"
-    },
-    {
-      "at": [
-        28,
-        16
-      ],
-      "text": "COLD CHAIN",
-      "role": "paint_bay_text"
-    },
-    {
-      "at": [
-        2,
-        30
-      ],
-      "text": "← TRAMS",
-      "role": "paint"
-    },
-    {
-      "at": [
-        68,
-        29
-      ],
-      "text": "VAT ROW →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        5,
-        3
-      ],
-      "text": "MERIDIAN PLAZA →",
-      "role": "paint"
-    }
+    {"line": [[26, 15], [44, 15]], "glyph": "─", "role": "paint_bay"},
+    {"line": [[26, 23], [44, 23]], "glyph": "─", "role": "paint_bay"},
+    {"line": [[26, 16], [26, 22]], "glyph": "│", "role": "paint_bay"},
+    {"line": [[44, 16], [44, 22]], "glyph": "│", "role": "paint_bay"},
+    {"at": [28, 16], "text": "COLD CHAIN", "role": "paint_bay_text"},
+    {"at": [68, 29], "text": "VAT ROW →", "role": "paint"},
+    {"at": [6, 7], "text": "╔═══╤══╗", "role": "stool"},
+    {"at": [6, 9], "text": "╚═══╧══╝", "role": "stool"},
+    {"at": [6, 10], "text": "┴┴┴┴", "role": "road"},
+    {"at": [40, 7], "text": "╘═══╤══╛", "role": "window_cool"},
+    {"at": [48, 10], "text": "╙═╤═╜", "role": "stool"},
+    {"at": [68, 7], "text": "╔═══╗", "role": "stool"},
+    {"at": [68, 9], "text": "╚═══╝", "role": "stool"},
+    {"at": [28, 17], "text": "╞═══╤═╤═╡", "role": "platform"},
+    {"at": [29, 19], "text": "─ ─ ─", "role": "window_cool"},
+    {"at": [37, 20], "text": "╡", "role": "window_cool"},
+    {"at": [70, 30], "text": "══════", "role": "window_cool"},
+    {"at": [6, 3], "text": "→", "role": "guide_blue"},
+    {"at": [12, 3], "text": "→", "role": "guide_blue"},
+    {"at": [18, 3], "text": "→", "role": "guide_blue"},
+    {"at": [4, 1], "text": "╘══════╛", "role": "window_cool"},
+    {"at": [22, 3], "text": "↓ SHOP ENTRANCES", "role": "guide_blue"},
+    {"at": [40, 3], "text": "← WAKE HALL", "role": "window_cool"},
+    {"at": [54, 3], "text": "PLAZA →", "role": "guide_blue"},
+    {"at": [66, 2], "text": "─ ─ ─ →", "role": "window_cool"},
+    {"at": [62, 1], "text": "RAMP", "role": "chalk"},
+    {"at": [23, 12], "text": "QUEUE", "role": "window_cool"},
+    {"at": [23, 6], "text": "╨╨╨╨", "role": "seat"},
+    {"at": [23, 8], "text": "╨╨╨╨", "role": "seat"},
+    {"at": [23, 10], "text": "╨╨╨╨", "role": "seat"},
+    {"at": [2, 14], "text": "SURGERY ↑ BANK", "role": "guide_blue"},
+    {"at": [54, 14], "text": "↑ DRUGS", "role": "guide_blue"},
+    {"at": [2, 16], "text": "╔═╡", "role": "window_cool"},
+    {"at": [2, 17], "text": "║", "role": "window_cool"},
+    {"at": [2, 18], "text": "╚═╡", "role": "window_cool"},
+    {"at": [6, 21], "text": "STERILE", "role": "window_cool"},
+    {"at": [14, 16], "text": "╞═══╤═╡", "role": "stool"},
+    {"at": [7, 22], "text": "↓ TRAM", "role": "guide_blue"},
+    {"at": [3, 24], "text": "KESTREL", "role": "guide_blue"},
+    {"at": [1, 29], "text": "───────", "role": "stool"},
+    {"at": [5, 30], "text": "╞═╧═╧═╧═╧═╡", "role": "platform"},
+    {"at": [16, 31], "text": "← BOARD", "role": "guide_blue"},
+    {"at": [24, 16], "text": "║", "role": "window_cool"},
+    {"at": [24, 17], "text": "║", "role": "window_cool"},
+    {"at": [22, 18], "text": "╞═╣", "role": "window_cool"},
+    {"at": [24, 19], "text": "║", "role": "window_cool"},
+    {"at": [23, 20], "text": "─╨─", "role": "window_cool"},
+    {"at": [31, 24], "text": "│", "role": "window_cool"},
+    {"at": [30, 25], "text": "═╩══LOADING", "role": "window_cool"},
+    {"at": [36, 29], "text": "┴──────┴", "role": "road"},
+    {"at": [51, 30], "text": "┴──────┴", "role": "road"},
+    {"at": [49, 25], "text": "HEART    EYES", "role": "brass"},
+    {"at": [52, 31], "text": "FREIGHT GATE →", "role": "brass"},
+    {"at": [56, 21], "text": "═╦═╩══════╦═╦═╡", "role": "window_cool"},
+    {"at": [58, 22], "text": " ║        ║ ║", "role": "window_cool"},
+    {"at": [58, 23], "text": "═╩════════╩═╩╡", "role": "window_cool"},
+    {"at": [69, 14], "text": "VATS ↓", "role": "brass"},
+    {"at": [68, 18], "text": "╞══╡", "role": "window_cool"},
+    {"at": [68, 25], "text": "╞══╡", "role": "window_cool"},
+    {"at": [70, 31], "text": "─ ─ ─ ─", "role": "brass"},
+    {"at": [14, 2], "text": "╙══", "role": "stool"},
+    {"at": [18, 2], "text": "══╜", "role": "stool"},
+    {"at": [11, 24], "text": "CLINIC", "role": "guide_blue"},
+    {"at": [18, 24], "text": "LINE", "role": "guide_blue"},
+    {"at": [33, 31], "text": "KEEP CLEAR", "role": "chalk"},
+    {"at": [22, 16], "text": "╤═╡", "role": "window_cool"},
+    {"at": [20, 14], "text": "↓ TRAM", "role": "guide_blue"},
+    {"at": [32, 11], "text": " DRYER", "role": "window_cool"},
+    {"at": [24, 28], "text": "↓ TRAM", "role": "guide_blue"}
   ],
   "names": {
     "cover-1": "bollard",
@@ -256,8 +129,464 @@
     "cover-3": "bollard"
   },
   "ambient": [
-    "A polite overhead voice reminds you that your clone insurance premium is due.",
-    "An orderly mops a floor that was already clean.",
-    "A clinic door sighs open and shut."
-  ]
+    "A soft voice asks you to check your clone insurance.",
+    "You hear a heel squeak on clean tiles.",
+    "A clinic door sighs somewhere behind the glass.",
+    "The smell of hot towels gets past the seals.",
+    "A speaker calls out six numbers. You catch yourself listening for yours."
+  ],
+  "observations": [
+    {
+      "rect": [56, 1, 23, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "The envelope goes stiff in the cold.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [27, 1, 22, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Same hand on every label. Hers is different.",
+      "picture": "scene-shelves"
+    },
+    {
+      "rect": [12, 1, 10, 5],
+      "when": ["told complaints missing", "has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You line up the letters on your two copies.",
+      "picture": "scene-carbon"
+    },
+    {
+      "rect": [1, 1, 11, 5],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Back through the door you came out of."
+    },
+    {
+      "rect": [1, 1, 11, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "You know the sound of that drawer now."
+    },
+    {
+      "rect": [23, 1, 25, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "All those parts. Which one holds a memory?",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [58, 1, 21, 5],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Blood returns to the tips of your fingers."
+    },
+    {
+      "rect": [57, 1, 22, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You come to hold a head. Your hands are cold.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [23, 1, 22, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "In the window, a hand in a bowl of blue water.",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [1, 1, 15, 5],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "You try saying your name out loud."
+    },
+    {
+      "rect": [
+        12,
+        1,
+        10,
+        4
+      ],
+      "text": "Complaints about the body. Two copies, in blue."
+    },
+    {
+      "rect": [
+        31,
+        25,
+        37,
+        8
+      ],
+      "text": "The freight bays have labels like a body chart.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [
+        42,
+        13,
+        18,
+        2
+      ],
+      "text": "You can smell the pills through the packets.",
+      "picture": "scene-shelves"
+    },
+    {
+      "rect": [
+        8,
+        12,
+        12,
+        4
+      ],
+      "text": "Through here for parts and fitting.",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [
+        1,
+        1,
+        11,
+        4
+      ],
+      "text": "A dryer blows the vat smell out of your clothes."
+    },
+    {
+      "rect": [
+        5,
+        6,
+        16,
+        6
+      ],
+      "text": "One bill for the part. Another to put it in.",
+      "picture": "scene-parts"
+    },
+    {
+      "rect": [
+        39,
+        6,
+        20,
+        6
+      ],
+      "text": "Your face stares back from every bottle of CALM.",
+      "picture": "scene-shelves"
+    },
+    {
+      "rect": [
+        22,
+        1,
+        15,
+        12
+      ],
+      "text": "The sign says KEEP YOUR PREMIUM CURRENT."
+    },
+    {
+      "rect": [
+        60,
+        1,
+        19,
+        4
+      ],
+      "text": "The stone turns black halfway to Meridian Plaza.",
+      "night": "The white signs make your shadow blue."
+    },
+    {
+      "rect": [
+        59,
+        5,
+        19,
+        9
+      ],
+      "text": "The glass goes dark when you look through it."
+    },
+    {
+      "rect": [
+        25,
+        15,
+        21,
+        10
+      ],
+      "text": "The cold pipe leaves a white line on the street.",
+      "picture": "scene-icehouse"
+    },
+    {
+      "rect": [
+        1,
+        21,
+        26,
+        12
+      ],
+      "text": "The shirts on the line fill out as if worn.",
+      "picture": "scene-sleeves"
+    },
+    {
+      "rect": [
+        64,
+        23,
+        15,
+        10
+      ],
+      "text": "You can feel the pumps in the soles of your feet."
+    },
+    {
+      "text": "You see one dirty footprint on the whole street.",
+      "night": "Condensation drops from the clinic signs."
+    }
+  ],
+  "labels": {
+    "sablier-main-clinic": "Surgery",
+    "clinic-pharmacy": "Pharmacy",
+    "cold-chain-relay": "Cold Chain",
+    "clinic-public-east": "Public",
+    "clinic-public-west": "Work",
+    "to-core-plaza": "Plaza",
+    "to-wake-hall": "Wake Hall",
+    "to-tram-hub": "Tram",
+    "to-vat-row": "Vat Row",
+    "sablier-descent": "Descent",
+    "kestrel-bank": "Bank"
+  },
+  "rounds": [
+    {
+      "worker": "npc-linen",
+      "posts": [
+        ["Dirty linen", "Throw used sheets straight in the sack. Cover the name tags."],
+        ["Boiler", "Wind the sheet through the rollers twice if the stain holds."],
+        ["Line", "Pairs by the corners. The wind will do the rest."],
+        ["Fold", "Fold in four. On a stretcher the open edge goes at the head."],
+        ["Clean linen", "Hands off the platform rail before you take a clean sheet."]
+      ]
+    }
+  ],
+  "services": {
+    "to-tram-hub": {
+      "scenery": ["passing-linen", "passing-tunnel", "passing-shed"],
+      "windows": [
+        "White sleeves on a line. Each one opens as the car goes by.",
+        "In the dark glass you look like someone on the other side.",
+        "The speakers crackle. You feel the bells through your heels."
+      ],
+      "notices": [
+        [
+          "Property held at Central",
+          "A left shoe. A left shoe. A left shoe. A right shoe with a split. One black bag of salt. A set of keys on a ring of brass."
+        ],
+        [
+          "Below the list, a correction",
+          "Only two left shoes. One is for the right foot. Turn the sole over. I made it for him."
+        ],
+        [
+          "Further down, a thumb mark",
+          "The keys are mine. Someone has put new doors in the street. I will tell you every lock they used to open."
+        ],
+        [
+          "In the hand of a Kestrel clerk",
+          "Found a lock for the little one. Bottom drawer in the old ticket office. Your other shoe's in there."
+        ]
+      ],
+      "address": "Central. Lost property is your right. Please claim it."
+    }
+  },
+  "counters": {
+    "Main clinic": "sablier-main-clinic",
+    "Sablier work desk": "clinic-public-west",
+    "Pharmacy arcade": "clinic-pharmacy"
+  },
+  "ways": [
+    [
+      77,
+      2,
+      "Meridian Plaza",
+      "Follow the signs uphill. The stair down to Sodium Row starts on the far side of the square."
+    ],
+    [
+      12,
+      12,
+      "Main clinic",
+      "The bank is straight ahead. Turn left for surgery and supplies. Sablier's work desk is on the right."
+    ],
+    [
+      47,
+      12,
+      "Pharmacy arcade",
+      "Go in under the green cross. Vane on the left. Medicine at the counter on the right."
+    ],
+    [
+      3,
+      31,
+      "Tram to the Hub",
+      "The covered platform smells of bleach. Central Tram Hub connects to Block Street."
+    ],
+    [
+      78,
+      30,
+      "Vat Row",
+      "Where the clinics grow the next body. They leave the freight gate wide enough for a tank."
+    ],
+    [
+      2,
+      2,
+      "Wake Hall",
+      "The ward where you came round. Start of the painted line."
+    ],
+    [
+      17,
+      2,
+      "Complaints",
+      "Get the white form. The woman on the boulevard takes complaints about new bodies. Open all shifts."
+    ],
+    [
+      32,
+      18,
+      "Cold Chain Relay",
+      "Members only. Medicine at the relay counter. Find out who controls the pumps before you touch the hardware."
+    ],
+    [
+      12,
+      12,
+      "Sablier work desk",
+      "Take the Main clinic door. Inside on the right, the west terminal posts work and pays for it. Couriers meet you there."
+    ]
+  ],
+  "people": {
+    "Sablier security": {
+      "figures": [
+        "figure-rail-hand"
+      ],
+      "detail": "Padded knuckles. The white gloves fasten at the elbow.",
+      "moments": [
+        "A guard checks the seams of a glove.",
+        "You feel a glance pause on your wrist."
+      ],
+      "night": "White gloves float in the light of the tanks.",
+      "face": "face-security"
+    },
+    "Clinic patient": {
+      "figures": [
+        "figure-hood"
+      ],
+      "detail": "The paper slippers come in one size. Almost nobody fits.",
+      "moments": [
+        "A patient tests the bend in a new joint.",
+        "Someone with a paper cup tries a careful sip."
+      ],
+      "night": "You hear slippers catch on a grate.",
+      "face": "face-patient"
+    },
+    "Warden patrol": {
+      "figures": [
+        "figure-guard"
+      ],
+      "detail": "A relief map is stitched inside the cuff. Every street has a number.",
+      "moments": [
+        "A patrol light runs over the clinic doors.",
+        "A Warden lifts a radio to one ear."
+      ],
+      "night": "A Warden checks the dark between two lamps.",
+      "face": "face-patrol"
+    },
+    "Sablier Clinic": {
+      "face": "face-clinic-counter",
+      "figures": [
+        "figure-smock"
+      ],
+      "detail": "A smile on one side of the glass. A chart of organs on the other.",
+      "moments": [
+        "The clinic clerk tears a fresh length of paper.",
+        "You can smell the disinfectant through the grille."
+      ],
+      "night": "The clerk turns up a little desk light."
+    },
+    "Kasimir Vane": {
+      "figures": [
+        "figure-collar"
+      ],
+      "detail": "Your cuff has the same monogram as his. His is embroidered.",
+      "moments": [
+        "Vane straightens a Sablier card with one nail.",
+        "You watch Vane fold a paper swan out of a bill."
+      ],
+      "night": "Vane brushes a fleck of foil from his sleeve.",
+      "face": "face-vane"
+    },
+    "Complaints clerk": {
+      "figures": [
+        "figure-window"
+      ],
+      "detail": "A blot of blue travels up her thumb. She turns a form over.",
+      "moments": [
+        "The clerk peels back a corner of carbon.",
+        "A drawer clicks shut at the complaints desk."
+      ],
+      "night": "A light moves from the form to your wrist.",
+      "face": "face-complaints"
+    },
+    "Linen hand": {
+      "figures": [
+        "figure-smock"
+      ],
+      "detail": "Two fingers on each hand have little caps of bandage.",
+      "moments": [
+        "The linen hand snaps out a sheet.",
+        "You catch the smell of hot laundry."
+      ],
+      "night": "Pegs clatter against the pole.",
+      "stops": [
+        [6, 30, "The linen hand drops a roll in the sack."],
+        [2, 22, "A wet hem slides into the rollers."],
+        [10, 22, "The linen hand catches a corner in the wind."],
+        [11, 29, "Two bandaged fingers put a crease in a fold."],
+        [5, 30, "The linen hand offers a clean sheet."]
+      ],
+      "face": "face-linen"
+    }
+  },
+  "facades": [
+    [33, 6, "clinic-dryer"],
+    [5, 17, "clinic-scrubber"],
+    [49, 16, "clinic-scrubber"],
+    [30, 26, "clinic-tanker"],
+    [50, 27, "clinic-tanker"],
+    [75, 16, "clinic-pipe"],
+    [75, 22, "clinic-pipe"],
+    [5, 25, "clinic-shelter"],
+    [46, 20, "clinic-cooler"],
+    [14, 21, "clinic-cooler"]
+  ],
+  "canopies": [
+    [
+      5,
+      6,
+      "clinic-surgery"
+    ],
+    [
+      39,
+      6,
+      "clinic-bottles"
+    ],
+    [
+      66,
+      6,
+      "clinic-members"
+    ]
+  ],
+  "landings": {
+    "Complaints": [
+      [
+        17,
+        3
+      ],
+      [
+        16,
+        2
+      ],
+      [
+        18,
+        2
+      ]
+    ],
+    "Cold Chain Relay": [
+      [
+        32,
+        19
+      ],
+      [
+        32,
+        17
+      ],
+      [
+        31,
+        19
+      ]
+    ]
+  }
 }

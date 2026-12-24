@@ -80,8 +80,7 @@ class Factions:
     def log(self, player: Player, text: str) -> None:
         session = self.game.combat.session(player.id)
         if session:
-            self.sim.log(session, text)
-            self.commerce.toast(session, text)
+            self.sim.feedback(session, text)
 
     def standing_patch(self, player: Player, changes: dict[str, int],
                        mode: str = "propagate") -> dict[str, Any]:
@@ -417,18 +416,17 @@ class Factions:
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         if session.id in self.menus:
             return Interaction()
-        if (not self.commerce.ready(session) or session.id in self.sim.external_views
-                or session.pending_prompts or not interact(frame)):
+        if (not interact(frame) or session.pending_prompts or session.id in self.sim.external_views
+                or not self.commerce.ready(session)):
             return None
         actor = self.game.combat.actor(self.game.players[session.player_id])
         zone = self.world.zones[actor.zone]
-        objects = sorted((o for o in zone.objects.values()
-            if max(abs(o.spec.tile[0]-actor.x), abs(o.spec.tile[1]-actor.y)) <= 1),
-            key=lambda o: (o.spec.tile != actor.position, o.spec.id))
+        objects = sorted(zone.adjacent_objects(actor.position),
+                         key=lambda o: (o.spec.tile != actor.position, o.spec.id))
         if objects and objects[0].spec.params.get('recruiters'):
             return object_interaction(objects[0])
-        other = next((other for other in zone.actors.values()
-            if other is not actor and max(abs(other.x-actor.x), abs(other.y-actor.y)) <= 1
+        other = next((other for other in zone.adjacent_actors(actor.position)
+            if other is not actor
             and any(f.recruiter and f.recruiter == other.behaviour.get('template')
                     for f in self.content.factions.values())), None)
         if other:

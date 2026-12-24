@@ -34,6 +34,7 @@ class Channel:
     last_hit: int | float | None
     until: int
     granted: bool = False  # S48e finding 2: started from a talker-reach board.
+    reopening: bool = False
 
 
 class Actions:
@@ -50,6 +51,37 @@ class Actions:
         return next((item for item in self.owner.commerce.items.values()
             if item.owner == player.id and item.mission == iid and item.template == template
             and item.id in player.inventory), None)
+
+    def empty_delivery(self, player: Player, instance: Instance, stage: Stage) -> bool:
+        """A recipient can still talk to someone without the crew's package."""
+        return bool(stage.verb == 'fetch' and stage.completion == 'delivered'
+                    and self.owner.content.contracts[instance.template].signing
+                    and not self.carried(player, instance.id, self.required(stage)))
+
+    def handover(self, session: Session, choice: Interaction) -> tuple[str, int, str] | None:
+        """A fingerprint for a momentarily busy recipient, never a grant.
+
+        Only the holder of a bound story delivery waiting on a personal
+        write can use it. All mission, range and custody checks still run
+        at the point of delivery.
+        """
+        if choice.kind not in ('contract_speaker', 'contract_action') or session.id in self.channels:
+            return None
+        iid, target = choice.value
+        owner = self.owner
+        pid = session.player_id
+        for instance, progress in owner.current_jobs(pid):
+            if instance.id != iid or target not in progress.targets:
+                continue
+            stage = progress.stage
+            if (stage.verb != 'fetch' or stage.completion != 'delivered'
+                    or not owner.content.contracts[instance.template].signing or owner.duration(pid, stage)):
+                return None
+            player = self.game.players[pid]
+            item = self.carried(player, iid, self.required(stage))
+            if item and item.bound and item.stack == 1:
+                return stage.id, progress.attempt, item.id
+        return None
 
     def supplies(self, instance: Instance) -> tuple[StageTarget, ...]:
         stage = instance.stages[instance.index].stage
@@ -70,10 +102,14 @@ class Actions:
     def reissue(self, session: Session, iid: str, target: StageTarget) -> None:
         owner, pid = self.owner, session.player_id
         instance = next((job for job, _ in owner.current_jobs(pid) if job.id == iid), None)
+        actor = self.game.combat.actor(self.game.players[pid])
         if (not instance or not owner.commerce.ready(session) or owner.commerce.pending
-                or target not in self.supplies(instance)
-                or not self.near(self.game.combat.actor(self.game.players[pid]), target)):
-            raise ValueError('Return to this job\'s labelled supply point.')
+                or target not in self.supplies(instance)):
+            raise ValueError("Return to this job's labelled supply point.")
+        if not self.near(actor, target):
+            release = self.slot(actor, instance, target)
+            if not release or not self.world.zones[actor.zone].objects[release.target.object].open:
+                raise ValueError("Return to this job's labelled supply point.")
         player = self.game.players[pid]
         need = self.required(instance.stages[instance.index].stage)
         if self.carried(player, iid, need):
@@ -86,15 +122,17 @@ class Actions:
         progress = instance.stages[instance.index]
         supplied.mission_stage = f'{progress.stage.id}:{progress.attempt}'
         Inventory(items, owner.content.items, owner.progression.modifiers(player).secured_slots).add(recipient, supplied)
+        label = ('You take another copy of '+owner.content.items[need].name+'.'
+                 if owner.content.contracts[instance.template].signing else 'Bound supply reissued.')
         owner.write(owner.state.fork(), {pid: {'inventory': recipient.inventory}}, items=items, serial=serial,
-            callback=lambda success: owner.log(pid, 'Bound supply reissued.' if success else
+            callback=lambda success: owner.log(pid, label if success else
                                                'The supply could not be saved. Try again.'))
 
-    def inspect_presence(self, presence: Presence) -> None:
-        """Capture the actual place and accepted attempt before queuing a write."""
+    def inspections(self, presence: Presence) -> list[Fact]:
+        """Only observations which still need recording at this address."""
         owner = self.owner
         if owner.lat.presences.get(presence.player_id) is not presence or presence.descent:
-            return
+            return []
         target = (StageTarget('core_room', core=presence.core, room=presence.room)
                   if presence.instance else StageTarget('cell', sector=presence.sector, cell=presence.cell))
         facts = []
@@ -103,9 +141,17 @@ class Actions:
             if stage.verb != 'survey' or stage.input != 'inspect' or not any(matches(t, target) for t in progress.targets):
                 continue
             subject = target_key(target)
+            if subject in progress.subjects or progress.window_closed(owner.now()):
+                continue
             facts.append(Fact(presence.player_id, 'survey', stage.completion, target, subject,
                 f'{instance.id}:{stage.id}:{progress.attempt}:inspect:{subject}',
                 instance=instance.id, stage=stage.id, attempt=progress.attempt))
+        return facts
+
+    def inspect_presence(self, presence: Presence) -> None:
+        """Capture the actual place and accepted attempt before queuing a write."""
+        owner = self.owner
+        facts = self.inspections(presence)
         if not facts:
             return
         def execute() -> None:
@@ -202,11 +248,76 @@ class Actions:
         return (obj is not None and target.zone == actor.zone and self.world.object_access(actor, obj.spec)
                 and self.owner.commerce.reach.get(session.id) == (actor.zone, target.object, actor.position))
 
+    @staticmethod
+    def release(instance: Instance) -> Stage | None:
+        """The one mission latch immediately before this pickup (§9.4)."""
+        if instance.index and instance.stages[instance.index].stage.through_hatch:
+            return instance.stages[instance.index - 1].stage
+        return None
+
+    def slot(self, actor: Any, instance: Instance, supply: StageTarget | None = None) -> Stage | None:
+        """A sliding shelf can be handled at its open hatch.
+
+        Both objects stay subject to the same entry and access rules.
+        Someone standing beside the shelf can always use it directly.
+        A replacement must match a previous validated pickup. Never let
+        the caller reach the delivery target through the old hatch.
+        """
+        if supply is None:
+            release = self.release(instance)
+            target = instance.stages[instance.index].stage.target
+        else:
+            target = supply
+            release = next((instance.stages[i-1].stage for i, step in enumerate(instance.stages[:instance.index])
+                            if i and step.stage.through_hatch and target in step.targets), None)
+        if release and actor and self.near(actor, release.target):
+            zone = self.world.zones[actor.zone]
+            shelf = zone.objects[target.object].spec
+            if (self.world.object_access(actor, shelf) and zone.entry_policy(actor, shelf.tile)
+                    and zone.entry_policy(actor, zone.objects[release.target.object].spec.tile)):
+                return release
+        return None
+
+    def channel(self, session: Session, actor: Any, instance: Instance, target: StageTarget,
+                seconds: float, label: str, *, granted: bool = False, reopening: bool = False) -> None:
+        if actor.behaviour.get('channel') or session.id in self.channels:
+            raise ValueError('Finish or cancel the current channel first.')
+        progress = instance.stages[instance.index]
+        self.channels[session.id] = Channel(instance.id, progress.stage.id, progress.attempt, target,
+            actor.zone, actor.position, actor.cooldowns.get('last_hit'),
+            self.owner.clock.now_tick()+round(seconds*TICK_HZ), granted, reopening)
+        actor.behaviour['channel'] = {'owner': 'contract', 'label': label, 'remaining': seconds}
+        self.world.zones[actor.zone].revision += 1
+
+    def reopen(self, session: Session, iid: str, finished: bool = False) -> None:
+        """Restore the shared release. No second fact, receipt or item."""
+        owner, pid = self.owner, session.player_id
+        instance = next((job for job, _ in owner.current_jobs(pid) if job.id == iid), None)
+        player = self.game.players[pid]
+        actor = self.game.combat.actor(player)
+        if (not instance or not owner.commerce.ready(session) or owner.commerce.pending
+                or instance.expires_at is not None and owner.now() >= instance.expires_at):
+            raise ValueError('Return to the latch for this job.')
+        release = self.slot(actor, instance)
+        if not release and self.empty_delivery(player, instance, instance.stages[instance.index].stage):
+            release = next((r for s in self.supplies(instance) if (r := self.slot(actor, instance, s))), None)
+        if not release or not release.linked_control:
+            raise ValueError('Return to the latch for this job.')
+        if self.world.zones[actor.zone].objects[release.target.object].open:
+            raise ValueError('The hatch is open. Take the parcel.')
+        if not finished:
+            self.channel(session, actor, instance, release.target, release.seconds,
+                         release.label or release.verb, reopening=True)
+            return
+        owner.write(owner.state.fork(), linked_control=(pid, release.linked_control),
+                    callback=lambda ok: owner.log(pid, 'The shelf slides forward again.' if ok else
+                                                   'The latch sticks. Try again.'))
+
     def perform(self, session: Session, iid: str, target: StageTarget, finished: bool = False,
                 granted: bool = False, speaker: bool = False) -> None:
         owner = self.owner
         if not owner.commerce.ready(session) or owner.commerce.pending:
-            raise ValueError('Return to the objective when the current action settles.')
+            raise ValueError('Busy. No change from that key. Q shows the job.')
         player = self.game.players[session.player_id]
         instance = owner.state.engine.instances[iid]
         if (instance.state != 'active' or player.id in instance.withdrawn
@@ -221,19 +332,15 @@ class Actions:
         # A granted channel's finish keeps the grant it started with: the
         # channel itself is cancelled if the caller moves, changes zone or is
         # hit, so closing the board meanwhile loses nothing (S48e review).
-        if not (self.near(actor, target) or granted and (finished or self.granted(session, actor, target))
+        release = self.slot(actor, instance)
+        if not (self.near(actor, target)
+                or release and self.world.zones[actor.zone].objects[release.target.object].open
+                or granted and (finished or self.granted(session, actor, target))
                 or speaker and self.speaker(actor, stage) is not None):
             raise ValueError('Move next to the labelled objective.')
         seconds = owner.duration(player.id, stage)
         if seconds and not finished:
-            if actor.behaviour.get('channel') or session.id in self.channels:
-                raise ValueError('Finish or cancel the current channel first.')
-            self.channels[session.id] = Channel(iid, stage.id, progress.attempt, target,
-                actor.zone, actor.position, actor.cooldowns.get('last_hit'),
-                owner.clock.now_tick()+round(seconds*TICK_HZ), granted)
-            actor.behaviour['channel'] = {'owner': 'contract', 'label': stage.label or stage.verb,
-                                          'remaining': seconds}
-            self.world.zones[actor.zone].revision += 1
+            self.channel(session, actor, instance, target, seconds, stage.label or stage.verb, granted=granted)
             return
         draft, recipient = owner.state.fork(), deepcopy(player)
         items, serial = deepcopy(owner.commerce.items), owner.commerce.serial
@@ -289,14 +396,34 @@ class Actions:
                 if not actor.behaviour.get('willing'):
                     raise ValueError('That person has not agreed to follow.')
                 if owner.commerce.pending:
-                    raise ValueError('The city is busy. Try again.')
+                    raise ValueError('No new lead. Check Q before you try again.')
                 draft = owner.state.fork()
                 record = draft.engine.instances[iid].runtime.setdefault('actors', {}).setdefault(actor.id, {})
+                previous = record.get('escort')
                 record['escort'] = pid
                 def committed(success: bool, body: Any = actor) -> None:
                     if success:
-                        self.game.npcs.escort(source, body)
-                        owner.log(pid, 'The willing escort follows you. Lead them to the marked destination.')
+                        if self.game.npcs.escort(source, body):
+                            saved = owner.state.engine.instances[iid]
+                            stage = saved.stages[saved.index] if saved.state == 'active' else None
+                            waiting = owner.scenes.waiting(saved, stage) if stage else None
+                            if waiting:
+                                line = f'The courier falls in behind you. Still to meet: {len(waiting)}.'
+                            elif stage and stage.stage.destination:
+                                line = 'The courier follows. Wait by '+owner.panels.place(stage.stage.destination)+'.'
+                            else:
+                                line = 'The willing escort follows you. Lead them to the marked destination.'
+                            owner.log(pid, line)
+                            if waiting is not None and len(saved.roster) > 1:
+                                if previous and previous not in saved.withdrawn:
+                                    owner.report(saved, pid, 'A crewmate takes the lead from you.', only=previous)
+                                elif waiting:
+                                    owner.report(saved, pid, f'A courier falls in. Still to meet: {len(waiting)}.')
+                                elif stage and stage.stage.destination:
+                                    desk = owner.panels.place(stage.stage.destination)
+                                    owner.report(saved, pid, 'Last courier away. Meet at '+desk+'.')
+                    else:
+                        owner.log(pid, 'No agreement on file. Ask the courier again.')
                 owner.write(draft, callback=committed)
                 return True
         return False
@@ -306,6 +433,7 @@ class Actions:
         instance = owner.state.engine.instances[iid]
         progress = instance.stages[instance.index]
         source = self.game.combat.actor(self.game.players[pid])
+        takeover = None
         for index, target in enumerate(progress.targets):
             actor = self.world.actors.get(owner.scenes.unit(instance, progress, index))
             if not actor or actor.zone != source.zone or max(abs(actor.x-source.x), abs(actor.y-source.y)) > 1:
@@ -315,12 +443,27 @@ class Actions:
             elif progress.stage.verb == 'escort':
                 if actor.behaviour.get('willing') and actor.behaviour.get('escort') == pid:
                     continue
+                if actor.behaviour.get('escort'):
+                    # Meet an unassigned courier before taking one away
+                    # from a second worker at the same pickup.
+                    if not takeover:
+                        takeover = Interaction(Focus(actor.id, presentation.name(actor, source, owner.content),
+                                                     'take lead'), actor, actor.position, actor.id)
+                    continue
                 verb = 'escort'
             else:
                 continue
             return Interaction(Focus(actor.id, presentation.name(actor, source, owner.content), verb),
                                actor, actor.position, actor.id)
-        return None
+        if takeover:
+            # E at a chosen crossing takes the crossing. A worker can
+            # still walk up to the courier by hand and take over.
+            stop = owner.sim.arrival(session)
+            for ex in self.world.zones[source.zone].template.meta.exits:
+                if not ex.hidden and (ex.tile == source.position or
+                        stop and not stop.person and ex.tile in stop.goals):
+                    return None
+        return takeover
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
         owner = self.owner
@@ -337,11 +480,27 @@ class Actions:
                     or session.player_id not in {p.player for p in instance.roster} - instance.withdrawn):
                 continue
             stage = instance.stages[instance.index].stage
-            if self.required(stage) and not self.carried(self.game.players[session.player_id], iid, self.required(stage)):
+            need = self.required(stage)
+            if need and not self.carried(self.game.players[session.player_id], iid, need):
+                delivery = self.empty_delivery(self.game.players[session.player_id], instance, stage)
                 for source in self.supplies(instance):
-                    if self.near(actor, source):
-                        choice = self.target_interaction(actor, source, 'collect')
-                        return Interaction(choice.focus, (iid, source), choice.tile, kind='contract_reissue')
+                    # Only a validated sliding shelf has a second point of reach.
+                    close = self.near(actor, source)
+                    release = self.slot(actor, instance, source) if delivery and not close else None
+                    if not close and not release:
+                        continue
+                    door = self.world.zones[actor.zone].objects[release.target.object] if release else None
+                    if door and not door.open:
+                        choice = object_interaction(door, 'reopen')
+                        return Interaction(choice.focus, (iid, release.target), choice.tile, kind='contract_reopen')
+                    choice = self.target_interaction(actor, source, 'collect')
+                    focus = choice.focus
+                    if delivery and focus:
+                        focus = Focus(focus.id, owner.content.items[need].name, 'take copy of')
+                    tile = door.spec.tile if door else choice.tile
+                    return Interaction(focus, (iid, source), tile, kind='contract_reissue')
+                if delivery:
+                    continue  # Keep E for the recipient or board, including right at the counter.
             if stage.verb in ('clear', 'escort'):
                 choice = self.npc_interaction(session, iid)
                 if choice:
@@ -354,10 +513,15 @@ class Actions:
                 if self.near(actor, target):
                     choice = self.target_interaction(actor, target, stage.verb, stage)
                     return Interaction(choice.focus, (iid, target), choice.tile, kind='contract_action')
-            # #316 stumble (a): the counter first, where it is in reach; else its
-            # speaker, only while a delivery's item is carried (review
-            # 7502112009: a crewmate without it keeps E for her page).
-            need = self.required(stage)
+            if release := self.slot(actor, instance):
+                door = self.world.zones[actor.zone].objects[release.target.object]
+                if not door.open:
+                    choice = object_interaction(door, 'reopen')
+                    return Interaction(choice.focus, (iid, release.target), choice.tile, kind='contract_reopen')
+                choice = self.target_interaction(actor, stage.target, stage.verb, stage)
+                return Interaction(choice.focus, (iid, stage.target), door.spec.tile, kind='contract_action')
+            # #316 stumble (a): the counter first, else its speaker,
+            # only while a delivery's item is carried.
             if need and not self.carried(self.game.players[session.player_id], iid, need):
                 continue
             if (body := self.speaker(actor, stage)) is not None and (handled := self.handled_item(
@@ -444,7 +608,9 @@ class Actions:
                     owner.effects.cache(session, choice)
                 else:
                     iid, target = choice.value
-                    if choice.kind == 'contract_reissue':
+                    if choice.kind == 'contract_reopen':
+                        self.reopen(session, iid)
+                    elif choice.kind == 'contract_reissue':
                         self.reissue(session, iid, target)
                     elif choice.kind == 'contract_npc':
                         self.interact_npc(session, iid, target)
@@ -520,6 +686,9 @@ class Actions:
             if tick >= channel.until and not self.owner.commerce.pending:
                 self.cancel(session)
                 try:
+                    if channel.reopening:
+                        self.reopen(session, channel.instance, finished=True)
+                        continue
                     self.perform(session, channel.instance, channel.target, finished=True,
                                  granted=channel.granted)
                 except (ValueError, KeyError) as exc:

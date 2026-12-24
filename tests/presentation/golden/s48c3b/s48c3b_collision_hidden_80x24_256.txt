@@ -1,24 +1,24 @@
 ╔═VATSIDE═Wake Hall═POCKET══════════════════════════════╤════════════00:00═════╗
-║          DECANT                                       │─ HERE ───────────────║
-║        ···················                            │ ☻ Sablier orderly    ║
-║        ·   ·   ·   ·   · ·                            │─ TARGET ─────────────║
-║        ··Θ Θ·Θ Θ·   ·   ··                            │ Sablier orderly      ║
-║        · ·   ·   ·   ·   ·                            │ HP  ██████████ 100%  ║
-║        ·  ·   ·   $   ·  ·                            │ 1 m  open  neutral   ║
-║        ·   · │ ·   ·   · ·                            │ Protected            ║
-║        ··   ·│  ·   ·   ··                            │ with Kestrel Issue...║
-║        · ·   │   ·  @☻   ·                            │─ NEARBY ─────────────║
-║        ·  ·  │·   ·   ·  ·                            │ ☻ Sablier orderly ~  ║
-║        ·   · │$·   ·☻  · ·                            │ ☻ Vantongeren ~      ║
-║        ··   ·│ CARDS· ☻ ··                            │──────────────────────║
-║        · ·   │   ·   ·   ·                            │ Measure          G1  ║
-║        ·  ·  │·   ·   ·  ·                            │ HP  ██████████ 90    ║
-║        ·   · └────────────+                           │ STA ██████████ 77    ║
-║        ··   ·   ·   ·   ·· ·                          │ SHK ░░░░░░░░░░ 0     ║
+║          DECANT     WAKES                             │─ HERE ───────────────║
+║        ·┌─┬─┬─┬─┐·········                            │ ☻ Sablier orderly    ║
+║        ∙│1│2│3│4│  ·   · ·                            │─ TARGET  →1 ─────────║
+║        ·│Θ│Θ│Θ│Θ│   ·   ··                            │ Sablier orderly      ║
+║        ∙└─┴─┴─┴─┘╔══════╗·                            │ HP  ██████████ 100%  ║
+║        · ·   ↓·  ·π═════╝·                            │ 1m  open  neutral    ║
+║        ·  ┌┐π║ ··   ·  ↓··                            │ Protected            ║
+║        ·  └┘·║     · v │ ·                            │─ NEARBY ─────────────║
+║        ·     ║·   ☻ @☻<│ ·                            │ ☻>Sablier orderly ~  ║
+║        ·┌┬┬┐·↓ ├┬┬┬┬┬┬┤↓ ·                            │ ☻ Vantongeren ~      ║
+║        ·└┴┴┘ ╟$ ││││☻│ │··                            │ ☻ Porter ~           ║
+║        ·    ·║ CARDS  ☻│ ·                            │─ Z stealth ──────────║
+║        ··: : ║·   ·   ·│ ·                            │ Measure          G1  ║
+║        ·   · ║ ·∙RANGE ↓∙·                            │ HP  ██████████ 90    ║
+║        ·   · ╚═══→════→╧═→+                           │ STA ██████████ 77    ║
+║        ··   ·· ·∙  ·∙·  ∙· ·                          │ SHK ░░░░░░░░░░ 0     ║
 ║        · ·   ·   ·   ·   ·                            │ 200 ch   day 1/90    ║
 ╟───────────────────────────────────────────────────────┴──────────────────────╢
 ║                                                                              ║
 ║                                                                              ║
 ║                                                                              ║
-║E talk to Sablier orderly  J jack in  ? help  Tab target  F fire  X weapon    ║
+║Protected  Tab target  1 patch  Esc clear  X weapon  V abilities  ? help      ║
 ╚══════════════════════════════════════════════════════════════════════════════

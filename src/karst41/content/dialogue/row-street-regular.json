@@ -77,7 +77,47 @@
   ],
   "barks": [
     {
-      "text": "A tram goes over somewhere above the roofs. The puddles shiver.",
+      "text": "If you hear my name at the door, I've gone home.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Only had the one. Kept the glass, though.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Long Shift does a turn on the door. Hang your coat up and they think you work there.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "The Clause, third stool. Tell him his sister's waiting.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Feel that? You can tell which tram it is by the rings in your drink.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Turn your band in, love. You're catching the light.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Spare Parts has a jack out back. Don't go in asking for a leg.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Two voices on that last one. You can hear the other one if you put your ear to the post.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Put it on the wall for me. I can't remember tunes till I've seen them written down.",
       "weight": 1,
       "min_interval_seconds": 90
     }

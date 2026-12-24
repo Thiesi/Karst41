@@ -167,6 +167,9 @@ data, controls and ICE, with a tier and a physical hardware location.
 **Core, the (district)** — Downtown Karst: the safe zone under the Civic
 Authority, the social hub. (bible §4.2)
 
+**Corner grocer** — The counter on Block Street that sells apples
+by the slice. (catalog, local experiment)
+
 **Corpse cache** — Unsecured inventory dropped at the death tile for five
 minutes in contested and open zones. (design §5.4)
 
@@ -315,6 +318,9 @@ gives grade points and Vitals. (design §3.4)
 
 **Grid** — The planned public service run from the Dynamo Hall; its brownout darkens the Fabrication Yards. (design §7.5)
 
+**Halo sour** — The Tin Halo's house drink. A curl of real peel at
+the bottom of a tin cup. (design §17.1)
+
 **Halvard Ordnance / Ostrom Optical** — Halvard subsidiaries that make weapons and optics. (catalog)
 
 **Halvard, Director Anselm** — Grandson of the founder; believes the
@@ -336,6 +342,12 @@ persists ten minutes. (design §5.5)
 **Heavy weapon** — a weapon class only Hardlines can carry. (catalog)
 
 **Hound** — hunter ICE spawned at trace 100 in a corporate core. (lattice)
+
+**House Lights** — The Sable-enforced core behind the marquee
+and the stage on Sodium Row. (Lattice §3.9)
+
+**Hub noodles** — Takeaway bowls at Central. Each shift starts from
+the last shift's broth. (design §17.1)
 
 **Hunter** — ICE that spawns at trace 100 in a corporate core and follows
 the runner across cells. (design §6.3)
@@ -626,6 +638,9 @@ everyone's insurance. (bible §3.1, §7)
 
 **Sablier Boulevard** — the street from the Core to Clinic Row. (gazetteer)
 
+**Sablier Pharmacy** — dispensary facing the freight yard on Clinic
+Row. The clinic handles surgery across the yard. (catalog)
+
 **Safe zone** — The Spire and the Core: no player attacks, instant
 Wardens, safe logout. (bible §4.1, §4.2, design §5.1)
 
@@ -754,6 +769,11 @@ actor (the Dispatcher, Ninety-Nine). (personae)
 (bible §4.3)
 
 **"the lid"** — street term for the Blacksite seal. (found texts)
+
+**Till roll, the** — the imaginary tram map drawn in shifts by the two
+clerks at the Halo's door. Somewhere Warm, Two Clean Shirts and A Little
+More Sleep. The listener names the terminus Same Shift or A Day Off.
+(Sodium Row, experimental encounters)
 
 **Tin Halo, the** — Vesper's bar on Sodium Row; the contract broker's
 office. (bible §8.2)

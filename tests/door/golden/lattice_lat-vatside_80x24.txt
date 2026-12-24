@@ -13,12 +13,12 @@
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │                      │
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │                      │
 │ . . . . . . . . . . . . . . . . . . . . . . . . . . . │                      │
-│ Wake Hall Node   → Core uplink   ↓ Signal rack 09     │                      │
+│ Wake Hall Node   → Core uplink   ↓ Ward callback      │                      │
 │                                                       │                      │
 │                                                       │                      │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
 │                                                                              │
 │                                                                              │
-│Arrows links  E uplink / enter  J jack out  Tab target  1-7 cast  R rig       │
+│J jack out  Arrows links  Tab target  1-7 cast  R rig                         │
 └────────────────────────────────────────────────────────────────────────────── 

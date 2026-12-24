@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from karst41.layout import Page, Rect, compute
+from karst41.layout import Page, Rect, compute, street_area
 from karst41.door.layout import compute as door_layout
 from karst41.door.log import rows
 from karst41.door.cells import display_width
@@ -26,6 +26,7 @@ def test_current_tier_preserves_legacy_shapes_and_page_policies(width: int, heig
     assert door_layout is compute
     assert layout.tier == 'current'
     assert (layout.viewport.width, layout.viewport.height) == viewport
+    assert street_area(width, height) == (layout.viewport, layout.log.height)
     assert layout.overlay == Rect(*overlay)
     assert layout.briefing == Page(*briefing)
     assert layout.city == Page(*city)
@@ -38,6 +39,20 @@ def test_current_tier_preserves_legacy_shapes_and_page_policies(width: int, heig
                  layout.text_area, layout.overlay):
         assert 0 <= area.x < area.right <= layout.frame.right
         assert 0 <= area.y < area.bottom <= layout.frame.bottom
+
+
+def test_every_contract_page_fits_the_actual_detail_column() -> None:
+    for height in (24, 25, 30, 36, 50):
+        for width in range(80, 161):
+            layout = compute(width, height)
+            shape = layout.menu_for(True)
+            assert shape.detail.width >= layout.contracts.width
+            assert shape.detail.height == layout.contracts.rows
+            assert shape.detail.bottom == shape.actions.y
+            assert shape.detail.right == shape.actions.right
+            if layout.wide:
+                assert shape.columns.right == shape.listing.right == shape.detail.x-1
+                assert shape.listing.width >= 39
 
 
 def test_only_current_layout_tier_and_supported_terminal_sizes() -> None:

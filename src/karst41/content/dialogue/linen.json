@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "linen",
+  "name": "Linen hand",
+  "title": "Clinic platform",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "help",
+      "text": "That's it. Now walk the ends together. There's a whole ward on the line. Leave those two pegs for the little things.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ward",
+      "text": "Count the shirts. Now count the windows. Still with me? Those are just the windows on the front.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "socks",
+      "text": "Those are mine. Mitts for two fingers. The pegs pinch. I wash them while the last load's in.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tram",
+      "text": "Central. Change there for the blocks. Or walk through the Plaza to the Neon Stair. Leave the cloth with me.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "arms",
+      "text": "Keep that off the clean bundle. There's a stack of used ones. Wrap up.",
+      "when": [
+        "hurt"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "If the sheets get away from you, let them go. Nobody goes down after a sheet.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "ink",
+      "text": "I got the blue out. The ink they do the names with. Sometimes the letters float on top of the water.",
+      "when": [
+        "told complaints missing"
+      ],
+      "required": true
+    },
+    {
+      "id": "line",
+      "text": "Give me that end. Fold it lengthways. That's right. You know how to do it.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Hold the end of a sheet",
+      "hotkey": "h",
+      "ref": "help",
+      "asks": "Here. I've got this end.",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How many in a ward?",
+      "hotkey": "w",
+      "ref": "ward",
+      "asks": "How many in a ward?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who gets the little things?",
+      "hotkey": "s",
+      "ref": "socks",
+      "asks": "Who gets the little things?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where does this car go?",
+      "hotkey": "t",
+      "ref": "tram",
+      "asks": "Where does this car go?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Mind the wet side.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the sleeves out. That's where the numbers are.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Beds on the left. If it snaps shut, it's for a bed.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "You can keep that pin. It won't go through twice.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

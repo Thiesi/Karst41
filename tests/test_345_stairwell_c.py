@@ -36,7 +36,7 @@ RESIDENTS = {'stairwell-c-oduya': ('Mrs. Oduya', (69, 25), True, ODUYA),
 # 7296871451 build notes: clear of the hatch, its approach, the loan terminal and the cabinet;
 # and of the stair door (74,24) and its approach, which the evening's walks use.
 KEEP_CLEAR = {(72, 24), (73, 25), (71, 25), (72, 25), (74, 24), (74, 25)}
-STEP = ('Hold {E} on the latch for 5 s, or jack in at the loan terminal beside it ({J}) and flip the release, '
+STEP = ('Press {E} once at the latch. Stay still for 5 s. Or use the loan terminal ({J}) and flip the release, '
         '3 s. No fee, no trace. It shuts again after two minutes.')
 
 
@@ -71,11 +71,43 @@ G1_AFTER = {"No notices this morning. I'd frame the quiet if I could.",
 
 
 def test_the_eight_lines_are_exactly_the_approved_text(content):
-    texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines}
-    assert texts == {text for _, _, _, lines in RESIDENTS.values() for text in lines.values()} | G1_AFTER
-    assert len(texts) == 8 + len(G1_AFTER)
+    # Optional replies in this experiment sit outside the approved
+    # greeting sequence. Keep checking its words and every new reply.
+    expected = {'stairwell-c-oduya': {'ask-pills', 'ask-bag', 'ask-copy', 'ask-quiet', 'paid-up', 'after-hatch',
+                                      'kettle', 'three', 'loop'},
+                'stairwell-c-pell': {'ask-ticket'}, 'stairwell-c-haskell': {'ask-count', 'driver', 'peace'}}
+    added = {'signature': 'Oh, there you are. You can take the coat off. I did.',
+             'petal': ("See the little flower? I cut the petals out of the paper my pills come in. "
+                       "I used to do whole gardens."),
+             'third': "See? Three cups on the shelf now. Upside down for the dust.",
+             'wash': "Yours is the blue one. Turn it round. There's a chip on this side.",
+             'waiting': "There. Hear that? That's the catch on my door. I can leave the door on the catch again.",
+             'tick': "Wait a minute. When the lift stops here, count to three. If you hear a little tick, that's another notice."}
+    texts = {line.text for talker in RESIDENTS for line in content.dialogue[talker].lines
+             if line.id not in expected[talker]}
+    original = {text for _, _, _, lines in RESIDENTS.values() for text in lines.values()} | G1_AFTER
+    assert len(original) == 8 + len(G1_AFTER)
+    assert texts == original | set(added.values())
+    neighbour = 'stairwell-c-oduya'
+    assert said(content, neighbour, contracts={'vesper-night-drones': 0}) == added['tick']
+    assert said(content, neighbour, awaiting_pay={'vesper-night-drones'}) == added['waiting']
+    assert said(content, neighbour, told={neighbour: ['ask-copy']}) == added['signature']
+    assert said(content, neighbour, told={neighbour: ['paid-up']}) == added['petal']
+    assert said(content, neighbour, told={neighbour: ['ask-copy', 'kettle']}) == added['wash']
+    assert said(content, neighbour, told={neighbour: ['ask-copy', 'kettle', 'three']}) == added['third']
+    replies = {line.id: line.text for line in content.dialogue[neighbour].lines}
+    assert replies['loop'] == ("Here, let me put my finger through. Feel how light it is now? We do that on "
+                               "the stairs. Saves the other person having to ask.")
+    assert replies['kettle'] == ("I'll move the bag. Here. The blue one's yours. Mind the chip. "
+                                 "I used to knock like that on the test glass on Vat Row. Sometimes they knock back.")
+    assert replies['three'] == "Three? In our house that meant I'm bringing somebody. I'll need another cup."
     for talker in RESIDENTS:
-        assert not content.dialogue[talker].offers and not content.dialogue[talker].barks
+        node = content.dialogue[talker]
+        assert {o.ref for o in node.offers} == expected[talker]
+        replies = ('ask-copy', 'paid-up', 'kettle', 'three', 'loop', 'driver', 'peace')
+        assert all(o.kind == ('tell' if o.ref in replies else 'ask') and o.asks
+                   for o in node.offers)
+        assert not node.barks
 
 
 def test_the_residents_hold_posts_clear_of_the_hatch_terminal_cabinet_and_door(content):
@@ -122,3 +154,32 @@ def test_a_record_made_before_the_build_keeps_its_text():
     owner.state.journal[caller.session.player_id][RECORD]['next_action'] = old
     lines = owner.panels.card(caller.session, Panel(game.clock.now_tick(), tab='journal'), RECORD)[0]
     assert 'Next action: '+old in lines
+
+
+def test_old_instructions_do_not_send_you_back_to_the_latch():
+    game, caller, owner, iid = first_job(ROOT)
+    pid = caller.session.player_id
+    original = dict(owner.state.journal[pid][RECORD])
+    panel = Panel(game.clock.now_tick(), tab='journal')
+    job = owner.state.engine.instances[iid]
+    owner.actions.perform(caller.session, iid, job.stages[1].targets[0])
+    game.step(50)
+    game.commit_commerce()
+    job = owner.state.engine.instances[iid]
+    assert job.index == 2
+
+    def filed(status: str) -> None:
+        lines = owner.panels.card(caller.session, panel, RECORD)[0]
+        assert lines[0] == 'Filed   /   ' + status
+        assert 'At the time: ' + STEP.format(E='E', J='J') in lines
+        assert not any(line.startswith('Next action:') for line in lines)
+        assert any(line.startswith('You wondered:') for line in lines)
+        assert not any(line.startswith('Open question:') for line in lines)
+
+    filed('Earlier step')
+    job.state = 'complete'
+    filed('Work complete')
+    job.state = 'turned_in'
+    job.paid.add(pid)
+    filed('Paid')
+    assert owner.state.journal[pid][RECORD] == original

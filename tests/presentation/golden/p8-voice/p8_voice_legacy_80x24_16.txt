@@ -18,7 +18,7 @@
 │                █  █··············█                    │Ctrl-X leaves         │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
-│[zone] Somebody laughs too loud in a doorway behind you.                      │
+│[zone] Five doors down, somebody takes up the chorus.                         │
 │[zone] A shot cracks off the wall beside you.                                 │
 │J jack in  ? help  Tab target  F fire  X weapon  1-5 quick  V abilities       │
 └──────────────────────────────────────────────────────────────────────────────

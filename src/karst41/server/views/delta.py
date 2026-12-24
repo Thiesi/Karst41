@@ -1,13 +1,10 @@
 """Revisioned JSON-pointer patches compatible with the S04 client.
 
-#194 (S11): the choices are unchanged; only their cost is. `changes()` used
-to json.dumps both candidate encodings at every node on the way down, so a
-large subtree was serialised again at every level. `ViewStore` then
-encoded both frames only to compare their lengths. Now every size is the
-exact byte length json.dumps would produce, computed once per value per
-call (`Measure`) and summed. The frames on the wire, the full-or-delta
-choice and the ops and their order are byte-identical
-(tests/server/test_view_delta_equivalence.py).
+#194 (S11): retain the reference's exact compact JSON comparison. Avoid
+# encoding entire frames or every subtree in Python just to compare them.
+# Reuse known sizes, measure small subtrees directly, and answer some
+# single edits by inspection. Full or delta, operations and order stay
+# byte-identical (tests/server/test_view_delta_equivalence.py).
 """
 
 import json
@@ -32,35 +29,32 @@ def _size(value: object) -> int:
 
 
 class Measure:
-    """Byte lengths of compact JSON encodings, each value measured once per call.
+    """Sizes in bytes of compact JSON values, valid for one publication.
 
-    A container's size is its brackets and commas plus its children's sizes.
-    A child already measured (a changed subtree, measured on the way up)
-    comes from the memo; any other child is measured by one C json.dumps,
-    never by recursing into it. So an unchanged subtree is serialised once,
-    and only the changed spine is summed here. Memoised by object identity;
-    each entry keeps its object, so no id is reused while the memo lives (one
-    changes() or publish call).
+    Reuse the sizes of immutable grids and other measured fields.
+    The rest of the object usually fits in one small encoder pass.
+    Keep the objects alive for as long as their ids are keys in the
+    memo.
     """
 
-    __slots__ = ("memo", "nonfinite")
+    __slots__ = ("memo", "nonfinite", "encoder")
 
     def __init__(self) -> None:
         self.memo: dict[int, tuple[object, int]] = {}
         self.nonfinite = False  # A NaN or infinity, which encode() refuses (allow_nan=False).
+        self.encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
     def __call__(self, value: object) -> int:
         hit = self.memo.get(id(value))
         if hit is not None and hit[0] is value:
             return hit[1]
         if isinstance(value, dict):
-            size = 2 + max(0, len(value) - 1)
-            for key, item in value.items():
-                if isinstance(key, str):
-                    size += self._dump(key)
-                else:  # json converts the key to text; measure it the same way.
-                    size += len(json.dumps({key: None}, **_COMPACT).encode("utf-8")) - 7
-                size += 1 + self._child(item)
+            size = self._object(value)
+        elif isinstance(value, list) and value and type(value[0]) in (int, dict):
+            # A row of tiles, or a list of actor updates or patch ops.
+            # Encode the list once instead of starting one encoder per
+            # entry. This is exact even for a mixed list.
+            size = self._dump(value)
         elif isinstance(value, (list, tuple)):
             size = 2 + max(0, len(value) - 1)
             for item in value:
@@ -70,14 +64,55 @@ class Measure:
         self.memo[id(value)] = (value, size)
         return size
 
+    def _object(self, value: dict[Any, Any]) -> int:
+        """Measure the fields we haven't already counted in one batch."""
+        rest: dict[Any, Any] = {}
+        known = 0
+        for key, item in value.items():
+            previous = self.memo.get(id(item))
+            if previous is not None and previous[0] is item:
+                amount = previous[1]
+            elif key in ("tiles", "remembered", "looks", "legend", "charted", "service"):
+                # Keep the large, often unchanged parts for the next view.
+                amount = self._child(item)
+            else:
+                rest[key] = item
+                continue
+            # One colon and a comma per known field. For a non-string
+            # key, let the encoder convert it and subtract {:null}.
+            name = self._dump(key) if isinstance(key, str) else self._dump({key: None}) - 7
+            known += name + 2 + amount
+        if rest:
+            return known + self._dump(rest)
+        # Just braces and known fields. The last field has no comma.
+        return known + (1 if value else 2)
+
     def replacement(self, path: str, new: object) -> int:
         """The size of [{"op":"replace","path":path,"value":new}] without building it.
 
-        The node itself is measured one level deep, so its changed children come
-        from the memo, its unchanged ones are serialised once and memoised, and
-        its own size is memoised for the level above and for the full frame.
+        Each child already in the memo contributes its measured size.
         """
         return _REPLACE_FIXED + self._dump(path) + self(new)
+
+    def smaller(self, ops: list[dict[str, Any]], path: str, new: dict[Any, Any] | list[Any]) -> bool:
+        """Strict comparison. The reference sends the whole value on a tie."""
+        if "/" not in path[1:]:
+            # First level beneath the document. Reuse unchanged views.
+            return self(ops) < self.replacement(path, new)
+        if len(ops) == 1 and ops[0]["op"] == "replace":
+            # A direct child costs one slash and its key in the path.
+            # A dict adds at least braces, two quotes and a colon. An
+            # array adds brackets and siblings, beating any index width
+            # except [value], where the costs tie. Measure escapes and
+            # deeper changes in full.
+            segment = ops[0]["path"][len(path)+1:]
+            if "/" not in segment and "~" not in segment:
+                return isinstance(new, dict) or len(new) > 1
+        # A survey keeps unchanged rows intact. Use their exact sizes
+        # while comparing rows with the cost of the whole new grid.
+        if path in ("/body/tiles", "/body/remembered") and isinstance(new, list):
+            return self._dump(ops) < self.replacement(path, new)
+        return self._dump(ops) < _REPLACE_FIXED + self._dump(path) + self._child(new)
 
     def _child(self, item: object) -> int:
         hit = self.memo.get(id(item))
@@ -88,8 +123,17 @@ class Measure:
         return size
 
     def _dump(self, value: object) -> int:
+        if type(value) is str:
+            # The same escaping as ensure_ascii=False for a JSON string.
+            return len(json.encoder.encode_basestring(value).encode("utf-8"))
+        if type(value) is int:
+            return len(str(value))
+        if value is None or value is True:
+            return 4
+        if value is False:
+            return 5
         try:
-            text = json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            text = self.encoder.encode(value)
         except ValueError:
             self.nonfinite = True  # Measured as _size does; encode() would refuse it.
             text = json.dumps(value, **_COMPACT)
@@ -107,10 +151,11 @@ def changes(old: Any, new: Any, path: str = "", measure: Measure | None = None) 
 def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, Any]]:
     if old == new:
         return []
-    replacement = [{"op": "replace", "path": path, "value": new}]
     ops: list[dict[str, Any]] = []
     if isinstance(old, dict) and isinstance(new, dict):
         for key in sorted(old.keys() | new.keys()):
+            if key in old and key in new and old[key] == new[key]:
+                continue
             child = path + "/" + str(key).replace("~", "~0").replace("/", "~1")
             if key not in new:
                 ops.append({"op": "remove", "path": child})
@@ -119,18 +164,54 @@ def _changes(old: Any, new: Any, path: str, measure: Measure) -> list[dict[str, 
             else:
                 ops.extend(_changes(old[key], new[key], child, measure))
     elif isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        only_cells = True
+        # A previous survey row has the same brackets, commas and
+        # unchanged cells. Adjust its exact cost by the changed digits.
+        previous = measure.memo.get(id(old))
+        row_size = previous[1] if previous is not None and previous[0] is old else 0
         for index, (before, after) in enumerate(zip(old, new)):
-            ops.extend(_changes(before, after, path + f"/{index}", measure))
+            if before is after:
+                continue
+            if before == after:
+                # Equal needn't mean the same JSON, e.g. True, 1 and 1.0.
+                row_size = 0
+                continue
+            child = path + f"/{index}"
+            if type(after) is int:
+                if row_size:
+                    if type(before) is int:
+                        row_size += len(str(after)) - len(str(before))
+                    else:
+                        row_size = 0
+                ops.append({"op": "replace", "path": child, "value": after})
+            else:
+                only_cells = False
+                ops.extend(_changes(before, after, child, measure))
+        if only_cells and row_size:
+            measure.memo[id(new)] = new, row_size
+        if only_cells and len(ops) > 1:
+            # Compare a few cell replacements with the whole row. Their
+            # values cost the same either way. Each extra op adds the
+            # replacement envelope minus one byte (one comma for two
+            # brackets); each path adds "/index". The array itself costs
+            # n+1 bytes of brackets and commas and at least one byte per
+            # untouched value. Fall through on ties or insufficient proof.
+            envelope = _REPLACE_FIXED + measure._dump(path)
+            suffix = 1 + len(str(len(new) - 1))
+            if (len(ops) - 1) * envelope + len(ops) * suffix < 2 * len(new):
+                return ops
     else:
-        return replacement
-    # Sparse cell/actor updates usually win; large row edits replace the row.
-    return ops if not path or measure(ops) < measure.replacement(path, new) else replacement
+        return [{"op": "replace", "path": path, "value": new}]
+    if not path or measure.smaller(ops, path, new):
+        return ops
+    return [{"op": "replace", "path": path, "value": new}]
 
 
 def _payload(frame: Frame, measure: Measure) -> int:
     """len() of encode(frame)'s JSON payload, with encode()'s checks."""
     validate(frame.type, frame.data)
-    measure.nonfinite = False
+    # A memo hit can refer to a subtree measured while comparing patches.
+    # Preserve the encoder's verdict for this entire publication.
     size = measure(frame.object())
     if measure.nonfinite:
         raise ProtocolError("invalid JSON payload")
@@ -162,9 +243,8 @@ class ViewStore:
 
     def frames(self, session: Session, body: dict[str, Any], kind: str = "zone") -> tuple[Frame, Frame | None]:
         """The full frame, and the delta when it's smaller (no side effects)."""
-        document = {"kind": kind, "body": body}
         revision = session.view_revision + 1
-        full = Frame("view", {"rev": revision, **document})
+        full = Frame("view", {"rev": revision, "kind": kind, "body": body})
         delta = None
         if (self.previous is not None and self.previous["kind"] == kind
                 and self.previous["body"].get("viewport") == body.get("viewport")
@@ -173,7 +253,10 @@ class ViewStore:
             measure = Measure()
             measure.memo.update(self.carry)
             self.measure = measure
-            ops = _changes(self.previous, document, "", measure)
+            # Kind is equal and the document has just these two keys.
+            # Keep the measured list itself so _payload can reuse its
+            # exact wire size instead of encoding a second copy.
+            ops = _changes(self.previous["body"], body, "/body", measure)
             candidate = Frame("delta", {"rev": revision, "base": session.view_revision, "ops": ops})
             if len(ops) <= 256 and _payload(candidate, measure) < _payload(full, measure):
                 delta = candidate
@@ -191,9 +274,13 @@ class ViewStore:
         full, delta = self.frames(session, body, kind)
         if session.publish_view(full, delta, tick):
             self.previous = {"kind": kind, "body": body}
-            memo = self.measure.memo if self.measure is not None else {}
+            memo = self.measure.memo if self.measure is not None and not self.measure.nonfinite else {}
             self.carry = {id(value): memo[id(value)] for value in body.values()
                           if id(value) in memo and memo[id(value)][0] is value}
+            for key in ("tiles", "remembered"):
+                grid = body.get(key)
+                if isinstance(grid, list):
+                    self.carry.update((id(row), memo[id(row)]) for row in grid if id(row) in memo)
             if CHECK_REUSE:
                 self.digests = {id(value): (value, _digest(value)) for value in body.values()
                                 if isinstance(value, (list, dict))}

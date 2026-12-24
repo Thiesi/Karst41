@@ -1,0 +1,422 @@
+{
+  "candidate": "experiment/first-play-01",
+  "commit": "92726e9da443586620a81e9e630c5b54697b029f",
+  "netbbs": "dcf24747",
+  "note": "Independent native Telnet rehearsals on the Windows development host. See verification.md for fixtures, failures before measurement and limits.",
+  "opening": [
+    {
+      "passed": true,
+      "size": [
+        80,
+        24
+      ],
+      "tier": "16",
+      "head": "92726e9da443586620a81e9e630c5b54697b029f",
+      "renderer": "present",
+      "captures": 31,
+      "hints": 0,
+      "wake": {
+        "Noor": 24,
+        "Tam": 13.9
+      },
+      "paid": {
+        "Noor": 200,
+        "Tam": 200
+      },
+      "generated": [
+        "vesper-local-plant",
+        200
+      ],
+      "death": {
+        "vat": [
+          "core-precinct",
+          [
+            34,
+            19
+          ]
+        ],
+        "woke": [
+          "core-precinct",
+          [
+            34,
+            19
+          ]
+        ],
+        "lines": [
+          "Clone charge 50. Hand remaining 550; owed 0.",
+          "You wake in the vat. Missing recovery supplies are bound to you.",
+          "Sable considers it settled."
+        ]
+      }
+    },
+    {
+      "passed": true,
+      "size": [
+        132,
+        50
+      ],
+      "tier": "truecolor",
+      "head": "92726e9da443586620a81e9e630c5b54697b029f",
+      "renderer": "present",
+      "captures": 31,
+      "hints": 0,
+      "wake": {
+        "Noor": 22.7,
+        "Tam": 13.7
+      },
+      "paid": {
+        "Noor": 200,
+        "Tam": 200
+      },
+      "generated": [
+        "vesper-local-plant",
+        200
+      ],
+      "death": {
+        "vat": [
+          "core-precinct",
+          [
+            34,
+            19
+          ]
+        ],
+        "woke": [
+          "core-precinct",
+          [
+            34,
+            19
+          ]
+        ],
+        "lines": [
+          "Clone charge 50. Hand remaining 550; owed 0.",
+          "You wake in the vat. Missing recovery supplies are bound to you.",
+          "Sable considers it settled."
+        ]
+      }
+    }
+  ],
+  "sales": [
+    {
+      "winner": 1,
+      "writes_ms": 0.745,
+      "confirmations_by_interval": [
+        4
+      ],
+      "visible": [
+        [
+          "seller"
+        ],
+        [
+          "winner"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "escrow",
+          "changed"
+        ]
+      ],
+      "seats": 5,
+      "restart_matches": true,
+      "escrow_seat": 4,
+      "escrow": 60,
+      "debit": 100,
+      "credit": 95,
+      "fee": 5,
+      "collected": true,
+      "dropped_on_collection": false,
+      "note": "Five through the registered door. First rehearsal inspected the receipt flags after the test."
+    },
+    {
+      "seats": 8,
+      "passed": false,
+      "stage": "walking to the desks",
+      "reason": "Unexpected chat prompt during native movement. The check of the pending prompt stopped before any sale. Three captured terminals. No recorded timing for those keys."
+    },
+    {
+      "winner": 3,
+      "writes_ms": 1.365,
+      "confirmations_by_interval": [
+        3,
+        4
+      ],
+      "visible": [
+        [
+          "seller"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "winner"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "escrow",
+          "changed"
+        ]
+      ],
+      "seats": 8,
+      "restart_matches": true,
+      "escrow_seat": 7,
+      "escrow": 60,
+      "debit": 100,
+      "credit": 95,
+      "fee": 5,
+      "collected": false,
+      "dropped_on_collection": true,
+      "test_timer": {
+        "pumps": 8,
+        "setup_ms": [
+          336.708,
+          319.5,
+          334.708,
+          262.745,
+          384.202,
+          321.883,
+          321.486,
+          313.686,
+          296.906
+        ],
+        "arrows": {
+          "walking": {
+            "count": 1485,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.1,
+              "p95": 0.32,
+              "p99": 1.086,
+              "p100": 3.795
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.129,
+              "p95": 0.418,
+              "p99": 1.297,
+              "p100": 3.832
+            },
+            "slow": []
+          }
+        }
+      },
+      "collected_on_return": true,
+      "return_client": "80x24/16",
+      "second_restart_matches": true
+    }
+  ],
+  "arrows": [
+    {
+      "callers": 5,
+      "seconds": 360.38,
+      "steps": 3578,
+      "tick_ms": {
+        "p50": 23.716,
+        "p95": 45.963,
+        "p99": 66.613,
+        "p100": 606.381
+      },
+      "interval_ms": {
+        "p50": 95.006,
+        "p95": 112.333,
+        "p99": 176.641,
+        "p100": 614.562
+      },
+      "tick_jumps": {
+        "1": 3556,
+        "2": 19,
+        "3": 1,
+        "6": 1
+      },
+      "steps_over_40_ms": 294,
+      "paused_ticks": 0,
+      "companions": [
+        {
+          "name": "Nutmeg",
+          "zone": "core-plaza",
+          "tier": "truecolor",
+          "keys": 148,
+          "position_changes": 0,
+          "views": 258,
+          "bytes": 1939878
+        },
+        {
+          "name": "Rivet",
+          "zone": "terraces-blocks",
+          "tier": "256",
+          "keys": 342,
+          "position_changes": 12,
+          "views": 936,
+          "bytes": 316203
+        },
+        {
+          "name": "Carnet",
+          "zone": "vatside-clinics",
+          "tier": "16",
+          "keys": 151,
+          "position_changes": 0,
+          "views": 1004,
+          "bytes": 560609
+        },
+        {
+          "name": "Stitch",
+          "zone": "vatside-wake-hall",
+          "tier": "truecolor",
+          "keys": 152,
+          "position_changes": 0,
+          "views": 198,
+          "bytes": 1620137
+        }
+      ],
+      "restart_matches": true,
+      "walk": {
+        "sent": 571,
+        "pictured": 546,
+        "exceptions": {
+          "no_step": 25
+        },
+        "chat_frames": 0,
+        "reads": 2434,
+        "frames": 2434,
+        "ms": {
+          "p50": 140.366,
+          "p95": 256.347,
+          "p99": 359.569,
+          "p100": 546.152
+        }
+      }
+    },
+    {
+      "callers": 8,
+      "seconds": 360.81,
+      "steps": 3544,
+      "tick_ms": {
+        "p50": 42.238,
+        "p95": 79.741,
+        "p99": 105.322,
+        "p100": 254.697
+      },
+      "interval_ms": {
+        "p50": 95.481,
+        "p95": 129.582,
+        "p99": 218.433,
+        "p100": 345.653
+      },
+      "tick_jumps": {
+        "1": 3483,
+        "2": 55,
+        "3": 5
+      },
+      "steps_over_40_ms": 1961,
+      "paused_ticks": 0,
+      "companions": [
+        {
+          "name": "Nutmeg",
+          "zone": "core-plaza",
+          "tier": "truecolor",
+          "keys": 145,
+          "position_changes": 34,
+          "views": 471,
+          "bytes": 2164079
+        },
+        {
+          "name": "Rivet",
+          "zone": "terraces-blocks",
+          "tier": "256",
+          "keys": 332,
+          "position_changes": 86,
+          "views": 985,
+          "bytes": 650894
+        },
+        {
+          "name": "Carnet",
+          "zone": "vatside-clinics",
+          "tier": "16",
+          "keys": 150,
+          "position_changes": 0,
+          "views": 1004,
+          "bytes": 557785
+        },
+        {
+          "name": "Stitch",
+          "zone": "vatside-wake-hall",
+          "tier": "truecolor",
+          "keys": 150,
+          "position_changes": 0,
+          "views": 195,
+          "bytes": 1615719
+        },
+        {
+          "name": "Reel",
+          "zone": "sodium-tin-halo",
+          "tier": "256",
+          "keys": 154,
+          "position_changes": 0,
+          "views": 177,
+          "bytes": 767400
+        },
+        {
+          "name": "Plait",
+          "zone": "core-precinct",
+          "tier": "16",
+          "keys": 479,
+          "position_changes": 383,
+          "views": 485,
+          "bytes": 267824
+        },
+        {
+          "name": "Cobalt",
+          "zone": "sodium-row",
+          "tier": "truecolor",
+          "keys": 645,
+          "position_changes": 82,
+          "views": 255,
+          "bytes": 2020486
+        }
+      ],
+      "service": {
+        "same_directions": true,
+        "outcomes": {
+          "moved": 263,
+          "occupied": 291
+        },
+        "key_to_service_ms": {
+          "p50": 62.487,
+          "p95": 232.49,
+          "p99": 526.629,
+          "p100": 804.394
+        }
+      },
+      "restart_matches": true,
+      "walk": {
+        "sent": 554,
+        "pictured": 263,
+        "exceptions": {
+          "no_step": 291
+        },
+        "chat_frames": 0,
+        "reads": 2180,
+        "frames": 2209,
+        "ms": {
+          "p50": 157.969,
+          "p95": 297.227,
+          "p99": 526.612,
+          "p100": 571.221
+        }
+      }
+    }
+  ]
+}

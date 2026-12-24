@@ -68,6 +68,23 @@ def test_geometry_keys_need_the_flag_and_an_allowed_zone() -> None:
     assert 'inputs' not in repinnable(halo, {**trace, 'geometry': 'S25c'})
 
 
+# Owner-commissioned experiment. The branch has no PR and cannot change
+# the published history or even an already repinned actor trace. Only
+# the precisely identified view fields below may differ from that history.
+STREET_VIEWS = json.loads((BASELINE.parents[3]/'experiment/street-views.json').read_text(encoding='utf-8'))
+
+
+def test_street_changes_are_view_only_and_explained_for_every_map() -> None:
+    assert set(STREET_VIEWS) == {case['zone'] for case in CASES}
+    for zone, entry in STREET_VIEWS.items():
+        assert set(entry) == {'reason', 'idle', 'walk'}
+        assert entry['reason'], zone
+        for mode in ('idle', 'walk'):
+            changes = entry[mode]
+            assert changes and set(changes) <= set(REPINNABLE), (zone, mode)
+            assert all(len(value) == 64 for value in changes.values())
+
+
 @pytest.mark.parametrize('before', CASES, ids=[f"{c['zone']}-{c['mode']}" for c in CASES])
 def test_pre_s43_encoded_frames_bodies_and_actor_traces(before: dict[str, Any]) -> None:
     after = execute(before['zone'], before['mode'], before['ticks'], observed=False)
@@ -76,4 +93,6 @@ def test_pre_s43_encoded_frames_bodies_and_actor_traces(before: dict[str, Any]) 
     allowed = repinnable(case, repin)
     for key in ('frame_sha256', 'body_sha256', 'actor_trace_sha256', 'inputs', 'successful_moves'):
         expected = repin[key] if key in allowed and key in repin else before[key]
+        if key in REPINNABLE:
+            expected = STREET_VIEWS[before['zone']][before['mode']].get(key, expected)
         assert after[key] == expected, (before['zone'], before['mode'], key)

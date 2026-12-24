@@ -72,7 +72,7 @@ def test_keys_come_from_the_callers_keymap(repo_root):
     vi, _ = this_screen([], keymap(repo_root), 'vi', 76, 15)
     assert '↑↓←→ walk' in ' '.join(arrows) and 'J jack in/out' in ' '.join(arrows)
     # vi letters keep their case: `k` walks up, `K` runs up.
-    assert 'kjhl walk' in ' '.join(vi) and 'KJHL run' in ' '.join(vi) and 'f fire / attack' in ' '.join(vi)
+    assert 'hjkl walk' in ' '.join(vi) and 'HJKL run' in ' '.join(vi) and 'f fire / attack' in ' '.join(vi)
     assert 'Ctrl-O jack in/out' in ' '.join(vi)
     assert all(len(line) <= 76 for line in arrows + vi)
 
@@ -96,9 +96,30 @@ def test_question_mark_opens_this_screen_then_the_existing_pages(info, repo_root
     # The opening's own state: an unread body on its first day.
     assert lines[0] == 'THIS SCREEN'
     assert 'day 1/90  Under lease: day 1 of 90. No renting or joining yet' in lines[:rows]
-    assert '│─└  painted line' in lines[:rows] and 'Θ  decant vat' in lines[:rows]
+    guide = next(line for line in lines[:rows] if line.endswith('  painted line'))
+    assert '║' in guide and '↓' in guide and 'Θ  decant vat' in lines[:rows]
+    assert '│' in guide  # A single stroke leads down from the doctor's desk.
+    # Take away that spur only. Leave all the vertical window bars
+    # and check that none of them can pass for paint.
+    looks = model.body['looks']
+    windows = [m for m in looks['marks'] if m.get('role') != 'guide' or m['at'][0] != 17]
+    assert any('│' in m['text'] and m.get('role') == 'window_cool' for m in windows)
+    original = screen_legend({**model.body, 'looks': {**looks, 'marks': windows}})
+    assert next(g for g, label in original if label == 'painted line') == guide.split()[0].replace('│', '')
+    assert 'POCKET  Safe ground.' in ' '.join(lines[:rows])
     tail = help_pages(model.keymap)
     assert lines[-len(tail):] == tail  # The existing pages follow unchanged.
+    model.toast = None
+    model.render(2.2)
+    first = model.previous.screen_text()
+    assert 'THIS SCREEN' in first and 'POCKET  Safe ground.' in first
+    assert 'talk or use nearby' in first and 'target next' not in first
+    assert 'PgUp/PgDn pages' in first and 'F fire' not in first
+    model.key('pagedown', 3)
+    model.render(3.2)
+    assert 'GETTING AROUND' in model.previous.screen_text()
+    model.key('escape', 4)
+    assert model.local is None
 
 
 def test_a_covered_npc_shows_only_its_cover_in_the_legend(info, repo_root):

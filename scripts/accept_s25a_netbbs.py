@@ -41,6 +41,14 @@ def fixture(root: Path) -> None:
     rows = (source/'zones/vatside-wake-hall.map').read_text(encoding='utf-8').splitlines()
     rows[5] = rows[5][:7]+'~'+rows[5][8:]
     (zones/'vatside-wake-hall.map').write_text('\n'.join(rows)+'\n', encoding='utf-8')
+    # The fixture replaces exactly the square bearing the gurney arrow.
+    # No dressing is permitted on water. Keep all other art and validate
+    # the complete overlay against the same rules as the shipped hall.
+    looks = local/'looks'
+    looks.mkdir(exist_ok=True)
+    hall = json.loads((source/'looks/vatside-wake-hall.json').read_text(encoding='utf-8'))
+    hall['marks'].remove({'at': [7, 5], 'text': '↓', 'role': 'guide'})
+    (looks/'vatside-wake-hall.json').write_text(json.dumps(hall, indent=2)+'\n', encoding='utf-8')
     problems = validate(load_content(source, local))
     assert not problems, problems
 
@@ -124,7 +132,7 @@ async def accept(root: Path, door_python: Path, show: bool,
         budgets_ok = probe.server_start_seconds <= 3 and all(verdict(row['npc_p99_ms']) != 'block' for row in results)
         (root/'result.json').write_text(json.dumps({'passed': budgets_ok, 'functional_passed': True,
             'transport': 'NetBBS Telnet native stdio', 'human_playtest': False,
-            'fixtures': 'private hub overlay, one water tile and underfoot props',
+            'fixtures': 'private hub overlay, one water tile replacing a floor arrow, and underfoot props',
             'startup_seconds': probe.server_start_seconds, 'runs': results}, indent=2)+'\n', encoding='utf-8')
         assert budgets_ok, (probe.server_start_seconds, results)
     finally:

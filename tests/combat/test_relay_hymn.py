@@ -24,6 +24,8 @@ def test_game_7_7_bell_extends_actual_hymn_without_scaling_installed_radius(cant
     game.step(4)
     game.commit_commerce()
     assert other.shock==50
+    answer = game.core.loop.content.hymns['hymn_steady'].refrain[1]
+    assert not any(answer in line['text'] for line in ally.session.log_ring)
     game.step(125)
     owner=game.core.relays
     active=owner.active
@@ -36,3 +38,6 @@ def test_game_7_7_bell_extends_actual_hymn_without_scaling_installed_radius(cant
     act(game,caller,Frame('intent',{'name':'ability','args':{'id':'hymn_steady'}}))
     game.step(4)
     assert other.shock<=30
+    assert [line['text'] for line in ally.session.log_ring if answer in line['text']] == [
+        f'Steady reaches you. "{answer}"'
+    ]

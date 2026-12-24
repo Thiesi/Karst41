@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "id": "fountain",
+  "name": "Fountain hand",
+  "title": "Meridian fountain",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "years",
+      "text": "That's the part the sign leaves out. The water goes round and round. So do I. I'm the third in my family.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "see",
+      "text": "My father found a watch that was still ticking. Every night he fell asleep with it on his ear.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ring",
+      "text": "Dust, if you believe the man with the magnet. Every morning he pulls it up by a string and shows me all the teeth.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "school",
+      "text": "Try Ranke up by the first terminal. He's got a plug in his pocket you wouldn't put in a lamp.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "photo",
+      "text": "Let me see. There. That little silver fish? He used to hold the spare keys in his mouth. You can still see the hole.",
+      "when": [
+        "told photographer water"
+      ],
+      "required": true
+    },
+    {
+      "id": "intro",
+      "text": "Don't put your fingers in. I get my elbows in there every day and I get paid for the skin.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "jet",
+      "text": "No, leave that one. If I plug it, two more blow out under the steps.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Forty years on one fill?",
+      "hotkey": "t",
+      "ref": "years",
+      "asks": "Is it the same water?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What comes up?",
+      "hotkey": "s",
+      "ref": "see",
+      "asks": "What comes up?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where does it fall?",
+      "hotkey": "r",
+      "ref": "ring",
+      "asks": "Does any of the Ring come down here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who tends the jacks?",
+      "hotkey": "j",
+      "ref": "school",
+      "asks": "Do you look after those lines too?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Last one out of the water, mind the glass.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Take your hand off that jet. Watch the one on the far side.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Every morning someone brings a little boat.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Drop anything in here, I get it back at the screen.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

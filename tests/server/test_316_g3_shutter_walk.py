@@ -39,7 +39,10 @@ LINES = [('marked', ('marked',), 'Red name at our shutter. Walk back up the stre
 ASKS = [('ask-behind', "Ask what's behind it", "What's behind the shutter?", ('not_marked',),
          'Contractor Street. Old Works. Ours. Not tonight.'),
         ('ask-99', 'Ask about Ninety-Nine', "Who's Ninety-Nine?", ('completed_contract vesper-first-thing', 'not_marked'),
-         "A voice on our wire. Was a runner. That's all we say about it. Talks better than most of us, mind.")]
+         "A voice on our wire. Was a runner. That's all we say about it. Talks better than most of us, mind."),
+        ('noise', "What was that noise at the Works?", "What was all that noise at the Old Works?",
+         ('not_marked',), "Put your ear to the shutter. Nothing, is there? It's on the wire. "
+         "Every third door's got a cable coming out of it. Try the third jack on the Row.")]
 POST, SHUTTER = (97, 5), (96, 2)
 
 
@@ -67,7 +70,7 @@ def test_g3_the_c14_fragment_is_the_approved_text_gated_on_the_first_job(content
     assert [cid for cid, cell in cells.items() if cell.note] == [C14]
 
 
-def test_g3_the_lookout_says_five_lines_and_two_asks_in_file_order(content):
+def test_g3_the_lookout_says_five_lines_and_three_asks_in_file_order(content):
     talker = content.dialogue[LOOKOUT]
     assert (talker.name, talker.faction, talker.terminal, talker.machine_mind) == ('Unmoored lookout', 'unmoored', False, False)
     assert talker.title == 'At the Old Works shutter'  # Creative lead's proposal (#316 7466507243), for the owner.
@@ -264,12 +267,13 @@ def test_g3_before_the_first_job_c14_says_nothing_and_marks_nothing():
     assert 'cell_notes' not in game.core.contracts.game.players[pid].progress
 
 
-def test_g3_both_asks_open_as_gated(content):
+def test_g3_all_asks_open_as_gated(content):
     from karst41.server.dialogue import matches
     talker = content.dialogue[LOOKOUT]
     offers = {offer.ref: offer.when for offer in talker.offers}
     def open_(ref, **facts):
         return matches(offers[ref], talker, Facts(met=frozenset({LOOKOUT}), **facts))
+    assert open_('noise') and not open_('noise', marked=True)
     assert open_('ask-behind') and not open_('ask-behind', marked=True)
     assert not open_('ask-99') and open_('ask-99', completed=frozenset({FIRST_JOB}))
     assert not open_('ask-99', completed=frozenset({FIRST_JOB}), marked=True)

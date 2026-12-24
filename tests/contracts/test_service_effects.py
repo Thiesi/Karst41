@@ -64,23 +64,26 @@ def test_game_7_5_service_route_warns_and_expiry_preserves_an_independent_layer(
     game, owner, callers, players = live
     sid, target = service(live)
     zone = owner.world.zones[target.zone]
-    layout = ZoneLayout('fixture-service-route', (TileChange((22, 4), 'wall'),),
-                        ((22, 4),), (zone.template.meta.exits[0].id,))
-    independent = ZoneLayout('fixture-event-route', (TileChange((23, 4), 'wall'),))
+    # The former pair at x=22,23 is now inside the sealed machine bank.
+    fault, event = (15, 4), (16, 4)
+    assert all(zone.tile_id(at) == 'floor' and zone.passable(at) for at in (fault, event))
+    layout = ZoneLayout('fixture-service-route', (TileChange(fault, 'wall'),),
+                        (fault,), (zone.template.meta.exits[0].id,))
+    independent = ZoneLayout('fixture-event-route', (TileChange(event, 'wall'),))
     zone.template = replace(zone.template, meta=replace(zone.template.meta,
                             layouts=(*zone.template.meta.layouts, layout, independent)))
     zone.schedule_layout('event:fixture', independent.id, game.clock.now_tick(), 50000)
     change(owner, sid, fault_effects=(Effect('route_hold', zone=zone.id, warning_seconds=5,
                                            params={'layout': layout.id}),), safe_return='Use the public hall.')
     owner.effects.compose(game.clock.now_tick())
-    assert zone.passable((22, 4))
+    assert zone.passable(fault)
     game.clock.advance(50)
     owner.effects.compose(game.clock.now_tick())
-    assert not zone.passable((22, 4)) and not zone.passable((23, 4))
+    assert not zone.passable(fault) and not zone.passable(event)
     game.clock.advance(12000)
     owner.state.services.advance(owner.now())
     owner.effects.compose(game.clock.now_tick())
-    assert zone.passable((22, 4)) and not zone.passable((23, 4))
+    assert zone.passable(fault) and not zone.passable(event)
     assert 'event:fixture' in zone.layers
 
 

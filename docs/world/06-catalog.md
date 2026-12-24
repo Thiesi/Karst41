@@ -288,6 +288,9 @@ Instant, 10 s cooldown per class (design §5.3).
 | `con_sablier_patch` | Sablier Med Patch | Sablier | heal | health +25 | 40 |
 | `con_sablier_trauma_kit` | Sablier Trauma Kit | Sablier | heal | health +60; 2 s use time | 150 |
 | `con_kestrel_ration` | Kestrel Ration Bar | Kestrel Issue | food | stamina +20; removes Ring-dust crash | 10 |
+| `con_halo_sour` | Halo sour | The Tin Halo | food | stamina +10; shock −10 | 12 |
+| `con_block_apple` | Apple slice | Corner grocer | food | stamina +10 | 6 |
+| `con_hub_noodles` | Hub noodles | Hub noodle counter | food | stamina +20 | 10 |
 | `con_sable_stim` | Sable Works Stim | Sable Works | stim | stamina full; shock +10 | 45 |
 | `con_sablier_neutraliser` | Sablier Neutraliser | Sablier | antidote | ends chemical damage-over-time | 60 |
 | `con_ow_cell_charger` | Old Works Cell Charger | Old Works Collective | tool | recharges one energy cell anywhere; 3 uses | 200 |
@@ -402,6 +405,7 @@ the UTC hour (design §8.2).
 | Ostrom Showroom | The Core | `wpn_ostrom_pinlight`, `imp_ostrom_lowlight`, `imp_ostrom_rangefinder`, `drn_ostrom_eye`, `ammo_cell` | list |
 | Ostrom Contract Sales | The Spire | `wpn_ostrom_lance`, `wpn_ostrom_arc_projector`, `arm_ostrom_weave`, `imp_ostrom_target_lock`; `wpn_ostrom_scalpel`, `wpn_ostrom_sunlance`, `wpn_ostrom_pulse_carbine` (Halvard or Sablier member, standing +50) | restricted |
 | Sablier Clinic | Vatside, faction halls | all Sablier implants, `con_sablier_patch`, `con_sablier_trauma_kit`, `con_sablier_neutraliser`, `con_sablier_pickup`, `drug_sablier_focus`, `drug_sablier_calm`, detox, surgery | list |
+| Sablier Pharmacy | Vatside | `con_sablier_patch`, `con_sablier_trauma_kit`, `con_sablier_neutraliser`, `con_sablier_pickup`, `drug_sablier_focus`, `drug_sablier_calm` | list |
 | Sablier Wake Outfitter | Vatside | starter kit items, `arm_wake_coverall` | list |
 | Warden Quartermaster | The Core | Civic Pattern equivalents of `arm_halvard_guard_suit`, `wpn_halvard_hv9`, `wpn_halvard_shock_baton` (same stats, blue) | member |
 | Sink Market | The Sink | `wpn_sable_streetsweeper`, `wpn_sable_spitter`, `wpn_sable_shiv`, `arm_sable_leathers`, `con_sable_stim`, all Sable drugs, `ammo_gel`, `ammo_needle` | list |
@@ -414,6 +418,9 @@ the UTC hour (design §8.2).
 | The Landing Trade Post | The Landing | `wpn_ferry_slugthrower`, `wpn_ferry_wrench`, `arm_ferry_scrap_plate`, `con_ferry_flare_stick`, `drug_ferry_ringdust`, `ammo_scrap`, tier-1 schematics; buys salvage at +20 % | list |
 | Ferry's Own | The Landing | `wpn_ferry_meteor_cannon`, `drn_ferry_lifter`, tier-2 and tier-3 Ferry-make schematics (standing gates as listed) | member |
 | The Tin Halo | Sodium Row | contracts, rumours, `drug_sable_glass`, `con_sable_stim`, `prg_compass`, one rotating tier-2 item per day from any maker at +40 % | list |
+| Halo bar | Sodium Row | `con_halo_sour` | list |
+| Hub noodle counter | The Core | `con_hub_noodles` | list |
+| Corner grocer | The Terraces | `con_block_apple` | list |
 | Upstairs | Sodium Row | `con_row_amber`, `con_kestrel_ration` | list |
 | The Long Shift | Sodium Row | `con_row_shift`, `con_kestrel_ration` | list |
 | The Quarter Tone | Sodium Row | `con_row_low_note`, `con_kestrel_ration` | list |
@@ -488,7 +495,7 @@ secured by default, and cannot be sold.
 | `key_visitor_pass` | Spire Visitor's Pass | pass | Halvard vendor, or lifted from the Gatehouse pass registry | 0.1 | 600 | Admits one non-Halvard character to the Spire Mezzanine for 30 minutes. |
 | `key_silt_beacon` | Silt Beacon | consumable | Choir vendor, standing +30 | 0.5 | 900 | Marks a descent cell for the crew for one hour; crew members see it on the sector view from any cell. |
 | `key_ringfall_chart` | Ring-fall Chart | data | Ferrymen Kin rank (+90) reads it free at the Landing | 0.2 | 1 200 | Names the next Ring-fall ring one hour early. Sells to anyone who did not earn it. |
-| `story_vesper_card` | Vesper's Card | misc | starter kit | 0.1 | — | A contract card. *Vesper, Tin Halo, Sodium Row.* |
+| `story_vesper_card` | Vesper's Card | misc | starter kit | 0.1 | — | A contract card. Vesper, Tin Halo, Sodium Row. |
 | `story_telemetry_unit_warm` | Warm Telemetry Unit | data | Halvard Season 1 | 0.5 | — | Site Zero salvage that is still warm. |
 | `story_halvard_seal_beacon` | Seal Beacon | misc | Halvard Season 1 | 0.5 | — | A monitor beacon Halvard wants planted at the seal. |
 | `story_sealed_template_canister` | Sealed Template Canister | misc | Sablier Season 1 | 0.5 | — | A canister from below the outworks. Sablier does not say what is in it. |

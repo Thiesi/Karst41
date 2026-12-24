@@ -28,6 +28,26 @@ def screen(game: HeadlessServer, client, model: Display) -> list[str]:
     return rows[model.layout.log.y:model.layout.log.bottom]
 
 
+def test_the_safety_stops_loss_but_the_drone_can_still_shake_you(info: DoorInfo, repo_root: Path) -> None:
+    from tests.characters.test_s48c1b_lessons import armed_and_warned
+    game = HeadlessServer(load_content(repo_root/"src/karst41/content"), character_state={})
+    client = game.connect(width=80, height=24)
+    model = Display(replace(info, width=80, height=24, color_depth="16"), presentation=True)
+    _, drone, actor = armed_and_warned(game, client)
+    actor.health, actor.shock = 3, 0
+    before = actor.behaviour["hit_serial"]
+    for expected in ("hits you for 2", "hits"):
+        game.core.combat.hurt(drone, actor, 5, 0)
+        line = client.session.log_ring[-1]
+        assert line["kind"] == "danger"
+        assert line["text"] == f"Training drone {expected}. The safety holds at 1 HP."
+        assert client.session.danger_source.startswith("training:")
+        assert actor.health == 1
+    assert actor.shock == 5 and actor.behaviour["hit_serial"] == before + 2
+    game.step(2)
+    assert "Training drone hits. The safety holds at 1 HP." in "\n".join(screen(game, client, model))
+
+
 def test_after_drone_down_the_newest_lines_take_the_rows_at_80x24(info: DoorInfo, repo_root: Path) -> None:
     from tests.characters.test_s48c1b_lessons import armed_and_warned, fight
     game = HeadlessServer(load_content(repo_root/"src/karst41/content"), character_state={})

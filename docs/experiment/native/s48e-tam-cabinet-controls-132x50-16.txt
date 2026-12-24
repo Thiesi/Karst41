@@ -1,0 +1,50 @@
+╔═ROOM═POCKET═════════════════════════════════════════════════════════════════════════════════════════════════════════════Tam══════╗
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                            PARCEL LATCH                                    HP 90/90  INT 100  TRACE 0                            ║
+║                                             ▀▀▀                    ▀▀                  █▄▄▀▀▄                                    ║
+║                                  ▀▀ K-C ▀▀▀▀█ █▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  █ █                 █  ▀                                      ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀█ █ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀  █ █                 █                                         ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀█ █                    █ █     ▀▀▀▀▀▀ ▄▄▄▄▄▄▄▄▄▄▄                                    ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▄▄▄▄▄▄▄▄▄▄█ █ █ █ █ █ █ █ █ █ █ ▄█ █▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                        ║
+║          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▀▄▄▄▀▄▄▄▄▄▄▄▄▄▄▄▄█ █ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▄█ █▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          ║
+║                           ▀▀▀ ▀▀▀ ███████████ █▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀██ ███████████████████▀▀██                                     ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          █ █▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ █ █                         ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀          ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀   ▄▄▄▄█ █▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ ▀ █ █            ▄▄▄▄▄▄▄▄▄▄▄                                    ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀█ █                    █ █     ▀▀▀▀▀▀      █                                         ║
+║          ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀                 █  ▄                                      ║
+║                                  ▀▀▀▀▀▀     ▀▀▀▀▀▀▀▀▀▀     ▀▀▀▀▀▀  ▀▀▀                 █▀▀▄▀▀                                    ║
+║                                                                                                                                  ║
+║                            One coil of copper wire. One shelf at a time. Even with the hatch open,                               ║
+║                            you have to call for your own parcel.                                                                 ║
+║                                                                                                                                  ║
+║                            A strip of paper wedged into the frame says PLEASE KNOCK.                                             ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                  Release parcel hatch  shut  120s ordinary reset  3s / no trace                                  ║
+║                            Enter   Start release     Esc/B   Back                                                                ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+║                                                                                                                                  ║
+╟──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╢
+║» No fault, says the service slip. A foil strip of pills glints through the grille.                                               ║
+║+ Your body stays upstairs. Its shelter still matters.                                                                            ║
+║+ Arrows follow links. J brings you back from a public cell.                                                                      ║
+║+ You enter Terraces. Stairwell C cabinet resolves.                                                                               ║
+║· You came down. Most of them stop at the door.                                                                                   ║
+║· Cell log: one visitor. Two entries.                                                                                             ║
+║√ You gain 5 XP.                                                                                                                  ║
+║+ You enter Stairwell C cabinet. B returns along the entry; J starts escape.                                                      ║
+║Objective recorded.  Esc/B returns without acting  Ctrl-X leave                                                                   ║
+╚══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

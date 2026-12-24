@@ -9,6 +9,36 @@ consumes it. "Written" means the asset already exists as prose in
 Model and tool recommendations use the labels in
 `docs/plan/00-roadmap.md` §3.
 
+**Local experiment only, pending adoption.** The opening has original
+terminal art in the content pack. See [the working compositions and
+their sources](../experiment/art-direction.md). The PNG files in the
+review notes are evidence. The door draws every cell from the public
+art and the caller's own view.
+
+A canopy illustrates the exterior of a charted, signed opening. The
+rectangle inside stays off the public chart. A shop has no exit in
+that rectangle or its frame. A vestibule can have one threshold on
+the frame, on a signed public route shared with another door to the
+same room. No apartment, hidden door or private interior qualifies.
+First sight of any tile inside lifts the picture, even on recall.
+The picture itself does not depend on the contents of the room.
+
+The Halo carries a pair of pendant lamps and seven drawings at the
+back tables. A zone may have one unlettered pair in a 20 by 28 strip
+(20 by 20 compact), and up to eight local pictures with distinct
+`scene-` IDs. Full drawings are 106 to 110 columns by 24 scanlines.
+Compact versions are 55 to 72 by 12. All use at most 24 inks. Lamps
+allow eight night changes, scenes twelve. Keep to fourteen labels in
+total across both sizes of one scene. See the disclosure rules in
+[architecture §5.5](02-architecture.md).
+
+In a Lattice machine the alternate inks (`night`) can stand
+for the lit windings. They are read from left to right with
+the elapsed fraction of the operation. Only the columns with
+alternate inks count. Do not put these colours on lettering
+or on the moving part. The two positions of the part have
+their own illustrations.
+
 ---
 
 ## 1. Lore and text (written, convert in slice S02/S27)

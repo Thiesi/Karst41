@@ -205,14 +205,15 @@ async def accept(root: Path, door_python: Path, show: bool) -> None:
                 await wait(lambda:a[4].zone==target)
                 await wait(lambda:service.world.zones[target].template.meta.name in a[0].screen.screen_text().splitlines()[0])
             await walk(a,(12,7)); await open_menu(a,b"e","bank")
-            await choose(a,"deposit"); await wait(lambda:"Chits:" in a[0].screen.screen_text())
+            await choose(a,"deposit"); await wait(lambda:"Deposit chits:" in a[0].screen.screen_text())
             await a[0].write(b"100\r"); await wait(lambda:player.chits_bank==100 and player.chits_hand==19)
             await close_menu(a)
             # Cancellation of the amount prompt has no side effect.
             await open_menu(a,b"e","bank"); await choose(a,"withdraw")
-            await wait(lambda:"Chits:" in a[0].screen.screen_text())
+            await wait(lambda:"Withdraw chits:" in a[0].screen.screen_text())
             await a[0].write(b"\x1b"); await wait(lambda:a[3].id not in commerce.prompts)
-            assert player.chits_bank==100; await close_menu(a)
+            assert player.chits_bank==100 and player.chits_hand==19
+            await close_menu(a)
             await a[0].write(b"p"); await wait(lambda:"CHARACTER" in a[0].screen.screen_text())
             rows=game.progression.sheet(player,0)["rows"]
             bank_row=next(i for i,row in enumerate(rows) if row["id"]=="bank")

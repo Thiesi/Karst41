@@ -37,6 +37,18 @@ WRITER_LOST_EXIT = 1  # Architecture §3.4: the writer thread is gone; an ordina
 HELLO_SECONDS = 5  # Local transport policy, not a gameplay timer.
 
 
+def _wake_delay(clock: Clock, observed: int) -> float:
+    """Check the writer as before. Don't sleep past a nearer tick."""
+    poll = 0.5 / TICK_HZ
+    if isinstance(clock, RealClock):
+        return min(poll, clock.until_tick(observed + 1))
+    return poll
+
+
+class _StopBootstrap(Exception):
+    """Stop before publishing a content tree. No listener or game yet."""
+
+
 class Server:
     def __init__(self, install_dir: Path, tcp: bool = False, log_level: str = "INFO",
                  clock: Clock | None = None, spawn_zone: str | None = None, characters: bool = True,
@@ -63,8 +75,18 @@ class Server:
         self.failure: BaseException | None = None
         self.exit_code = 0
 
+    def _credentials(self) -> Authenticator:
+        assert self.io is not None
+        return Authenticator(load_secret(self.install_dir / "secrets" / "door.secret"),
+                             load_secret(self.install_dir / "secrets" / "admin.secret"), self.io.banned)
+
+    def _check_start(self) -> None:
+        if self.stop_requested:
+            raise _StopBootstrap
+
     def _content(self) -> ContentTree:
         assert self.io is not None
+        self._check_start()
         target = self.install_dir / "content"
         if not target.is_dir() or self.io.meta.get("content_package_version") != PACKAGE_VERSION:
             source = Path(content_package.__file__).parent
@@ -73,14 +95,22 @@ class Server:
                 raise RuntimeError("content.next exists; inspect interrupted content bootstrap")
             staging.mkdir()
             try:
+                made: set[Path] = set()
                 for path in content_files(source):
+                    self._check_start()
                     destination = staging / path.relative_to(source)
-                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    if destination.parent not in made:
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        made.add(destination.parent)
                     shutil.copyfile(path, destination)
+                self._check_start()
                 tree = load_content(staging, self.install_dir / "content.local")
+                self._check_start()
                 problems = validate(tree)
                 if problems:
                     raise ValueError("invalid content: " + "; ".join(str(p) for p in problems))
+                # Finish the rename and version write together once begun.
+                self._check_start()
             except BaseException:
                 # Only remove the unpublished tree created by this attempt.
                 shutil.rmtree(staging)
@@ -106,9 +136,11 @@ class Server:
             tree.root = target
             return tree
         tree = load_content(target, self.install_dir / "content.local")
+        self._check_start()
         problems = validate(tree)
         if problems:
             raise ValueError("invalid content: " + "; ".join(str(p) for p in problems))
+        self._check_start()
         return tree
 
     def rebuild(self, content: ContentTree) -> None:
@@ -142,14 +174,22 @@ class Server:
             # The writer opens world.db, migrates and returns the startup snapshot (§3.3).
             snapshot = await self.io.bootstrap(self.characters and not self.spawn_zone,
                                                ("content_package_version", "rng_seeds", "season"))
-            content = self._content()
+            try:
+                content = self._content()
+            except _StopBootstrap:
+                # Keep the ordinary session core, writer pump and shutdown
+                # path. No world means no reconciliation or world saves
+                # from a partial installation. Never bind a listener here.
+                self.core = Core(self.clock, self.io.origin, self._credentials())
+                self.io.attach(self.core)
+                self.core.request_stop()
+                return
             if self.io.dirty:
                 await self.io.flush_all()
             self.rebuild(content)
             if self.io.dirty:
                 await self.io.flush_all()
-            auth = Authenticator(load_secret(self.install_dir / "secrets" / "door.secret"),
-                                 load_secret(self.install_dir / "secrets" / "admin.secret"), self.io.banned)
+            auth = self._credentials()
             motd = content.text.get("motd")
             lines = motd.body.splitlines() if motd else []
             self.core = Core(self.clock, self.io.origin, auth,
@@ -191,7 +231,7 @@ class Server:
         result["paused_ticks"] = self.io.stats["paused_ticks"]  # S47: simulation paused, writer behind.
         result.update(uptime_s=result["uptime"], tick_p50_ms=result["tick"]["p50_ms"],
                       tick_p99_ms=result["tick"]["p99_ms"], persist_lag_s=result["persistence_lag"],
-                      content_hash=self.core.loop.content.hash, season=self.io.season)
+                      content_hash=getattr(self.core.loop.content, 'hash', None), season=self.io.season)
         return result
 
     def _task(self, coroutine: Any, connections: bool = False) -> None:
@@ -297,7 +337,8 @@ class Server:
             if io.completed:
                 # Results apply between steps, as soon as they arrive (S47).
                 self._character_writes()
-            if self.clock.now_tick() > self.core.loop.last_tick:
+            observed = self.clock.now_tick()
+            if observed > self.core.loop.last_tick:
                 if io.step_allowed():
                     began = time.perf_counter()
                     io.stepped()
@@ -313,8 +354,16 @@ class Server:
             io.wake.clear()
             if io.completed:
                 continue
+            # The step can take most of the interval. A fixed half tick
+            # after that work adds drift even when the writer is current.
+            # During a pause the observed tick keeps advancing without
+            # step(), so don't spin on the last simulated tick.
+            timeout = _wake_delay(self.clock, max(observed, self.core.loop.last_tick))
+            if not timeout:
+                await asyncio.sleep(0)  # Yield to sockets even under overload.
+                continue
             try:
-                await asyncio.wait_for(io.wake.wait(), 1 / TICK_HZ / 2)
+                await asyncio.wait_for(io.wake.wait(), timeout)
             except asyncio.TimeoutError:
                 pass
 

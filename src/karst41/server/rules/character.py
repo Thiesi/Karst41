@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 import unicodedata
 
 from karst41.content.ids import display_width as cell_width
+from karst41.content.schema import CHARACTER_NAME_MAX
 
 
 def display_width(text: str) -> int:
@@ -23,7 +24,7 @@ SKILL_GROUPS = (("frame", ("kinetic", "melee", "armour")),
 MAX_GRADE, POINTS_PER_GRADE = 30, 3  # Game design 3.4.
 LEASE_DAYS, SIGNATORY_GRADE = 90, 5
 DISCHARGE_GRADE = SIGNATORY_GRADE  # Old name; architecture keeps `discharge_xp` (2026-11-12).
-NAME_MIN, NAME_MAX = 2, 24  # Game design 4.
+NAME_MIN, NAME_MAX = 2, CHARACTER_NAME_MAX  # Game design 4.
 START_CHITS, CARD_STANDING = 200, 10  # Game design 4 and 7.1.
 SLEEPER_SECONDS, SHOCK_DECAY_PER_SECOND = 60, 5  # Game design 2 and 3.1.
 

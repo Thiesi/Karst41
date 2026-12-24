@@ -139,6 +139,13 @@ class Ice:
         self.phase = "warning"
         return [IceEvent("warning", self.id, runner.id, max(0, warned-tick)/TICK_HZ)]
 
+    @property
+    def spent(self) -> bool:
+        """A fired-out wire with no surviving alarm. Not the street model."""
+        params = self.template.params
+        return (self.template.class_ == "tripwire" and self.shots >= int(params.get("shots", 3))
+                and not float(params.get("surviving_trace_per_second", 0)))
+
     def blocks(self, utc: float) -> bool:
         if not self.alive or self.gate_open or utc < self.gate_until_utc:
             return False

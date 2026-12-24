@@ -3,6 +3,10 @@
   "id": "sodium-tin-halo",
   "name": "The Tin Halo",
   "district": "Sodium Row",
+  "charted": true,
+  "public": [
+    [7,4,30,14]
+  ],
   "safety": "pocket",
   "sight_radius": 28,
   "spawn": [
@@ -36,6 +40,7 @@
       "essential": false,
       "params": {
         "name": "The Tin Halo",
+        "counter_name": "Vesper's desk",
         "vendor": "vesper",
         "contract_handler": "vesper",
         "trade_counter": "vesper"
@@ -50,7 +55,9 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Halo bar"
+        "name": "Halo bar",
+        "vendor": "halo-drinks",
+        "order": "Order a drink"
       }
     },
     {
@@ -90,6 +97,7 @@
       "essential": false,
       "params": {
         "name": "Ferrymen liaison",
+        "dialogue": "field-set",
         "inspect_verb": "look at"
       }
     },
@@ -115,7 +123,8 @@
       "kind": "terminal",
       "essential": false,
       "params": {
-        "name": "Halo market board"
+        "name": "Halo market board",
+        "desk": "market"
       }
     },
     {
@@ -163,6 +172,29 @@
           ],
           "seated": true
         }
+      ],
+      "visits": [
+        {
+          "tile": [
+            22,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            11,
+            10
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            15,
+            13
+          ],
+          "kind": "table"
+        }
       ]
     },
     {
@@ -179,6 +211,29 @@
           ],
           "seated": true
         }
+      ],
+      "visits": [
+        {
+          "tile": [
+            27,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            11,
+            9
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            20,
+            13
+          ],
+          "kind": "table"
+        }
       ]
     },
     {
@@ -194,6 +249,29 @@
             13
           ],
           "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            30,
+            8
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            10,
+            11
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            25,
+            13
+          ],
+          "kind": "table"
         }
       ]
     },
@@ -224,5 +302,6 @@
       }
     }
   ],
-  "sector": "lat-sodium-row"
+  "sector": "lat-sodium-row",
+  "moving_budget": 1
 }

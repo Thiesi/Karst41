@@ -28,6 +28,7 @@ SAVES = {
     "characters.py::Characters.arrive_offline",
     "characters.py::Characters.attach",
     "characters.py::Characters.disconnect",
+    "characters.py::Characters.input",  # keymap/colour change on a signed body, also behind guard 1
     "characters.py::Characters.promote",
     "characters.py::Characters.publish",
     "characters.py::Characters.recover",
@@ -54,6 +55,7 @@ SAVES = {
     "progression_engine.py::ProgressionEngine.grade5_notice",
     "progression_engine.py::ProgressionEngine.hostile_contact",
     "progression_engine.py::ProgressionEngine.sync_actor",
+    "event_engine.py::Events.bind.arrived",  # Entering with a signed freight note.
     "relay_passages.py::Passages.__init__.arrived",
     "relay_passages.py::Passages.begin",
 }
@@ -68,10 +70,12 @@ SETTLES = {
     "combat/engine.py::Combat.respawn",
     "contract_engine.py::Contracts.subdued.propose",
     "contract_engine.py::Contracts.write",
+    "contracts/panels.py::Panels.inscribe",  # A signed copy only commits through guard 2.
     "contracts/scenes.py::Scenes.escorts",
     "dialogue_runtime.py::Dialogue.cell_note",  # #316 G3, the c14 note's shown-once fact: guard 2 via Commerce.settle; skipped for an unread body, which holds it live.
     "dialogue_runtime.py::Dialogue.keep_heard",  # #316 batch 3b, a free talk's heard line: guard 2 via Commerce.settle; an unread body holds it live.
     "dialogue_runtime.py::Dialogue.open",
+    "dialogue_runtime.py::Dialogue.tell",  # Personal replies use settle and can_commit, never the wake record.
     "dialogue_runtime.py::Dialogue.undo_meeting.restore",
     "drones.py::Drones.checkpoint",
     "drones.py::Drones.command",
@@ -81,6 +85,7 @@ SETTLES = {
     "event_engine.py::Events.write",
     "event_forecast.py::Forecasts.sell",  # #316, her forecast sale: guard 2 via Commerce.settle.
     "event_views.py::Views.save",
+    "event_views.py::Views.sign",  # Only on foot, after reading the decant record.
     "faction_engine.py::Factions.propose",
     "faction_engine.py::Factions.reserve_stock",
     "faction_engine.py::Factions.service",
@@ -117,6 +122,7 @@ OTHER = {
     "characters.py::Characters.committed::identities": "storage answered a create or delete",
     "characters.py::Characters.committed::identities-held": "storage answered a create or delete",
     "characters.py::Characters.committed::queue:identity": "clears the used serial from the wake record (review 6872808103)",
+    "script.py::Opening.push_player::queue:save": G1,  # Retires an issued card on a delivered meeting.
     "walls.py::Walls.persist::queue:save": "per-character flag, character save queue, as the errand (S48d); never an unread body (Walls.attempt returns first, and queue refuses one)",
     "characters.py::Characters.committed::queue:save": "a created character whose caller left before the commit: saves its errand flag (S48c2, review 6889245226); the character is stored, never an unread body",
     "characters.py::Characters.__init__::identities": "loads the stored identities",

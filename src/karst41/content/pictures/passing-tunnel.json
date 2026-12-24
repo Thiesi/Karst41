@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "passing-tunnel",
+  "inks": {
+    "!": [0, 235, "#202133"],
+    ".": [0, 232, "#090915"],
+    ":": [0, 233, "#0f1120"],
+    ";": [1, 52, "#411b28"],
+    "A": [4, 17, "#12213a"],
+    "D": [0, 235, "#202133"],
+    "^": [6, 37, "#1fb2b0"],
+    "a": [8, 236, "#2b2c3b"],
+    "b": [4, 23, "#124353"],
+    "i": [6, 66, "#426871"],
+    "v": [9, 203, "#ff5757"],
+    "w": [14, 123, "#8affff"]
+  },
+  "night": {
+    "^": [14, 123, "#8affff"],
+    "a": [0, 235, "#202133"],
+    "b": [4, 17, "#12213a"],
+    "i": [4, 24, "#1b475d"],
+    "w": [6, 109, "#77a6b0"]
+  },
+  "rows": [
+    "......!D...................................!D...................................!D...................................!D.......",
+    "bbbbbb!D..........................bbbbbbbbb!D..........................bbbbbbbbb!D..........................bbbbbbbbb!D.......",
+    "wwwwwi!D..........................iwwwwwwwi!D..........................iwwwwwwwi!D..........................iwwwwwwwi!D.......",
+    "aaaaaa!Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!Daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!Daaaaaaa",
+    "AAAAA.!D..........................AAAAAAAA.!D..........................AAAAAAAA.!D..........................AAAAAAAA.!D.......",
+    "bbbAA.!D..........................AbbbbbAA.!D..........................AbbbbbAA.!D..........................AbbbbbAA.!D.......",
+    "ibbAA.!D..;;;;;;;;;;;vvv..........AbbibbAA.!D..;;;;;;;;;;;vvv..........AbbibbAA.!D..;;;;;;;;;;;vvv..........AbbibbAA.!D..;;;;;",
+    "ibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D.......",
+    "ibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D.......",
+    "ibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D..........................AbbibbAA.!D.......",
+    "bbbAA.!D..........................AbbbbbAA.!D..........................AbbbbbAA.!D..........................AbbbbbAA.!D.......",
+    "AAAAA:!D::::::::::::::::::::::::::AAAAAAAA:!D::::::::::::::::::::::::::AAAAAAAA:!D::::::::::::::::::::::::::AAAAAAAA:!D:::::::",
+    "!!!!!!!!!!!!!!!!!!!!^^^^^^^^^^^^!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!^^^^^^^^^^^^!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!^^^^^^^^^^^^",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "small": [
+    "^^^...!D............^^^^^^^...!D............^^^^^^^...!D............^^^^^^^...!D........",
+    "aaaaaa!Daaaaaaaaaaaaaaaaaaaaaa!Daaaaaaaaaaaaaaaaaaaaaa!Daaaaaaaaaaaaaaaaaaaaaa!Daaaaaaaa",
+    "......!D...v..................!D...v..................!D...v..................!D...v....",
+    "::::::!D::::::::::::::::::::::!D::::::::::::::::::::::!D::::::::::::::::::::::!D::::::::",
+    "!!!!!!!!!^^^^^!!!!!!!!!!!!!!!!!!!!!^^^^^!!!!!!!!!!!!!!!!!!!!!^^^^^!!!!!!!!!!!!!!!!!!!!!^",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+}

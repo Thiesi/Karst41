@@ -1,3 +1,4 @@
-You remain on the record. Sablier prepares your next body.
-Your banked funds and secured gear stay yours.
-Your log remains below. The decant timer continues if you leave.
+Your name prints before you draw breath.
+The count of days continues.
+Sablier replaces secured gear.
+Your bank balance holds.

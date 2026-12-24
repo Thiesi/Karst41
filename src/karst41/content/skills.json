@@ -3,6 +3,7 @@
   "skills": [
     {
       "id": "kinetic",
+      "practice": "Hit an armed threat with a pistol or other kinetic weapon.",
       "name": "Kinetic",
       "attribute": "frame",
       "uses": {
@@ -13,6 +14,7 @@
     },
     {
       "id": "melee",
+      "practice": "Land a blow with a hand weapon against an armed threat.",
       "name": "Melee",
       "attribute": "frame",
       "uses": {
@@ -23,6 +25,7 @@
     },
     {
       "id": "armour",
+      "practice": "Let your armour take part of a hit from an armed threat.",
       "name": "Armour",
       "attribute": "frame",
       "uses": {
@@ -33,6 +36,7 @@
     },
     {
       "id": "energy",
+      "practice": "Hit an armed threat with an energy weapon.",
       "name": "Energy",
       "attribute": "nerve",
       "uses": {
@@ -43,6 +47,7 @@
     },
     {
       "id": "stealth",
+      "practice": "Stay in stealth with a hostile in sight. Each second counts, up to 1 per encounter.",
       "name": "Stealth",
       "attribute": "nerve",
       "uses": {
@@ -53,6 +58,7 @@
     },
     {
       "id": "drones",
+      "practice": "Use a drone to hurt a threat or complete a task.",
       "name": "Drones",
       "attribute": "nerve",
       "uses": {
@@ -63,6 +69,7 @@
     },
     {
       "id": "lattice",
+      "practice": "Enter a new cell on the public grid. Roaming the Silt gives no credit.",
       "name": "Lattice",
       "attribute": "cortex",
       "uses": {
@@ -73,6 +80,7 @@
     },
     {
       "id": "programs",
+      "practice": "Run a program that changes something. Try breaking live ICE.",
       "name": "Programs",
       "attribute": "cortex",
       "uses": {
@@ -83,6 +91,7 @@
     },
     {
       "id": "fabrication",
+      "practice": "Spend materials to finish a piece at a workshop.",
       "name": "Fabrication",
       "attribute": "cortex",
       "uses": {
@@ -93,6 +102,7 @@
     },
     {
       "id": "hymns",
+      "practice": "Use a hymn to restore something your crew has lost.",
       "name": "Hymns",
       "attribute": "resonance",
       "uses": {
@@ -103,6 +113,7 @@
     },
     {
       "id": "dissonance",
+      "practice": "Use dissonance on a live threat.",
       "name": "Dissonance",
       "attribute": "resonance",
       "uses": {
@@ -113,6 +124,7 @@
     },
     {
       "id": "listening",
+      "practice": "Find a hidden cell for the first time on the public grid.",
       "name": "Listening",
       "attribute": "resonance",
       "uses": {

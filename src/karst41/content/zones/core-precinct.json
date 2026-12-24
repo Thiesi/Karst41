@@ -3,6 +3,14 @@
   "id": "core-precinct",
   "name": "Warden Precinct",
   "district": "The Core",
+  "charted": true,
+  "public": [
+    [0,0,50,10],
+    [0,10,7,5],
+    [16,10,12,5],
+    [37,10,13,5],
+    [0,15,50,9]
+  ],
   "safety": "safe",
   "sight_radius": 12,
   "spawn": [
@@ -75,7 +83,8 @@
       "kind": "terminal",
       "essential": false,
       "params": {
-        "name": "Bounty desk"
+        "name": "Bounty desk",
+        "desk": "bounties"
       }
     },
     {

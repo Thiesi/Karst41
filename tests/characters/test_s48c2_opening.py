@@ -59,6 +59,24 @@ def test_the_drone_wakes_with_the_scripts_lines_not_the_engines(game: HeadlessSe
     assert game.core.opening.script.beats[state["beat"]].id == "the-drone"
 
 
+def test_5_3_both_drone_lessons_use_the_firing_key(game: HeadlessServer) -> None:
+    live = game.connect()
+    bare = game.connect({"user_id": 2, "handle": "Other", "node_name": "test"})
+    game.step(2)
+    game.core.opening.stop(bare.session)
+    for client, tile in ((live, (22, 14)), (bare, (23, 14))):
+        client.session.keymap_id = "vi"
+        said(game, client)
+        place(game, client, HALL, tile)
+    game.step(3)
+    assert any("f fires." in t for t in texts(said(game, bare)))
+    sim = game.core.characters.sim
+    assert "Tab picks" in sim.views[live.session.id].previous["body"]["lesson"]["text"]
+    act(game, live, Frame("key", {"k": "tab", "t": 0}))
+    line = sim.views[live.session.id].previous["body"]["lesson"]["text"]
+    assert "f raises." in line and "f fires." in line
+
+
 def test_with_no_live_script_the_engine_still_speaks_for_the_drone(game: HeadlessServer) -> None:
     """Technical lead, fix 1: a drone with no live script is not silent.
 
@@ -162,7 +180,10 @@ def gap_before(game: HeadlessServer, lid: str) -> int:
     opening = game.core.opening
     ln = opening.lines[lid][1]
     lead = opening.lines[ln.after][1]
-    return GAP_SECONDS * TICK_HZ if opening.chained_fit(ln) else pace_ticks(opening.text(lead))
+    # The fixture signs as Noor. Include the name in the reading time,
+    # independently of the server's salutation helper.
+    words = ("Noor. " if lead.call_name else "") + opening.text(lead)
+    return GAP_SECONDS * TICK_HZ if opening.chained_fit(ln, "Noor") else pace_ticks(words)
 
 
 def script_lines(heard: list[tuple[int, dict]]) -> list[tuple[int, str]]:
@@ -181,7 +202,10 @@ def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: H
     lines (fix 1, second amendment: 10.1 2.5 s after 9.11, 10.2 after 10.1's
     pace, since the two don't fit together)."""
     client = game.connect()
-    heard = script_lines(take_kit(game, client, 0, ticks=300))
+    record = take_kit(game, client, 0, ticks=300)
+    called = next(line for _, line in record if line.get("script") == "10.1")
+    assert called["text"] == "Dr. Ilse Vantongeren: Noor. " + game.core.opening.lines["10.1"][1].text
+    heard = script_lines(record)
     assert [lid for _, lid in heard] == ["9.8", "9.9", "9.10", "9.10h", "9.11", "10.1", "10.2"]
     start, nine = heard[0][0], gap_before(game, "9.9")
     assert nine == 40 and gap_before(game, "10.2") > 40
@@ -192,8 +216,10 @@ def test_at_the_street_door_beat_nine_closes_in_the_creative_leads_order(game: H
 @pytest.mark.parametrize(("index", "own"), [(0, "9.10h"), (2, "9.10c"), (3, "9.10o")])
 def test_only_the_callers_own_template_line_follows_the_kit(game: HeadlessServer, index: int, own: str) -> None:
     client = game.connect()
-    kit = [lid for _, lid in kit_lines(take_kit(game, client, index))]
-    assert kit == ["9.10", own, "9.11"]
+    heard = take_kit(game, client, index)
+    assert [lid for _, lid in kit_lines(heard)] == ["9.10", own, "9.11"]
+    if own == "9.10c":
+        assert "Sing Steady or Mend." in next(line["text"] for _, line in heard if line.get("script") == own)
 
 
 def test_a_ghost_hears_the_kit_then_the_card_with_no_template_line(game: HeadlessServer) -> None:
@@ -323,8 +349,13 @@ def test_an_unread_body_talks_to_vantongeren_and_hears_it_again(game: HeadlessSe
     act(game, client, Frame("key", {"k": "e", "t": 0}))
     view = manager.sim.external_views[client.session.id]
     assert view[0] == "menu" and view[1]["kind"] == "talker"
-    assert view[1]["detail"].startswith("Open your eyes slowly.")
-    assert [a["label"] for a in view[1]["actions"]] == ["Hear it again"]   # Nothing that writes.
+    assert view[1]["detail"].startswith("You're a Wake. Sablier grew you here.")
+    assert "ninety days are leased" in view[1]["detail"]
+    assert [a["label"] for a in view[1]["actions"]] == [
+        "Hear it again", "Ask about Vesper", "Why ninety days?", "Who names us?",
+        "What happened to my memories?", "Which card would you take?"]
+    assert {offer.kind for offer in game.core.dialogue.offers(
+        client.session, manager.content.dialogue["vantongeren"])} == {"read", "ask"}  # Nothing that writes.
     assert manager.wakes[client.session.id].met == ["vantongeren"]
     assert not [e for e in manager.outbox if e["action"] in ("save", "create")]
     assert not game.core.commerce.outbox

@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "id": "test-glass",
+  "name": "Test glass",
+  "title": "Transfer to Wake Hall",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "hear",
+      "text": "You hear your own heart in your ear. A faster beat comes through the pane.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "palm",
+      "text": "A hand spreads against yours. One finger at a time. Two beats now. The grille beside your mouth opens.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "name",
+      "text": "You say it twice. The second time the needle jumps before you open your mouth. A slip comes out warm. Wheels turn.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "hold",
+      "text": "You count the beats. You lose count. They let go first. The trolley moves and the paper tears itself off.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "twice",
+      "text": "Two back. You wait. Then three. The trolley moves as the last one lands.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "out",
+      "text": "The glass has gone cold. You can still hear your name. It sounds different from the other side.",
+      "when": [
+        "told test-glass name"
+      ],
+      "required": true
+    },
+    {
+      "id": "none",
+      "text": "The trolley has gone. A print remains on your side of the glass, right thumb a little apart.",
+      "when": [
+        "told test-glass hold"
+      ],
+      "required": true
+    },
+    {
+      "id": "other",
+      "text": "A dark pane. Somewhere up the row, the same knock. Two, and a pause.",
+      "when": [
+        "told test-glass twice"
+      ],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Your palm goes back into the depression. Five little points of heat. The red light comes on.",
+      "when": [
+        "told test-glass palm"
+      ],
+      "required": true
+    },
+    {
+      "id": "start",
+      "text": "A knock. Just one. The tank on the other side of the glass has a red light. The glass has a hollow the size of your hand.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Listen first",
+      "hotkey": "l",
+      "ref": "hear",
+      "asks": "Who's there?",
+      "when": [
+        "not_told test-glass palm"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Fit your palm to the hollow",
+      "hotkey": "p",
+      "ref": "palm",
+      "asks": "I'm here.",
+      "when": [
+        "not_told test-glass palm"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Say your name into the grille",
+      "hotkey": "n",
+      "ref": "name",
+      "asks": "It's me.",
+      "when": [
+        "told test-glass palm",
+        "not_told test-glass name",
+        "not_told test-glass hold",
+        "not_told test-glass twice"
+      ],
+      "keepsake": {
+        "title": "Before you speak",
+        "picture": "scene-voice-match",
+        "caption": "Two marks in red. Your name under them, on a white label. You remember making one of the sounds."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Stay until they let go",
+      "hotkey": "h",
+      "ref": "hold",
+      "asks": "Take your time.",
+      "when": [
+        "told test-glass palm",
+        "not_told test-glass name",
+        "not_told test-glass hold",
+        "not_told test-glass twice"
+      ],
+      "keepsake": {
+        "title": "Who lets go first",
+        "picture": "scene-long-hold",
+        "caption": "You see two pulses. The second beat comes a little closer to yours. Then the ink runs off the edge."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Two knocks and a pause",
+      "hotkey": "t",
+      "ref": "twice",
+      "asks": "Two knocks. A pause.",
+      "when": [
+        "told test-glass palm",
+        "not_told test-glass name",
+        "not_told test-glass hold",
+        "not_told test-glass twice",
+        "told stairwell-c-oduya ask-copy"
+      ],
+      "keepsake": {
+        "title": "Three in answer",
+        "picture": "scene-tap-code",
+        "caption": "Two knocks at a time. At the end of the strip you find three dents. You can fit a fingertip in each."
+      }
+    }
+  ],
+  "barks": []
+}

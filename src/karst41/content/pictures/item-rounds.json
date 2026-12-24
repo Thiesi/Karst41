@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "item-rounds",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "=": [
+      8,
+      240,
+      "#535D63"
+    ],
+    "d": [
+      8,
+      238,
+      "#37404C"
+    ],
+    "m": [
+      8,
+      245,
+      "#899291"
+    ],
+    "i": [
+      7,
+      250,
+      "#B9BCA8"
+    ],
+    "w": [
+      15,
+      230,
+      "#FFF9D9"
+    ],
+    "b": [
+      3,
+      130,
+      "#90502B"
+    ],
+    "f": [
+      3,
+      215,
+      "#F7B452"
+    ],
+    "y": [
+      11,
+      229,
+      "#FFE68D"
+    ],
+    "t": [
+      7,
+      110,
+      "#829FAA"
+    ]
+  },
+  "rows": [
+    "............................",
+    "......iiiiiiiiiiiiiiimt.....",
+    "....iwwwwwwwwwwwwwwtm==m....",
+    "...imtttttttttttttm=dm=m....",
+    "...mbbbbbbbbbbbbbbbbi==m....",
+    "...mbbbbbbbbbbbbbbbbmd=m....",
+    "...m================idd..ib.",
+    "...md===============id..ifb.",
+    "...md==============mi...ifb.",
+    "...mmmdiiiiiiiiiiiiii...ifb.",
+    ".....d===bfffbfffbffm...byb.",
+    ".......mmimmybbbybbbm...ffb."
+  ],
+  "lettering": [
+    [
+      6,
+      2,
+      "9 x",
+      "w",
+      "b"
+    ]
+  ]
+}

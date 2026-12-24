@@ -59,6 +59,7 @@ def outcome(game: HeadlessServer, client: Any, consumed: str) -> dict[str, Any]:
     zone = core.world.zones[actor.zone or avatar.zone]
     menus = {}
     for name, mapping in (
+        ('market', core.market.views.menus),
         ('commerce', core.commerce.menus), ('housing', core.apartments.menus),
         ('factions', core.factions.menus), ('contracts', core.contracts.panels.menus),
         ('relays', core.relays.views.menus), ('workshop', core.fabrication.menus),
@@ -131,7 +132,7 @@ def run_matrix(root: Path, *, verify: bool = True,
     observed: list[str] = []
     owners = {name: getattr(core, name) for name in ORDER
               if name not in ('wake', 'interlock', 'terminal', 'characters')}
-    owners.update(wake=core.characters, interlock=lat.interlock, terminal=lat, characters=core.characters)
+    owners.update(wake=core.characters, interlock=lat.interlock, terminal=core.market.views, characters=core.characters)
     for name in ORDER:
         owner = owners[name]
         attr = {'terminal': 'terminal_input', 'wake': 'wake_input'}.get(name, 'input')
@@ -142,6 +143,10 @@ def run_matrix(root: Path, *, verify: bool = True,
                 observed.append(_name)
             return result
         setattr(owner, attr, record)
+    # A core that installs its handlers at startup must bind the
+    # instrumented methods too. The pre-P3 tree looks them up on use.
+    if hasattr(core, 'bind_input_routes'):
+        core.bind_input_routes()
 
     rows = []
     counts: Counter[str] = Counter()
@@ -206,6 +211,10 @@ def run_matrix(root: Path, *, verify: bool = True,
     for zid in zones:
         zone = core.world.zones[zid]
         points = {obj.spec.tile for obj in zone.objects.values()}
+        if zid == 'vatside-clinics':
+            # Exercise the former pharmacy position as well. In particular
+            # E one square west of the public jack must still operate it.
+            points.add((50, 9))
         points.update(ex.tile for ex in zone.template.meta.exits)
         points.update(actor.position for actor in zone.actors.values() if actor is not body)
         walk(zid, zid, around(zone, points))

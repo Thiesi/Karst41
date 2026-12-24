@@ -60,6 +60,16 @@ def test_game_5_1_complete_city_matches_exact_gazetteer_sizes_and_return_exits(c
         assert not any(obj.params.get('unavailable_target') for obj in zone.meta.objects), zid
 
 
+def test_s25b_reopens_platforms_and_marks_the_drain_ladder(city: ContentTree) -> None:
+    from karst41.server.views.tram import gates
+
+    hub = city.looks['core-tram-hub']
+    assert len(gates(city, 'core-tram-hub')) == 5
+    assert {route.platform for route in hub.services.values()} == set('12345')
+    assert all(pic != 'shed-shut' for _, _, pic in hub.facades)
+    assert city.looks['vatside-vat-row'].labels['to-under-service'] == 'Ladder'
+
+
 def test_s25b_exit_markers_and_corrected_geographic_anchors(city: ContentTree) -> None:
     for zone in city.zones.values():
         for ex in zone.meta.exits:
@@ -102,6 +112,10 @@ def test_s25b_preserves_s08_terrain_hardware_and_deferred_homes(city: ContentTre
     assert len(city.sectors['lat-terraces'].cells) == 36
     assert not any(obj.housing for zone in city.zones.values() for obj in zone.meta.objects)
     assert city.cores['lat-outworks-seal'].tier == baseline.cores['lat-outworks-seal'].tier == 5
+    window = next(o for o in baseline.zones['terraces-blocks'].meta.objects if o.id == 'letting-office')
+    office = next(o for o in city.zones['terraces-blocks'].meta.objects if o.id == window.id)
+    assert window.params['placard'] and 'letting' not in window.params
+    assert office.essential and office.params['letting'] is True and 'placard' not in office.params
 
 
 def test_s25b_gate_nine_binding_covers_restored_landing_route(city: ContentTree) -> None:

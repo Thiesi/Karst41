@@ -19,10 +19,12 @@ DARK_SIGHT_RADIUS = 5  # Game 5.2/6.4: unlit local area.
 
 
 def lighting_radius(actor: Any, zone: Any, base: int) -> int:
-    dark = any(obj.spec.kind == "light" and obj.state.get("enabled") is False
-        and (actor.x-obj.spec.tile[0])**2+(actor.y-obj.spec.tile[1])**2 <= zone.template.meta.sight_radius**2
-        for obj in zone.objects.values())
-    return min(base, DARK_SIGHT_RADIUS) if dark else base
+    for obj in zone.objects.values():
+        if obj.spec.kind == "light" and obj.state.get("enabled") is False:
+            x, y = obj.spec.tile
+            if (actor.x-x)**2 + (actor.y-y)**2 <= zone.template.meta.sight_radius**2:
+                return min(base, DARK_SIGHT_RADIUS)
+    return base
 
 
 class PhysicalEffects:

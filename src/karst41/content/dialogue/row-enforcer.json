@@ -16,8 +16,17 @@
       "required": true
     },
     {
+      "id": "ink",
+      "text": "I can see the ring. Mr. Reyes only buys once. Try the man behind the bar in the Halo.",
+      "when": [
+        "told row-enforcer back",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "wake",
-      "text": "You're new, so once. Draw on this street and we come for you. The Halo won't have you either.",
+      "text": "You're new, so once. Draw and we watch you. Fire and we come for you. The Halo won't have you either.",
       "when": [
         "is_wake",
         "not_signatory",
@@ -36,7 +45,7 @@
     },
     {
       "id": "ask-peace",
-      "text": "Nobody draws. Somebody does, we come for them, whoever they are. They pay. A few think they're quicker than us. Fewer are.",
+      "text": "Nobody draws. Somebody does, we follow their hands. If they use it we come for them, whoever they are.",
       "when": [],
       "required": false
     },
@@ -45,6 +54,18 @@
       "text": "Fire on this street and we come, and the Halo shuts its door. Fire at another runner and you're Marked a quarter hour. Nobody here works you till it's gone.",
       "when": [],
       "required": false
+    },
+    {
+      "id": "back",
+      "text": "One cap of tea, on Mr. Reyes. Here, set the cap down wet on the card. That's your receipt. He likes to know his people keep their word.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "It's what I drink. Takes two hands to make a decent cup on this street. Puts people at their ease, seeing both.",
+      "when": [],
+      "required": true
     },
     {
       "id": "greeting",
@@ -71,6 +92,30 @@
       "ref": "ask-cost",
       "asks": "What happens if I draw?",
       "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Red Sable card",
+      "asks": "Is Mr. Reyes still buying?",
+      "ref": "back",
+      "when": [
+        "card red-sable",
+        "not_told row-enforcer back",
+        "not_marked"
+      ],
+      "invite": "A small flask. The seal on your card."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "t",
+      "label": "Tea?",
+      "asks": "Tea. Is that what he drinks?",
+      "ref": "back-ask",
+      "when": [
+        "told row-enforcer back",
         "not_marked"
       ]
     }

@@ -2,6 +2,8 @@
 
 from typing import Any
 
+from karst41.hints import binding_name, movement_order
+
 
 def title(motd: str = "") -> dict[str, Any]:
     return {"screen": "title", "title": "KARST 41", "lines": ["", "The city was built to keep something in.",
@@ -12,7 +14,7 @@ def title(motd: str = "") -> dict[str, Any]:
 def first_run() -> dict[str, Any]:
     return {"title": "WHAT THIS IS", "lines": [
         "You wake in Karst with a lease and no memories.",
-        "Ninety days end the lease. Paid work can end it sooner.",
+        "Ninety days end the lease. Grade five lets you sign before then.",
         "Other callers move through the same streets in real time.", "",
         "Fix a pump. Sell the record. Open a route for someone else.",
         "Street hardware and the Lattice control the same city.",
@@ -51,6 +53,18 @@ def key_name(key: str) -> str:
     return KEY_NAMES.get(key, key)
 
 
+def bound_key(keymap: dict[str, Any], keymap_id: str, action: str) -> str:
+    table = next((t for t in keymap.get('keymaps', []) if t.get('id') == keymap_id), {})
+    keys = table.get('bindings', {}).get(action) or []
+    if not keys:
+        return ''
+    return binding_name(keys) if len(keys[0]) == 1 else key_name(keys[0])
+
+
+def movement_keys(keymap: dict[str, Any], keymap_id: str, stem: str = 'move') -> str:
+    return ''.join(bound_key(keymap, keymap_id, f'{stem}_{d}') for d in movement_order(keymap_id))
+
+
 def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id: str,
                 width: int, rows: int, lease: str = '') -> tuple[list[str], list[str]]:
     """Help's first page in a zone (terminal UI 10): keys, then the legend.
@@ -59,23 +73,14 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
     and, when the legend overflowed, the full legend for page 2. Page 1
     never scrolls: it keeps the nearest shapes and ends with `+n more`.
     """
-    table = next((t for t in keymap.get('keymaps', []) if t.get('id') == keymap_id), {})
-    bindings, labels = table.get('bindings', {}), keymap.get('actions', {})
+    labels = keymap.get('actions', {})
     def first(action: str) -> str:
-        keys = bindings.get(action) or []
-        if not keys:
-            return ''
-        key = keys[0]
-        # A letter bound in both cases reads as the capital, like the hint
-        # row (`F fire`); a case-sensitive one (vi `k`, `K`) keeps its case.
-        if len(key) == 1 and key.lower() in keys and key.upper() in keys:
-            return key.upper()
-        return key_name(key)
+        return bound_key(keymap, keymap_id, action)
     groups = []
-    walk = ''.join(first(a) for a in ('move_up', 'move_down', 'move_left', 'move_right'))
+    walk = movement_keys(keymap, keymap_id)
     if walk:
         groups.append(walk + ' walk')
-    run = ''.join(first(a) for a in ('sprint_up', 'sprint_down', 'sprint_left', 'sprint_right'))
+    run = movement_keys(keymap, keymap_id, 'sprint')
     if run:
         groups.append((run if not run.startswith('Shift-') else 'Shift-arrows') + ' run')
     groups += [first(a) + ' ' + labels.get(a, {}).get('label', a) for a in ZONE_KEYS if first(a)]
@@ -98,14 +103,15 @@ def this_screen(legend: list[tuple[str, str]], keymap: dict[str, Any], keymap_id
     return page, rest
 
 
-def help_pages(keymap: dict[str, Any]) -> list[str]:
+def help_pages(keymap: dict[str, Any], selected: str = 'arrows') -> list[str]:
     lines = ["Ctrl-X then Y leaves. Ctrl-L redraws. Esc/B returns.",
              "Menus show actions first. Select a row, then its action key.",
-             "A menu never pauses the city.", "",
+             "A menu never pauses the city.",
+             "On foot, press p then K to change keys and colours.", "",
              "Arrows move; vi hjkl/yubn moves with the vi keymap.",
              "Vi j moves down. Ctrl-O jacks. Ctrl-F opens faction chat.",
              "Ctrl-P opens scrollback. Printable vi keys type in prompts.", ""]
-    for mapping in keymap.get("keymaps", []):
+    for mapping in sorted(keymap.get("keymaps", []), key=lambda k: k.get("id") != selected):
         lines.append(str(mapping.get("label", mapping.get("id", "Keys"))))
         for action, keys in mapping.get("bindings", {}).items():
             label = keymap.get("actions", {}).get(action, {}).get("label", action)

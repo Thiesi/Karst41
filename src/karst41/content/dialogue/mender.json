@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "id": "mender",
+  "name": "Laundry hand",
+  "title": "Laundry under the balconies",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "stitch",
+      "text": "Turn over. There. See the three little bars? That's how I know mine, when everything comes back white.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "step",
+      "text": "Fourth block from the tram. Take the gap beside the big C, all the way south. Mrs. Oduya keeps an eye on the parcel hatch.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "names",
+      "text": "I do. The vats send a number in every collar. You bring me a name, I'll put it in where it won't rub.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "line",
+      "text": "Nobody takes mine. You want your shirt back, you leave the big towels out. Someone always wants a big towel.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "gold",
+      "text": "Your third bar's crooked too. My mother had one of those. You could find her in a whole wall of washing.",
+      "when": [
+        "told mailbox-quilt wait",
+        "told mender stitch"
+      ],
+      "required": true
+    },
+    {
+      "id": "blue",
+      "text": "I put blue on the school bags. You want a child to know their way back even if they can't read.",
+      "when": [
+        "told mailbox-quilt safe"
+      ],
+      "required": true
+    },
+    {
+      "id": "amber",
+      "text": "I see you've put a light on for us. Leave yours on. Some of them come in very late.",
+      "when": [
+        "told mailbox-quilt home"
+      ],
+      "required": true
+    },
+    {
+      "id": "stays",
+      "text": "Still there. Good. They make up a bed in your size. Never a shirt.",
+      "when": [
+        "told mender stitch"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Your cuff's gone already. Come here. I've got this bit of yellow thread.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "hem",
+      "text": "Wait for me. I leave the shirt out. See the same bars on the quilt in the lobby, under the mailboxes? One square for each of us.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Give me a minute. There's a name in this hem. I want to get it right.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Hold out a sleeve",
+      "hotkey": "t",
+      "ref": "stitch",
+      "asks": "Go on. Mind the wrist.",
+      "when": [
+        "not_told mender stitch"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Where is Stairwell C?",
+      "hotkey": "s",
+      "ref": "step",
+      "asks": "Stair C. Which side of the block?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who puts names in the hems?",
+      "hotkey": "n",
+      "ref": "names",
+      "asks": "The writing on that shirt. Who does that?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Nobody takes the washing?",
+      "hotkey": "l",
+      "ref": "line",
+      "asks": "A whole street of clean washing. Does it stay up?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Three yellow bars?",
+      "hotkey": "q",
+      "ref": "hem",
+      "asks": "Do those little bars mean anything?",
+      "when": [
+        "told mender stitch"
+      ]
+    }
+  ],
+  "barks": [
+    {
+      "text": "Hold the other end. Yes, you.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "White sheets on the top wire. Get them off before it rains.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Watch the pin in the blue one. It's the only pin I've got.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Four of you in this shirt. Whose turn is it?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Hold still. I can feel a letter under there.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

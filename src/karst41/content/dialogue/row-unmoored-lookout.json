@@ -52,6 +52,12 @@
       "required": true
     },
     {
+      "id": "noise",
+      "text": "Put your ear to the shutter. Nothing, is there? It's on the wire. Every third door's got a cable coming out of it. Try the third jack on the Row.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "greeting",
       "text": "Still down. It was down a minute ago too.",
       "when": [],
@@ -77,6 +83,16 @@
       "asks": "Who's Ninety-Nine?",
       "when": [
         "completed_contract vesper-first-thing",
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What was that noise at the Works?",
+      "hotkey": "w",
+      "ref": "noise",
+      "asks": "What was all that noise at the Old Works?",
+      "when": [
         "not_marked"
       ]
     }

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "passing-linen",
+  "inks": {
+    "/": [6, 67, "#457094"],
+    ":": [0, 233, "#0f1120"],
+    "C": [7, 153, "#b1d6eb"],
+    "^": [6, 37, "#1fb2b0"],
+    "b": [4, 23, "#124353"],
+    "e": [7, 250, "#c6c6c6"],
+    "i": [6, 66, "#426871"],
+    "k": [6, 109, "#77a6b0"],
+    "u": [15, 231, "#fffceb"],
+    "w": [14, 123, "#8affff"],
+    "z": [7, 152, "#b2d8d8"]
+  },
+  "night": {
+    "/": [4, 17, "#12213a"],
+    "C": [6, 109, "#77a6b0"],
+    "^": [14, 123, "#8affff"],
+    "b": [4, 17, "#12213a"],
+    "e": [8, 239, "#515462"],
+    "i": [4, 24, "#1b475d"],
+    "k": [4, 67, "#457094"],
+    "z": [6, 109, "#77a6b0"]
+  },
+  "rows": [
+    "Cbb^^CCCCCCCCCCCkkkkkkkkkkkkCCC::::::/CCCC/CCCCCCCCCCCCCCCCCCCCbb^^CC/::::/:CCCCCCCCCCCCCCCCCCbb^^CCCCCCCCC:::::::CCCCCCCCCCCb",
+    "::::/:Ck/kkkkkCCkkkkkukkk::::::Cbb^^Cuuuzuu:CCCCCCCCCCCkkkkkkkk::::::uuuzuuC::::::C/CCCC/CCCCCbb^^CCC/:::/:CCCCCCC:::/::CC/CCb",
+    "Cbb^uz:zuu::kkCCkkk:/:::/kkkCCkkbb^^uuzuuzzu::::::CCCCCkk::::::bb^^kuuzuuzzukkkkCC:uuuzuuCCCCCb::::::uzCzuuCCCkkkkkkkuuuzuu:::",
+    "Cbbuuuzuuuuk:::::::kuzkzuukkCCkkbb^^uuzuuuzuuCCCCC:::::/:kkk/kkbb^^kuuzuuuzuukkkCCuuzuuzzu:::::b^^CCuuuzuuuuCCk^kkkkuuzuuzzukb",
+    "wwwuuzzkuuukkkCCkkkuuuzuuuukCCiwwwwwuzkuuuuuuCCCCCCCCCCuuuzuuiwwwwwwuzkuuuuuukkkCCuuzuuuzuuCiwwwwwwiuuzzCuuuCCkkkkkkuuzuuuzuuw",
+    "iiiuuzzkuuukkkCCkkkuuzzkuuukCCiiiiiizizkuukuuCCCCCCCCCuuzuuzzuiiiiiizCzkuukuukkkCCuzkuuuuuuCiiiiiiiiuuzzkuuuCCkkkkkkuzkuuuuuui",
+    "kbbziuuukuukkkCCkkkuuzzkuuukCCkkbb^^kkkuuuzkuCCCCCCCCCuuzuuuzuubb^^kkCkuuuzkukkkCCzCzkuukuuCkkbb^^kwziuuukuuCCkkk^kkzkzkuukuub",
+    "kbbk^uukkzzkkkCCkkkziuuukuukCCkkbb^^kkuuzukkkCCCCCCCCCuzkuuuuuubb^^kkCuuzukkkkkkCCCCkuuuzCuCkkbb^^kkkkuukkzzCCkkkkkkkkkuuuzkub",
+    "kbb^^uuk^kkkkkCCkkkkkuukkzzkCCkkbb^^kuzzuukkkCCkkkkkkkzkzkuukuubb^^kkuzzuukkkkkkCkkkuuzukkCCkkbb^^kkkkuukkkkCCkkkkkkkkuuzukkkb",
+    "kbb^^zzukkkkkkCCkkkkkuukkkkkCCkkbb^^keeekkkkkCCkkkkkkkCkkuuuzkubb^^kkeeekkkkkkkkCkkuzzuukkCCkkbb^^k^kkzzuukkCCkukkkkkuzzuukukb",
+    "kbb^^eeukkkkkkCCk^kkkzzukukkCCkkbb^^kkkkkkkkkCCkkkkkkkCkuuzukkkbb^^kkCCkkkkkkkkkCkkeeekkkkCCkkbb^^kkkkeeukkkCCkkkkkkkeeekkkkkb",
+    "ubb^^CCkkkukkkCCkkkkkeeukkkkCCkkbb^^kkkkkkkkkCCkkkkkkkCuzzuukkwbb^^kkCCkkkkkkkkkCkkkkkkkkkCCkkbb^^kkkkkkkkkkCCkkkkkkkkkkkkkkkb",
+    "ibb^^iiiiiiiiiiiiiiiiiiiiiiiiiiibb^^iiiiiiiiiiiiiiiiiiieeekiiiibb^^iiiiiiiiiiiiiiiiiiiiiiiiiiibb^^iiiiiiiiiiiiiiiiiiiiiiiiiiib",
+    "bbb^^bbbbbbbbbbbbbbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "small": [
+    "::b^^CCkkkkkkkk::::::::::::CCCCCCkkkkkkb::::::::::::kkkkkkbb^^CCC::::::::::::bb^^CCCCCCC",
+    "Cuui:::i:uuk:::Cikuuib^^kikuui::::i:uui:b^iCuuikwk^i:uui::::i:uukCCCCiCuuiCCCi:uuk::::i:",
+    "uuuu^CCkwuuukkkCuuuuub^^kuuuuukkCkuuuuubb^uuuuukkkkuuuuukkbb^wuuuCCCCuuuuuCCCbwuuuCCCCuu",
+    "^uu^^CCukzzkkkkCukuubb^^kukuukkkCkukuukbb^uCuuCkwkkukuukkkbbu^zzCCCCCuCuuCkkkubzzCCCCCuC",
+    "uub^^iiiuuiiiiiiiuuibb^^iiuuiiiiiiiuuiibb^^uuiiiiiiiuuiiiibb^uuiiiiiiiuuiiiiibuu^iiiiiiu",
+    "bbb^^bbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbb^^bbbbbbbbbbbbbbbbb^^bbbbbbb"
+  ]
+}

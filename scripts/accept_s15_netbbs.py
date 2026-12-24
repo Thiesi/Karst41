@@ -17,6 +17,7 @@ from typing import Any
 from accept_s10_netbbs import Connection, NativeProbe, wait
 from accept_s13_netbbs import lat_walk
 from accept_s14_netbbs import choose, hub, menu, program, room_walk
+from acceptance_place import boarding_spot
 from karst41 import content as content_package
 from karst41.content.loader import load_content
 from karst41.server.items import make_item
@@ -36,7 +37,8 @@ def fixture(probe: NativeProbe, stage: str) -> dict[str, Any]:
             target.with_suffix('.map').write_bytes((source/name).with_suffix('.map').read_bytes())
     if stage == 'controls':
         zone = read('zones/core-plaza.json')
-        zone.update(name='S15 LABELLED UNSAFE CONTROL FIXTURE', safety='open', pockets=[])
+        # The public city diagram has an 18-cell label at 80 columns.
+        zone.update(name='S15 UNSAFE FIXTURE', safety='open', pockets=[])
         door = next(o for o in zone['objects'] if o['id'] == 'civic-ledger-hall-doors')
         door['params'].update(open=False, locked=True)
         write('zones/core-plaza.json', zone)
@@ -64,6 +66,11 @@ def fixture(probe: NativeProbe, stage: str) -> dict[str, Any]:
             params['apartment_id'] = record['id']
         data['objects'].append({'id':oid,'kind':kind,'tile':list(floor[index]),'params':params})
     write('zones/terraces-blocks.json',data)
+    # This overlay adds a private apartment door to a public street.
+    # Private zones cannot advertise entrances with a public canopy.
+    look = read('looks/terraces-blocks.json')
+    look.pop('canopies')
+    write('looks/terraces-blocks.json', look)
     record['menu_tile'] = floor[3]
     return record
 
@@ -111,7 +118,13 @@ async def controls(probe: NativeProbe, width: int, height: int) -> dict[str, Any
     await wait(lambda:obj.open and not probe.commerce.pending)
     elapsed = time.monotonic()-started
     await wait(lambda:any(o['id'] == obj.spec.id and o['state']['open'] for o in (probe.game.sim.views[a.session.id].previous or {}).get('body',{}).get('objects',[])))
-    assert any('Nobody touches' in line['text'] for line in a.session.log_ring)
+    # The published control has different echoes at the door and on
+    # the wire. Neither witness should receive the other one's line.
+    street = 'The Ledger doors click twice. Nobody turns a key.'
+    wire = 'You feel the pull of two brass rods at once. +10 trace.'
+    for witness, expected in ((a, street), (b, wire)):
+        assert [line['text'] for line in witness.session.log_ring
+                if line['text'] in (street, wire)] == [expected]
     mark = await probe.mark(a)  # #295: a frame after the step, not the old one.
     await probe.walk(a,obj.spec.tile)
     step = obj.spec.tile[0]-before_tile[0], obj.spec.tile[1]-before_tile[1]
@@ -179,11 +192,28 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     for connection in (a,b):
         await hub(probe,connection)
         await probe.travel(connection,'core-tram-hub')
-    # Board the same scheduled departure from distinct adjacent floor tiles.
-    for connection, tile in ((a,(38,14)),(b,(39,13))):
-        await probe.walk(connection,tile)
-        await connection.caller.write(b'e')
-        await wait(lambda:connection.avatar.travel is not None)
+    # Game 5.6. Beside the platform a commuter can take E. Put one
+    # caller on the threshold and walk the other to a clear approach.
+    # Callable goals never displace bystanders. Both callers use real keys.
+    hub_zone = probe.service.world.zones['core-tram-hub']
+    stop = next(e for e in hub_zone.template.meta.exits
+                if e.kind == 'tram' and e.target_zone == 'terraces-blocks')
+    await probe.walk(a, lambda: stop.tile)
+    await probe.walk(b, lambda: boarding_spot(hub_zone, b.avatar.actor, a.avatar.actor))
+
+    def boarding_ready(connection: Connection) -> bool:
+        session = connection.session
+        view = probe.game.sim.views[session.id].previous or {}
+        focus = view.get('body', {}).get('focus') or {}
+        return (session.ack_revision == session.view_revision
+                and focus.get('id') == stop.id and focus.get('verb') == 'board for')
+
+    await wait(lambda: boarding_ready(a) and boarding_ready(b))
+    boarding_tiles = [c.avatar.actor.position for c in (a, b)]
+    assert boarding_tiles[0] == stop.tile and boarding_tiles[1] != stop.tile
+    await asyncio.gather(a.caller.write(b'e'), b.caller.write(b'e'))
+    await wait(lambda: all(c.avatar.travel is not None for c in (a, b)))
+    assert all(c.avatar.travel.exit.id == stop.id for c in (a, b))
     probe.report(f'S15 private {width}x{height}: both callers boarded the scheduled Terraces tram')
     await wait(lambda:all(c.avatar.zone == 'terraces-blocks' for c in (a,b)),150)
     probe.report(f'S15 private {width}x{height}: both physical bodies arrived in the Terraces')
@@ -271,6 +301,8 @@ async def private(probe: NativeProbe, width: int, height: int, record: dict[str,
     await probe.leave(b,f's15-private-return-b-{width}x{height}')
     return {'stage':'private','size':[width,height],'transport':'NetBBS Telnet -> native stdio',
         'rental_storage_fixture':True,'program_loan_fixture':'Passkey','funding_fixture':False,
+        'public_canopies_omitted_in_private_fixture':True,
+        'boarding_tiles':boarding_tiles,
         'placement_fixture':False,'passed':True}
 
 

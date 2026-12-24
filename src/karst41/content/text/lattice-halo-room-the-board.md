@@ -1,1 +1,1 @@
-The work board from underneath. Tonight's jobs, by price.
+You read prices backwards through the board.

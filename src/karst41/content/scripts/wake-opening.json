@@ -115,12 +115,12 @@
         },
         {
           "id": "4.2",
-          "text": "Every one of them has left a card on my desk. I hand them out without preference.",
+          "text": "Each group gets one slot for cards on my desk. Eight slots. Eight letters of complaint.",
           "speaker": "vantongeren"
         },
         {
           "id": "4.3",
-          "text": "They all resent that and none of them can prove it. Take one, or don't. It's an introduction, not a contract.",
+          "text": "A card is an introduction. If anyone calls it a contract, send them to me.",
           "speaker": "vantongeren"
         },
         {
@@ -253,11 +253,19 @@
           "id": "6.7",
           "text": "You walk past it. It keeps trying.",
           "kind": "system",
+          "unless": ["fired"],
           "when": [
             {
               "name": "drone_skipped"
             }
           ]
+        },
+        {
+          "id": "6.7a",
+          "text": "You open your hand. The grip spits out a strip of paper.",
+          "kind": "system",
+          "requires": ["fired"],
+          "when": [{"name": "drone_down"}, {"name": "drone_skipped"}]
         },
         {
           "id": "6.8",
@@ -281,11 +289,13 @@
       "hints": [
         {
           "text": "{target_next} picks the drone.  B walks past it",
-          "key": "target_next"
+          "key": "target_next",
+          "until": "fired"
         },
         {
-          "text": "{fire} fires. Keep firing.  B walks past it",
-          "key": "fire"
+          "text": "{fire} raises. Wait 2s. {fire} fires.  B walks past it",
+          "key": "fire",
+          "until": "fired"
         }
       ]
     },
@@ -313,7 +323,7 @@
         },
         {
           "id": "7.2",
-          "text": "Stand close and jack in. Your body stays up here with me.",
+          "text": "Use the Hall terminal to practise. Your body stays up here with me.",
           "unless": [
             "jacked_in"
           ],
@@ -551,7 +561,7 @@
           "kind": "reward",
           "after": "9.10",
           "delay": 2.5,
-          "text": "Already fitted: a {item:imp_res_first_ear}. It knows one hymn, {hymn:hymn_steady}.",
+          "text": "Already fitted: a {item:imp_res_first_ear}. Sing {hymn:hymn_steady} or {hymn:hymn_mend}.",
           "when": [
             {
               "name": "kit_issued",
@@ -597,6 +607,7 @@
         {
           "id": "10.1",
           "text": "Vesper, at the Tin Halo on Sodium Row, pays on time. Her card's the one I put on top.",
+          "call_name": true,
           "speaker": "vantongeren",
           "anchor": true,
           "after": "9.11",
@@ -642,60 +653,104 @@
   "details": [
     {
       "archetype": "hardline",
-      "text": "That drone would have hurt you less.",
+      "text": "At the first hit your free hand comes up.",
       "requires": [
         "first_hit"
       ]
     },
     {
       "archetype": "ghost",
-      "text": "You wouldn't have needed the terminal. You carry your own.",
+      "text": "Your fingers find the jack at your ear.",
       "requires": [
         "jacked_in"
       ]
     },
     {
       "archetype": "cantor",
-      "text": "The hum under the floor is louder for you. Some people will want to know what you hear."
+      "text": "The floor hums. Your teeth answer."
     },
     {
       "archetype": "operator",
-      "text": "You'd have sent something else down that corridor first.",
+      "text": "You knew that drone's reach at a glance.",
       "requires": [
         "drone_woke"
       ]
+    },
+    {
+      "archetype": "hardline",
+      "text": "You shift your weight. Your knee clicks."
+    },
+    {
+      "archetype": "ghost",
+      "text": "You match the sound of the nurse's feet."
+    },
+    {
+      "archetype": "operator",
+      "text": "Two fingers lift. They mean follow."
     }
   ],
   "errands": [
     {
+      "zone": "vatside-vat-row",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via Clinic Row.",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "terraces-blocks",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "terraces-lobby",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via Block Street.",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "core-tram-hub",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.",
+      "short": "Card: Sodium Row"
+    },
+    {
+      "zone": "core-precinct",
+      "target": "sodium-row",
+      "text": "Card: Sodium Row via the Plaza.",
+      "short": "Card: Sodium Row"
+    },
+    {
       "zone": "vatside-clinics",
       "target": "sodium-row",
-      "text": "Card: Sodium Row. Follow MERIDIAN PLAZA, east.",
+      "text": "Card: Sodium Row via the Plaza.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "core-plaza",
       "target": "sodium-row",
-      "text": "Card: Sodium Row. Take the NEON STAIR.  {map} map",
+      "text": "Card: Sodium Row via NEON STAIR.",
       "short": "Card: Sodium Row"
     },
     {
       "zone": "sodium-row",
       "target": "sodium-tin-halo",
-      "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
+      "text": "Card: Vesper. Tin Halo. Far end.",
       "short": "Card: Tin Halo"
     },
     {
       "zone": "sodium-tin-halo",
       "target": "sodium-tin-halo",
-      "text": "Card: Vesper, at the Tin Halo. Far end of the street.",
-      "short": "Card: Tin Halo"
+      "text": "Card: Vesper, far end of the bar.",
+      "short": "Card: Vesper",
+      "counter": "vesper"
     }
   ],
   "hints": [
     {
       "id": "shift-runs",
       "text": "Shift with an arrow runs.",
+      "short": "Shift+↑↓←→ run",
       "zone": "vatside-clinics",
       "steps": 12,
       "seconds": 8
@@ -703,7 +758,216 @@
     {
       "id": "read-back",
       "text": "{scrollback} reads back what you missed.",
+      "short": "{scrollback} log",
       "zone": "vatside-clinics"
+    }
+  ],
+  "signs": [
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["armed", "punched"],
+      "heading": "YOU CAN STOP",
+      "lines": ["B return pistol", "{fire} fire  {target_next} target"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["armed"],
+      "heading": "PISTOL / LOAN",
+      "lines": ["{target_next} picks drone", "{fire} raise, wait 2s", "{fire} fire    B pass"]
+    },
+    {
+      "region": {"x": 36, "y": 14, "w": 4, "h": 5},
+      "when": ["issued"],
+      "focus": "to-clinics",
+      "heading": "TO THE TIN HALO",
+      "lines": ["{interact} to Clinic Row", "Across the Plaza", "Take the Neon Stair"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "copied"],
+      "after_tell": ["okafor", "finger"],
+      "heading": "YOUR SHEET",
+      "lines": ["Bea held on too.", "Q then J for copies", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "copied"],
+      "heading": "YOUR SHEET",
+      "ask": "Nurse Bea Okafor",
+      "lines": ["Ask Bea about it", "Q then J for copies", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "practice"],
+      "heading": "HALL JACK",
+      "lines": ["{jack} practice", "Read the sheet", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued", "personal"],
+      "heading": "YOUR RIG",
+      "lines": ["{jack} live city", "Practice by the §", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued"],
+      "focus": "Nurse Bea Okafor",
+      "heading": "THE WAY OUT",
+      "lines": ["{interact} ask Bea the way", "§ for practice", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["issued"],
+      "heading": "ON THE BAND",
+      "lines": ["Vesper, Tin Halo", "Clinic Row →", "§ for practice"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed", "practice"],
+      "focus": "wake-outfitter",
+      "heading": "YOUR RECORD",
+      "lines": ["{interact} read your record", "{jack} practice", "Full HP at signing"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed"],
+      "focus": "wake-outfitter",
+      "heading": "YOUR RECORD",
+      "lines": ["{interact} read your record", "Pick a body and name", "Full HP at signing"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed", "practice"],
+      "heading": "HALL JACK",
+      "lines": ["{jack} practice", "Name at the counter", "Full HP at signing"]
+    },
+    {
+      "region": {"x": 28, "y": 12, "w": 11, "h": 7},
+      "when": ["unnamed"],
+      "heading": "ISSUE",
+      "lines": ["Step up to §", "Try the Hall jack", "Or see the nurse"]
+    },
+    {
+      "region": {"x": 0, "y": 13, "w": 20, "h": 1},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 0, "y": 15, "w": 20, "h": 4},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["↑ to the gold stripe", "Then right to RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
+      "when": ["unnamed", "down"],
+      "heading": "DRONE DOWN",
+      "lines": ["Pistol returned.", "Full HP at signing", "→ Practice jack §"]
+    },
+    {
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
+      "when": ["unnamed", "passed"],
+      "heading": "PISTOL RETURNED",
+      "lines": ["Full HP at signing", "Walk right to §", "Try the Hall jack"]
+    },
+    {
+      "region": {"x": 0, "y": 14, "w": 20, "h": 1},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["→ through the door", "B passes the drone", "Name at far counter"]
+    },
+    {
+      "region": {"x": 20, "y": 12, "w": 10, "h": 7},
+      "when": ["unnamed"],
+      "heading": "THE RANGE",
+      "lines": ["Walk through →", "B passes the drone", "Name at far counter"]
+    },
+    {
+      "region": {"x": 5, "y": 5, "w": 3, "h": 3},
+      "when": ["unnamed"],
+      "focus": "gurney-rail",
+      "after_meeting": "bedside",
+      "heading": "FIRST STEPS",
+      "lines": ["{move} walk", "↓ Cards    → Desk", "Ask who names you"]
+    },
+    {
+      "region": {"x": 5, "y": 5, "w": 3, "h": 3},
+      "when": ["unnamed"],
+      "focus": "gurney-rail",
+      "heading": "FIRST STEPS",
+      "lines": ["{interact} feel the rail", "{move} walk", "↓ Cards    → Desk"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 11, "h": 8},
+      "when": ["cards"],
+      "heading": "FIRST STEPS",
+      "lines": ["{move} walk", "↓ Cards    → Desk", "{interact} at a vat   B back"]
+    },
+    {
+      "region": {"x": 11, "y": 4, "w": 1, "h": 3},
+      "when": ["unnamed"],
+      "focus": "vantongeren-desk",
+      "ask": "Dr. Ilse Vantongeren",
+      "heading": "AT THE DESK",
+      "lines": ["{interact} look in drawer", "→ Doctor at the end", "↓ to the gold stripe"]
+    },
+    {
+      "region": {"x": 15, "y": 0, "w": 5, "h": 13},
+      "when": ["unnamed"],
+      "heading": "PAST THE DESK",
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "← Desk and rack"]
+    },
+    {
+      "region": {"x": 11, "y": 5, "w": 4, "h": 3},
+      "when": ["unnamed"],
+      "heading": "AT THE DESK",
+      "focus": "Dr. Ilse Vantongeren",
+      "lines": ["{interact} ask the doctor", "↓ to the gold stripe", "Then right to RANGE"]
+    },
+    {
+      "region": {"x": 11, "y": 5, "w": 4, "h": 3},
+      "when": ["unnamed"],
+      "heading": "AT THE DESK",
+      "ask": "Dr. Ilse Vantongeren",
+      "lines": ["Look for glasses", "↓ to the gold stripe", "Then right to RANGE"]
+    },
+    {
+      "region": {"x": 11, "y": 0, "w": 4, "h": 5},
+      "when": ["unnamed"],
+      "heading": "ABOVE THE DESK",
+      "lines": ["↓ Doctor at desk", "↓ to the gold stripe", "Then right to RANGE"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 20, "h": 13},
+      "when": ["cards"],
+      "focus": "recruiter-cards",
+      "heading": "THE RACK",
+      "lines": ["{interact} read the cards", "Take one or pass", "↓ Gold line to RANGE"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 20, "h": 13},
+      "when": ["cards"],
+      "heading": "THE RACK",
+      "lines": ["Stand beside the $", "{interact} there to choose", "↓ Gold line to RANGE"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 20, "h": 13},
+      "when": ["unnamed"],
+      "heading": "TO THE RANGE",
+      "lines": ["↓ to the gold stripe", "Then right to RANGE", "Name at far counter"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["issued"],
+      "heading": "SODIUM ROW",
+      "lines": ["Ask for Vesper", "in the Tin Halo.", "Clinic Row →"]
+    },
+    {
+      "region": {"x": 0, "y": 0, "w": 40, "h": 20},
+      "when": ["unnamed"],
+      "heading": "THE RANGE",
+      "lines": ["Follow the gold line", "→ Through the door", "Name at far counter"]
     }
   ],
   "late_card": "The cards are still on the table. Nobody threw yours out."

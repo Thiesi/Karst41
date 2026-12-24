@@ -8,6 +8,15 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "ink",
+      "text": "How many did I owe when you came in? Six? I've stopped counting in front of people. They wait to see where they come.",
+      "when": [
+        "told quaye back",
+        "not_marked"
+      ],
+      "required": true
+    },
+    {
       "id": "wake",
       "text": "Ninety days is ninety days. The lease is a number, not a metaphor.",
       "when": [
@@ -21,6 +30,18 @@
       "when": [
         "first_meeting"
       ],
+      "required": true
+    },
+    {
+      "id": "back",
+      "text": "Real brass. Here, feel the weight. You see the scratches on the back of the badge? I keep count of the calls I owe a visit. Pencil? I'll mark yours.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "back-ask",
+      "text": "One for the woman by the lift. Two for the lad on the steps. Call three gets the weight of the lamp. Call four gets me out of breath. Marsh does a block on his own.",
+      "when": [],
       "required": true
     },
     {
@@ -38,6 +59,30 @@
       "hotkey": "j",
       "when": [
         "not_member_of wardens"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "i",
+      "label": "Show my Wardens card",
+      "asks": "I took your card. Can I see the badge?",
+      "ref": "back",
+      "when": [
+        "card wardens",
+        "not_told quaye back",
+        "not_marked"
+      ],
+      "invite": "Quaye turns a brass badge in one hand."
+    },
+    {
+      "kind": "ask",
+      "hotkey": "l",
+      "label": "Who gets the lamp?",
+      "asks": "You promised a lamp. Who gets the light?",
+      "ref": "back-ask",
+      "when": [
+        "told quaye back",
+        "not_marked"
       ]
     }
   ],

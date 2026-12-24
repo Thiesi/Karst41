@@ -13,7 +13,9 @@ import pytest
 
 from karst41.content.loader import load_content
 from karst41.content.validate import validate
+from karst41.door.cells import CellBuffer
 from karst41.door.model import Display
+from karst41.door.present import street
 from karst41.door.present.zone import screen_legend
 from karst41.server.clock import TICK_HZ
 from karst41.server.protocol import Frame
@@ -116,9 +118,11 @@ def test_the_street_door_draws_a_way_out_at_every_tier(info, content, width, hei
     terminal = FakeTerminal(width, height)
     terminal.write(model.render(now + 1)[0])
     body = model.body
-    from karst41.door.present.zone import origin
-    ox, oy = origin(body, model.layout)
-    x, y = ox + DOOR[0] - body['viewport']['x'], oy + DOOR[1] - body['viewport']['y']
+    plan = street.frame(CellBuffer(width, height), body, model.layout.viewport, model.paint)
+    ox, oy = plan.origin
+    x = ox + (DOOR[0] - body['viewport']['x']) * plan.pitch
+    y = oy + DOOR[1] - body['viewport']['y']
+    assert plan.area.x <= x < plan.area.right and plan.area.y <= y < plan.area.bottom
     assert terminal.screen_text().splitlines()[y][x] == '»'
     assert ('»', 'way out') in screen_legend(body)
     # S48c3c-2: the door object under the `»` is never named `+` as well.

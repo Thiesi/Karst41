@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "vat-tech",
+  "name": "Vat technician",
+  "title": "Sablier / transfer desk",
+  "faction": "sablier",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "where",
+      "text": "Straight up through that door. Middle of the trolley track in Hall Two. The glass with a light. You'll feel something tap.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "use",
+      "text": "We grow you here. In Wake Hall they ask your name. If the body gives out, you come back to us.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "feel",
+      "text": "Ask the company and it's a reflex. Ask me and I'll tell you to be gentle.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "recover",
+      "text": "Recovery hatch in Hall One. It'll check what you have. If you're short it can lend you a kit. Can't sell that on.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "how",
+      "text": "Everything you did counts. Some of your training rubs off. You pay for the body, even if you have to owe them.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "pulse",
+      "text": "I could pick yours out of a whole stack. Lift it up to the light. That line there. That's the other one trying to turn your way.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "reply",
+      "text": "Two knocks, then quiet? When I was small, somebody used to do that on a pipe. Woke me for school.",
+      "when": [
+        "told test-glass twice"
+      ],
+      "required": true
+    },
+    {
+      "id": "sound",
+      "text": "They took the tank up to Wake Hall. First time I've seen them send one up with the red light on. Fit for work, I suppose.",
+      "when": [
+        "told test-glass name"
+      ],
+      "required": true
+    },
+    {
+      "id": "steady",
+      "text": "Answer's on the roll. Clear as anything. Funny. You have to stop moving before you can feel it.",
+      "when": [
+        "told test-glass hold"
+      ],
+      "required": true
+    },
+    {
+      "id": "inside",
+      "text": "Put your ear to the glass too long, they catch the pulse in your jaw. That's how I used to pass my tanks.",
+      "when": [
+        "told test-glass palm"
+      ],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "You've got a new lid. Look up a little. Same eyes. I always check.",
+      "when": [
+        "reprinted"
+      ],
+      "required": true
+    },
+    {
+      "id": "live",
+      "text": "I watch the ones that don't move. If you'd put your hand on the test glass for me, I could get a reading.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "about",
+      "text": "Sample jar? That's a tooth. I keep it for when people tell me their new set fits.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Where's the test glass?",
+      "hotkey": "g",
+      "ref": "where",
+      "asks": "Where's the test glass?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Is this where I woke up?",
+      "hotkey": "u",
+      "ref": "use",
+      "asks": "Is this where I woke up?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Can they feel us?",
+      "hotkey": "f",
+      "ref": "feel",
+      "asks": "Can they feel us?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What if I come back empty?",
+      "hotkey": "r",
+      "ref": "recover",
+      "asks": "What if I come back empty?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How much of me gets out?",
+      "hotkey": "d",
+      "ref": "how",
+      "asks": "What do I lose?",
+      "when": [
+        "reprinted"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How did I do?",
+      "hotkey": "p",
+      "ref": "pulse",
+      "asks": "Did it work?",
+      "when": [
+        "told test-glass palm"
+      ]
+    }
+  ],
+  "barks": [
+    {
+      "text": "This shirt goes up to Wake Hall. These shoes come back.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Write the time down when the fingers open. Use the clock over the door.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Leave the glass clear where their face goes.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Got a name on this shirt already. Whose shift was it?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Count the beats with your hand flat. You'll feel two.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

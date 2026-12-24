@@ -3,6 +3,57 @@
   "id": "terraces-blocks",
   "name": "Block Street",
   "district": "The Terraces",
+  "charted": true,
+  "public": [
+    [
+      0,
+      0,
+      120,
+      21
+    ],
+    [
+      0,
+      21,
+      9,
+      3
+    ],
+    [
+      0,
+      24,
+      120,
+      16
+    ],
+    [
+      20,
+      21,
+      8,
+      3
+    ],
+    [
+      39,
+      21,
+      8,
+      3
+    ],
+    [
+      58,
+      21,
+      8,
+      3
+    ],
+    [
+      77,
+      21,
+      8,
+      3
+    ],
+    [
+      96,
+      21,
+      24,
+      3
+    ]
+  ],
   "safety": "contested",
   "sight_radius": 11,
   "spawn": [
@@ -125,7 +176,22 @@
       "kind": "vendor",
       "essential": false,
       "params": {
-        "name": "Letting office"
+        "name": "Letting office",
+        "placard": "A brass spring holds a slip. RENT DISPUTES. ASK IVEY. IF SHUT, TRY AGAIN. On the back in pencil. Get it in writing. Keep the carbon."
+      }
+    },
+    {
+      "id": "laundry-press",
+      "tile": [
+        49,
+        5
+      ],
+      "kind": "fixture",
+      "essential": false,
+      "params": {
+        "name": "Laundry press",
+        "inspect_verb": "look at",
+        "look": "A slip under the iron. BACK WHEN THE TOWELS ARE UP. TRY THE LINE BY C. A yellow stitch holds it down."
       }
     },
     {
@@ -138,7 +204,9 @@
       "essential": false,
       "params": {
         "name": "Corner grocer",
-        "inspect_verb": "look at"
+        "inspect_verb": "look at",
+        "vendor": "terraces-fruit",
+        "order": "Order a slice"
       }
     },
     {
@@ -420,14 +488,14 @@
     {
       "id": "resident",
       "npc": "npc-resident",
-      "count": 7,
+      "count": 2,
       "respawn_seconds": 60,
       "condition": "always",
       "region": {
         "x": 5,
-        "y": 3,
-        "w": 22,
-        "h": 2
+        "y": 2,
+        "w": 23,
+        "h": 4
       }
     },
     {
@@ -436,12 +504,11 @@
       "count": 1,
       "respawn_seconds": 60,
       "condition": "always",
-      "region": {
-        "x": 103,
-        "y": 9,
-        "w": 1,
-        "h": 1
-      }
+      "posts": [
+        {
+          "tile": [102, 9]
+        }
+      ]
     },
     {
       "id": "cast-marsh",
@@ -502,7 +569,97 @@
           "seated": true
         }
       ]
+    },
+    {
+      "id": "residents-plaza",
+      "npc": "npc-resident",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 35,
+        "y": 1,
+        "w": 16,
+        "h": 5
+      }
+    },
+    {
+      "id": "residents-eat",
+      "npc": "npc-resident",
+      "count": 2,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 85,
+        "y": 27,
+        "w": 11,
+        "h": 4
+      }
+    },
+    {
+      "id": "residents-vat",
+      "npc": "npc-resident",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "region": {
+        "x": 71,
+        "y": 1,
+        "w": 16,
+        "h": 4
+      }
+    },
+    {
+      "id": "line",
+      "npc": "npc-mender",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [
+            49,
+            6
+          ],
+          "seated": true
+        }
+      ],
+      "visits": [
+        {
+          "tile": [
+            56,
+            6
+          ],
+          "kind": "counter"
+        },
+        {
+          "tile": [
+            62,
+            8
+          ],
+          "kind": "doorway"
+        },
+        {
+          "tile": [
+            41,
+            6
+          ],
+          "kind": "table"
+        }
+      ]
+    },
+    {
+      "id": "grocer",
+      "npc": "npc-grocer",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "tile": [
+        95,
+        29
+      ]
     }
   ],
-  "sector": "lat-terraces"
+  "sector": "lat-terraces",
+  "moving_budget": 1
 }

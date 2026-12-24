@@ -11,7 +11,7 @@ from typing import Any
 
 from karst41.content.schema import FORECAST_LINES, Bark, DialogueLine, DialogueNode, Offer
 from karst41.server.clock import TICK_HZ
-from karst41.server.rules.character import signatory
+from karst41.server.rules.character import UNREAD, signatory
 
 BARK_RADIUS = 6  # Game 13.4: nearby audience, measured by the adapter.
 DEFAULT_BARK_SECONDS = 90  # Game 13.4; content can specify its own interval.
@@ -37,6 +37,10 @@ class Facts:
     items: frozenset[str] = frozenset()
     contracts: Mapping[str, int] = field(default_factory=dict)
     completed: frozenset[str] = frozenset()
+    awaiting_pay: frozenset[str] = frozenset()
+    copies: frozenset[str] = frozenset()
+    inscriptions: Mapping[str, str] = field(default_factory=dict)
+    told: Mapping[str, Collection[str]] = field(default_factory=dict)
     evidence: frozenset[str] = frozenset()
     receipts: frozenset[str] = frozenset()
     services: Mapping[str, str] = field(default_factory=dict)
@@ -52,8 +56,17 @@ class Facts:
     """#369: bought or lifted the city forecast at least once (`progress['forecast_got']`)."""
     recent_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> when anyone's latest run of it ended, only within the recent window."""
+    hurt: bool = False
+    reprinted: bool = False
+    shipped: bool = False
+    card: str = ""
+    plate: str = ""
+    """Committed words the caller can see on a local sign, with no identity."""
     heard_runs: Mapping[str, float] = field(default_factory=dict)
     """#350 4e: core -> the end time of the run whose "anyone" line this caller heard."""
+    no_share: frozenset[str] = frozenset()
+    orders: Mapping[str, str] = field(default_factory=dict)
+    """Giver's copy behind a stage greeting. Server only, never on a page."""
 
 
 def visit_cap(talker: Talker) -> int:
@@ -71,8 +84,24 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
     name, *args = text.split()
     if name == 'first_meeting':
         return talker.id not in facts.met
+    if name in ('met', 'not_met'):
+        return (args[0] in facts.met) == (name == 'met')
     if name in ('grade_below', 'grade_at_least'):
         return facts.grade < int(args[0]) if name == 'grade_below' else facts.grade >= int(args[0])
+    if name == 'hurt':
+        return facts.hurt
+    if name == 'shipped':
+        return facts.shipped
+    if name == 'sign_reads':
+        return facts.plate == args[0].replace('_', ' ')
+    if name == 'card':
+        return facts.card == args[0]
+    if name == 'reprinted':
+        return facts.reprinted
+    if name in ('unnamed', 'named'):
+        # Before the record is read. A named caller can still be a
+        # Wake for the full ninety days of the lease (bible 8.1).
+        return (facts.archetype == UNREAD) == (name == 'unnamed')
     if name == 'is_wake':
         return not facts.legal
     if name in ('standing_below', 'standing_at_least'):
@@ -90,6 +119,16 @@ def condition(text: str, talker: Talker | None, facts: Facts) -> bool:
         return facts.contracts.get(args[0]) == int(args[1])
     if name == 'completed_contract':
         return args[0] in facts.completed
+    if name == 'finished_contract':
+        return args[0] in facts.awaiting_pay or args[0] in facts.completed
+    if name == 'no_share':
+        return args[0] in facts.no_share
+    if name == 'copied':
+        return f'copy:{args[0]}:{args[1]}' in facts.copies
+    if name in ('told', 'not_told'):
+        return (args[1] in facts.told.get(args[0], ())) == (name == 'told')
+    if name == 'wrote':
+        return args[0] in facts.completed and facts.inscriptions.get(args[0]) == args[1]
     if name == 'has_item':
         return args[0] in facts.items
     if name == 'season_stage':
@@ -140,7 +179,7 @@ def matches(conditions: tuple[str, ...], talker: Talker | None, facts: Facts) ->
 
 def evaluate(talker: Talker, facts: Facts, rng: Random) -> DialogueLine:
     """First eligible line, with optional opposing voice weighting only."""
-    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    answers = {offer.ref for offer in talker.offers if offer.kind in ('ask', 'tell')}
     if any(offer.kind == 'forecast' for offer in talker.offers):
         answers |= set(FORECAST_LINES)  # #316: her sale lines answer the offer only.
     for line in talker.lines:
@@ -164,7 +203,7 @@ def page_line(talker: Talker, facts: Facts) -> DialogueLine | None:
     were heard (terminal UI 2.4 item 5: "a line you haven't heard from them
     yet").
     """
-    answers = {offer.ref for offer in talker.offers if offer.kind == 'ask'}
+    answers = {offer.ref for offer in talker.offers if offer.kind in ('ask', 'tell')}
     if any(offer.kind == 'forecast' for offer in talker.offers):
         answers |= set(FORECAST_LINES)
     return next((line for line in talker.lines
@@ -195,8 +234,8 @@ def runs_used(line: DialogueLine) -> tuple[tuple[str, str], ...]:
     return tuple(used)
 
 
-def eligible_offers(talker: Talker, facts: Facts) -> tuple[Offer, ...]:
-    return tuple(offer for offer in talker.offers if matches(offer.when, talker, facts))
+def eligible_offers(talker: Talker, facts: Facts, topic: str = "") -> tuple[Offer, ...]:
+    return tuple(offer for offer in talker.offers if offer.follow == topic and matches(offer.when, talker, facts))
 
 
 @dataclass
@@ -204,6 +243,16 @@ class BarkScheduler:
     """Per-talker deadlines; ticking or inspecting alone never emits text."""
 
     next_due: dict[str, int] = field(default_factory=dict)
+    recent: dict[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def heard(self, talker: Talker, bark: Bark) -> None:
+        """Remember a public line once for this pool of speakers. A burst
+        of unheard choices must not displace the line people actually heard.
+        """
+        if len(talker.barks) > 1:
+            previous = self.recent.get(talker.id, ())
+            self.recent[talker.id] = (bark.text, *previous[:1])
+
 
     def choose(self, talker: Talker, tick: int, rng: Random, *,
                nearby: bool, interacting: bool, key: str | None = None) -> Bark | None:
@@ -212,6 +261,13 @@ class BarkScheduler:
         if (not nearby or interacting or not talker.barks
                 or tick < self.next_due.get(key, 0)):
             return None
-        bark = rng.choices(talker.barks, weights=[b.weight for b in talker.barks], k=1)[0]
+        pool = talker.barks
+        recent = self.recent.get(talker.id)
+        if recent and all(b.weight == pool[0].weight for b in pool):
+            # One choice for everyone in earshot. Leave deliberate biases
+            # alone. An equally likely chorus can take turns.
+            other = tuple(b for b in pool if b.text not in recent)
+            pool = other or tuple(b for b in pool if b.text != recent[0]) or pool
+        bark = rng.choices(pool, weights=[b.weight for b in pool], k=1)[0]
         self.next_due[key] = tick+bark.min_interval_seconds*TICK_HZ
         return bark

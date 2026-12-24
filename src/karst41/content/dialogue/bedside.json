@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "id": "bedside",
+  "name": "Gurney rail",
+  "title": "Wake Hall",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "view",
+      "text": "You bring an eye down to the height of the pillow. A little higher and you get the lamp. Down here you can see clean over the roofs.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "speak",
+      "text": "You turn the little mirror on the rail. There's your mouth. On the second try you start to smile before the sound comes out.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "piece",
+      "text": "You guide their finger across the glass. It stops at a gap in the Ring. 'Can they see us?' You bend closer. 'The lights. Can they see us?'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "echo",
+      "text": "Two syllables, almost too faint to hear. You say them back. 'Again.' You do. This time they turn towards you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "You hum it into the pillow. The hand in yours comes down on the rail. Then you feel it, light as a pulse. A second tap.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "wait",
+      "text": "A voice through the curtain. 'Bea. Your tea.' The woman with the glove says, 'Let it go cold.' The other pulse slows. Yours follows.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "inside",
+      "text": "SABLIER. LEASE OF LABOUR. 90 DAYS. In the box marked NAME, four little dashes. You can read. You didn't know that until now.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "voice",
+      "text": "'Ah,' she says. 'That's a start.' The next sound you make surprises both of you. It's a laugh.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "release",
+      "text": "The first finger opens easily. The next one needs help. You see a little white half moon in the pad of her finger. Your nail.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "read",
+      "text": "You've got a name on the band now. Under the glue you can still feel the ridges of the old number.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "steady",
+      "text": "You tell them. Their head turns towards the sound. A hand closes round your finger. Someone puts a hot cup in your other hand.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "cold",
+      "text": "A voice you know says, 'That's right.' The grip on your hand tightens. You begin to tell them what you can see from here.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "impression",
+      "text": "You turn your hand over. There, just before the pad of the finger, a little white moon.",
+      "when": [
+        "told bedside steady"
+      ],
+      "required": true
+    },
+    {
+      "id": "ready",
+      "text": "A trolley wheel catches on the joint. The brake goes on. There's a space at the head of the bed behind the green screen. Room for two hands.",
+      "when": [
+        "told okafor ask-copy",
+        "not_told bedside steady"
+      ],
+      "required": true
+    },
+    {
+      "id": "fresh",
+      "text": "You touch the rail. The moment before you opened your eyes comes back. A finger in a thin blue glove. Your hand shut round it. Two pulses.",
+      "when": [
+        "unnamed"
+      ],
+      "required": true
+    },
+    {
+      "id": "remember",
+      "text": "They've changed the sheet. There's a dent in the rail just where your thumb goes.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Hold on",
+      "hotkey": "h",
+      "ref": "wait",
+      "asks": "Wait.",
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Turn your wrist over",
+      "hotkey": "t",
+      "ref": "inside",
+      "asks": "Sablier?",
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Try your voice",
+      "hotkey": "v",
+      "ref": "voice",
+      "asks": "Ah.",
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Open your hand",
+      "hotkey": "o",
+      "ref": "release",
+      "asks": "I can do it.",
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Look for the number",
+      "hotkey": "m",
+      "ref": "read",
+      "asks": "This was my bed.",
+      "when": [
+        "named"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Take the weight. Say your name",
+      "hotkey": "s",
+      "ref": "steady",
+      "asks": "Easy. I've got you.",
+      "when": [
+        "named",
+        "told okafor ask-copy",
+        "not_told bedside steady"
+      ],
+      "keepsake": {
+        "title": "The other side of the bed",
+        "picture": "scene-next-hand",
+        "caption": "A print for you this time. FIRST RESPONSE. Underneath, in your own hand, WOULD NOT LET GO."
+      }
+    },
+    {
+      "kind": "ask",
+      "label": "Look up from the pillow",
+      "hotkey": "g",
+      "ref": "view",
+      "asks": "What would I have seen?",
+      "when": [
+        "named",
+        "told vantongeren glint",
+        "not_told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Try your name twice",
+      "hotkey": "r",
+      "ref": "speak",
+      "asks": "My turn.",
+      "when": [
+        "named",
+        "told vantongeren twice",
+        "not_told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Point out the Ring",
+      "hotkey": "p",
+      "ref": "piece",
+      "asks": "Those little lights are pieces of things. Here. Follow my hand.",
+      "when": [
+        "named",
+        "told vantongeren glint",
+        "told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask what to call them",
+      "hotkey": "n",
+      "ref": "echo",
+      "asks": "We can try one. Just to hear what it sounds like.",
+      "when": [
+        "named",
+        "told vantongeren twice",
+        "told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Answer through the curtain",
+      "hotkey": "c",
+      "ref": "cold",
+      "asks": "Let it go cold.",
+      "when": [
+        "told bedside steady"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "a",
+      "label": "Give them the tune",
+      "ref": "again",
+      "asks": "I know one. Tell me when you've had enough.",
+      "when": [
+        "told ward-line listen",
+        "told bedside steady"
+      ]
+    }
+  ],
+  "barks": []
+}

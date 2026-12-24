@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "scene-glass-note",
+  "inks": {
+    ".": [0, 232, "#090915"],
+    ",": [0, 235, "#202133"],
+    "-": [1, 52, "#411b28"],
+    "P": [13, 199, "#ff3bbb"],
+    "H": [15, 229, "#fff0a8"],
+    "r": [1, 124, "#ad1526"],
+    "R": [9, 203, "#ff5f5f"],
+    "w": [7, 180, "#dcad77"],
+    "B": [8, 239, "#515462"],
+    "b": [7, 109, "#77a6b0"],
+    "X": [15, 231, "#fffceb"]
+  },
+  "rows": [
+    ".,Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,,.",
+    ".,B,,.............BB....BB..........BB..BB.............................................,B,,.",
+    ".,bb,.............BB....BB..........BB..BB.............................................,bb,.",
+    ".,B,,...........--------BB......--------BB.............................................,B,,.",
+    ".,B,,..........-PRPRPRPR-B.....-PRPRPRPR-B.........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PRPRPRPR--.....-PRPRPRPR--..........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PR------PR-....-PR------PR-........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PR-....-PR-....-PR-....-PR-.........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PR-....-PR-....-PR-....-PR-........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PR------PR-....-PR------PR-.........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PRPRPRPR--.....-PRPRPRPR--.........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PRPRPRPR-......-PRPRPRPR-...........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PR--PR--.......-PR--PR--...........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PR--PR--.......-PR--PR--............HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PR-.--PR-......-PR-.--PR-..........wHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHw...,B,,.",
+    ".,B,,..........-PR-..-PR--.....-PR-..-PR--..........HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH....,B,,.",
+    ".,B,,..........-PR-...--PR-....-PR-...--PR-........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...,B,,.",
+    ".,B,,..........-PR-....-PR-....-PR-....-PR-........wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...,B,,.",
+    ".,B,,...........--......--......--......--.............................................,B,,.",
+    ".,B,,..................................................................................,B,,.",
+    ".,bb,.........rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr.........................................,bb,.",
+    ".,B,,..................................................................................,B,,.",
+    ".,B,,rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr,,,,.",
+    ".,B,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,."
+  ],
+  "small": [
+    ".,Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,,.",
+    ".,B,,..----B...----B...................................,B,,.",
+    ".,bb,.-RRRR-..-RRRR-......wHHHHHHHHHHHHHHHHHHHHHHHHHw..,bb,.",
+    ".,B,,.-R---R-.-R---R-......HHHHHHHHHHHHHHHHHHHHHHHHH...,B,,.",
+    ".,B,,.-R---R-.-R---R-.....wHHHHHHHHHHHHHHHHHHHHHHHHHw..,B,,.",
+    ".,B,,.-RRRR-..-RRRR-.......HHHHHHHHHHHHHHHHHHHHHHHHH...,B,,.",
+    ".,B,,.-R-R-...-R-R-.......wHHHHHHHHHHHHHHHHHHHHHHHHHw..,B,,.",
+    ".,B,,.-R--R-..-R--R-.......HHHHHHHHHHHHHHHHHHHHHHHHH...,B,,.",
+    ".,bb,.-R-.-R-.-R-.-R-.....wwwwwwwwwwwwwwwwwwwwwwwwwww..,bb,.",
+    ".,B,,..-...-...-...-...................................,B,,.",
+    ".,B,,rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr,,,,.",
+    ".,B,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,."
+  ],
+  "lettering": [
+    [61,3," SPARE PARTS ",".","H"],
+    [56,5,"  R      R     /    2  ",".","H"],
+    [59,6,"  STORAGE PAID  ","X","r"]
+  ],
+  "small_lettering": [
+    [33,1," SPARE PARTS ",".","H"],
+    [31,3,"  STORAGE PAID  ","X","r"]
+  ]
+}

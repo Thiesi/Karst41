@@ -126,6 +126,13 @@ def test_objective_recorded_is_marked_on_a_real_stage(job_game):
     game.frames_for(client)
     owner.actions.perform(client.session, iid, owner.state.engine.instances[iid].stages[0].targets[0])
     game.commit_commerce()
+    line = 'No fault, says the service slip. A foil strip of pills glints through the grille.'
+    from karst41.server.paced import reading_ticks
+    first = game.frames_for(client)
+    assert any(msg['text'] == line and msg['kind'] == 'place'
+               for f in first if f.type == 'log' for msg in f.data['lines'])
+    assert not any(f.type == 'toast' and f.data['text'] == 'Objective recorded.' for f in first)
+    game.step(reading_ticks(line) + 1)
     recorded = [t for t in toasts(game, client) if t['text'] == 'Objective recorded.']
     assert recorded and all(t.get('kind') == 'confirmation' for t in recorded)
 
@@ -146,3 +153,113 @@ def test_every_toast_a_live_session_sends_passes_the_doors_protocol(job_game):
     assert {f.data.get('kind') for f in sent} == {'notice', 'confirmation', None}
     for frame in sent:
         validate('toast', dict(frame.data), 'server')
+
+
+@pytest.mark.parametrize('size', [(80, 24), (132, 50)])
+def test_2_5_one_entry_per_reply_even_when_the_same_thing_happens_twice(job_game, size) -> None:
+    game, client = job_game
+    owner, pid = game.core.contracts, client.session.player_id
+    model = display(owner.content, *size)
+    zone(owner.content, model, *size)
+    for _ in range(2):
+        owner.log(pid, CONFIRMED['text'], confirmation=True)
+    sent = [f for f in game.frames_for(client) if f.type in ('log', 'toast')]
+    assert [f.type for f in sent] == ['log', 'toast', 'log', 'toast']
+    for frame in sent:
+        validate(frame.type, frame.data, 'server')
+        if frame.type == 'toast':
+            assert frame.data['logged'] is True and frame.data['kind'] == 'confirmation'
+        model.receive(frame, 1)
+    assert model.toast and model.toast[0] == CONFIRMED['text']
+    assert len(model.logs) == len({line['id'] for line in model.logs}) == 2
+    assert all(line['channel'] == 'zone' for line in model.logs)
+    model.update(4.1, 5.1)
+    model.key('ctrl-p', 5.2)
+    model.render(5.3)
+    screen = model.previous.screen_text()
+    rows = screen.splitlines()
+    history = '\n'.join(rows[model.layout.viewport.y:model.layout.viewport.bottom])
+    live = '\n'.join(rows[model.layout.log.y:model.layout.log.bottom])
+    assert 'SCROLLBACK' in history and history.count('[zone] ' + CONFIRMED['text']) == 2
+    assert live.count(CONFIRMED['text']) == 1 and '(x2)' in live
+    # Reconnect keeps both real replies and cannot append a duplicate.
+    model.receive(Frame('log', {'lines': list(client.session.log_ring)[-2:], 'replay': True}), 6)
+    assert len(model.logs) == 2
+
+
+def test_2_5_orphan_warnings_and_standalone_confirmations_keep_their_own_entry(content: Any) -> None:
+    with pytest.raises(ProtocolError):
+        validate('toast', {**CONFIRMED, 'logged': 'true'}, 'server')
+    model = display(content)
+    zone(content, model)
+    paired = {**CONFIRMED, 'logged': True}
+    model.receive(Frame('toast', paired), 1)
+    assert len(model.logs) == 1 and model.logs[-1]['kind'] == 'notice'
+    for i, (banner, kind, text, count) in enumerate((
+        (paired, 'system', 'Something else.', 2),
+        (paired, 'speech', CONFIRMED['text'], 2),
+        (CONFIRMED, 'system', CONFIRMED['text'], 2),
+        (paired, 'reward', CONFIRMED['text'], 1),
+        ({**paired, 'price': True, 'kind': 'notice'}, 'system', CONFIRMED['text'], 2),
+    )):
+        before = len(model.logs)
+        line = {'text': text, 'kind': kind, 'channel': 'system', 'id': str(i), 'role': 'chan_sys',
+                'at': '2025-11-02T00:00:00+00:00'}
+        model.update(10., 20 + i * 10)
+        model.receive(Frame('log', {'lines': [line]}), 20 + i * 10)
+        model.receive(Frame('toast', banner), 20 + i * 10)
+        assert len(model.logs) == before + count
+
+
+@pytest.mark.parametrize('size', [(80, 24), (120, 36), (132, 50)])
+def test_2_5_the_last_confirmation_does_not_cover_a_signature_or_the_pen(size: tuple[int, int]) -> None:
+    from tests.presentation.test_crew_paper import Table
+
+    tree = load_content(Path(__file__).parents[2]/'src/karst41/content')
+    t = Table(tree, 3, False)
+    t.one.caps.update(width=size[0], height=size[1])
+    t.key(t.one, 'a', 'y')
+    assert t.game.commit_commerce()
+    iid = next(i for i, job in t.owner.state.engine.instances.items() if job.state == 'active')
+    t.complete(iid, t.pa)
+    t.key(t.one, 't')
+    model = display(tree, *size)
+    model.paint.pictures.sources = tree.pictures
+    t.game.frames_for(t.a)
+    t.owner.log(t.pa, 'Contract complete. Turn it in to get paid.', confirmation=True)
+    for rev, field, key in [(1, 'signature', 'y turn in'), (2, 'receipt', 'p pen')]:
+        if rev == 2:
+            t.key(t.one, 'y')
+            assert t.game.commit_commerce()
+        for frame in t.game.frames_for(t.a):
+            if frame.type in ('log', 'toast'):
+                model.receive(frame, 1 + rev)
+        page = t.board(t.one)
+        assert page[field]
+        model.receive(Frame('view', {'rev': rev, 'kind': 'menu', 'body': page}), 1 + rev)
+        model.render(1.1 + rev)
+        text = model.previous.screen_text()
+        assert key in text and 'Esc/B' in text and model.notice_header, text
+        assert model.toast and not model.notice_hold
+        assert model.toast[0].startswith('Contract complete.' if rev == 1 else 'Contract settled:')
+        if rev == 2:
+            assert 'Turn it in' not in text.splitlines()[0] and 'Paid:' in text
+    assert len(model.logs) == 2
+    model.update(4.1, 7.1)
+    assert model.toast is None
+
+
+def test_2_5_the_second_worker_gets_time_to_read_an_unexpected_wage() -> None:
+    from tests.presentation.test_crew_paper import Table
+
+    t = Table(load_content(Path(__file__).parents[2]/'src/karst41/content'))
+    iid = t.start()
+    t.complete(iid, t.pa, t.pb)
+    for client in (t.a, t.b):
+        t.game.frames_for(client)
+    t.key(t.one, 't', 'y')
+    assert t.game.commit_commerce()
+    for client in (t.a, t.b):
+        wage, = [f for f in toasts(t.game, client) if f['text'].startswith('Contract settled:')]
+        assert wage['logged'] is True
+        assert (wage.get('kind') == 'confirmation') == (client is t.a)

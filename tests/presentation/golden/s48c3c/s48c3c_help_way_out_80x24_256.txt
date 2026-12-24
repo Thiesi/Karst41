@@ -1,24 +1,24 @@
-╔═HELP═POCKET════════════════════════════════════════════════════════Noor══════╗
-║ HELP                                                                         ║
-║ THIS SCREEN                                                                  ║
-║ ↑↓←→ walk  Shift-arrows run  Tab target next  F fire / attack  E interact    ║
-║ J jack in/out  M map  P character  Q contracts  Ctrl-P log scrollback        ║
-║ ? help  Ctrl-X leave door                                                    ║
+╔═HELP═POCKET════════════════════════════════════════════════════No. 0001══════╗
+║ THIS SCREEN   Wake Hall               KEYS                                   ║
+║ @  you                                ↑↓←→          walk one step            ║
+║ │║═╚╗╟↓→  painted line                Shift-arrows  run                      ║
+║ »  way out                            E             talk or use nearby       ║
+║ §  terminal                           ,             look at people           ║
+║ █  wall                               =             switch floor plan        ║
+║ ☻  Nurse Bea Okafor                   J             jack in or out           ║
+║ $  desk, table or counter             P             band, K keys/colour      ║
+║ ☻  Wake Outfitter                     Ctrl-P        read the log             ║
 ║                                                                              ║
-║ In view                                                                      ║
-║ @  you                                                                       ║
-║ │─└┐  painted line                                                           ║
-║ »  way out                                                                   ║
-║ §  terminal                                                                  ║
-║ █  wall                                                                      ║
-║ ☻  Nurse Bea Okafor                                                          ║
-║ +2 more                                                                      ║
 ║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║ Step up to §    Try the Hall jack    Or see the nurse                        ║
+║ POCKET  Safe ground. Watch the safety word as you leave.                     ║
 ║ day 1/90  Under lease: day 1 of 90. No renting or joining yet                ║
-║ Page 1/10  PgUp/PgDn  Esc back                                               ║
+║ Page 1/11   PgDn  Getting around                                             ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
 ║» You wake on a gurney under a number.                                        ║
 ║" Dr. Ilse Vantongeren: Open your eyes slowly. The light's cheap and it stays ║
 ║  on.                                                                         ║
-║? help  E go to Clinic Row  Tab target  F fire  X weapon  1-5 quick           ║
+║PgUp/PgDn pages    Esc/B back    Ctrl-X leave                                 ║
 ╚══════════════════════════════════════════════════════════════════════════════

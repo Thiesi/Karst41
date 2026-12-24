@@ -7,10 +7,54 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "third",
+      "text": "See? Three cups on the shelf now. Upside down for the dust.",
+      "when": ["told stairwell-c-oduya three"],
+      "required": true
+    },
+    {
+      "id": "wash",
+      "text": "Yours is the blue one. Turn it round. There's a chip on this side.",
+      "when": ["told stairwell-c-oduya kettle"],
+      "required": true
+    },
+    {
+      "id": "signature",
+      "text": "Oh, there you are. You can take the coat off. I did.",
+      "when": [
+        "told stairwell-c-oduya ask-copy"
+      ],
+      "required": true
+    },
+    {
+      "id": "petal",
+      "text": "See the little flower? I cut the petals out of the paper my pills come in. I used to do whole gardens.",
+      "when": [
+        "told stairwell-c-oduya paid-up"
+      ],
+      "required": true
+    },
+    {
       "id": "oduya-drones-done",
       "text": "No notices this morning. I'd frame the quiet if I could.",
       "when": [
         "completed_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "waiting",
+      "text": "There. Hear that? That's the catch on my door. I can leave the door on the catch again.",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "tick",
+      "text": "Wait a minute. When the lift stops here, count to three. If you hear a little tick, that's another notice.",
+      "when": [
+        "contract_stage vesper-night-drones 0"
       ],
       "required": true
     },
@@ -55,12 +99,177 @@
       "required": true
     },
     {
+      "id": "ask-pills",
+      "text": "Everything. Work boots. Someone's lunch. My pills in a strip of silver paper. If you wonder why I sit so close, that's why.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-bag",
+      "text": "It said FINAL. First one, I laughed. Second, I rang the office. By the fourth you think, well, the coat can go in the bag.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-copy",
+      "text": "Here. That's the first time in years I've had to write it without a number after it. Two knocks and a pause if it's you. I'll put the water on.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "kettle",
+      "text": "I'll move the bag. Here. The blue one's yours. Mind the chip. I used to knock like that on the test glass on Vat Row. Sometimes they knock back.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "three",
+      "text": "Three? In our house that meant I'm bringing somebody. I'll need another cup.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-quiet",
+      "text": "I might take a nap. For weeks I've done it in the chair, coat on. Think of it. Both shoes off.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "after-hatch",
+      "text": "The water in the wall. It runs down behind my bed. I'd forgotten. Three doors up, somebody's putting the bath on.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "paid-up",
+      "text": "Hold the corners. I'll do the paste. Oh, look at that. I could put a flower in that zero.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "loop",
+      "text": "Here, let me put my finger through. Feel how light it is now? We do that on the stairs. Saves the other person having to ask.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "oduya-default",
       "text": "My pills are behind that hatch. Third week. The super says there's no fault.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Show her the loop",
+      "hotkey": "s",
+      "asks": "There's a loop tucked in here. What's it for?",
+      "ref": "loop",
+      "when": [
+        "contract_stage vesper-first-thing 3",
+        "has_item story_stuck_door_package",
+        "not_told stairwell-c-oduya loop"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the silver packet",
+      "hotkey": "p",
+      "ref": "ask-pills",
+      "asks": "What comes through this hatch?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the good coat",
+      "hotkey": "f",
+      "ref": "ask-bag",
+      "asks": "Did you really start packing?",
+      "when": [
+        "has_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Offer the pen",
+      "hotkey": "m",
+      "ref": "ask-copy",
+      "invite": "Your neighbour. Offer her the pen.",
+      "asks": "I'm somebody's neighbour. Will you put your name under mine?",
+      "when": [
+        "wrote vesper-night-drones neighbour",
+        "not_told stairwell-c-oduya ask-copy"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Knock twice on the rail",
+      "hotkey": "k",
+      "ref": "kettle",
+      "invite": "Two knocks and a pause if it's you.",
+      "asks": "Two knocks. A pause.",
+      "when": [
+        "told stairwell-c-oduya ask-copy",
+        "not_told stairwell-c-oduya kettle"
+      ],
+      "keepsake": {
+        "title": "A place on the stairs",
+        "picture": "scene-second-cup",
+        "caption": "You put the blue cup down on your copy. When you pick it up there's a ring through both signatures. Two knocks and a pause on Vat Row."
+      }
+    },
+    {
+      "kind": "tell",
+      "label": "Tell her about the three knocks",
+      "hotkey": "r",
+      "ref": "three",
+      "invite": "Tell her what came back.",
+      "asks": "I tried your knock on Vat Row. They sent three back.",
+      "when": [
+        "told stairwell-c-oduya kettle",
+        "told test-glass twice",
+        "not_told stairwell-c-oduya three"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "w",
+      "label": "Give her Ivey's copy",
+      "ref": "paid-up",
+      "invite": "You have her copy from the office.",
+      "asks": "You paid every month. Here it is in writing.",
+      "when": [
+        "told ivey copy",
+        "not_told stairwell-c-oduya paid-up"
+      ],
+      "keepsake": {
+        "picture": "scene-pinned",
+        "title": "In the zero",
+        "caption": "There's a little paste left on your thumb. You find a sliver of silver paper stuck to it. The bit between two petals."
+      }
+    },
+    {
+      "kind": "ask",
+      "label": "What will you do now?",
+      "hotkey": "t",
+      "ref": "ask-quiet",
+      "asks": "What will you do with the quiet?",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Listen with her",
+      "hotkey": "h",
+      "ref": "after-hatch",
+      "invite": "Listen to the quiet with her.",
+      "asks": "What do you hear now?",
+      "when": [
+        "finished_contract vesper-night-drones"
+      ]
+    }
+  ],
   "barks": []
 }

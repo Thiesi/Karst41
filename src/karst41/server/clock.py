@@ -23,6 +23,10 @@ class RealClock:
     def now_tick(self) -> int:
         return int((time.monotonic() - self.started) * TICK_HZ)
 
+    def until_tick(self, tick: int) -> float:
+        """I/O only. Use exactly the epoch and rate of now_tick."""
+        return max(0.0, tick / TICK_HZ - (time.monotonic() - self.started))
+
     def now_utc(self) -> datetime:
         return datetime.now(timezone.utc)
 

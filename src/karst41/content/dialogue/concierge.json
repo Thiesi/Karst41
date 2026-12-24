@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "concierge",
+  "name": "Lobby concierge",
+  "title": "Keys and letters",
+  "faction": null,
+  "terminal": true,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "rent",
+      "text": "Nothing to let. Grade five to sign, or wait till they put you on the roll. Take a square on the quilt, though. Nobody asks.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "lift",
+      "text": "Hear that? Rattle. Clunk. You could count every floor by it. And then there's one that just breathes.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "bag",
+      "text": "Leave it in the cage. Upstairs the weight bell comes on. By the time the boy brings it down, the sack's empty.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "quilt",
+      "text": "Everybody. Over the mailboxes below the lift. The whole block can see it. Use the colour that says what you mean.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "call",
+      "text": "A girl from the laundry. Dropped off a parcel of old cuffs. Says to tell you yours is holding.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "keys",
+      "text": "One for the desk. One for the bell. One for all five. That's the one I take to bed.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "copy",
+      "text": "Mrs. Oduya sent down for two cups. I put out three. She gave me the look.",
+      "when": [
+        "told stairwell-c-oduya ask-copy"
+      ],
+      "required": true
+    },
+    {
+      "id": "here",
+      "text": "Welcome home. What? I can say it even if the lease office won't.",
+      "when": [
+        "told mailbox-quilt home"
+      ],
+      "required": true
+    },
+    {
+      "id": "safe",
+      "text": "You on the early tram, then? I'll get the chain off.",
+      "when": [
+        "told mailbox-quilt safe"
+      ],
+      "required": true
+    },
+    {
+      "id": "late",
+      "text": "Someone waiting for you? That'll be one too many. Fill the space. Go.",
+      "when": [
+        "told mailbox-quilt wait"
+      ],
+      "required": true
+    },
+    {
+      "id": "eye",
+      "text": "Watching the lift? You should see the mail for that floor. Comes down in a sack.",
+      "when": [
+        "told concierge lift"
+      ],
+      "required": true
+    },
+    {
+      "id": "intro",
+      "text": "Wait. Let me look. All right. Now if anybody comes asking for you I'll know which one you are.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "Just the one way out. By the first block. Yes, even if you came in by the fifth.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Could I live here?",
+      "hotkey": "d",
+      "ref": "rent",
+      "asks": "Could I live here?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "What's between 15 and 17?",
+      "hotkey": "l",
+      "ref": "lift",
+      "asks": "Why the blank on the lift?",
+      "when": [
+        "not_told concierge lift"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What do you do with the mail?",
+      "hotkey": "m",
+      "ref": "bag",
+      "asks": "Does it have an address?",
+      "when": [
+        "told concierge lift"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Who gets to sew?",
+      "hotkey": "q",
+      "ref": "quilt",
+      "asks": "Who gets to sew?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Anyone been by?",
+      "hotkey": "v",
+      "ref": "call",
+      "asks": "Has anyone called for me?",
+      "when": [
+        "told mender stitch"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Keys to all five blocks?",
+      "hotkey": "c",
+      "ref": "keys",
+      "asks": "Keys to all five blocks?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

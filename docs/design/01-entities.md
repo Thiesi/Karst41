@@ -84,7 +84,14 @@ person-shaped object. It changes only the inspection hint's wording;
 the selected target, input handler and other action verbs stay the same.
 A `fixture` is a thing in a place that is looked at and never used, such
 as a shelf. It needs `params.name` and `params.look`, one line of text
-that E logs beside it in place of the name. Only a fixture has a `look`.
+that E logs beside it in place of the name. A vat can also have
+a `look` without losing its other functions.
+An open, unlocked door can carry a `params.placard`. So can a
+named service window (kind `vendor` with no other parameters
+besides name and placard). This is one public, printable notice
+of up to 140 cells. A window has no stock or access to a lease.
+A worker at it retains the first chance to speak (game §5.6).
+The visitor has to see the notice to read it.
 A terminal's optional `params.notices` is a non-empty list of one-line
 texts posted there; its services menu then leads with a Notices row that
 logs each notice as one whole entry. `look` and `notices` are words, like
@@ -110,6 +117,13 @@ no cooldown or budget moves); chat, system, danger and combat lines pass. `progr
 the next rotation index and the `once` picks heard. Such an object may
 use `inspect_verb` `sit at`. The lines are words; the speaker, conditions,
 once flags and rotation order are rules in the mechanics fingerprint.
+
+**Local experiment only.** An observation with a rectangular seat
+and its own drawing can carry `touch` (verb, label, private line)
+and `ask` (public bystander name). At rest with no ordinary E target,
+the first applicable touch supplies E. A committed personal reply
+can change the drawing and action. The action alone writes a line
+to that caller. No remembered reply, reward or shared object change.
 
 An exit requirement has `kind` (`pass`, `key`, `faction`, `member`,
 `story`, `open`), `ref` and optional `standing`/`object`. Pass/key refs resolve carried
@@ -189,6 +203,24 @@ the notes the content holds; a save without it reads as none shown.
 may satisfy a Halvard gate's key-program requirement; it never replaces
 an item, event, discovery or story requirement.
 
+**Local experiment only.** A public cell's optional `cable` is one
+inscription of up to 48 printable ASCII characters. A matching
+`cable_picture` may name an existing public picture. A core can
+lend it its public seal. Only the occupied, known cell in the
+sector view can send the inscription. Hide it on an offline core.
+These marks describe connections and workmanship. They never quote
+a private room, reveal live contents or transmit a person's words
+across a map.
+
+**Local experiment only.** A sector can carry a public `gallery`
+picture named `gallery-<sector id>`. The top and bottom strips
+share a palette and sit one above the other in the source.
+Both sizes must have a multiple of four half rows, so each strip
+is a whole number of terminal rows. No lettering, overprint,
+cutout or night variant. Use the picture checks and keep the ID
+out of the shared album. The outer sector view supplies the pair.
+The welcome, private rooms and descents do not carry it.
+
 `core_placeholder: true` explicitly marks an unavailable entrance, with a
 `planned_core` slug instead of a live `core_id`. This is declared staged
 content, not a missing reference silently accepted by the loader. Normal
@@ -242,6 +274,14 @@ reference resolves its actual object and tile; no stub map is implied.
   close, disable, enable, toggle, call), reset seconds, scope (public,
 mission, private_vestibule, expedition), permission, safety_policy,
 owner_policy, warning seconds, alternate_route, revision`.
+
+**Local experiment only.** A control on a street door or light
+can add `echo`, two lines up to 54 printable cells each. The
+first is for the person who used it, the second is a sound for
+the existing zone audience. Only for immediate public or mission
+switches without a warning, safety policy or message board. The
+same commit that controls the effect must precede both lines.
+No change to the saved effect or the physical action.
 
 A control cannot invent arbitrary code. Its action and permission are
 closed enums; safe-zone hazards, private storage access and essential
@@ -483,6 +523,13 @@ A stage is `id, verb, target {kind, ...}, input, completion,
 receipt_key, retry, resolution`. Receipt keys are unique across all
 contracts, as is each `(branch_group, branch)`.
 
+**Local experiment pending adoption.** A street lead names a fixed
+sign and directions. A lead for a core room can also list `shortcuts`,
+one public terminal per zone. Show a shortcut in place of the
+street route only while the caller has that exact terminal as
+the disclosed jack. The runner must still reach the room. A freight
+manifest continues to name the original street.
+
 Each stage uses one of the six verbs, a resolved target and a completion
 condition. Escort includes willing mission NPCs who wait at their assigned
 source positions until recruited by an accepted worker; ordinary template
@@ -572,6 +619,19 @@ nothing: they pass through and the remaining lines keep their timing.
 Every other participant gets the receipt line and the notices at once,
 without the speech.
 `consequence` supplies the contract card's compact operational summary.
+
+The living city experiment adds optional `post_route` to an ordinary
+timed commission. This is permission to print the addresses in the
+selected route before anyone signs. The author supplies the pitch, public
+illustration, consequence and a final stage receipt. A story, event,
+service, choice of approaches or personal publication cannot opt in.
+Publish display names from the template only. No live condition at
+the stop and no name behind a cover is on sale. Draw with the very
+same offer, approach and roster size as acceptance. The preview has no
+side effect. The timed copy quotes the final stage on the accepted job.
+It leaves Done on the ordinary cleanup schedule. It grants no permanent
+story entry, evidence, goods or additional standing.
+
 Evidence records add `question` and `next_action`; acquisition stores the
 verified location and UTC observation time separately from the source's
 claim. Optional source prose grants no additional progress.
@@ -586,6 +646,18 @@ these private bodies. Defeat and restraint retire the unit in the same
 source write that advances the objective; escort arrival does likewise.
 Saved scene checkpoints retain surviving units' positions and condition.
 
+The delivery desk is the endpoint of an escort. In the experiment
+the crew can read the remaining agreements from the committed
+mission record. This grants no knowledge of the couriers' positions.
+After the last pickup, mark the receiving desk. An unclaimed courier
+takes precedence over asking to take the lead from a teammate.
+
+Couriers follow a willing leader around walls with the bounded NPC
+route search. They cross on foot through public exits. With the leader
+in reach of the receiving station, the last steps take them to the
+counter. Only the original arrival write can retire a unit and advance
+the job. Walking near the counter with an agreement is insufficient.
+
 ### 1.11 Dialogue (`dialogue/<npc>.json`)
 
 One record per talker: `id, name, faction (or null), title, lines[],
@@ -596,6 +668,46 @@ Lattice cells may bind that terminal record through `dialogue`. The
 viewing presence must occupy the cell; delivery uses the Lattice colour
 role. Ninety-Nine's authored lines retain their `//99` suffix.
 
+**Local experiment only, pending adoption.** An offer can carry the
+caller's question, a single follow-up page, or a keepsake. A saved
+`tell` can satisfy a condition on another page. Show an answer as
+remembered only after a successful transaction. The lobby stitch
+opt-in in game §13.4 publishes only the three counts. A control can
+carry a fixed list of sign messages. Its marquee connects each plate
+to one public illustration and the shopfronts to light. Keep the
+chosen words in the timed effect. A talker can answer the words in
+sight with `sign_reads PLATE` (write a space as an underscore). A
+floor sign with `focus` requires the current E target to be that
+fixture or exit, or a person in direct sight with that public
+name. `after_meeting` on a sign requires the named dialogue in
+the caller's own meeting record. Opening the conversation is
+enough, even before signing. Neither field grants reach. See
+[experimental decisions](../experiment/adoption.md).
+
+A public terminal voice can carry a `receiver` for a Lattice call.
+Use a fixed two-size view of the place the voice serves, without
+fields, a cutout or people from the street. A reply with a print
+takes precedence. No reach, change of address or broadcast goes
+with the picture.
+
+A street with a public tram can have one or two `rounds` entries
+on its look, with up to eight stops in all. Each `worker` is an
+unarmed, uncovered member of staff with dialogue and a platform
+patrol. The `posts` are pairs of sign text and instructions. They
+must follow the worker's visible actions at public stops, in patrol
+order. A sign has its own name, distinct from the ordinary
+directory. Optional `between` names two pairs of talker and reply
+for recognising the worker after the first exchange and before
+the second. The sheet itself knows no personal facts.
+
+Under the same proposal, a human dialogue line or a speech line in
+the Wake script can set `call_name`. The two strings stay literal.
+Only the caller sees their settled name, followed by a stop, a space
+and the line. An unsigned body hears just the line. Allow for all 24
+cells when checking the layout. Neither a bark nor a machine speaks
+the greeting. A conversation stores the same unexpanded page text in
+`heard_lines` as before.
+
 Lines are ordered records: `id, text (at most 200 characters), when[]`
 (closed condition strings), `tag (CUST, TEN, or null), required`. The
 first eligible line wins, subject only to game 13.4's optional opposing
@@ -604,7 +716,16 @@ unskippable fallback. Required instructions, costs, warnings and clues
 must use `required: true`. Machine-mind records retain both voice tags;
 their lines never resolve the identity question.
 
-Offers are `kind (contract, vendor, service, recruit, travel, ask, read,
+**Experimental branch.** A `tell` is a question with a durable reply.
+Record only the speaker and reply keys in the character's
+`progress.told`. Optionally, a terminal names three explicit
+`stitches` in row order. Exactly these three tell offers must each
+require all three replies to be absent. An observation can refer to
+the board by local object ID (`quilt`). See game §13.4 and architecture
+§5.5.4. Other experimental offer fields and their uses are recorded
+in [the change log](../experiment/changes.md).
+
+Offers are `kind (contract, vendor, service, recruit, travel, ask, tell, read,
 forecast), label, hotkey, ref, when[]`, and `asks` for an ask. A **read**
 offer (S48c2) opens the text assets `<ref>-1`, `<ref>-2`, ... as pages. A
 **forecast** offer (#316) sells the city's next event read at the price the
@@ -623,7 +744,14 @@ which holds the answer. That line is never picked by ordinary line
 selection, and it cannot be the fallback line. Choosing the offer logs the
 question as the caller's speech, then the talker says the answer as speech,
 and the answer replaces the page's line. The offer stays listed and grants
-nothing. Ask offers use the hotkey `a`.
+nothing.
+
+**Experiment.** Questions have distinct hotkeys. A public character's
+`ask` or `tell` offer may set `narrated` when the answer describes
+a gesture. The caller still speaks. The reply uses the same private
+system log as an inspected object. A quoted line leaves the visible
+log only while the whole reply is on the page, matched by its
+delivery ID. The scrollback copy stays.
 
 Barks are `text, weight (positive integer), min_interval_seconds
 (positive integer, default 90)`. P8's single ambient emitter uses a
@@ -634,6 +762,13 @@ scheduler; it does not install an independent emission loop.
 
 The closed condition set and terminal delivery are specified in
 "Dialogue system notes" in `docs/world/04-dramatis-personae.md`.
+The experimental `met TALKER` and `not_met TALKER` read the same set of
+meetings as `first_meeting`. The speaker may refer to another encounter
+on this character's record. Seeing a face, hearing a bark or having a
+crew member meet someone adds nothing. On pages with mutually
+exclusive options the eight-row check can split once on a named
+meeting, as well as splitting on naming and one exact reply pair.
+Hotkeys remain distinct across all branches.
 Conditions read the viewing player's committed facts. An unset
 `legal_at` means Wake regardless of grade, so `is_wake` includes Signatories. Contract stage numbers match
 the engine's zero-based index. Historical choices read settled Chronicle
@@ -712,6 +847,13 @@ Relay Zero's reserve credential binds the contract-permission
 Vendor: `id, name, tier (list, member, restricted), stock[] (item,
 standing), faction, zone`. Hymn: `id, name, kind (hymn, dissonance),
 tier, cast_seconds, cooldown_seconds, effect, description`.
+
+In the local experiment a hymn can also carry a `refrain` and
+`score`. Both or neither. Two nonblank lines of at most 38 cells
+give the call and its answer. The tune is 16 places on a five-line
+staff. Use 1 for the bottom line, 5 for the top, 0 for a rest.
+At least one note. The page carries only the chosen tune. It has
+no bearing on timing, strength or access.
 
 S12 vendor records also name `object_id`, optional acquisition faction
 and archetype gates, price/salvage multipliers, and daily rotation. Stock
@@ -797,6 +939,14 @@ A look, one per zone, keyed by zone id:
 | names | tile id to text | what a tile is here (`cover-2`: `barrels`), used by HERE |
 | ambient | list of text | the place's ambient lines (UI 2.5; voice rules apply) |
 
+**Local experiment only.** A look's optional `sights` maps an
+undisguised street drone template to three distinct public drawings
+and one short `lost` line. The line fits 66 printable cells. Each
+of `level`, `retreat` and `cornered` is an unlettered `sight-`
+picture in two sizes, 20 by 8 and 20 by 4, with up to 24 inks.
+The current target can supply one drawing to this viewer. No new
+actor attribute, clock or saved state.
+
 Places (named parts of a zone with a fixed camera) and scenes (lights
 and set pieces at eye level) are drafts for the scene track (V3, issue
 #68) and not part of this record yet.
@@ -854,6 +1004,21 @@ and retains this record. Lease days use the identity's first decant;
 character `created_at` is its own creation time. The world setting
 `character_cap` defaults to one; raising it exposes an owned-character
 selection menu on login. Only one body per identity is connected at once.
+
+**Local experiment only, pending adoption.** New answers, the order
+of prints, writing on paid slips and freight signatures live with
+the character in `progress`. A position in the order list cannot
+grant a print. A paper shown from a copy requires the original
+source and the character's copy record. These facts are private.
+The account's ninety-day clock is independent.
+
+A story contract may have ordered `personal_lines`. Each has an ID, a
+speaker, a list of that speaker's recorded replies, a paragraph number
+(counting from one) and a replacement line. At payment the first match
+for this worker goes into `progress.pay_lines`, one line ID per story
+job. Reading a paid slip looks up that ID on that job. Older slips or
+missing lines use the original words. No other reader gets this line
+through the claim or the proposal.
 
 Remembered terrain stores a visibility bitmap (20,000 bits for a 200x100
 zone), a tile-ID legend and the last-seen indices, compressed together in
@@ -1047,6 +1212,13 @@ next_event_roll_at, season_modifiers[]`.
 observation, source, claim, confidence_label, related_objective,
 publication_state`. Confidence labels describe source status, never an
 omniscient truth score. Journals hold no unseen maps or private ballots.
+
+**Experiment.** A character can keep one `progress.journal_latest`
+pair of page ID and UTC timestamp. Save it with the most recent print
+or personal text copy. On opening the book, compare that page with
+the dates on the character's evidence and last decant bill. This
+chooses an initial page among the papers already in the book. Ignore
+a missing page. Older saves need no migration.
 
 `ActionReceipt`: `id, identity, scope, action_key, accepted_revision,
 result, rewards, committed_at`. A uniqueness constraint covers branch,

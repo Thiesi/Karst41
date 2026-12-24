@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from karst41.content.schema import Exit
+from karst41.picture import album
 from karst41.server.interaction import InputRoute, Interaction, ResolvedInteraction, interact, key_action
 from karst41.server.world.sight import private_visible, sees_actor, sight_radius, visible_tiles
 from karst41.server import admin_endpoint
@@ -11,7 +12,7 @@ from karst41.server.auth import Authenticator
 from karst41.server.bus import Event, EventBus
 from karst41.server.clock import Clock, TICK_HZ
 from karst41.server.loop import TickLoop
-from karst41.server.protocol import Frame, ProtocolError, validate
+from karst41.server.protocol import Frame, ProtocolError, encode, validate
 from karst41.server.sessions import INPUTS_PER_SECOND, Session, Sessions
 from karst41.server.world.registry import World
 from karst41.server.world.simulation import NIGHT_END_HOUR, NIGHT_START_HOUR, ZoneSimulation
@@ -43,7 +44,9 @@ class Core:
         self.keymap = keymap or {}
         self.palette = palette or {}
         self.motd = motd
+        self.pictures = album(getattr(content, "pictures", {}))
         self.stop_requested = False
+        self._opening_keys: dict[str, str] = {}
         self.status_provider: Callable[[], dict[str, Any]] = self.status
         self.audit: Callable[[dict[str, Any]], None] = lambda row: None
         # S47: the live server's audit commits off the loop; `then` runs on its durable result.
@@ -181,6 +184,9 @@ class Core:
                 self.dialogue.decorate(session, body)
             self.characters.sim.crew_view = speech_decorated
             self.characters.sim.speech_provider = self.dialogue.speech_marks
+            self.characters.sim.told_provider = self.dialogue.told
+            self.characters.sim.remembers = self.dialogue.remembers
+            self.characters.sim.office_note = self.dialogue.office
         # #316 G7: a scene at a table, per caller (the Row card table).
         from karst41.server.table_scene import TableScenes
         self.table_scenes = TableScenes(self) if self.dialogue is not None and self.characters is not None else None
@@ -200,8 +206,12 @@ class Core:
         # before the heap freeze, not on the tick its zone first wakes.
         if self.npcs is not None:
             self.npcs.spawners.prewarm(self.world.zones.values())
+        # The owners are installed for the life of this core. Keep the
+        # bindings, never a choice or the set of routes a body can use.
+        self.bind_input_routes()
 
     def _disconnect_character(self, session: Session) -> None:
+        self._opening_keys.pop(session.id, None)
         if self.commerce:
             self.commerce.reach.pop(session.id, None)
         if self.dialogue:
@@ -234,9 +244,20 @@ class Core:
         session = self.sessions.connect(role, frame.data["door_info"], frame.data["caps"])
         session.chat_managed = self.chat is not None
         session.market_managed = self.market is not None
-        session.send(Frame("welcome", {"proto": PROTOCOL_MAJOR, "server_version": PACKAGE_VERSION,
+        welcome: dict[str, Any] = {
+            "proto": PROTOCOL_MAJOR, "server_version": PACKAGE_VERSION,
             "player": self.characters.summary(session.user_id) if self.characters and role == "caller" else None,
-            "keymap": self.keymap, "palette": self.palette, "motd": self.motd}))
+            "keymap": self.keymap, "palette": self.palette, "motd": self.motd}
+        if role == "caller" and self.pictures:
+            # One public, non-positional album on the local connection.
+            # An oversized operator pack must never prevent an ordinary
+            # login or require increasing the frame limit.
+            welcome["pictures"] = self.pictures
+            try:
+                encode(Frame("welcome", welcome))
+            except ProtocolError:
+                del welcome["pictures"]
+        session.send(Frame("welcome", welcome))
         # Replay historical lines before attach can emit a new place line.
         # Otherwise that line is delivered twice and precedes older history.
         session.replay_log()
@@ -277,6 +298,10 @@ class Core:
 
     def input_routes(self) -> list[InputRoute]:
         """The existing priority, shared by focus and all input dispatch."""
+        return self._routes.copy()
+
+    def bind_input_routes(self) -> None:
+        """Bind the installed subsystems, including any method wrappers."""
         # S48c1: the Wake's record, name and card table come first, over the hall.
         wake = [InputRoute('wake', self.characters.wake_input, self.characters.wake_interaction)] if self.characters else []
         routes = wake + [InputRoute(name, owner.input, owner.interaction) for name, owner in (
@@ -287,12 +312,15 @@ class Core:
             ('combat', self.combat), ('fabrication', self.fabrication), ('commerce', self.commerce),
             ('npcs', self.npcs), ('chat', self.chat)) if owner is not None]
         if self.lattice:
-            routes.append(InputRoute('terminal', self.lattice.terminal_input, self.lattice.terminal_interaction))
+            # One fallback after counters and conversations. J still belongs
+            # to the Lattice, including at a terminal with a public desk.
+            terminals = self.market.views if self.market else self.lattice
+            routes.append(InputRoute('terminal', terminals.terminal_input, terminals.terminal_interaction))
         if self.simulation is not None:
             routes.append(InputRoute('simulation', self.simulation.input, self.simulation.interaction, True))
         elif self.characters is not None:
             routes.append(InputRoute('characters', self.characters.input, self.characters.interaction, True))
-        return routes
+        self._routes = routes
 
     # S48c1: an unread body (before the decant record) reaches only the hall's
     # own systems; trade, housing, crews and the rest wait for the record.
@@ -307,14 +335,18 @@ class Core:
 
     def resolve_interaction(self, session: Session, frame: Frame,
                             routes: list[InputRoute] | None = None) -> ResolvedInteraction | None:
-        # Game 5.6 / architecture 5.5.2: only an exit underfoot can pass
-        # physical dialogue, adjacent commerce and an adjacent salvage node
-        # (#211). A different choice, even an empty open-screen marker, is a
-        # barrier to that promotion.
+        # Game 5.6 / architecture 5.5.2 (#211). An exit underfoot can
+        # pass physical dialogue, adjacent commerce and adjacent salvage.
+        # A posted exit or desk explicitly walked to can pass a bystander
+        # or a nearby inspection. No promotion past using the latch.
+        # Even an empty open-screen marker remains a barrier.
         sim = self.characters.sim if self.characters else self.simulation
         avatar = sim.avatars.get(session.user_id) if sim else None
         promote = avatar is not None and (interact(frame) or key_action(self.keymap, session, frame) == 'interact')
         first: ResolvedInteraction | None = None
+        stop = sim.arrival(session) if promote else None
+        guided = stop is not None and not stop.person
+        underfoot = True
         for index, route in enumerate(self.routes_for(session) if routes is None else routes):
             choice = route.query(session, frame)
             if choice is None:
@@ -324,13 +356,49 @@ class Core:
                 first = result
             if not promote:
                 return first
-            if isinstance(choice.value, Exit) and choice.tile == avatar.actor.position:
+            # Game 5.4, 5.6. A passer-by must not take the five-second
+            # rescue window. Combat alone decides if the lift is legal.
+            if (choice.kind == 'rescue' and first.choice.kind == 'dialogue'
+                    and first.choice.actor_id and first.choice.tile is not None):
                 return result
-            if (choice.kind == 'dialogue' and choice.tile is not None
-                    or (route.name == 'commerce' or choice.kind in ('vendor', 'salvage')) and choice.value is not None
-                    and choice.tile is not None and choice.tile != avatar.actor.position):
-                continue
-            return first
+            if isinstance(choice.value, Exit):
+                if underfoot and choice.tile == avatar.actor.position:
+                    return result
+                if guided and not choice.value.hidden and choice.tile in stop.goals:
+                    return result
+                return first
+            if (guided and not stop.following and choice.kind == 'touch'
+                    and first.choice.kind == 'dialogue' and first.choice.actor_id
+                    and sim.at_chosen_table(session, stop)):
+                return result
+            if (guided and not stop.following and choice.kind == 'placard' and choice.tile in stop.goals
+                    and first.choice.kind == 'hardware' and first.choice.tile != avatar.actor.position):
+                # The public notice at the chosen window wins over nearby
+                # machinery. A person serving here still gets the first word.
+                return result
+            if (guided and not stop.following and choice.focus and choice.tile in stop.goals
+                    and choice.tile in avatar.actor.visible
+                    and (choice.kind in ('hardware', 'vendor', 'desk') or route.name == 'commerce')
+                    and (look := sim.world.content.looks.get(stop.zone))
+                    and look.self_service.get(stop.title) == choice.focus.id):
+                # The sign explicitly names a machine or counter. Ordinary
+                # staffed shops keep the person who can talk as well as sell.
+                obj = sim.world.zones[stop.zone].objects.get(choice.focus.id)
+                if obj and sim.world.object_access(avatar.actor, obj.spec):
+                    return result
+            if choice.kind == 'dialogue' and choice.tile is not None:
+                if not choice.actor_id:
+                    guided = False
+            elif (choice.kind == 'hardware' and choice.tile is not None
+                  and choice.tile != avatar.actor.position):
+                underfoot = False
+            elif ((route.name == 'commerce' or choice.kind in ('vendor', 'salvage'))
+                  and choice.value is not None and choice.tile is not None and choice.tile != avatar.actor.position):
+                guided = False
+            else:
+                return first
+            if not (underfoot or guided):
+                return first
         return first
 
     def interaction_views(self, session: Session) -> tuple[dict[str, str] | None, dict[str, str] | None]:
@@ -363,6 +431,77 @@ class Core:
         return (disclose(self.resolve_interaction(session, e, routes)),
                 disclose(self.resolve_interaction(session, jack, routes)))
 
+    def _wait_to_open(self, session: Session, frame: Frame, selected: ResolvedInteraction,
+                      action: str, tick: int) -> bool:
+        """Queue one introduction, fixed jack or bound story delivery.
+
+        Keep no proposed result. A new key cancels while we wait. Re-run
+        the whole choice, including the other services that could now
+        own the key. Only the original handler can start the action.
+        """
+        sid, pid = session.id, session.player_id
+        owner = self.commerce.record_owner
+        if (not owner or owner == pid or frame.type != 'key' or sid in self._opening_keys
+                or not self.characters or not self.lattice or not self.combat):
+            return False
+        game = self.characters
+        sim = game.sim
+        avatar = sim.avatars.get(session.user_id)
+        if not avatar or avatar.actor.id != pid or pid not in game.players or game.unread(pid):
+            return False
+        actor = avatar.actor
+        choice = selected.choice
+        parcel = None
+        if choice.kind == 'dialogue' and selected.route.name == 'contracts':
+            # Only authored contacts. A plain NPC has no meeting to save.
+            if choice.value.talker in game.players[pid].progress.get('met_talkers', ()):
+                return False
+        elif action == 'interact' and selected.route.name == 'contracts':
+            parcel = self.contracts.actions.handover(session, choice)
+            if parcel is None:
+                return False
+        elif action == 'jack' and selected.route.name == 'lattice':
+            choice = self.lattice.jack_target(session)
+            if not choice.focus or choice.actor_id or not choice.value:
+                return False  # Never queue a portable rig or a moving Relay.
+        else:
+            return False
+
+        def ready() -> bool:
+            view = sim.external_views.get(sid)
+            return (self.sessions.active.get(sid) is session and not session.closed
+                    and not self.stop_requested and session.player_id == pid and pid in game.players
+                    and pid not in game.deleting and not game.unread(pid)
+                    and sim.avatars.get(session.user_id) is avatar and avatar.actor is actor
+                    and not avatar.travel and not session.pending_prompts and pid not in self.combat.casts
+                    and sid not in sim.maps and sid not in game.screens
+                    and (not view or choice.kind == 'dialogue' and choice.value.lattice and view[0] == 'lattice'))
+
+        if not ready():
+            return False
+        before = actor.zone, actor.position, actor.stance, actor.behaviour.get('hit_serial')
+        key = frame.data['k']
+
+        def resume() -> None:
+            if self._opening_keys.pop(sid, None) != key or session.input_queue or not ready():
+                return
+            now = self.clock.now_tick()
+            current = self.resolve_interaction(session, frame)
+            if (now - tick > TICK_HZ or not current or current.route.name != selected.route.name
+                    or current.choice != choice
+                    or parcel is not None and parcel != self.contracts.actions.handover(session, current.choice)
+                    or before != (actor.zone, actor.position, actor.stance, actor.behaviour.get('hit_serial'))):
+                self.commerce.toast(session, 'The moment passed. Try again.')
+                return
+            current.route.handler(session, frame, now, interaction=current.choice)
+
+        try:
+            self.commerce.enqueue_player(resume)
+            self._opening_keys[sid] = key
+        except ValueError as exc:
+            self.commerce.toast(session, str(exc))
+        return True
+
     def _echo(self, event: Event) -> None:
         session = event.data["session"]
         frame = event.data["frame"]
@@ -383,8 +522,23 @@ class Core:
             if self.opening is not None:
                 self.opening.log_missed(session)
             return
+        if session.id in self._opening_keys:
+            if frame.type == 'key' and self._opening_keys[session.id] == frame.data['k']:
+                return  # A held key gets only one place.
+            self._opening_keys[session.id] = ''
+        if self.lattice and (runner := self.lattice.presences.get(session.player_id)):
+            # An unrelated key can be consumed before it gets to the
+            # Lattice. Drop any waiting direction before dispatch.
+            runner.next_arrow = None
         routes = self.routes_for(session)
         action = key_action(self.keymap, session, frame)
+        street = self.characters.sim if self.characters else self.simulation
+        if street and session.role == 'caller':
+            if action == 'walk_pace' and street.change_pace(session):
+                return
+            stopped = street.stop_walking(session)
+            if action == 'walk_stop' or stopped and action == 'walk_route':
+                return
         if self.opening is not None and action:
             self.opening.key_used(session, action)
         if self.walls is not None and session.role == "caller":
@@ -395,6 +549,9 @@ class Core:
                              event.data["tick"])
         selected = self.resolve_interaction(session, frame, routes) if interact(frame) or action in ('interact', 'jack') else None
         if selected is not None:
+            if self.commerce and self.commerce.pending and self._wait_to_open(
+                    session, frame, selected, action, event.data['tick']):
+                return
             selected.route.handler(session, frame, event.data['tick'], interaction=selected.choice)
             return
         for route in routes:

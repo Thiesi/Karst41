@@ -68,6 +68,7 @@ from karst41.server.clock import TICK_HZ
 from karst41.server.danger import TRAINING, holds, released
 from karst41.server.loop import TickContext
 from karst41.server.sessions import Session
+from karst41.server.views import by_street
 
 NAMED = re.compile(r"\{(item|hymn):([a-z_0-9]+)\}")
 SCRIPT_ID = "wake-opening"
@@ -84,6 +85,18 @@ def fresh() -> dict[str, Any]:
     """A runner state, as stored in the wake record and later in `progress`."""
     return {"beat": 0, "spoken": [], "fired": [], "armed": [], "deferred": [], "queue": [], "facts": [], "hints": [],
             "beat_tick": None, "steps": 0, "pos": None, "read": False, "done": False, "seen": []}
+
+
+def reconcile_meeting(progress: dict[str, Any]) -> None:
+    """A saved introduction outlives a stale copy of the runner (#220 beat 10).
+
+    Older records can hold an unfinished opening even after Vesper's
+    page. A settlement copied the record while the runner kept speaking.
+    """
+    if "vesper" in progress.get("met_talkers", ()):
+        progress.pop("errand", None)
+        if state := progress.get("opening"):
+            state["done"], state["queue"] = True, []
 
 
 # The opening follow-up (#316, technical lead's ruling 4): a prompt is stale,
@@ -229,6 +242,10 @@ class Opening:
                         if x.player_id == player.id and not x.closed and x.id in self.states), None)
         if session is not None:
             self.push(session, key, value)
+        # Leave the hall and sign off and the runner ends. The card
+        # still has to clear when her page opens on the next visit.
+        if key == "talk_opened" and value == "vesper" and player.progress.pop("errand", None):
+            self.game.queue("save", player.bbs_user_id, player, immediate=True)
 
     def push(self, session: Session, name: str, value: Any = True) -> None:
         state = self.states.get(session.id)
@@ -244,7 +261,9 @@ class Opening:
             self.finish(state)
             player = self.game.players.get(session.player_id)
             if player is not None:
-                player.progress.pop("errand", None)  # The errand clears on Vesper's page (#220 beat 10).
+                # Commerce can have replaced progress since start().
+                # tick() retires this state before disconnect can save it.
+                player.progress["opening"] = state
         if name == "kit_issued":
             player = self.game.players.get(session.player_id)
             if player is not None:
@@ -487,24 +506,28 @@ class Opening:
         """The speaker's label: an explicit name, else its NPC's display name (#317)."""
         return ln.name or s.script_speaker(self.game.content.npcs, ln.speaker) or ln.speaker
 
-    def chained_fit(self, ln: s.ScriptLine) -> bool:
-        """#317 ruling: a speech line chained to a speech line keeps its
-        authored delay when both fit the 80x24 log together (`karst41.pace`)."""
-        if ln.id not in self.chain_fits:
-            lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
-            self.chain_fits[ln.id] = bool(
-                lead is not None and lead.kind == ln.kind == "speech"
-                and chain_keeps_delay(f"{self.label(lead)}: {self.text(lead)}", f"{self.label(ln)}: {self.text(ln)}"))
-        return self.chain_fits[ln.id]
+    def chained_fit(self, ln: s.ScriptLine, called: str = "") -> bool:
+        """#317. A personal salutation can change the fit for just one caller."""
+        if ln.id in self.chain_fits:
+            return self.chain_fits[ln.id]
+        lead = self.lines.get(ln.after, (0, None))[1] if ln.after else None
+        if lead is None or lead.kind != "speech" or ln.kind != "speech":
+            return False
+        fits = chain_keeps_delay(f"{self.label(lead)}: {self.text(lead, called)}",
+                                 f"{self.label(ln)}: {self.text(ln, called)}")
+        if not (lead.call_name or ln.call_name):
+            self.chain_fits[ln.id] = fits
+        return fits
 
-    def text(self, ln: s.ScriptLine) -> str:
+    def text(self, ln: s.ScriptLine, called: str = "") -> str:
         """`{item:<id>}` and `{hymn:<id>}` take the content's own name (creative lead)."""
         content = self.game.content
         def name(match: re.Match[str]) -> str:
             kind, ref = match.group(1), match.group(2)
             table = content.items if kind == "item" else content.hymns
             return table[ref].name
-        return NAMED.sub(name, ln.text)
+        result = NAMED.sub(name, ln.text)
+        return s.addressed(result, called) if ln.call_name else result
 
     def say(self, session: Session, state: dict[str, Any], ln: s.ScriptLine) -> None:
         at = self.core.clock.now_utc().isoformat()
@@ -514,7 +537,7 @@ class Opening:
             # reaching the clinic step: "Dr. Ilse Vantongeren (hall)" (technical
             # lead, presentation lead 2026-11-29). Inside the hall, unchanged.
             name = self.label(ln) if self.in_hall(session) else f"{self.label(ln)} (hall)"
-            text = self.text(ln)
+            text = self.text(ln, self.game.signed_name(session) if ln.call_name else '')
             session.emit(f"{name}: {text}", kind="speech", channel="zone", role="chan_zone", at=at,
                          speaker=name, speaker_role="service", script=ln.id)
             session.voice_tick = self.core.clock.now_tick()  # P8 stays quiet behind it.
@@ -555,7 +578,8 @@ class Opening:
             # line chained to it keeps its authored delay when the two fit the
             # 80x24 log together; behind any other source's line (a bark), the
             # four-second floor.
-            if spoken != session.voice_tick or (ln.after == lead and self.chained_fit(ln)):
+            if spoken != session.voice_tick or (ln.after == lead and
+                    self.chained_fit(ln, self.game.signed_name(session))):
                 gap = GAP_SECONDS * TICK_HZ
             if tick - session.voice_tick < gap:
                 return True
@@ -729,6 +753,60 @@ class Opening:
 
     # --- the hint row (terminal UI 11; presentation lead's build) -----------
 
+    def sign(self, session: Session, body: dict[str, Any], player: Any, keymap: s.Keymap | None) -> None:
+        """A sign on this part of the floor, independent of the speed of the speech.
+
+        Use the actual chosen jack, not a second range test or a guess
+        about a template. Only the current wording crosses the wire.
+        """
+        state = self.states.get(session.id)
+        street = body.get("street")
+        if (not state or state.get("done") or not street or not self.script or not self.in_hall(session)):
+            return
+        avatar = self.game.sim.avatars[session.user_id]
+        focus = body.get("jack_focus") or {}
+        here = self.core.world.zones[avatar.actor.zone]
+        held = self.game.wakes.get(session.id)
+        flags = {"unnamed" if self.game.unread(player.id) else "issued"}
+        if not self.game.card_taken(session.user_id) and not (held and held.card):
+            flags.add("cards")
+        if focus.get("id") == player.id:
+            flags.add("personal")
+        elif (obj := here.objects.get(focus.get("id"))) and obj.spec.params.get("training_core"):
+            flags.add("practice")
+        facts = state.get("facts", ())
+        flags.add("copied" if "lifted" in facts else "unread_sheet")
+        if player.progress.get("wake_combat") == "done":
+            flags.add("down")
+        elif player.progress.get("wake_combat") == "skipped":
+            flags.add("passed")
+        elif "drone_woke" in facts and self.game.training_drone_can_act(player.id):
+            flags.add("armed")
+            if held and (strip := held.punches()):
+                street["grip"] = strip
+                flags.add("punched")
+        choice = body.get("focus") or {}
+        face = choice.get("label") if choice.get("id") in street.get("people", {}) else None
+        for sign in self.script.signs:
+            if sign.focus and sign.focus not in (choice.get("id"), face):
+                continue
+            if sign.after_meeting and sign.after_meeting not in player.progress.get("met_talkers", ()):
+                continue
+            if sign.after_tell:
+                speaker, reply = sign.after_tell
+                if reply not in player.progress.get("told", {}).get(speaker, ()):
+                    continue
+            if sign.region.contains(avatar.actor.position) and flags.issuperset(sign.when):
+                street["direction"] = [resolve_keys(line, keymap) for line in (sign.heading, *sign.lines)]
+                if sign.ask and not street.get("recognise"):
+                    by_street.recognise(body, sign.ask)
+                if (("down" in sign.when or "passed" in sign.when)
+                        and held and (strip := held.punches())):
+                    street["range_copy"] = strip
+                break
+        if held and held.card in self.game.content.wake_cards:
+            street["held"] = self.game.content.wake_cards[held.card].name
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         """The objective slot: a lesson hint, else the errand, else a one-time hint."""
         if not self.script:
@@ -740,6 +818,8 @@ class Opening:
         if session.danger_release and "viewport" in body:  # Amendment 3 in the client's log.
             body.setdefault("me", {})["danger_release"] = session.danger_release
         if "viewport" not in body:  # The Lattice view: lesson hints only (beat 8).
+            if body.get("me", {}).get("cast"):
+                return  # Keep the live cancel key. Resume the lesson when the action ends.
             text = self.hint(session, self.game.players.get(session.player_id))
             if text:
                 body["lesson"] = {"text": text}
@@ -747,8 +827,10 @@ class Opening:
         player = self.game.players.get(session.player_id)
         keymap = next((k for k in self.game.content.keymaps.keymaps if k.id == session.keymap_id), None) \
             if self.game.content.keymaps else None
+        if player is not None and not body.get("objective"):
+            self.sign(session, body, player, keymap)
         showing = self.showing.get(session.id)
-        if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1]:
+        if showing and showing[0] == READ_BACK and self.core.clock.now_tick() < showing[1] and self.in_hall(session):
             # The in-hall read-back (S48c3b), over a lesson hint for its 8 s.
             body["lesson"] = {"text": resolve_keys(next(h.text for h in self.script.hints if h.id == READ_BACK), keymap)}
             return
@@ -760,23 +842,32 @@ class Opening:
             return
         avatar = self.game.sim.avatars.get(session.user_id)
         zone = avatar.actor.zone if avatar else None
-        once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else ""
+        once = self.once_hint(session, player, zone, avatar) if player.progress.get("opening") is not None else None
         if once:
-            body["lesson"] = {"text": resolve_keys(once, keymap)}
-            return
-        if player.progress.get("errand"):
+            body["lesson"] = {"text": resolve_keys(once.text, keymap)}
+            if once.short:
+                body["lesson"]["short"] = resolve_keys(once.short, keymap)
+        # A paid detour can come before the first appointment. Keep
+        # the card in the pocket until the job gives up the address.
+        if player.progress.get("errand") and not body.get("objective"):
             errand = next((e for e in self.script.errands if e.zone == zone), None)
             if errand is not None:
-                body["lesson"] = {"text": resolve_keys(errand.text, keymap), "short": errand.short}
+                # A temporary key tip can borrow the line but must not
+                # erase the way to the next street in the middle of a walk.
+                if not once:
+                    body["lesson"] = {"text": resolve_keys(errand.text, keymap), "short": errand.short}
                 if errand.target and avatar:
                     # #334: the errand's way, by the job guidance's route
                     # search and rule 5; the text stays as written.
                     from karst41.server.guidance import guide
-                    where = guide(self.core.world, avatar.actor, errand.target, None)
+                    counter = next((o.tile for o in self.game.content.zones[errand.zone].meta.objects
+                                    if o.id == errand.counter), None) if errand.counter else None
+                    where = guide(self.core.world, avatar.actor, errand.target, counter)
                     if where.marks:
                         body["lesson"]["marks"] = where.mark_list()
+                        body["lesson"]["route"] = where.route or errand.short
 
-    def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> str:
+    def once_hint(self, session: Session, player: Any, zone: str | None, avatar: Any) -> s.OnceHint | None:
         """One-time rows, kept as per-character flags (creative lead): never runner state."""
         seen = player.progress.setdefault("hints_seen", [])
         if READ_BACK in (player.progress.get("opening") or {}).get("hints", []) and READ_BACK not in seen:
@@ -786,13 +877,13 @@ class Opening:
         if showing:
             hint_id, until = showing
             if tick < until:
-                return next(h.text for h in self.script.hints if h.id == hint_id)
+                return next(h for h in self.script.hints if h.id == hint_id)
             self.showing.pop(session.id, None)
         for hint in self.script.hints:
             if hint.id in seen:
                 continue
             if hint.zone and hint.zone != zone:
-                return ""
+                return None
             if hint.steps:
                 walked = self.walked.setdefault(session.id, [None, 0])
                 pos = (zone, avatar.actor.position) if avatar else None
@@ -800,13 +891,13 @@ class Opening:
                     walked[1] += 1
                 walked[0] = pos
                 if walked[1] < hint.steps:
-                    return ""
+                    return None
             if hint.zone or any(h.id in seen for h in self.script.hints if h is not hint):
                 seen.append(hint.id)
                 self.showing[session.id] = hint.id, tick + max(1, hint.seconds or 8) * TICK_HZ
-                return hint.text
-            return ""
-        return ""
+                return hint
+            return None
+        return None
 
     # --- hints ----------------------------------------------------------
 

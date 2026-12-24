@@ -6,6 +6,7 @@ from random import Random
 import pytest
 
 from karst41.content.schema import Bark, DIALOGUE_CONDITIONS, DialogueLine, DialogueNode, Offer
+from karst41.server.rules.character import UNREAD
 from karst41.server.dialogue import BarkScheduler, Facts, condition, eligible_offers, evaluate
 
 
@@ -14,23 +15,47 @@ TALKER = DialogueNode('vesper', 'Vesper', (DialogueLine('fallback', 'Sit. The do
 
 CONDITION_CASES = (
     ('first_meeting', Facts(), Facts(met=frozenset({'vesper'}))),
+    ('met okafor', Facts(met=frozenset({'okafor'})), Facts(met=frozenset({'vesper'}))),
+    ('not_met okafor', Facts(met=frozenset({'vesper'})), Facts(met=frozenset({'okafor'}))),
     ('grade_below 5', Facts(grade=4), Facts(grade=5)),
     ('grade_at_least 5', Facts(grade=5), Facts(grade=4)),
     ('is_wake', Facts(legal=False), Facts(legal=True)),
+    ('unnamed', Facts(archetype=UNREAD), Facts(legal=False)),
+    ('named', Facts(legal=False), Facts(archetype=UNREAD)),
     ('standing_below sable 10', Facts(standing={'sable': 9}), Facts(standing={'sable': 10})),
     ('standing_at_least sable 10', Facts(standing={'sable': 10}), Facts(standing={'sable': 9})),
     ('member_of sable', Facts(faction='sable'), Facts()),
     ('not_member_of sable', Facts(), Facts(faction='sable')),
     ('enemy_of_me', Facts(enemy=True), Facts()),
     ('marked', Facts(marked=True), Facts()),
+    ('hurt', Facts(hurt=True), Facts()),
+    ('reprinted', Facts(reprinted=True), Facts()),
+    ('shipped', Facts(shipped=True), Facts()),
+    ('card choir', Facts(card='choir'), Facts(faction='choir', card='sablier')),
     ('not_marked', Facts(), Facts(marked=True)),
     ('has_contract delivery', Facts(contracts={'delivery': 0}), Facts()),
     ('contract_stage delivery 0', Facts(contracts={'delivery': 0}), Facts(contracts={'delivery': 1})),
     ('completed_contract delivery', Facts(completed=frozenset({'delivery'})), Facts()),
+    ('wrote delivery witness', Facts(completed=frozenset({'delivery'}), inscriptions={'delivery': 'witness'}),
+     Facts(completed=frozenset({'delivery'}), inscriptions={'delivery': 'debt'})),
+    ('wrote delivery witness', Facts(completed=frozenset({'delivery'}), inscriptions={'delivery': 'witness'}),
+     Facts(inscriptions={'delivery': 'witness'})),
+    ('finished_contract delivery', Facts(awaiting_pay=frozenset({'delivery'})),
+     Facts(contracts={'delivery': 0})),
+    ('finished_contract delivery', Facts(completed=frozenset({'delivery'})), Facts()),
+    ('no_share delivery', Facts(no_share=frozenset({'delivery'})),
+     Facts(awaiting_pay=frozenset({'delivery'}))),
+    ('copied hall sign', Facts(copies=frozenset({'copy:hall:sign'})),
+     Facts(copies=frozenset({'copy:lobby:sign'}))),
+    ('told cook glove', Facts(told={'cook': ('glove',)}), Facts(told={'cook': ('ticket',)})),
+    ('not_told cook glove', Facts(), Facts(told={'cook': ('glove',)})),
     ('has_item power', Facts(items=frozenset({'power'})), Facts()),
     ('season_stage finale_done', Facts(season_stage='finale_done'), Facts()),
     ('chronicle_choice 1 seal', Facts(chronicle={1: 'seal'}), Facts(chronicle={1: 'open'})),
     ('event_active exhale', Facts(events=frozenset({'exhale'})), Facts()),
+    ('sign_reads DAY_OFF', Facts(plate='DAY OFF'), Facts(plate='HI MUM')),
+    ('sign_reads HI_MUM', Facts(plate='HI MUM'), Facts()),
+    ('sign_reads DAY_OFF', Facts(plate='DAY OFF'), Facts(plate='DAY_OFF')),
     ('archetype ghost', Facts(archetype='ghost'), Facts()),
     ('balance CUST', Facts(balance=-1), Facts(balance=1)),
     ('has_evidence thermal', Facts(evidence=frozenset({'thermal'})), Facts()),

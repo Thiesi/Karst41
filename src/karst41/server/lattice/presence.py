@@ -13,6 +13,7 @@ INTEGRITY_PER_SECOND = 5
 MOVE_SECONDS = 1.0
 MOVE_CORTEX_DIVISOR = 100
 MOVE_FLOOR_SECONDS = .2
+NEXT_ARROW_TICKS = 3  # Game design 6.1, experiment, one key on a public link.
 ESCAPE_SECONDS = 2
 ESCAPE_INTERRUPTION_LIMIT = 3
 
@@ -66,6 +67,17 @@ class Procedure:
     generation: int = 0
     source: str = ""
     relay_claim: str = ""
+    message: str = ""
+
+
+@dataclass(frozen=True)
+class NextArrow:
+    """One already visible stop beyond an in-progress public link."""
+    landing: tuple[str, str]
+    vector: Tile
+    cell: str
+    due: int
+    hit_serial: int
 
 
 @dataclass
@@ -80,7 +92,7 @@ class Presence:
     destination: tuple[str,str] | None = None
     move_until: int = 0
     move_started: int = 0
-    """The tick the current link or room move began; display only (#360's travelling arrow)."""
+    """Start of the travelling arrow and the earliest boundary for the next key."""
     escape: EscapeChannel | None = None
     core: str | None = None
     instance: str | None = None
@@ -116,11 +128,13 @@ class Presence:
     link_failed: bool = False
     cooldown_told: dict[str, float] = field(default_factory=dict)
     """#316 batch 3a: program -> the cooldown end this presence was already told about."""
+    next_arrow: NextArrow | None = None  # Transient. Never restored.
 
     def begin_move(self, sector: str, cell: str, tick: int, cortex: int,
                    multiplier: float = 1) -> bool:
         if self.destination is not None or (sector,cell) == (self.sector,self.cell):
             return False
+        self.next_arrow = None
         self.destination = sector,cell
         self.move_started, self.move_until = tick, tick+movement_ticks(cortex,multiplier)
         self.escape = None

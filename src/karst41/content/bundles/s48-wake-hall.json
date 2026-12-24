@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "s48-wake-hall",
   "status": "active",
-  "depends": [],
+  "depends": ["s48-hub-cast"],
   "members": {
     "dialogue": [
       "okafor",

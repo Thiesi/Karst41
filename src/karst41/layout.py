@@ -8,6 +8,8 @@ from dataclasses import dataclass, replace
 import textwrap
 from typing import Literal
 
+from karst41.content.ids import display_width as cell_width
+
 LayoutTier = Literal["current"]
 MIN_LOG_WIDTH = 4  # Terminal UI 6: two continuation cells plus a two-cell glyph.
 
@@ -122,13 +124,18 @@ class Layout:
         return self.contract_menu if contracts else self.menu
 
 
-def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
-    if tier != "current":
-        raise ValueError("unknown layout tier")
+def street_area(width: int, height: int) -> tuple[Rect, int]:
+    """The camera needs exactly the same space as the full layout."""
     if width < 80 or height < 24:
         raise ValueError("Karst 41 needs an ANSI UTF-8 terminal of at least 80x24.")
     logs = min(8, 3 + (height - 24) * 5 // 16)
-    viewport = Rect(1, 1, width - 25, height - 4 - logs)
+    return Rect(1, 1, width - 25, height - 4 - logs), logs
+
+
+def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
+    if tier != "current":
+        raise ValueError("unknown layout tier")
+    viewport, logs = street_area(width, height)
     side = Rect(width - 23, 1, 22, viewport.height)
     wide = width >= 100
     menu_width = min(width - 6, 110 if wide else 70)
@@ -147,10 +154,22 @@ def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
     menu = MenuLayout(columns, Rect(overlay.x + 2, overlay.y + 2, list_width,
                                    menu_height - (5 if wide else 8)),
                       detail, actions, cursor_page, talk)
-    contract_menu = menu if wide else MenuLayout(columns,
-        Rect(overlay.x + 2, overlay.y + 2, list_width, 1),
-        Rect(overlay.x + 2, overlay.y + 4, detail_width, max(0, menu_height - 6)),
-        actions, cursor_page, talk)
+    # A wide contract arrives in lines of 50. At 100-109 columns the
+    # normal split would rewrap those lines, losing terms before ].
+    page_width = 50 if wide else detail_width
+    if not wide:
+        contract_menu = MenuLayout(columns,
+            Rect(overlay.x + 2, overlay.y + 2, list_width, 1),
+            Rect(overlay.x + 2, overlay.y + 4, detail_width, menu_height - 6),
+            actions, cursor_page, talk)
+    elif detail.width < page_width:
+        lend = page_width - detail.width
+        contract_menu = replace(menu,
+            columns=replace(columns, width=columns.width-lend),
+            listing=replace(menu.listing, width=list_width-lend),
+            detail=replace(detail, x=detail.x-lend, width=page_width))
+    else:
+        contract_menu = menu
     return Layout(
         width=width, height=height, tier=tier, frame=Rect(0, 0, width, height),
         header=Rect(2, 0, width - 8, 1),
@@ -166,7 +185,7 @@ def compute(width: int, height: int, tier: LayoutTier = "current") -> Layout:
         overlay=overlay, wide=wide, menu=menu, contract_menu=contract_menu,
         briefing=Page(width - 29, max(1, viewport.height - 3)),
         city=Page(width - 28, max(1, height - 10)),
-        contracts=Page(50 if wide else 66, max(1, menu_height - 6) + (3 if wide else 0)),
+        contracts=Page(page_width, contract_menu.detail.height),
         wake_detail_width=(min(width - 6, 110) - 5) // 2 if wide else min(width - 10, 66),
         encounter_width=max(20, width // 2 - 12 if wide else width - 16),
         private_core_width=52 if wide else 66)
@@ -180,6 +199,36 @@ def wrapped(text: str, width: int, hyphens: bool = True) -> list[str]:
     """
     return [line for paragraph in text.split("\n\n")
             for line in [*textwrap.wrap(paragraph.replace("\n", " "), max(12, width), break_on_hyphens=hyphens), ""]]
+
+
+def paper_lines(paragraph: str, width: int) -> list[str]:
+    """Preserve the standard wrap and allow for wide names before paging.
+
+    Once a page is full the door cannot recover a line wrapped off the
+    bottom. Split only lines that would overflow the actual cell count.
+    """
+    if width < 2:
+        raise ValueError("A line must fit a wide glyph")
+    lines = textwrap.wrap(paragraph, width) or ['']
+    if paragraph.isascii():
+        return lines
+    rows: list[str] = []
+    for line in lines:
+        while line:
+            occupied = 0
+            for index, char in enumerate(line):
+                occupied += cell_width(char)
+                if occupied > width:
+                    break
+            else:
+                rows.append(line)
+                break
+            cut = line.rfind(' ', 0, index + 1)
+            if cut <= 0:
+                cut = index
+            rows.append(line[:cut].rstrip(' '))
+            line = line[cut:].lstrip(' ')
+    return rows or ['']
 
 
 def card_detail(text: str, width: int, height: int) -> list[str]:

@@ -39,7 +39,7 @@ def row_with_pair(content, *, blocker: tuple[int, int] | None = None):
     world = game.core.world
     zone = world.zones['sodium-row']
     me = world.actors[client.session.player_id]
-    pair = sorted((a for a in zone.actors.values() if a.behaviour.get('template') == 'npc-row-halo-doorstep'),
+    pair = sorted((a for a in zone.actors.values() if a.behaviour.get('template') in ('npc-row-halo-doorstep', 'npc-row-roll')),
                   key=lambda a: a.id)
     for other in list(zone.actors.values()):  # The corridor holds only the pair (and the blocker).
         if other is not me and other not in pair and (other.position in CORRIDOR or other.position == DOOR):
@@ -71,7 +71,7 @@ def reachable(world, zone, me) -> set[tuple[int, int]]:
 
 def test_340_the_pair_stand_side_by_side_against_the_north_wall(content):
     posts = {s.id: [p.tile for p in s.posts] for s in content.zones['sodium-row'].meta.spawners
-             if s.npc == 'npc-row-halo-doorstep'}
+             if s.npc in ('npc-row-halo-doorstep', 'npc-row-roll')}
     assert sorted(t for tiles in posts.values() for t in tiles) == sorted(POSTS)
     zone = content.zones['sodium-row']
     assert all(zone.tile_at((x, y)) == 'floor' for x, y in CORRIDOR)  # The slice's floor check.

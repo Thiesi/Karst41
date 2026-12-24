@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-spire",
   "district": "Spire",
+  "theme": "wire_amber",
   "entry": "lat-spire-c01",
   "layout_size": [
     8,
@@ -19,6 +20,8 @@
         "lat-spire-c02",
         "lat-spire-c09"
       ],
+      "badge": "Lobby",
+      "stamp": "List",
       "label": "Lobby Register"
     },
     {
@@ -33,6 +36,7 @@
         "lat-spire-c03",
         "lat-spire-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +55,8 @@
         "lat-spire-c04",
         "lat-spire-c11"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -69,6 +75,7 @@
         "lat-spire-c05",
         "lat-spire-c12"
       ],
+      "badge": "Pass",
       "label": "Pass Office"
     },
     {
@@ -83,6 +90,7 @@
         "lat-spire-c06",
         "lat-spire-c13"
       ],
+      "badge": "Lift",
       "label": "Executive Lift Bus"
     },
     {
@@ -97,6 +105,7 @@
         "lat-spire-c07",
         "lat-spire-c14"
       ],
+      "badge": "Feed",
       "label": "Skywatch Feed"
     },
     {
@@ -111,6 +120,8 @@
         "lat-spire-c08",
         "lat-spire-c15"
       ],
+      "badge": "CITADEL",
+      "stamp": "HQ",
       "label": "Halvard Citadel entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -129,6 +140,7 @@
         "lat-spire-c07",
         "lat-spire-c16"
       ],
+      "badge": "GATE",
       "label": "Gatehouse entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -148,6 +160,7 @@
         "lat-spire-c01",
         "lat-spire-c17"
       ],
+      "badge": "SKY",
       "label": "Skywatch entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -168,6 +181,8 @@
         "lat-spire-c02",
         "lat-spire-c18"
       ],
+      "badge": "SHAFT",
+      "stamp": "LIFT",
       "label": "Shaft entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -188,6 +203,8 @@
         "lat-spire-c03",
         "lat-spire-c19"
       ],
+      "badge": "RELAY",
+      "stamp": "RLY",
       "label": "Shaft Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -208,6 +225,7 @@
         "lat-spire-c04",
         "lat-spire-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -225,6 +243,7 @@
         "lat-spire-c05",
         "lat-spire-c21"
       ],
+      "badge": "R13",
       "label": "Signal rack 13",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -242,6 +261,7 @@
         "lat-spire-c06",
         "lat-spire-c22"
       ],
+      "badge": "R14",
       "label": "Signal rack 14",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -259,6 +279,7 @@
         "lat-spire-c07",
         "lat-spire-c23"
       ],
+      "badge": "R15",
       "label": "Signal rack 15",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -275,6 +296,7 @@
         "lat-spire-c08",
         "lat-spire-c24"
       ],
+      "badge": "R16",
       "label": "Signal rack 16",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -290,6 +312,7 @@
         "lat-spire-c18",
         "lat-spire-c09"
       ],
+      "badge": "R17",
       "label": "Signal rack 17",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -306,6 +329,7 @@
         "lat-spire-c19",
         "lat-spire-c10"
       ],
+      "badge": "R18",
       "label": "Signal rack 18",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -322,6 +346,7 @@
         "lat-spire-c20",
         "lat-spire-c11"
       ],
+      "badge": "R19",
       "label": "Signal rack 19",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -338,6 +363,7 @@
         "lat-spire-c21",
         "lat-spire-c12"
       ],
+      "badge": "R20",
       "label": "Signal rack 20",
       "requirement": "program:key:2",
       "gate_owner": "halvard"
@@ -354,6 +380,7 @@
         "lat-spire-c22",
         "lat-spire-c13"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -368,6 +395,7 @@
         "lat-spire-c23",
         "lat-spire-c14"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     },
     {
@@ -382,6 +410,7 @@
         "lat-spire-c24",
         "lat-spire-c15"
       ],
+      "badge": "R23",
       "label": "Signal rack 23"
     },
     {
@@ -395,6 +424,7 @@
         "lat-spire-c23",
         "lat-spire-c16"
       ],
+      "badge": "Sump",
       "label": "Sump",
       "access": "hidden"
     }

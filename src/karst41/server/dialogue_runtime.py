@@ -1,27 +1,37 @@
 """Authoritative talker menus; actions retain their subsystem's checks."""
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 import zlib
 
-from karst41.content.schema import DialogueNode, Exit, Offer
+from karst41.content.schema import DialogueLine, DialogueNode, Exit, Keepsake, Offer, addressed
+from karst41.content.validate import TALK_OFFERS_MAX
+from karst41.hints import keymap_named, resolve_keys
 from karst41.server.ambience import Ambience
 from karst41.server.clock import TICK_HZ
 from karst41.server.commerce import CommerceMenu
+from karst41.server.contracts.engine import Instance
 from karst41.server.contracts.panels import Panel as ContractPanel
 from karst41.server.dialogue import Facts, eligible_offers, evaluate, matches, news, page_line, runs_used, visit_cap
 from karst41.server.event_forecast import got_forecast
 from karst41.server.factions import relation
 from karst41.server.interaction import Focus, Interaction, interact, key_action
-from karst41.server.views import presentation
+from karst41.server.views import looks, presentation
+from karst41.server.lattice.copies import copies
 from karst41.server.loop import TickContext
 from karst41.server.protocol import Frame
 from karst41.server.sessions import Session
 from karst41.server.wake import menu
 from karst41.server.world.simulation import MENU_TIMEOUT_SECONDS
+
+
+@dataclass(frozen=True, kw_only=True)
+class PaySheet(Offer):
+    """A second way to open one board action. Never sent to a client."""
+    order: str
 
 
 @dataclass(frozen=True)
@@ -38,6 +48,7 @@ class Contact:
     zone: str
     tile: tuple[int, int]
     lattice: bool = False
+    office: bool = False
 
 
 @dataclass
@@ -48,6 +59,16 @@ class TalkerMenu:
     caller_zone: str
     caller_tile: tuple[int, int]
     hit_serial: int
+    printout: Keepsake | None = None
+    said: str = ''
+    asked: str = ''
+    topic: str = ''
+    job: tuple[str, int] | None = None  # Only an unanswered, definite stage greeting.
+    order: str = ''  # This particular copy, not a previous one on the same board.
+    checked: int = -1
+
+
+StreetKey = tuple[str, int, int, bool, bool, str]
 
 
 NO_MARKS: frozenset[str] = frozenset()
@@ -60,6 +81,7 @@ class Dialogue:
         self.content, self.world, self.commerce = self.game.content, core.world, core.commerce
         self.sim = self.game.sim
         self.menus: dict[str, TalkerMenu] = {}
+        self.waiting_tells: set[str] = set()
         self.reading: dict[str, tuple[str, int, int]] = {}  # S48c2: a `read` offer's pages.
         if core.npcs:
             core.npcs.talking = lambda sid, aid: (sid in self.menus
@@ -72,6 +94,7 @@ class Dialogue:
         # last seen in NEARBY, and (key, marked talkers) for the last compute.
         self.speech_present: dict[str, frozenset[str]] = {}
         self.speech: dict[str, tuple[tuple[Any, ...], frozenset[str]]] = {}
+        self.street_facts: dict[str, tuple[StreetKey, Facts]] = {}
         # P8: the one ambient emitter (architecture 5.5.3).
         self.ambience = Ambience(self.world, self.content, self.sim, self.clock,
                                  threatened=self.threatened, talking=self.talking,
@@ -105,20 +128,122 @@ class Dialogue:
                                  for tile in layer.layout.warning_tiles))
 
     def offers(self, session: Session, talker: DialogueNode) -> list[Offer]:
-        offers = eligible_offers(talker, self.facts(session, talker))
-        if self.game.unread(session.player_id):
-            # S48c2: before the record, nothing that writes; Hear it again stays.
-            offers = [offer for offer in offers if offer.kind == 'read']
+        facts = self.facts(session, talker)
+        screen = self.menus.get(session.id)
+        unread = self.game.unread(session.player_id)
+        offers = list(eligible_offers(talker, facts))
+        if screen and screen.topic and screen.contact.talker == talker.id:
+            # One more exchange, only while the direct question still
+            # qualifies. Don't let a late key select another page's row.
+            if any(o.ref == screen.topic for o in offers):
+                follow = [o for o in eligible_offers(talker, facts, screen.topic)
+                          if not unread or o.kind == 'ask']
+                if follow:
+                    return follow
+        if unread:
+            # Questions share the read-only path. No 'tell', recruitment,
+            # exchange, paid forecast or other write before registration.
+            return [offer for offer in offers if offer.kind in ('read', 'ask')]
+        if screen and not screen.contact.lattice:
+            # At a crowded bar, E can find a regular before the bar itself.
+            # The order key returns to a visible counter in the caller's own
+            # reach. The regular has no goods and grants no extra distance.
+            if not any(o.hotkey.lower() == 'o' or o.kind == 'vendor' for o in offers):
+                actor = self.sim.avatars[session.user_id].actor
+                for obj in self.world.zones[actor.zone].objects.values():
+                    label = obj.spec.params.get('order')
+                    if not label or obj.spec.tile not in actor.visible:
+                        continue
+                    if max(abs(obj.spec.tile[0]-actor.x), abs(obj.spec.tile[1]-actor.y)) > 1:
+                        continue
+                    try:
+                        vendor, _ = self.commerce.vendor(session, obj.spec.id)
+                    except ValueError:
+                        continue
+                    offers.append(Offer('vendor', str(label), 'o', vendor.id))
+                    break
+            if (facts.awaiting_pay and screen.contact.talker == talker.id
+                    and len(offers) < TALK_OFFERS_MAX and not any(o.hotkey.lower() == 't' for o in offers)):
+                self.offer_sheet(session, talker, facts, offers)
         return offers
 
-    def facts(self, session: Session, talker: DialogueNode | None) -> Facts:
+    def offer_sheet(self, session: Session, talker: DialogueNode, facts: Facts, offers: list[Offer]) -> None:
+        """A single signed order from this giver, with a personal share.
+
+        The normal board remains available, including for a helper handing
+        in the work for the group. Never displace a question or a service.
+        """
+        pid = session.player_id
+        board = next((i for i, o in enumerate(offers) if o.kind == 'contract'
+                      and self.content.contracts[o.ref].giver == talker.id), None)
+        if board is None or pid in self.game.deleting or self.commerce.service_refusal(session, talker.id):
+            return
+        engine = self.core.contracts.state.engine
+        ready = [job for job in engine.instances.values()
+                 if job.state == 'complete' and job.giver == talker.id and not job.options
+                 and job.template in facts.awaiting_pay and self.content.contracts[job.template].signing
+                 and pid not in job.withdrawn and pid not in job.paid
+                 and any(member.player == pid for member in job.roster)]
+        if len(ready) == 1 and pid in engine.earners(ready[0], self.game.deleting):
+            job = ready[0]
+            offers.insert(board + 1, PaySheet('contract', 'See my pay sheet', 't', job.template, order=job.id))
+
+    def hurt(self, session: Session) -> bool:
+        avatar = self.sim.avatars.get(session.user_id)
+        return bool(avatar and avatar.actor.health < avatar.actor.health_max)
+
+    def visible_plate(self, session: Session) -> str:
+        avatar = self.sim.avatars.get(session.user_id)
+        if avatar and not avatar.travel:
+            actor = avatar.actor
+            look = self.content.looks.get(actor.zone)
+            if look and look.marquee:
+                return looks.lit_signs(look, self.world.zones[actor.zone], actor.visible)[0]
+        return ''
+
+    def spoken_orders(self, pid: str, follow: str) -> dict[str, Instance]:
+        """Game §9.1. A solo signature and a crew signature can coexist.
+
+        Keep an open greeting with its original copy. On first meeting,
+        prefer further progress, a payable share, then the earliest copy.
+        Only compare claims if this worker actually has parallel papers.
+        """
+        engine = self.core.contracts.state.engine
+
+        def rank(job: Instance) -> tuple[bool, bool, int, bool, float, str]:
+            unpaid = job.state == 'complete' and pid not in engine.earners(job, self.game.deleting)
+            return (job.id != follow, job.state == 'failed', -job.index, unpaid, job.accepted_at, job.id)
+
+        selected: dict[str, Instance] = {}
+        for job in engine.instances.values():
+            if (job.state not in ('active', 'complete', 'failed') or job.failure == 'expired'
+                    or pid in job.withdrawn or not any(p.player == pid for p in job.roster)):
+                continue
+            other = selected.get(job.template)
+            if other is None or rank(job) < rank(other):
+                selected[job.template] = job
+        return selected
+
+    def facts(self, session: Session, talker: DialogueNode | None, *, follow: str = '') -> Facts:
         """The viewer's facts; with no talker (a terminal note), nobody is an enemy."""
         player = self.game.players[session.player_id]
         contracts = self.core.contracts
-        assigned = {job.template: job.index for job in contracts.state.engine.instances.values()
-                    if job.state in ('active', 'complete', 'failed') and job.failure != 'expired'
-                    and player.id in {member.player for member in job.roster}-job.withdrawn}
+        assigned: dict[str, int] = {}
+        orders: dict[str, str] = {}
+        awaiting_pay: set[str] = set()
+        no_share: set[str] = set()
         completed = frozenset(contracts.state.engine.completed.get(player.id, ()))
+        for tid, job in self.spoken_orders(player.id, follow).items():
+            assigned[tid] = job.index
+            if talker and job.giver == talker.id and job.state in ('active', 'complete'):
+                signing = self.content.contracts[tid].signing
+                if signing and signing.paid:
+                    orders[tid] = job.id
+            if job.state == 'complete':
+                awaiting_pay.add(tid)
+                if ((len(job.roster) > 1 or tid in completed) and player.id not in job.paid
+                        and player.id not in contracts.state.engine.earners(job, self.game.deleting)):
+                    no_share.add(tid)
         receipts = frozenset(job.branch_group for tid in completed
                              if (job := self.content.contracts.get(tid)) and job.branch_group)
         season = self.season_facts(player)
@@ -130,7 +255,15 @@ class Dialogue:
             balance=season.balance, met=frozenset(player.progress.get('met_talkers', ())),
             items=frozenset(self.commerce.items[iid].template for iid in player.inventory
                             if iid in self.commerce.items and self.commerce.items[iid].owner == player.id),
-            contracts=assigned, completed=completed,
+            contracts=assigned, completed=completed, awaiting_pay=frozenset(awaiting_pay),
+            no_share=frozenset(no_share), orders=orders,
+            copies=frozenset(copies(player, self.content)),
+            shipped=any(not note for note in player.progress.get('freight', {}).values()),
+            card=player.progress.get('introduction', ''),
+            plate=self.visible_plate(session),
+            hurt=self.hurt(session), reprinted=bool(player.progress.get('last_decant')),
+            inscriptions=dict(player.progress.get('inscriptions', {})),
+            told=dict(player.progress.get('told', {})),
             evidence=frozenset(contracts.state.journal.get(player.id, ())), receipts=receipts,
             services={sid: node.state for sid, node in contracts.state.services.nodes.items()},
             season_stage=season.stage, chronicle=dict(season.choices or {}),
@@ -182,7 +315,7 @@ class Dialogue:
         if not self.game.unread(player.id):
             try:
                 self.commerce.settle(player, {'progress': deepcopy(player.progress)}, self.commerce.items,
-                                     self.commerce.caches, self.commerce.serial, lambda success: None)
+                                     self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
             except ValueError:
                 pass
         return str(note)
@@ -203,19 +336,16 @@ class Dialogue:
         #355: the distance is checked before the template and bundle checks,
         so a crowded zone costs only its nearby entries (same result).
         """
-        def far(tile: tuple[int, int]) -> bool:
-            return around is not None and max(abs(tile[0]-around[0]), abs(tile[1]-around[1])) > 1
         found = []
-        for obj in zone.objects.values():
-            if far(obj.spec.tile):
-                continue
+        objects = zone.objects.values() if around is None else zone.adjacent_objects(around)
+        for obj in objects:
             did = obj.spec.params.get('dialogue')
             if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
                     and self.content.active('dialogue', did)):
-                found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile))
-        for actor in zone.actors.values():
-            if far(actor.position):
-                continue
+                found.append(Contact(did, obj.spec.id, zone.id, obj.spec.tile,
+                                     office=bool(obj.spec.params.get('timetable'))))
+        actors = zone.actors.values() if around is None else zone.adjacent_actors(around)
+        for actor in actors:
             template = self.content.npcs.get(actor.behaviour.get('template'))
             if template and template.dialogue in self.content.dialogue and actor.health > 0:
                 did = template.dialogue
@@ -224,21 +354,50 @@ class Dialogue:
                     found.append(Contact(did, actor.id, zone.id, actor.position))
         return found
 
+    def receiver(self, cell: Any) -> DialogueNode | None:
+        """A street call box, never a new address for a private core."""
+        if cell.core_id or cell.uplink or not cell.dialogue:
+            return None
+        voice = self.content.dialogue.get(cell.dialogue)
+        return (voice if voice and voice.terminal and not voice.machine_mind
+                and self.content.active('dialogue', voice.id) else None)
+
+    def call_available(self, session: Session, presence: Any) -> bool:
+        """Open menus, lessons and surveys already have the interact key."""
+        return (not presence.destination and not presence.escape
+                and not self.core.lattice.encounters.interaction(session, presence))
+
+    def lines_on_map(self, session: Session, presence: Any, body: dict[str, Any]) -> None:
+        """Label known public connections. Only the occupied one gives a voice."""
+        lat = self.core.lattice
+        if (presence.instance or presence.core or presence.descent
+                or lat.presences.get(session.player_id) is not presence):
+            return
+        cells = lat.sectors.cells[presence.sector]
+        key = lat.encounters.keys(presence, "{interact}")
+        for item in body.get('cells', ()):
+            if (cell := cells.get(item['id'])) and (voice := self.receiver(cell)):
+                if cell.id == presence.cell and not self.call_available(session, presence):
+                    continue
+                item['dial'] = key
+                if cell.id == presence.cell:
+                    body['handset'] = {'key': key, 'name': voice.name, 'title': voice.title}
+                    body['hint'] = lat.encounters.keys(presence,
+                        "{interact} call  {jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig")
+
     def contact(self, session: Session, target: str = '') -> Contact | None:
         if not isinstance(target, str):
             raise ValueError('Choose a nearby talker.')
         presence = self.core.lattice.presences.get(session.player_id)
         if presence is not None:
-            if presence.core:
+            if presence.core or presence.instance or presence.descent or presence.destination or presence.escape:
                 return None
             cell = self.core.lattice.sectors.cells[presence.sector][presence.cell]
-            did = cell.dialogue
             cid = 'cell:'+presence.sector+':'+cell.id
-            if (did in self.content.dialogue and not self.content.dialogue[did].machine_mind
-                    and self.content.active('dialogue', did)
-                    and (not target or target == cid)):
+            if ((not target or target == cid) and (voice := self.receiver(cell))
+                    and self.call_available(session, presence)):
                 actor = self.sim.avatars[session.user_id].actor
-                return Contact(did, cid, actor.zone, actor.position, True)
+                return Contact(voice.id, cid, actor.zone, actor.position, True)
             return None
         if not self.commerce.present(session):  # An unread body may talk (S48c2); its writes are held.
             return None
@@ -246,18 +405,54 @@ class Dialogue:
         zone = self.world.zones[actor.zone]
         found = [contact for contact in self.contacts(zone, (actor.x, actor.y))
                  if (not target or contact.target == target)
+                 and (not contact.office or target and contact.tile in actor.visible)
                  and max(abs(contact.tile[0]-actor.x), abs(contact.tile[1]-actor.y)) <= 1
                   and zone.entry_policy(actor, contact.tile)
                   and (self.core.combat.visible(actor, zone.actors[contact.target])
                        if contact.target in zone.actors
                        else self.world.object_access(actor, zone.objects[contact.target].spec))]
-        found.sort(key=lambda contact: (contact.tile != actor.position, contact.target))
+        # Follow the choice made at the directory or in the crowd,
+        # *only* among contacts still visible and within ordinary reach.
+        stop = None if target else self.sim.arrival(session)
+        found.sort(key=lambda c: (bool(stop and (c.tile not in stop.goals
+                                                 or stop.person and c.target != stop.person)),
+                                  c.tile != actor.position, c.target))
         return found[0] if found else None
+
+    def office(self, session: Session, open_now: bool) -> str:
+        """A second reading at the ticket counter. The sign stays on E.
+
+        Called by the departure board at paint and on a current selection.
+        Neither the client nor a passing talk action names a receiver.
+        """
+        sid = session.id
+        if (not self.commerce.ready(session) or session.pending_prompts or sid in self.menus
+                or sid in self.sim.external_views or sid in self.commerce.menus or sid not in self.sim.maps):
+            return ''
+        avatar = self.sim.avatars[session.user_id]
+        for obj in self.world.zones[avatar.zone].objects.values():
+            if not (obj.spec.params.get('timetable') and obj.spec.params.get('dialogue')):
+                continue
+            contact = self.contact(session, obj.spec.id)
+            if not contact or not contact.office:
+                continue
+            if open_now:
+                try:
+                    self.open(session, contact, self.clock.now_tick())
+                except ValueError as exc:
+                    self.commerce.toast(session, str(exc))
+                    return ''
+                self.sim.maps.pop(sid, None)
+                self.sim.map_opened.pop(sid, None)
+                self.sim.reset_view(session, avatar)
+            return self.content.dialogue[contact.talker].name
+        return ''
 
     def forget(self, session: Session) -> None:
         """#316 batch 3b: a gone session's speech marks."""
         self.speech.pop(session.id, None)
         self.speech_present.pop(session.id, None)
+        self.street_facts.pop(session.id, None)
 
     def close(self, session: Session) -> None:
         self.reading.pop(session.id, None)
@@ -267,23 +462,17 @@ class Dialogue:
         if avatar:
             self.sim.reset_view(session, avatar)
 
-    def show(self, session: Session, contact: Contact, text: str, tick: int) -> bool:
+    def show(self, session: Session, contact: Contact, text: str, tick: int,
+             greeting: DialogueLine | None = None, order: str = '') -> bool:
         if session.closed or self.contact(session, contact.target) is None:
             return False
         caller = self.sim.avatars[session.user_id].actor
         self.menus[session.id] = TalkerMenu(contact, text, tick, caller.zone,
                                           caller.position, int(caller.behaviour.get('hit_serial', 0)))
-        talker = self.content.dialogue[contact.talker]
-        actor = self.world.zones[contact.zone].actors.get(contact.target)
-        if actor is not None and not contact.lattice:
-            self.sim.speak(session, actor, text)
-        else:
-            session.emit(talker.name+': '+text, kind='speech',
-                         channel='lat' if contact.lattice else 'zone',
-                         role='chan_lat' if contact.lattice else 'chan_zone',
-                         at=self.clock.now_utc().isoformat(),
-                         speaker=talker.name, speaker_role='service')
-        self.publish(session)
+        self.reply(session, text, greeting=greeting, order=order)
+        # A refused or failed introduction, or walking away during
+        # the write, is not a meeting. Only a page can end the errand.
+        self.game.lesson(self.game.players[session.player_id], "talk_opened", contact.talker)
         return True
 
     def undo_meeting(self, player: Any, talker: str, *, forget: bool = True, visits: int | None = None,
@@ -306,13 +495,16 @@ class Dialogue:
                 else:
                     progress[key] = deepcopy(value)
             self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                 self.commerce.caches, self.commerce.serial, lambda success: None)
+                                 self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
         try:
             self.commerce.enqueue_system(restore)
         except ValueError:
             # A full commerce queue may leave the encounter met and lose
             # its first line. Never bypass durability to repair live state.
             pass
+
+    def words(self, session: Session, line: DialogueLine) -> str:
+        return addressed(line.text, self.game.signed_name(session)) if line.call_name else line.text
 
     def open(self, session: Session, contact: Contact, tick: int) -> None:
         # S48b: a talker who is also a counter (Vesper) refuses on E exactly
@@ -328,11 +520,11 @@ class Dialogue:
                 raise ValueError(reason)
         talker = self.content.dialogue[contact.talker]
         player = self.game.players.get(session.player_id)
-        if player is not None:
-            self.game.lesson(player, "talk_opened", talker.id)
         facts = self.facts(session, talker)
         chosen = evaluate(talker, facts, self.world.zones[contact.zone].rng)
-        line = chosen.text
+        job = self.job_line(chosen)
+        order = facts.orders.get(job[0], '') if job else ''
+        line = self.words(session, chosen)
         # #350 4e: an after-run line is said once per run, so its open writes.
         used = runs_used(chosen)
         # S48c3c-2: a counting talker (its lines use `visits_below`) advances
@@ -347,7 +539,7 @@ class Dialogue:
         if met and not counting and not used:
             # A talk that writes nothing else never waits on a settle: the page
             # shows first, and the heard line is kept only if one can start.
-            if self.show(session, contact, line, tick) and heard is not None:
+            if self.show(session, contact, line, tick, chosen, order) and heard is not None:
                 self.keep_heard(player, heard)
             return
         player = self.game.players[session.player_id]
@@ -357,7 +549,7 @@ class Dialogue:
             if talker.id not in wake.met:
                 wake.met.append(talker.id)
             player.progress['met_talkers'] = sorted(set(wake.met))
-            shown = self.show(session, contact, line, tick)
+            shown = self.show(session, contact, line, tick, chosen, order)
             if shown and used:
                 self.use_runs(player.progress, used, facts)  # Held live, like its meetings.
             if shown and heard is not None:
@@ -384,15 +576,32 @@ class Dialogue:
                 external = self.sim.external_views.get(session.id)
                 if ((external is None or contact.lattice and external[0] == 'lattice')
                         and session.id not in self.commerce.menus):
-                    if self.show(session, contact, line, tick):
+                    if self.show(session, contact, line, tick, chosen, order):
                         return
                 self.undo_meeting(player, talker.id, forget=not met, visits=seen if counting else None,
                                   runs=before)
             else:
                 self.commerce.toast(session, 'The introduction could not be saved. Try again.')
         if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                     self.commerce.caches, self.commerce.serial, committed):
+                                     self.commerce.caches, self.commerce.serial, committed, personal=True):
             raise ValueError('Let the current transfer settle before talking.')
+
+    def street_key(self, session: Session) -> StreetKey:
+        # Different sessions' minutes roll over on different ticks.
+        minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
+        marked = self.game.players[session.player_id].marked_until
+        under_mark = bool(marked and datetime.fromisoformat(marked) > self.clock.now_utc())
+        return (session.player_id, self.game.facts_revision.get(session.player_id, 0), minute,
+                self.hurt(session), under_mark, self.visible_plate(session))
+
+    def street_read(self, session: Session, key: StreetKey) -> Facts:
+        """One snapshot for the speech marks and the highlighted question.
+        Never used to decide an action. Opening and dispatch read afresh.
+        """
+        cached = self.street_facts.get(session.id)
+        if not cached or cached[0] != key:
+            self.street_facts[session.id] = key, self.facts(session, None)
+        return self.street_facts[session.id][1]
 
     def speech_marks(self, session: Session, present: frozenset[str] | None = None) -> frozenset[str]:
         """#316 batch 3b (terminal UI 2.4 item 5): the heard talkers in NEARBY whose page
@@ -400,8 +609,8 @@ class Dialogue:
 
         `present` is the heard talkers in NEARBY; None reuses the last set.
         Recomputed only when the caller's facts revision, the minute (marks,
-        events and recent runs expire with time) or `present` changes, never
-        per publish (technical lead's constraint i).
+        events and recent runs expire with time), injury flag, visible lettering or
+        `present` changes. No dialogue evaluation per publish.
         """
         player = self.game.players.get(session.player_id)
         if player is None:
@@ -413,16 +622,14 @@ class Dialogue:
             present = self.speech_present.get(session.id, NO_MARKS)
         self.speech_present[session.id] = present
         present = frozenset(tid for tid in present if tid in heard)  # An undo may have dropped one.
-        # Each session's minute starts at its own second, so the time-based
-        # recomputes spread over the minute instead of landing on one tick.
-        minute = int((self.clock.now_utc().timestamp() + zlib.crc32(session.id.encode()) % 60) // 60)
-        key = (self.game.facts_revision.get(player.id, 0), minute, present)
+        snapshot = self.street_key(session)
+        key = (snapshot, present)
         cached = self.speech.get(session.id)
         if cached is not None and cached[0] == key:
             return cached[1]
         marks: set[str] = set()
         if present:
-            facts = self.facts(session, None)
+            facts = self.street_read(session, snapshot)
             variants = {False: facts}  # `enemy` is the only per-talker fact; one copy at most.
             for tid in present:
                 talker = self.content.dialogue[tid]
@@ -434,6 +641,70 @@ class Dialogue:
         self.speech[session.id] = key, frozenset(marks)
         return self.speech[session.id][1]
 
+    def remembers(self, session: Session, when: tuple[str, ...]) -> bool:
+        """Once per viewer revision. The allowed conditions cannot depend
+        on the time or the whereabouts of a stranger, so no wall clock read per tile.
+        """
+        pid = session.player_id
+        if pid not in self.game.players:
+            return False
+        old = self.street_facts.get(session.id)
+        if old and old[0][:2] == (pid, self.game.facts_revision.get(pid, 0)):
+            facts = old[1]
+        else:
+            facts = self.street_read(session, self.street_key(session))
+        return matches(when, None, facts)
+
+    def told(self, session: Session) -> Mapping[str, Sequence[str]] | None:
+        """Only committed replies by this caller, including a late save."""
+        player = self.game.players.get(session.player_id)
+        return player.progress.get('told') if player else None
+
+    def invite(self, session: Session, body: dict[str, Any]) -> None:
+        """Point out a personal question when E can actually reach the speaker.
+
+        No new speech or action. The street's people require direct sight.
+        Check the public identity too, so no incidental detail can identify a
+        disguised person. Only committed conditions may select a close-up.
+        """
+        focus, street = body.get('focus'), body.get('street')
+        if not street or not focus or focus.get('verb') != 'talk to':
+            return
+        profile = street.get('people', {}).get(focus['id'])
+        if not profile or not (profile['talk'] and profile['beside']):
+            return
+        actor = self.world.actors.get(focus['id'])
+        template = self.content.npcs.get(actor.behaviour.get('template')) if actor else None
+        speaker = self.content.dialogue.get(template.dialogue) if template else None
+        if not speaker or speaker.name != focus['label'] or not any(o.invite for o in speaker.offers):
+            return
+        if template.vendor:
+            truce = getattr(self.core, 'truce', None)
+            if (truce.talk(session, template.vendor) if truce
+                    else self.commerce.service_refusal(session, template.vendor)):
+                return
+        progress = self.game.players[session.player_id].progress
+        # A first visit to a counter needs no story lookup for an unread
+        # page or a pen the caller has never used.
+        candidates = [o for o in speaker.offers if o.invite
+                      and (o.kind == 'ask' or not self.game.unread(session.player_id))
+                      and not any((c.startswith('wrote ') and not progress.get('inscriptions'))
+                                  or (c.startswith('copied ') and not progress.get('lattice_records'))
+                                  or (c.startswith('card ') and not progress.get('introduction'))
+                                  for c in o.when)]
+        if not candidates:
+            return
+        facts = self.street_read(session, self.street_key(session))
+        offers = [o for o in candidates if matches(o.when, speaker, facts)
+                  and not (o.kind == 'tell' and o.ref in facts.told.get(speaker.id, ()))]
+        # An invitation the reader wrote takes precedence over a question.
+        choice = next((o for o in offers if o.kind == 'tell'), offers[0] if offers else None)
+        if choice:
+            use = resolve_keys('{interact}', keymap_named(self.content.keymaps, session.keymap_id))
+            street['glance'] = f'{choice.invite}  {use} then {choice.hotkey.upper()}'
+            if choice.picture:
+                street['scene'] = choice.picture
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
         """#316 batch 3b: mark NEARBY talkers with news; they sort first after hostiles.
 
@@ -441,6 +712,8 @@ class Dialogue:
         (Tab sorts its own candidates; focus is the interaction resolver).
         """
         player = self.game.players.get(session.player_id)
+        if player:
+            self.invite(session, body)
         nearby = body.get('nearby')
         heard = player.progress.get('heard_lines') if player is not None else None
         if not heard or not nearby:
@@ -478,7 +751,7 @@ class Dialogue:
         progress['heard_lines'] = heard
         try:
             self.commerce.settle(player, {'progress': progress}, self.commerce.items,
-                                 self.commerce.caches, self.commerce.serial, lambda success: None)
+                                 self.commerce.caches, self.commerce.serial, lambda success: None, personal=True)
         except ValueError:
             pass
 
@@ -522,18 +795,54 @@ class Dialogue:
         screen = self.menus[session.id]
         talker = self.content.dialogue[screen.contact.talker]
         offers = self.offers(session, talker)
+        if screen.contact.lattice:
+            offers = [offer for offer in offers if offer.kind in ('read', 'ask', 'tell')]
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
         label = talker.name
+        portrait = ''
         if actor is not None:
             template = self.content.npcs.get(actor.behaviour.get('template'))
             if template and template.presents:
                 viewer = self.sim.avatars[session.user_id].actor
                 label = presentation.name(actor, viewer, self.content)
-        title = label+(' - '+talker.title if talker.title else '')
+            elif (template and template.dialogue == talker.id
+                  and 'face-' + talker.id in self.content.pictures):
+                # The public speaker picks the image. Never send the face of
+                # an actor using a cover, even to someone who knows the name.
+                portrait = 'face-' + talker.id
+        subtitle = talker.title
+        if talker.terminal and actor is None:
+            # A public, wired voice at a fixture. No actor, whereabouts
+            # or recruitment privilege is implied by the receiver.
+            if 'face-' + talker.id in self.content.pictures:
+                portrait = 'face-' + talker.id
+            if not screen.contact.lattice and talker.faction and (player := self.game.players.get(session.player_id)):
+                subtitle += f'   Standing {player.standing.get(talker.faction, 0):+d}'
+        title = label+(' - '+subtitle if subtitle else '')
         hint = ('Choose an action; move' if offers else 'Move') + ' or Esc/B leaves'
         body = menu(title, [], 0, screen.line,
                     'Choose an action  Esc/B leaves' if screen.contact.lattice else hint)
         body['kind'] = 'talker'
+        if screen.said:
+            body['said'] = screen.said
+            if screen.asked:
+                body['asked'] = screen.asked
+        if portrait:
+            body['portrait'] = portrait
+        if screen.printout and (reader := self.game.players.get(session.player_id)):
+            body['keepsake'] = {'picture': screen.printout.picture, 'title': screen.printout.title,
+                               'reader': reader.name}
+        elif screen.contact.lattice and talker.terminal and talker.receiver:
+            # The public sign can have a foreground on the street. No
+            # people, field substitutions or live view of that place here.
+            body['still'] = {'picture': talker.receiver, 'title': title, 'reader': ''}
+        elif (actor is None and talker.terminal and not screen.contact.lattice
+              and (look := self.content.looks.get(screen.contact.zone))
+              and (reader := self.game.players.get(session.player_id))
+              and (avatar := self.sim.avatars.get(session.user_id))):
+            if picture := looks.close_up(look, screen.contact.target, avatar.actor.position,
+                                         reader.progress.get('told', {})):
+                body['still'] = {'picture': picture, 'title': title, 'reader': reader.name}
         body['walk_away'] = not screen.contact.lattice
         body['actions'] = [{'key': offer.hotkey.lower(), 'label': self.offer_label(session, offer)}
                            for offer in offers]
@@ -578,7 +887,7 @@ class Dialogue:
         self.commerce.reach[session.id] = actor.zone, target, actor.position
         return target
 
-    def board(self, session: Session, giver: str, wanted: str = '') -> None:
+    def board(self, session: Session, giver: str, wanted: str = '', *, sheet: bool = False) -> None:
         target = self.counter(session, lambda obj: obj.spec.params.get('contract_handler') == giver)
         reach = self.commerce.reach.get(session.id)
         panels = self.core.contracts.panels
@@ -593,6 +902,17 @@ class Dialogue:
         if reach is not None:
             self.commerce.reach[session.id] = reach
         rows = panels.rows(session, panel)
+        if sheet:
+            # Open precisely the same confirmation as T on this board.
+            # Never pass a request to a replacement row. The next key,
+            # including Y, still belongs to the board and all its checks.
+            index = next((i for i, row in enumerate(rows) if row['id'] == wanted), None)
+            if index is not None:
+                panel.cursor = index
+                _, actions = panels.card(session, panel, wanted)
+                if any(a['key'] == 't' for a in actions):
+                    panels.act(session, panel, 't', wanted)
+            return
         instances = self.core.contracts.state.engine.instances
         # S48e finding 2: a stage pending at this counter takes the cursor, so
         # its board action is the first thing on the card.
@@ -635,8 +955,15 @@ class Dialogue:
             self.reading[session.id] = offer.ref, 1, 0
             self.read_page(session)
             return
-        if self.menus[session.id].contact.lattice:
+        if self.menus[session.id].contact.lattice and offer.kind not in ('ask', 'tell'):
             raise ValueError('Return to the physical counter to use this service.')
+        if isinstance(offer, PaySheet):
+            screen = self.menus[session.id]
+            contact = self.contact(session, screen.contact.target)
+            if not contact or contact.talker != screen.contact.talker:
+                raise ValueError('Catch up to them first.')
+            self.board(session, contact.talker, offer.order, sheet=True)
+            return
         if offer.kind == 'contract':
             template = self.content.contracts[offer.ref]
             owner = self.core.contracts
@@ -689,16 +1016,17 @@ class Dialogue:
             self.core.factions.input(session, Frame('intent', {
                 'name': 'faction.open', 'args': {'target': target}}), self.clock.now_tick())
             self.core.factions.menus[session.id].cursor = factions.index(offer.ref)
+        elif offer.kind == 'tell':
+            self.tell(session, offer)
         elif offer.kind == 'ask':
             # Entities 1.11 (S44): the question as the caller's speech, the
             # answer as the talker's, which replaces the page line. Grants nothing.
             screen = self.menus[session.id]
             talker = self.content.dialogue[screen.contact.talker]
-            answer = next(line.text for line in talker.lines if line.id == offer.ref)
+            answer = self.words(session, next(line for line in talker.lines if line.id == offer.ref))
             player = self.game.players[session.player_id]
-            session.emit(f'{player.name}: {offer.asks}', kind='speech', channel='zone', role='chan_zone',
-                         at=self.clock.now_utc().isoformat(), speaker=player.name, speaker_role='caller')
-            self.reply(session, answer)
+            asked = self.ask(session, screen, offer, player.name)
+            self.reply(session, answer, asked=asked, topic=offer.ref, narrated=offer.narrated)
         elif offer.kind == 'forecast':
             # #316 (7386824397): her priced read; the page stays open with her line.
             talker = self.content.dialogue[self.menus[session.id].contact.talker]
@@ -712,19 +1040,200 @@ class Dialogue:
             self.close(session)
             self.sim.interact(session, avatar, self.clock.now_tick(), choice=choice)
 
-    def reply(self, session: Session, text: str) -> None:
-        """The talker's answer to an offer: it replaces the page line and is spoken."""
+    def wait_to_tell(self, session: Session, screen: TalkerMenu, offer: Offer) -> None:
+        """Hold one personal reply in the normal bounded player queue.
+
+        Save no proposed progress here. On our turn read today's record,
+        including anything the earlier transfer changed. Walking away
+        or turning the page cancels a reply still waiting to start.
+        """
+        sid, pid = session.id, session.player_id
+        if sid in self.waiting_tells:
+            return  # A repeated key gets no second place.
+        page, revision = replace(screen), session.view_revision
+
+        def resume() -> None:
+            self.waiting_tells.discard(sid)
+            avatar = self.sim.avatars.get(session.user_id)
+            if (session.closed or self.core.sessions.active.get(sid) is not session
+                    or session.player_id != pid or pid not in self.game.players
+                    or pid in self.game.deleting or self.game.unread(pid) or not avatar
+                    or avatar.actor.id != pid or session.pending_prompts
+                    or self.menus.get(sid) is not screen or screen != page
+                    or sid in self.reading or sid in self.sim.maps
+                    or (avatar.actor.zone, avatar.actor.position) != (page.caller_zone, page.caller_tile)
+                    or int(avatar.actor.behaviour.get('hit_serial', 0)) != page.hit_serial):
+                return
+            view = self.sim.external_views.get(sid)
+            if not view or view[0] != 'menu' or view[1].get('kind') != 'talker' or not session.fresh(revision):
+                return
+            try:
+                talker = self.content.dialogue[page.contact.talker]
+                if offer not in self.offers(session, talker):
+                    return
+                self.tell(session, offer)  # Check reach and settle as usual.
+            except (ValueError, KeyError) as exc:
+                self.commerce.toast(session, str(exc) if isinstance(exc, ValueError) else 'That contact is unavailable.')
+
+        self.commerce.enqueue_player(resume)
+        self.waiting_tells.add(sid)  # Only called with a commit pending.
+
+    def tell(self, session: Session, offer: Offer) -> None:
+        """Exchange a personal detail. Never give an item or grant a job.
+
+        Both the option and reach belong to the session. A save completes
+        the exchange even if someone walks away in the meantime. It can
+        never replace another conversation on screen.
+        """
+        screen = self.menus[session.id]
+        contact = self.contact(session, screen.contact.target)
+        if not contact or contact.talker != screen.contact.talker:
+            raise ValueError('Catch up to them first.')
+        talker = self.content.dialogue[contact.talker]
+        answer = self.words(session, next(line for line in talker.lines if line.id == offer.ref))
+        player = self.game.players[session.player_id]
+
+        def spoken(success: bool, *, already: bool = False) -> None:
+            if success and not already and talker.stitches:
+                self.sim.quilts.stitch(talker.id, offer.ref)
+            if session.closed or session.player_id != player.id:
+                return
+            if not success:
+                self.commerce.toast(session, 'The words fail you. Try again.')
+                return
+            if self.menus.get(session.id) is screen:
+                asked = self.ask(session, screen, offer, player.name)
+                self.reply(session, answer, offer.keepsake, asked=asked, topic=offer.ref, narrated=offer.narrated)
+
+        if offer.ref in player.progress.get('told', {}).get(talker.id, ()):
+            spoken(True, already=True)
+            return
+        if self.commerce.pending and not talker.stitches:
+            self.wait_to_tell(session, screen, offer)
+            return
+        progress = deepcopy(player.progress)
+        told = progress.get('told', {})
+        # The installed replies bound the size of the personal record.
+        replies = set(told.get(talker.id, ())) | {offer.ref}
+        told[talker.id] = sorted(replies)
+        progress['told'] = {
+            tid: sorted(set(refs) & {o.ref for o in node.offers if o.kind == 'tell'})
+            for tid, refs in told.items() if (node := self.content.dialogue.get(tid))
+        }
+        if offer.keepsake:
+            # One bounded list in the same commit, in the order received.
+            earlier = self.core.contracts.panels.keepsakes(player.id)
+            page = f'print:{talker.id}:{offer.ref}'
+            progress['print_order'] = [*earlier, page]
+            progress['journal_latest'] = {'id': page, 'at': self.clock.now_utc().timestamp()}
+        if not self.commerce.settle(player, {'progress': progress}, self.commerce.items,
+                                     self.commerce.caches, self.commerce.serial, spoken, personal=not talker.stitches):
+            raise ValueError('A save is in progress. Try that reply again.')
+
+    @staticmethod
+    def spoken_id(session: Session, before: int) -> str:
+        # Only a delivered line can appear above the log in the conversation.
+        # Paced speech may still be in the queue, without a line id.
+        if session.log_serial > before and session.log_ring:
+            return session.log_ring[-1]['id']
+        return ''
+
+    def ask(self, session: Session, screen: TalkerMenu, offer: Offer, name: str) -> str:
+        before = session.log_serial
+        channel = 'lat' if screen.contact.lattice else 'zone'
+        session.emit(f'{name}: {offer.asks}', kind='speech', channel=channel, role='chan_'+channel,
+                     at=self.clock.now_utc().isoformat(), speaker=name, speaker_role='caller')
+        return self.spoken_id(session, before)
+
+    def inspection(self, contact: Contact, talker: DialogueNode) -> bool:
+        """A voice at an intercom can speak. A handprint or cloth cannot."""
+        if contact.lattice:
+            return False
+        obj = self.world.zones[contact.zone].objects.get(contact.target)
+        return bool(contact.office or talker.stitches or obj and obj.spec.kind == 'fixture')
+
+    @staticmethod
+    def job_line(greeting: DialogueLine | None) -> tuple[str, int] | None:
+        """Follow a definite job greeting, never a chance or one-use line."""
+        if greeting and greeting.required and not runs_used(greeting):
+            for condition in greeting.when:
+                if condition.startswith('contract_stage '):
+                    _, job, index = condition.split()
+                    return job, int(index)
+        return None
+
+    def at_settlement(self, session: Session, screen: TalkerMenu) -> bool:
+        """Nobody else's wage, and no new meeting, menu or counter action."""
+        order = self.core.contracts.state.engine.instances.get(screen.order)
+        pid = session.player_id
+        if not order or order.state != 'turned_in' or pid in order.withdrawn or pid in self.game.deleting:
+            return False
+        signing = self.content.contracts[order.template].signing
+        if not signing:
+            return False
+        self.reply(session, signing.paid if pid in order.paid else signing.unpaid)
+        return True
+
+    def change_of_job(self, session: Session, screen: TalkerMenu) -> bool:
+        """Game 13.4. Someone else may bring in the parcel while you talk.
+
+        Follow the later step or the committed close of the same job.
+        Don't interrupt an answer or a reading. Never draw a random line
+        or consume a visit on the caller's behalf.
+        """
+        if (not screen.job or session.id in self.reading or session.pending_prompts
+                or session.pace or self.commerce.pending):
+            return False
+        revision = self.game.facts_revision.get(session.player_id, 0)
+        if screen.checked == revision:
+            return False
+        screen.checked = revision
+        talker = self.content.dialogue[screen.contact.talker]
+        facts = self.facts(session, talker, follow=screen.order)
+        job, index = screen.job
+        step = facts.contracts.get(job, -1)
+        if screen.order and facts.orders.get(job) != screen.order:
+            return self.at_settlement(session, screen)
+        # A different copy can pay this worker while our own copy is
+        # still on the counter. Its wage then changes without a new step.
+        if step < index or (step == index and not (screen.order and job in facts.no_share)):
+            return False
+        next_line = page_line(talker, facts)
+        if not next_line or self.job_line(next_line) != (job, step):
+            return False
+        words = self.words(session, next_line)
+        if words == screen.line:
+            screen.job = job, step
+            return False
+        self.reply(session, words, greeting=next_line, order=screen.order)
+        player = self.game.players[session.player_id]
+        if heard := self.heard_after(player, talker, facts):
+            self.keep_heard(player, heard)
+        return True
+
+    def reply(self, session: Session, text: str, printout: Keepsake | None = None, *,
+              asked: str = '', topic: str = '', greeting: DialogueLine | None = None,
+              narrated: bool = False, order: str = '') -> None:
+        """The talker's answer to an offer: it replaces the page line and enters the log."""
         screen = self.menus.get(session.id)
         if screen is None:
             return
         talker = self.content.dialogue[screen.contact.talker]
-        screen.line = text
+        screen.line, screen.printout = text, printout
+        screen.topic = topic if topic and any(o.follow == topic for o in talker.offers) else ''
+        screen.job = self.job_line(greeting)
+        screen.order = order if screen.job else ''
+        before = session.log_serial
         actor = self.world.zones[screen.contact.zone].actors.get(screen.contact.target)
-        if actor is not None:
+        if actor is not None and not screen.contact.lattice and not narrated:
             self.sim.speak(session, actor, text)
+        elif narrated or self.inspection(screen.contact, talker):
+            self.sim.log(session, text)
         else:
-            session.emit(talker.name+': '+text, kind='speech', channel='zone', role='chan_zone',
+            channel = 'lat' if screen.contact.lattice else 'zone'
+            session.emit(talker.name+': '+text, kind='speech', channel=channel, role='chan_'+channel,
                          at=self.clock.now_utc().isoformat(), speaker=talker.name, speaker_role='service')
+        screen.asked, screen.said = asked, self.spoken_id(session, before)
         self.publish(session)
 
     def interaction(self, session: Session, frame: Frame) -> Interaction | None:
@@ -743,13 +1252,14 @@ class Dialogue:
         if not isinstance(target, str):
             return Interaction()
         contact = self.contact(session, target)
-        if contact is None:
+        if contact is None or contact.office:
             return None
         talker = self.content.dialogue[contact.talker]
         actor = self.world.zones[contact.zone].actors.get(contact.target)
         viewer = self.sim.avatars[session.user_id].actor
         label = presentation.name(actor, viewer, self.content) if actor else talker.name
-        return Interaction(Focus(contact.target, label, 'talk to'), contact,
+        verb = 'inspect' if self.inspection(contact, talker) else 'talk to'
+        return Interaction(Focus(contact.target, label, verb), contact,
                            None if contact.lattice else contact.tile,
                            actor.id if actor else None, kind='dialogue')
 
@@ -819,5 +1329,7 @@ class Dialogue:
                                  kind='system', channel='system', role='muted',
                                  at=self.clock.now_utc().isoformat())
                 self.close(session)
-            else:
+            elif contact.talker != screen.contact.talker:
+                self.close(session)
+            elif not self.change_of_job(session, screen):
                 self.publish(session)

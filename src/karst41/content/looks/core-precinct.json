@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "core-precinct",
+  "map_cell": [0, 3],
+  "map_note": "You hear the key turn before you see a face.",
+  "song": [
+    "A stack of shields begins to ring.",
+    "On a desk a bell turns in its socket."
+  ],
+  "theme": "core-street",
+  "regions": [
+    {"rect": [1, 1, 48, 4], "theme": "core-lane"},
+    {"rect": [18, 5, 8, 15], "theme": "sodium-door-blue"},
+    {"rect": [31, 16, 15, 6], "theme": "core-paving"}
+  ],
+  "signs": [
+    {"at": [1, 0], "text": " STORES ", "role": "thing_sign_blue"},
+    {"at": [22, 0], "text": " DUTY DESK ", "role": "thing_sign_street"},
+    {"at": [8, 9], "text": " CELL 1 ", "role": "thing_sign_street"},
+    {"at": [29, 9], "text": " CELL 2 ", "role": "thing_sign_street"},
+    {"at": [6, 15], "text": " HOLDING ", "role": "thing_sign_blue"},
+    {"at": [28, 15], "text": " PROCESS ", "role": "thing_sign_blue"},
+    {"at": [19, 23], "text": " PLAZA ", "role": "thing_sign_blue"}
+  ],
+  "marks": [
+    {"at": [2, 4], "text": "╘══╧══╛", "role": "platform"},
+    {"at": [24, 4], "text": "╘══╧══╛", "role": "platform"},
+    {"at": [37, 4], "text": "══════", "role": "platform"},
+    {"at": [17, 17], "text": "┴┴┴", "role": "road"},
+    {"at": [15, 18], "text": "┴┴┴", "role": "road"},
+    {"at": [27, 17], "text": "┴┴┴", "role": "road"},
+    {"at": [28, 18], "text": "┴┴┴", "role": "road"},
+    {"at": [39, 17], "text": "╘══╧══╛", "role": "seat"},
+    {"at": [20, 8], "text": "↑ FILE", "role": "letter"},
+    {"at": [20, 20], "text": "EXIT ↓", "role": "guide_blue"}
+  ],
+  "observations": [
+    {"rect": [1, 1, 16, 5], "text": "The cuffs on the sample board still have numbers."},
+    {"rect": [1, 6, 20, 11], "text": "You can see the shine of the Plaza through the bars."},
+    {"rect": [21, 1, 17, 7], "text": "The hire forms ask if you have been held here."},
+    {"rect": [37, 10, 12, 8], "text": "There are dents from an old stamp on the desk."},
+    {"rect": [39, 18, 10, 5], "text": "Each name has a price. Someone has put them in order."},
+    {"text": "Blue tile. The only fresh paint is on the locks."}
+  ],
+  "labels": {
+    "warden-quartermaster": "Armour",
+    "warden-contract-handler": "Contracts",
+    "warden-faction-vat": "Recovery",
+    "precinct-clinic": "Clinic",
+    "to-core-plaza": "Plaza",
+    "bounty-desk": "Bounties",
+    "marshal-office": "Marshal",
+    "kestrel-bank": "Bank"
+  },
+  "self_service": {"Bounty desk": "bounty-desk"},
+  "ways": [
+    [27, 3, "Work desk", "A rack of clipboards from the Wardens. Check the fine print before you sign."],
+    [5, 3, "Quartermaster", "Protection has a price. The armour samples have a hole drilled through the chest."],
+    [42, 19, "Bounty desk", "Little prints the size of a wallet. A price under each face. No name on the offer."],
+    [15, 6, "Clinic", "Under the red lamp. Two curtains and a narrow bed."],
+    [24, 21, "Meridian Plaza", "Take the stair out under the cameras."]
+  ],
+  "people": {
+    "Warden responder": {
+      "figures": ["figure-guard"],
+      "detail": "You see the print of a collar left in the skin above the uniform.",
+      "moments": [
+        "A responder ticks off a list of street names.",
+        "The point of a pen taps the duty board."
+      ],
+      "night": "You catch the smell of old coffee.",
+      "face": "face-patrol"
+    },
+    "Hanne Lindgren": {
+      "figures": ["figure-collar"],
+      "detail": "A brass rubbing on the back of a slip. You make out a serial.",
+      "moments": [
+        "Lindgren copies a serial by hand.",
+        "A drop of gun oil rolls across the ledger."
+      ],
+      "night": "Lindgren tests a spring against a fingertip.",
+      "face": "face-lindgren"
+    },
+    "Sablier Clinic": {
+      "face": "face-clinic-counter",
+      "figures": ["figure-smock"],
+      "detail": "A little roll of gauze serves as a pen rest.",
+      "moments": [
+        "You hear a roll of tape unwind.",
+        "The clerk checks the charge on a hand scanner."
+      ],
+      "night": "A clerk watches the clinic light flicker."
+    },
+    "Sergeant Pieter Amsel": {
+      "figures": ["figure-guard"],
+      "detail": "The same little padlock hangs from his drawer and the coffee tin.",
+      "moments": [
+        "Amsel rinses out a dented metal cup.",
+        "Amsel lets a coffee ring dry on the blotter."
+      ],
+      "night": "Amsel pins a slip to the night board.",
+      "face": "face-amsel"
+    },
+    "Marshal Odile Brann": {
+      "figures": ["figure-guard"],
+      "detail": "A map folded down the ring road. You see the crease across the Core.",
+      "moments": [
+        "Brann's pencil stops at the edge of the map.",
+        "You hear Brann count the names on a list."
+      ],
+      "night": "Brann shuts a folder with the flat of her hand.",
+      "face": "face-brann"
+    }
+  }
+}

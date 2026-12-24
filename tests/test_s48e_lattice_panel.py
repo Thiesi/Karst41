@@ -8,11 +8,12 @@ word ("5s E: manual 5 s, n..."). It now uses terminal UI 6's whole-word cut
 
 import re
 
+from karst41.server.protocol import Frame
 from tests.character_helpers import place
 from tests.test_s48e_evening import Caller, Walk
 
 
-def test_the_release_stage_is_cut_at_a_whole_word_in_the_80x24_panel():
+def test_the_release_stage_leads_to_the_cabinet_and_long_costs_cut_at_a_whole_word() -> None:
     walk = Walk()
     caller = Caller(walk.game, 1, 'Ilse', 80, 24, walk.seen)
     walk.callers.append(caller)
@@ -39,8 +40,29 @@ def test_the_release_stage_is_cut_at_a_whole_word_in_the_80x24_panel():
     assert pid in walk.game.core.lattice.presences
     # Both renderers draw this panel with the same render_lattice; the
     # default one is the caller's own screen.
-    for kind, screen in (('present', caller.screen()),):
-        panel = [row.split('│')[-1].strip('║ ') for row in screen.splitlines() if '│' in row]
+    for kind, screen in caller.screens().items():
+        body = caller.models[kind].body
+        objective = body['objective']
+        assert 'E inspect  marked' in screen and 'manual' not in objective['cost'], (kind, screen)
+        assert objective['target_mark'] == {'core': 'lat-stairwell-c', 'core_label': 'Stairwell C cabinet',
+                                            'item': None, 'room': None}
+        assert 'BODY Block St POCKET' in screen
+        # The old long price is still valid for a manual job. Preserve
+        # the whole-word regression even though the district now has
+        # a more useful row for this specific job.
+        model = caller.models[kind]
+        cost = '5s E: manual 5 s, no fee. J: adjacent loan terminal, flip 3 s, trace 0. Both sheltered.'
+        manual = {**objective, 'cost': cost}
+        manual.pop('target_mark')
+        manual.pop('entrance')
+        now = caller.now() + 0.2
+        model.receive(Frame('view', {'rev': model.revision+1, 'kind': 'lattice',
+                                     'body': {**body, 'objective': manual}}), now)
+        terminal = caller.terminals[kind]
+        terminal.write(model.render(now)[0])
+        screen = terminal.screen_text()
+        side = model.layout.side
+        panel = [row[side.x:side.right].strip() for row in screen.splitlines()[side.y:side.bottom]]
         cut = [row for row in panel if row.endswith('...')]
         assert cut, (kind, panel)
         for row in cut:
@@ -48,3 +70,21 @@ def test_the_release_stage_is_cut_at_a_whole_word_in_the_80x24_panel():
             assert re.search(r'(^|\s)\S+\.\.\.$', row), (kind, row)
         assert not any(row.endswith(', n...') for row in panel), (kind, panel)
         assert '5s E: manual 5 s,...' in panel, (kind, panel)
+
+
+def test_a_physical_jobs_alternative_does_not_name_an_unseen_entrance() -> None:
+    from tests.door.test_350_4f_target_mark import jack, view
+
+    runner = jack('lat-terraces', 'lat-terraces-c11', 'vesper-first-thing', at='release-latch')
+    district = view(runner)
+    assert 'entrance' in district['objective']
+    assert district['objective']['target_mark']['room'] is None
+    for visible in (False, True):
+        for offline in (False, True):
+            body = {**district, 'cells': [{**cell, 'known': visible, 'offline': offline}
+                                          for cell in district['cells']]}
+            runner.owner.decorate(runner.caller.session, body)
+            if visible:
+                assert body['objective']['entrance'] == ('Offline' if offline else 'E inspect')
+            else:
+                assert 'target_mark' not in body['objective'] and 'entrance' not in body['objective']

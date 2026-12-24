@@ -121,14 +121,18 @@ def test_an_untriggered_tripwire_has_no_state_only_its_short_form(halo):
     assert row['intent'] is None and row['short'] == 'wire on the door'
 
 
-def test_the_turnstile_holds_the_exit_until_it_opens(halo):
+def test_the_turnstile_blocks_forward_travel_but_never_retreat(halo):
     _, _, _, lat, presence = halo
     walk_to_back_room(halo)
     row = ice_row(view(halo), 'Turnstile')
-    assert row['intent'] == 'holding the exit'
-    assert (row['fears'], row['short']) == ('Break it, or open it with a key.', 'way out barred')
+    assert row['intent'] == 'blocks passage. Retreat open'
+    assert (row['fears'], row['short']) == ('Break it, or open it with a key.', 'passage gate')
+    presence.opened.add(row['id'])
+    assert ice_row(view(halo), 'Turnstile')['intent'] == 'gate open'
+    presence.opened.clear()
+    assert ice_row(view(halo), 'Turnstile')['intent'] == 'blocks passage. Retreat open'
     lat.encounters.find_ice(row['id']).gate_open = True
-    assert ice_row(view(halo), 'Turnstile')['intent'] is None
+    assert ice_row(view(halo), 'Turnstile')['intent'] == 'gate open'
 
 
 def test_the_liar_says_one_thing_is_fake_until_the_map_is_verified(halo):
@@ -214,7 +218,7 @@ def test_every_ice_has_its_own_row_and_the_wire_says_when_it_fires(info, halo, s
     text = '\n'.join(rows)
     tripwire = next(r for r in rows if '‼ Tripwire' in r and '║' not in r)  # Beneath the plan, not in the box.
     assert re.search(r'‼ Tripwire  alarm in \d\.\d s, then 8 to you', tripwire), text
-    assert any('‼ Turnstile  holding the exit' in r for r in rows), text
+    assert any('‼ Turnstile  blocks passage. Retreat open' in r for r in rows), text
     assert any("‼ Liar  one thing in this room isn't real" in r for r in rows), text
     assert any(r.startswith(' In here') or r.startswith('In here') for r in rows), text
     assert 'Tab target  1-7 cast' in screen(info, content, body, *size)  # The keys that answer it.

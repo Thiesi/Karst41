@@ -8,6 +8,32 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "enemy",
+      "text": "Truce holds. Doesn't mean we talk.",
+      "when": [
+        "enemy_of_me"
+      ],
+      "required": true
+    },
+    {
+      "id": "test-strip",
+      "text": "My first test strip. She waved. For a month she came down every night to see if I'd done it again.",
+      "when": ["sign_reads HI_MUM"],
+      "required": true
+    },
+    {
+      "id": "nothing-due",
+      "text": "Watch the hands. Everybody stops for a second to see if it means them. I just did.",
+      "when": ["sign_reads DAY_OFF"],
+      "required": true
+    },
+    {
+      "id": "home-again",
+      "text": "I put that up the night I came back from the vat. My brother saw it from the stair. He let me in.",
+      "when": ["sign_reads STILL_ME"],
+      "required": true
+    },
+    {
       "id": "member",
       "text": "Terminal's behind the counter. Trace down here is Sable's, so jack light.",
       "when": [
@@ -16,11 +42,21 @@
       "required": true
     },
     {
-      "id": "enemy",
-      "text": "Truce holds. Doesn't mean we talk.",
-      "when": [
-        "enemy_of_me"
-      ],
+      "id": "pocket",
+      "text": "Still got the R? Good. Took me three weeks to get one to stand up on its own.",
+      "when": ["told row-unmoored-runner bend"],
+      "required": true
+    },
+    {
+      "id": "fingers",
+      "text": "Two fingers, remember? Here. This one's cold. You can practise on a bit of wire.",
+      "when": ["told row-unmoored-runner cut-outs"],
+      "required": true
+    },
+    {
+      "id": "apprentice",
+      "text": "See that bend at the bottom of the S? All the skin off this thumb.",
+      "when": ["archetype ghost", "core_ran lat-house-lights"],
       "required": true
     },
     {
@@ -40,8 +76,26 @@
       "required": true
     },
     {
+      "id": "cut-outs",
+      "text": "I bent that glass. My thumb split the first week. The second week I learnt to turn the tube with two fingers. Here. Give me your hand.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "bend",
+      "text": "Round your thumb. Back on itself. Out for the leg. There. Hold it up at arm's length. Read the sign through it. Keep it.",
+      "when": [],
+      "required": false
+    },
+    {
+      "id": "red-glass",
+      "text": "Both Rs. I know. Get on the wire here. Find House Lights. There's a ticket in the tube rack. You can put a line of your own on the Row at the press. Stay out of the pay box.",
+      "when": [],
+      "required": false
+    },
+    {
       "id": "ask-jack",
-      "text": "Any public terminal. The Row's got three. Arrows follow the links, J brings you back. Trace down here is Sable's, so jack light.",
+      "text": "Any public terminal. The Row's got three. Come back to a public cell for a clean break. Trace down here is Sable's, so jack light.",
       "when": [],
       "required": false
     },
@@ -68,6 +122,32 @@
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "ask",
+      "label": "Ask about the missing Rs",
+      "hotkey": "r",
+      "ref": "red-glass",
+      "asks": "What happened to the Rs in Spare Parts?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Who made those letters?",
+      "hotkey": "l",
+      "ref": "cut-outs",
+      "asks": "Who made the letters in the rack?",
+      "when": ["core_ran lat-house-lights", "not_marked", "not_told row-unmoored-runner cut-outs"]
+    },
+    {
+      "kind": "tell",
+      "label": "Bend an R",
+      "hotkey": "w",
+      "ref": "bend",
+      "asks": "Can I try it with the wire?",
+      "when": ["not_marked", "told row-unmoored-runner cut-outs", "not_told row-unmoored-runner bend"]
     },
     {
       "kind": "ask",

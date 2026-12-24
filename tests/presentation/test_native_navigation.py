@@ -129,7 +129,7 @@ def test_s10_tram_waits_for_scheduled_arrival_and_keeps_winner_death_blocking(fa
     avatar = NS(actor=actor, zone='clinic', travel=None)
     session = NS(id='winner', ack_revision=1, view_revision=1)
     exit_ = NS(id='to-tram', kind='tram', tile=(3, 31), target_zone='core-tram-hub')
-    view = NS(previous={'body': {'focus': {'id': exit_.id, 'verb': 'go to'}}})
+    view = NS(previous={'body': {'focus': {'id': exit_.id, 'verb': 'board for'}}})
     keys, onward, ride_allowances, reports = [], [], [], []
     now = [100.0]
 

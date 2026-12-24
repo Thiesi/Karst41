@@ -13,7 +13,9 @@ def test_game_5_1_whole_zone_pocket_protects_clinic_but_contested_requires_regio
     zone = tree.zones['vatside-wake-hall']
     source = next(obj for obj in tree.zones['vatside-clinics'].meta.objects
                   if obj.params.get('vendor') == 'sablier-clinic')
-    clinic = replace(source, id='test-clinic', tile=zone.meta.spawn)
+    # Keep the new counter off the public approach to the gurney rail.
+    clinic = replace(source, id='test-clinic', tile=(15, 8))
+    assert clinic.tile not in [obj.tile for obj in zone.meta.objects]
     meta = replace(zone.meta, objects=(*zone.meta.objects, clinic), safety='pocket', pockets=())
     tree.zones[zone.id] = replace(zone, meta=meta)
     assert validate(tree) == []

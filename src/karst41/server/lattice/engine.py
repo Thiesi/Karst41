@@ -8,16 +8,17 @@ from karst41.hints import keymap_named, resolve_keys
 from karst41.server.starts import start_for
 from karst41.server.interaction import Focus, Interaction, interact, key_action, object_interaction
 from karst41.server.views import presentation
+from collections import deque
 from collections.abc import Callable
 from math import ceil
 from typing import Any
 
-from karst41.content.schema import LATTICE_CELL_GLYPHS
+from karst41.content.schema import LATTICE_CELL_GLYPHS, Tile
 from karst41.server.combat.engine import Combat
 from karst41.server.clock import TICK_HZ
 from karst41.server.lattice.presence import (
-    ESCAPE_SECONDS, INTEGRITY_MAX, INTEGRITY_PER_SECOND,
-    EscapeChannel, Presence, directional_neighbour,
+    ESCAPE_SECONDS, INTEGRITY_MAX, INTEGRITY_PER_SECOND, NEXT_ARROW_TICKS,
+    EscapeChannel, NextArrow, Presence, directional_neighbour,
 )
 from karst41.server.lattice.sectors import Credentials, Sectors, access, permitted, requirement_label
 from karst41.server.loop import TickContext
@@ -46,6 +47,7 @@ class Lattice:
         self.sources = Sources(self.game.sessions.origin, state.get("lattice", {}), self.clock.now_tick())
         self.presences: dict[str, Presence] = {}
         self.transitions: dict[str, tuple[str, int]] = {}
+        self.sim.return_frame = self.return_frame
         self.events: set[str] = set()  # S24 installs active event credentials.
         self.crew_of: Callable[[str], str | None] = lambda pid: None  # S22.
         self.social_overlay: Callable[[Session], bool] = lambda session: False
@@ -165,12 +167,19 @@ class Lattice:
         return permitted(requirement, self.credentials(player, presence))
 
     def terminal(self, actor: Actor, target: str | None = None) -> Any:
-        zone = self.game.world.zones[actor.zone]
-        fixed = next((obj for obj in sorted(zone.objects.values(), key=lambda o: o.spec.id)
-            if obj.spec.kind == "terminal" and (target is None or obj.spec.id == target)
-            and self.game.world.object_access(actor, obj.spec)
-            and max(abs(actor.x-obj.spec.tile[0]), abs(actor.y-obj.spec.tile[1])) <= 1), None)
-        return fixed or self.mobile_terminal(actor,target)
+        world = self.game.world
+        # The lowest eligible id wins. Check actual range before access
+        # and keep the chosen fixture local to this query. The next one
+        # can see a different caller, private room or mobile jack.
+        fixed = None
+        for obj in world.zones[actor.zone].objects.values():
+            spec = obj.spec
+            if (spec.kind == "terminal" and (target is None or spec.id == target)
+                    and (fixed is None or spec.id < fixed.spec.id)
+                    and abs(actor.x-spec.tile[0]) <= 1 and abs(actor.y-spec.tile[1]) <= 1
+                    and world.object_access(actor, spec)):
+                fixed = obj
+        return fixed or self.mobile_terminal(actor, target)
 
     def carried_slots(self, player: Player) -> int:
         result = int(self.game.progression.modifiers(player).bonus("rig_slots"))
@@ -403,6 +412,48 @@ class Lattice:
             self.jack_out(session)
         return not presence.link_failed
 
+    def neighbour(self, presence: Presence, start: str, vector: Tile) -> str | None:
+        source = self.sectors.cells[presence.sector][start]
+        seen = self.found(self.game.players[presence.player_id], presence.sector)
+        known = self.sectors.known(presence.sector, seen)
+        return directional_neighbour(source.pos, {c.id: c.pos for c in known if c.id in source.neighbours}, vector)
+
+    def public_link(self, presence: Presence) -> bool:
+        to = presence.destination
+        return bool(to and to[0] == presence.sector and self.public(presence)
+                    and access(self.sectors.cells[to[0]][to[1]]) == "public"
+                    and not presence.redline_move and not presence.link_failed)
+
+    def keep_arrow(self, presence: Presence, tick: int, vector: Tile) -> bool:
+        """A single late direction, never a second active move (game 6.1)."""
+        to = presence.destination
+        if (not to or not self.public_link(presence) or tick <= presence.move_started
+                or not 0 <= presence.move_until - tick <= NEXT_ARROW_TICKS):
+            return False
+        goal = self.neighbour(presence, to[1], vector)
+        if not goal or access(self.sectors.cells[to[0]][goal]) != "public":
+            return False
+        presence.next_arrow = NextArrow(to, vector, goal, presence.move_until,
+                                        self.encounters.hit_serial(presence))
+        return True
+
+    def continue_link(self, session: Session, presence: Presence, tick: int) -> None:
+        """Only after the actual arrival, including discovery, damage and trace."""
+        arrow, presence.next_arrow = presence.next_arrow, None
+        if (not arrow or tick != arrow.due or arrow.landing != (presence.sector, presence.cell)
+                or session.closed or session.pending_prompts or session.id in self.encounters.menus
+                or self.social_overlay(session) or not self.public(presence) or presence.link_failed
+                or self.encounters.hit_serial(presence) != arrow.hit_serial
+                or self.encounters.pending_hit(presence.player_id)
+                or presence.effects.has("prg_redline", tick)
+                or access(self.sectors.cells[presence.sector][arrow.cell]) != "public"
+                or self.neighbour(presence, presence.cell, arrow.vector) != arrow.cell):
+            return
+        try:
+            self.move(session, presence.sector, arrow.cell)
+        except ValueError as exc:
+            self.log(session, str(exc), True)
+
     def move(self, session: Session, sector: str, cell: str) -> None:
         presence = self.presences[session.player_id]
         if not self.encounters.idle(presence):
@@ -432,6 +483,12 @@ class Lattice:
 
     def jack_interaction(self, session: Session, target: str | None = None) -> Interaction:
         """Physical jack selection, without loans, discovery, saves or setdefault."""
+        if self.combat.commerce.pending or self.combat.commerce.waiting:
+            return Interaction()
+        return self.jack_target(session, target)
+
+    def jack_target(self, session: Session, target: str | None = None) -> Interaction:
+        """What this key would reach if the writer were free. Never grants entry."""
         player = self.game.players.get(session.player_id)
         avatar = self.sim.avatars.get(session.user_id)
         if not player or not avatar or avatar.actor.id != player.id or player.id in self.presences:
@@ -440,14 +497,13 @@ class Lattice:
         if (actor.zone is None or avatar.travel or actor.stance in ('down', 'dead', 'sleeper')
                 or session.id in self.game.screens or session.id in self.sim.maps
                 or session.id in self.combat.menus or session.id in self.combat.commerce.menus
-                or session.id in self.combat.commerce.prompts or self.combat.commerce.pending
-                or self.combat.commerce.waiting or player.id in self.combat.casts):
+                or session.id in self.combat.commerce.prompts or player.id in self.combat.casts):
             return Interaction()
         terminal = self.terminal(actor, target)
         if target is not None and terminal is None:
             return Interaction()
-        slots = max(start_for(self.content, player.archetype).rig_slots or 0, self.carried_slots(player))
-        if not terminal and not slots:
+        if (not terminal and not start_for(self.content, player.archetype).rig_slots
+                and self.carried_slots(player) <= 0):
             return Interaction()
         zone = self.game.world.zones[actor.zone]
         sector = terminal.spec.params.get('sector') if terminal else None
@@ -487,6 +543,8 @@ class Lattice:
                 return Interaction()
             if action == 'jack':
                 return Interaction(Focus(actor.id, '', 'jack out'), actor, actor.position)
+            if presence.destination or presence.room_destination:
+                return Interaction()  # E cannot inspect the place we are leaving.
             choice = self.encounters.interaction(session, presence)
             if choice:
                 return choice
@@ -504,7 +562,8 @@ class Lattice:
         avatar = self.sim.avatars.get(session.user_id)
         if avatar and avatar.actor.zone:
             actor = avatar.actor
-            if any(obj.spec.tile == actor.position and obj.spec.kind not in ('terminal', 'light', 'camera', 'salvage_field')
+            here = actor.position
+            if any(obj.spec.tile == here and obj.spec.kind not in ('terminal', 'light', 'camera', 'salvage_field')
                    for obj in self.game.world.zones[actor.zone].objects.values()):
                 return None
             if self.terminal(actor):
@@ -533,6 +592,12 @@ class Lattice:
                 return False
             if self.social_overlay(session):
                 return not (name in ("menu_close", "menu_cursor", "menu_select", "resync", "settings", "ignore", "report", "chat") or frame.type == "line")
+            if action.startswith("chat_") and session.id in self.encounters.menus:
+                # A quick E, Enter can arrive in one tick. Enter is still
+                # a street key until the caller has seen the choices. A
+                # chat prompt here gets cleared by the room on the door
+                # and would leave the server waiting for an invisible line.
+                return True
             if action == "sitrep":
                 return False
             if name == "resync" or frame.type == "line" or name.startswith("chat") or action.startswith("chat_") or name in ("ignore", "report", "settings"):
@@ -541,6 +606,14 @@ class Lattice:
                 if action == "jack" or name == "lat.jack_out":
                     self.encounters.menus.pop(session.id, None)
                     self.jack_out(session)
+                elif (key and (presence.destination or presence.room_destination)
+                      and session.id not in self.encounters.menus
+                      and (action.startswith("move_") or action == "interact" or key in ("e", "E"))):
+                    vector = direction(action[5:]) if action.startswith("move_") else None
+                    if vector and self.keep_arrow(presence, tick, vector):
+                        return True
+                    if session.allow("link_in_progress", tick, 1, 1):
+                        self.log(session, "Still on the link. Wait for @ to land or press Esc to cancel.")
                 elif self.encounters.input(session, presence, name, action, key, args,
                                            frame.data.get("expected_revision"), interaction=interaction):
                     pass
@@ -551,9 +624,7 @@ class Lattice:
                     self.move(session, sector, cell)
                 elif action.startswith("move_") or name == "move":
                     vector = direction(action[5:] if action.startswith("move_") else args.get("dir", ""))
-                    source = self.sectors.cells[presence.sector][presence.cell]
-                    neighbours = {c.id: c.pos for c in self.sectors.known(presence.sector, self.found(self.game.players[presence.player_id], presence.sector)) if c.id in source.neighbours}
-                    target = directional_neighbour(source.pos, neighbours, vector) if vector else None
+                    target = self.neighbour(presence, presence.cell, vector) if vector else None
                     if target:
                         self.move(session, presence.sector, target)
                 elif action == "interact" or key in ("e", "E"):
@@ -607,6 +678,7 @@ class Lattice:
         ids = {cell.id for cell in known}
         cells = [{"id": c.id, "x": c.pos[0], "y": c.pos[1], "kind": c.kind,
                   "access": access(c), "label": c.label, "known": True,
+                  **({"badge": c.badge, "stamp": c.stamp or c.badge} if c.badge else {}),
                   "core": c.core_id, "placeholder": c.core_placeholder,
                   "offline": bool(c.core_id and self.interlock.offline(c.core_id)),
                   "uplink": bool(c.uplink)} for c in known]
@@ -640,7 +712,18 @@ class Lattice:
                           "marker_role": {"hostile": "player_hostile", "allied": "player_crew"}.get(relation, "player_neutral")})
         cell = self.sectors.cells[sector.id][presence.cell]
         zone = self.game.world.zones[actor.zone]
-        return {"title": sector.district.upper()+" / LATTICE", "sector": sector.id,
+        # A runner sees one public inscription. Keep the whole sector's
+        # print out of the protocol, including during a private core run.
+        cable: dict[str, Any] = {}
+        if (cell.cable and not presence.instance and cell.id in ids and access(cell) == "public"
+                and not (cell.core_id and self.interlock.offline(cell.core_id))):
+            cabinet = self.content.cores.get(cell.core_id)
+            if not cabinet or cabinet.owner_kind != "private":
+                picture = cell.cable_picture or (cabinet.seal if cabinet else "")
+                cable = {"cable": cell.cable, "cable_picture": picture}
+        if sector.gallery and not (presence.instance or presence.core or presence.descent):
+            cable["gallery"] = sector.print_pair
+        return {**cable, "title": sector.district.upper()+" / LATTICE", "sector": sector.id,
             "theme": sector.theme or sector.district,
             "layout_size": list(sector.layout_size), "cells": cells, "edges": edges,
             # UI 1: glyphs are registry data; V2 owns modern-tier selection.
@@ -658,7 +741,77 @@ class Lattice:
                 "hit_serial": actor.behaviour.get("hit_serial", 0), **self.sim.place_context(actor)},
             "room": None, "label": cell.label,
             "body_safety": zone.safety_at(actor.position), "body_zone": zone.template.meta.name,
-            "hint": "Arrows links  E uplink / enter  "+self.jack_key(session)+" jack out  Tab target  1-7 cast  R rig"}
+            "hint": self.link_hint(session, presence)}
+
+    def public_line(self, presence: Presence, body: dict[str, Any], core: str) -> list[str]:
+        """Trace the posted local wire to a building or its district uplink.
+
+        The far end is a printed destination. Never ask whether the remote
+        building is online, occupied, discovered or accessible to this caller.
+        Here, only follow visible, open, arrow-selectable contacts.
+        """
+        cabinet = self.content.cores.get(core)
+        district = self.sectors.public_district.get(core)
+        if (not district or not cabinet or cabinet.owner_kind == "private"
+                or presence.instance or presence.descent or presence.destination
+                or presence.escape or presence.link_failed):
+            return []
+        index = self.sectors.cells[presence.sector]
+        visible = {c['id'] for c in body['cells'] if c.get('known') and c['id'] in index}
+        live = {c['id'] for c in body['cells'] if c['id'] in visible and c.get('access') == 'public'
+                and not (c.get('offline') or c.get('placeholder') or c.get('owner') == 'private'
+                         or index[c['id']].requirement)}
+        if presence.cell not in live:
+            return []
+        links = {(e['a'], e['b']) for e in body['edges'] if e['kind'] == 'public'}
+        todo = deque([[presence.cell]])
+        seen = {presence.cell}
+        while todo:
+            path = todo.popleft()
+            cell = index[path[-1]]
+            if cell.core_id == core:
+                return path if len(path) > 1 else []  # At the door, JOB already says how to inspect.
+            link = cell.uplink
+            if (link and link.sector == district and not link.requirement and not cell.dialogue
+                    and not cell.core_id and cell.kind != 'descent'):
+                arrival = self.sectors.cells[district][link.cell]
+                if access(arrival) == "public" and not arrival.requirement:
+                    return path
+            choices = {cid: index[cid].pos for cid in cell.neighbours if cid in visible}
+            for cid, (x, y) in choices.items():
+                if cid in seen or cid not in live:
+                    continue
+                if (cell.id, cid) not in links and (cid, cell.id) not in links:
+                    continue
+                dx, dy = x-cell.pos[0], y-cell.pos[1]
+                if (dx and dy) or directional_neighbour(cell.pos, choices, (dx, dy)) != cid:
+                    continue
+                seen.add(cid)
+                todo.append([*path, cid])
+        return []
+    def link_hint(self, session: Session, presence: Presence) -> str:
+        jack = self.jack_key(session) + " jack out"
+        if not presence.destination:
+            keys = keymap_named(self.content.keymaps, session.keymap_id)
+            use = ""
+            if not presence.instance:
+                choice = self.encounters.interaction(session, presence)
+                if choice and choice.kind == "encounter":
+                    use = resolve_keys("{interact} inspect  ", keys)
+                elif not choice and (cell := self.sectors.cells[presence.sector][presence.cell]).uplink:
+                    # Only the local plate. Some relays have no posted destination.
+                    place = cell.label.removesuffix(" uplink")
+                    action = " to "+place if place and place != cell.label else " uplink"
+                    use = resolve_keys("{interact}", keys)+action+"  "
+            return use+resolve_keys("{jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig", keys)
+        if self.public_link(presence):
+            if arrow := presence.next_arrow:
+                label = self.sectors.cells[presence.sector][arrow.cell].label
+                return "Then " + label + "  Esc drops both  " + jack
+            left = presence.move_until - self.clock.now_tick()
+            when = "now" if left <= NEXT_ARROW_TICKS else f"in the last {NEXT_ARROW_TICKS / TICK_HZ:g} s"
+            return "Tap a direction " + when + " for a public link  " + jack
+        return "Esc cancels  " + jack
 
     def move_view(self, presence: Presence) -> dict[str, Any]:
         """#360 (owner-approved look 7361766491): a link or room move's
@@ -711,6 +864,7 @@ class Lattice:
                 locked = access(cell) != "public" and self.sources.locked(self.game.players[pid].bbs_user_id, target_sector, self.clock.now_utc().timestamp())
                 if locked or not (self.accepts(self.game.players[pid], presence, cell, requirements[0]) and
                         all(self.accepts(self.game.players[pid], presence, source, r) for r in requirements[1:])):
+                    presence.next_arrow = None
                     presence.destination = None
                     self.log(session, "The link no longer accepts your credentials.", True)
                 else:
@@ -732,6 +886,8 @@ class Lattice:
                     self.game.progression.record_discovery(pid, "cell", presence.sector+"/"+presence.cell)
                     self.sense_hidden(presence)
                     self.notify(presence, self.game.players[pid].name+" arrives.", exclude=pid)
+                    if presence.next_arrow:
+                        self.continue_link(session, presence, ctx.tick)
             body = self.view(session, presence)
             transition = self.transitions.get(session.id)
             if transition:
@@ -745,20 +901,15 @@ class Lattice:
         for sid, (kind, start) in tuple(self.transitions.items()):
             if kind != "out":
                 continue
-            session = self.game.sessions.active.get(sid)
-            if not session or session.closed or ctx.tick-start >= TRANSITION_FRAMES:
+            if ctx.tick-start >= TRANSITION_FRAMES or sid not in self.game.sessions.active:
                 self.transitions.pop(sid, None)
-                overlay = self.sim.external_views.get(sid)
-                if overlay and overlay[0] == "lattice":
-                    self.sim.external_views.pop(sid, None)
-                continue
-            actor = self.sim.avatars[session.user_id].actor
-            if actor.stance in ("down", "dead"):
-                self.transitions.pop(sid)
-                continue
-            self.sim.external_views[sid] = "lattice", {"title": "RETURNING", "cells": [], "edges": [],
-                "me": {}, "presences": [], "transition": {"direction": "out", "frame": ctx.tick-start+1},
-                "hint": "Your body is already back. The street continues."}
+
+    def return_frame(self, session: Session, tick: int) -> int:
+        """Only paint on a real street. No overlay with invented body
+        readings between release and the caller's first usable view.
+        """
+        state = self.transitions.get(session.id)
+        return tick-state[1]+1 if state and state[0] == "out" and 0 <= tick-state[1] < TRANSITION_FRAMES else 0
 
     def disconnect(self, session: Session) -> bool:
         presence = self.presences.get(session.player_id)

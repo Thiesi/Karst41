@@ -275,7 +275,7 @@ class NativeProbe:
             await caller.write(b"\x1b[B")
             await wait(lambda:wake.cursor==index+1)
         await settle(session,caller)
-        await caller.write(b"\r");await wait(lambda:"Name (Enter keeps default):" in caller.screen.screen_text())
+        await caller.write(b"\r");await wait(lambda:"Name (Enter signs, Esc returns):" in caller.screen.screen_text())
         await caller.write(f"{label}界{width}".encode()+b"\r")
         await wait(lambda:session.player_id in self.game.players and not self.game.unread(session.player_id))
         return_to(self.service,session,home)
@@ -343,11 +343,14 @@ class NativeProbe:
                 continue
             if av.zone!=zone.id: break
 
-    async def target(self, connection: Connection, actor_id: str) -> None:
+    async def target(self, connection: Connection, actor_id: str, *, everyone: bool = False) -> None:
+        # Game 5.3. Tab stays on threats during combat. Shift-Tab is
+        # the caller's explicit choice to cycle through everyone.
+        cycle = b"\x1b[Z" if everyone else b"\t"
         async with asyncio.timeout(10):
             while connection.avatar.actor.target!=actor_id:
                 old=connection.avatar.actor.target
-                await connection.caller.write(b"\t")
+                await connection.caller.write(cycle)
                 await wait(lambda:connection.avatar.actor.target!=old,1)
 
     async def travel(self, connection: Connection, destination: str) -> None:
@@ -484,7 +487,7 @@ async def s10_tram_evacuation(probe: NativeProbe, winner: Connection) -> None:
                 focus = (view or {}).get('body', {}).get('focus') or {}
                 return (avatar.actor.position == exit_.tile
                     and winner.session.ack_revision == winner.session.view_revision
-                    and focus.get('id') == exit_.id and focus.get('verb') == 'go to')
+                    and focus.get('id') == exit_.id and focus.get('verb') == 'board for')
             await wait(boarding_ready)
             await winner.caller.write(b'e')
             await wait(lambda: arrived() or avatar.travel is not None)
@@ -623,7 +626,9 @@ async def accept(root: Path, door_python: Path, show: bool) -> None:
                 if connection.avatar.zone!="core-plaza": await probe.travel(connection,"core-plaza")
                 await probe.walk(connection,tile)
             before=b.avatar.actor.health
-            await probe.target(a,b.avatar.actor.id)
+            # A may be the Marked winner. Tab can still be locked to a
+            # Warden pursuing A. Select the other player with Shift-Tab.
+            await probe.target(a,b.avatar.actor.id,everyone=True)
             await a.caller.write(b"f");await asyncio.sleep(.3)
             assert b.avatar.actor.health==before
             assert any("Protected" in row["text"] for row in a.session.log_ring)

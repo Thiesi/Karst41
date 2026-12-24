@@ -1,247 +1,92 @@
 {
   "schema": 1,
   "id": "sodium-row",
+  "map_cell": [
+    1,
+    3
+  ],
+  "map_note": "Six bars on the same circuit. Listen for the gap between songs.",
+  "song": [
+    "The shutters shake. You feel it in a tooth.",
+    "One tune gets into all six bars."
+  ],
   "theme": "sodium-street",
-  "regions": [
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        6,
-        24,
-        84,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        17,
-        17,
-        2,
-        7
-      ]
-    },
-    {
-      "theme": "sodium-alley",
-      "rect": [
-        62,
-        17,
-        2,
-        7
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        10,
-        12,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        32,
-        10,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        54,
-        14,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        76,
-        10,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-lamp",
-      "circle": [
-        84,
-        12,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-door-blue",
-      "circle": [
-        13,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-orange",
-      "circle": [
-        35,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-violet",
-      "circle": [
-        38,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-chalk",
-      "circle": [
-        57,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-door-green",
-      "circle": [
-        70,
-        9,
-        2
-      ]
-    },
-    {
-      "theme": "sodium-stage",
-      "circle": [
-        26,
-        19,
-        3
-      ]
-    },
-    {
-      "theme": "sodium-door-pink",
-      "circle": [
-        89,
-        12,
-        2
-      ]
+  "marquee": {
+    "terminal": "house-lights-sign-grid",
+    "street": [1, 9, 91, 7],
+    "signs": [[5, 8], [21, 8], [39, 8], [58, 8], [71, 8], [82, 10]],
+    "posters": {
+      "STILL ME": "scene-sign-still",
+      "DAY OFF": "scene-sign-day",
+      "HI MUM": "scene-sign-mum"
     }
+  },
+  "regions": [
+    {"theme": "sodium-alley", "rect": [6, 24, 84, 2]},
+    {"theme": "sodium-alley", "rect": [17, 17, 2, 7]},
+    {"theme": "sodium-alley", "rect": [62, 17, 2, 7]},
+    {"theme": "sodium-lamp", "circle": [10, 12, 3]},
+    {"theme": "sodium-lamp", "circle": [32, 10, 3]},
+    {"theme": "sodium-lamp", "circle": [54, 14, 3]},
+    {"theme": "sodium-lamp", "circle": [76, 10, 3]},
+    {"theme": "sodium-lamp", "circle": [84, 12, 3]},
+    {"theme": "sodium-door-blue", "circle": [13, 9, 2]},
+    {"theme": "sodium-door-orange", "circle": [35, 9, 2]},
+    {"theme": "sodium-door-violet", "circle": [38, 9, 2]},
+    {"theme": "sodium-door-chalk", "circle": [57, 9, 2]},
+    {"theme": "sodium-door-green", "circle": [70, 9, 2]},
+    {"theme": "sodium-stage", "circle": [26, 19, 3]},
+    {"theme": "sodium-door-pink", "circle": [89, 12, 2]}
   ],
   "signs": [
-    {
-      "at": [
-        5,
-        8
-      ],
-      "text": "UPSTAIRS",
-      "role": "thing_sign_blue"
-    },
-    {
-      "at": [
-        21,
-        8
-      ],
-      "text": "24H LONG SHIFT",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        39,
-        8
-      ],
-      "text": " quarter tone ",
-      "role": "thing_sign_pink"
-    },
-    {
-      "at": [
-        58,
-        8
-      ],
-      "text": " THE CLAUSE ",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        89,
-        1
-      ],
-      "text": "NOT YET",
-      "role": "thing_sign_street"
-    },
-    {
-      "at": [
-        71,
-        8
-      ],
-      "text": " SPA E PA TS ",
-      "role": "thing_sign_green"
-    },
-    {
-      "at": [
-        82,
-        10
-      ],
-      "text": "TIN HALO",
-      "role": "thing_sign_orange"
-    },
-    {
-      "at": [
-        19,
-        21
-      ],
-      "text": " STAGE ",
-      "role": "thing_sign_amber"
-    }
+    {"at": [5, 8], "text": "UPSTAIRS", "role": "thing_sign_blue"},
+    {"at": [21, 8], "text": "24H LONG SHIFT", "role": "thing_sign_orange"},
+    {"at": [39, 8], "text": " quarter tone ", "role": "thing_sign_pink"},
+    {"at": [58, 8], "text": " THE CLAUSE ", "role": "thing_sign_street"},
+    {"at": [89, 1], "text": "NOT YET", "role": "thing_sign_street"},
+    {"at": [71, 8], "text": " SPA E PA TS ", "role": "thing_sign_green"},
+    {"at": [82, 10], "text": "TIN HALO", "role": "thing_sign_orange"},
+    {"at": [19, 21], "text": " STAGE ", "role": "thing_sign_amber"}
   ],
   "marks": [
-    {
-      "at": [
-        2,
-        10
-      ],
-      "text": "← NEON STAIR",
-      "role": "paint"
-    },
-    {
-      "at": [
-        5,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        10,
-        12
-      ],
-      "text": "NOBODY DRAWS",
-      "role": "paint"
-    },
-    {
-      "at": [
-        30,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        55,
-        14
-      ],
-      "text": "TIN HALO →",
-      "role": "paint"
-    },
-    {
-      "at": [
-        58,
-        10
-      ],
-      "text": "||||/ ||||/ ||||/ ||",
-      "role": "paint"
-    }
+    {"at": [13, 9], "text": "↑", "role": "thing_sign_blue"},
+    {"at": [35, 9], "text": "↑", "role": "thing_sign_orange"},
+    {"at": [38, 9], "text": "↑", "role": "thing_sign_pink"},
+    {"at": [57, 9], "text": "↑", "role": "thing_sign_street"},
+    {"at": [70, 9], "text": "↑", "role": "thing_sign_green"},
+    {"at": [24, 16], "text": "PIT↓", "role": "letter"},
+    {"at": [74, 4], "text": "JACK→", "role": "letter"},
+    {"at": [2, 10], "text": "← NEON STAIR", "role": "paint"},
+    {"at": [5, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [17, 15], "text": "NOBODY DRAWS", "role": "paint"},
+    {"at": [30, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [55, 14], "text": "TIN HALO →", "role": "paint"},
+    {"at": [58, 10], "text": "||||/ ||||/ ||||/ ||", "role": "paint"},
+    {"at": [8, 7], "text": "┬┴┬┴", "role": "platform"},
+    {"at": [14, 6], "text": "┌┬┬┐", "role": "window_cool"},
+    {"at": [26, 4], "text": "╘═╤═╛", "role": "brass"},
+    {"at": [33, 6], "text": "└┬┘", "role": "brass"},
+    {"at": [39, 6], "text": "┬┬┬", "role": "booth"},
+    {"at": [48, 4], "text": "╞╤╡", "role": "booth"},
+    {"at": [75, 6], "text": "├──", "role": "window_cool"},
+    {"at": [75, 7], "text": "╘═══╛", "role": "stool"},
+    {"at": [21, 10], "text": "┬─┬─┬─┬", "role": "seat"},
+    {"at": [39, 11], "text": "╚══════╝", "role": "booth"},
+    {"at": [53, 13], "text": "─ ─ ─ ─", "role": "brass"},
+    {"at": [69, 11], "text": "┌─┐", "role": "rope"},
+    {"at": [82, 11], "text": "╘═════╛", "role": "brass"},
+    {"at": [77, 13], "text": "────────→", "role": "brass"},
+    {"at": [23, 19], "text": "─ ─ ─", "role": "window_cool"},
+    {"at": [23, 20], "text": "╒═════╕", "role": "platform"},
+    {"at": [9, 15], "text": "╘", "role": "stool"},
+    {"at": [14, 16], "text": "╛", "role": "stool"},
+    {"at": [50, 18], "text": "┌───┐", "role": "seat"},
+    {"at": [50, 20], "text": "└───┘", "role": "seat"},
+    {"at": [50, 19], "text": "│", "role": "seat"},
+    {"at": [54, 19], "text": "│", "role": "seat"},
+    {"at": [45, 21], "text": "╘═══╛", "role": "booth"},
+    {"at": [56, 21], "text": "┬┬┬", "role": "seat"},
+    {"at": [56, 16], "text": "CARDS↓", "role": "letter"}
   ],
   "names": {
     "cover-1": "barrels",
@@ -251,6 +96,710 @@
   "ambient": [
     "Music from six doorways at once, none of it the same song.",
     "A sodium lamp buzzes, dims and steadies.",
-    "Somebody laughs too loud in a doorway behind you."
+    "Somebody laughs too loud in a doorway behind you.",
+    "A tram goes over somewhere above the roofs. The puddles shiver.",
+    "Five doors down, somebody takes up the chorus.",
+    "You feel the bass in the fillings of a borrowed mouth.",
+    "A dozen glasses go back to the wash on a steel tray."
+  ],
+  "observations": [
+    {
+      "rect": [39, 15, 3, 3],
+      "when": ["told row-choir-listener spoon", "not_told quarter-feed knock", "not_told sound-check pitch"],
+      "text": "The spoon taps again inside the jack."
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Two hundred. How much of a door would that buy?",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Spare boots hang in pairs. One pair is your size.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-first-thing 0"],
+      "text": "Uphill, into the Plaza. The trams run from there.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "You change hands. The cord leaves a line."
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "A hook for your load. You keep walking.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "You can feel a hard corner through the paper.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "Your first delivery. A ring of light.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "You turn it over. She was right. The same colour.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Under the sign your name comes through in red.",
+      "picture": "scene-solder"
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "The drums make the paper stir in your pocket.",
+      "picture": "scene-mike"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Dry on this side of the street. Just.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "Your free hand keeps going to your pocket."
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A card skates through a ring of beer.",
+      "picture": "scene-ace"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "She put your name on it. What else did she put?",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "A plate in the window. Someone licks it clean.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "One plate on the table. Six sets of fingers.",
+      "picture": "scene-ace"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 0"],
+      "text": "The Ledger is a step off the Plaza wire.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "Did she get to eat? You have his voice now."
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "Two thumb marks. A minute between them."
+    },
+    {
+      "rect": [23, 9, 18, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "The bar's open between shifts. The sink is full.",
+      "picture": "scene-long-shift"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally", "told ration-clerk nick"],
+      "text": "You have a question for the woman at the bar.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-ledger 1", "has_evidence halo-tally"],
+      "text": "Somewhere in there a bowl has a number.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [59, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "A strip of white paper runs along the gutter.",
+      "picture": "scene-post"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "A row of patches in the pharmacy window.",
+      "picture": "scene-samples"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 0", "told vesper ate", "not_told ration-clerk dinner"],
+      "text": "He asked if she ate. You can call at the Plaza.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "Block four. The coat is already in the bag.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["contract_stage vesper-night-drones 1", "told stairwell-c-oduya paid-up"],
+      "text": "You can still see the flower when you blink."
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["contract_stage vesper-night-drones 1", "finished_contract vesper-night-drones"],
+      "text": "A sound in the pit like six little stamps.",
+      "picture": "scene-mike"
+    },
+    {
+      "rect": [77, 9, 15, 7],
+      "when": ["contract_stage vesper-night-drones 1", "finished_contract vesper-night-drones"],
+      "text": "You listen until you can hear the glasses.",
+      "picture": "scene-lit-cans"
+    },
+    {
+      "rect": [41, 9, 18, 7],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "Spread your fingers. What do you say first?",
+      "picture": "scene-tone"
+    },
+    {
+      "rect": [1, 9, 22, 7],
+      "when": ["wrote vesper-night-drones witness", "not_told okafor ask-copy"],
+      "text": "It's a long way back to that bed.",
+      "picture": "scene-neon-stair"
+    },
+    {
+      "rect": [67, 9, 5, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "You hold up your wire R. A step to the right.",
+      "picture": "scene-solder"
+    },
+    {
+      "rect": [72, 9, 4, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "Your wire R fits SPARE. Now for the other one.",
+      "picture": "scene-solder",
+      "fill_blank": [4, "R"]
+    },
+    {
+      "rect": [76, 9, 4, 6],
+      "when": ["told row-unmoored-runner bend"],
+      "text": "It fits PARTS too. You need another hand.",
+      "picture": "scene-solder",
+      "fill_blank": [10, "R"]
+    },
+    {
+      "rect": [
+        1,
+        9,
+        13,
+        7
+      ],
+      "text": "A strip of brass in the road says NOBODY DRAWS.",
+      "night": "The first door spills blue light across your boots."
+    },
+    {
+      "rect": [
+        5,
+        2,
+        16,
+        7
+      ],
+      "picture": "scene-crystal",
+      "text": "The clock has one hand. Painted on.",
+      "night": "The cut glass throws blue stars on your coat."
+    },
+    {
+      "rect": [
+        21,
+        2,
+        16,
+        7
+      ],
+      "picture": "scene-long-shift",
+      "text": "There are spare boots on hooks above the seats.",
+      "night": "You can smell the hot rubber in the soles."
+    },
+    {
+      "rect": [
+        20,
+        16,
+        14,
+        6
+      ],
+      "text": "The rig goes black. The lead is still warm.",
+      "picture": "scene-unlit",
+      "disabled": "row-stage"
+    },
+    {
+      "rect": [
+        23,
+        17,
+        7,
+        5
+      ],
+      "text": "You feel the bass in the loose screws of the stage.",
+      "picture": "scene-mike",
+      "night": "A lone earphone hangs from the sound desk."
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-duet",
+      "text": "Two rings touch at the lip of your glass.",
+      "after_tell": [
+        "row-choir-listener",
+        "together"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-solo",
+      "text": "You look for a crack in the empty glass.",
+      "after_tell": [
+        "row-choir-listener",
+        "alone"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-answer-low",
+      "text": "You catch yourself going round again.",
+      "after_tell": [
+        "row-choir-listener",
+        "low"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-answer-high",
+      "text": "You hold it high until your breath runs out.",
+      "after_tell": [
+        "row-choir-listener",
+        "high"
+      ]
+    },
+    {
+      "rect": [
+        38,
+        2,
+        15,
+        7
+      ],
+      "picture": "scene-tone",
+      "text": "One note holds so long it seems to come from you.",
+      "night": "The key with the chipped tooth stays down."
+    },
+    {
+      "rect": [
+        55,
+        3,
+        6,
+        6
+      ],
+      "picture": "scene-slate-name",
+      "text": "Somebody has gone over your name to keep it clear.",
+      "after_tell": [
+        "row-clause-regular",
+        "chalk"
+      ]
+    },
+    {
+      "rect": [
+        55,
+        3,
+        6,
+        6
+      ],
+      "picture": "scene-slate",
+      "text": "You can count the days in the dust on the ledge."
+    },
+    {
+      "rect": [
+        58,
+        18,
+        3,
+        4
+      ],
+      "picture": "scene-samples",
+      "text": "Two cards of samples nailed up behind glass.",
+      "night": "Fingerprints everywhere. More on the Blue."
+    },
+    {
+      "rect": [
+        44,
+        17,
+        15,
+        5
+      ],
+      "picture": "scene-ace",
+      "text": "A thumb has worn the corners off the high cards.",
+      "night": "You spot a second pack under the table."
+    },
+    {
+      "rect": [
+        58,
+        9,
+        21,
+        8
+      ],
+      "picture": "scene-post",
+      "text": "A cut in the post for each day on the lease.",
+      "night": "Behind the green door there's a public jack."
+    },
+    {
+      "rect": [
+        70,
+        1,
+        16,
+        8
+      ],
+      "picture": "scene-solder",
+      "text": "Two letters are out. Both are R.",
+      "night": "A jack in a drawer. One end is still warm."
+    },
+    {
+      "rect": [
+        87,
+        2,
+        12,
+        7
+      ],
+      "picture": "scene-shutter",
+      "text": "An arrow points straight into the shutter."
+    },
+    {
+      "rect": [
+        79,
+        9,
+        12,
+        5
+      ],
+      "picture": "scene-lit-cans",
+      "text": "The light over the Halo is a ring of welded cans.",
+      "night": "The only light on the Row that never goes out."
+    },
+    {
+      "rect": [
+        1,
+        23,
+        89,
+        3
+      ],
+      "text": "In the alley you can hear the glasses being washed.",
+      "picture": "scene-returns"
+    },
+    {
+      "rect": [
+        17,
+        17,
+        2,
+        7
+      ],
+      "picture": "scene-returns",
+      "text": "Back of the bars. Your heel comes up sticky."
+    },
+    {
+      "rect": [
+        62,
+        17,
+        2,
+        7
+      ],
+      "picture": "scene-returns",
+      "text": "Two narrow ways out. Even here you see the Ring."
+    },
+    {
+      "rect": [
+        35,
+        21,
+        8,
+        3
+      ],
+      "picture": "scene-returns",
+      "text": "You can hear the music through the cable duct."
+    },
+    {
+      "rect": [
+        23,
+        9,
+        14,
+        13
+      ],
+      "picture": "scene-crossing",
+      "text": "Warm air from the pit. The stage is below.",
+      "night": "Boots on a board. They start the beat up again."
+    },
+    {
+      "rect": [
+        37,
+        9,
+        21,
+        8
+      ],
+      "picture": "scene-crossing",
+      "text": "Cards below. The Choir bar above. No sign of rain.",
+      "night": "You see the Ring in the palm of a puddle."
+    },
+    {
+      "text": "The bars have separate doors and the same drain.",
+      "night": "Streetlight floats in a skin of oil."
+    }
+  ],
+  "labels": {
+    "row-public-1": "Public",
+    "row-public-2": "Public",
+    "row-public-3": "Public",
+    "row-stage": "Stage",
+    "row-drug-dealer": "Pharmacy",
+    "row-ticket-tout": "Tickets",
+    "row-card-table": "Cards",
+    "to-core-plaza": "Plaza",
+    "to-sodium-tin-halo": "Halo",
+    "row-bar-1": "Glass",
+    "row-bar-2": "Bar",
+    "row-bar-3": "Bar",
+    "row-bar-4": "Bar",
+    "row-bar-5": "Bar"
+  },
+  "ways": [
+    [
+      90,
+      12,
+      "The Tin Halo",
+      "Follow the lit cans to the east door. Drinks and paid work. Keep your weapon down."
+    ],
+    [
+      26,
+      21,
+      "Stage",
+      "Under the sign gantry. E takes the earpiece at the intercom. A brass button for the old songs."
+    ],
+    [
+      52,
+      19,
+      "Card table",
+      "The short leg rests on a stack of old tram tickets. Watch a hand."
+    ],
+    [
+      40,
+      16,
+      "Public terminal",
+      "Midway along the strip. A length of clean cloth hangs from the jack."
+    ],
+    [
+      60,
+      21,
+      "Night pharmacy",
+      "Three prices in the window. The ink has run on two."
+    ],
+    [
+      96,
+      2,
+      "Old Works shutter",
+      "The road ends at the shutter. Someone has left a fresh tag on it."
+    ],
+    [
+      1,
+      12,
+      "Meridian Plaza",
+      "The Neon Stair back to the light. The way to the Hub, the Terraces and the clinics."
+    ],
+    [
+      39,
+      9,
+      "The Quarter Tone",
+      "Third bar. The Choir gathers at the door. If you have a tune to try, bring it from the stage."
+    ]
+  ],
+  "landings": {
+    "The Quarter Tone": [[39, 10], [40, 10]]
+  },
+  "people": {
+    "Sable enforcer": {
+      "figures": ["figure-maroon"],
+      "detail": "The red of the coat has bled into the shirt at the collar.",
+      "moments": [
+        "A red sleeve rises. A hand signals easy.",
+        "An enforcer pretends to study a drinks list."
+      ],
+      "night": "An enforcer tilts a mirror towards the street.",
+      "face": "face-row-enforcer"
+    },
+    "Sodium regular": {
+      "face": "face-row-rain",
+      "figures": ["figure-hood"],
+      "detail": "You lose sight of the face in the glare. A local by the shoes.",
+      "moments": [
+        "Someone tips water off the brim of a hat.",
+        "A regular hums three bars. The wrong three."
+      ],
+      "night": "A regular turns up a wet collar."
+    },
+    "Mira Solenne": {
+      "figures": ["figure-shawl"],
+      "detail": "The packets are colour coded. So are her nails.",
+      "moments": [
+        "Solenne lays out the pinks with her little finger.",
+        "You see Solenne move a chit from tray to cuff."
+      ],
+      "night": "Solenne checks the blue against a white tooth.",
+      "face": "face-solenne"
+    },
+    "Halvard staff": {
+      "figures": ["figure-glass-eye"],
+      "detail": "An office badge tucked away. The outline shows through the silk.",
+      "moments": [
+        "You see a lens cloud over at Upstairs.",
+        "A good sleeve soaks up a drop of amber."
+      ],
+      "night": "In the glow you can read the weave of a shirt.",
+      "face": "face-row-halvard-offduty"
+    },
+    "Sablier staff": {
+      "figures": ["figure-red-mask"],
+      "detail": "You see white rubber soles under a civilian coat.",
+      "moments": [
+        "A finger shakes against the rim of a glass.",
+        "Somebody with clinic hands asks for ice."
+      ],
+      "night": "A white cuff slides out under the coat.",
+      "face": "face-row-sablier-offduty"
+    },
+    "Kestrel crew": {
+      "figures": ["figure-kestrel"],
+      "detail": "Thick sleeves with the last stop sewn into the cuff.",
+      "moments": [
+        "You hear a shift whistle played on a bottle.",
+        "A blue thumb checks the time against the street."
+      ],
+      "night": "A steel buckle catches the last of the day.",
+      "face": "face-row-kestrel-crew"
+    },
+    "Choir listener": {
+      "figures": ["figure-jaw"],
+      "detail": "An old implant under the jaw. It shifts when you speak.",
+      "moments": [
+        "A listener counts a beat you can't hear.",
+        "You see two fingers press an implant into place."
+      ],
+      "night": "A listener holds still against the bass.",
+      "face": "face-row-choir-listener"
+    },
+    "Clause regular": {
+      "figures": ["figure-band"],
+      "detail": "You catch the square of clean skin where a band used to be.",
+      "moments": [
+        "A clean wrist turns in the Clause light.",
+        "You hear a lease clause recited like a song."
+      ],
+      "night": "Someone crosses out a line on a paper napkin.",
+      "face": "face-row-clause-regular"
+    },
+    "Unmoored runner": {
+      "figures": ["figure-cans"],
+      "detail": "A braid of cable in a boot top. The plug is wrapped in paper.",
+      "moments": [
+        "A runner levers open a spent cell.",
+        "You catch a little flash of solder."
+      ],
+      "night": "A runner eats a ration in three bites.",
+      "face": "face-row-unmoored-runner"
+    },
+    "Card player": {
+      "figures": ["figure-cards"],
+      "detail": "You see the white edge of a second pack under the table.",
+      "moments": [
+        "A player squares a stack of greasy chits.",
+        "One hand deals. You lose track of the other."
+      ],
+      "night": "A dealer turns the cards towards a working light.",
+      "face": "face-row-card-player"
+    },
+    "Doorstep regular": {
+      "figures": ["figure-cap"],
+      "detail": "A watch on a cord. A drawing of a little tram on one sleeve.",
+      "moments": [
+        "The regular by the Halo checks the street again.",
+        "You see a watch lifted to an ear."
+      ],
+      "night": "A regular shifts closer to the Halo's light.",
+      "face": "face-row-halo-doorstep"
+    },
+    "Unmoored lookout": {
+      "figures": ["figure-glare"],
+      "detail": "One shoulder of the coat is rubbed shiny by the shutter.",
+      "moments": [
+        "You see a signal pass through the slats.",
+        "A knuckle taps once on the street shutter."
+      ],
+      "night": "The lookout leans into the shutter's warm breath.",
+      "face": "face-row-unmoored-lookout"
+    },
+    "Night clerk": {
+      "figures": ["figure-coat"],
+      "detail": "A twist of paper in her hair. Ink stains on the bridge of her nose.",
+      "moments": [
+        "The night clerk folds a strip of till roll.",
+        "You see pencil marks on a pair of cuffs."
+      ],
+      "night": "The clerk rubs a red mark off her glasses.",
+      "face": "face-row-roll"
+    }
+  },
+  "facades": [
+    [1, 3, "row-ice"],
+    [1, 5, "row-louvre"],
+    [20, 5, "row-lights"],
+    [45, 5, "row-baffle"],
+    [60, 5, "row-tally"],
+    [53, 2, "row-stack"],
+    [83, 6, "row-bench"],
+    [91, 8, "row-stern"],
+    [0, 17, "row-bricks"],
+    [35, 17, "row-backstage"],
+    [74, 14, "row-tin"],
+    [64, 17, "row-under"],
+    [81, 17, "row-vents"]
   ]
 }

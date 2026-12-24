@@ -34,6 +34,7 @@ from karst41.door.cells import display_width as text_width
 from karst41.door.fit import TALK_LABEL_CELLS, TALK_LINE_ROWS, wrap_text
 from karst41 import truce_text
 from karst41.layout import card_detail_fits, compute
+from karst41.picture import problems_with
 from karst41.npc_presentation import channels as npc_channels
 
 __all__ = ["Problem", "validate", "exit_warnings", "route_door_warnings", "door_wall_axis", "main"]
@@ -67,6 +68,7 @@ ITEM_TIER = (1, 3)
 LATTICE_TIER = (1, 5)
 # 00-game-design.md section 6.4: ordinary controls reset in 5-30 minutes.
 CONTROL_RESET_SECONDS = (300, 1800)
+SIGN_CELLS = 20  # Game §6.4, world Lattice §3.9. Only fixed plates.
 CONTROL_LABEL_CELLS = 21  # #316 batch 2b: "Flip " + label + 2 + "waiting for safe closure" = 52.
 # 00-game-design.md sections 7.5 and 12: hazards warn at least 5 s ahead.
 HAZARD_WARNING_SECONDS = 5
@@ -92,6 +94,30 @@ REQUIRED_ROLES = frozenset({
 
 _CLOSING_ACTIONS = frozenset({"close", "disable", "toggle"})
 _INTEGER = re.compile(r"-?[0-9]+")
+
+
+def _offer_rows(page: list[s.Offer]) -> int:
+    """Upper bound in one conversation, including old or mixed memories.
+
+    Split by naming and at most one exact met/not_met pair. Within
+    each branch we can exclude one side of one exact told/not_told
+    pair. Never subtract the same offer twice. Treat everything else
+    as simultaneously possible.
+    """
+    if len(page) <= TALK_OFFERS_MAX:
+        return len(page)
+    gates = {cond for offer in page for cond in offer.when}
+    meeting = min((c for c in gates if c.startswith("met ") and "not_" + c in gates), default="")
+    states = (meeting, "not_" + meeting) if meeting else (None,)
+    bound = 0
+    for excluded in ("named", "unnamed"):
+        for absent in states:
+            rows = [offer for offer in page if excluded not in offer.when and absent not in offer.when]
+            counts = Counter(cond for offer in rows for cond in set(offer.when))
+            saving = max((min(n, counts["not_" + cond]) for cond, n in counts.items()
+                          if cond.startswith("told ")), default=0)
+            bound = max(bound, len(rows) - saving)
+    return bound
 
 
 def validate(tree: ContentTree) -> list[Problem]:
@@ -251,6 +277,7 @@ class _Validator:
             for message in charting_problems(zone, self.t.tiles):
                 self.report('zones', zid, message)
         validate_places(self.t, self.report)
+        self.check_observations()
         self.check_housing()
         self.check_sectors()
         self.check_cores()
@@ -623,14 +650,59 @@ class _Validator:
                 self.report(*owner, "inspect_verb must be inspect or look at (sit at only with a scene)", obj.id)
             if "scene" in obj.params:
                 self._check_scene(owner, obj)
+            if "counter_name" in obj.params:
+                name = obj.params["counter_name"]
+                if (obj.kind != "vendor" or not obj.params.get("name") or not isinstance(name, str)
+                        or not name.strip() or name.strip() != name or not name.isprintable()
+                        or text_width(name) > 24):
+                    self.report(*owner, "counter_name needs a named vendor and up to 24 cells", obj.id)
+            if "timetable" in obj.params:
+                look = self.t.looks.get(zone.id)
+                routes = {ex.id: ex.tile for ex in zone.meta.exits
+                          if ex.kind == 'tram' and not ex.hidden and not ex.requirement and not ex.relay}
+                if (obj.kind != 'vendor' or obj.params['timetable'] is not True or obj.params.get('vendor')
+                        or not look or not routes or routes.keys() != look.services.keys()
+                        or len(set(routes.values())) != len(routes)
+                        or not all(sum((x, y) == at for x, y, _, _ in look.ways) == 1 for at in routes.values())):
+                    self.report(*owner, "a timetable needs a sign for every public service at a dedicated counter", obj.id)
+                if 'dialogue' in obj.params:
+                    note = self.t.dialogue.get(str(obj.params['dialogue']))
+                    if (not note or not note.terminal or note.faction or note.stitches or text_width(note.name) > 18
+                            or any(o.kind not in ('ask', 'tell') for o in note.offers)
+                            or sum(bool(o.params.get('timetable')) for o in zone.meta.objects) != 1):
+                        self.report(*owner, "a timetable note needs one desk and a short, private reading", obj.id)
+            if "placard" in obj.params:
+                plate = obj.params["placard"]
+                door = obj.kind == "door" and obj.params.get("open") and not obj.params.get("locked")
+                window = (obj.kind == "vendor" and obj.params.keys() == {"name", "placard"}
+                          and isinstance(obj.params["name"], str) and obj.params["name"].strip())
+                if (not (door or window) or not isinstance(plate, str) or not plate.strip()
+                        or not plate.isprintable() or text_width(plate) > 140):
+                    self.report(*owner, "a placard needs an open door or named window and a short public notice", obj.id)
+            if "order" in obj.params:
+                label = obj.params["order"]
+                counter = self.t.vendors.get(str(obj.params.get("vendor")))
+                if (obj.kind != "vendor" or not counter or counter.object_id != obj.id
+                        or counter.zone != zone.id or counter.tier != "list"
+                        or not isinstance(label, str) or not label.strip()
+                        or len(label) > 42 or not label.isprintable()):
+                    self.report(*owner, "order requires a public counter and a short label", obj.id)
             # #316 step 2 (G6, technical lead 7434784867): a fixture is looked at, never used.
             look = obj.params.get("look")
             if obj.kind == "fixture" and not (isinstance(obj.params.get("name"), str) and obj.params["name"]):
                 self.report(*owner, "a fixture needs a name", obj.id)
-            if (obj.kind == "fixture") != (look is not None):
-                self.report(*owner, "look belongs on a fixture, and a fixture needs a look", obj.id)
+            # A vat can also have an inspection line. It remains a vat for
+            # decant, faction and mission checks. Fixtures always need a line.
+            if (obj.kind == "fixture" and look is None
+                    or obj.kind not in ("fixture", "vat") and look is not None):
+                self.report(*owner, "look belongs on a fixture or vat, and a fixture needs a look", obj.id)
             elif look is not None and not (isinstance(look, str) and look.strip() and "\n" not in look):
                 self.report(*owner, "look must be one line of text", obj.id)
+            if "desk" in obj.params and (obj.kind != "terminal"
+                    or obj.params["desk"] not in ("market", "bounties")
+                    or not isinstance(obj.params.get("name"), str) or not obj.params["name"].strip()
+                    or obj.params.get("contract_handler")):
+                self.report(*owner, "desk needs a named market or bounties terminal without a handler", obj.id)
             # G5: a terminal may carry notices, each one whole log entry.
             notices = obj.params.get("notices")
             if notices is not None and (obj.kind != "terminal" or not isinstance(notices, list) or not notices
@@ -783,8 +855,8 @@ class _Validator:
                     elif ((npc_channels(crowd)['name'], npc_channels(crowd)['class'])
                           != (npc.cover_name, npc.presents)):
                         self.report(*owner, f'{label}: poses_as must match the cover name and class', sp.id)
-                    elif sp.posts != counterpart.posts:
-                        self.report(*owner, f'{label}: poses_as must match the posts', sp.id)
+                    elif sp.posts != counterpart.posts or sp.visits != counterpart.visits:
+                        self.report(*owner, f'{label}: poses_as must match the posts and errands', sp.id)
             if sp.condition == "per_player" and npc and not npc.training:
                 self.report(*owner, f"{label}: per_player requires private training", sp.id)
             if npc:
@@ -793,6 +865,19 @@ class _Validator:
                         points = behaviour.params.get("waypoints")
                         if not isinstance(points, list) or not points or any(not isinstance(p, list) or len(p) != 2 or any(type(n) is not int for n in p) or not self.passable(zone, tuple(p)) for p in points):
                             self.report(*owner, f"{label}: patrol needs passable waypoints", sp.id)
+                        elif 'platform' in behaviour.params or 'duty' in behaviour.params:
+                            from karst41.server.world.exits import TRAM_INTERVAL_SECONDS
+                            gate = behaviour.params.get('platform')
+                            duty = behaviour.params.get('duty')
+                            exits = {ex.id for ex in zone.meta.exits if ex.kind == 'tram' and not ex.hidden}
+                            reserved = {ex.tile for ex in zone.meta.exits} | {o.tile for o in zone.meta.objects}
+                            if (not isinstance(gate, str) or gate not in exits or not isinstance(duty, list)
+                                    or len(duty) != len(points) or behaviour.params.get('bounce')
+                                    or any(type(n) is not int or not 0 <= n < TRAM_INTERVAL_SECONDS for n in duty)
+                                    or sorted(set(duty)) != duty or duty[0] != 0
+                                    or any(tuple(p) in reserved for p in points)):
+                                self.report(*owner, f"{label}: platform duty needs a public tram and ordered "
+                                            "seconds starting at zero, one per free waypoint", sp.id)
             if sp.count < 1:
                 self.report(*owner, f"{label}: count must be at least 1", sp.id)
             if sum((sp.tile is not None, sp.region is not None, bool(sp.posts))) != 1:
@@ -804,6 +889,8 @@ class _Validator:
                 and any(self.passable(zone, t) for t in sp.region.tiles())
             ):
                 self.report(*owner, f"{label}: region is empty (no passable tile inside the map)", sp.id)
+            if sp.visits and (not sp.posts or zone.meta.moving_budget <= 0):
+                self.report(*owner, f"{label}: errands require home posts and a moving budget", sp.id)
             if sp.posts:
                 self._check_posts(zone, sp, label)
 
@@ -825,8 +912,13 @@ class _Validator:
             self.report(*owner, f"{label}: posts need one post per person", sp.id)
         if len({post.tile for post in sp.posts}) != len(sp.posts):
             self.report(*owner, f"{label}: duplicate post tile", sp.id)
+        if sp.visits:
+            homes = {post.tile for crowd in zone.meta.spawners for post in crowd.posts}
+            stops = {visit.tile for visit in sp.visits}
+            if len(stops) != len(sp.visits) or stops & homes:
+                self.report(*owner, f"{label}: errand stops must be distinct from each other and homes", sp.id)
         doors = self._doors(zone)
-        for post in sp.posts:
+        for post in (*sp.posts, *sp.visits):
             x, y = post.tile
             if not self.passable(zone, post.tile) or post.tile in reserved:
                 self.report(*owner, f"{label}: post {list(post.tile)} must be passable and clear of objects, exits and spawn", sp.id)
@@ -871,6 +963,14 @@ class _Validator:
         for sid, sector in self.each("sectors"):
             assert isinstance(sector, s.Sector)
             owner = ("sectors", sid)
+            if (sector.theme and sector.theme.startswith("wire_")
+                    and (not self.t.palette or sector.theme not in self.t.palette.roles)):
+                self.report(*owner, "unknown Lattice light")
+            if plate := sector.gallery:
+                if (plate.id != 'gallery-'+sid or plate.id in self.t.pictures or problems_with(plate)
+                        or plate.lettering or plate.small_lettering or plate.foreground or plate.cutout or plate.night
+                        or not plate.small or len(plate.rows) % 4 or len(plate.small) % 4):
+                    self.report(*owner, "a gallery needs two equal, unlettered strips at both sizes")
             if sector.trace_owner:
                 self.ref("factions", sector.trace_owner, owner, "trace owner")
             cells = {c.id: c for c in sector.cells}
@@ -895,6 +995,19 @@ class _Validator:
                 if self.ref('dialogue', cell.dialogue, owner, f'cell {cell.id}: talker', cell.id) and cell.dialogue:
                     if not self.t.dialogue[cell.dialogue].terminal or self.t.dialogue[cell.dialogue].machine_mind:
                         self.report(*owner, 'a cell needs an ordinary terminal talker', cell.id)
+                if cell.badge and (len(cell.badge) > 8 or not cell.badge.isascii()
+                                   or not cell.badge.isprintable() or cell.badge != cell.badge.strip()):
+                    self.report(*owner, "badge takes up to eight plain characters", cell.id)
+                if cell.stamp and (not cell.badge or len(cell.stamp) > 4 or not cell.stamp.isascii()
+                                   or not cell.stamp.isprintable() or cell.stamp != cell.stamp.strip()):
+                    self.report(*owner, "compact badge takes up to four plain characters", cell.id)
+                if cell.cable or cell.cable_picture:
+                    if (cell.access_kind != "public" or cell.core_placeholder
+                            or cell.cable != cell.cable.strip() or not 1 <= len(cell.cable) <= 48
+                            or not cell.cable.isascii() or not cell.cable.isprintable()):
+                        self.report(*owner, "a public cable takes one plain line of up to 48 characters", cell.id)
+                    if cell.cable_picture:
+                        self.ref("pictures", cell.cable_picture, owner, "cable picture", cell.id)
                 if cell.note or cell.note_when:  # #316 G3: a copy left in the cell.
                     if not cell.note or cell.note != cell.note.strip() or len(cell.note.splitlines()) > 1:
                         self.report(*owner, 'a cell note is one line without outer spaces', cell.id)
@@ -1030,6 +1143,8 @@ class _Validator:
     def _check_rooms(self, core: s.Core) -> None:
         owner = ("cores", core.id)
         rooms = {r.id: r for r in core.rooms}
+        if core.seal:
+            self.ref("pictures", core.seal, owner, "seal")
         if len(rooms) != len(core.rooms):
             self.report(*owner, "room ids are not unique", "rooms")
         if core.training and len(core.rooms) != 1:
@@ -1073,6 +1188,52 @@ class _Validator:
                     self.report(*owner, f"{label}: patrol cannot jump a room link", room.id)
             for asset in room.lore:
                 self.ref("text", asset, owner, f"{label}: lore", room.id)
+            if room.drawing:
+                self.ref('pictures', room.drawing, owner, f"{label}: drawing")
+                if not core.floor_plan or core.owner_kind == 'private' or room.descent or core.training:
+                    self.report(*owner, f"{label}: a room drawing needs a public floor plan")
+                picture = self.t.pictures.get(room.drawing)
+                if picture and (picture.lettering or picture.small_lettering or picture.cutout or picture.foreground):
+                    self.report(*owner, f"{label}: use an unlettered drawing without figures")
+            if room.insert:
+                self.ref('pictures', room.insert, owner, f"{label}: notice")
+                if not core.floor_plan or len(room.lore) != 2 or room.data or room.controls or room.descent:
+                    self.report(*owner, f"{label}: insert needs a public floor plan and two lore sheets")
+            if room.insert or room.cutaway:
+                if room.lore and (page := self.t.text.get(room.lore[-1])) and (
+                        not page.body.strip() or len(page.body) > 400 or not page.body.isascii()
+                        or any(not part.isprintable() for part in page.body.splitlines())):
+                    self.report(*owner, f"{label}: readout needs a short printable sheet")
+            if cut := room.cutaway:
+                if (core.training or core.floor_plan or core.trace_policy != 'none'
+                        or len(rooms) > 3 or len({r.pos[1] for r in core.rooms}) != 1
+                        or any(r.ice or r.data or r.descent or r.exhibit for r in core.rooms)
+                        or len(room.controls) > 1 or any(c.action != 'open' for c in room.controls)):
+                    self.report(*owner, f"{label}: cutaway needs a short unguarded local circuit")
+                if (bool(cut.open_picture) != bool(cut.open_caption)
+                        or (cut.open_picture and (not room.controls or room.controls[0].action != 'open'))):
+                    self.report(*owner, f"{label}: open picture and caption need an open control")
+                if len(room.lore) != 1 or any(not s.strip() or not s.isprintable() or not s.isascii()
+                                        or len(s) > 88 for s in (cut.caption, cut.open_caption or cut.caption)):
+                    self.report(*owner, f"{label}: cutaway needs lore and short captions")
+                self.ref('pictures', cut.picture, owner, f"{label}: cutaway")
+                if cut.open_picture:
+                    self.ref('pictures', cut.open_picture, owner, f"{label}: open cutaway")
+            if room.exhibit:
+                self.ref("evidence", room.exhibit, owner, f"{label}: exhibit", room.id)
+                exhibit = self.t.evidence.get(room.exhibit)
+                if exhibit and (asset := self.t.text.get(exhibit.asset)):
+                    job = self.t.contracts.get(exhibit.related_objective)
+                    stage = next((st for st in job.stages if st.id == exhibit.related_stage), None) if job else None
+                    if (not job or exhibit.id not in job.evidence_assets or not stage
+                            or stage.target.kind != 'core_room'
+                            or (stage.target.core, stage.target.room) != (core.id, room.id)):
+                        self.report(*owner, f"{label}: exhibit needs evidence acquired in the same room")
+                    excerpt = asset.body.split('\n\n', 1)[0].splitlines()
+                    if not 1 <= len(excerpt) <= 4 or any(
+                            not line.strip() or len(line) > 32 or not line.isascii()
+                            or not line.isprintable() for line in excerpt):
+                        self.report(*owner, f"{label}: exhibit needs 1-4 short printable lines")
             for data in room.data:
                 if data.id in data_ids:
                     self.report(*owner, f"duplicate data id {data.id}", data.id)
@@ -1093,7 +1254,18 @@ class _Validator:
                 control_ids.add(control.id)
                 self._check_control(core, control)
 
+    def _still(self, name: str, *, signed: bool = False, street: bool = False) -> bool:
+        """Both print sizes, no actors, no live data. At most the reader's name."""
+        pic = self.t.pictures.get(name)
+        return bool(pic and name.startswith('scene-') and pic.small and (street or not pic.foreground)
+                    and not pic.cutout and not any(
+                        '{' in tag and not (signed and tag.rstrip() == '{name}')
+                        for _, _, tag, *_ in (*pic.lettering, *pic.small_lettering)))
+
     def _check_data(self, owner: tuple[str, str], data: s.DataSpec, label: str) -> None:
+        if data.cover and (data.kind != 'text' or data.scope != 'identity'
+                           or not self._still(data.cover, signed=True)):
+            self.report(*owner, f"{label}: a journal cover needs an identity text and a static scene in both sizes", data.id)
         if data.scope == 'mission' and (data.kind in ('chits', 'program', 'schematic') or data.programs):
             self.report(*owner, 'mission data cannot grant unbound cash or permanent unlocks; use the contract reward', data.id)
         if data.respawn_seconds < 0 or not 0 < data.chance <= 1:
@@ -1147,6 +1319,25 @@ class _Validator:
                 self.report(*owner, f"{label}: object {c.target.object!r} does not exist in {c.target.zone}", c.id)
             return
         zone = self.t.zones[c.target.zone]
+        if c.echo:
+            if (obj.kind not in ("door", "light") or c.scope not in ("public", "mission")
+                    or c.safety_policy != "none" or c.warning_seconds or c.messages):
+                self.report(*owner, f"{label}: an echo needs an immediate street door or light", c.id)
+            if any(not line.strip() or not line.isprintable() or text_width(line) > 54
+                   or '—' in line or re.search(r'\b(cyberpunk|hackers?|cyberspace)\b', line, re.I)
+                   for line in c.echo):
+                self.report(*owner, f"{label}: each side of an echo must fit 54 printable cells", c.id)
+        if c.messages:
+            look = self.t.looks.get(c.target.zone)
+            board = look.marquee if look else None
+            if (obj.kind != 'terminal' or c.action != 'toggle' or c.scope != 'public'
+                    or c.permission != 'public' or c.warning_seconds or c.owner_policy
+                    or c.safety_policy != 'none' or not board or board.terminal != obj.id):
+                self.report(*owner, f"{label}: lettering needs a public sign grid", c.id)
+            if (len(set(c.messages)) != len(c.messages)
+                    or any(not re.fullmatch(r"[A-Z0-9' -]+", msg) or msg.strip() != msg
+                           or len(msg) > SIGN_CELLS for msg in c.messages)):
+                self.report(*owner, f"{label}: use distinct short sign messages", c.id)
         if obj.essential and c.action in _CLOSING_ACTIONS:
             self.report(*owner, f"{label}: cannot {c.action} essential object {obj.id!r}", c.id)
             return
@@ -1278,11 +1469,51 @@ class _Validator:
 
     # --- items --------------------------------------------------------------
 
+    def check_study(self, owner: tuple[str, str], study: s.Study) -> None:
+        """One private strip. Budget it for the shortest, narrowest page."""
+        picture = study.picture
+        for problem in problems_with(picture):
+            self.report(*owner, 'study: ' + problem)
+        if (picture.schema != s.CONTENT_SCHEMA or len(picture.rows) != 78
+                or any(len(row) != 40 for row in picture.rows)
+                or picture.small or picture.night or picture.foreground or picture.cutout
+                or len(picture.inks) > 24 or len(picture.lettering) > 12
+                or any('{' in text and text.rstrip() != '{name}' for _, _, text, *_ in picture.lettering)):
+            self.report(*owner, 'study needs three 40 by 13 stills, up to 24 inks and 12 labels or names')
+        if len(study.turns) != 3:
+            self.report(*owner, 'study requires three turns')
+        for action, _ in study.turns:
+            if not action.isascii() or not action.isprintable() or not action.strip() or len(action) > 22:
+                self.report(*owner, 'study action needs 1 to 22 printable ASCII characters')
+        for text in [study.invitation, study.memory, *(line for _, line in study.turns)]:
+            if (not text.isascii() or not text.isprintable() or not text.strip()
+                    or len(text) > 120 or len(wrap_text(text, 30)) > 4):
+                self.report(*owner, 'study captions need 1 to 4 lines of 30 cells each')
+        self.ref('dialogue', study.speaker, owner, 'study speaker')
+        speaker = self.t.dialogue.get(study.speaker)
+        if speaker and not any(o.kind == 'tell' and o.ref == study.reply for o in speaker.offers):
+            self.report(*owner, 'study must refer to a reply this speaker can give')
+
     def check_items(self) -> None:
         from karst41.server.quality import validate_policy
         for iid, item in self.each("items"):
             assert isinstance(item, s.ItemTemplate)
             owner = ("items", iid)
+            if item.illustration:
+                self.ref("pictures", item.illustration, owner, "illustration")
+            if item.study:
+                self.check_study(owner, item.study)
+            if item.handling and (not item.handling.isprintable() or item.handling != item.handling.strip()
+                                  or text_width(item.handling) > 85):
+                self.report(*owner, "handling is one printable line up to 85 cells")
+            if item.serve and (not item.consumable or item.consumable.cooldown_class != "food"
+                               or item.consumable.use_seconds or item.drug):
+                self.report(*owner, "table service requires instant food or drink")
+            if item.taste and (not item.serve or not item.taste.isprintable()
+                               or item.taste.strip() != item.taste or text_width(item.taste) > 68):
+                self.report(*owner, "taste requires a serving and one printable line up to 68 cells")
+            if item.plate and (not item.serve or not self._still(item.plate)):
+                self.report(*owner, "a serving needs a static plate scene in both sizes")
             if problem := validate_policy(item):
                 self.report(*owner, problem)
             if not ITEM_TIER[0] <= item.tier <= ITEM_TIER[1]:
@@ -1366,6 +1597,9 @@ class _Validator:
         for sid, skill in skills:
             if not skill.name.strip() or not skill.uses or any(rate <= 0 for rate in skill.uses.values()):
                 self.report("skills", sid, "a skill needs a name and positive use rates")
+            if skill.practice and (len(skill.practice) > 112 or not skill.practice.isprintable()
+                                   or not skill.practice.strip()):
+                self.report("skills", sid, "practice needs a short single-line example")
             if skill.maximum != 100 or skill.daily_cap != 2:
                 self.report("skills", sid, "game 3.5 fixes the maximum at 100 and daily use cap at 2")
 
@@ -1402,6 +1636,8 @@ class _Validator:
             for kind in ("programs", "hymns"):
                 for target in getattr(start, kind):
                     self.ref(kind, target, ("starts", sid), "starter ability")
+            if start.origin and (not start.origin.isprintable() or text_width(start.origin) > 40):
+                self.report("starts", sid, "expected a short template origin")
             if start.rig_slots < 0:
                 self.report("starts", sid, "rig slots cannot be negative")
         for cid, card in self.each("wake_cards"):
@@ -1420,6 +1656,16 @@ class _Validator:
                 self.report("wake_cards", cid, "pitch must fit the 132x50 card detail area")
             if card.faction:
                 self.ref("factions", card.faction, ("wake_cards", cid), "recruiter faction")
+            if intro := card.introduction:
+                voice = self.t.dialogue.get(intro.speaker)
+                if (not voice or voice.faction != (card.faction or cid) or voice.machine_mind
+                        or not any(o.kind == "tell" and not o.follow and o.ref == intro.reply
+                                   and f"card {cid}" in o.when for o in voice.offers)):
+                    self.report("wake_cards", cid, "the card needs a personal reply from its issuer")
+                for text, limit in ((intro.address, 25), (intro.invitation, 96), (intro.ink, 96)):
+                    if (not text.strip() or not text.isascii() or not text.isprintable()
+                            or len(text) > limit or len(wrap_text(text, 52)) > 2):
+                        self.report("wake_cards", cid, "expected a short address and two lines per note")
 
     def check_hymns(self) -> None:
         for hid, hymn in self.each("hymns"):
@@ -1429,6 +1675,14 @@ class _Validator:
             if hymn.cast_seconds < 0 or hymn.cooldown_seconds <= 0:
                 self.report("hymns",hid,"cast must be nonnegative and cooldown positive")
             for iid in hymn.requires_one_of: self.ref("items",iid,("hymns",hid),"required resonance implant")
+            if hymn.refrain or hymn.score:  # Entities 1.18
+                if len(hymn.refrain) != 2 or any(
+                        not line.strip() or not line.isprintable() or text_width(line) > 38
+                        for line in hymn.refrain):
+                    self.report("hymns", hid, "refrain needs two printable lines of up to 38 cells")
+                if (len(hymn.score) != 16 or not set(hymn.score) <= set("012345")
+                        or not hymn.score.strip("0")):
+                    self.report("hymns", hid, "score needs 16 beats from 0 to 5 and at least one note")
 
     def _check_scene(self, owner: tuple[str, str], obj: s.ObjectSpec) -> None:
         """#316 G7: a table scene's shape (entities 1.2)."""
@@ -1662,6 +1916,11 @@ class _Validator:
             owner = ("evidence", eid)
             self.ref("text", ev.asset, owner, "asset")
             self.ref("contracts", ev.related_objective, owner, "related_objective")
+            if ev.cover and (not ev.heading or not self._still(ev.cover, signed=True)):
+                self.report(*owner, "a journal cover needs a heading and a static scene in both sizes")
+            if ev.heading and (not ev.heading.isprintable() or ev.heading.strip() != ev.heading
+                               or text_width(ev.heading) > 30 or '—' in ev.heading):
+                self.report(*owner, "journal heading must fit 30 cells")
             if ev.related_stage:
                 job = self.t.contracts.get(ev.related_objective)
                 if job is None or ev.related_stage not in {
@@ -1719,6 +1978,7 @@ class _Validator:
         for cid, con in self.each("contracts"):
             assert isinstance(con, s.ContractTemplate)
             owner = ("contracts", cid)
+            self.check_keys(owner, con.approach_label, "approach label")
             for data in con.mission_data:
                 self._check_data(owner, data, 'mission data')
                 if data.scope != 'mission':
@@ -1741,6 +2001,104 @@ class _Validator:
                 self.report(*owner, "approach ids must be unique and cannot be default")
             stage_ids: set[str] = set()
             stages = (*con.stages, *(stage for a in con.approaches for stage in a.stages))
+            if con.post_route and (
+                    con.story or con.service or con.event_only or con.approaches or con.publication_options
+                    or not con.name or not con.pitch or not con.illustration or not con.consequence
+                    or not con.stages or not con.stages[-1].receipt_line):
+                self.report(*owner, "a posted route needs a direct board job, pitch, picture, terms and final receipt")
+            if signing := con.signing:
+                counter = self.object_at(signing.zone, signing.desk)
+                if signing.sealed:
+                    self.ref("pictures", signing.sealed, owner, "sealed illustration")
+                    if not con.illustration:
+                        self.report(*owner, "a sealed illustration needs an open illustration")
+                if (not con.story or con.service or con.approaches or not con.pitch
+                        or not counter or counter.params.get('contract_handler') != con.giver):
+                    self.report(*owner, "a signing needs a direct story commission and its giver's counter")
+                if not all(line.strip() and line.isascii() and line.isprintable() and len(line) <= limit
+                           for line, limit in ((signing.where, 38), (signing.line, 125))):
+                    self.report(*owner, "a signing needs short printable directions and a spoken line")
+                if (signing.paid or signing.unpaid) and not all(
+                        line.strip() and line.isascii() and line.isprintable() and len(line) <= 144
+                        for line in (signing.paid, signing.unpaid)):
+                    self.report(*owner, "a signing needs both short settlement lines or neither")
+                if not all(key in {stage.id for stage in con.stages}
+                           and line.strip() and line.isascii() and line.isprintable() and len(line) <= 94
+                           for key, line in signing.notes.items()):
+                    self.report(*owner, "a signing note needs a stage and a short printable line")
+            if con.inscriptions:
+                if not con.afterword or len(con.inscriptions) > 8:
+                    self.report(*owner, "inscriptions need an afterword and at most eight choices")
+                if len({i.id for i in con.inscriptions}) != len(con.inscriptions):
+                    self.report(*owner, "duplicate inscription id")
+                for i in con.inscriptions:
+                    if (not i.id or not i.id.isascii() or not i.id.replace('-', '').isalnum()
+                            or len(i.id) > 32 or len(i.line) > 39 or len(i.lead) > 110
+                            or any(not t.strip() or not t.isascii() or not t.isprintable()
+                                   for t in (i.line, i.lead))):
+                        self.report(*owner, "expected a short id, one 39-cell inscription and a short lead")
+                    if i.address is not None:
+                        place, sign = i.address
+                        look = self.t.looks.get(place)
+                        if (not i.reader or not look or place not in self.t.zones or not sign
+                                or not any(name == sign for _, _, name, _ in look.ways + look.familiar)):
+                            self.report(*owner, f"{i.id}: expected a reader and an existing street sign")
+                    if i.reader or i.exchange or i.memory:
+                        if (not i.memory.strip() or not i.memory.isascii()
+                                or not i.memory.isprintable() or len(i.memory) > 110):
+                            self.report(*owner, f"{i.id}: expected a short memory of the exchange")
+                        self.ref("dialogue", i.reader, owner, "reader")
+                        reader = self.t.dialogue.get(i.reader)
+                        if not reader or not any(
+                                o.kind == "tell" and o.ref == i.exchange
+                                and f"wrote {con.id} {i.id}" in o.when
+                                and f"not_told {i.reader} {i.exchange}" in o.when
+                                for o in reader.offers):
+                            self.report(*owner, f"{i.id}: expected a one-time exchange for this inscription")
+            if con.afterword and not con.story:
+                self.report(*owner, "only permanent story jobs have an afterword")
+            if len({line.id for line in con.personal_lines}) != len(con.personal_lines):
+                self.report(*owner, "duplicate personal line id")
+            for line in con.personal_lines:
+                if (not line.id.isascii() or not line.id.replace('-', '').isalnum() or len(line.id) > 32
+                        or not 1 <= line.paragraph <= len(con.afterword)
+                        or not line.text.strip() or not line.text.isascii() or not line.text.isprintable()):
+                    self.report(*owner, "a personal line needs a short id, an afterword paragraph and printable text")
+                self.ref('dialogue', line.speaker, owner, 'personal line')
+                voice = self.t.dialogue.get(line.speaker)
+                if (not voice or not line.replies or not set(line.replies) <= {
+                        o.ref for o in voice.offers if o.kind == 'tell'}):
+                    self.report(*owner, "a personal line needs saved replies from this speaker")
+            if con.illustration:
+                self.ref('pictures', con.illustration, owner, 'illustration')
+            for field in ('pitch', 'afterword'):
+                for line in getattr(con, field):
+                    if not line.strip() or not line.isascii() or not line.isprintable():
+                        self.report(*owner, f"{field}: use printable, nonempty ASCII paragraphs")
+            for stage_id, lines in con.tallies.items():
+                stage = next((s for s in con.stages if s.id == stage_id), None)
+                if (not stage or not con.story or con.approaches or stage.quantity <= 1
+                        or len(lines) != stage.quantity - 1):
+                    self.report(*owner, f"tallies {stage_id}: one line per intermediate story count")
+                for line in lines:
+                    if (not line.strip() or line.strip() != line or not line.isascii()
+                            or not line.isprintable() or len(line) > 68):
+                        self.report(*owner, f"tallies {stage_id}: expected a short printable line")
+            for stage_id, lead in con.leads.items():
+                look = self.t.looks.get(lead.zone)
+                if (not any(s.id == stage_id for s in stages) or not look
+                        or not any(name == lead.sign for _, _, name, _ in look.ways)):
+                    self.report(*owner, f"street lead {stage_id}: unknown stage or public sign")
+                if not lead.text.strip() or not lead.text.isprintable():
+                    self.report(*owner, f"street lead {stage_id}: expected printable directions")
+                self.check_keys(owner, lead.text, f"street lead {stage_id}")
+                for zone_id, obj_id in lead.shortcuts.items():
+                    zone = self.t.zones.get(zone_id)
+                    service = self.t.looks.get(zone_id)
+                    if (not zone or not service or obj_id not in service.self_service.values()
+                            or not any(obj.id == obj_id and obj.kind == 'terminal' for obj in zone.meta.objects)
+                            or not any(s.id == stage_id and s.target.kind == 'core_room' for s in stages)):
+                        self.report(*owner, f"street lead {stage_id}: a shortcut needs a public jack and a core room")
             for approach in con.approaches:
                 if not approach.stages or not approach.label:
                     self.report(*owner, "an approach needs a label and stages", approach.id)
@@ -1784,6 +2142,22 @@ class _Validator:
                     if control and (control.scope != 'mission' or control.permission != 'contract'
                             or control.action != 'open' or control.safety_policy != 'none'):
                         self.report(*owner, f'{label}: a linked manual release is a benign mission-scoped open', stage.id)
+                if stage.through_hatch:
+                    i = sequence.index(stage)
+                    release = sequence[i - 1] if i else None
+                    zone = self.t.zones.get(stage.target.zone)
+                    objects = {o.id: o for o in zone.meta.objects} if zone else {}
+                    door = objects.get(release.target.object) if release else None
+                    shelf = objects.get(stage.target.object)
+                    if (not release or not release.linked_control or release.verb != 'hack'
+                            or release.seconds <= 0 or release.target.zone != stage.target.zone
+                            or stage.verb != 'fetch' or stage.completion != 'carried'
+                            or stage.seconds or stage.quantity != 1 or stage.target.kind != 'zone_object'
+                            or stage.target_pool or release.target_pool or stage.linked_control or stage.by_speaker
+                            or not door or door.kind != 'door' or not shelf or shelf.kind != 'cache'
+                            or sum(abs(a-b) for a, b in zip(door.tile, shelf.tile)) != 1):
+                        self.report(*owner, f'{label}: a pickup slot needs the shelf next to its preceding release',
+                                    stage.id)
                 # #334: a way's label names a key the stage really offers:
                 # E on a physical target, J only with a linked control.
                 for key, text in stage.ways.items():
@@ -1949,6 +2323,43 @@ class _Validator:
                 for kind in ('zones', 'cores', 'npcs', 'routes')):
             self.report(*owner, f"{label}: target needs a resolved binding", permit.target)
 
+    def check_observations(self) -> None:
+        """Only committed personal facts may select a street recollection.
+
+        A sightline never tells us about another person's hidden state.
+        Live fixtures have their own disclosure checks in views.looks.
+        """
+        allowed = {'contract_stage', 'finished_contract', 'completed_contract', 'has_item',
+                   'told', 'not_told', 'wrote', 'has_evidence'}
+        for zid, look in self.each("looks"):
+            assert isinstance(look, s.Look)
+            for sight in look.observations:
+                owner = ('looks', zid)
+                if sight.fill_blank:
+                    offset, glyph = sight.fill_blank
+                    plate = self.t.pictures.get(sight.picture)
+                    if (not sight.when or not plate or len(glyph) != 1 or not '!' <= glyph <= '~'
+                            or not plate.blank(offset, small=False)
+                            or plate.small and not plate.blank(offset, small=True)):
+                        self.report(*owner, 'a held letter needs a memory and a blank on both drawings')
+                if not sight.when:
+                    continue
+                if (not sight.rect or sight.close_up or sight.disabled or sight.after_tell
+                        or sight.open_door or sight.quilt or sight.dispatch):
+                    self.report(*owner, 'a recollection needs a stretch of street of its own')
+                if all(c.startswith('not_told ') for c in sight.when):
+                    self.report(*owner, 'a recollection needs something to remember')
+                for condition in sight.when:
+                    self.condition(condition, owner, 'recollection')
+                    name, _, arg = condition.partition(' ')
+                    if name not in allowed:
+                        self.report(*owner, 'a recollection needs only personal conditions')
+                    if name == 'contract_stage':
+                        job, _, stage = arg.partition(' ')
+                        template = self.t.contracts.get(job)
+                        if template and stage not in map(str, range(len(template.stages) + 1)):
+                            self.report(*owner, f'no stage {stage} in {job} to remember')
+
     def condition(self, text: str, owner: tuple[str, str], what: str) -> None:
         """Check one condition string from the closed set (04-dramatis-
         personae.md Part III) and resolve its arguments."""
@@ -1974,6 +2385,20 @@ class _Validator:
                 self.ref("factions", arg, owner, label, name)
             elif kind == "CONTRACT":
                 self.ref("contracts", arg, owner, label, name)
+            elif kind == "TALKER":
+                self.ref("dialogue", arg, owner, label, name)
+            elif kind == "CARD":
+                self.ref("wake_cards", arg, owner, label, name)
+            elif kind == "PLATE":
+                if not any(look.marquee and arg.replace('_', ' ') in look.marquee.posters
+                           for look in self.t.looks.values()):
+                    self.report(*owner, f"{label}: no sign reads {arg!r}", name)
+            elif kind == "REPLY" and (speaker := self.t.dialogue.get(args[0])):
+                if arg not in {o.ref for o in speaker.offers if o.kind == "tell"}:
+                    self.report(*owner, f"{label}: {args[0]} has no tell reply {arg!r}", name)
+            elif kind == "INSCRIPTION" and (job := self.t.contracts.get(args[0])):
+                if arg not in {i.id for i in job.inscriptions}:
+                    self.report(*owner, f"{label}: {args[0]} has no inscription {arg!r}", name)
             elif kind == "ITEM":
                 self.ref("items", arg, owner, label, name)
             elif kind == "EVENT":
@@ -1997,6 +2422,10 @@ class _Validator:
                 self.report(*owner, f"{label}: {arg!r} is not an archetype", name)
             elif kind == "CORE":
                 self.ref("cores", arg, owner, label, name)
+            elif kind == "PERMANENT_TEXT" and (core := self.t.cores.get(args[0])):
+                if not any(d.id == arg and d.kind == "text" and d.scope == "identity"
+                           and d.asset and d.asset in self.t.text for room in core.rooms for d in room.data):
+                    self.report(*owner, f"{label}: {args[0]} has no permanent text {arg!r}", name)
             elif kind == "CORE_ITEM" and arg != "nothing" and (core := self.t.cores.get(args[0])):
                 # #350 4e: checked against the core named in the same condition.
                 held = {item.id for room in core.rooms for item in (*room.data, *room.controls)}
@@ -2291,6 +2720,10 @@ class _Validator:
                             self.report(*owner, f"{where}: unknown {kind} {ref!r}")
                         else:
                             shown = shown.replace("{" + kind + ":" + ref + "}", table[ref].name)
+                    if ln.call_name:
+                        if ln.kind != "speech":
+                            self.report(*owner, f"{where}: only a speech line can call a name")
+                        shown = s.addressed(shown, "W" * s.CHARACTER_NAME_MAX)
                     if ln.after and ln.after not in ids:
                         self.report(*owner, f"{where}: after {ln.after!r} names no line")
                     if ln.adjacent and (not ln.after or ln.kind != "speech"):
@@ -2329,11 +2762,37 @@ class _Validator:
                         # #321: a beat's timer must not end it before its own lines are said and read.
                         self.report(*owner, f"beat {beat.id}: its {tr.count} s timer is shorter than its "
                                             f"lines' paces ({paces:.1f} s)")
+            for sign in script.signs:
+                title = sign.heading
+                area = sign.region
+                if sign.after_tell:
+                    self.condition("told " + " ".join(sign.after_tell), owner, f"hall sign {title!r}")
+                floor = self.t.zones.get(script.zone)
+                look = self.t.looks.get(script.zone)
+                if sign.ask and (not look or sign.ask not in look.people):
+                    self.report(*owner, f"hall sign {title!r}: unknown face {sign.ask!r}")
+                if (sign.focus and floor and not any(o.id == sign.focus for o in floor.meta.objects)
+                        and not any(e.id == sign.focus for e in floor.meta.exits)
+                        and not (look and sign.focus in look.people)):
+                    self.report(*owner, f"hall sign {title!r}: unknown fixture {sign.focus!r}, exit or face")
+                if sign.after_meeting and sign.after_meeting not in self.t.dialogue:
+                    self.report(*owner, f"hall sign {title!r}: unknown meeting {sign.after_meeting!r}")
+                if (not floor or min(area.w, area.h) < 1 or min(area.x, area.y) < 0
+                        or area.x + area.w > floor.width or area.y + area.h > floor.height):
+                    self.report(*owner, f"hall sign {title!r}: expected a rectangle inside the hall")
+                if not 1 <= len(sign.lines) <= 3 or text_width(title) > 16:
+                    self.report(*owner, f"hall sign {title!r}: expected a short heading and one to three rows")
+                for line in (title, *sign.lines):
+                    if not line.strip() or not line.isprintable():
+                        self.report(*owner, f"hall sign {title!r}: expected a printable line")
+                    self.check_script_hint(owner, line, keymaps, f"hall sign {title!r}", limit=20)
             # The record's detail: the template paragraph and its last line, 4 rows at 66.
             for detail in script.details:
                 if detail.archetype not in archetypes:
                     self.report(*owner, f"detail: unknown template {detail.archetype!r}")
                     continue
+                if not detail.text.strip() or not detail.text.isprintable() or text_width(detail.text) > 42:
+                    self.report(*owner, f"detail {detail.archetype}: expected one legible line of up to 42 cells")
                 for fact in detail.requires:
                     if fact not in s.LESSON_FACTS:
                         self.report(*owner, f"detail {detail.archetype}: {fact!r} is not a lesson fact")
@@ -2348,6 +2807,12 @@ class _Validator:
                     continue
                 if errand.target is not None:
                     self.ref("zones", errand.target, owner, f"errand {errand.zone} target")
+                if errand.counter:
+                    fixture = next((o for o in self.t.zones[errand.zone].meta.objects
+                                    if o.id == errand.counter), None)
+                    if (errand.target != errand.zone or fixture is None or not any(
+                            r.contains(fixture.tile) for r in self.t.zones[errand.zone].meta.public)):
+                        self.report(*owner, f"errand {errand.zone}: expected an on-site public counter")
                 self.check_script_hint(owner, errand.text, keymaps, f"errand {errand.zone}", limit=s.HINT_ROW_MAX)
                 labels = [f"E go to {self.t.zones[ex.target_zone].meta.name}" for ex in self.t.zones[errand.zone].meta.exits
                           if ex.target_zone in self.t.zones]
@@ -2356,6 +2821,8 @@ class _Validator:
                     self.report(*owner, f"errand {errand.zone}: short form, longest E label and ? help exceed {s.HINT_ROW_MAX}")
             for hint in script.hints:
                 self.check_script_hint(owner, hint.text, keymaps, f"hint {hint.id}")
+                if hint.short:
+                    self.check_script_hint(owner, hint.short, keymaps, f"hint {hint.id} short")
                 if hint.zone:
                     self.ref("zones", hint.zone, owner, f"hint {hint.id}: zone")
             if script.late_card and len(word_wrap(script.late_card, log_width, continuation=0)) > 2:
@@ -2426,6 +2893,9 @@ class _Validator:
             assert isinstance(node, s.DialogueNode)
             owner = ("dialogue", did)
             self.ref("factions", node.faction, owner, "faction")
+            if node.receiver and (not node.terminal or node.machine_mind
+                                  or not self._still(node.receiver, street=True)):
+                self.report(*owner, "a receiver needs a terminal and a fixed street picture in both sizes")
             if not node.lines:
                 self.report(*owner, "a talker needs at least one line")
             elif node.lines[-1].when:
@@ -2433,16 +2903,21 @@ class _Validator:
             if len({ln.id for ln in node.lines}) != len(node.lines):
                 self.report(*owner, "line ids are not unique")
             for ln in node.lines:
-                if len(ln.text) > DIALOGUE_LINE_MAX:
+                shown = ln.text
+                if ln.call_name:
+                    if node.terminal or node.machine_mind or ln.id in s.FORECAST_LINES:
+                        self.report(*owner, f"line {ln.id}: a name needs a private conversation", ln.id)
+                    shown = s.addressed(shown, "W" * s.CHARACTER_NAME_MAX)
+                if len(shown) > DIALOGUE_LINE_MAX:
                     self.report(*owner, f"line {ln.id}: longer than {DIALOGUE_LINE_MAX} characters", ln.id)
-                if (rows := len(wrap_text(ln.text, TALK_WIDTH))) > TALK_LINE_ROWS:
+                if (rows := len(wrap_text(shown, TALK_WIDTH))) > TALK_LINE_ROWS:
                     self.report(*owner, f"line {ln.id}: wraps to {rows} rows on the 80x24 talk page "
                                 f"({TALK_WIDTH} cells); at most {TALK_LINE_ROWS}", ln.id)
                 for cond in ln.when:
                     self.condition(cond, owner, f"line {ln.id}")
             # S48c3c-2: an ask's answer is never picked by ordinary selection,
             # so it cannot be one of a counting talker's visit lines.
-            answers = {offer.ref for offer in node.offers if offer.kind == 'ask'}
+            answers = {offer.ref for offer in node.offers if offer.kind in ('ask', 'tell')}
             if any(offer.kind == 'forecast' for offer in node.offers):
                 answers |= set(s.FORECAST_LINES)
             for ln in node.lines:
@@ -2460,10 +2935,28 @@ class _Validator:
                 for tag in ("CUST", "TEN"):
                     if tag not in tags:
                         self.report(*owner, f"a machine-mind talker needs a {tag} line")
-            if len(node.offers) > TALK_OFFERS_MAX:
-                self.report(*owner, f"{len(node.offers)} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
+            if node.stitches:
+                # The only public exchange. No ordinary teller can opt in by
+                # accident, and each record contributes to at most one row.
+                choices = [o for o in node.offers if o.kind == "tell"]
+                gates = {f"not_told {did} {ref}" for ref in node.stitches}
+                if (not node.terminal or node.machine_mind or len(node.stitches) != 3
+                        or len(gates) != 3 or len(choices) != 3
+                        or {o.ref for o in choices} != set(node.stitches)
+                        or any(not gates.issubset(o.when) for o in choices)):
+                    self.report(*owner, "a public quilt needs three mutually exclusive terminal replies")
+            # A follow-up replaces the choices, never adds rows. Its key
+            # stays unique across the speaker, including during a late save.
+            starts = {o.ref for o in node.offers if not o.follow and o.kind in ('ask', 'tell')}
+            for topic in {o.follow for o in node.offers}:
+                count = _offer_rows([o for o in node.offers if o.follow == topic])
+                if count > TALK_OFFERS_MAX:
+                    self.report(*owner, f"{count} offers; the 80x24 talk page fits at most {TALK_OFFERS_MAX}")
             hotkeys: set[str] = set()
             for offer in node.offers:
+                if offer.follow and (offer.kind not in ('ask', 'tell') or offer.invite
+                                     or offer.follow not in starts or node.stitches or node.machine_mind):
+                    self.report(*owner, f"offer {offer.label!r}: follow a direct question with an ask or tell")
                 if (cells := text_width(offer.label)) > TALK_LABEL_CELLS:
                     self.report(*owner, f"offer {offer.label!r}: label is {cells} cells; "
                                 f"at most {TALK_LABEL_CELLS}")
@@ -2471,7 +2964,33 @@ class _Validator:
                         or offer.hotkey.lower() == 'b'):
                     self.report(*owner, f"offer {offer.label!r}: hotkey {offer.hotkey!r} is not a unique single key")
                 hotkeys.add(offer.hotkey.lower())
-                if offer.kind == 'ask' or offer.asks:
+                if offer.narrated and (offer.kind not in ('ask', 'tell') or node.terminal or node.machine_mind
+                                       or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())):
+                    self.report(*owner, 'a narrated reply needs a question and a public speaker')
+                if item := offer.keepsake:
+                    if (offer.kind != 'tell' or node.machine_mind
+                            or any(n.dialogue == node.id and n.presents for n in self.t.npcs.values())
+                            or sum(o.ref == offer.ref for o in node.offers) != 1):
+                        self.report(*owner, 'a keepsake needs a unique personal reply from a public speaker')
+                    if not self._still(item.picture, signed=True):
+                        self.report(*owner, 'a keepsake needs a static scene in both sizes')
+                    for value, maximum in ((item.title, 30), (item.caption, 144)):
+                        if (not value.strip() or not value.isprintable() or text_width(value) > maximum
+                                or '—' in value or re.search(r'\b(cyberpunk|hacker|cyberspace)\b', value, re.I)):
+                            self.report(*owner, 'a keepsake needs a short title and caption in the city voice')
+                if offer.invite or offer.picture:
+                    if (not offer.invite.strip() or len(offer.invite) > 39
+                            or not offer.invite.isascii() or not offer.invite.isprintable()
+                            or node.machine_mind or node.terminal or offer.kind not in ('ask', 'tell')):
+                        self.report(*owner, 'a street invitation needs a short question for a person')
+                    if not offer.when or any(cond.partition(' ')[0] not in (
+                            'finished_contract', 'completed_contract', 'contract_stage',
+                            'wrote', 'told', 'not_told', 'copied', 'shipped', 'card',
+                            'not_marked') for cond in offer.when):
+                        self.report(*owner, 'a street invitation needs personal, committed conditions')
+                    if offer.picture:
+                        self.ref('pictures', offer.picture, owner, 'picture')
+                if offer.kind in ('ask', 'tell') or offer.asks:
                     self.check_ask(node, offer, owner)
                     for cond in offer.when:
                         self.condition(cond, owner, f"offer {offer.label!r}")
@@ -2505,8 +3024,8 @@ class _Validator:
     def check_ask(self, node: s.DialogueNode, offer: s.Offer, owner: tuple[str, str]) -> None:
         """Entities 1.11 (S44): an ask names its question and its own answer line."""
         where = f"offer {offer.label!r}"
-        if offer.kind != 'ask':
-            self.report(*owner, f"{where}: only an ask offer carries a question")
+        if offer.kind not in ('ask', 'tell'):
+            self.report(*owner, f"{where}: only an ask or tell offer carries a question")
             return
         if not offer.asks or len(offer.asks) > DIALOGUE_LINE_MAX:
             self.report(*owner, f"{where}: the question must contain 1..{DIALOGUE_LINE_MAX} characters")

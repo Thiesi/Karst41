@@ -105,11 +105,15 @@ def test_335_vesper_hands_over_the_job_while_it_is_held(content):
         assert line_for(content, 'vesper', contracts=held, items=frozenset({'story_vesper_card'})) == f'job-in-hand-{n}'
         assert line_for(content, 'vesper', contracts=held, marked=True) == 'marked'  # Red names still come first.
     handed = line_for(content, 'vesper', contracts={'vesper-first-thing': 4}, items=frozenset({'story_vesper_card'}))
-    assert handed not in stages  # Handed over, not yet turned in.
+    assert handed == 'paper-due'  # Handed over. Point to pay, even with an introduction card.
     assert line_for(content, 'vesper', grade=1, completed=frozenset({'vesper-first-thing'})) == 'first-done'
-    texts = {x.text for x in content.dialogue['vesper'].lines if x.id in stages}
-    assert texts == {'Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my '
-                     'parcel, sweetheart.'}
+    texts = {x.id: x.text for x in content.dialogue['vesper'].lines if x.id in stages}
+    assert [texts[i] for i in stages] == [
+        'Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.',
+        'Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.',
+        'Reach under the shelf when the bolt draws back. Brown paper. HALO in pencil. Mind the string.',
+        "Whoever's carrying the parcel, put it here. String and all. If it's gone missing, ask for a copy at the hatch in Stairwell C.",
+    ]
 
 
 def test_335_the_doorstep_regular_notices_the_job_then_its_end(content):

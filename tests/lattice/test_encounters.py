@@ -50,8 +50,11 @@ def test_game_4_private_training_defeat_lift_and_leave(runners):
     game.step(presence.procedure.until-game.clock.now_tick())
     player = game.core.characters.players[presence.player_id]
     assert "lattice-training-record" not in player.progress.get("lattice_records", {})
+    assert "journal_latest" not in player.progress
     effects = game.commit_commerce()
     assert "lattice-training-record" in player.progress["lattice_records"]
+    assert player.progress["journal_latest"]["id"] == "copy:lat-wake-hall:decant-record"
+    assert "journal_latest" not in game.core.characters.players[b.session.player_id].progress
     assert effects[0]["lattice_state"]["sources"][encounters.source(presence, data)]["generation"] == 1
     assert presence.trace == 0 and player.xp == 0
     intent(game, a, "interact")

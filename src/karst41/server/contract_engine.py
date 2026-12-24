@@ -27,6 +27,7 @@ from karst41.server.protocol import Frame
 from karst41.server.rules import character
 from karst41.server.rules.combat import distance
 from karst41.server.sessions import Session
+from karst41.server.world.on_foot import desk_in_view
 
 if TYPE_CHECKING:
     from karst41.server.dialogue_runtime import Dialogue
@@ -68,6 +69,7 @@ class Contracts:
         self.validate_offer: Callable[[Offer], None] = lambda offer: None
         self.prepare_accept: Callable[[Offer, Instance], None] = lambda offer, instance: None
         self.game.contracts = self
+        self.game.combat.clearing_street = self.clearing_street
         from karst41.server.contracts.panels import Panels
         self.panels = Panels(self)
         from karst41.server.contracts.scenes import Scenes
@@ -79,6 +81,7 @@ class Contracts:
         self.lat.encounters.contract_rows = self.actions.core_rows
         self.lat.encounters.start_contract_plant = self.actions.start_plant
         self.lat.encounters.finish_contract_plant = self.actions.finish_plant
+        self.lat.encounters.needs_record = lambda presence: bool(self.actions.inspections(presence))
         self.lat.encounters.inspect_contract = self.actions.inspect_presence
         from karst41.server.contracts.effects import ServiceEffects
         self.effects = ServiceEffects(self)
@@ -100,6 +103,19 @@ class Contracts:
             kind, document = lattice_view(session, presence, body)
             if kind == 'lattice':
                 self.decorate(session, document)
+                if self.dialogue:
+                    self.dialogue.lines_on_map(session, presence, document)
+                if ('objective' in document and not presence.instance and not presence.destination
+                        and self.lat.encounters.needs_record(presence)):
+                    document['survey_key'] = self.lat.encounters.keys(presence, "{interact}")
+                    document['hint'] = self.lat.encounters.keys(presence,
+                        "{interact} record  {jack} jack out  {directions} links  {target_next} target  1-7 cast  R rig")
+            elif ((document.get('circuit') or {}).get('page') == 'room'
+                  and isinstance(body.get('room'), dict) and not body.get('observation_label')):
+                # Retain this reader's copy beside the files. A public
+                # counterfoil costs no lift and opens no private source.
+                if lines := self.exhibit(session.player_id, presence, body['room'].get('id')):
+                    document['circuit']['exhibit'] = lines
             return kind, document
         self.lat.encounters.view = network_view
         self.board_tiles: list[tuple[str, str, tuple[int, int]]] | None = None  # #364: contract boards, for the turn-in route.
@@ -135,7 +151,31 @@ class Contracts:
         for zone in {actor.zone for pid in participants if (actor := self.world.actors.get(pid)) and actor.zone}:
             self.world.zones[zone].revision += 1
 
+    def exhibit(self, pid: str, presence: Any, room_id: str) -> list[str]:
+        """Display a short counterfoil only to its reader and in its room.
+        The archived text remains available from the reader's journal.
+        """
+        if not presence or presence.descent or not presence.core or presence.room != room_id:
+            return []
+        core = self.content.cores.get(presence.core)
+        room = next((r for r in core.rooms if r.id == room_id), None) if core else None
+        if not room or not room.exhibit:
+            return []
+        record = self.state.journal.get(pid, {}).get(room.exhibit)
+        evidence = self.content.evidence.get(room.exhibit)
+        if not record or not evidence or evidence.asset != record['asset']:
+            return []
+        place = record['location']
+        if (place.get('core'), place.get('room')) != (core.id, room_id):
+            return []
+        asset = self.content.text.get(evidence.asset)
+        return asset.body.split('\n\n', 1)[0].splitlines() if asset else []
+
     def decorate(self, session: Session, body: dict[str, Any]) -> None:
+        if isinstance(body.get('room'), dict) and 'cells' in body and not body.get('observation_label'):
+            pid = session.player_id
+            if lines := self.exhibit(pid, self.lat.presences.get(pid), body['room'].get('id')):
+                body['exhibit'] = lines
         if self.effects.patrols(session.player_id):
             body['published_patrol'] = True
         jobs = list(self.current_jobs(session.player_id))
@@ -168,18 +208,70 @@ class Contracts:
                 body['objective']['cost'] = window+' | '+body['objective']['cost']
                 body['objective']['window'] = window
             if 'viewport' not in body and 'cells' in body and presence:
+                link = stage.linked_control
+                if link and not presence.descent and link.core == presence.core:
+                    ctl = self.lat.interlock.controls.get((link.core, link.control))
+                    if ctl:
+                        cost = self.lat.interlock.control_cells(link.core, ctl)[-1]
+                        body['objective']['cost'] = resolve_keys('{interact}', keymap)+'   '+cost
                 mark = self.target_mark(progress, presence)
+                if mark and not presence.core and not presence.descent:
+                    # At a district jack the manual release is upstairs.
+                    # Never send the control or room until inside. Only a
+                    # disclosed entrance on this circuit can earn a mark
+                    # for the alternative to a physical action.
+                    entries = [c for c in body['cells'] if c.get('core') == mark['core']
+                               and c.get('kind') == 'core_entrance' and c.get('known')]
+                    if link:
+                        if not entries:
+                            mark = None
+                        body['objective']['cost'] = '  '.join(filter(None, (window, mark and mark['core_label'])))
+                    here = next((c for c in entries if c['id'] == presence.cell), None)
+                    if here and not body.get('me', {}).get('move_ticks'):
+                        key = resolve_keys('{interact}', keymap)
+                        body['objective']['entrance'] = 'Offline' if here.get('offline') else key+' inspect'
+                    if mark and (line := self.lat.public_line(presence, body, mark['core'])):
+                        if len(line) > 1:
+                            body['objective']['line'] = {'path': line}
+                        elif not self.lat.encounters.interaction(session, presence):
+                            body['objective']['line'] = {'path': line, 'key': resolve_keys('{interact}', keymap)}
                 if mark:
                     body['objective']['target_mark'] = mark
             if 'viewport' in body:
                 where = self.guide(instance, progress, actor, body)
+                if stage.verb == 'escort' and (waiting := self.scenes.waiting(instance, progress)) is not None:
+                    if not waiting:
+                        dest = stage.destination
+                        body['objective']['target'] = dest.object or dest.zone
+                        name = self.panels.place(dest, short=True)
+                        body['objective']['next_action'] = ('Wait by ' if where.beside else 'Walk to ')+name
+                    elif len(waiting) < count:
+                        body['objective']['next_action'] = f'Meet the rest ({len(waiting)} left)'
+                if (stage.verb == 'fetch' and stage.completion == 'delivered'
+                        and stage.target.zone and self.content.contracts[instance.template].signing):
+                    if self.actions.empty_delivery(self.game.players[session.player_id], instance, stage):
+                        if len(instance.roster) > 1:
+                            place = self.content.zones[stage.target.zone].meta.name
+                            body['objective']['next_action'] = f'Meet at {place} / Q shows pickup'
+                    elif (need := self.actions.required(stage)) and (study := self.content.items[need].study):
+                        body['objective']['inspect'] = study.turns[0][0]
+                # The holder knows the slot. Its state is live information
+                # only while the door is actually visible.
+                if (where.beside and (release := self.actions.slot(actor, instance))
+                        and not self.actions.near(actor, stage.target)):
+                    door = self.world.zones[actor.zone].objects[release.target.object]
+                    if door.spec.tile in actor.visible and not door.open:
+                        stage = release
+                        body['objective']['next_action'] = stage.label or stage.verb
+                        body['objective']['cost'] = self.action_cost(stage, keymap)
                 body['objective'].update(where.payload())
                 body['objective']['approach'] = self.approach(session.player_id, stage, keymap) if where.beside else []
                 body['objective']['compact_hint'] = True
                 if not body.get('me', {}).get('channel'):
                     # The door builds the row from the objective; this is the
                     # plain fallback, and its Next group becomes Q jobs there.
-                    body['hint'] = (window+'  ' if window else '')+f"Next: {stage.label or stage.verb}  Q jobs"
+                    action = body['objective']['next_action']
+                    body['hint'] = (window+'  ' if window else '')+f"Next: {action}  Q jobs"
         elif done := list(self.turnin_jobs(session.player_id)):
             # Ruling #368 7396912409: a job with a text-named board here first, else the first.
             here = next((job for job in done if actor and self.turnin_boards(job, actor.zone)), done[0])
@@ -219,6 +311,10 @@ class Contracts:
         if not progress.targets:
             return None
         target = progress.targets[self.first_needed(progress)]
+        link = progress.stage.linked_control
+        if link and not presence.descent and (not presence.core or presence.core == link.core):
+            # The physical method is an alternative, not a second target.
+            target = link
         core = self.content.cores.get(target.core or '')
         if target.kind not in ('core_room', 'core_control') or core is None:
             return None
@@ -238,18 +334,70 @@ class Contracts:
         if target is None or actor is None:
             return Guide()
         if target.kind == 'npc':
-            person = self.world.actors.get(self.scenes.unit(instance, progress, index))
-            if person is None or not person.zone:
-                return guide(self.world, actor, target.zone, None)
-            seen = any(entry.get('id') == person.id for entry in body.get('actors', ()))
-            if not seen:  # Rule 5: never the live zone of a person out of sight, only the stage's own.
-                return guide(self.world, actor, target.zone, None)
-            return guide(self.world, actor, person.zone, person.position, person=True, seen=seen)
+            waiting = self.scenes.waiting(instance, progress) if progress.stage.verb == 'escort' else None
+            if waiting == ():
+                target = progress.stage.destination
+            else:
+                # Quotas can repeat a drone at the same stop. Its first
+                # unit may have left or arrived already. Only look at
+                # actual bodies on this caller's screen.
+                visible = {entry.get('id') for entry in body.get('actors', ())}
+                candidates = waiting if waiting is not None else range(len(progress.targets))
+                for i in candidates:
+                    if progress.targets[i] != target:
+                        continue
+                    uid = self.scenes.unit(instance, progress, i)
+                    if uid in visible and (person := self.world.actors.get(uid)) and person.zone:
+                        return guide(self.world, actor, person.zone, person.position, person=True)
+        # Rule 5 still applies when a street has a directory. Only a
+        # *fixed* posted sign can be offered for an unseen person or
+        # a way into the Lattice. It says nothing about who is there.
+        job = self.content.contracts.get(instance.template)
+        lead = (job.leads.get(progress.stage.id)
+                if job and job.leads and target is not progress.stage.destination else None)
+        # A named shortcut is already public on this job and in the
+        # directory (content validation). Mark that counter even from
+        # across the room. Never infer a live jack or an occupant.
+        if lead and target.kind == 'core_room' and (alternate := lead.shortcuts.get(actor.zone)):
+            desk = self.world.zones[actor.zone].objects[alternate].spec
+            at = guide(self.world, actor, actor.zone, desk.tile)
+            return replace(at, place=str(desk.params['name']))
+        if lead and (look := self.content.looks.get(lead.zone)):
+            sign = next(((x, y) for x, y, label, _ in look.ways if label == lead.sign), None)
+            if sign:
+                # A glimpse through the jamb from outside can disappear
+                # on the very next step. Keep the public door until the
+                # caller can see the posted desk from the threshold.
+                counter = look.counters.get(lead.sign)
+                if counter and counter == target.object and actor.zone == lead.zone:
+                    desk = self.world.zones[actor.zone].objects.get(counter)
+                    if desk and desk_in_view(actor, sign, desk.spec.tile):
+                        sign = desk.spec.tile
+                where = guide(self.world, actor, lead.zone, sign)
+                return replace(where, place=lead.sign) if where.here else where
+        if target.kind == 'npc':
+            return guide(self.world, actor, target.zone, None)
+        if (release := self.actions.release(instance)) and not self.actions.near(actor, target):
+            target = release.target
         tile = target.tile
         if target.object and target.zone in self.world.zones:
             obj = self.world.zones[target.zone].objects.get(target.object)
             tile = obj.spec.tile if obj else None
-        return guide(self.world, actor, target.zone, tuple(tile) if tile else None)
+        mark = tuple(tile) if tile else None
+        if actor.zone == target.zone and mark:
+            mark = self.threshold(actor, mark)
+        return guide(self.world, actor, target.zone, mark)
+
+    def threshold(self, actor: Any, tile: tuple[int, int]) -> tuple[int, int]:
+        """A shop or work board may be inside the public entrance."""
+        look = self.content.looks.get(actor.zone)
+        if look and look.counters:
+            objects = self.world.zones[actor.zone].objects
+            for x, y, label, _ in look.ways:
+                obj = objects.get(look.counters.get(label))
+                if obj and obj.spec.tile == tile and not desk_in_view(actor, (x, y), tile):
+                    return x, y
+        return tile
 
     def approach(self, player: str, stage: Stage, keymap: Any = None) -> list[dict[str, Any]]:
         """#334: a stage's ways, shown beside its target (technical lead's
@@ -315,8 +463,7 @@ class Contracts:
         session = self.game.combat.session(pid)
         if session:
             with paced.through(session) if through else nullcontext():
-                self.sim.log(session, text)
-                self.commerce.toast(session, text, confirmation=confirmation)
+                self.sim.feedback(session, text, confirmation=confirmation)
 
     def participant(self, pid: str) -> Participant:
         player = self.game.players[pid]
@@ -512,6 +659,15 @@ class Contracts:
                     and (instance.expires_at is None or self.now() < instance.expires_at)):
                 yield instance, instance.stages[instance.index]
 
+    def clearing_street(self, player: str, zone: str | None) -> bool:
+        """Game 5.3. Check the signed address, never the positions of unseen units."""
+        return any(
+            not instance.runtime.get('event_plan') and progress.stage.verb == 'clear'
+            and progress.stage.resolution == 'lethal'
+            and any(t.kind == 'npc' and t.zone == zone for t in progress.targets)
+            for instance, progress in self.current_jobs(player)
+        )
+
     def turnin_jobs(self, player: str) -> Iterator[Instance]:
         """#364 item 1: completed jobs whose turn-in would pay `player`: the
         claim's own eligible set (`contracts/engine.py` `claim`: not a helper,
@@ -544,24 +700,40 @@ class Contracts:
         text, 7395432426): only boards in places the turn-in text names, the
         Tin Halo's or the giver's own for an ordinary job, the giver's own only
         for a story or service job (`takes_turnin` still decides the counter).
+        For ordinary work, the route chooses in order.
         (1) The nearest such board in the holder's zone; (2) else the zone of
         the first place the text names, with no tile; (3) else no route, the
         text row only."""
         from karst41.server.guidance import Guide, guide
         if actor is None or not actor.zone:
             return Guide()
+        # A signed commission takes you to the giver, where the next
+        # paper can be issued. The public board can still settle it.
+        job = self.content.contracts.get(instance.template)
+        if job and (signing := job.signing):
+            zone = self.world.zones.get(signing.zone)
+            desk = zone.objects.get(signing.desk) if zone else None
+            if desk and desk.spec.params.get('contract_handler') == instance.giver:
+                return guide(self.world, actor, signing.zone, desk.spec.tile)
         here = self.turnin_boards(instance, actor.zone)
         if here:
             x, y = actor.position
-            return guide(self.world, actor, actor.zone, min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y))))
+            tile = min(here, key=lambda tile: max(abs(tile[0]-x), abs(tile[1]-y)))
+            return guide(self.world, actor, actor.zone, self.threshold(actor, tile))
         first = self.turnin_named(instance)[0]
         zone = next((zid for zid, handler, _ in self.contract_boards() if handler == first), None)
         return guide(self.world, actor, zone, None) if zone else Guide()
 
-    @staticmethod
-    def turnin_named(instance: Instance) -> tuple[str, ...]:
+    def turnin_named(self, instance: Instance) -> tuple[str, ...]:
         """The handlers whose boards the turn-in text names, in its order."""
-        return (instance.giver,) if instance.story or instance.service else ('vesper', instance.giver)
+        if instance.story or instance.service:
+            return (instance.giver,)
+        job = self.content.contracts.get(getattr(instance, 'template', ''))
+        if job and job.post_route and instance.giver != 'vesper':
+            if any(handler == instance.giver for _, handler, _ in self.contract_boards()):
+                return instance.giver, 'vesper'
+            return ('vesper',)
+        return 'vesper', instance.giver
 
     def contract_boards(self) -> list[tuple[str, str, tuple[int, int]]]:
         """(zone, handler, tile) of every contract board: authored objects, listed once."""
@@ -578,6 +750,24 @@ class Contracts:
         return [tile for zid, handler, tile in self.contract_boards()
                 if zid == zone and handler in named and takes_turnin(handler, instance)]
 
+    def uncredited(self, instance: Instance) -> Iterator[str]:
+        """Quietly tell a first-time worker why that line is blank.
+        A paid helper, a withdrawn worker or someone else's client must
+        never be invited to retake a job on this worker's account.
+        """
+        if len(instance.roster) < 2:
+            return
+        template = self.content.contracts[instance.template]
+        if not (template.signing or template.post_route):
+            return
+        if instance.expires_at is not None and self.now() >= instance.expires_at:
+            return
+        blocked = instance.contributions | instance.withdrawn | instance.paid
+        for worker in instance.roster:
+            if (worker.player not in blocked and worker.player not in self.game.deleting
+                    and not self.state.engine.helper(instance, worker)):
+                yield worker.player
+
     def announce_completions(self, effect: dict[str, Any]) -> None:
         """#364 item 1: "Contract complete. Turn it in to get paid." once per job,
         at the commit that completes it, after the commit's own lines (so after
@@ -589,7 +779,9 @@ class Contracts:
         if effect.get('_completions_joined'):
             return
         effect['_completions_joined'] = True
-        before = {iid: (job.state, job.index) for iid, job in self.state.engine.instances.items()}
+        before = {iid: (job.state, job.index, sum(job.stages[job.index].counts.values())
+                        if job.state == 'active' and 0 <= job.index < len(job.stages) else 0)
+                  for iid, job in self.state.engine.instances.items()}
         previous = effect.get('callback')
 
         def committed(success: bool) -> None:
@@ -602,17 +794,31 @@ class Contracts:
                 if not success:
                     return
                 for instance in self.state.engine.instances.values():
-                    if instance.state == 'complete' and before.get(instance.id, (None, 0))[0] not in (None, 'complete'):
+                    if instance.state == 'complete' and before.get(instance.id, (None, 0, 0))[0] not in (None, 'complete'):
                         for pid in sorted({p.player for p in instance.roster}):
                             if any(job is instance for job in self.turnin_jobs(pid)):
                                 self.log(pid, COMPLETED, confirmation=True)
+                        for pid in self.uncredited(instance):
+                            self.log(pid, 'Crew finished. No step credited to you. Q shows the job.')
             finally:
                 for session in pacing.values():  # The commit's own lines become the paced beats.
                     paced.end_capture(session, self.clock.now_tick())
                 self.paced.update(pacing)
         effect['callback'] = committed
 
-    def completion_lines(self, before: dict[str, tuple[str, int]], pacing: dict[str, Session]) -> None:
+    def report(self, job: Instance, actor: str, words: str, *, only: str = '') -> None:
+        """A committed change to the signed work, never a worker's position,
+        inventory or words overheard. Leave the other caller's keys alone.
+        """
+        for worker in job.roster:
+            pid = worker.player
+            if pid == actor or pid in job.withdrawn or pid in self.game.deleting or (only and only != pid):
+                continue
+            if session := self.game.combat.session(pid):
+                session.emit('Crew report: '+words, kind='place', channel='zone', role='chan_zone',
+                             at=self.clock.now_utc().isoformat(), receipt=True)
+
+    def completion_lines(self, before: dict[str, tuple[str, int, int]], pacing: dict[str, Session]) -> None:
         """#316 G1: each stage this commit completed logs its `receipt_line` to
         every participant. Its `speech` (as its NPC) goes only to the player
         who completed it, before the receipt, and paces what follows for that
@@ -631,13 +837,31 @@ class Contracts:
         (`paced.intercept`): this commit is the reply to their key, one
         commit late (#381, technical lead's ruling B). Crewmates keep theirs."""
         for instance in self.state.engine.instances.values():
-            state, index = before.get(instance.id, (None, 0))
+            state, index, already = before.get(instance.id, (None, 0, 0))
             if state != 'active' or instance.state not in ('active', 'complete'):
                 continue
             done = instance.stages[index:] if instance.state == 'complete' else instance.stages[index:instance.index]
             actor = self.acted_by.pop(instance.id, None)
+            if not done and instance.index == index and 0 <= index < len(instance.stages) and actor:
+                # A partial receipt is for the caller who did it. Never
+                # pace a fight. A refused write, reset or duplicate fact
+                # cannot advance this count. The final line still uses
+                # the ordinary completion receipt.
+                template = self.content.contracts.get(instance.template)
+                progress = instance.stages[index]
+                lines = template.tallies.get(progress.stage.id, ()) if template else ()
+                count = sum(progress.counts.values())
+                if (already < count <= len(lines) and len(lines) + 1 == len(progress.targets)
+                        and actor not in instance.withdrawn and (session := self.game.combat.session(actor))):
+                    session.emit(lines[count - 1], kind='place', channel='zone', role='chan_zone',
+                                 at=self.clock.now_utc().isoformat(), receipt=True)
             for progress in done:
                 stage = progress.stage
+                if (actor and len(instance.roster) > 1 and not stage.receipt_line
+                        and stage.completion == 'carried' and stage.target.item
+                        and self.content.contracts[instance.template].signing):
+                    item = self.content.items[stage.target.item]
+                    self.report(instance, actor, item.name+' is out. Guard the carrier or take another copy.')
                 if not stage.speech and not stage.receipt_line:
                     continue
                 for pid in sorted({p.player for p in instance.roster} - instance.withdrawn):
@@ -653,7 +877,12 @@ class Contracts:
                         paced.begin(session, stage.speech)
                         pacing[session.id] = session
                     if stage.receipt_line:  # Terminal UI 2.5: a place line, marked as a receipt.
-                        session.emit(stage.receipt_line, kind='place', channel='zone', role='chan_zone',
+                        line = stage.receipt_line
+                        if actor and pid != actor:
+                            # Credit the crew without naming a caller or
+                            # suggesting a sound or sight in this room.
+                            line = 'Crew report: ' + line
+                        session.emit(line, kind='place', channel='zone', role='chan_zone',
                                      at=self.clock.now_utc().isoformat(), receipt=True)
                         if pid == actor and session.pace is None:
                             # No speech: the receipt is the lead, and the commit's
@@ -721,6 +950,11 @@ class Contracts:
             targets = [*progress.targets]
             if progress.stage.linked_control:
                 targets.append(progress.stage.linked_control)
+            # If a hatch shuts while the shelf is still commissioned,
+            # either route may repeat just that benign release.
+            if ((release := self.actions.release(instance)) and release.linked_control
+                    and not self.world.zones[release.target.zone].objects[release.target.object].open):
+                targets.append(release.linked_control)
             need = self.actions.required(progress.stage)
             if need and not self.actions.carried(self.game.players[player], instance.id, need):
                 # Earlier benign manual-release controls may reopen the
@@ -1010,11 +1244,24 @@ class Contracts:
                 serial += 1
                 inventory.add(recipient, make_item(f'{self.origin}:item:{serial}', self.content.items[tid],
                                                   player.id, self.clock.now_utc().isoformat()))
+            # A story pays this worker once. Remember only the line the
+            # giver wrote then. A later conversation cannot rewrite a slip.
+            for line in self.content.contracts[instance.template].personal_lines:
+                replies = player.progress.get('told', {}).get(line.speaker, ())
+                if any(ref in replies for ref in line.replies):
+                    recipient.progress.setdefault('pay_lines', {})[instance.template] = line.id
+                    break
             patch['inventory'] = list(recipient.inventory)
             patch['progress'] = {key: value for key, value in recipient.progress.items()
                                  if key not in player.progress or player.progress[key] != value}
             patches[player.id], identities[player.bbs_user_id] = patch, identity
         return patches, identities, items, serial
+
+    def closed_without_pay(self, iid: str) -> None:
+        job = self.state.engine.instances[iid]
+        if job.state == 'turned_in' and job.story and self.content.contracts[job.template].signing:
+            for pid in self.uncredited(job):
+                self.log(pid, 'Crew turned it in. No pay on your copy. You can take the job again.')
 
     def claim(self, iid: str, player: str, option: str | None = None) -> None:
         if self.commerce.pending:
@@ -1024,8 +1271,12 @@ class Contracts:
         payouts = draft.claim(iid, player, self.now(), option, tuple(self.game.deleting))
         if not payouts:
             if draft.engine.revision != self.state.engine.revision:
-                self.write(draft, callback=lambda success: self.log(player,
-                    'This copy closes without another payout.' if success else 'The close could not be saved. Try again.'))
+                def closed(success: bool) -> None:
+                    self.log(player, 'This copy closes without another payout.' if success
+                             else 'The close could not be saved. Try again.')
+                    if success:
+                        self.closed_without_pay(iid)
+                self.write(draft, callback=closed)
             return
         patches, identities, items, serial = self.reward(draft, iid, payouts)
         def committed(success: bool) -> None:
@@ -1034,8 +1285,18 @@ class Contracts:
                     recipient = self.game.players[payout.player]
                     self.game.factions.refresh(recipient)
                     self.progression.sync_actor(recipient)
-                self.log(payout.player, f'Contract settled: {payout.payment.chits} chits, {payout.payment.xp} XP.'
-                    if success else 'The reward could not be saved. Your turn-in remains available.')
+                    job = self.state.engine.instances[iid]
+                    shared = len(job.roster) > 1 and self.panels.copy_text(job)
+                    message = f'Contract settled: {payout.payment.chits} chits, {payout.payment.xp} XP.'
+                    if shared and player != payout.player:
+                        self.panels.deliver(payout.player, iid)
+                        if self.content.contracts[job.template].afterword:
+                            message += ' Q then D for your copy.'
+                    self.log(payout.player, message, confirmation=payout.player == player)
+                else:
+                    self.log(payout.player, 'The reward could not be saved. Your turn-in remains available.')
+            if success:
+                self.closed_without_pay(iid)
         self.write(draft, patches, identities, items, serial, committed)
 
     def disconnect(self, session: Session) -> None:

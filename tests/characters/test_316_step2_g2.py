@@ -47,7 +47,7 @@ ASKS = {
         ('ask-cost', 'Ask what it costs', 'What happens if I draw?', ('not_marked',), "Fire on this street and we come, and the Halo shuts its door. Fire at another runner and you're Marked a quarter hour. Nobody here works you till it's gone."),
     ],
     'row-halo-doorstep': [
-        ('ask-waiting', "Ask who they're waiting for", 'Who are you waiting for?', ('not_marked',), "Someone who said they'd meet me at the Halo. That was a while back. If they come, I'll go in."),
+        ('ask-waiting', "Ask who they're waiting for", 'Who are you waiting for?', ('not_marked', 'not_told row-halo-doorstep join', 'not_told row-roll join'), "Someone who said they'd meet me at the Halo. That was a while back. If they come, I'll go in."),
     ],
     'row-halvard-offduty': [
         ('ask-why', 'Ask why they drink here', 'Why come down here?', ('not_marked',), "Upstairs, everything's logged. Down here they only log the tab."),
@@ -59,7 +59,7 @@ ASKS = {
         ('ask-pink', 'Ask about the pink ones', 'What do the pink ones do?', ('not_marked',), "The shakes pass quicker, then slower once it wears off. Solenne sells them by the card court. I'm not your doctor tonight."),
     ],
     'row-unmoored-runner': [
-        ('ask-jack', 'Ask about jacking in', 'Where do I jack in?', ('not_marked',), "Any public terminal. The Row's got three. Arrows follow the links, J brings you back. Trace down here is Sable's, so jack light."),
+        ('ask-jack', 'Ask about jacking in', 'Where do I jack in?', ('not_marked',), "Any public terminal. The Row's got three. Come back to a public cell for a clean break. Trace down here is Sable's, so jack light."),
         ('ask-oldworks', 'Ask about Old Works', "What's Old Works?", ('completed_contract vesper-first-thing', 'not_marked'), "The next street over, past the Halo. Shuttered from their side tonight. Row 3's terminal is the closest you'll get."),
     ],
     'dolf': [
@@ -79,7 +79,8 @@ ASKS = {
         ('ask-way', 'Ask the way', 'Where do I go now?', (), "Out the door, down Clinic Row, across the Plaza to the Neon Stair. Vesper's card says the Tin Halo. Far end of Sodium Row."),
     ],
     'vantongeren': [
-        ('ask-vesper', 'Ask about Vesper', "Who's Vesper?", (), 'A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.'),
+        # The original introduction lasts up to the caller's own meeting.
+        ('ask-vesper', 'Ask about Vesper', "Who's Vesper?", ('not_met vesper',), 'A broker on Sodium Row. I send her the ones I think will last. She finds them work. I find out who lasted.'),
     ],
 }
 

@@ -1,24 +1,24 @@
-╔═ROOM═SAFE════════════════════════════════════════════════════════Wide界══════╗
-║    ┌─ ROOM ─────────────────────────────────────────────────────────────┐    ║
-║    │ Choice                                                             │    ║
-║    │ Flip hall doors  on   300s remaining       3s / +10 base trace     │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │ HP 130/130  INT 100  TRACE 4.1                                     │    ║
-║    │ Flip hall doors  on  300s remaining  3s / +10 base trace           │    ║
-║    │                                                                    │    ║
-║    │                                                                    │    ║
-║    │ enter select  Esc/B back                                           │    ║
-║    └────────────────────────────────────────────────────────────────────┘    ║
+╔═ROOM═SAFE═══════════════════════════════════════════════════════Picker2══════╗
+║                                                                              ║
+║   HALL PANEL                                  BODY   Meridian Plaza   SAFE   ║
+║   HP 130/130  INTEG 100  TRACE 4.1                      at 50: on registry   ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║   > Flip hall doors  on   300s remaining       3s / +10 base trace           ║
+║                                                                              ║
+║   Flip hall doors on 300s remaining 3s / +10 base trace                      ║
+║                                                                              ║
+║   Enter   Select     Esc/B   Back                                            ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
+║                                                                              ║
 ╟──────────────────────────────────────────────────────────────────────────────╢
 ║+ Public index. The city's front counter, down here. Everyone's on file.      ║
 ║  Nobody's waiting.                                                           ║
-║+ The latch cycles open. Nobody touches it.                                   ║
+║+ The Ledger doors click twice. Nobody turns a key.                           ║
 ║The menu changed. Choose again.  Esc/B returns without acting  Ctrl-X leave   ║
 ╚══════════════════════════════════════════════════════════════════════════════

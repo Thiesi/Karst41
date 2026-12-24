@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import asdict, replace
+from hashlib import sha256
 import json
 from pathlib import Path
 from typing import Any
@@ -53,11 +54,60 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
             focus = prediction.choice.focus
             assert_label_source(core, session, focus)
             labels.add((focus.verb, focus.label))
-    result, _ = run_matrix(repo_root, inspect_focus=inspect)
+    result, rows = run_matrix(repo_root, inspect_focus=inspect)
     baseline = json.loads(Path(__file__).with_name('interaction-baseline.json').read_text())
-    assert result['cases'] == baseline['cases']
-    assert result['sha256'] == baseline['sha256'], 'E/J behavior differs from the independently executed pre-P3 baseline'
-    assert result['handlers'] == baseline['handlers']
+    # The unmodified base was run separately with its own code and content.
+    # Retain ALL original positions and ALL J outcomes. At two desks a
+    # former alias for J now opens the named menu. Check both outcomes.
+    trial = json.loads(Path(__file__).with_name('living-interaction.json').read_text(encoding='utf-8'))
+    assert baseline['sha256'] == trial['prior']
+    shared = []
+    desks = {'core-precinct': (42, 19, 'bounties', 'bounty-desk'),
+             'sodium-tin-halo': (9, 14, 'market', 'halo-market-board')}
+    jacks = {(z, p, transport): outcome for z, p, jacked, action, transport, outcome in rows
+             if not jacked and action == 'jack' and z in desks}
+    changed = 0
+    for z, p, jacked, action, transport, outcome in rows:
+        if list(p) in trial['added_tiles'].get(z, ()):
+            continue
+        if action == 'interact':
+            if not jacked and z in desks:
+                x, y, kind, terminal = desks[z]
+                if max(abs(x - p[0]), abs(y - p[1])) <= 1:
+                    panel = outcome['menus']['market']
+                    assert (panel['kind'], panel['terminal']) == (kind, terminal)
+                    assert not (outcome['presence'] or outcome['travel'] or outcome['waiting'] or outcome['pending'])
+                    assert outcome['body'] == [z, *p, 'normal', 130, 70]
+                    # Compare the original E/J physical transition against
+                    # the remaining J at exactly this tile and transport.
+                    outcome = jacks[z, p, transport]
+                    assert outcome['presence'] and outcome['body'][3] == 'jacked'
+                    changed += 1
+            outcome = {k: outcome[k] for k in ('body', 'presence', 'travel', 'waiting')}
+        shared.append([z, p, jacked, action, transport, outcome])
+    assert changed == 2 * 9 * 2  # both desks, nine approaches, key and intent
+    assert len(shared) == baseline['cases']
+    encoded = json.dumps(shared, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
+    assert sha256(encoded).hexdigest() == trial['unchanged']
+    # Also pin all current handlers and outcomes, including the additions.
+    assert result == trial['expected']
+    # Opening Sablier's board now selects the first available job. Undo
+    # only these 18 cursor positions in a copy and compare the entire
+    # previous matrix, including page, handlers, effects and messages.
+    previous = []
+    moved = 0
+    for z, p, jacked, action, transport, result_row in rows:
+        if (z == 'vatside-clinics' and not jacked and action == 'interact'
+                and max(abs(p[0] - 17), abs(p[1] - 8)) <= 1):
+            result_row = deepcopy(result_row)
+            board = result_row['menus']['contracts']
+            assert (board['target'], board['tab'], board['cursor']) == ('clinic-public-west', 'jobs', 1)
+            board['cursor'] = 0
+            moved += 1
+        previous.append([z, p, jacked, action, transport, result_row])
+    assert moved == 9 * 2
+    encoded = json.dumps(previous, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode()
+    assert sha256(encoded).hexdigest() == trial['before_board_cursor']
     packet = json.loads((repo_root/'docs/ops/captures/issue104-hint-labels/focus-labels.json').read_text())
     # The original capture stays as evidence; later renames and new labels
     # are re-pin records beside it (technical lead, S48c2).
@@ -67,7 +117,10 @@ def test_arch_5_5_2_predicted_equals_dispatched_and_pre_p3_behavior(repo_root: P
         assert repin['reason'], repin
         expected -= {tuple(pair) for pair in repin['removed']}
         expected |= {tuple(pair) for pair in repin['added']}
-    assert sorted(labels) == sorted(expected)
+    removed = {tuple(pair) for pair in trial['labels']['removed']}
+    added = {tuple(pair) for pair in trial['labels']['added']}
+    assert removed <= expected and not added & expected
+    assert sorted(labels) == sorted((expected - removed) | added)
 
 
 def assert_label_source(core: Any, session: Any, focus: Any) -> None:
@@ -88,6 +141,13 @@ def assert_label_source(core: Any, session: Any, focus: Any) -> None:
                         if item.salvage and item.salvage.grade == obj.state['grade'])
             assert focus.verb == 'harvest' and focus.label == f"{name} ({obj.state['units']} left)"
             return
+        if focus.verb == 'talk to' and (voice := obj.spec.params.get('dialogue')):
+            assert focus.label == core.characters.content.dialogue[voice].name
+            return
+        if focus.verb == 'open' and 'counter_name' in obj.spec.params:
+            assert obj.spec.kind == 'vendor' and obj.spec.params.get('name')
+            assert focus.label == obj.spec.params['counter_name']
+            return
         assert focus.label == obj.spec.params.get('name')
         return
     for exit in zone.template.meta.exits:
@@ -97,6 +157,11 @@ def assert_label_source(core: Any, session: Any, focus: Any) -> None:
     presence = core.lattice.presences.get(session.player_id)
     if presence:
         cell = core.lattice.sectors.cells[presence.sector][presence.cell]
+        if cell.dialogue and focus.id == 'cell:'+presence.sector+':'+cell.id:
+            assert not cell.core_id and not cell.uplink
+            assert focus.label == core.characters.content.dialogue[cell.dialogue].name
+            assert focus.verb == 'talk to'
+            return
         assert focus.id == presence.sector+':'+cell.id and focus.label == cell.label
         return
     pytest.fail(f'No authored label source for {focus!r}')
@@ -119,7 +184,9 @@ def test_ui_3_focus_changes_only_existing_hint_cells(focus_game: tuple[HeadlessS
     legacy = deepcopy(body)
     legacy.pop('focus')
     legacy.pop('jack_focus')
-    legacy['hint'] = 'Tab target  F fire  X weapon  1-5 quick  V abilities  E interact  I inventory  ? help'
+    fire, inventory = ('f', 'i') if keymap == 'vi' else ('F', 'I')
+    legacy['hint'] = (f'Tab target  {fire} fire  X weapon  1-5 quick  V abilities  '
+                      f'E interact  {inventory} inventory  ? help')
     def render(document: dict[str, Any]) -> FakeTerminal:
         model = Display(replace(info, width=size[0], height=size[1], color_depth=tier))
         model.receive(Frame('welcome', {'keymap': asdict(core.characters.content.keymaps),
@@ -142,6 +209,8 @@ def test_ui_3_focus_changes_only_existing_hint_cells(focus_game: tuple[HeadlessS
     assert row.split('  ')[:2] == context
     assert all(group in optional for group in row.split('  ')[2:]), (row, optional)
     assert '? help' in row
+    if size[0] == 132:
+        assert f'{fire} fire' in row and f'{inventory} inventory' in row
 
 
 @pytest.mark.parametrize('kind', ['light', 'camera', 'salvage_field', 'descent_console'])
@@ -164,6 +233,32 @@ def test_arch_5_5_2_s25a_underfoot_and_explicit_j(focus_game: tuple[HeadlessServ
         assert caller.session.log_ring[-1]['text'] == 'Sealed season door'
         dispatch(game, caller, Frame('key', {'k': 'j'}))
         assert caller.session.player_id in core.lattice.presences
+
+
+def test_arch_5_5_2_recheck_range_access_and_mobile_after_each_choice(
+        focus_game: tuple[HeadlessServer, Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    game, caller = focus_game
+    core = game.core
+    actor = core.world.actors[caller.session.player_id]
+    zone = core.world.zones[actor.zone]
+    x, y = actor.position
+    fixed = (("d", x, y), ("a", x+2, y), ("c", x, y-1), ("b", x+1, y+1))
+    zone.objects.clear()
+    for name, tx, ty in fixed:
+        zone.objects[name] = ObjectState(ObjectSpec(name, (tx, ty), "terminal"))
+    closed = {"b"}
+    monkeypatch.setattr(core.world, "object_access", lambda person, spec: spec.id not in closed)
+    monkeypatch.setattr(core.lattice, "mobile_terminal", lambda person, target: ("mobile", target))
+    assert core.lattice.terminal(actor) is zone.objects["c"]
+    assert core.lattice.terminal(actor, "a") == ("mobile", "a")
+    assert core.lattice.terminal(actor, "b") == ("mobile", "b")
+    assert core.lattice.terminal(actor, "d") is zone.objects["d"]
+    closed.clear()
+    assert core.lattice.terminal(actor) is zone.objects["b"]
+    closed.update({"b", "c", "d"})
+    assert core.lattice.terminal(actor) == ("mobile", None)
+    actor.x += 1
+    assert core.lattice.terminal(actor) is zone.objects["a"]
 
 
 def test_arch_5_5_2_unseen_winner_is_masked_without_falling_through(focus_game: tuple[HeadlessServer, Any]) -> None:
@@ -213,6 +308,7 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
     lat = core.lattice
     actor = core.characters.sim.avatars[session.user_id].actor
     inspected = uplinks = 0
+    calls: set[str] = set()
     for sector, cells in lat.sectors.cells.items():
         for cell in cells.values():
             presence = Presence(actor.id+':presence', actor.id, sector, cell.id,
@@ -222,6 +318,19 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
             lat.encounters.menus.clear()
             session.log_ring.clear()
             result = core.resolve_interaction(session, E)
+            if result.route.name == 'contracts':
+                assert cell.dialogue and not (cell.uplink or cell.core_id)
+                assert result.choice.kind == 'dialogue'
+                assert result.choice.focus.id == 'cell:'+sector+':'+cell.id
+                assert_label_source(core, session, result.choice.focus)
+                dispatch(game, caller)
+                game.commit_commerce()
+                assert not presence.destination and not presence.instance
+                assert core.contracts.dialogue.menus[session.id].contact.talker == cell.dialogue
+                dispatch(game, caller, Frame('key', {'k': 'escape'}))
+                assert session.id not in core.contracts.dialogue.menus
+                calls.add(cell.id)
+                continue
             assert result.route.name == 'lattice'
             dispatch(game, caller)
             if result.choice.kind == 'encounter':
@@ -237,6 +346,11 @@ def test_arch_5_5_2_lattice_cells_inspect_before_using_uplinks(focus_game: tuple
             else:
                 assert result.choice.focus is None and presence.destination is None
     assert inspected and uplinks
+    assert calls == {
+        'lat-core-c01', 'lat-core-c18', 'lat-core-c22',
+        'lat-sodium-row-c07', 'lat-sodium-row-c10',
+        'lat-terraces-c01', 'lat-vatside-c09',
+    }
 
 
 def query_state(game: HeadlessServer, caller: Any) -> dict[str, Any]:

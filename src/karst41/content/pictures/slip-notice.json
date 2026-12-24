@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "slip-notice",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "t": [
+      7,
+      247,
+      "#A9A7A0"
+    ],
+    "d": [
+      0,
+      238,
+      "#3D4545"
+    ],
+    ":": [
+      0,
+      235,
+      "#222325"
+    ],
+    "p": [
+      3,
+      215,
+      "#F2AB55"
+    ],
+    ",": [
+      0,
+      232,
+      "#090b0f"
+    ],
+    "v": [
+      2,
+      23,
+      "#193F3B"
+    ],
+    "h": [
+      4,
+      24,
+      "#1B4F63"
+    ],
+    "e": [
+      7,
+      144,
+      "#AB996E"
+    ],
+    "o": [
+      3,
+      94,
+      "#935125"
+    ],
+    "f": [
+      3,
+      180,
+      "#DAAF7F"
+    ],
+    "w": [
+      7,
+      223,
+      "#F9DDA8"
+    ],
+    "r": [
+      1,
+      124,
+      "#AB2C22"
+    ],
+    "s": [
+      3,
+      136,
+      "#B08C3F"
+    ],
+    "k": [
+      1,
+      52,
+      "#482417"
+    ]
+  },
+  "rows": [
+    "........................................",
+    ".......tttttttttttttttttttttttt.........",
+    ".......d::::::::::::::::::::::d...ppp...",
+    ".......d,,,,,,,,,,,,,,,,,,,,,,d....vht..",
+    ".......d,,eeeeeeeeeeeeeeeeee,,d...ovht..",
+    ".......d,,ffffffffffffffffff,,d...vht...",
+    ".......d::wwwwwwwwwwwwwwwwww::d..ovht...",
+    ".......d::wwwwwwwwwwwwwwwwww::d..vht....",
+    ".......d::wwrrrrrrrrrrrrrrww::d..vht....",
+    ".......d::wwwwwwwwwwwwwwwwww::d..vht....",
+    ".......d::wwwwwwwwwwwwwwwwww::d.vht.....",
+    ".......d::wwwwwwwwwwwwwwwwww::d.vht.....",
+    ".......d::wwwwwwwwwwwwwwwwww::dvht......",
+    ".......d::wwwwwwwwwwwwwwwwww::dvht......",
+    ".......d::wwwwwwwwwwwwwwwwww::dvht......",
+    ".......d::wwwwwwwwwwwwwwwwww::vht.......",
+    ".......d,,wwwwwwwwwwwwwwwwww,,ppp.......",
+    "........ddwwwwwwwwwwwwwwwwwwdvsp........",
+    "..........ww.ww.ww.ww.ww.ww..w..........",
+    "........,,ee,,,,,,,,,ee,,,,,,,,,,,,,,...",
+    "......:::::::::::::::::::::::::::::.....",
+    "........................................"
+  ],
+  "lettering": [
+    [
+      12,
+      3,
+      "NOTICE TO QUIT",
+      "k",
+      "w"
+    ],
+    [
+      13,
+      5,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      15,
+      6,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      17,
+      7,
+      "FINAL",
+      "w",
+      "r"
+    ]
+  ],
+  "small": [
+    ".tttttttttttttttttd.",
+    ".dddddddddddddddddt.",
+    "..hhwwwwwwwwwwwvo...",
+    "..vvwwwwwwwwwwwvo...",
+    "..vvwwwrrrrrrwwso...",
+    "..vvwrrrrrwwwwwso...",
+    "..vvwwrrrrrrwwwso...",
+    "..vvwwwrrrrrwwwso...",
+    "..vvwwwwrrrrrrwso...",
+    "..vvwwwwwwrrrrrso...",
+    "..vvwwwwwwwwwwwso...",
+    "..vvfffffffffffoo...",
+    "..,::::::::::::::...",
+    "...,,,,,,,,,,,,,,..."
+  ],
+  "small_lettering": [
+    [
+      4,
+      2,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      6,
+      3,
+      "FINAL",
+      "w",
+      "r"
+    ],
+    [
+      9,
+      4,
+      "FINAL",
+      "w",
+      "r"
+    ]
+  ]
+}

@@ -3,6 +3,15 @@
   "id": "terraces-lobby",
   "name": "Residence Lobby",
   "district": "The Terraces",
+  "charted": true,
+  "public": [
+    [
+      0,
+      0,
+      40,
+      18
+    ]
+  ],
   "safety": "pocket",
   "sight_radius": 10,
   "spawn": [
@@ -36,6 +45,7 @@
       "essential": false,
       "params": {
         "name": "Lobby concierge",
+        "dialogue": "concierge",
         "inspect_verb": "look at"
       }
     },
@@ -73,7 +83,8 @@
       "kind": "light",
       "essential": false,
       "params": {
-        "name": "Lobby mailboxes"
+        "name": "Mailbox quilt",
+        "dialogue": "mailbox-quilt"
       }
     },
     {
@@ -85,7 +96,7 @@
       "kind": "apartment_door",
       "essential": false,
       "params": {
-        "name": "Apartment door 1"
+        "name": "Door 1 (off list)"
       }
     },
     {
@@ -97,7 +108,7 @@
       "kind": "apartment_door",
       "essential": false,
       "params": {
-        "name": "Apartment door 2"
+        "name": "Door 2 (off list)"
       }
     },
     {
@@ -109,7 +120,7 @@
       "kind": "apartment_door",
       "essential": false,
       "params": {
-        "name": "Apartment door 3"
+        "name": "Door 3 (off list)"
       }
     },
     {
@@ -121,7 +132,7 @@
       "kind": "apartment_door",
       "essential": false,
       "params": {
-        "name": "Apartment door 4"
+        "name": "Door 4 (off list)"
       }
     },
     {
@@ -133,7 +144,7 @@
       "kind": "apartment_door",
       "essential": false,
       "params": {
-        "name": "Apartment door 5"
+        "name": "Door 5 (off list)"
       }
     }
   ],
@@ -154,6 +165,18 @@
         "w": 12,
         "h": 2
       }
+    },
+    {
+      "id": "lobby-host",
+      "npc": "npc-lobby-host",
+      "count": 1,
+      "respawn_seconds": 60,
+      "condition": "always",
+      "posts": [
+        {
+          "tile": [20, 15]
+        }
+      ]
     }
   ],
   "sector": "lat-terraces"

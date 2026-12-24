@@ -14,6 +14,12 @@
       "required": false
     },
     {
+      "id": "rubbing",
+      "text": "Fold your slip over the cuts. Go over it soft with the chalk. There's a month in there I can't remember.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Day forty and I still check the lease. Nothing on it. I check.",
       "when": [
@@ -38,11 +44,37 @@
       "when": [
         "not_marked"
       ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Count with them",
+      "asks": "Could I have a copy of your days?",
+      "ref": "rubbing",
+      "when": [
+        "not_marked",
+        "not_told halo-clause-regular rubbing"
+      ]
     }
   ],
   "barks": [
     {
       "text": "Day forty and I still check the lease. Nothing on it. I check.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "How do you count the first night?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "There's enough room on the post if you turn the chalk sideways.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Sometimes the day changes while you're looking at it.",
       "weight": 1,
       "min_interval_seconds": 90
     }

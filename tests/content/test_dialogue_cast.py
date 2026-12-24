@@ -31,6 +31,14 @@ HELD_RECORDS = {'s19-war-s1-1-stairwell', 's19-war-s1-2-curfew', 's19-war-s1-3-b
 HELD_RECORDS |= {'s19-sab-s1-1-retrieval', 's19-sab-s1-2-provenance', 's19-sab-s1-3-dreaming',
                  's19-sab-s1-4-batch'}
 HALL = {'okafor', 'vantongeren'}  # S48c2: posted in the Wake Hall (bundle s48-wake-hall).
+WORKERS = {'hub-clerk': 'npc-kestrel-staff', 'hub-shift': 'npc-commuter',
+           'hub-porter': 'npc-hub-porter', 'hub-collector': 'npc-hub-collector',
+           'stall': 'npc-hub-noodles', 'mender': 'npc-mender', 'resident': 'npc-resident',
+           'lobby-host': 'npc-lobby-host',
+           'grocer': 'npc-grocer', 'vat-tech': 'npc-vat-tech', 'vat-porter': 'npc-vat-porter',
+           'complaints': 'npc-complaints', 'linen': 'npc-linen', 'patient': 'npc-patient',
+           'photographer': 'npc-photographer', 'fountain': 'npc-fountain',
+           'cleaner': 'npc-cleaner', 'petitioner': 'npc-petitioner', 'plaza-resident': 'npc-civilian'}
 ORDERLIES = 'sablier-orderly'  # S48c3c-2: O1 to O3, in the same bundle, bound to the orderly template.
 
 
@@ -42,16 +50,36 @@ def cast() -> ContentTree:
 # #319 (Row 1b): the eight round-3 sets the Row's residents speak, live with their spawners.
 ROW_RESIDENTS = {'row-halvard-offduty', 'row-sablier-offduty', 'row-kestrel-crew', 'row-choir-listener',
                  'row-clause-regular', 'row-unmoored-runner', 'row-card-player', 'row-halo-doorstep',
-                 'row-unmoored-lookout'}  # #316 G3: the lookout at the shutter, live with his spawner.
+                 'row-roll', 'row-unmoored-lookout'}  # #316 G3: the lookout at the shutter, live with his spawner.
 # #335 (step 2b): the Halo's copies of three of them, replacing the generic Halo regulars.
 HALO_COPIES = {'halo-clause-regular', 'halo-kestrel-crew', 'halo-unmoored-runner'}
 # #345 (3b): Stairwell C's residents, the owner-approved text (#345 7296871451).
 STAIRWELL_C = {'stairwell-c-oduya', 'stairwell-c-pell', 'stairwell-c-haskell'}
 
 
+# The street intercoms and the public telephone cells.
+WIRED = {('vatside-wake-hall', 'gurney-rail'): 'bedside',
+         ('vatside-vat-row', 'return-glass'): 'test-glass',
+         ('vatside-vat-row', 'black-clinic'): 'black-grille',
+         ('terraces-lobby', 'lobby-concierge'): 'concierge',
+         ('terraces-lobby', 'lobby-mailboxes'): 'mailbox-quilt',
+         ('sodium-row', 'row-stage'): 'sound-check',
+         ('sodium-row', 'row-ticket-tout'): 'row-booth',
+         ('core-tram-hub', 'kestrel-ticket-office'): 'ticket-drawer',
+         ('sodium-tin-halo', 'ferrymen-liaison'): 'field-set'}
+PHONES = {'lat-core-c01': 'plaza-operator', 'lat-core-c22': 'ration-clerk',
+          'lat-sodium-row-c10': 'sound-check', 'lat-vatside-c09': 'ward-line',
+          'lat-terraces-c01': 'stair-bell', 'lat-core-c18': 'lost-property',
+          'lat-sodium-row-c07': 'quarter-feed'}
+
+
 def test_game_13_4_complete_cast_loads_without_activating_placement(cast: ContentTree) -> None:
     held_cast = (FIXED | MINOR | RECRUITERS | {'machine-mind-encounter'}) - HALL
-    assert set(cast.dialogue) == held_cast | HALL | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C | {'row-street-regular', 'row-enforcer', ORDERLIES}
+    wired = set(WIRED.values()) | set(PHONES.values())
+    assert set(cast.dialogue) == (held_cast | HALL | WORKERS.keys() | ROW_RESIDENTS | HALO_COPIES
+                                  | STAIRWELL_C | wired | {'row-street-regular', 'row-enforcer', ORDERLIES})
+    assert all(cast.active('dialogue', voice) and cast.dialogue[voice].terminal
+               and not cast.dialogue[voice].machine_mind for voice in wired)
     assert validate(cast) == []
     assert set(cast.bundles['s27-cast'].members['dialogue']) == held_cast - HUB
     assert set(cast.bundles['s48-hub-cast'].members['dialogue']) == HUB
@@ -60,15 +88,20 @@ def test_game_13_4_complete_cast_loads_without_activating_placement(cast: Conten
     assert cast.active('dialogue', 'row-street-regular')  # #147's explicit street binding.
     assert cast.active('dialogue', 'row-enforcer')  # S44: the Sable enforcers' set.
     assert all(cast.active('dialogue', did) for did in HALL | {ORDERLIES} | ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C)
-    assert not any(obj.params.get('dialogue') for zone in cast.zones.values() for obj in zone.meta.objects)
+    for voice, placement in WORKERS.items():
+        assert cast.active('dialogue', voice)
+        assert cast.npcs[placement].dialogue == voice
+    assert {(zone.meta.id, obj.id): obj.params['dialogue'] for zone in cast.zones.values()
+            for obj in zone.meta.objects if obj.params.get('dialogue')} == WIRED
     assert not any(npc.dialogue in held_cast - HUB for npc in cast.npcs.values())
     assert {npc.id for npc in cast.npcs.values() if npc.dialogue} == {
-        'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
+        *WORKERS.values(), 'npc-sodium-regular', 'npc-plainclothes-warden', 'npc-sable-enforcer',
         'npc-vendor-sodium-tin-halo-vesper', 'npc-vendor-core-precinct-warden-quartermaster',
         'npc-cast-okafor', 'npc-cast-vantongeren', 'npc-sablier-orderly',
         *(f'npc-{did}' for did in ROW_RESIDENTS | HALO_COPIES | STAIRWELL_C),
         *(f'npc-cast-{did}' for did in HUB - {'vesper', 'lindgren'})}
-    assert not any(cell.dialogue for sector in cast.sectors.values() for cell in sector.cells)
+    assert {cell.id: cell.dialogue for sector in cast.sectors.values()
+            for cell in sector.cells if cell.dialogue} == PHONES
 
 
 @pytest.mark.parametrize('slug', sorted(FIXED))
@@ -108,7 +141,7 @@ def test_game_9_1_vesper_acknowledges_the_paid_first_job_before_generic_status(
 
 def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast: ContentTree) -> None:
     kinds = {'FACTION':'factions', 'CONTRACT':'contracts', 'ITEM':'items', 'EVENT':'events',
-             'EVIDENCE':'evidence', 'SERVICE':'services'}
+             'EVIDENCE':'evidence', 'SERVICE':'services', 'TALKER':'dialogue', 'CARD':'wake_cards'}
     offers = {'contract':'contracts', 'vendor':'vendors', 'recruit':'factions', 'travel':'zones',
               'forecast':'vendors'}  # #316: the vendor whose price rules apply.
     for talker in cast.dialogue.values():
@@ -116,10 +149,15 @@ def test_game_13_4_authored_references_resolve_even_while_bundle_is_dormant(cast
         for condition in [c for line in talker.lines for c in line.when] + [c for offer in talker.offers for c in offer.when]:
             name, *args = condition.split()
             for kind, arg in zip(DIALOGUE_CONDITIONS[name], args, strict=True):
+                if kind == 'PLATE':
+                    assert any(look.marquee and arg.replace('_', ' ') in look.marquee.posters
+                               for look in cast.looks.values())
+                if kind == 'REPLY':
+                    assert arg in {o.ref for o in cast.dialogue[args[0]].offers if o.kind == "tell"}
                 if kind in kinds:
                     assert arg in getattr(cast, kinds[kind]), (talker.id, condition)
         for offer in talker.offers:
-            if offer.kind == 'ask':  # Entities 1.11 (S44): the talker's own answer line.
+            if offer.kind in ('ask', 'tell'):  # Entities 1.11 (S44): the talker's own answer line.
                 assert offer.ref in {line.id for line in talker.lines[:-1]}, (talker.id, offer)
                 continue
             if offer.kind == 'read':  # S48c2: text assets <ref>-1, -2, ...
@@ -149,7 +187,8 @@ def test_game_13_4_source_reactions_require_each_viewers_actual_record(cast: Con
 
 
 def test_game_13_4_terminal_and_encounter_records_keep_distinct_delivery(cast: ContentTree) -> None:
-    assert {did for did, talker in cast.dialogue.items() if talker.terminal} == {'dispatcher', 'ninety-nine'}
+    assert {did for did, talker in cast.dialogue.items() if talker.terminal} == (
+        {'dispatcher', 'ninety-nine'} | set(PHONES.values()) | set(WIRED.values()))
     assert all(line.text.endswith('//99') for line in cast.dialogue['ninety-nine'].lines)
     encounter = cast.dialogue['machine-mind-encounter']
     assert encounter.machine_mind and not encounter.offers and not encounter.barks

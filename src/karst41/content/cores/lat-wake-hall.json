@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-wake-hall",
+  "seal": "wire-hand",
   "name": "Wake Hall",
   "owner": "sablier",
   "owner_kind": "faction",
@@ -16,6 +17,6 @@
     "pos": [0, 0],
     "neighbours": [],
     "ice": ["ice_tripwire_training"],
-    "data": [{"id": "decant-record", "label": "Your decant record", "kind": "text", "asset": "lattice-training-record", "scope": "identity", "respawn_seconds": 0}]
+    "data": [{"id": "decant-record", "label": "Your decant record", "kind": "text", "asset": "lattice-training-record", "cover": "scene-grip", "scope": "identity", "respawn_seconds": 0}]
   }]
 }

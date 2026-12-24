@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "hub-clerk",
+  "name": "Kestrel clerk",
+  "faction": "kestrel",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "first",
+      "text": "First time? Two for Clinic Row. Three for Block Street. If it's the city you want, follow the light out to the Plaza.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "paint",
+      "text": "Older than Karst. They put a new coat on every ten years. When the brakes get hot you can smell all the colours.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "clock",
+      "text": "The Dispatcher calls the bell. But there's a signal cabinet near the public chair, and sometimes somebody holds a car.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "again",
+      "text": "You can tell a regular. Looks at the people on the platform to see how long till the bell.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "How old are the cars?",
+      "hotkey": "p",
+      "ref": "paint",
+      "asks": "How old are the cars?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who sets the clock?",
+      "hotkey": "c",
+      "ref": "clock",
+      "asks": "Who sets the clock?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

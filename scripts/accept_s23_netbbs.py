@@ -236,6 +236,11 @@ async def run_case(probe: ContractProbe, width: int, height: int) -> dict[str, A
     terminal_b = next(o.spec.id for o in probe.service.world.zones[buyer.avatar.zone].objects.values() if o.spec.kind == 'terminal')
     await market(probe, buyer, terminal_b)
     await wait(lambda: pa.bbs_handle in buyer.caller.screen.screen_text())
+    # K is only offered while there is no bid. Hold a valid cancellation
+    # slip, then let a real bid invalidate it before the seller presses Y.
+    await choose(probe, seller, b'k', lid)
+    await wait(lambda: 'TAKE BACK' in seller.caller.screen.screen_text()
+               and 'Y confirm' in seller.caller.screen.screen_text())
     await choose(probe, buyer, b'd', lid)
     await amount(probe, buyer, 'bid', 'Bid chits', '60')
     await confirm(probe, buyer, lambda: owner.market.highest(lid) is not None)
@@ -243,9 +248,14 @@ async def run_case(probe: ContractProbe, width: int, height: int) -> dict[str, A
     # #295: the bid's receipt (main captured the "Y confirms" prompt).
     await wait(lambda: 'Your bid is held in escrow.' in buyer.caller.screen.screen_text())
     await probe.capture(buyer, f's23-bid-{width}')
-    await choose(probe, seller, b'k', lid)
-    await confirm(probe, seller, lambda: 'active bid' in seller.caller.screen.screen_text().lower())
+    await wait(lambda: 'TERMS CHANGED' in seller.caller.screen.screen_text()
+               and 'Nothing transferred.' in seller.caller.screen.screen_text())
+    assert 'Y confirm' not in seller.caller.screen.screen_text()
+    await probe.capture(seller, f's23-bid-lock-{width}')
+    await key(seller, b'y')
+    await close_market(probe, seller)
     assert owner.market.listings[lid].status == 'open' and pb.chits_bank == 40
+    assert owner.market.highest(lid).amount == 60 and probe.commerce.items[iid].owner == 'market'
     await choose(probe, buyer, b'u', lid)
     await confirm(probe, buyer, lambda: owner.market.listings[lid].status == 'sold')
     assert (pa.chits_bank, pb.chits_bank) == (1095, 0)
@@ -257,7 +267,6 @@ async def run_case(probe: ContractProbe, width: int, height: int) -> dict[str, A
     assert owner.lat.interlock.state['impounds'][pb.id]['items'][iid] == {'fee': 0, 'source': 'market'}
     await wait(lambda: 'Your market purchase waits in personal impound' in buyer.caller.screen.screen_text())
     await probe.capture(buyer, f's23-buyout-{width}')
-    await close_market(probe, seller)
     await close_market(probe, buyer)
 
     await probe.route(buyer, 'vatside-clinics')

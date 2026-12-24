@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "id": "lat-civic-ledger",
+  "seal": "wire-slip",
   "name": "Civic Ledger",
   "owner": "civic",
   "owner_kind": "institution",
@@ -23,13 +24,16 @@
     {
       "id": "r-entry",
       "label": "Public index",
+      "drawing": "under-print",
       "pos": [
         0,
         0
       ],
       "lore": [
-        "lattice-ledger-room-entry"
+        "lattice-ledger-room-entry",
+        "lattice-index-prints"
       ],
+      "insert": "scene-imprint",
       "neighbours": [
         "r-foyer",
         "r-hall-panel"
@@ -39,13 +43,16 @@
     {
       "id": "r-foyer",
       "label": "Registry foyer",
+      "drawing": "under-line",
       "pos": [
         1,
         0
       ],
       "lore": [
-        "lattice-ledger-room-foyer"
+        "lattice-ledger-room-foyer",
+        "lattice-index-rejection"
       ],
+      "insert": "scene-imprint",
       "neighbours": [
         "r-entry",
         "r-records"
@@ -58,6 +65,8 @@
     {
       "id": "r-records",
       "label": "Ration records",
+      "drawing": "under-ration",
+      "exhibit": "halo-tally",
       "pos": [
         2,
         0
@@ -78,6 +87,7 @@
           "label": "Ration registry",
           "kind": "text",
           "asset": "lattice-civic-records",
+          "cover": "scene-imprint",
           "scope": "identity",
           "respawn_seconds": 0
         },
@@ -95,6 +105,7 @@
     {
       "id": "r-cache",
       "label": "Service credit",
+      "drawing": "under-credit",
       "pos": [
         3,
         0
@@ -119,6 +130,7 @@
     {
       "id": "r-hall-panel",
       "label": "Hall panel",
+      "drawing": "under-brass",
       "pos": [
         0,
         1
@@ -136,6 +148,7 @@
         {
           "id": "hall-doors",
           "label": "hall doors",
+          "echo": ["You feel the pull of two brass rods at once.", "The Ledger doors click twice. Nobody turns a key."],
           "target": {
             "zone": "core-plaza",
             "object": "civic-ledger-hall-doors"

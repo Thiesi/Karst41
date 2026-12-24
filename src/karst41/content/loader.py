@@ -30,6 +30,7 @@ from karst41.content.formats import (
     SINGLETON_FILES,
     TABLE_FILES,
     Problem,
+    RecordTypes,
     find_line,
     id_needles,
     parse_map,
@@ -38,6 +39,7 @@ from karst41.content.formats import (
     read_text_asset,
 )
 from karst41.content.ids import valid_id
+from karst41.picture import problems_with
 
 # Files in a content tree that are not content (the shipped tree is
 # also a Python package).
@@ -123,6 +125,7 @@ class ContentTree:
     palette: s.Palette | None = None
     themes: s.ThemeTable | None = None
     looks: dict[str, s.Look] = field(default_factory=dict)
+    pictures: dict[str, s.Picture] = field(default_factory=dict)
     keymaps: s.KeymapTable | None = None
     silt: s.SiltRules | None = None
     walls: s.WallVoice | None = None
@@ -199,65 +202,81 @@ class ContentTree:
         return (kind, record_id) not in cached[2]
 
 
+def _manifest(root: Path) -> list[tuple[str, Path]]:
+    """One walk. All paths originate under root, in exact POSIX name order."""
+    depth = len(root.parts)
+    found: list[tuple[str, Path]] = []
+    for path in root.rglob("*"):
+        parts = path.parts[depth:]
+        if (path.name in _IGNORED_NAMES or path.suffix in _IGNORED_SUFFIXES
+                or any(part in _IGNORED_DIRS for part in parts) or not path.is_file()):
+            continue
+        found.append(("/".join(parts), path))
+    return sorted(found)
+
+
 def content_files(root: Path) -> list[Path]:
     """Every content file under `root`, sorted by relative POSIX path."""
-    found = []
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        rel = path.relative_to(root)
-        if any(part in _IGNORED_DIRS for part in rel.parts):
-            continue
-        if path.name in _IGNORED_NAMES or path.suffix in _IGNORED_SUFFIXES:
-            continue
-        found.append(path)
-    return sorted(found, key=lambda p: p.relative_to(root).as_posix())
+    return [path for _, path in _manifest(root)]
 
 
 def content_hash(root: Path, local: Path | None = None) -> str:
-    """SHA-256 over every content file's layer, relative path, and bytes.
-
-    Files are taken in sorted path order, so the hash does not depend on
-    the order the filesystem lists them in.
-    """
-    digest = hashlib.sha256()
-    for layer, base in (("content", root), ("content.local", local)):
-        if base is None or not base.is_dir():
-            continue
-        for path in content_files(base):
-            rel = f"{layer}/{path.relative_to(base).as_posix()}".encode("utf-8")
-            data = path.read_bytes()
-            digest.update(len(rel).to_bytes(4, "big") + rel)
-            digest.update(len(data).to_bytes(8, "big") + data)
-    return digest.hexdigest()
+    """SHA-256 over every content file's layer, relative path, and bytes."""
+    return _fingerprint([_Layer(base, label)
+                         for label, base in (("content", root), ("content.local", local))
+                         if base is not None and base.is_dir()])
 
 
 class _Layer:
-    """One directory of content and the label its paths are shown with."""
+    """A load owns one manifest until validation inputs and hash agree."""
 
     def __init__(self, base: Path, label: str) -> None:
         self.base = base
         self.label = label
+        self.types: RecordTypes = {}
+        self.files = _manifest(base)
+        self.paths = {p for _, p in self.files}
+        self.raw: dict[Path, bytes] = {}
+        self.folders: dict[str, list[Path]] = {}
+        for name, path in self.files:
+            folder, _, _ = name.rpartition("/")
+            self.folders.setdefault(folder, []).append(path)
 
     def rel(self, path: Path) -> str:
-        return f"{self.label}/{path.relative_to(self.base).as_posix()}"
+        # Only called with paths constructed from this layer's base.
+        return "/".join((self.label, *path.parts[len(self.base.parts):]))
 
     def file(self, name: str) -> Path | None:
         path = self.base / name
-        return path if path.is_file() else None
+        return path if path in self.paths else None
 
     def dir(self, name: str, suffixes: tuple[str, ...]) -> list[Path]:
-        path = self.base / name
-        if not path.is_dir():
-            return []
-        return sorted(p for p in path.iterdir() if p.is_file() and p.suffix in suffixes)
+        return sorted(p for p in self.folders.get(name, ()) if p.suffix in suffixes)
+
+    def binary(self, path: Path) -> bytes:
+        if path not in self.raw:
+            self.raw[path] = path.read_bytes()
+        return self.raw[path]
+
+    def read(self, path: Path) -> str:
+        # Preserve the universal newlines of Path.read_text while
+        # fingerprinting the exact bytes the operator installed.
+        return self.binary(path).decode('utf-8').replace('\r\n', '\n').replace('\r', '\n')
 
 
-def _read(path: Path) -> str:
-    # Explicit encoding, and newline="" so a map's line endings and
-    # trailing whitespace reach the parser untouched.
-    with path.open("r", encoding="utf-8", newline="") as f:
-        return f.read()
+def _fingerprint(layers: list[_Layer]) -> str:
+    digest = hashlib.sha256()
+    for layer in layers:
+        for name, path in layer.files:
+            rel = f"{layer.label}/{name}".encode("utf-8")
+            # A local override can shadow a file. It still belongs in the
+            # digest, as do unused sidecars, art and invalid records.
+            data = layer.raw.get(path)
+            if data is None:
+                data = path.read_bytes()
+            digest.update(len(rel).to_bytes(4, "big") + rel)
+            digest.update(len(data).to_bytes(8, "big") + data)
+    return digest.hexdigest()
 
 
 def load_content(root: Path, local: Path | None = None) -> ContentTree:
@@ -281,7 +300,7 @@ def load_content(root: Path, local: Path | None = None) -> ContentTree:
         _load_assets(tree, layer)
     _load_zones(tree, layers)
     _load_rooms(tree, layers)
-    tree.hash = content_hash(root, local)
+    tree.hash = _fingerprint(layers)
     return tree
 
 
@@ -306,8 +325,8 @@ def _claimed(rel: Path) -> bool:
 def _check_unclaimed(tree: ContentTree, layer: _Layer) -> None:
     # A misnamed file (`item.json`, `zones/x.txt`) would otherwise be
     # skipped silently and the tree would validate without it.
-    for path in content_files(layer.base):
-        if not _claimed(path.relative_to(layer.base)):
+    for name, path in layer.files:
+        if not _claimed(Path(name)):
             tree.load_problems.append(Problem(layer.rel(path), None, "not a content file (unknown name or location)"))
 
 
@@ -321,9 +340,9 @@ def _load_singletons(tree: ContentTree, layer: _Layer) -> None:
         if path is None:
             continue
         rel = layer.rel(path)
-        text = _read(path)
+        text = layer.read(path)
         _remember(tree, rel, text)
-        record, problems = read_record(text, rel, cls)
+        record, problems = read_record(text, rel, cls, types_in_layer=layer.types)
         tree.load_problems.extend(problems)
         if record is None:
             continue
@@ -376,7 +395,7 @@ def _load_tables(tree: ContentTree, layer: _Layer) -> None:
         if path is None:
             continue
         rel = layer.rel(path)
-        text = _read(path)
+        text = layer.read(path)
         _remember(tree, rel, text)
         records, top, problems = read_table(text, rel, kind, cls)
         tree.load_problems.extend(problems)
@@ -417,9 +436,9 @@ def _load_record_dirs(tree: ContentTree, layer: _Layer) -> None:
     for dirname, cls in RECORD_DIRS.items():
         for path in layer.dir(dirname, (".json",)):
             rel = layer.rel(path)
-            text = _read(path)
+            text = layer.read(path)
             _remember(tree, rel, text)
-            record, problems = read_record(text, rel, cls)
+            record, problems = read_record(text, rel, cls, types_in_layer=layer.types)
             tree.load_problems.extend(problems)
             if record is None:
                 continue
@@ -429,6 +448,11 @@ def _load_record_dirs(tree: ContentTree, layer: _Layer) -> None:
                 continue
             if dirname != "seasons" and not _check_id(tree, dirname, rid, rel, text):
                 continue
+            if isinstance(record, s.Picture):
+                defects = problems_with(record)
+                if defects:
+                    tree.load_problems.extend(Problem(rel, None, problem) for problem in defects)
+                    continue
             getattr(tree, dirname)[rid] = record
             tree.sources[(dirname, rid)] = rel
 
@@ -443,25 +467,25 @@ def _load_assets(tree: ContentTree, layer: _Layer) -> None:
             tree.load_problems.append(Problem(rel, None, f"text asset {path.stem!r} exists as both .md and .txt"))
             continue
         seen_text.add(path.stem)
-        tree.text[path.stem] = read_text_asset(path.stem, _read(path), path.suffix)
+        tree.text[path.stem] = read_text_asset(path.stem, layer.read(path), path.suffix)
         tree.sources[("text", path.stem)] = rel
     for path in layer.dir("art", (".ans",)):
         rel = layer.rel(path)
         side = path.with_suffix(".json")
-        if not side.is_file():
+        if side not in layer.paths:
             tree.load_problems.append(Problem(rel, None, f"art needs a sidecar {side.name}"))
             continue
         side_rel = layer.rel(side)
-        side_text = _read(side)
+        side_text = layer.read(side)
         _remember(tree, side_rel, side_text)
         meta, problems = read_record(side_text, side_rel, s.ArtMeta)
         tree.load_problems.extend(problems)
         if meta is None or not _check_id(tree, "art", path.stem, rel, ""):
             continue
-        tree.art[path.stem] = s.ArtAsset(id=path.stem, meta=meta, data=path.read_bytes())
+        tree.art[path.stem] = s.ArtAsset(id=path.stem, meta=meta, data=layer.binary(path))
         tree.sources[("art", path.stem)] = side_rel
     for path in layer.dir("art", (".json",)):
-        if not path.with_suffix(".ans").is_file():
+        if path.with_suffix(".ans") not in layer.paths:
             tree.load_problems.append(Problem(layer.rel(path), None, f"sidecar without {path.stem}.ans"))
 
 
@@ -476,16 +500,16 @@ def _load_zones(tree: ContentTree, layers: list[_Layer]) -> None:
         layer = chosen[zone_id]
         meta_path = layer.base / "zones" / f"{zone_id}.json"
         map_path = layer.base / "zones" / f"{zone_id}.map"
-        missing = [p for p in (meta_path, map_path) if not p.is_file()]
+        missing = [p for p in (meta_path, map_path) if p not in layer.paths]
         if missing:
             for p in missing:
                 tree.load_problems.append(Problem(layer.rel(p), None, f"zone {zone_id} needs both .json and .map"))
             continue
         meta_rel, map_rel = layer.rel(meta_path), layer.rel(map_path)
-        meta_text, map_text = _read(meta_path), _read(map_path)
+        meta_text, map_text = layer.read(meta_path), layer.read(map_path)
         _remember(tree, meta_rel, meta_text)
         _remember(tree, map_rel, map_text)
-        meta, problems = read_record(meta_text, meta_rel, s.ZoneMeta)
+        meta, problems = read_record(meta_text, meta_rel, s.ZoneMeta, types_in_layer=layer.types)
         tree.load_problems.extend(problems)
         grid, map_problems = parse_map(map_text, map_rel, legend)
         tree.load_problems.extend(map_problems)
@@ -511,14 +535,14 @@ def _load_rooms(tree: ContentTree, layers: list[_Layer]) -> None:
     for rid, layer in sorted(chosen.items()):
         side = layer.base/"rooms"/(rid+".json")
         plan = side.with_suffix(".map")
-        if not side.is_file() or not plan.is_file():
+        if side not in layer.paths or plan not in layer.paths:
             tree.load_problems.append(Problem(layer.rel(side), None, "room needs both .json and .map"))
             continue
-        text, grid_text = _read(side), _read(plan)
+        text, grid_text = layer.read(side), layer.read(plan)
         rel, grid_rel = layer.rel(side), layer.rel(plan)
         _remember(tree, rel, text)
         _remember(tree, grid_rel, grid_text)
-        meta, problems = read_record(text, rel, s.RoomMeta)
+        meta, problems = read_record(text, rel, s.RoomMeta, types_in_layer=layer.types)
         grid, grid_problems = parse_map(grid_text, grid_rel, legend)
         tree.load_problems.extend((*problems, *grid_problems))
         if meta is None or grid is None:

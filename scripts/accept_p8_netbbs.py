@@ -8,7 +8,7 @@ real target and a real F shot.
 Declared fixtures:
 - One Sodium regular is relocated beside the caller and holds still, so
   it is inside the six-tile bark radius when filmed.
-- That regular's bark is made due, and the Row's ambience is made due once
+- That regular's bark is made due on its own, and the Row's ambience is made due once
   the caller's budget has reopened. While the ambience is filmed, other
   barks wait, so a regular firing in the same second can't spend the
   budget first. That saves waiting the 90 s interval
@@ -64,7 +64,8 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
         voice_of = core.dialogue.ambience
         zone = probe.service.world.zones[ROW]
         look = probe.service.world.content.looks[ROW]
-        tram = probe.service.world.content.dialogue['row-street-regular'].barks[0].text
+        regular_lines = {b.text for b in probe.service.world.content.dialogue['row-street-regular'].barks}
+        assert regular_lines
         for tier in ('16', '256', 'truecolor'):
             caller = await probe.open(width, height, 'Ear'+tier, sixteen=tier == '16', truecolor=tier == 'truecolor')
             assert caller.session.caps['tier'] == tier, caller.session.caps
@@ -147,14 +148,29 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
             await wait(lambda: ROW in voice_of.zones)
             voice = voice_of.zones[ROW]
 
-            # 1. A regular's bark arrives.
-            await budget_open()
-            voice.barks.next_due[regular.id] = 0
-            await wait(lambda: any(kind == 'speech' and tram in text for _, kind, text in heard))
-            await wait(lambda: shows(tram))
-            await delivered()
-            bark = next(text for _, kind, text in heard if kind == 'speech' and tram in text)
-            await save('bark', {'line': bark, 'regular': list(regular.position), 'player': list(me.position)})
+            # 1. A fresh line from the regular's full repertoire. The
+            # scheduler avoids recent lines, so never require its first one.
+            barks_due = dict(voice.barks.next_due)
+            ambient_due = voice.ambient_due
+            try:
+                await budget_open(hold=True)
+                mark = len(heard)
+                voice.barks.next_due[regular.id] = 0
+
+                def spoken() -> str:
+                    return next((text for _, kind, text in heard[mark:]
+                                 if kind == 'speech' and text.partition(': ')[2] in regular_lines), '')
+
+                await wait(spoken)
+                bark = spoken()
+                await wait(lambda: shows(bark.partition(': ')[2]))
+                await delivered()
+                await save('bark', {'line': bark, 'regular': list(regular.position), 'player': list(me.position)})
+            finally:
+                if regular.id in voice.barks.next_due:
+                    barks_due[regular.id] = voice.barks.next_due[regular.id]
+                voice.barks.next_due = barks_due
+                voice.ambient_due = ambient_due
 
             # 2. A Row ambience line arrives.
             # Declared: other barks wait for this step, so a regular firing in
@@ -203,7 +219,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                     voice.ambient_due = clock.now_tick()
                     await asyncio.sleep(.5)
                 late = [(t, kind, text) for t, kind, text in heard if t > shot and kind in ('ambient', 'speech')
-                        and (kind == 'ambient' or tram in text)]
+                        and (kind == 'ambient' or text.partition(': ')[2] in regular_lines)]
                 assert not late, late
                 await wait(lambda: shows(combat))
                 await delivered()
@@ -222,7 +238,7 @@ async def accept(root: Path, door_python: Path, width: int, height: int, modern:
                         'danger_hold_seconds': amb.DANGER_HOLD_SECONDS},
             'fixtures': ['one Sodium regular relocated beside the caller and holding still',
                          'its bark made due, and the Row ambience made due once the budget reopened '
-                         '(other barks held during the ambience step)',
+                         '(other barks held during both steps)',
                          'other barks held while the combat step waits for the budget (#318)',
                          'while the ambience and combat steps wait for the budget, every poll holds every '
                          "regular's bark (late arrivals too) and the Row ambience (#365)",

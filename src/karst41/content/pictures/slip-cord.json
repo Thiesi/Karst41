@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "slip-cord",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "w": [
+      7,
+      223,
+      "#F9DDA8"
+    ],
+    "p": [
+      3,
+      215,
+      "#F2AB55"
+    ],
+    "b": [
+      3,
+      173,
+      "#C47940"
+    ],
+    "o": [
+      3,
+      94,
+      "#935125"
+    ],
+    "x": [
+      7,
+      230,
+      "#FFEFCE"
+    ],
+    "k": [
+      1,
+      52,
+      "#482417"
+    ],
+    "f": [
+      3,
+      180,
+      "#DAAF7F"
+    ],
+    ",": [
+      0,
+      232,
+      "#090b0f"
+    ],
+    ":": [
+      0,
+      235,
+      "#222325"
+    ]
+  },
+  "rows": [
+    "........................................",
+    "............wwwwwwwwwwwwwwwwwwwwwwww....",
+    "...........pppwppbpppppppppppoopppxpo...",
+    ".........pppwppbpppppbppbppoopppxpooo...",
+    ".......pppwppbpppppppppppoooopxpooooo...",
+    ".....pppwppbpppppppppppoopppxpooooooo...",
+    "...pppwppbxppppppppppoopppxpoooooooow...",
+    "...pppppppxoppppppppppppppppoooooowwk...",
+    "...bppwwwbxowwxbbbbbbbbbbbbboooowwkko...",
+    "...bpxbbxbwxbbwbbbbbbbbbbbbboowwkkooo...",
+    "...wwwwwkxxwxkwwwwwwwwwwwwwwwwkkooooo...",
+    "...kkkkkkwkwwkkkkkkkkkkkkkkkkkooooooo...",
+    "...bppbbxbxwwbwwwwwwwwwwbbbbooooooooo...",
+    "...bppbwbbxxbbwwwwwwwwwwbbbbookookook...",
+    "...bppbwbbxobbwwwwwwwwwwbbbbooooookk....",
+    "...bppbbbbxobbwwwwwwwwwfbbbbooookk......",
+    "...oppbbbbxobbbbbbbbbbbbbbbbookk........",
+    "...bbbbbbbxobbbbbbbbbbbbbbbbkk..........",
+    "...oooooooxooooooooooooooooo............",
+    "........,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...",
+    "......:::::::::::::::::::::::::::::.....",
+    "........................................"
+  ],
+  "lettering": [
+    [
+      16,
+      6,
+      "HALO",
+      "k",
+      "w"
+    ],
+    [
+      16,
+      7,
+      "|||| |",
+      "o",
+      "w"
+    ]
+  ],
+  "small": [
+    "...wwwwwwwxxxxxxxxx.",
+    "..pppppxpppppppwppf.",
+    ".wpppppxppppppwppfo.",
+    ".xxxxxpxxxxxxpwxpbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".ffffxxfbbbbbffffbo.",
+    ".kkoobxxooobooooooo.",
+    ".wwwwxxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".wwwwwxwwwwwwwwwwbo.",
+    ".bbbbboobbbbbbbbooo.",
+    "..,,,,,,,,,,,,,,,,,.",
+    "...:::::::::::::::.."
+  ],
+  "small_lettering": [
+    [
+      9,
+      4,
+      "HALO",
+      "k",
+      "w"
+    ]
+  ]
+}

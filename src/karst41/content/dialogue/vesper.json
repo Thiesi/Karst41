@@ -86,7 +86,7 @@
     },
     {
       "id": "job-in-hand-2",
-      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "text": "Reach under the shelf when the bolt draws back. Brown paper. HALO in pencil. Mind the string.",
       "when": [
         "contract_stage vesper-first-thing 2"
       ],
@@ -94,7 +94,7 @@
     },
     {
       "id": "job-in-hand-3",
-      "text": "Terraces, Stairwell C. The parcel hatch sticks. Open it however you like and bring me my parcel, sweetheart.",
+      "text": "Whoever's carrying the parcel, put it here. String and all. If it's gone missing, ask for a copy at the hatch in Stairwell C.",
       "when": [
         "contract_stage vesper-first-thing 3"
       ],
@@ -133,6 +133,83 @@
       "required": true
     },
     {
+      "id": "paper-blank",
+      "text": "My parcel's in. See the gap on the pay sheet? Nothing on your copy. You can still turn it in on the board.",
+      "when": [
+        "contract_stage vesper-first-thing 4",
+        "no_share vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "letter-blank",
+      "text": "Bea's got it. She signed here. This bit's for the wages. Nothing beside your name, sweetheart. You can still turn it in on the board.",
+      "when": [
+        "contract_stage vesper-night-envelope 2",
+        "no_share vesper-night-envelope"
+      ],
+      "required": true
+    },
+    {
+      "id": "ration-blank",
+      "text": "First pair of eyes in the room. Or the hands that mind the body. No wage on your copy, sweetheart. You can still turn it in on the board.",
+      "when": [
+        "contract_stage vesper-night-ledger 1",
+        "no_share vesper-night-ledger"
+      ],
+      "required": true
+    },
+    {
+      "id": "drones-blank",
+      "text": "Three went out. None came back. There's no wage beside your name. You can still turn it in on the board.",
+      "when": [
+        "contract_stage vesper-night-drones 1",
+        "no_share vesper-night-drones"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper-due",
+      "text": "My parcel's in. See who's on the pay sheet? Work board. Turn it in there. I want to show you what your name looks like in print.",
+      "when": [
+        "contract_stage vesper-first-thing 4"
+      ],
+      "required": true
+    },
+    {
+      "id": "letter-due",
+      "text": "You gave it to her? Did you see where she put it? Come on. Turn it in on the board. I'll show you my copy.",
+      "when": [
+        "contract_stage vesper-night-envelope 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "ration-break",
+      "text": "That's his thumb on the corner of that note. So you got him to take a break? Well done. Get your pay off the board, sweetheart.",
+      "when": [
+        "contract_stage vesper-night-ledger 1",
+        "told ration-clerk dinner"
+      ],
+      "required": true
+    },
+    {
+      "id": "ration-due",
+      "text": "Two entries? Here. Get your pay off the board. Let me dry a bit of the bar so you can show me.",
+      "when": [
+        "contract_stage vesper-night-ledger 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "drones-due",
+      "text": "There's something here for you. Two things, counting the money. Turn it in on the board, sweetheart.",
+      "when": [
+        "contract_stage vesper-night-drones 1"
+      ],
+      "required": true
+    },
+    {
       "id": "first-card",
       "text": "Sweetheart. You've got the card. Sit. First one's on Vantongeren; she pays me to say that.",
       "when": [
@@ -150,10 +227,56 @@
       "required": true
     },
     {
+      "id": "remembered-ring",
+      "text": "Somebody was in my core tonight. I hope they had the sense to use a coaster. That ring you saw won't come off.",
+      "when": [
+        "core_run_recent lat-tin-halo",
+        "told vesper archive"
+      ],
+      "required": true
+    },
+    {
       "id": "after-run-anyone",
       "text": "Somebody was in my core tonight. Not you, I hope. I'd hate to be wrong about you.",
       "when": [
         "core_run_recent lat-tin-halo"
+      ],
+      "required": true
+    },
+    {
+      "id": "own-copy",
+      "text": "That's the lot from me for now. I can still put you in the way of work. Or take your copy round. People do like seeing what they've done in writing.",
+      "when": [
+        "completed_contract vesper-night-drones",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "warm",
+      "text": "Is that a note from the man on the split shift? Tell him to keep the thumb off the keys. Now see what they're doing to the woman up in block four. On my board.",
+      "when": [
+        "completed_contract vesper-night-ledger",
+        "told ration-clerk dinner",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper-coat",
+      "text": "A woman up in block four's got her good coat in a bag. There's something you can do about it. On my board.",
+      "when": [
+        "completed_contract vesper-night-ledger",
+        "not_signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "paper-ration",
+      "text": "A ration I never drew and a clerk who'd swear I ate it. The job's on my board. You'll need to go in by wire.",
+      "when": [
+        "completed_contract vesper-night-envelope",
+        "not_signatory"
       ],
       "required": true
     },
@@ -222,6 +345,36 @@
       "required": true
     },
     {
+      "id": "ask-ring",
+      "text": "Used to light the whole Row. All it does now is light my ceiling. The tin cans over the door are older. If you're counting them, you've had enough.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-name",
+      "text": "Every faction gets one line. It says you took a job and came back. It doesn't say which job. If it did, where would I be?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-pen",
+      "text": "Keep the pen. Look under Done, the last of my jobs. Turn it over. The space on the back's the bit they forget to charge you for.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "archive",
+      "text": "You hear about the ones that don't make it. I thought she might like a tally of the ones that do. Don't put your drink down on that page.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ate",
+      "text": "I eat every night. If you get him again, ask when he last sat down to his own. Make him do it before you hang up.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Back, sweetheart. The tablet's had a day. Look before you choose.",
       "when": [],
@@ -249,11 +402,77 @@
       "label": "Forecast",
       "hotkey": "f",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Why the ring?",
+      "hotkey": "r",
+      "ref": "ask-ring",
+      "asks": "What's that ring above you?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who gets my name?",
+      "hotkey": "n",
+      "ref": "ask-name",
+      "asks": "Where did my name go?",
+      "when": [
+        "completed_contract vesper-first-thing"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Where's my copy?",
+      "hotkey": "p",
+      "ref": "ask-pen",
+      "asks": "I want to write on mine.",
+      "when": [
+        "completed_contract vesper-night-drones"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "All those envelopes",
+      "hotkey": "k",
+      "ref": "archive",
+      "invite": "Ask about the page you took.",
+      "asks": "I saw a ring on a page of your old contracts. Why all the letters to the same nurse?",
+      "when": [
+        "copied lat-tin-halo halo-contract-archive"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "The clerk had a question",
+      "hotkey": "a",
+      "ref": "ate",
+      "invite": "Pass on the clerk's question.",
+      "asks": "The man on the split shift wants to know if you ate.",
+      "when": [
+        "told ration-clerk nick",
+        "not_told vesper ate"
+      ]
     }
   ],
   "barks": [
     {
       "text": "The ring above us lit the whole Row once. Now it lights me. I take that personally.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep that bit of the bar dry, sweetheart. People have to sign there.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I want the back of that one. There's a name on it.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep the light where I can see what I'm paying for.",
       "weight": 1,
       "min_interval_seconds": 90
     }

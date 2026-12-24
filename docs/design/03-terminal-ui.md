@@ -5,6 +5,66 @@ present: Telnet, SSH, and the web (xterm.js) transport, from 80×24 up.
 The client (`karst41.door`) implements this document; the server sends
 view models (`02-architecture.md` §5.4) and never escape sequences.
 
+**Local experiment only, pending adoption.** In this worktree the
+[illustrated street](../experiment/art-direction.md), the full plan
+on demand, close conversation, body record, tram, contract pages
+and Lattice diagram amend the compositions and controls below.
+Read the [branch rules and limits](../experiment/adoption.md) with
+this document. They leave the terminal floor and reserved corner
+intact.
+
+Across the illustrated pages the right side of the header can carry
+the name on your band. Use the same name or gurney number as the
+last street view, never an unfinished name in a prompt. A new
+connection or a Wake without a body drops the name. The BBS handle
+can appear when the band has no name. Leave out this field if the
+title's first word or a safety or threat word needs the space.
+
+P (p in vi) reads your wristband before you sign. It shows
+the gurney number, a blank name, what you picked up or tried
+and what would follow you into your record. You can read it
+without choosing a template. Once you sign, P shows your papers.
+
+On either page K offers the two maps from §5.1 and the three
+palettes from §8. Actions select a setting directly. Show the
+chosen options in words and preview the relation marks in their
+actual colours. Menus keep their own controls. Esc or B goes back
+one page. The server applies each choice. Before signing the
+settings live on this temporary body. Signing copies them to your
+record. A signed character keeps them on the next visit.
+
+Print vi movement as `hjkl`, in keyboard order, on the ward
+sign, the bottom line, Help and the wire. Keep the arrow group
+in §5.1 order. Use the reader's actual keys for both routes through
+Stairwell C, even before signing a job or when someone else
+proposed it. The Unmoored runner gives directions in the city.
+The terminal supplies the keys. Before naming, offer the band
+and the map on a quiet floor. Leave work and kit until they open.
+
+At Central Tram Hub or on Clinic Row, M then R opens the public
+staff rounds. R also works from the local directory and the Hub
+ticket office. Up/Down or a number selects a post. Enter starts an
+ordinary walk to the address. The plan holds two headings and up
+to eight stops. DUE is the current assignment. Someone may be late.
+On arrival the eye line can point out a worker in sight. Comma
+looks their way first. It offers the usual actions only. Take a
+step away to let go of that stop.
+
+At a signed-in caller's ticket counter, L opens the bottom
+drawer from the departure board. A sole and the number under a
+tongue lead to Lost property. These are private observations and
+ordinary calls. The keys, the shoe and the timetable stay where
+they are.
+
+In this experiment a booth gives a closer view above the same
+walking plan. An available E appears on the key line. Keep it
+out of the side list while the illustration is up. Comma by a
+name offers the usual look. The full plan still names the action.
+At two columns per tile, whole inlays replace their compact marks.
+Hanging lights use only blank margins beyond every disclosed tile,
+including remembered and charted ground. Names and arrows take
+precedence. Omit the lights in a tactical view.
+
 ---
 
 ## 1. Capability tiers
@@ -193,7 +253,13 @@ Rules:
   crew plus tag.
 - **Log**: 3 rows at height 24, growing to 8 at height 40 and beyond,
   in the kinds of 2.5. `Ctrl-P` opens the full scrollback as a
-  `TextView`.
+  `TextView`. In this experiment the illustrated door opens it on
+  the newest page. Read in time order. Keep short turns together.
+  Home and PgUp take you back, PgDn forward. V selects just the
+  voices (entries marked as speech) or all entries again. Incoming
+  lines stay in the live pane. End refreshes from the door's ring
+  and opens the newest page in the current selection. The history
+  has no effect on prompts, combat, delivery or replay.
 - **Hint line**: contextual keys, or the active line prompt.
 - Borders use box-drawing at all tiers.
 
@@ -237,13 +303,14 @@ and no HERE entry.
 
 The price, the hunted state and the refusals (S44).
 
-- **The price, as notices (2.5).** On a character's first arrival in a
-  truce zone, once, from the existing first-discovery moment: "Fire:
-  <Keeper> comes, no Halo. At a player: Marked 15m, no work." The first
-  time in a session that TARGET shows a truce warning, a notice says
-  only what applies to that target: "Fire: Marked 15m. No Halo, no
-  work." beside "Firing marks you", or "Fire here and <Keeper> comes. No
-  Halo." beside "Truce: <Keeper> answers". Both target lines fit the
+- **The price, as notices (2.5, experimental wording).** On a
+  character's first arrival in a truce zone the discovery notice reads
+  "Attacks call <Keeper>. Halo bars you. PvP marks you 15m, no work."
+  It appears once. The first time in a session that TARGET shows a
+  truce warning, the notice states only what applies to that target.
+  Show "Marked 15m. Halo bars you. No work." beside "Firing marks you".
+  Show "Attacks bring <Keeper>. Halo bars you." beside "Truce:
+  <Keeper> answers". The bar turns you away. Both target lines fit the
   36-cell header at 80x24. The door reads the existing TARGET warning,
   so this needs no new field or key, and it adds no fire confirmation. A
   price notice that first lands in the header because you are threatened
@@ -310,6 +377,16 @@ Terrain:
 | Cover 1-3 | `░ ▒ ▓` | cover colour; named in HERE | same |
 | Water | `≈` | water background; glints change colour, never shape | blue |
 | Hazard, warned tiles | the tile's shape, `‼` in the log | amber on dark red | bright yellow, reverse |
+
+On the experimental street, read a painted direction as a whole
+while crossing it. At one tile per column, let it use the nearest
+clear row of disclosed paving above or below for the crossing.
+The paint can lie along a straight painted stripe. Keep a gap
+between directions. Close up the space at a horizontal arrow to
+fit in a pinch. Keep vertical arrows in their own column.
+Keep clear of the route, objects, signs and walls. Leave the
+marks in place if there is no room. An immediate threat always gets
+the original field.
 
 Sign-only `thing_sign_*` roles are checked against their wall face,
 not included in the darkest-thing floor measured from theme ground.
@@ -398,6 +475,14 @@ TARGET and the pinned vitals.
    right-aligned on their name row in the warning role, and the name is
    cut first. NPC rows never show it, so a Warden, a Sable enforcer or a
    cover can't be told apart by it.
+   - **Local experiment pending adoption.** A selected street
+     machine can fill a gap above IN HAND. A warning takes
+     precedence. Only a clear view of an undisguised hostile
+     permits the picture. FLEEING and STANDS FAST take the place
+     of the heading during a retreat from you and at the limit
+     where it fights again. Keep the bearing at both sizes.
+     The machine can leave your sight with a line in the combat
+     log. Never give its new position in that line.
    - **WEAPON** (only while you are drawn) follows TARGET: the weapon's
      name with `DRAWN` right-aligned in the warning role, bold. The name
      is cut first and `DRAWN` never is. Its rows are reserved before
@@ -470,6 +555,25 @@ The kinds are architecture 5.5.3's; a line in the Lattice keeps its kind
 and takes the sector's colour. Each kind has its own gutter mark, so no
 kind is told apart by colour alone.
 
+In the local experiment a fully displayed close-up can hold
+your words above the reply. Quote the exact delivery, including
+a private observation delivered as a system line. Keep each in
+history and give the log that space back while the page is up.
+Only a single unmerged entry qualifies. Leave scripts, receipts
+and warnings alone. When a print would be lost on the shortest screen,
+the close-up can set questions in pairs, left to right. Reserve
+the whole key column on each side and a separate row for Leave.
+Keep the usual list whenever it fits. The maximum remains eight
+offers. Check it before and after naming and count at most one
+side of a directly opposed pair of memory conditions for the same
+speaker and subject. Allow for both memories being present in a save.
+
+Keep a caller's exact line, including the two addresses on a
+whisper and the first person in an emote. Show the audience on
+say, shout, whisper, crew and faction speech. Colour the caller
+in gold, as on the page behind Ctrl-P. The same words on another
+channel are a separate line.
+
 - **Place lines** name where you have arrived, once, on first entry.
   A job's receipt, the narration a finished job stage leaves, is a place line too; the server marks it as one.
   A purchase's narration (a stock row's `purchase_line` without a speaker, #316 G4) is a place line too.
@@ -484,6 +588,13 @@ kind is told apart by colour alone.
   parts with a space after a part that ends in `.`, `!`, `?` or `…`,
   optionally followed by closing quotes or brackets. It joins with `; `
   after any other part, so it never shows `.;` (S48c2).
+- **Local experiment pending adoption.** Sometimes the last thing
+  you hear is half a thought. If only one line of a speech would
+  survive the selection below, try the two adjacent lines of that
+  beat under one speaker's name. They must come from the same
+  speaker and fit whole in their original order. Never displace
+  another line, even for this. They remain two entries in the log
+  and in scrollback.
 - Danger lines never coalesce with other kinds, and no other line pushes
   a danger or combat line out of the visible log within 10 seconds.
   The protection ends early once the line's source can no longer act on
@@ -544,6 +655,15 @@ kind is told apart by colour alone.
   new Wake sees no node notice in its world log in the first five
   minutes; a rule's price notice still shows, because it warns before
   a cost.
+- **Replies** (experiment). A transfer you just made shows for four
+  seconds like your own signature. Keep the keys on a signature or
+  receipt visible while the preceding confirmation is still on
+  screen. A reply already in the world log appears once in Ctrl-P,
+  even when the door also shows the same text in a banner. Each
+  distinct action still gets an entry. Unpaired notices, refusals
+  and price warnings keep their reading time. The person who turns
+  work in gets a short confirmation. Other people paid on the same
+  order get time to read the notice wherever they are.
 
 ### 2.6 The place card
 
@@ -611,6 +731,23 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   `♦` beside their cell, in their relation colour.
 - Below the field, a caption: where you are, then every link from your
   cell as an arrow and a name. Cells carry no `(nn)` numbers.
+  In the illustrated experiment a whole cable inscription fits
+  below the links and any job mark, or vanishes for that cell.
+  In a spare corner the emblem sits beside the key. A full bank
+  can hang it among the cut ends below the contacts. The standing
+  wave takes this space back. Movement takes precedence over both
+  label and emblem. Keep all links and warnings.
+  The outer circuit can show a pair of pictures in the spare
+  rows. A phone has a handset. The empty NEAR section can list
+  the short stamps and full names if they all fit. A call or a
+  runner takes precedence. Give E to the actual use at this cell.
+- **Local experiment pending adoption.** The server can include
+  an ordered list of local cell IDs in `objective.line` for a
+  marked public building. Follow known, open public wires, one
+  selectable arrow per link. Show the route on the wires and in
+  the spare JOB row. An offsite line ends at a public uplink
+  posted for the district. No live lookup at the far end. Leave
+  the building, the crossing and each step to the player.
 - The frame shows the safety of your body, never the sector's (2.1):
   that is what is at risk while you are down.
 - Tab/Shift-Tab cycle defenders and runners in the same cell or room and
@@ -620,8 +757,26 @@ grid the old engineers laid out (Lattice 1), not a map of ground.
   marked), BODY (the body's zone, safety word, HP, black ICE risk),
   TARGET, NOW, NEAR, RIG (slots with cooldown ticks), and inside a core
   ROOM (data, controls, ICE bars).
+  Leave room for the whole safety word. Shorten Block Street to
+  Block St or Block. If the street name would otherwise read
+  just Row, keep the first part, such as Sodium or Clinic.
 - Inside a core, the viewport shows the core's room graph the same way,
   and the current room's contents as a short list beneath it.
+- In the city experiment the moving header keeps the countdown and
+  Esc. Take away E until arrival. For a public link show the time an
+  early arrow can wait, then the actual following stop if selected.
+  The rig, job and threat rows still describe the current room.
+  Offer Record on the current survey address until it clears.
+  A call, entrance or district link there can have the key back
+  after the inspection.
+- The switch keeps its true position throughout an operation.
+  In a disclosed machine cutaway, the second set of inks can
+  light the windings from one end to the other. The caller's
+  own release time drives them. B cancels. No self-timed frames.
+  Opening the latch requires the ordinary committed effect. A
+  second order on an open latch leaves it open while it runs.
+  On tall terminals three solder tracks end above your current
+  contact, clear of the links between rooms.
 - Black ICE hits flash the whole border red for one frame at every tier.
 - With a job, the hint row follows the street's rule (11): `Next:` first,
   then the E/B/J context, then whole key-help groups. While live ICE is
@@ -687,6 +842,11 @@ host a contract board. E retains the existing board or jack interaction.
 In services, M opens the market, O bounties, J the jack and C delivery
 collection. On a terminal with posted notices, a Notices row comes first,
 N reads them, and the hint says F9 notices.
+
+In the local experiment, at the market and bounty desks E
+opens the indicated service and J still jacks in (Ctrl-O on vi).
+Keep the server's F9 hint near the jack, ahead of ordinary map
+and inventory help when there is room.
 Outside menus, M remains the map, O drone commands and C chat. The market
 uses D to bid, U to buy out, L to list, M for own listings, C to collect,
 K to cancel, F to filter class and S to sort. Esc/B leaves every screen
@@ -701,6 +861,22 @@ the authoritative cursor across pages; the selected row and detail pane
 stay together. Listing history remains stored without growing each view
 frame beyond the protocol limit. The page count includes retained own
 listings, so sellers can inspect earlier outcomes.
+
+**Local experiment pending adoption.** Each service has a letter
+next to its row. The terminal names the actual desk. The market
+shows the caller's bank, listing count, active filter and order.
+List, collect, class, sort and own listings are available on an
+empty board. Show bid, buyout and cancellation only for a suitable
+open listing. The transaction still checks the current terms.
+Use the sale record for the item and its picture once it has
+changed hands. Never identify a bounty poster or another bidder.
+At confirmation keep the picture where it fits. On a listing show
+duration and both net returns. On a bid or buyout show the money
+already held, any further debit and the bank balance afterwards.
+Offer no confirmation after the terms change. Use the short
+confirmation interval for the caller's own action and keep the
+receipt in history. If a separate notice needs the bottom row,
+keep the applicable choices on the desk.
 
   A workshop lists learned schematics with carried/required salvage,
   Fabrication minimum and quality range (game design 8.4). F starts a
@@ -768,8 +944,16 @@ by the session's keymap. Rebinding is therefore a settings change, not a
 client feature.
 
 S10 adds X to cycle equipped weapons, V for abilities, and Z for Ghost
-stealth in both keymaps. Draw / holster (help label "Draw / holster"):
-in the arrows keymap both `D` and `d` draw and holster, as the table's
+stealth in both keymaps. On the experimental street, show a Ghost
+the fitted key on the rule above their name. Keep the time left
+on a pursuit first and the active stance in words. The caller's
+@ turns amber under stealth. Keep it reversed and use its usual
+contrast rules for all other stances. A stance is never a promise
+of invisibility. Only the actor gets feedback on the change and
+a shot or blow that ends it.
+
+The help label is "Draw / holster". In the arrows keymap both
+`D` and `d` draw and holster, as the table's
 capitals mean both cases elsewhere. In the vi keymap `d` does. S23's D
 for bid is a market-screen key, so there's no clash. Draw / holster is
 ignored while a menu or overlay is open (section 4), and a screen's own
@@ -816,6 +1000,11 @@ are ordinary text. Arrow navigation cannot move the character.
   render the current view into the buffer, diff against the previous
   buffer, emit minimal cursor moves and colour changes, keep the cursor
   parked at the prompt position (visible only during a line prompt).
+  In the illustrated door a large redraw (8 KiB or more) at 256
+  colours or higher can group disjoint runs by colour. The price
+  of an extra absolute cursor move can be a fraction of that of
+  a new RGB pair. Send the shorter of the two sequences. Keep
+  glyphs, attributes, cursor and last-cell protection identical.
 - Never write to the last column of the last row (terminal autowrap
   hazards). Never emit a wide glyph at the last column of any row.
 - Display width per NetBBS's rules: East Asian wide characters take two
@@ -845,6 +1034,11 @@ are ordinary text. Arrow navigation cannot move the character.
     from the end as fit (`...Drone 12`, `...Drone 13`). Rows not drawn, such as NEARBY rows cut off by a
     short panel, don't count. A name with no word left to choose uses
     the prefix.
+  - On an experimental street, two staff under one public name
+    can carry bearings. Keep the occupation if it fits beside
+    both arrows. Use the spare cell before the frame and close up
+    the spaces between arrows first. A caller never gets a bearing
+    by sharing someone's name. Danger takes the ordinary rows.
   - **The name row's handle** (2.4 item 7) is optional: it shows whole
     or not at all. If `name · handle` and the grade don't fit, ` · handle`
     is left out and the name and grade stay, as at 80x24. The full handle
@@ -922,11 +1116,151 @@ is its own help. The first three sessions of a new character show a
 one-line hint on the hint line for the next useful key until the player
 uses it; the hint system is server-driven (`hint` in the view).
 
+On the experimental display the first help page on the Lattice
+is a live switchboard. Give the point of contact and the body's
+location, its safety and HP. Show what integrity and trace mean,
+then the keys for the links at hand, the rig and the way back.
+Leave the current log visible. Don't uncover the other side of a
+lie, the next sector or a room the player hasn't found. Use the
+same edges and labels as the diagram. Leave Help if you come off
+the wire. Esc or B closes the page without changing anything.
+Keep the full bindings behind it, the chosen set first.
+
 Help also keeps the node's operator notices (restarts, maintenance,
 news), newest first. They are shown on the hint line when they arrive
 (2.5) and never enter the world log.
 
 ## 11. Playable information, journals and decisions
+
+**Local experiment only, pending adoption.** The doctor can call
+the character by name in a private conversation and in the parting
+speech after signing. The delay before another voice includes the
+words that particular caller heard. Count the greeting in the
+smallest window even on the way out of the Hall.
+
+At Central the flaps, two banks of ten lights on the concourse
+floor and the Dispatcher use the same public board as the gates.
+Each lit block is one second left once the flaps read LAST CALL.
+A broken line means HOLD. Use red in the default palette and
+magenta in the deutan and protan variants. These are marks on
+already known floor beneath people, signs, destinations and danger.
+Only one call at a time. In the last ten seconds of two services give the
+first half to Two and the second to Three. With a hold, only the
+other speaks. The call is a caption, absent when reading a notice,
+studying someone or being personally addressed. It puts nothing
+in the log. On reaching the nominal departure a new arrival sees
+the next bookable car. A passenger waiting on a hold still sees
+the car they chose.
+
+After one shot in the private range, replace the loan instructions
+with the return key and the last result in words beside the marks.
+On a deep screen let paper feed out above the map. Print the same
+pattern and a key on the name band, alongside owner, card and
+signature. Nothing about the lesson requires a high score.
+
+A caller can type a short local route while the service is changing
+pages. Allow at most two seconds for the whole run. From a closed
+conversation, M opens the map. W opens the list of places. R on either
+of those pages goes to the duty sheet. A number chooses one of the
+listed rows, Enter asks to walk there, and > can quicken the walk.
+The door waits for each corresponding view from the same street,
+including the selected row and position. Ordinary menu revisions
+still apply. No other keys are held. Changing direction, cutting
+to another view, opening a prompt or losing sync drops the run.
+
+At a public terminal, show F9 when the service advertises it.
+When E, J and F9 all apply to the same desk on a lesson row, say
+its name once if room is short. Use the actual keys in both maps. When
+a passer-by takes E, keep the separate jack and services keys. Fit
+short names and a single space before losing the help reminder.
+On Vantongeren's card put the bound walk key beside the address
+when there is a route. Retire the walk reminder on reaching the
+mark or in danger. Keep focus in the side panel. The counter keys
+take precedence over the walk at a public desk.
+
+G on the map selects a visited destination. When a personal route
+can borrow the address row, name the destination and the next
+crossing. Show the normal walk key until the crossing is in reach.
+M, G still works when an errand or job has the address row.
+Show the caller's walk key and the M, G alternative on the city
+route. Keep a card in the pocket while a paid job has the address
+row. The errand can resume when that job no longer needs it.
+
+First-visit reminders can have a short form. Resolve the caller's
+keys on both. Use the short form if the live actions at a public
+desk would otherwise disappear. A reminder may temporarily borrow
+the address line. The mark keeps its route.
+
+G lists crewmates once, including the caller, with room for an invitation.
+The larger layout
+shows five places. A guard reading refers to the person beside you.
+The work board keeps solo and crew signatures distinct. C proposes
+crew work. It cannot turn into a solo start. Signatures, missing
+names, risk, rates and helper terms go on the same paper. A worker
+can decline a pending paper with X. Once everyone signs, only the
+proposer can start it with S and the final Y.
+For a single visit to a room, tell the crew before signing how to
+guard the first runner's body. Name a missing wage privately on
+completion. The giver can tell the difference on the pay sheet.
+On hand-in tell the unpaid worker when the story can be taken
+again. A helper who already earned it has no second claim.
+On a physical conversation page, T can also show the personal pay
+sheet for a single finished, signed order from that giver. Only
+offer the key with a share due, a free row and a free key. The
+work board still opens with C. Recheck the contact and the board
+action. Open the same terms with the same Y and Esc/B as at the
+board. Never collect a wage with T.
+
+For posted routes, list only counters that exist in the installation.
+When no such counter is here, lead back to the giver's own desk if
+there is one. The Tin Halo can also settle the work. On a street
+outside an uncharted shop direct the walker to the signed door.
+The directory can take a caller through that door to a vendor or
+work desk once the counter is in sight.
+For a crew, report an agreed lead and the remaining number or the
+receiving desk. A change of lead tells the previous leader. A signed
+pickup with no public receipt can announce the parcel to the crew
+without sending anyone the private words. Use the committed record
+in each case. An unsuccessful key neither queues a takeover nor
+claims a copy.
+For a job in a core room, mark a named local alternative to the
+posted jack when the directory already lists it. This is a fixed
+address only. The caller still has to get close and use the jack.
+
+Follow the same job or numbered offer across insertions and removals.
+The number alone is not an identity. On a posted offer that is
+already going round, C can show the crew proposal without signing it.
+N on a current opening job switches back to the pitch. Show a paid
+worker's own slip on settlement if looking at that job at the
+counter. Leave other pages alone. Q then D selects the latest paid
+story copy. Q then J opens on the latest dated paper the caller holds,
+including a newly filed record, copy, print or decant bill. Keep the
+order on the shelf. N there still goes to the last print. Keep the
+current page under the thumb if a new record comes in while reading.
+
+The contract column must fit the whole page the service sent.
+At 100 through 109 columns lend up to five cells of the job list
+to the paper. Keep its 50 cells and the page boundary on both
+renderers.
+
+On a timed posting show the solo draw, personal rate and time through
+turn-in. A crew proposal prints the corresponding multiset of stops
+for that many workers. Show each address once per stage with its count.
+The terms stay on the last key. A repeat posting of the same type can
+have a different draw. Only the exact same offer is the same paper.
+N recalls the request on the current job. On collection a paid worker
+can read their own receipt on the spot and in Done while it lasts.
+Leave the priority of the last paid story unchanged. A reader who did
+no work can still submit a crew's claim without being promised pay.
+
+Number the slips in posting order, including repeated draws. Keep
+the order while the reader is at the desk. On opening a board
+with no personal work, start at available work past a quiet repair
+notice. Show a count against the unit at its stop. A running
+service has no fault or wage to claim. Put each repair's two keys
+beside its result. A reservation lasts up to ten minutes, ending
+no later than the regular repair. Show the selected result and
+time remaining once work is under way or finished.
 
 The default play screen answers four questions without scrollback:
 what is dangerous now, what action advances the job, what it costs,
@@ -934,6 +1268,11 @@ and how to leave. Vitals and safety remain visible when an objective or
 hazard compresses the nearby list. Warning timers use a word and digits,
 not colour or a one-frame flash alone. Menus do not pause the world;
 show body safety and provide the current escape action while jacked in.
+If a public record is already in this caller's journal, show its
+short copy beside the guarded files in that room. At minimum size
+the paper can take the place of the reader. Keep all fees, risks
+and action keys ahead of the picture. Closing that menu and
+retreating take separate keys.
 
 `Q`/`q` opens contracts and its journal tab. The journal separates
 **Observed**, **Source says**, **Open question**, and **Next action**.
@@ -985,10 +1324,10 @@ and cost together. This uses the existing hint row, not a new panel.
 
 A lesson hint or an errand line takes the objective slot. A lesson hint
 shows until its key has been used once, then never again for that
-character. While it shows, the row holds only that hint, any `E`/`J`
-context and `? help`: none of the other key-help groups. Each errand line
-declares a short form, used at 80x24 before the `E`/`J` context is
-dropped, so the `E` label outlives the errand's full text.
+character. Keep the hint, the `E`/`J` context and `? help` together.
+The city experiment also keeps the services and route cues above.
+Each errand line declares a short form. Try it at 80x24 before
+losing the `E`/`J` context, so the `E` label outlives the full address.
 
 Work-order panels show reservation owner, stage, supplied item, target,
 public/worker allocation, recipients and expiry. The reserving player's

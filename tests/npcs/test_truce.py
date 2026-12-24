@@ -13,7 +13,7 @@ from karst41.server.npcs.templates import HEAT_SECONDS, make_actor
 from karst41.server.world.actors import Actor
 from tests.character_helpers import create, place
 from tests.combat.test_engine import body, build_duel
-from tests.harness import HeadlessServer
+from tests.harness import FakeClient, HeadlessServer
 from tests.lattice.test_engine import runners
 from tests.lattice.test_encounters import cast, enter
 from tests.server.test_drone_ownership import operator
@@ -50,6 +50,25 @@ def test_game_5_5_truce_suppresses_matrix_but_not_provocation(row, faction):
     assert keeper.target is None
     game.core.npcs.provoked(attacker, keeper)
     assert game.core.npcs.hostile(keeper, attacker)
+
+
+def test_game_5_5_heat_and_provocation_expire_independently_per_caller(
+    row: tuple[HeadlessServer, FakeClient, FakeClient],
+) -> None:
+    game, a, b = row
+    source, bystander = body(game, a), body(game, b)
+    patrol = npc(game, "npc-warden-response", "patrol", (31, 3))
+    npcs = game.core.npcs
+    player = game.core.characters.players[source.id]
+    key = (patrol.zone, "patrol", source.id)
+    now = game.core.combat.now()
+    # The expiry tick still has an entry until the next sweep.
+    for provoked, hot in ((False, True), (True, False), (False, False), (True, True)):
+        npcs.provocations[key] = now + (HEAT_SECONDS if provoked else 0)
+        player.warden_heat_until = datetime.fromtimestamp(
+            now + (HEAT_SECONDS if hot else 0), timezone.utc).isoformat()
+        assert npcs.hostile(patrol, source) is (provoked or hot)
+        assert not npcs.hostile(patrol, bystander)
 
 
 def test_game_5_5_truce_suppresses_explicit_hostility_and_retains_warden_heat(row):
@@ -421,7 +440,12 @@ def test_ui_2_1_tab_respects_warden_cover_and_distance(row, alert, closer, revea
     game.core.combat.select(source)
     assert source.target == first.id
     game.core.combat.select(source)
-    assert source.target == second.id
+    # The experimental forward key stays on a disclosed hostile. A
+    # covered warden still enjoys exactly the ordinary distance order.
+    assert source.target == (first if revealed else second).id
+    if revealed:
+        game.core.combat.select(source, backwards=True)
+        assert source.target == regular.id
     game.core.combat.select(source, backwards=True)
     assert source.target == first.id
     assert (source.id in warden.revealed_to) is revealed

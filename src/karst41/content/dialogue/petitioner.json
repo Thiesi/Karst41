@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "id": "petitioner",
+  "name": "Petitioner",
+  "title": "In line",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "face",
+      "text": "They lease you by the day. They're very keen to know which days. My boy used to pull faces at it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "paid",
+      "text": "Oh, they paid him. Still had to serve out the ninety days. I brought his shoes on the last one.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "war",
+      "text": "Civic keeps the book. Sablier grew you. Wardens keep the peace. Kestrel will be glad to keep your money.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "where",
+      "text": "Sleeping on my floor until the Civic Authority gets around to letting him sign a new lease. That's why I'm here.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "door",
+      "text": "Any public jack here. The fourth one's by the stairs. Yes, you can get in. What happens after, that's between you and the city.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "legal",
+      "text": "It says you're on the roll. When you get to the top of the line, have them read it back to you.",
+      "when": [
+        "legal"
+      ],
+      "required": true
+    },
+    {
+      "id": "ink",
+      "text": "I can see the ink on your hand. You can sign. You can still be let to someone. That's a fine piece of law.",
+      "when": [
+        "signatory"
+      ],
+      "required": true
+    },
+    {
+      "id": "start",
+      "text": "Stand where I stand. Try and get two people on that screen. See? The one in the back goes away.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "waiting",
+      "text": "One more copy for the Civic Authority. Two more for the bank. I've got four hands' worth here.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Why is my face up there?",
+      "hotkey": "f",
+      "ref": "face",
+      "asks": "Why did they put me on the screen?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Did he get paid?",
+      "hotkey": "p",
+      "ref": "paid",
+      "asks": "Your boy was a Wake?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who's collecting?",
+      "hotkey": "w",
+      "ref": "war",
+      "asks": "Who runs this place?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Where's your boy now?",
+      "hotkey": "d",
+      "ref": "where",
+      "asks": "Where did he go after that?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "The Ledger?",
+      "hotkey": "m",
+      "ref": "door",
+      "asks": "Can I see the book?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "You've got my number. Check your slip.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "I've got the date. I remember the weather.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "It says I have to ask in person. What do you call this?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Wait for me if they call it again. I'm the one with the blue bag.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

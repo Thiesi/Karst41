@@ -22,6 +22,7 @@ from types import ModuleType
 from typing import Any, Callable
 import io
 import tokenize
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT/'src'), str(ROOT)]
@@ -37,6 +38,9 @@ PlaceValidator = Callable[[ContentTree, Reporter], None]
 
 BASE = 'c2f990312d1c6cf88200f56dc4722fe83f9f7321'
 INPUT = '3e585c71eebf8c8cd19a591016dfe78a788c5b9b'
+# Last shipment before the new palette and maps. A6 compares identical
+# inputs across validators. The live shipment gets its own full run.
+COMPANIONS = '5e7176d5564f9cbdfee25eb59049b1d580d011fc'
 PREFIX = 'src/karst41/content/'
 VALIDATION_CPU_SECONDS = 3.0  # Existing S25b TR-8 / test_hub_maps gate.
 PINNED_ROW_COMPANIONS = ('zones/sodium-tin-halo.json', 'zones/sodium-tin-halo.map', 'cores/lat-house-lights.json',
@@ -103,9 +107,26 @@ def measure(tree: ContentTree, function: PlaceValidator, counts: dict[str, int],
             'ordered_diagnostics_sha256': digest}, expected
 
 
-def snapshot(destination: Path, input_ref: str) -> dict[str, str]:
-    shutil.copytree(ROOT/PREFIX, destination,
-                    ignore=shutil.ignore_patterns('*.py', '__pycache__'))
+def snapshot(destination: Path, input_ref: str, *, historical: bool = False) -> dict[str, str]:
+    if historical:
+        # Current signs, leads and controls require the new geometry and
+        # palette. Put the original P6b data over its matching companions,
+        # never over half of today's city. No source code from the archive.
+        data = git('archive', '--format=zip', COMPANIONS+':'+PREFIX.rstrip('/'))
+        destination.mkdir()
+        with ZipFile(io.BytesIO(data)) as archive:
+            for name in archive.namelist():
+                if not name.endswith(('.json', '.map', '.md', '.txt')):
+                    continue
+                path = destination/name
+                if not path.resolve().is_relative_to(destination.resolve()):
+                    raise ValueError(f'not a content path: {name}')
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(archive.read(name))
+    else:
+        # The camera and renderer comparisons have their own input refs.
+        shutil.copytree(ROOT/PREFIX, destination,
+                        ignore=shutil.ignore_patterns('*.py', '__pycache__'))
     prefix = at_revision(input_ref, PREFIX, root=ROOT)
     base_prefix = at_revision(BASE, PREFIX, root=ROOT)
     # Diff subtree objects so the rename itself is never a content change.
@@ -148,6 +169,19 @@ def bind_pinned_crowd(tree: ContentTree) -> list[dict[str, str]]:
              'value': 'sodium-regular', 'reason': 'S42 required crowd binding; pinned files unchanged'}]
 
 
+def bind_record_text(tree: ContentTree, shipped: ContentTree) -> list[dict[str, str]]:
+    """Fit the three old decant lines to the current 42-cell schema."""
+    script = tree.scripts['wake-opening']
+    short = {d.archetype: d.text for d in shipped.scripts[script.id].details}
+    roles = ('ghost', 'cantor', 'operator')
+    tree.scripts[script.id] = replace(script, details=tuple(
+        replace(d, text=short[d.archetype]) if d.archetype in roles else d
+        for d in script.details))
+    return [{'script': script.id, 'field': 'details.'+role, 'value': short[role],
+             'reason': '42-cell record line from this shipment; pinned files unchanged'}
+            for role in roles]
+
+
 def run(input_ref: str, repeats: int) -> dict[str, Any]:
     if not re.fullmatch('[0-9a-f]{40}', input_ref) or repeats < 1:
         raise ValueError('input-ref must be a full Git id; repeats must be positive')
@@ -166,12 +200,14 @@ def run(input_ref: str, repeats: int) -> dict[str, Any]:
                                 for path in (paint_path, validation_path)}, 'cases': []}
     with TemporaryDirectory(prefix='karst41-a6-') as temporary:
         content = Path(temporary)/'p6b'
-        report['input_files_sha256'] = snapshot(content, input_ref)
-        trees = [('shipped', load_content(ROOT/PREFIX)),
-                 ('shipped_plus_p6b', load_content(content)),
+        report['p6b_companion_ref'] = COMPANIONS
+        report['input_files_sha256'] = snapshot(content, input_ref, historical=True)
+        shipped = load_content(ROOT/PREFIX)
+        trees = [('shipped', shipped),
+                 ('prior_shipment_plus_p6b', load_content(content)),
                  ('p6b_plus_light_fixture', load_content(content, ROOT/'tests/fixtures/p6'))]
         for label, tree in trees:
-            adaptations = bind_pinned_crowd(tree) if label != 'shipped' else []
+            adaptations = [] if tree is shipped else bind_pinned_crowd(tree) + bind_record_text(tree, shipped)
             result, diagnostics = {'case': label, 'schema_adaptations': adaptations}, {}
             for name, function, counts in phases:
                 result[name], diagnostics[name] = measure(tree, function, counts, repeats)

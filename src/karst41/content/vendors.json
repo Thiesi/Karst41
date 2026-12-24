@@ -204,6 +204,37 @@
       "zone": "spire-mezzanine"
     },
     {
+      "id": "sablier-pharmacy",
+      "name": "Sablier Pharmacy",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_sablier_patch",
+          "purchase_line": "Press it where it hurts. It does the rest."
+        },
+        {
+          "item": "con_sablier_trauma_kit"
+        },
+        {
+          "item": "con_sablier_neutraliser"
+        },
+        {
+          "item": "con_sablier_pickup"
+        },
+        {
+          "item": "drug_sablier_focus",
+          "purchase_line": "Steadier aim for a while. Shakier after."
+        },
+        {
+          "item": "drug_sablier_calm",
+          "purchase_line": "The shakes go twice as fast. Then they linger."
+        }
+      ],
+      "faction": "sablier",
+      "zone": "vatside-clinics",
+      "object_id": "clinic-pharmacy"
+    },
+    {
       "id": "sablier-clinic",
       "name": "Sablier Clinic",
       "clinic": "sablier",
@@ -1105,11 +1136,11 @@
       "stock": [
         {
           "item": "con_row_amber",
-          "purchase_line": "Amber, in good glass. Upstairs charges for the glass. The shakes ease."
+          "purchase_line": "Amber, in good glass. Upstairs charges for the glass."
         },
         {
           "item": "con_kestrel_ration",
-          "purchase_line": "It tastes like the wrapper. Your legs come back."
+          "purchase_line": "A silver packet slides across the bar. It's warm from the till."
         }
       ],
       "faction": "halvard",
@@ -1123,11 +1154,11 @@
       "stock": [
         {
           "item": "con_row_shift",
-          "purchase_line": "Poured before you finished asking. They're used to people in a hurry. The shakes ease."
+          "purchase_line": "Poured before you finish asking. The handle still has a warm spot."
         },
         {
           "item": "con_kestrel_ration",
-          "purchase_line": "It tastes like the wrapper. Your legs come back."
+          "purchase_line": "A silver packet slides across the bar. It's warm from the till."
         }
       ],
       "faction": "kestrel",
@@ -1141,11 +1172,11 @@
       "stock": [
         {
           "item": "con_row_low_note",
-          "purchase_line": "Served without a word. The room stays quiet around it. The shakes ease."
+          "purchase_line": "Served without a word. The room stays quiet around it."
         },
         {
           "item": "con_kestrel_ration",
-          "purchase_line": "It tastes like the wrapper. Your legs come back."
+          "purchase_line": "A silver packet slides across the bar. It's warm from the till."
         }
       ],
       "faction": "choir",
@@ -1159,11 +1190,11 @@
       "stock": [
         {
           "item": "con_row_tally",
-          "purchase_line": "Somebody chalks a stroke on the slate for you. The shakes ease."
+          "purchase_line": "Somebody chalks a stroke on the slate for you."
         },
         {
           "item": "con_kestrel_ration",
-          "purchase_line": "It tastes like the wrapper. Your legs come back."
+          "purchase_line": "A silver packet slides across the bar. It's warm from the till."
         }
       ],
       "faction": null,
@@ -1177,11 +1208,11 @@
       "stock": [
         {
           "item": "con_row_coolant",
-          "purchase_line": "It isn't coolant, they promise. It's close. The shakes ease."
+          "purchase_line": "It isn't coolant, they promise. They let you keep the cap."
         },
         {
           "item": "con_kestrel_ration",
-          "purchase_line": "It tastes like the wrapper. Your legs come back."
+          "purchase_line": "A silver packet slides across the bar. It's warm from the till."
         }
       ],
       "faction": "unmoored",
@@ -1207,6 +1238,48 @@
       "faction": "sable",
       "zone": "sodium-row",
       "object_id": "row-drug-dealer"
+    },
+    {
+      "id": "halo-drinks",
+      "name": "Halo bar",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_halo_sour",
+          "purchase_line": "A shaving of real peel. The curl clings to the bottom of the cup."
+        }
+      ],
+      "faction": null,
+      "zone": "sodium-tin-halo",
+      "object_id": "halo-bar"
+    },
+    {
+      "id": "hub-bowls",
+      "name": "Hub noodle counter",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_hub_noodles",
+          "purchase_line": "There is a dent in the rim for your thumb. Steam softens the ticket under it."
+        }
+      ],
+      "faction": null,
+      "zone": "core-tram-hub",
+      "object_id": "hub-noodle-counter"
+    },
+    {
+      "id": "terraces-fruit",
+      "name": "Corner grocer",
+      "tier": "list",
+      "stock": [
+        {
+          "item": "con_block_apple",
+          "purchase_line": "The paper starts going clear where the juice runs out."
+        }
+      ],
+      "faction": null,
+      "zone": "terraces-blocks",
+      "object_id": "corner-grocer"
     }
   ]
 }

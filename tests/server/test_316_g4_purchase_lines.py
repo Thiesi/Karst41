@@ -1,7 +1,7 @@
 """#316 G4: spending with a use (technical lead's build notes 7465742567).
 
-Owner-approved texts (creative lead's 7426637601, approved 7426667659 (1)),
-copied byte-exact. A stock row's `purchase_line` is logged once to the buyer
+The original texts (7426637601, approved 7426667659) with experimental
+bar revisions. Only use can restore a stat. Check exact purchase wording. A stock row's `purchase_line` is logged once to the buyer
 when the purchase commits: `purchase_by`'s speech, else narration (a place
 line). A refused or failed purchase logs nothing.
 """
@@ -19,12 +19,12 @@ from tests.harness import HeadlessServer
 
 ROOT = Path(__file__).parents[2]
 SOLENNE, VESPER = 'npc-cast-solenne', 'npc-vendor-sodium-tin-halo-vesper'
-RATION = 'It tastes like the wrapper. Your legs come back.'
-BARS = {'row-upstairs': ('con_row_amber', 'Amber, in good glass. Upstairs charges for the glass. The shakes ease.'),
-        'row-long-shift': ('con_row_shift', "Poured before you finished asking. They're used to people in a hurry. The shakes ease."),
-        'row-quarter-tone': ('con_row_low_note', 'Served without a word. The room stays quiet around it. The shakes ease.'),
-        'row-clause': ('con_row_tally', 'Somebody chalks a stroke on the slate for you. The shakes ease.'),
-        'row-spare-parts': ('con_row_coolant', "It isn't coolant, they promise. It's close. The shakes ease.")}
+RATION = "A silver packet slides across the bar. It's warm from the till."
+BARS = {'row-upstairs': ('con_row_amber', 'Amber, in good glass. Upstairs charges for the glass.'),
+        'row-long-shift': ('con_row_shift', "Poured before you finish asking. The handle still has a warm spot."),
+        'row-quarter-tone': ('con_row_low_note', 'Served without a word. The room stays quiet around it.'),
+        'row-clause': ('con_row_tally', 'Somebody chalks a stroke on the slate for you.'),
+        'row-spare-parts': ('con_row_coolant', "It isn't coolant, they promise. They let you keep the cap.")}
 SPOKEN = {('row-solenne', 'drug_sable_pink'): (SOLENNE, 'Pink. Take it when the shakes start, not before. The crash comes either way.'),
           ('row-solenne', 'drug_sable_blue'): (SOLENNE, "Blue. Swallow it before you jack in. Down there it keeps you quiet. After, it doesn't."),
           ('vesper', 'prg_compass'): (VESPER, "Compass. It shows you what's really there. My back room has a liar in it, sweetheart. I'd know.")}
@@ -44,15 +44,19 @@ def expected() -> dict[tuple[str, str], tuple[str | None, str]]:
     rows = {(bar, item): (None, line) for bar, (item, line) in BARS.items()}
     rows.update({(bar, 'con_kestrel_ration'): (None, RATION) for bar in BARS})
     rows.update({key: value for key, value in SPOKEN.items()})
-    rows.update({('sablier-clinic', item): (None, line) for item, line in CLINIC.items()})
+    rows['halo-drinks', 'con_halo_sour'] = None, "A shaving of real peel. The curl clings to the bottom of the cup."
+    rows['terraces-fruit', 'con_block_apple'] = None, "The paper starts going clear where the juice runs out."
+    rows['hub-bowls', 'con_hub_noodles'] = None, "There is a dent in the rim for your thumb. Steam softens the ticket under it."
+    for vid in ('sablier-clinic', 'sablier-pharmacy'):
+        rows.update({(vid, item): (None, line) for item, line in CLINIC.items()})
     return rows
 
 
-def test_g4_the_twelve_purchase_lines_are_the_approved_texts_on_their_rows_and_nowhere_else(content):
+def test_g4_the_fifteen_purchase_lines_are_the_approved_texts_on_their_rows_and_nowhere_else(content):
     lines = {(vid, entry.item): (entry.purchase_by, entry.purchase_line)
              for vid, vendor in content.vendors.items() for entry in vendor.stock if entry.purchase_line}
     assert lines == expected()
-    assert len({line for _, line in lines.values()}) == 12
+    assert len({line for _, line in lines.values()}) == 15
 
 
 def test_g4_the_halo_runner_answers_what_compass_is_for(content):

@@ -7,8 +7,8 @@ from dataclasses import replace
 from typing import Any
 from math import ceil
 
-from karst41.server.crews import (Registry, LootOffer, OFFER_SECONDS,
-    GUARD_SECONDS, PARTICIPATION_SECONDS, SILT_SHARE_SECONDS)
+from karst41.server.crews import (Registry, LootOffer, OFFER_SECONDS, CREW_MAX,
+    INVITE_SECONDS, GUARD_TILES, GUARD_SECONDS, PARTICIPATION_SECONDS, SILT_SHARE_SECONDS)
 from karst41.server.clock import TICK_HZ
 from karst41.server.crews import shared_xp
 from karst41.server.progression import Grant, amount
@@ -115,8 +115,7 @@ class Crews:
         session = self.session(pid)
         if session:
             with paced.through(session) if through else nullcontext():
-                self.sim.log(session, text)
-                self.chat.toast(session, text)
+                self.sim.feedback(session, text)
 
     def name(self, pid: str) -> str:
         player = self.game.players.get(pid)
@@ -229,7 +228,7 @@ class Crews:
             # Room/cell co-presence is exact; separate branches are not guarding.
             return self.lat.encounters.location(a) == self.lat.encounters.location(b)
         actors = [self.combat.actor(self.game.players[pid]) for pid in (one, other)]
-        return bool(all(actors) and sum((x-y)**2 for x, y in zip(actors[0].position, actors[1].position)) <= 36)
+        return bool(all(actors) and sum((x-y)**2 for x, y in zip(actors[0].position, actors[1].position)) <= GUARD_TILES**2)
 
     def control_committed(self, player: str, core: str) -> None:
         self.linked_controls[player, core] = self.clock.now_tick()
@@ -306,6 +305,29 @@ class Crews:
         return (player in offer['members'] or player == cache.get('killer')
                 or now >= cache.get('private_until', 0))
 
+    def recovery(self, player: str, cache: dict[str, Any]) -> str:
+        """Describe this caller's rights at the cache, before capacity checks."""
+        now = self.clock.now_utc().timestamp()
+        expires = cache.get('expires', 0)
+        if now >= expires:
+            return 'Too late. These goods are gone.'
+        offer = cache.get('crew_offer') or {}
+        turn = self.offer_label(offer)
+        if player == cache.get('victim'):
+            rights = 'Your old kit. No need to wait.'
+        elif self.cache_permits(player, cache, now):
+            rights = 'Open to you.'
+        else:
+            # A crew member's turn can end before the cache opens to everyone.
+            # Ask the very same rule used by inv.pickup at each boundary.
+            changes = sorted((offer.get('until', 0), cache.get('private_until', 0)))
+            opens = next((t for t in changes if now < t < expires and
+                          self.cache_permits(player, cache, t)), None)
+            rights = f'Others first. Reservation: {ceil(opens - now)} s' if opens else 'Reserved.'
+        # The named clocks already survive a round trip across a second
+        # boundary. Their appearance, the holder and the right still matter.
+        return '\n'.join(filter(None, (turn, rights, f'Expiry: {ceil(expires - now)} s')))
+
     def data_offer(self, player: str, unit: str) -> LootOffer | None:
         offers = self.lat.sources.crew_offers
         saved = offers.get(unit)
@@ -344,6 +366,25 @@ class Crews:
         hop = first_hop(self.content, source, destination)
         return self.content.zones[hop].meta.name if hop else 'elsewhere'
 
+    def guard_status(self, viewer: Actor, member: Actor) -> str:
+        """Game 10. Guarding this body, from the ground and in direct sight.
+
+        A wire, a map beacon and a teammate's eyes give no such reading.
+        Closeness alone does not count towards a contract. A step by the
+        other worker has to land while the guard is nearby.
+        """
+        pair = member.id, viewer.id
+        if (pair not in self.guards or viewer.id in self.lat.presences
+                or not self.nearby(*pair) or not self.combat.visible(viewer, member)):
+            return ''
+        now = self.clock.now_tick()
+        earned = self.guarded_at.get(pair)
+        if earned is not None and now-earned <= PARTICIPATION_SECONDS*TICK_HZ:
+            return 'ready'
+        start, last = self.guards[pair]
+        remaining = max(0, GUARD_SECONDS*TICK_HZ-(last-start))
+        return f'{ceil(remaining/TICK_HZ)}s remaining'
+
     def roster(self, pid: str) -> list[dict[str, Any]]:
         crew = self.registry.crew_of(pid)
         if not crew:
@@ -362,6 +403,9 @@ class Crews:
                 zone = 'jack / Silt' if presence.descent else 'jack / '+self.content.sectors[presence.sector].district
             health, maximum = (presence.integrity, presence.integrity_max) if presence else (actor.health, actor.health_max) if actor else (player.health, 1)
             result.append({'id': member, 'name': player.name, 'hp_pct': max(0, min(100, int(health*100/maximum))),
+                'self': member == pid,
+                'guard': (self.guard_status(viewer, actor)
+                          if viewer and actor and member != pid and not private and not remote_silt else ''),
                 'zone': zone, 'jacked': bool(presence), 'leader': member == crew.leader,
                 'beacon': bool(crew.beacon and member == crew.beacon[1]),
                 'direction': '' if private or remote_silt or not actor or not actor.zone or not viewer or not viewer.zone
@@ -396,22 +440,41 @@ class Crews:
     def body(self, session: Session, screen: CrewMenu) -> dict[str, Any]:
         pid = session.player_id
         crew = self.registry.crew_of(pid)
-        rows = [{'id': r['id'], 'cells': [r['name'], str(r['hp_pct'])+'%', r['zone'], 'leader' if r['leader'] else 'member']}
-                for r in self.roster(pid)]
-        invitations = [i for i in self.registry.invites.values() if i.target == pid]
-        rows += [{'id': i.id, 'cells': [self.name(i.inviter), 'invitation', str(max(0, (i.until_tick-self.clock.now_tick())//10))+'s']}
-                 for i in invitations]
-        rows += [{'id': s.player_id, 'cells': [self.name(s.player_id), 'online', 'invite']}
-                 for s in self.chat.online() if s.player_id != pid and not self.registry.crew_of(s.player_id)]
+        roster = self.roster(pid)
+        rows = [{'id': r['id'], 'link': 'member',
+                 'cells': [r['name'], str(r['hp_pct'])+'%', r['zone'], 'leader' if r['leader'] else 'member'],
+                 'self': r['self'], 'beacon': r['beacon'], 'guard': r['guard'], 'jacked': r['jacked']}
+                for r in roster]
+        now = self.clock.now_tick()
+        offered = set()
+        # A caller gets a single line. An incoming offer always has
+        # priority, including when both callers invited one another.
+        for incoming in (True, False):
+            for i in self.registry.invites.values():
+                if (i.target if incoming else i.inviter) != pid or now >= i.until_tick:
+                    continue
+                other = i.inviter if incoming else i.target
+                if other in offered:
+                    continue
+                offered.add(other)
+                clock = f'{ceil((i.until_tick-now)/TICK_HZ)}s remaining'
+                rows.append({'id': i.id, 'link': 'in' if incoming else 'out',
+                             'cells': [self.name(other), 'invites you' if incoming else 'waiting', clock]})
+        can_invite = not crew or len(crew.members) < CREW_MAX and (crew.leader == pid or crew.allow_invites)
+        if can_invite:
+            rows += [{'id': s.player_id, 'link': 'free', 'cells': [self.name(s.player_id), 'online']}
+                     for s in self.chat.online() if s.player_id != pid and s.player_id not in offered
+                     and not self.registry.crew_of(s.player_id)]
         screen.cursor = max(0, min(screen.cursor, len(rows)-1))
         selected = rows[screen.cursor]['id'] if rows else ''
-        actions = [{'key': 't', 'label': 'crew chat'}]
-        if any(i.id == selected for i in invitations):
+        link = rows[screen.cursor]['link'] if rows else ''
+        actions = []
+        if link == 'in':
             actions += [{'key': 'a', 'label': 'accept'}, {'key': 'd', 'label': 'decline'}]
-        elif selected and not self.registry.crew_of(selected) and (not crew or crew.leader == pid or crew.allow_invites):
+        elif link == 'free':
             actions.append({'key': 'i', 'label': 'invite'})
         if crew:
-            actions.append({'key': 'l', 'label': 'leave'})
+            actions += [{'key': 't', 'label': 'crew chat'}, {'key': 'l', 'label': 'leave'}]
             if crew.leader == pid:
                 actions += [{'key': 'm', 'label': 'member invites'}, {'key': 'r', 'label': 'round robin'}, {'key': 'f', 'label': 'free for all'}]
                 if selected in crew.members and selected != pid:
@@ -420,10 +483,14 @@ class Crews:
                 actions.append({'key': 'c', 'label': 'clear beacon'})
                 if selected in crew.members:
                     actions.append({'key': 'o', 'label': 'beacon'})
-        detail = 'Select an online character to invite. Invitations last 60 seconds.'
+        detail = (f'Select an online character to invite. Invitations last {INVITE_SECONDS} seconds.' if rows
+                  else 'Nobody is free. Try again when another caller is here.')
         if crew:
-            detail = 'Loot: '+('free for all' if crew.loot == 'ffa' else 'round robin')+'. Member invitations: '+('open' if crew.allow_invites else 'leader only')+'.\nLogout leaves the crew; a lone member dissolves it.'
-            member = next((r for r in self.roster(pid) if r['id'] == selected), None)
+            loot = 'free for all' if crew.loot == 'ffa' else 'round robin'
+            invites = 'open' if crew.allow_invites else 'leader only'
+            detail = (f'Loot: {loot}. Member invitations: {invites}.\n'
+                      'Logging out takes you off the crew. It takes two to keep one.')
+            member = next((r for r in roster if r['id'] == selected), None)
             if member and member['beacon']:
                 detail += '\nBeacon: '+member['zone']+'\nRoute: '+(member['direction'] or 'Location stays private.')
         detail += '\n' + self.text('restart_page')  # #316 batch 3a (2d): always on the G page.
@@ -431,8 +498,11 @@ class Crews:
             verb, target = screen.confirmation
             detail = 'Confirm '+verb+(' '+self.name(target) if target else '')+'? Y confirms; Esc/B cancels.'
             actions = [{'key': 'y', 'label': 'confirm'}]
-        body = menu('CREW', rows, screen.cursor, detail, 'Esc/B returns  T crew chat')
-        body.update(kind='crew', columns=['Name', 'Health', 'Zone', 'Role'], actions=actions)
+        body = menu('CREW', rows, screen.cursor, detail, 'Esc/B returns'+('  T crew chat' if crew else ''))
+        body.update(kind='crew', columns=['Name', 'Health', 'Zone', 'Role'], actions=actions,
+                    line={'viewer': self.name(pid), 'confirm': bool(screen.confirmation),
+                          'wait': INVITE_SECONDS, 'seconds': GUARD_SECONDS, 'tiles': GUARD_TILES,
+                          'limit': CREW_MAX, 'count': len(roster)})
         return body
 
     def close(self, session: Session) -> None:

@@ -10,7 +10,7 @@
       "id": "pell-drones-done",
       "text": "Kestrel will say they were recalled.",
       "when": [
-        "completed_contract vesper-night-drones"
+        "finished_contract vesper-night-drones"
       ],
       "required": true
     },
@@ -55,12 +55,27 @@
       "required": true
     },
     {
+      "id": "ask-ticket",
+      "text": "I did. They sent the ticket back. There's a space for the super to sign to say the hatch is stuck. Guess where they put it.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "pell-default",
       "text": "Kestrel block, Kestrel hatch, Kestrel super. Still stuck. Don't ask me to explain it.",
       "when": [],
       "required": true
     }
   ],
-  "offers": [],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "How do you report a fault?",
+      "hotkey": "t",
+      "ref": "ask-ticket",
+      "asks": "Can't you put in a ticket?",
+      "when": []
+    }
+  ],
   "barks": []
 }

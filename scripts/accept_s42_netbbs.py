@@ -17,7 +17,7 @@ import traceback
 from typing import Any
 
 from accept_s10_netbbs import NativeProbe, wait
-from acceptance_place import place
+from acceptance_place import place, walk_away_step
 from acceptance_settle import settled as settle
 from accept_s38_netbbs import enter_row
 from karst41.layout import compute
@@ -68,8 +68,12 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         hint = caller.caller.screen.screen_text().splitlines()[compute(width, height).hint.y]
         assert 'Choose an action; move or Esc/B leaves' in hint, hint
         await save('talk-hint')
-        await caller.caller.write(b'\x1b[D')
-        await wait(lambda: caller.avatar.actor.position == (9, 10))
+        # A second regular can be standing immediately west (#395).
+        # Keep the crowd and require one key to both leave and move.
+        assert caller.avatar.actor.position == (10, 10) and caller.session.id in core.dialogue.menus
+        arrow, destination = walk_away_step(zone, caller.avatar.actor)
+        await caller.caller.write(arrow)
+        await wait(lambda: caller.avatar.actor.position == destination)
         assert caller.session.id not in core.dialogue.menus
         # #255: the settle can hold before the post-move view is sent (the old
         # talk page is acknowledged and whole), so wait for the street frame
@@ -136,6 +140,7 @@ async def accept(root: Path, python: Path, size: tuple[int, int], tier: str, sho
         assert not probe.errors and probe.service.failure is None
         (root/'s42-results.json').write_text(json.dumps({'passed': True, 'head': head,
             'transport': 'NetBBS Telnet -> registered native stdio', 'captures': rows,
+            'walk_away': {'key_hex': arrow.hex(), 'from': [10, 10], 'to': destination},
             'shot': {'health_before': health, 'health_after': regular.health,
                      'target': regular.target, 'state': regular.behaviour['state']},
             'covered_shot': {'template': covered.behaviour['template'],

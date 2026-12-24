@@ -1,0 +1,883 @@
+{
+  "tag": "experiment/first-play-01",
+  "commit": "92726e9da443586620a81e9e630c5b54697b029f",
+  "netbbs": "dcf24747",
+  "note": "Independent private Windows runs. No change to either game or native door. First two traffic runs time the BBS writes in memory.",
+  "fixed_delays": {
+    "lines": [
+      "Chalk core-tram-hub (22, 23)",
+      "probe-0-0ms bracket gap ms 0.022 move (22, 23) (22, 23) chat False",
+      "probe-1-80ms bracket gap ms 82.68 move (22, 23) (23, 23) chat False",
+      "probe-2-360ms bracket gap ms 362.579 move (22, 23) (22, 23) chat True",
+      "probe-3-0ms bracket gap ms 0.103 move (22, 23) (23, 23) chat False",
+      "probe-4-120ms bracket gap ms 107.66 move (22, 23) (23, 23) chat False",
+      "probe-5-440ms bracket gap ms 431.013 move (22, 23) (22, 23) chat True",
+      "probe-6-0ms bracket gap ms 0.11 move (22, 23) (23, 23) chat False"
+    ],
+    "stats": {
+      "pumps": 1,
+      "setup_ms": [
+        288.589,
+        279.791
+      ],
+      "arrows": {
+        "admit": {
+          "count": 246,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 0.103,
+            "p95": 0.242,
+            "p99": 0.426,
+            "p100": 0.69
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.132,
+            "p95": 0.278,
+            "p99": 0.457,
+            "p100": 0.744
+          },
+          "slow": []
+        },
+        "probe-0-0ms": {
+          "count": 1,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 0.022,
+            "p95": 0.022,
+            "p99": 0.022,
+            "p100": 0.022
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.065,
+            "p95": 0.065,
+            "p99": 0.065,
+            "p100": 0.065
+          },
+          "slow": []
+        },
+        "probe-1-80ms": {
+          "count": 1,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 82.68,
+            "p95": 82.68,
+            "p99": 82.68,
+            "p100": 82.68
+          },
+          "esc_to_letter_ms": {
+            "p50": 82.703,
+            "p95": 82.703,
+            "p99": 82.703,
+            "p100": 82.703
+          },
+          "slow": []
+        },
+        "reset": {
+          "count": 4,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 0.127,
+            "p95": 0.226,
+            "p99": 0.226,
+            "p100": 0.226
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.163,
+            "p95": 0.255,
+            "p99": 0.255,
+            "p100": 0.255
+          },
+          "slow": []
+        },
+        "probe-2-360ms": {
+          "count": 1,
+          "over_200_ms": 1,
+          "esc_to_bracket_ms": {
+            "p50": 362.579,
+            "p95": 362.579,
+            "p99": 362.579,
+            "p100": 362.579
+          },
+          "esc_to_letter_ms": {
+            "p50": 362.683,
+            "p95": 362.683,
+            "p99": 362.683,
+            "p100": 362.683
+          },
+          "slow": [
+            {
+              "seat": 1,
+              "gap_ms": 362.579,
+              "during_test_account_setup": false
+            }
+          ]
+        },
+        "probe-3-0ms": {
+          "count": 1,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 0.103,
+            "p95": 0.103,
+            "p99": 0.103,
+            "p100": 0.103
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.132,
+            "p95": 0.132,
+            "p99": 0.132,
+            "p100": 0.132
+          },
+          "slow": []
+        },
+        "probe-4-120ms": {
+          "count": 1,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 107.66,
+            "p95": 107.66,
+            "p99": 107.66,
+            "p100": 107.66
+          },
+          "esc_to_letter_ms": {
+            "p50": 107.756,
+            "p95": 107.756,
+            "p99": 107.756,
+            "p100": 107.756
+          },
+          "slow": [
+            {
+              "seat": 1,
+              "gap_ms": 107.66,
+              "during_test_account_setup": false
+            }
+          ]
+        },
+        "probe-5-440ms": {
+          "count": 1,
+          "over_200_ms": 1,
+          "esc_to_bracket_ms": {
+            "p50": 431.013,
+            "p95": 431.013,
+            "p99": 431.013,
+            "p100": 431.013
+          },
+          "esc_to_letter_ms": {
+            "p50": 431.036,
+            "p95": 431.036,
+            "p99": 431.036,
+            "p100": 431.036
+          },
+          "slow": [
+            {
+              "seat": 1,
+              "gap_ms": 431.013,
+              "during_test_account_setup": false
+            }
+          ]
+        },
+        "probe-6-0ms": {
+          "count": 1,
+          "over_200_ms": 0,
+          "esc_to_bracket_ms": {
+            "p50": 0.11,
+            "p95": 0.11,
+            "p99": 0.11,
+            "p100": 0.11
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.138,
+            "p95": 0.138,
+            "p99": 0.138,
+            "p100": 0.138
+          },
+          "slow": []
+        }
+      }
+    }
+  },
+  "traced": [
+    {
+      "restart_matches": true,
+      "live_replay": false,
+      "windows": [
+        {
+          "callers": 5,
+          "seconds": 85.08,
+          "steps": 851,
+          "tick_ms": {
+            "p50": 14.448,
+            "p95": 20.95,
+            "p99": 28.583,
+            "p100": 34.389
+          },
+          "interval_ms": {
+            "p50": 94.389,
+            "p95": 110.896,
+            "p99": 130.164,
+            "p100": 167.875
+          },
+          "tick_jumps": {
+            "1": 850
+          },
+          "steps_over_40_ms": 0,
+          "paused_ticks": 0,
+          "visits": [
+            {
+              "name": "Chalk",
+              "zone": "core-tram-hub",
+              "tier": "16",
+              "keys": 156,
+              "position_changes": 93,
+              "views": 333,
+              "bytes": 123646
+            },
+            {
+              "name": "Nutmeg",
+              "zone": "core-plaza",
+              "tier": "truecolor",
+              "keys": 35,
+              "position_changes": 0,
+              "views": 68,
+              "bytes": 452940
+            },
+            {
+              "name": "Rivet",
+              "zone": "terraces-blocks",
+              "tier": "256",
+              "keys": 78,
+              "position_changes": 12,
+              "views": 225,
+              "bytes": 116385
+            },
+            {
+              "name": "Carnet",
+              "zone": "vatside-clinics",
+              "tier": "16",
+              "keys": 36,
+              "position_changes": 0,
+              "views": 243,
+              "bytes": 130972
+            },
+            {
+              "name": "Stitch",
+              "zone": "vatside-wake-hall",
+              "tier": "truecolor",
+              "keys": 36,
+              "position_changes": 0,
+              "views": 47,
+              "bytes": 372889
+            }
+          ]
+        },
+        {
+          "callers": 8,
+          "seconds": 85.28,
+          "steps": 853,
+          "tick_ms": {
+            "p50": 23.374,
+            "p95": 35.076,
+            "p99": 42.24,
+            "p100": 56.543
+          },
+          "interval_ms": {
+            "p50": 94.681,
+            "p95": 111.954,
+            "p99": 145.094,
+            "p100": 179.083
+          },
+          "tick_jumps": {
+            "1": 852
+          },
+          "steps_over_40_ms": 14,
+          "paused_ticks": 0,
+          "visits": [
+            {
+              "name": "Chalk",
+              "zone": "core-tram-hub",
+              "tier": "16",
+              "keys": 155,
+              "position_changes": 124,
+              "views": 332,
+              "bytes": 122228
+            },
+            {
+              "name": "Nutmeg",
+              "zone": "core-plaza",
+              "tier": "truecolor",
+              "keys": 35,
+              "position_changes": 0,
+              "views": 66,
+              "bytes": 441311
+            },
+            {
+              "name": "Rivet",
+              "zone": "terraces-blocks",
+              "tier": "256",
+              "keys": 78,
+              "position_changes": 48,
+              "views": 117,
+              "bytes": 224897
+            },
+            {
+              "name": "Carnet",
+              "zone": "vatside-clinics",
+              "tier": "16",
+              "keys": 36,
+              "position_changes": 19,
+              "views": 106,
+              "bytes": 63549
+            },
+            {
+              "name": "Stitch",
+              "zone": "vatside-wake-hall",
+              "tier": "truecolor",
+              "keys": 36,
+              "position_changes": 0,
+              "views": 47,
+              "bytes": 373840
+            },
+            {
+              "name": "Reel",
+              "zone": "sodium-tin-halo",
+              "tier": "256",
+              "keys": 36,
+              "position_changes": 0,
+              "views": 47,
+              "bytes": 185154
+            },
+            {
+              "name": "Plait",
+              "zone": "core-precinct",
+              "tier": "16",
+              "keys": 119,
+              "position_changes": 99,
+              "views": 123,
+              "bytes": 72525
+            },
+            {
+              "name": "Cobalt",
+              "zone": "sodium-row",
+              "tier": "truecolor",
+              "keys": 157,
+              "position_changes": 83,
+              "views": 241,
+              "bytes": 834186
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "pumps": 8,
+        "setup_ms": [
+          277.424,
+          248.318,
+          288.591,
+          250.972,
+          267.692,
+          317.049,
+          245.318,
+          246.77,
+          246.831
+        ],
+        "arrows": {
+          "admit5": {
+            "count": 695,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.095,
+              "p95": 0.155,
+              "p99": 0.407,
+              "p100": 1.928
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.122,
+              "p95": 0.2,
+              "p99": 0.545,
+              "p100": 1.963
+            },
+            "slow": []
+          },
+          "active5": {
+            "count": 205,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.098,
+              "p95": 0.164,
+              "p99": 0.342,
+              "p100": 0.731
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.128,
+              "p95": 0.208,
+              "p99": 0.391,
+              "p100": 0.769
+            },
+            "slow": []
+          },
+          "admit8": {
+            "count": 711,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.083,
+              "p95": 0.148,
+              "p99": 0.319,
+              "p100": 0.496
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.11,
+              "p95": 0.183,
+              "p99": 0.362,
+              "p100": 0.538
+            },
+            "slow": []
+          },
+          "active8": {
+            "count": 448,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.1,
+              "p95": 0.19,
+              "p99": 0.354,
+              "p100": 1.362
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.129,
+              "p95": 0.227,
+              "p99": 0.394,
+              "p100": 1.403
+            },
+            "slow": []
+          }
+        }
+      }
+    },
+    {
+      "restart_matches": true,
+      "live_replay": false,
+      "windows": [
+        {
+          "callers": 5,
+          "seconds": 240.03,
+          "steps": 2400,
+          "tick_ms": {
+            "p50": 14.945,
+            "p95": 22.544,
+            "p99": 28.894,
+            "p100": 38.817
+          },
+          "interval_ms": {
+            "p50": 94.608,
+            "p95": 110.863,
+            "p99": 143.625,
+            "p100": 178.758
+          },
+          "tick_jumps": {
+            "1": 2399
+          },
+          "steps_over_40_ms": 0,
+          "paused_ticks": 0,
+          "visits": [
+            {
+              "name": "Chalk",
+              "zone": "core-tram-hub",
+              "tier": "16",
+              "keys": 431,
+              "position_changes": 287,
+              "views": 864,
+              "bytes": 333589
+            },
+            {
+              "name": "Nutmeg",
+              "zone": "core-plaza",
+              "tier": "truecolor",
+              "keys": 99,
+              "position_changes": 24,
+              "views": 162,
+              "bytes": 1412603
+            },
+            {
+              "name": "Rivet",
+              "zone": "terraces-blocks",
+              "tier": "256",
+              "keys": 229,
+              "position_changes": 24,
+              "views": 664,
+              "bytes": 280483
+            },
+            {
+              "name": "Carnet",
+              "zone": "vatside-clinics",
+              "tier": "16",
+              "keys": 102,
+              "position_changes": 0,
+              "views": 688,
+              "bytes": 379775
+            },
+            {
+              "name": "Stitch",
+              "zone": "vatside-wake-hall",
+              "tier": "truecolor",
+              "keys": 102,
+              "position_changes": 0,
+              "views": 132,
+              "bytes": 1075406
+            }
+          ]
+        },
+        {
+          "callers": 8,
+          "seconds": 240.26,
+          "steps": 2403,
+          "tick_ms": {
+            "p50": 23.693,
+            "p95": 34.994,
+            "p99": 44.201,
+            "p100": 64.588
+          },
+          "interval_ms": {
+            "p50": 94.646,
+            "p95": 111.414,
+            "p99": 147.165,
+            "p100": 190.73
+          },
+          "tick_jumps": {
+            "1": 2402
+          },
+          "steps_over_40_ms": 52,
+          "paused_ticks": 0,
+          "visits": [
+            {
+              "name": "Chalk",
+              "zone": "core-tram-hub",
+              "tier": "16",
+              "keys": 431,
+              "position_changes": 275,
+              "views": 875,
+              "bytes": 336844
+            },
+            {
+              "name": "Nutmeg",
+              "zone": "core-plaza",
+              "tier": "truecolor",
+              "keys": 99,
+              "position_changes": 24,
+              "views": 164,
+              "bytes": 1401961
+            },
+            {
+              "name": "Rivet",
+              "zone": "terraces-blocks",
+              "tier": "256",
+              "keys": 229,
+              "position_changes": 34,
+              "views": 545,
+              "bytes": 337795
+            },
+            {
+              "name": "Carnet",
+              "zone": "vatside-clinics",
+              "tier": "16",
+              "keys": 102,
+              "position_changes": 0,
+              "views": 698,
+              "bytes": 379491
+            },
+            {
+              "name": "Stitch",
+              "zone": "vatside-wake-hall",
+              "tier": "truecolor",
+              "keys": 101,
+              "position_changes": 0,
+              "views": 131,
+              "bytes": 1090314
+            },
+            {
+              "name": "Reel",
+              "zone": "sodium-tin-halo",
+              "tier": "256",
+              "keys": 105,
+              "position_changes": 0,
+              "views": 78,
+              "bytes": 520853
+            },
+            {
+              "name": "Plait",
+              "zone": "core-precinct",
+              "tier": "16",
+              "keys": 330,
+              "position_changes": 270,
+              "views": 342,
+              "bytes": 221529
+            },
+            {
+              "name": "Cobalt",
+              "zone": "sodium-row",
+              "tier": "truecolor",
+              "keys": 448,
+              "position_changes": 128,
+              "views": 388,
+              "bytes": 1608727
+            }
+          ]
+        }
+      ],
+      "trace": {
+        "pumps": 8,
+        "setup_ms": [
+          183.201,
+          212.097,
+          222.416,
+          240.466,
+          229.69,
+          247.873,
+          237.706,
+          158.829,
+          231.481
+        ],
+        "arrows": {
+          "admit5": {
+            "count": 694,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.097,
+              "p95": 0.16,
+              "p99": 0.52,
+              "p100": 1.064
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.126,
+              "p95": 0.205,
+              "p99": 0.589,
+              "p100": 1.111
+            },
+            "slow": []
+          },
+          "active5": {
+            "count": 573,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.102,
+              "p95": 0.216,
+              "p99": 0.41,
+              "p100": 1.341
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.132,
+              "p95": 0.26,
+              "p99": 0.523,
+              "p100": 1.377
+            },
+            "slow": []
+          },
+          "admit8": {
+            "count": 716,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.098,
+              "p95": 0.18,
+              "p99": 0.406,
+              "p100": 1.704
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.127,
+              "p95": 0.225,
+              "p99": 0.458,
+              "p100": 1.74
+            },
+            "slow": []
+          },
+          "active8": {
+            "count": 1258,
+            "over_200_ms": 0,
+            "esc_to_bracket_ms": {
+              "p50": 0.101,
+              "p95": 0.166,
+              "p99": 0.419,
+              "p100": 1.5
+            },
+            "esc_to_letter_ms": {
+              "p50": 0.131,
+              "p95": 0.233,
+              "p99": 0.485,
+              "p100": 1.538
+            },
+            "slow": []
+          }
+        }
+      }
+    }
+  ],
+  "uninstrumented": {
+    "restart_matches": true,
+    "live_replay": false,
+    "windows": [
+      {
+        "callers": 5,
+        "seconds": 85.05,
+        "steps": 849,
+        "tick_ms": {
+          "p50": 21.494,
+          "p95": 33.898,
+          "p99": 44.559,
+          "p100": 58.881
+        },
+        "interval_ms": {
+          "p50": 94.896,
+          "p95": 112.073,
+          "p99": 165.534,
+          "p100": 218.981
+        },
+        "tick_jumps": {
+          "1": 846,
+          "2": 2
+        },
+        "steps_over_40_ms": 15,
+        "paused_ticks": 0,
+        "visits": [
+          {
+            "name": "Chalk",
+            "zone": "core-tram-hub",
+            "tier": "16",
+            "keys": 155,
+            "position_changes": 86,
+            "views": 324,
+            "bytes": 135935
+          },
+          {
+            "name": "Nutmeg",
+            "zone": "core-plaza",
+            "tier": "truecolor",
+            "keys": 35,
+            "position_changes": 0,
+            "views": 66,
+            "bytes": 448009
+          },
+          {
+            "name": "Rivet",
+            "zone": "terraces-blocks",
+            "tier": "256",
+            "keys": 78,
+            "position_changes": 48,
+            "views": 137,
+            "bytes": 257919
+          },
+          {
+            "name": "Carnet",
+            "zone": "vatside-clinics",
+            "tier": "16",
+            "keys": 36,
+            "position_changes": 0,
+            "views": 243,
+            "bytes": 130079
+          },
+          {
+            "name": "Stitch",
+            "zone": "vatside-wake-hall",
+            "tier": "truecolor",
+            "keys": 36,
+            "position_changes": 0,
+            "views": 47,
+            "bytes": 378744
+          }
+        ]
+      },
+      {
+        "callers": 8,
+        "seconds": 85.25,
+        "steps": 851,
+        "tick_ms": {
+          "p50": 29.785,
+          "p95": 52.377,
+          "p99": 67.767,
+          "p100": 82.33
+        },
+        "interval_ms": {
+          "p50": 95.038,
+          "p95": 115.196,
+          "p99": 159.022,
+          "p100": 236.211
+        },
+        "tick_jumps": {
+          "1": 848,
+          "2": 2
+        },
+        "steps_over_40_ms": 151,
+        "paused_ticks": 0,
+        "visits": [
+          {
+            "name": "Chalk",
+            "zone": "core-tram-hub",
+            "tier": "16",
+            "keys": 151,
+            "position_changes": 91,
+            "views": 303,
+            "bytes": 112861
+          },
+          {
+            "name": "Nutmeg",
+            "zone": "core-plaza",
+            "tier": "truecolor",
+            "keys": 35,
+            "position_changes": 0,
+            "views": 61,
+            "bytes": 440718
+          },
+          {
+            "name": "Rivet",
+            "zone": "terraces-blocks",
+            "tier": "256",
+            "keys": 78,
+            "position_changes": 48,
+            "views": 120,
+            "bytes": 215195
+          },
+          {
+            "name": "Carnet",
+            "zone": "vatside-clinics",
+            "tier": "16",
+            "keys": 36,
+            "position_changes": 19,
+            "views": 107,
+            "bytes": 63430
+          },
+          {
+            "name": "Stitch",
+            "zone": "vatside-wake-hall",
+            "tier": "truecolor",
+            "keys": 36,
+            "position_changes": 0,
+            "views": 44,
+            "bytes": 374926
+          },
+          {
+            "name": "Reel",
+            "zone": "sodium-tin-halo",
+            "tier": "256",
+            "keys": 36,
+            "position_changes": 0,
+            "views": 68,
+            "bytes": 191365
+          },
+          {
+            "name": "Plait",
+            "zone": "core-precinct",
+            "tier": "16",
+            "keys": 118,
+            "position_changes": 98,
+            "views": 121,
+            "bytes": 76098
+          },
+          {
+            "name": "Cobalt",
+            "zone": "sodium-row",
+            "tier": "truecolor",
+            "keys": 156,
+            "position_changes": 72,
+            "views": 234,
+            "bytes": 746552
+          }
+        ]
+      }
+    ]
+  }
+}

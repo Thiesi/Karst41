@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "hub-porter",
+  "name": "Kestrel porter",
+  "faction": "kestrel",
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "to-work",
+      "text": "If you're going to Stairwell C, give the hatch a thump for me. There are people under that roof waiting on medicine.",
+      "when": [
+        "has_contract vesper-first-thing"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Up out of the way, please. It's a lung. You'd be surprised how much paper goes with a lung.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "cold",
+      "text": "I get one label. If it's red I carry it to the clinic. Used to be there'd be a name.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ward",
+      "text": "Blue stripe to two. Off the tram, straight up Clinic Row to the far door. You'll smell the soap.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "steps",
+      "text": "My other half. We couldn't get our wedding day off. The drivers played us a waltz on their horns. Right here.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "work",
+      "text": "The clock says ten seconds to the clinic. It takes me longer to lash the box down.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Who's it for?",
+      "hotkey": "d",
+      "ref": "cold",
+      "asks": "Who's it for?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Which way to Wake Hall?",
+      "hotkey": "w",
+      "ref": "ward",
+      "asks": "Which way to Wake Hall?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Meet someone here?",
+      "hotkey": "m",
+      "ref": "steps",
+      "asks": "Who do you meet on the Plaza steps?",
+      "when": []
+    }
+  ],
+  "barks": [
+    {
+      "text": "Mind the corners. Cold freight.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Coming through. Please. Thank you.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Boxes first, labels out. I have to be able to read them.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "That one goes to Wake Hall. Yes, all of it.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "There's a notch in the rail here. Lift on three.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

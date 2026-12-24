@@ -1,0 +1,258 @@
+{
+  "game": "92726e9da443586620a81e9e630c5b54697b029f",
+  "test_checkout": "d6704225d56573ff972dfbd2a4aa6922e8fddf52",
+  "netbbs": "dcf24747",
+  "python": "3.12.10",
+  "platform": "Windows",
+  "operation": "scripts/check_connected_market.py",
+  "note": "Each entry uses a separate private node. Seat numbers for timing start at one. Buyer and escrow indices in the sale result start at zero. Only the test process observed the local input pipes.",
+  "five": {
+    "setup": "during_arrivals",
+    "result": {
+      "winner": 1,
+      "writes_ms": 0.691,
+      "confirmations_by_interval": [
+        4
+      ],
+      "visible": [
+        [
+          "seller"
+        ],
+        [
+          "winner"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "changed"
+        ],
+        [
+          "escrow",
+          "changed"
+        ]
+      ],
+      "seats": 5,
+      "restart_matches": true,
+      "escrow_seat": 4,
+      "escrow": 60,
+      "debit": 100,
+      "credit": 95,
+      "fee": 5,
+      "collected": true,
+      "dropped_on_collection": false
+    }
+  },
+  "eight": [
+    {
+      "setup": "during_arrivals",
+      "result": "halted in the Hall on approach to the record, before sale",
+      "reason": "unexpected chat prompt",
+      "measurements": null
+    },
+    {
+      "setup": "during_arrivals",
+      "result": "halted on Clinic Row, before sale",
+      "reason": "unexpected chat prompt",
+      "seats": [
+        1,
+        2
+      ],
+      "measurements": {
+        "registration_ms": [
+          447.579,
+          356.484,
+          318.285,
+          320.162,
+          407.641,
+          328.015,
+          355.016,
+          407.402,
+          566.851
+        ],
+        "native_doors_including_returns": 8,
+        "queue": {
+          "arrows": 244,
+          "esc_to_bracket_ms": {
+            "p50": 0.099,
+            "p95": 0.442,
+            "p99": 2.424,
+            "p100": 3.55
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.13,
+            "p95": 0.673,
+            "p99": 2.478,
+            "p100": 3.606
+          }
+        },
+        "pipe": null
+      }
+    },
+    {
+      "setup": "during_arrivals",
+      "result": "halted in the Hall, before sale",
+      "reason": "unexpected chat prompt",
+      "seats": [
+        7
+      ],
+      "last_arrow": {
+        "seat": 7,
+        "age_ms_at_observation": 601.27,
+        "esc_to_bracket_ms_in_queue": 0.118,
+        "esc_to_final_ms_in_queue": 0.146,
+        "esc_to_bracket_ms_at_pipe": 222.504,
+        "next_registration_finished_ms_before_observation": 380.1,
+        "next_registration_took_ms": 220.741,
+        "visible_empty_prompt": true
+      },
+      "measurements": {
+        "registration_ms": [
+          244.933,
+          221.491,
+          257.029,
+          275.687,
+          249.478,
+          244.306,
+          237.42,
+          254.82,
+          220.741
+        ],
+        "native_doors_including_returns": 8,
+        "queue": {
+          "arrows": 221,
+          "esc_to_bracket_ms": {
+            "p50": 0.11,
+            "p95": 0.283,
+            "p99": 0.616,
+            "p100": 1.892
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.139,
+            "p95": 0.319,
+            "p99": 0.65,
+            "p100": 1.924
+          }
+        },
+        "pipe": {
+          "arrows": 221,
+          "esc_to_bracket_ms": {
+            "p50": 1.65,
+            "p95": 38.993,
+            "p99": 75.518,
+            "p100": 222.504
+          },
+          "at_least_200_ms": 1,
+          "at_least_100_ms": [
+            {
+              "seat": 7,
+              "gap_ms": 222.504,
+              "right": true,
+              "account_setup": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "setup": "before_arrivals",
+      "result": {
+        "winner": 1,
+        "writes_ms": 1.063,
+        "confirmations_by_interval": [
+          7
+        ],
+        "visible": [
+          [
+            "seller"
+          ],
+          [
+            "winner"
+          ],
+          [
+            "changed"
+          ],
+          [
+            "changed"
+          ],
+          [
+            "changed"
+          ],
+          [
+            "changed"
+          ],
+          [
+            "changed"
+          ],
+          [
+            "escrow",
+            "changed"
+          ]
+        ],
+        "seats": 8,
+        "restart_matches": true,
+        "escrow_seat": 7,
+        "escrow": 60,
+        "debit": 100,
+        "credit": 95,
+        "fee": 5,
+        "collected": false,
+        "dropped_on_collection": true,
+        "collected_on_return": true
+      },
+      "measurements": {
+        "registration_ms": [
+          240.632,
+          265.517,
+          258.557,
+          238.773,
+          276.266,
+          262.44,
+          239.72,
+          233.936,
+          236.663
+        ],
+        "native_doors_including_returns": 9,
+        "queue": {
+          "arrows": 1494,
+          "esc_to_bracket_ms": {
+            "p50": 0.102,
+            "p95": 0.242,
+            "p99": 0.881,
+            "p100": 2.529
+          },
+          "esc_to_letter_ms": {
+            "p50": 0.13,
+            "p95": 0.303,
+            "p99": 0.967,
+            "p100": 2.562
+          }
+        },
+        "pipe": {
+          "arrows": 1494,
+          "esc_to_bracket_ms": {
+            "p50": 1.964,
+            "p95": 46.709,
+            "p99": 82.793,
+            "p100": 135.386
+          },
+          "at_least_200_ms": 0,
+          "at_least_100_ms": [
+            {
+              "seat": 1,
+              "gap_ms": 113.284,
+              "right": false,
+              "account_setup": false
+            },
+            {
+              "seat": 6,
+              "gap_ms": 135.386,
+              "right": false,
+              "account_setup": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

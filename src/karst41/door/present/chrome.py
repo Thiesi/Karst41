@@ -12,7 +12,7 @@ from typing import Any
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
 from karst41.door.chrome import word_prefix, zone_cut, zone_minimum
 from karst41.door.fit import LOG_PROTECT_EXTRA, blank_above, log_cut, log_window, select_lazy
-from karst41.door.log import wrap as word_wrap
+from karst41.door.log import PREFIXES, wrap as word_wrap
 from karst41.layout import Layout, Rect
 from karst41.pace import pace_seconds
 from karst41.door.present.paint import Paint
@@ -47,6 +47,31 @@ def frame(buffer: CellBuffer, layout: Layout, paint: Paint, safety: str, *,
         buffer.put(divider.x, sep.y, '┴', style)
 
 
+def song(buffer: CellBuffer, layout: Layout, paint: Paint, song: dict[str, Any],
+         caption: int | None = None, *, local: str = '') -> None:
+    """Let the instrument cross the street. Preserve the divider junction,
+    every sight line and the two ends of the safety frame.
+    """
+    y = layout.separator.y if caption is None else caption
+    rose = paint('wire_rose', 'wire_depth')
+    pearl = paint('wire_pearl', 'wire_depth')
+    gold = paint('wire_amber', 'wire_depth')
+    shape = '──▄█▀▀─▄▄█▀─'
+    phase = song['beat'] * 3
+    fields = ((layout.viewport, song['line']), (layout.side, 'CHOIR SURGE'))
+    if caption is not None:
+        fields = ((layout.viewport, local or 'Choir / ' + song['line']),)
+    for area, words in fields:
+        text = ' ' + truncate(words, area.width-(2 if caption else 8)) + ' '
+        gap = (area.width - display_width(text)) // 2
+        buffer.put(area.x+gap, y, text, pearl if area == layout.viewport else gold)
+        for i in range(area.width-gap-display_width(text)):
+            j = (i+phase) % len(shape)
+            if i < gap:
+                buffer.put(area.x+i, y, shape[j], rose if j < 6 else pearl)
+            buffer.put(area.right-i-1, y, shape[j], rose if j < 6 else pearl)
+
+
 def header(buffer: CellBuffer, layout: Layout, paint: Paint, left: list[tuple[str, str]],
            right: list[tuple[str, str]], *, notice: tuple[str, str, float] | None = None) -> None:
     """Terminal UI 2 (S48c3b, #261): drop whole low-priority segments, then
@@ -72,13 +97,16 @@ def header(buffer: CellBuffer, layout: Layout, paint: Paint, left: list[tuple[st
         return display_width(' '.join(text for text, _ in entries))
 
     gap = 2
+    if notice or (right and right[0][1] == 'panel_label'):
+        fixed = [entry for entry in shown[1:] if not optional(entry)]
+        least = zone_cut(zone, display_width(zone_minimum(zone))) if zone else ''
+        used = width_of([*([(least, '')] if least else []), *fixed])
+        if not notice and used + gap + width_of(right) > area.width:
+            right = right[1:]  # Give up the name before a warning or title.
     if notice:
         # The notice replaces the clock, so the header runs to one frame cell
         # before the corner (#261: 78 inside at 80x24, `─┐` closing it).
         area = Rect(area.x, area.y, layout.width - 2 * area.x, area.height)
-        fixed = [entry for entry in shown[1:] if not optional(entry)]
-        least = zone_cut(zone, display_width(zone_minimum(zone))) if zone else ''
-        used = width_of([*([(least, '')] if least else []), *fixed])
         text = clean_text(notice[0])
         if display_width(text) > area.width - used - gap:
             gap = 1
@@ -119,9 +147,13 @@ def bar(buffer: CellBuffer, paint: Paint, x: int, y: int, label: str, value: flo
     """UI 2.4: ten full/half/empty cells and a number."""
     buffer.put(x, y, label.ljust(4), paint('panel_label'))
     filled = max(0.0, min(1.0, value / max(1, maximum))) * width
-    for i in range(width):
-        glyph = '█' if i < int(filled) else '▌' if i < filled else '░'
-        buffer.put(x + 4 + i, y, glyph, paint(role if i < filled else 'bar_empty'))
+    lit = int(filled)
+    tail = '▌' if lit < filled else ''
+    if lit or tail:
+        buffer.put(x + 4, y, '█'*lit + tail, paint(role))
+    empty = width - lit - len(tail)
+    if empty:
+        buffer.put(x + 4 + lit + len(tail), y, '░'*empty, paint('bar_empty'))
     buffer.put(x + 5 + width, y, digits, paint('panel_text'))
 
 
@@ -141,6 +173,14 @@ class LogEntry:
     """The `_seq` of each raw line it stands for, so the door can tell which were drawn whole."""
     receipt: bool = False
     """A job's receipt, as the server declared it (terminal UI 2.5, #316 G1)."""
+    channel: str = ''
+    label: str = ''
+
+    @property
+    def address(self) -> str:
+        if self.channel in ('say', 'shout', 'whisper', 'crew', 'faction'):
+            return '[' + PREFIXES.get(self.channel, self.channel) + '] '
+        return ''
 
     @property
     def shown(self) -> str:
@@ -180,19 +220,23 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             kind = 'system'
         text, at = clean_text(str(line.get('text', ''))), seconds(line)
         who, role = str(line.get('speaker', '')), str(line.get('speaker_role', 'log_speaker'))
+        channel = str(line.get('channel', '')) if kind == 'speech' else ''
         arrived = float(line.get('_arrived', -1e30))
-        same = next((entry for entry in reversed(out)
-                     if at is not None and entry.at is not None and 0 <= at - entry.at <= COALESCE_SECONDS
-                     and (entry.kind, entry.text, entry.speaker, entry.speaker_role) == (kind, text, who, role)), None)
-        if same:
-            same.count += 1
-            same.lines.extend(_seq(line))
-            same.at, same.arrived = at, arrived
+        # #392. A repeat belongs here, never before a later conversation,
+        # job receipt or shot. Scripted beats always have their own row.
+        prev = out[-1] if out else None
+        script = str(line.get('script') or '')
+        receipt = bool(line.get('receipt')) and kind == 'place'
+        if (prev and not script and not prev.script and at is not None and prev.at is not None
+                and 0 <= at - prev.at <= COALESCE_SECONDS
+                and (prev.kind, prev.text, prev.speaker, prev.speaker_role, prev.receipt, prev.channel)
+                == (kind, text, who, role, receipt, channel)):
+            prev.count += 1
+            prev.lines.extend(_seq(line))
+            prev.at, prev.arrived = at, arrived
             continue
         match = re.fullmatch(r'You gain (\d+) XP\.?', text) if kind == 'reward' else None
         xp = int(match[1]) if match else None
-        prev = out[-1] if out else None
-        script = str(line.get('script') or '')
         if prev and kind == prev.kind == 'reward' and not script and not prev.script and at is not None and prev.at is not None and 0 <= at - prev.at <= REWARD_SECONDS:
             if xp is not None and prev.xp is not None:
                 prev.xp = prev.xp * prev.count + xp
@@ -204,20 +248,40 @@ def digest(lines: list[dict[str, Any]]) -> list[LogEntry]:
             prev.lines.extend(_seq(line))
             continue
         out.append(LogEntry(str(kind), text, at, arrived, who, role, xp=xp, script=script, lines=_seq(line),
-                            receipt=bool(line.get('receipt')) and kind == 'place'))
+                            receipt=receipt, channel=channel, label=line.get('role', '')))
     return out
 
 
 def _text(entry: LogEntry) -> str:
     text = entry.shown
+    if entry.kind == 'speech' and entry.speaker_role == 'caller':
+        # The server addresses a whisper to two people and writes each
+        # emote for its recipient. Both already have their own grammar.
+        return entry.address + text
     if entry.kind == 'speech' and entry.speaker and not text.startswith(entry.speaker + ': '):
         text = entry.speaker + ': ' + text
     return text
 
 
+def continuation(entries: list[LogEntry], width: int, height: int) -> list[str]:
+    """Recover the lead-in to the last thought under one name (UI 2.5)."""
+    if len(entries) < 2:
+        return []
+    a, b = entries[-2:]
+    beat, dot, _ = a.script.partition('.')
+    if (not dot or not beat or not b.script.startswith(beat + '.') or a.script == b.script
+            or a.kind != 'speech' or b.kind != 'speech' or not a.speaker
+            or a.speaker != b.speaker or a.speaker_role != b.speaker_role):
+        return []
+    words = _text(b).removeprefix(b.speaker + ': ')
+    rows = word_wrap(_text(a) + ' ' + words, width, continuation=0)
+    return rows if len(rows) <= height else []
+
+
 def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
                  now: float, release: float | None = None,
-                 whole: set[int] | None = None, pad: list[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
+                 whole: set[int] | None = None, pad: list[int] | None = None, *,
+                 quoted: set[int] | None = None) -> list[tuple[LogEntry, str, bool]]:
     """P12 rule 5 (#202): whole entries; the newest always shows.
 
     Bounded work (technical review 6808753030): at most the newest
@@ -245,6 +309,13 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         if protected_line(lines[start]):
             found.add((lines[start].get('kind'), lines[start].get('text')))
     entries = digest(lines[start:])
+    if quoted:
+        # Keep the boundary between entries, even if a conversation
+        # separating them has its own space upstairs. No holes in history.
+        if whole is not None:
+            whole.update(quoted)
+        entries = [e for e in entries if not (
+            e.kind in ('speech', 'system') and e.count == len(e.lines) == 1 and e.lines[0] in quoted)]
     wrapped: dict[int, list[str]] = {}
 
     def rows_of(index: int) -> list[str]:
@@ -264,6 +335,14 @@ def visible_rows(lines: list[dict[str, Any]], width: int, height: int,
         return entry.receipt and 0 <= now - entry.arrived < pace_seconds(entry.text)
 
     shown = select_lazy(len(entries), rows_of, protected, height, first=receipt)
+    # No other selected line (especially combat or a receipt) can
+    # yield its place. Don't jump over a line quoted on another panel.
+    if len(shown) == 1 and not quoted and (rows := continuation(entries, width - 2, height)):
+        if whole is not None:
+            whole.update(entries[-2].lines + entries[-1].lines)
+        if pad is not None:
+            pad.append(blank_above(len(rows), height, start > 0 or len(entries) > 2))
+        return [(entries[-1], text, i == 0) for i, text in enumerate(rows)]
     if whole is not None:  # S48c3b: raw lines drawn whole, for the Ctrl-P read-back.
         whole.update(line for index, rows in shown.items() if rows >= len(wrapped[index])
                      for line in entries[index].lines)
@@ -285,18 +364,35 @@ def released(at: float | None, release: float | None) -> bool:
     return release is not None and at is not None and at <= release
 
 
+def attribution(buf: CellBuffer, paint: Paint, x: int, y: int, text: str, prefix: str,
+                label: str, name: str, role: str) -> None:
+    """Colour only complete parts of the delivered and already fitted line."""
+    if not text.startswith(prefix):
+        return
+    if prefix:
+        buf.put(x, y, prefix, paint(label if paint.has(label) else 'panel_label'))
+    if name and text.startswith((prefix + name + ':', prefix + name + ' ')):
+        ink = 'paper_light' if role == 'caller' else role if paint.has(role) else 'log_speaker'
+        buf.put(x + display_width(prefix), y, name, paint(ink, bold=True))
+
+
 def log(buffer: CellBuffer, layout: Layout, paint: Paint, lines: list[dict[str, Any]], now: float,
-        release: float | None = None) -> None:
+        release: float | None = None, *, whole: set[int] | None = None,
+        quoted: set[int] | None = None) -> None:
     area = layout.log
     pad: list[int] = []
-    rows = visible_rows(lines, area.width, area.height, now, release, pad=pad)
+    rows = visible_rows(lines, area.width, area.height, now, release, whole=whole, pad=pad, quoted=quoted)
     for index, (entry, text, first) in enumerate(rows):
         # #256: rows the stop rule leaves blank go above, so the newest line
         # sits on the bottom row next to the hint row.
         y, role = area.y + pad[0] + index, 'log_' + entry.kind
         if first:
             buffer.put(area.x, y, GUTTERS[entry.kind], paint(role, bold=entry.kind == 'danger'))
-        if first and entry.kind == 'speech' and entry.speaker:
+        if first and entry.kind == 'speech' and entry.speaker_role == 'caller':
+            buffer.put(area.x + 2, y, text, paint(role))
+            attribution(buffer, paint, area.x + 2, y, text, entry.address, entry.label,
+                        clean_text(entry.speaker), entry.speaker_role)
+        elif first and entry.kind == 'speech' and entry.speaker:
             speaker = clean_text(entry.speaker)
             if text.startswith(speaker + ': '):
                 text = text[len(speaker) + 2:]

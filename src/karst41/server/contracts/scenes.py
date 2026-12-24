@@ -5,7 +5,7 @@ from dataclasses import asdict
 from typing import Any
 
 from karst41.server.contracts.engine import Fact, Instance, Progress
-from karst41.server.npcs.behaviours import step_toward
+from karst41.server.npcs.behaviours import Route, route_toward
 from karst41.server.npcs.templates import EVALUATION_TICKS, make_actor
 from karst41.server.world.actors import Actor
 
@@ -17,6 +17,20 @@ class Scenes:
     @staticmethod
     def unit(instance: Instance, progress: Progress, index: int) -> str:
         return f'{instance.id}:npc:{progress.stage.id}:{progress.attempt}:{index}'
+
+    def waiting(self, instance: Instance, progress: Progress) -> tuple[int, ...] | None:
+        """Uncollected units, from the crew's saved agreements alone.
+        An empty tuple means head for the desk. No position or sight
+        information about an unseen escort is needed or supplied.
+        """
+        if (progress.stage.verb != 'escort' or not progress.stage.destination
+                or instance.runtime.get('event_plan')):
+            return None
+        roster = {p.player for p in instance.roster} - instance.withdrawn
+        signed = instance.runtime.get('actors', {})
+        return tuple(i for i in range(len(progress.targets))
+                     if (unit := self.unit(instance, progress, i)) not in progress.subjects
+                     and signed.get(unit, {}).get('escort') not in roster)
 
     def checkpoint(self) -> None:
         for actor in self.world.actors.values():
@@ -85,6 +99,13 @@ class Scenes:
                     'contract_stage': progress.stage.id, 'contract_attempt': progress.attempt,
                     'contract_target': asdict(target), 'willing': progress.stage.verb == 'escort',
                     'home': tile, 'leash': start, 'phase': index % EVALUATION_TICKS})
+                destination = progress.stage.destination
+                if destination and destination.zone in self.world.zones:
+                    stop = self.world.zones[destination.zone].objects.get(destination.object)
+                    handover = stop.spec.tile if stop else destination.tile
+                    if handover:
+                        # Only the public counter, never a worker's last position.
+                        actor.behaviour['handover'] = (destination.zone, handover)
                 actor.owner = roster[0] if roster else None
                 actor.health = max(1, int(saved.get('health', actor.health)))
                 actor.shock = float(saved.get('shock', 0))
@@ -124,8 +145,13 @@ class Scenes:
                     if actor.position == exit.tile:
                         tile = self.world.free_tile(exit.target_zone, exit.target_tile, actor)
                         self.world.enter(actor, exit.target_zone, tile)
+                        self.game.npcs.routes.pop(actor.id, None)
                     else:
-                        step_toward(actor, self.world.zones[actor.zone], exit.tile, tick)
+                        # Keep walking after the leader crosses a door. A
+                        # greedy slide can circle the same building forever.
+                        zone = self.world.zones[actor.zone]
+                        route_toward(actor, zone, exit.tile, tick,
+                                     self.game.npcs.routes.setdefault(actor.id, Route()))
             if not destination or destination.zone != actor.zone:
                 continue
             tile = destination.tile

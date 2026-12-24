@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "patient",
+  "name": "Clinic patient",
+  "title": "Clinic Row",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "queue",
+      "text": "No. Other side. The doors are on the alley. If you're new they'll try to sell you something to keep you new.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "alley",
+      "text": "Out here, yes. See the word POCKET when you step inside? That's safe. We sit there when there's shooting.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "cup",
+      "text": "Used to be. If you have an empty one nobody sits too close. They think you might need it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "noise",
+      "text": "Corner by the laundry, past the long blue shelter. The time's on the board. Central, then out to the blocks.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "The hinge in my ankle clicks. Listen. If you tell them it hurts they charge you for a scan.",
+      "when": [
+        "visits_below 1"
+      ],
+      "required": true
+    },
+    {
+      "id": "two",
+      "text": "Give me a second. Left, right. Left. Good. Which one would you say was mine?",
+      "when": [
+        "visits_below 2"
+      ],
+      "required": true
+    },
+    {
+      "id": "three",
+      "text": "Will you read the small print? I have to be able to read it to get the lenses.",
+      "when": [
+        "visits_below 3"
+      ],
+      "required": true
+    },
+    {
+      "id": "surge",
+      "text": "Sounds like a high wire under your feet, doesn't it? You hear that too?",
+      "when": [
+        "event_active choir-surge"
+      ],
+      "required": true
+    },
+    {
+      "id": "four",
+      "text": "I'm staying till I get a pair of slippers my size. Same price whatever they give you.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "ask",
+      "label": "Is this the queue?",
+      "hotkey": "q",
+      "ref": "queue",
+      "asks": "Is this the queue?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Can I get hurt here?",
+      "hotkey": "a",
+      "ref": "alley",
+      "asks": "Can I get hurt here?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Anything in the cups?",
+      "hotkey": "c",
+      "ref": "cup",
+      "asks": "Anything in the cups?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Are the trams running?",
+      "hotkey": "n",
+      "ref": "noise",
+      "asks": "Are the trams running?",
+      "when": []
+    }
+  ],
+  "barks": []
+}

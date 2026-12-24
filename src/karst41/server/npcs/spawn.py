@@ -155,6 +155,8 @@ class Spawners:
                     "phase": sum(aid.encode()) % EVALUATION_TICKS})
                 if sp.posts:
                     actor.behaviour["posted"] = True  # #319: holds its post (engine).
+                    if sp.visits:
+                        actor.behaviour["outings"] = True
                 slot["actor"] = aid
                 self.revision += 1
                 self.world.enter(actor, zone.id, tile)

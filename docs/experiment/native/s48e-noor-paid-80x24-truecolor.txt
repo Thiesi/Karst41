@@ -1,0 +1,24 @@
+╔═CONTRACTS / JOBS═POCKET════════════════════════════════════════════Noor══════╗
+║    ┌─ CONTRACTS / JOBS ──────────────────────────────── 1/6   page 1/1 ─┐    ║
+║    │ Ready  A thing in the Terraces                                     │    ║
+║    │ Slip 1  Mark the service approaches                                │    ║
+║    │                                                                    │    ║
+║    │                                                                    │    ║
+║    │                                                                    │    ║
+║    │   ▄▀▀▀▀▄▀▀▀▀▀▀▀▀▀▀▀                                                │    ║
+║    │  ▄▄▄▄▄  ▄▄▄▄▄  ▄ ▀    Next: Collect from Vesper at the Tin Halo.   │    ║
+║    │  ▀▀▀▀▄ ▀▀▀▀▀▀▀▀▀▀     Your reward: 200 chits; 100 XP;              │    ║
+║    │  ▄▄▄▄▄ ▀▄▄▄▄▄▄▄▄▄▄    +5 with every faction                        │    ║
+║    │          HALO         Signed by Noor alone.                        │    ║
+║    │  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀                                                 │    ║
+║    │   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄                                                │    ║
+║    │                                                                    │    ║
+║    │                                                                    │    ║
+║    │ j notes d done v trade n brief t turn in w withdraw Esc/B back     │    ║
+║    └────────────────────────────────────────────────────────────────────┘    ║
+╟──────────────────────────────────────────────────────────────────────────────╢
+║" Vesper: My parcel's in. See who's on the pay sheet? Work board. Turn it in  ║
+║  there. I want to show you what your name looks like in print.               ║
+║+ Contract settled: 200 chits, 100 XP.                                        ║
+║Contract settled: 200 chits, 100 XP.  Esc/B back  Ctrl-X leave                ║
+╚══════════════════════════════════════════════════════════════════════════════

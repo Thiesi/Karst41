@@ -76,6 +76,57 @@ def reference_visible(actor: Actor, zone: ZoneInstance, radius: int) -> set[Tile
             and not any(zone.opaque(tile) for tile in reference_line(actor.position, (x, y))[1:-1])}
 
 
+def test_game_5_2_walk_sight_matches_every_reference_ray_on_live_obstructions(world: World) -> None:
+    zone = world.zones['core-plaza']
+    actor = Actor('s43:viewer', 'Viewer')
+    door = ObjectState(ObjectSpec('s43-door', (31, 26), 'door'), open=True)
+    zone.objects[door.spec.id] = door
+    zone.doors[door.spec.tile] = door
+    for origin in ((0, 0), (19, 2), (30, 26), (32, 26), (zone.template.width - 1, 21)):
+        actor.x, actor.y = origin
+        for radius in (1, 5, 13, 28, 29):
+            for state in (False, True):
+                assert zone.set_door(door.spec.id, state)
+                assert visible_tiles(actor, zone, radius) == reference_visible(actor, zone, radius)
+
+
+def test_game_5_2_geometry_masks_closed_doors_and_can_unmask_them_again(world: World) -> None:
+    zone = world.zones["vatside-wake-hall"]
+    edge, centre = (0, 4), (7, 5)
+    solid = next(key for key, tile in zone.tiles.items() if tile.opaque)
+    clear = next(key for key, tile in zone.tiles.items() if not tile.opaque)
+    latch = ObjectState(ObjectSpec("test", centre, "door"), open=False)
+    zone.doors[centre] = latch
+    assert {edge, centre} <= zone.barriers()
+    zone.geometry.update({centre: clear, edge: clear})
+    assert {edge, centre}.isdisjoint(zone.barriers())
+    latch.open = True
+    zone.geometry[centre] = solid
+    assert centre in zone.barriers()
+    zone.geometry.clear()
+    assert edge in zone.barriers() and centre not in zone.barriers()
+    assert all((tile in zone.barriers()) == zone.opaque(tile) for tile in (edge, centre))
+
+
+@pytest.mark.parametrize("zone_id", ["core-plaza", "sodium-tin-halo", "terraces-blocks"])
+def test_game_5_2_clipped_rows_match_the_template_and_every_radius(world: World, zone_id: str) -> None:
+    zone = world.zones[zone_id]
+    width, height = zone.template.width, zone.template.height
+    barriers = zone.barriers()
+    for y, row in enumerate(zone.template.grid):
+        for x, key in enumerate(row):
+            door = zone.doors.get((x, y))
+            expected = (door.open is False) if door else zone.tiles[key].opaque
+            assert ((x, y) in barriers) == zone.opaque((x, y)) == expected
+
+    # Exercise both ends of a row, each octant, and widths beyond a machine word.
+    viewer = Actor("local:rows", "Viewer")
+    for r in range(30):
+        viewer.x = (0, width-1, width//2, r)[r % 4]
+        viewer.y = (r*7) % height
+        assert visible_tiles(viewer, zone, r) == reference_visible(viewer, zone, r)
+
+
 def render(actor: Actor, zone: ZoneInstance, content: ContentTree, p: Perception,
            width: int, *, scouted: set[Tile] | None = None) -> dict:
     body = build(actor, zone, p, content, width, 24 if width == 80 else 50,

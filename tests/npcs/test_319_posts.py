@@ -31,7 +31,7 @@ STAGED = {
     'spare-parts-runners': ('npc-row-unmoored-runner', [((73, 5), True), ((71, 9), False)]),
     'card-court-players': ('npc-row-card-player', [((49, 18), True), ((55, 18), True)]),
     'halo-doorstep-1': ('npc-row-halo-doorstep', [((86, 11), False)]),  # #340: side by side, north wall.
-    'halo-doorstep-2': ('npc-row-halo-doorstep', [((87, 11), False)]),
+    'halo-doorstep-2': ('npc-row-roll', [((87, 11), False)]),
     'row-unmoored-lookout': ('npc-row-unmoored-lookout', [((97, 5), False)]),  # #316 G3: by the shutter.
 }
 BARS = {'row-bar-1': ('row-upstairs', 'con_row_amber'), 'row-bar-2': ('row-long-shift', 'con_row_shift'),
@@ -76,7 +76,7 @@ def row(content, *, only_posted: bool = False):
     return game, client
 
 
-def test_319_the_eight_sets_are_staged_on_their_posts(content):
+def test_319_all_the_sets_are_staged_on_their_posts(content):
     spawners = {s.id: s for s in content.zones[ROW].meta.spawners if s.posts}
     assert {sid: (s.npc, [(p.tile, p.seated) for p in s.posts]) for sid, s in spawners.items()} == STAGED
     assert sum(s.count for s in spawners.values()) == 15  # #316 G3 adds the lookout.
@@ -190,7 +190,7 @@ def test_319_a_cover_posing_as_a_posted_crowd_must_share_its_posts(content):
 
 def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
     talkers = {content.npcs[template].dialogue for template, _ in STAGED.values()} - {'row-unmoored-lookout'}  # #316 G3.
-    assert len(talkers) == 8
+    assert len(talkers) == 9 and 'row-roll' in talkers  # The night clerk has a voice of her own.
     for talker in talkers:
         node = content.dialogue[talker]
         conditions = {c.split()[0] for line in node.lines for c in line.when}
@@ -208,8 +208,9 @@ def test_319_the_round_3_lines_carry_the_creative_leads_fixes(content):
     # Owner-approved (#316 7245343043); a talk line for a Wake on the lease,
     # first time asked, ahead of the round-3 wake line (creative lead 7264241905).
     # #316 step 2 (G2): the ask's answer line sits before the greeting.
-    assert [line.id for line in clause.lines] == ['legal', 'lease', 'wake', 'veteran', 'ask-name', 'greeting']
-    assert clause.lines[1].text == lease and clause.lines[1].when == ('is_wake', 'not_signatory', 'visits_below 1')
+    assert [line.id for line in clause.lines] == [
+        'tally', 'legal', 'lease', 'wake', 'veteran', 'ask-name', 'chalk', 'sixty', 'greeting']
+    assert clause.lines[2].text == lease and clause.lines[2].when == ('is_wake', 'not_signatory', 'visits_below 1')
     assert lease not in {b.text for b in clause.barks}
     every = [line.text for t in talkers for line in content.dialogue[t].lines] + [
         b.text for t in talkers for b in content.dialogue[t].barks]

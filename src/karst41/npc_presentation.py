@@ -4,7 +4,7 @@ from karst41.content.schema import NpcTemplate
 
 
 def npc_class(template: NpcTemplate | None, faction: str | None) -> str:
-    if template and template.training:
+    if template and (template.training or template.drone):
         return 'drone'
     if faction == 'wardens':
         return 'warden'

@@ -8,6 +8,14 @@
   "machine_mind": false,
   "lines": [
     {
+      "id": "tally",
+      "text": "Your name's clear. I go over it every time I come up for a drink.",
+      "when": [
+        "told row-clause-regular chalk"
+      ],
+      "required": true
+    },
+    {
       "id": "legal",
       "text": "Day zero. Nobody here owns your lease. Chalk a line for somebody who hasn't made it.",
       "when": [
@@ -49,6 +57,18 @@
       "required": false
     },
     {
+      "id": "chalk",
+      "text": "High up. There. Write it big. If the steam gets at it, one of us will go over it for you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "sixty",
+      "text": "My brother. Day sixty-one. He got a room with a sink that day. I go to his place now to finish the count.",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "The Clause doesn't care who decanted you. It cares who's buying.",
       "when": [],
@@ -62,6 +82,27 @@
       "hotkey": "a",
       "ref": "ask-name",
       "asks": "Why 'the Clause'?",
+      "when": [
+        "not_marked"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Chalk your name",
+      "asks": "Can I put my name up there?",
+      "ref": "chalk",
+      "when": [
+        "not_marked",
+        "not_told row-clause-regular chalk"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "s",
+      "label": "The one at sixty-one?",
+      "asks": "That line stops at sixty-one.",
+      "ref": "sixty",
       "when": [
         "not_marked"
       ]

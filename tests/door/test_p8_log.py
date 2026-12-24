@@ -66,7 +66,7 @@ def flowing(repo_root, info, width, height, tier, presentation):
 def test_p8_bark_and_ambience_with_danger_in_view(repo_root, info, request, width, height, tier, presentation):
     terminal, kinds, danger_at = flowing(repo_root, info, width, height, tier, presentation)
     text = terminal.screen_text()
-    assert DANGER in text and (height < 50 or "A tram goes over" in text)  # 80x24's log is two rows.
+    assert DANGER in text and (height < 50 or "by the rings in your drink." in text)  # 80x24's log is two rows.
     assert any(kind == "speech" for _, kind in kinds) and any(kind == "ambient" for _, kind in kinds)
     # Nothing ambient reaches the caller inside the ten-second hold.
     assert not [s for s, kind in kinds if s > danger_at and kind in ("ambient", "speech")]

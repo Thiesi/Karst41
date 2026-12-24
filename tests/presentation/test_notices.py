@@ -246,3 +246,20 @@ def test_ui_2_5_notice_keeps_existing_back_action_on_every_local_or_server_view(
     term = render(model, 1)
     hint = term.screen_text().splitlines()[model.layout.hint.y]
     assert all(text in hint for text in ('Maintenance soon.', 'Esc/B leaves', 'Ctrl-X leave'))
+
+
+@pytest.mark.parametrize('size', SIZES)
+def test_a_settlement_and_both_exits_fit_before_the_receipt_moves_on(
+        content: Any, size: tuple[int, int]) -> None:
+    model = display(content, *size)
+    back = 'Esc/B returns; the world continues.'
+    receipt = 'Contract settled: 150 chits, 200 XP.'
+    body = {'title': 'Your copy', 'lines': [receipt], 'rows': [], 'hint': back}
+    model.receive(Frame('view', {'rev': 1, 'kind': 'menu', 'body': body}), 0)
+    model.receive(Frame('toast', {'text': receipt, 'kind': 'confirmation', 'role': 'ui_text', 'seconds': 2}), 1)
+    term = render(model, 1)
+    hint = term.screen_text().splitlines()[model.layout.hint.y]
+    assert all(text in hint for text in (receipt, 'Esc/B', 'Ctrl-X leave'))
+    assert (back in hint) == (display_width(receipt+'  '+back+'  Ctrl-X leave') <= model.layout.hint.width)
+    model.update(10, 11)
+    assert 'the world continues.' in render(model, 11, term).screen_text().splitlines()[model.layout.hint.y]

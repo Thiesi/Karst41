@@ -68,8 +68,10 @@ def test_e_beside_the_shelf_logs_what_you_see(game: HeadlessServer) -> None:
 
 
 def test_any_other_object_still_logs_its_name(game: HeadlessServer) -> None:
-    """The fallback is unchanged for everything without a `look`: the Row's ticket tout."""
-    tout = obj(game, 'sodium-row', 'row-ticket-tout').spec
+    """Take the contact off the ticket booth. Its old fallback must still work."""
+    booth = obj(game, 'sodium-row', 'row-ticket-tout')
+    assert booth.spec.params.get('dialogue') == 'row-booth'
+    tout = booth.spec = replace(booth.spec, params={'name': 'Row ticket tout', 'inspect_verb': 'look at'})
     assert 'look' not in tout.params
     caller = None
     for dx, dy in ((1, 0), (0, 1), (0, -1), (1, 1), (1, -1)):
@@ -201,11 +203,11 @@ def test_the_shipped_content_validates(repo_root: Path) -> None:
     assert validate(load_content(repo_root/'src/karst41/content')) == []
 
 
-def test_a_fixture_needs_a_name_and_a_look_and_only_a_fixture_has_one(repo_root: Path) -> None:
+def test_a_fixture_needs_a_name_and_a_look_and_only_a_fixture_or_vat_can_have_one(repo_root: Path) -> None:
     assert 'a fixture needs a name' in broken(repo_root, 'sodium-tin-halo', 'vesper-shelf', params={'look': SHELF})
-    assert ('look belongs on a fixture, and a fixture needs a look'
+    assert ('look belongs on a fixture or vat, and a fixture needs a look'
             in broken(repo_root, 'sodium-tin-halo', 'vesper-shelf', params={'name': 'Shelf'}))
-    assert ('look belongs on a fixture, and a fixture needs a look'
+    assert ('look belongs on a fixture or vat, and a fixture needs a look'
             in broken(repo_root, 'sodium-tin-halo', 'halo-back-room',
                       params={'name': 'Halo back room', 'open': False, 'locked': True, 'look': 'x'}))
     assert 'look must be one line of text' in broken(repo_root, 'sodium-tin-halo', 'vesper-shelf',

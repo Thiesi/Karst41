@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "lat-undercity",
   "district": "Undercity",
+  "theme": "wire_sea",
   "entry": "lat-undercity-c01",
   "layout_size": [
     8,
@@ -19,6 +20,7 @@
         "lat-undercity-c02",
         "lat-undercity-c09"
       ],
+      "badge": "Pump",
       "label": "Pumphouse Panel"
     },
     {
@@ -33,6 +35,7 @@
         "lat-undercity-c03",
         "lat-undercity-c10"
       ],
+      "badge": "Core",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +54,8 @@
         "lat-undercity-c04",
         "lat-undercity-c11"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -69,6 +74,7 @@
         "lat-undercity-c05",
         "lat-undercity-c12"
       ],
+      "badge": "Seam",
       "label": "The Seam",
       "access": "public"
     },
@@ -84,6 +90,8 @@
         "lat-undercity-c06",
         "lat-undercity-c13"
       ],
+      "badge": "Cavern",
+      "stamp": "Cave",
       "label": "Cavern Relay",
       "requirement": "program:key:2"
     },
@@ -99,6 +107,7 @@
         "lat-undercity-c07",
         "lat-undercity-c14"
       ],
+      "badge": "Seal",
       "label": "Outworks Seal Approach",
       "requirement": "program:key:2"
     },
@@ -114,6 +123,8 @@
         "lat-undercity-c08",
         "lat-undercity-c15"
       ],
+      "badge": "PUMPS",
+      "stamp": "PUMP",
       "label": "Pumphouse entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -131,6 +142,8 @@
         "lat-undercity-c07",
         "lat-undercity-c16"
       ],
+      "badge": "WORKS",
+      "stamp": "SEAL",
       "label": "Outworks Seal entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -150,6 +163,8 @@
         "lat-undercity-c01",
         "lat-undercity-c17"
       ],
+      "badge": "DROWNED",
+      "stamp": "SUMP",
       "label": "Drowned entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -169,6 +184,8 @@
         "lat-undercity-c02",
         "lat-undercity-c18"
       ],
+      "badge": "RELAY",
+      "stamp": "RLY",
       "label": "Cavern Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -188,6 +205,8 @@
         "lat-undercity-c03",
         "lat-undercity-c19"
       ],
+      "badge": "CABLE",
+      "stamp": "WIRE",
       "label": "Outworks Relay entrance",
       "requirement": "program:key:2",
       "access": "gated",
@@ -207,6 +226,7 @@
         "lat-undercity-c04",
         "lat-undercity-c20"
       ],
+      "badge": "R12",
       "label": "Signal rack 12",
       "requirement": "program:key:2"
     },
@@ -223,6 +243,7 @@
         "lat-undercity-c05",
         "lat-undercity-c21"
       ],
+      "badge": "R13",
       "label": "Signal rack 13"
     },
     {
@@ -238,6 +259,7 @@
         "lat-undercity-c06",
         "lat-undercity-c22"
       ],
+      "badge": "R14",
       "label": "Signal rack 14"
     },
     {
@@ -253,6 +275,7 @@
         "lat-undercity-c07",
         "lat-undercity-c23"
       ],
+      "badge": "R15",
       "label": "Signal rack 15"
     },
     {
@@ -267,6 +290,7 @@
         "lat-undercity-c08",
         "lat-undercity-c24"
       ],
+      "badge": "R16",
       "label": "Signal rack 16"
     },
     {
@@ -281,6 +305,7 @@
         "lat-undercity-c09",
         "lat-undercity-c25"
       ],
+      "badge": "R17",
       "label": "Signal rack 17"
     },
     {
@@ -296,6 +321,7 @@
         "lat-undercity-c10",
         "lat-undercity-c26"
       ],
+      "badge": "R18",
       "label": "Signal rack 18"
     },
     {
@@ -310,6 +336,7 @@
         "lat-undercity-c20",
         "lat-undercity-c11"
       ],
+      "badge": "R19",
       "label": "Signal rack 19"
     },
     {
@@ -324,6 +351,7 @@
         "lat-undercity-c21",
         "lat-undercity-c12"
       ],
+      "badge": "R20",
       "label": "Signal rack 20"
     },
     {
@@ -338,6 +366,7 @@
         "lat-undercity-c22",
         "lat-undercity-c13"
       ],
+      "badge": "R21",
       "label": "Signal rack 21"
     },
     {
@@ -352,6 +381,7 @@
         "lat-undercity-c23",
         "lat-undercity-c14"
       ],
+      "badge": "R22",
       "label": "Signal rack 22"
     },
     {
@@ -366,6 +396,7 @@
         "lat-undercity-c24",
         "lat-undercity-c15"
       ],
+      "badge": "R23",
       "label": "Signal rack 23"
     },
     {
@@ -379,6 +410,7 @@
         "lat-undercity-c23",
         "lat-undercity-c16"
       ],
+      "badge": "R24",
       "label": "Signal rack 24"
     },
     {
@@ -392,6 +424,7 @@
         "lat-undercity-c26",
         "lat-undercity-c17"
       ],
+      "badge": "R25",
       "label": "Signal rack 25"
     },
     {
@@ -405,6 +438,7 @@
         "lat-undercity-c25",
         "lat-undercity-c18"
       ],
+      "badge": "R26",
       "label": "Signal rack 26"
     }
   ],

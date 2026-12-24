@@ -870,19 +870,19 @@
     },
     "ui_dim": {
       "truecolor": {
-        "default": "#6B7280",
-        "deutan": "#6B7280",
-        "protan": "#6B7280"
+        "default": "#93A8BB",
+        "deutan": "#93A8BB",
+        "protan": "#93A8BB"
       },
       "256": {
-        "default": 243,
-        "deutan": 243,
-        "protan": 243
+        "default": 248,
+        "deutan": 248,
+        "protan": 248
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
       }
     },
     "ui_highlight": {
@@ -1227,14 +1227,14 @@
     },
     "head_district": {
       "truecolor": {
-        "default": "#8A8A8A",
-        "deutan": "#8A8A8A",
-        "protan": "#8A8A8A"
+        "default": "#95B5C9",
+        "deutan": "#95B5C9",
+        "protan": "#95B5C9"
       },
       "256": {
-        "default": 245,
-        "deutan": 245,
-        "protan": 245
+        "default": 110,
+        "deutan": 110,
+        "protan": 110
       },
       "16": {
         "default": 7,
@@ -1312,53 +1312,53 @@
     },
     "key_text": {
       "truecolor": {
-        "default": "#808080",
-        "deutan": "#808080",
-        "protan": "#808080"
+        "default": "#99D9ED",
+        "deutan": "#99D9ED",
+        "protan": "#99D9ED"
       },
       "256": {
-        "default": 244,
-        "deutan": 244,
-        "protan": 244
+        "default": 117,
+        "deutan": 117,
+        "protan": 117
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
       }
     },
     "log_ambient": {
       "truecolor": {
-        "default": "#8A8A8A",
-        "deutan": "#8A8A8A",
-        "protan": "#8A8A8A"
+        "default": "#97B8C0",
+        "deutan": "#97B8C0",
+        "protan": "#97B8C0"
       },
       "256": {
-        "default": 245,
-        "deutan": 245,
-        "protan": 245
-      },
-      "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
-      }
-    },
-    "log_combat": {
-      "truecolor": {
-        "default": "#D0D0D0",
-        "deutan": "#D0D0D0",
-        "protan": "#D0D0D0"
-      },
-      "256": {
-        "default": 252,
-        "deutan": 252,
-        "protan": 252
+        "default": 110,
+        "deutan": 110,
+        "protan": 110
       },
       "16": {
         "default": 7,
         "deutan": 7,
         "protan": 7
+      }
+    },
+    "log_combat": {
+      "truecolor": {
+        "default": "#E7D5CA",
+        "deutan": "#E7D5CA",
+        "protan": "#E7D5CA"
+      },
+      "256": {
+        "default": 253,
+        "deutan": 253,
+        "protan": 253
+      },
+      "16": {
+        "default": 15,
+        "deutan": 15,
+        "protan": 15
       }
     },
     "log_danger": {
@@ -1380,19 +1380,19 @@
     },
     "log_place": {
       "truecolor": {
-        "default": "#D7AF87",
-        "deutan": "#D7AF87",
-        "protan": "#D7AF87"
+        "default": "#FFD68F",
+        "deutan": "#FFD68F",
+        "protan": "#FFD68F"
       },
       "256": {
-        "default": 180,
-        "deutan": 180,
-        "protan": 180
+        "default": 222,
+        "deutan": 222,
+        "protan": 222
       },
       "16": {
-        "default": 7,
-        "deutan": 7,
-        "protan": 7
+        "default": 11,
+        "deutan": 11,
+        "protan": 11
       }
     },
     "log_speaker": {
@@ -1414,14 +1414,14 @@
     },
     "log_speech": {
       "truecolor": {
-        "default": "#DADADA",
-        "deutan": "#DADADA",
-        "protan": "#DADADA"
+        "default": "#F1ECE3",
+        "deutan": "#F1ECE3",
+        "protan": "#F1ECE3"
       },
       "256": {
-        "default": 253,
-        "deutan": 253,
-        "protan": 253
+        "default": 255,
+        "deutan": 255,
+        "protan": 255
       },
       "16": {
         "default": 15,
@@ -1431,60 +1431,60 @@
     },
     "log_system": {
       "truecolor": {
-        "default": "#585858",
-        "deutan": "#585858",
-        "protan": "#585858"
+        "default": "#A7B7C7",
+        "deutan": "#A7B7C7",
+        "protan": "#A7B7C7"
       },
       "256": {
-        "default": 240,
-        "deutan": 240,
-        "protan": 240
+        "default": 249,
+        "deutan": 249,
+        "protan": 249
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
       }
     },
     "panel_dim": {
       "truecolor": {
-        "default": "#6C6C6C",
-        "deutan": "#6C6C6C",
-        "protan": "#6C6C6C"
+        "default": "#8FA0AB",
+        "deutan": "#8FA0AB",
+        "protan": "#8FA0AB"
       },
       "256": {
-        "default": 242,
-        "deutan": 242,
-        "protan": 242
+        "default": 247,
+        "deutan": 247,
+        "protan": 247
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
       }
     },
     "panel_label": {
       "truecolor": {
-        "default": "#808080",
-        "deutan": "#808080",
-        "protan": "#808080"
+        "default": "#93B4C0",
+        "deutan": "#93B4C0",
+        "protan": "#93B4C0"
       },
       "256": {
-        "default": 244,
-        "deutan": 244,
-        "protan": 244
+        "default": 109,
+        "deutan": 109,
+        "protan": 109
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
       }
     },
     "panel_rule": {
       "truecolor": {
-        "default": "#4E4E4E",
-        "deutan": "#4E4E4E",
-        "protan": "#4E4E4E"
+        "default": "#354456",
+        "deutan": "#354456",
+        "protan": "#354456"
       },
       "256": {
         "default": 239,
@@ -1516,14 +1516,14 @@
     },
     "panel_text": {
       "truecolor": {
-        "default": "#D0D0D0",
-        "deutan": "#D0D0D0",
-        "protan": "#D0D0D0"
+        "default": "#DADDE0",
+        "deutan": "#DADDE0",
+        "protan": "#DADDE0"
       },
       "256": {
-        "default": 252,
-        "deutan": 252,
-        "protan": 252
+        "default": 253,
+        "deutan": 253,
+        "protan": 253
       },
       "16": {
         "default": 7,
@@ -1805,19 +1805,19 @@
     },
     "log_reward": {
       "truecolor": {
-        "default": "#6C6C6C",
-        "deutan": "#6C6C6C",
-        "protan": "#6C6C6C"
+        "default": "#89D6B2",
+        "deutan": "#89D6B2",
+        "protan": "#89D6B2"
       },
       "256": {
-        "default": 242,
-        "deutan": 242,
-        "protan": 242
+        "default": 115,
+        "deutan": 115,
+        "protan": 115
       },
       "16": {
-        "default": 8,
-        "deutan": 8,
-        "protan": 8
+        "default": 10,
+        "deutan": 10,
+        "protan": 10
       }
     },
     "hazard_warn": {
@@ -2991,6 +2991,618 @@
         "default": 8,
         "deutan": 8,
         "protan": 8
+      }
+    },
+    "classic_ui_dim": {
+      "truecolor": {
+        "default": "#6B7280",
+        "deutan": "#6B7280",
+        "protan": "#6B7280"
+      },
+      "256": {
+        "default": 243,
+        "deutan": 243,
+        "protan": 243
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "classic_panel_rule": {
+      "truecolor": {
+        "default": "#4E4E4E",
+        "deutan": "#4E4E4E",
+        "protan": "#4E4E4E"
+      },
+      "256": {
+        "default": 239,
+        "deutan": 239,
+        "protan": 239
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "classic_log_speech": {
+      "truecolor": {
+        "default": "#DADADA",
+        "deutan": "#DADADA",
+        "protan": "#DADADA"
+      },
+      "256": {
+        "default": 253,
+        "deutan": 253,
+        "protan": 253
+      },
+      "16": {
+        "default": 15,
+        "deutan": 15,
+        "protan": 15
+      }
+    },
+    "classic_log_reward": {
+      "truecolor": {
+        "default": "#6C6C6C",
+        "deutan": "#6C6C6C",
+        "protan": "#6C6C6C"
+      },
+      "256": {
+        "default": 242,
+        "deutan": 242,
+        "protan": 242
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "ui_paper": {
+      "truecolor": {
+        "default": "#0E141B",
+        "deutan": "#0E141B",
+        "protan": "#0E141B"
+      },
+      "256": {
+        "default": 233,
+        "deutan": 233,
+        "protan": 233
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "paper_light": {
+      "truecolor": {
+        "default": "#FECF80",
+        "deutan": "#FECF80",
+        "protan": "#FECF80"
+      },
+      "256": {
+        "default": 222,
+        "deutan": 222,
+        "protan": 222
+      },
+      "16": {
+        "default": 11,
+        "deutan": 11,
+        "protan": 11
+      }
+    },
+    "brass": {
+      "truecolor": {
+        "default": "#AE7E48",
+        "deutan": "#AE7E48",
+        "protan": "#AE7E48"
+      },
+      "256": {
+        "default": 137,
+        "deutan": 137,
+        "protan": 137
+      },
+      "16": {
+        "default": 3,
+        "deutan": 3,
+        "protan": 3
+      }
+    },
+    "stool": {
+      "truecolor": {
+        "default": "#609197",
+        "deutan": "#609197",
+        "protan": "#609197"
+      },
+      "256": {
+        "default": 66,
+        "deutan": 66,
+        "protan": 66
+      },
+      "16": {
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
+      }
+    },
+    "booth": {
+      "truecolor": {
+        "default": "#975881",
+        "deutan": "#975881",
+        "protan": "#975881"
+      },
+      "256": {
+        "default": 132,
+        "deutan": 132,
+        "protan": 132
+      },
+      "16": {
+        "default": 5,
+        "deutan": 5,
+        "protan": 5
+      }
+    },
+    "chalk": {
+      "truecolor": {
+        "default": "#899998",
+        "deutan": "#899998",
+        "protan": "#899998"
+      },
+      "256": {
+        "default": 246,
+        "deutan": 246,
+        "protan": 246
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
+      }
+    },
+    "guide": {
+      "truecolor": {
+        "default": "#FFD559",
+        "deutan": "#FFD559",
+        "protan": "#FFD559"
+      },
+      "256": {
+        "default": 221,
+        "deutan": 221,
+        "protan": 221
+      },
+      "16": {
+        "default": 11,
+        "deutan": 11,
+        "protan": 11
+      }
+    },
+    "guide_blue": {
+      "truecolor": {
+        "default": "#63CFEE",
+        "deutan": "#63CFEE",
+        "protan": "#63CFEE"
+      },
+      "256": {
+        "default": 81,
+        "deutan": 81,
+        "protan": 81
+      },
+      "16": {
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
+      }
+    },
+    "fibre": {
+      "truecolor": {
+        "default": "#4A6162",
+        "deutan": "#4A6162",
+        "protan": "#4A6162"
+      },
+      "256": {
+        "default": 240,
+        "deutan": 240,
+        "protan": 240
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "road": {
+      "truecolor": {
+        "default": "#636670",
+        "deutan": "#636670",
+        "protan": "#636670"
+      },
+      "256": {
+        "default": 242,
+        "deutan": 242,
+        "protan": 242
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "window_warm": {
+      "truecolor": {
+        "default": "#D3A157",
+        "deutan": "#D3A157",
+        "protan": "#D3A157"
+      },
+      "256": {
+        "default": 179,
+        "deutan": 179,
+        "protan": 179
+      },
+      "16": {
+        "default": 3,
+        "deutan": 3,
+        "protan": 3
+      }
+    },
+    "window_cool": {
+      "truecolor": {
+        "default": "#5DA3AE",
+        "deutan": "#5DA3AE",
+        "protan": "#5DA3AE"
+      },
+      "256": {
+        "default": 73,
+        "deutan": 73,
+        "protan": 73
+      },
+      "16": {
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
+      }
+    },
+    "window_dim": {
+      "truecolor": {
+        "default": "#585376",
+        "deutan": "#585376",
+        "protan": "#585376"
+      },
+      "256": {
+        "default": 60,
+        "deutan": 60,
+        "protan": 60
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "wall_dark": {
+      "truecolor": {
+        "default": "#34323F",
+        "deutan": "#34323F",
+        "protan": "#34323F"
+      },
+      "256": {
+        "default": 237,
+        "deutan": 237,
+        "protan": 237
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "rope": {
+      "truecolor": {
+        "default": "#A27422",
+        "deutan": "#A27422",
+        "protan": "#A27422"
+      },
+      "256": {
+        "default": 136,
+        "deutan": 136,
+        "protan": 136
+      },
+      "16": {
+        "default": 3,
+        "deutan": 3,
+        "protan": 3
+      }
+    },
+    "platform": {
+      "truecolor": {
+        "default": "#1485A4",
+        "deutan": "#1485A4",
+        "protan": "#1485A4"
+      },
+      "256": {
+        "default": 31,
+        "deutan": 31,
+        "protan": 31
+      },
+      "16": {
+        "default": 6,
+        "deutan": 6,
+        "protan": 6
+      }
+    },
+    "letter": {
+      "truecolor": {
+        "default": "#CDDCE2",
+        "deutan": "#CDDCE2",
+        "protan": "#CDDCE2"
+      },
+      "256": {
+        "default": 253,
+        "deutan": 253,
+        "protan": 253
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
+      }
+    },
+    "seat": {
+      "truecolor": {
+        "default": "#847650",
+        "deutan": "#847650",
+        "protan": "#847650"
+      },
+      "256": {
+        "default": 101,
+        "deutan": 101,
+        "protan": 101
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "wire_blue": {
+      "truecolor": {
+        "default": "#63D8FA",
+        "deutan": "#63D8FA",
+        "protan": "#63D8FA"
+      },
+      "256": {
+        "default": 81,
+        "deutan": 81,
+        "protan": 81
+      },
+      "16": {
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
+      }
+    },
+    "wire_pearl": {
+      "truecolor": {
+        "default": "#C6F8FF",
+        "deutan": "#C6F8FF",
+        "protan": "#C6F8FF"
+      },
+      "256": {
+        "default": 159,
+        "deutan": 159,
+        "protan": 159
+      },
+      "16": {
+        "default": 15,
+        "deutan": 15,
+        "protan": 15
+      }
+    },
+    "wire_amber": {
+      "truecolor": {
+        "default": "#FFB86A",
+        "deutan": "#FFB86A",
+        "protan": "#FFB86A"
+      },
+      "256": {
+        "default": 215,
+        "deutan": 215,
+        "protan": 215
+      },
+      "16": {
+        "default": 11,
+        "deutan": 11,
+        "protan": 11
+      }
+    },
+    "wire_rose": {
+      "truecolor": {
+        "default": "#FE8BBA",
+        "deutan": "#FE8BBA",
+        "protan": "#FE8BBA"
+      },
+      "256": {
+        "default": 211,
+        "deutan": 211,
+        "protan": 211
+      },
+      "16": {
+        "default": 13,
+        "deutan": 13,
+        "protan": 13
+      }
+    },
+    "wire_red": {
+      "truecolor": {
+        "default": "#F16D66",
+        "deutan": "#F16D66",
+        "protan": "#F16D66"
+      },
+      "256": {
+        "default": 203,
+        "deutan": 203,
+        "protan": 203
+      },
+      "16": {
+        "default": 9,
+        "deutan": 9,
+        "protan": 9
+      }
+    },
+    "wire_leaf": {
+      "truecolor": {
+        "default": "#91F08C",
+        "deutan": "#91F08C",
+        "protan": "#91F08C"
+      },
+      "256": {
+        "default": 120,
+        "deutan": 120,
+        "protan": 120
+      },
+      "16": {
+        "default": 10,
+        "deutan": 10,
+        "protan": 10
+      }
+    },
+    "wire_ether": {
+      "truecolor": {
+        "default": "#C9A6FF",
+        "deutan": "#C9A6FF",
+        "protan": "#C9A6FF"
+      },
+      "256": {
+        "default": 183,
+        "deutan": 183,
+        "protan": 183
+      },
+      "16": {
+        "default": 13,
+        "deutan": 13,
+        "protan": 13
+      }
+    },
+    "wire_salt": {
+      "truecolor": {
+        "default": "#A9CDE5",
+        "deutan": "#A9CDE5",
+        "protan": "#A9CDE5"
+      },
+      "256": {
+        "default": 153,
+        "deutan": 153,
+        "protan": 153
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
+      }
+    },
+    "wire_sea": {
+      "truecolor": {
+        "default": "#55E8BC",
+        "deutan": "#55E8BC",
+        "protan": "#55E8BC"
+      },
+      "256": {
+        "default": 86,
+        "deutan": 86,
+        "protan": 86
+      },
+      "16": {
+        "default": 14,
+        "deutan": 14,
+        "protan": 14
+      }
+    },
+    "wire_seat": {
+      "truecolor": {
+        "default": "#151D29",
+        "deutan": "#151D29",
+        "protan": "#151D29"
+      },
+      "256": {
+        "default": 234,
+        "deutan": 234,
+        "protan": 234
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_depth": {
+      "truecolor": {
+        "default": "#090E19",
+        "deutan": "#090E19",
+        "protan": "#090E19"
+      },
+      "256": {
+        "default": 232,
+        "deutan": 232,
+        "protan": 232
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_trace": {
+      "truecolor": {
+        "default": "#304757",
+        "deutan": "#304757",
+        "protan": "#304757"
+      },
+      "256": {
+        "default": 239,
+        "deutan": 239,
+        "protan": 239
+      },
+      "16": {
+        "default": 8,
+        "deutan": 8,
+        "protan": 8
+      }
+    },
+    "wire_slot": {
+      "truecolor": {
+        "default": "#17384c",
+        "deutan": "#17384c",
+        "protan": "#17384c"
+      },
+      "256": {
+        "default": 24,
+        "deutan": 24,
+        "protan": 24
+      },
+      "16": {
+        "default": 0,
+        "deutan": 0,
+        "protan": 0
+      }
+    },
+    "wire_shell": {
+      "truecolor": {
+        "default": "#749CB0",
+        "deutan": "#749CB0",
+        "protan": "#749CB0"
+      },
+      "256": {
+        "default": 109,
+        "deutan": 109,
+        "protan": 109
+      },
+      "16": {
+        "default": 7,
+        "deutan": 7,
+        "protan": 7
       }
     }
   }

@@ -6,6 +6,10 @@ the P5 tile drawing. Geometry and focus remain their shared contracts.
 """
 
 import json
+from collections.abc import Iterable
+from dataclasses import replace
+from itertools import compress
+from operator import ne
 from typing import Any
 
 from karst41.door.cells import CellBuffer, clean_text, display_width, truncate
@@ -13,9 +17,11 @@ from karst41.door.chrome import here_label, objective_rows, panel_names, word_pr
 from karst41.door import marks
 from karst41.door.layout import Layout
 from karst41.door.palette import Style
-from karst41.door.present import chrome
+from karst41.door.present import chrome, records, street
+from karst41.door.present.street import lease_row
 from karst41.door.present.places import for_frame
 from karst41.door.present.paint import Paint
+from karst41.layout import Rect
 from karst41.place import CHARTED_GROUND
 
 # Things you can use: one fixed shape and one colour family per kind.
@@ -54,8 +60,32 @@ def origin(body: dict[str, Any], layout: Layout) -> tuple[int, int]:
             area.y + max(0, (area.height - vp['h']) // 2))
 
 
+def _indices(current: tuple[tuple[int, ...], ...], count: int, *,
+             saved: list[int] | None = None, old: tuple[tuple[int, ...], ...] = ()) -> list[int]:
+    """Resolve the same three sources as a fresh draw, only where changed."""
+    row, recall, chart = current
+    columns = range(len(row))
+    selected: Iterable[int]
+    if saved is not None and all(len(a) == len(b) for a, b in zip(old, current, strict=True)):
+        resolved = saved.copy()
+        changed: set[int] = set()
+        for a, b in zip(old, current, strict=True):
+            if a != b:
+                changed.update(compress(columns, map(ne, a, b)))
+        selected = changed
+    else:
+        resolved = [-1] * len(row)
+        selected = columns
+    for x in selected:
+        value = row[x]
+        index = (recall[x] if value == -2 and x < len(recall) and recall[x] >= 0 else
+                 chart[x] if value < 0 and x < len(chart) else value)
+        resolved[x] = index if 0 <= index < count or index == CHARTED_GROUND else -1
+    return resolved
+
+
 def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-            draw_origin: tuple[int, int] | None = None) -> None:
+            draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     """Draw known terrain, optional dressing and currently visible warnings."""
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
@@ -66,22 +96,22 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
     hazards = frozenset(tuple(tile) for hazard in body.get('hazards', []) for tile in hazard.get('tiles', []))
     changed_rows: set[int] | None = None
     reuse_topology = False
+    # Keep value snapshots. Protocol bodies may reuse or mutate lists.
+    rows = tuple((tuple(row), tuple(memory[y]) if y < len(memory) else (),
+                  tuple(charted[y]) if y < len(charted) else ())
+                 for y, row in enumerate(grid))
     if places:
-        geometry = (buffer.width, buffer.height, ox, oy, area.x, area.y, area.width, area.height,
+        geometry = (buffer.width, buffer.height, ox, oy, pitch, area.x, area.y, area.width, area.height,
                     vp['x'], vp['y'], vp['w'], vp['h'])
         if places.terrain_geometry != geometry:
-            places.terrain_buffer = CellBuffer(buffer.width, buffer.height)
+            places.terrain_buffer = CellBuffer(buffer.width, buffer.height, paint.palette.style())
             places.terrain_states.clear()
             places.terrain_rows = ()
             places.terrain_indices.clear()
             places.terrain_ids.clear()
             places.terrain_geometry = geometry
         target = places.terrain_buffer
-        # Keep value snapshots: protocol bodies may reuse or mutate lists.
-        # A row also depends on its two neighbours (roof/wall edges).
-        rows = tuple((tuple(row), tuple(memory[y]) if y < len(memory) else (),
-                      tuple(charted[y]) if y < len(charted) else ())
-                     for y, row in enumerate(grid))
+        # Each wall or roof edge depends on its two neighbouring rows.
         legend_key = json.dumps(legend, sort_keys=True, separators=(',', ':'))
         if places.terrain_legend != legend_key:
             places.terrain_states.clear()
@@ -106,11 +136,11 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             resolved.append(places.terrain_indices[y])
             ids.append(places.terrain_ids[y])
             continue
-        recall = memory[y] if y < len(memory) else []
-        chart = charted[y] if y < len(charted) else []
-        indices = [recall[x] if value == -2 and x < len(recall) and recall[x] >= 0 else
-                   chart[x] if value < 0 and x < len(chart) else value for x, value in enumerate(row)]
-        indices = [index if 0 <= index < len(legend) or index == CHARTED_GROUND else -1 for index in indices]
+        if reuse_topology:
+            indices = _indices(rows[y], len(legend), saved=places.terrain_indices[y],
+                               old=places.terrain_rows[y])
+        else:
+            indices = _indices(rows[y], len(legend))
         resolved.append(indices)
         if reuse_topology and indices == places.terrain_indices[y]:
             ids.append(places.terrain_ids[y])
@@ -132,7 +162,7 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             near_walls, roofs = places.terrain_near_walls, places.terrain_roofs
     else:
         near_walls, roofs = set(), set()
-    reuse_cells = reuse_topology and not topology_rows and places.terrain_hazards == hazards
+    same_warnings = reuse_topology and places.terrain_hazards == hazards
     styles: dict[tuple[int, bool, bool], tuple[str, Style]] = {}
 
     for y, row in enumerate(grid[:vp['h']]):
@@ -140,13 +170,21 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             continue
         if not area.y <= oy + y < area.bottom:
             continue
-        for x, value in enumerate(row[:vp['w']]):
-            if not area.x <= ox + x < area.right:
+        if same_warnings and y not in topology_rows:
+            # When the disclosed ground and its neighbours agree, only
+            # crossing the sight edge can change the cell. Skip unchanged
+            # rows and look for the edge before doing any screen arithmetic.
+            old = places.terrain_rows[y][0]
+            if rows[y][0] == old:
                 continue
-            index = resolved[y][x]
-            if (reuse_cells and index == places.terrain_indices[y][x]
-                    and (value < 0) == (places.terrain_rows[y][0][x] < 0)):
+            columns = (x for x, (a, b) in enumerate(zip(old, row[:vp['w']])) if (a < 0) != (b < 0))
+        else:
+            columns = range(min(len(row), vp['w']))
+        for x in columns:
+            sx = ox + x * pitch
+            if not area.x <= sx < area.right:
                 continue
+            value, index = row[x], resolved[y][x]
             beside_wall = (x,y) in near_walls if places else False
             roof = ((x,y) in roofs if places else index >= 0
                     and legend[index].get('wall', legend[index]['id'] == 'wall')
@@ -160,32 +198,42 @@ def terrain(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pai
             if index < 0 and index != CHARTED_GROUND:
                 if places:
                     # #318 far sign: the server sent only the lettering, so
-                    # it is drawn as remembered text on black, never a wall.
+                    # it is drawn as text on black, never a wall.
                     sign = places.signs.get((vp['x'] + x, vp['y'] + y))
                     if sign is not None:
-                        target.put(ox+x, oy+y, sign[0], paint.known(paint(sign[1], 'ground_black')))
+                        ink = paint(sign[1], 'ground_black')
+                        target.put(sx, oy+y, sign[0].ljust(pitch), ink if places.illustrated else paint.known(ink))
+                    elif awning := places.canopies.get((vp['x'] + x, vp['y'] + y)):
+                        target.put(sx, oy+y, awning.glyph * pitch, awning.style)
                     else:
-                        target.put(ox+x,oy+y,' ')
+                        target.put(sx, oy+y, ' ' * pitch, paint.palette.style())
                 continue
             # Ground-only carries no tile class or rule shape. It also makes
             # no claim about passability for the neighbouring roof test.
             entry = ({'id': ':charted-ground', 'plain': True, 'ground_only': True}
                      if index == CHARTED_GROUND else legend[index])
-            key = index, roof, value < 0
-            if key not in styles:
-                glyph, style = cell(paint, {'id':'floor'} if index == CHARTED_GROUND else entry, roof=roof)
-                styles[key] = glyph, paint.known(style) if value < 0 else style
-            glyph, style = styles[key]
             if places:
                 glyph, style = places.cell(paint, entry, (vp['x'] + x, vp['y'] + y),
                                            roof=roof, beside_wall=beside_wall, live=value >= 0)
+            else:
+                key = index, roof, value < 0
+                if key not in styles:
+                    glyph, style = cell(paint, {'id':'floor'} if index == CHARTED_GROUND else entry, roof=roof)
+                    styles[key] = glyph, paint.known(style) if value < 0 else style
+                glyph, style = styles[key]
             if warned:
                 style = paint('thing_hazard', 'hazard_warn', bold=True, reverse=paint.tier == '16')
             elif value < 0:
                 if (paint.tier == '16' and glyph == '·' and (vp['x'] + x + vp['y'] + y) % 3
                         and not (beside_wall if places else _beside(ids, x, y, opaque))):
                     glyph = ' '
-            target.put(ox + x, oy + y, glyph, style)
+            if pitch == 2:
+                inlay = None
+                if (places and places.inlay and not warned and index >= 0 and entry.get('plain')
+                        and not entry.get('ground_only')):
+                    inlay = places.inlay.get((vp['x'] + x, vp['y'] + y))
+                glyph = inlay or glyph + street.extend(glyph)
+            target.put(sx, oy + y, glyph, style)
     if places:
         buffer.copy_from(target, area.x, area.y, area.width, area.height)
         places.terrain_rows = rows
@@ -209,7 +257,7 @@ def cell(paint: Paint, entry: dict[str, Any], *, roof: bool = False) -> tuple[st
 
 
 def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-           draw_origin: tuple[int, int] | None = None) -> None:
+           draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
     relation = {n['id']: n.get('relation', '~') for n in body.get('nearby', [])}
@@ -219,8 +267,8 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
     def inside(entry: dict[str, Any]) -> tuple[int, int] | None:
         x, y = entry['x'] - vp['x'], entry['y'] - vp['y']
         if (0 <= x < vp['w'] and 0 <= y < vp['h']
-                and area.x <= ox + x < area.right and area.y <= oy + y < area.bottom):
-            return ox + x, oy + y
+                and area.x <= ox + x * pitch < area.right and area.y <= oy + y < area.bottom):
+            return ox + x * pitch, oy + y
         return None
 
     objects = body.get('objects', [])
@@ -254,14 +302,26 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
         self = entry.get('role') == 'player_self'
         glyph = actor_shape(entry)
         jacked = entry.get('jacked', False)
-        role = entry.get('role', 'npc_neutral')
+        role = ('paper_light' if self and entry.get('stance') == 'stealth'
+                else entry.get('role', 'npc_neutral'))
         style = paint(role, bold=True, reverse=self or relation.get(entry['id']) == '!')
         if jacked:
             style = paint.jacked(paint(role))  # Jacked beats hostile/self: never reverse.
         if places:
             theme = places.theme((entry['x'], entry['y']))
             style = paint.on_theme(role, theme, bold=True, reverse=self or relation.get(entry['id']) == '!', jacked=jacked)
+        if (body.get('aim') and not jacked and relation.get(entry['id']) == '!'
+                and entry.get('glyph_id') == 'actor-drone'):
+            # A hostile tool and a caller's Mule share the same shape.
+            style = paint('log_danger', 'ground_black', reverse=True, bold=True)
+        if entry['id'] == body.get('_observe'):
+            style = paint('paper_light', reverse=True, bold=True)
         if entry['id'] == target:
+            if body.get('aim') and not jacked:
+                style = paint('log_danger' if relation.get(target) == '!' else 'key_text',
+                              reverse=True, bold=True)
+            if body.get('aim') and pitch == 2 and at[0] + 1 < area.right:
+                buffer.put(at[0] + 1, at[1], '<', paint('panel_strong', bold=True))
             style = Style(style.fg, style.bg, (*style.attrs, 4), style.tier)
         buffer.put(*at, glyph, style)
     occupied = {(a['x'], a['y']) for a in body.get('actors', [])} | {(o['x'], o['y']) for o in objects}
@@ -277,13 +337,13 @@ def people(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Pain
 
 
 def objective_marks(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
-                    draw_origin: tuple[int, int] | None = None) -> None:
+                    draw_origin: tuple[int, int] | None = None, *, pitch: int = 1) -> None:
     """#334: the objective's marks over everything drawn on the map."""
     area, vp = layout.viewport, body['viewport']
     ox, oy = draw_origin if draw_origin is not None else origin(body, layout)
-    bounds = (max(area.x, ox), max(area.y, oy), min(area.right, ox + vp['w']) - 1, min(area.bottom, oy + vp['h']) - 1)
+    bounds = street.Plan(area, (ox, oy), pitch).bounds(vp)
     marks.draw(buffer, body, (ox, oy), bounds, paint('objective_mark_fg', 'objective_mark'),
-               paint('objective_mark', bold=True))
+               paint('objective_mark', bold=True), pitch=pitch)
 
 
 ACTOR_SHAPES = {'actor-self': '@', 'actor-player': '☺', 'actor-npc': '☻', 'actor-drone': 'τ'}
@@ -308,7 +368,7 @@ THING_WORDS = {"vat": "decant vat", "vendor": "desk, table or counter", "bank": 
                "shutter": "shutter", "exit": "way out", "hazard": "hazard"}
 TILE_WORDS = {"wall": "wall", "door": "door inside a place", "locked-door": "locked door", "exit": "way out",
               "hazard": "hazard", "water": "water"}
-LINE_MARKS = '│─└┐┌┘├┤┬┴┼'  # One legend entry for the whole painted line.
+LINE_MARKS = '│─└┐┌┘├┤┬┴┼║═╚╗╟↓→↑←'  # One legend entry for the whole painted line.
 
 
 def screen_legend(body: dict[str, Any]) -> list[tuple[str, str]]:
@@ -350,6 +410,7 @@ def screen_legend(body: dict[str, Any]) -> list[tuple[str, str]]:
     authored = (body.get('looks') or {}).get('names', {})
     covers = {'cover-1': ('░', 'light cover'), 'cover-2': ('▒', 'cover'), 'cover-3': ('▓', 'heavy cover')}
     marks = {(mark['at'][0] + i, mark['at'][1]): ch for mark in (body.get('looks') or {}).get('marks', [])
+             if mark.get('role', 'paint') in ('paint', 'guide')
              for i, ch in enumerate(mark.get('text', ''))}
     line_glyphs: set[str] = set()
     line_near = 1e9
@@ -401,6 +462,14 @@ def at_hand(body: dict[str, Any]) -> list[str]:
                 shape = THINGS.get(obj.get('kind'), (obj.get('glyph', '■'), ''))[0]
                 if obj.get('state', {}).get('open') is False and obj.get('kind') in ('door', 'gate', 'shutter', 'apartment_door'):
                     shape = '≡'
+            elif ((detail := body.get('street')) and detail.get('sheet')
+                  and detail.get('scene') == focus.get('id')):
+                # The illustrated table has no tile glyph. Its action
+                # lives with the other keys. Opening a HERE section for
+                # it moves the whole list of people and the face below.
+                if body.get('_plan_only') or street.tactical(body):
+                    names.append(f"E {focus['verb']} {focus['label']}")
+                continue
             else:
                 shape = '§' if key == 'jack_focus' else '»' if focus.get('id') in body.get('escape', {}).get('routes', []) else '■'
             names.append(shape + ' ' + str(focus['label']))
@@ -437,16 +506,26 @@ def fit_here(text: str, width: int) -> str:
     return shape + ' ' + here_label(label, max(0, width - display_width(shape) - 1))
 
 
-def lease_row(me: dict[str, Any]) -> str:
-    """Terminal UI 2.4: `on the roll`, then `sig n/90` at grade 5, then `day n/90`.
+def speaker_index(body: dict[str, Any], hand: list[str], actors: dict[str, dict[str, Any]],
+                  others: list[tuple[dict[str, Any], int]]) -> int | None:
+    """One row for the person within reach. Match a public ID and both labels.
 
-    Day n counts from 1 on the day of decant; grades never fall, so `sig`
-    never reverts to `day`.
+    Only on a quiet street, and only if the first HERE row is really
+    that person. Keep callers, objects, combat and targeting unchanged.
     """
-    if me.get('legal_at'):
-        return 'on the roll'
-    day = min(90, int(me.get('lease_days', 0)) + 1)
-    return f"{'sig' if (me.get('grade') or 0) >= 5 else 'day'} {day}/90"
+    focus = body.get('focus') or {}
+    key = focus.get('id')
+    if not hand or key not in body.get('street', {}).get('people', {}) or key not in actors:
+        return None
+    if street.tactical(body) or any(o['id'] == key for o in body.get('objects', ())):
+        return None
+    if hand[0] != actor_shape(actors[key]) + ' ' + str(focus.get('label')):
+        return None
+    for index, (other, count) in enumerate(others):
+        if (count == 1 and other['id'] == key and other.get('name') == focus['label']
+                and not other.get('jacked') and other.get('class') != 'caller'):
+            return index
+    return None
 
 
 def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint) -> None:
@@ -462,10 +541,19 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     vitals = 5 if has_sheet else 4  # 2.4: no Signatory XP row at either size.
     vy = bottom - vitals + 1
     y = top
-    crew = body.get('crew', [])
+    crew = [r for r in body.get('crew', []) if not r.get('self')]
+    crew.sort(key=lambda r: not r.get('beacon'))  # UI 2.4.6 first, even at the floor.
+    route = (crew[0].get('direction') if crew and crew[0].get('beacon') else '')
+    if route in ('here', 'elsewhere'):
+        route = ''
     # UI 2: reserve a target and one crew member before optional nearby rows.
     crew_reserve = 3 if crew else 0
-    target_reserve = 4 if body.get('target') else 2
+    live = bool(body.get('street'))
+    target = body.get('target')
+    aiming = body.get('aim')
+    target_reserve = 4 if target else 0 if live else 2
+    if target and aiming and target.get('warning'):
+        target_reserve += 1
     limit = vy - 1 - crew_reserve - target_reserve
     active = False
 
@@ -486,13 +574,46 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
         section("DANGER", "log_danger")
         line(f"‼ warning {hazard.get('warning', 0):.1f}s", "log_danger", bold=True)
         line("out: " + ", ".join(hazard.get("escape", [])) if hazard.get("escape") else "move off the marked ground", "panel_text")
+    street_data = body.get("street", {})
+    if direction := street_data.get("direction"):
+        section(direction[0], "log_place")
+        for i, words in enumerate(direction[1:]):
+            line(words, "key_text" if not i else "panel_text", bold=not i)
+        if strip := street_data.get('grip'):
+            latest = 'HIT' if strip[-1] == 'H' else 'MISS'
+            line(records.perforations(strip) + '  ' + latest, 'paper_light')
+        elif strip := street_data.get('range_copy'):
+            line('PAPER  ' + records.perforations(strip), 'paper_light', bold=True)
+            line('■ hit   │ miss', 'panel_label')
+        if card := street_data.get("held"):
+            line(card + " card", "log_reward")
+    services = body.get('timetable')
+    if services and (body.get('boarding') or not street.tactical(body)):
+        section("BOARDING" if body.get('boarding') else "NEXT TRAMS", "log_place")
+        for service in (services[:1] if body.get('boarding') else services):
+            seconds = str(service["seconds"]) + 's'
+            stop = str(service["stop"])
+            prefix = service["gate"] + ' ' if service.get('gate') else ''
+            # Keep one line even when 9 seconds becomes 89. Use the
+            # same short form as the sign, never abbreviate mid-word.
+            if service.get('short') and display_width(prefix + stop) + 5 > w:
+                stop = service['short']
+            if display_width(prefix + stop) + len(seconds) + 2 > w:
+                line(prefix + stop, "panel_strong")
+                line(("held  " if service.get("held") else "") + seconds, "log_place")
+            else:
+                space = w - 1 - len(seconds) - display_width(prefix + stop)
+                line(prefix + stop + ' ' * space + seconds, "log_place", bold=service['seconds'] <= 10)
+                if service.get("held"):
+                    line("  signal hold", "panel_label")
     plans = [str(plan["summary"]) for plan in (body.get("event") or {}).get("plans", [])]
     objective = body.get("objective")
-    if plans or objective and layout.wide:
+    in_panel = objective and layout.wide and not street.job_line(body, layout)
+    if plans or in_panel:
         section("NOW")
         for text in plans[:2]:
             line(text, "log_place")
-        if objective and layout.wide:
+        if in_panel:
             # #334: what, where and which way, wrapped at whole words.
             roles = {"label": "panel_strong", "where": "panel_text", "route": "panel_text",
                      "window": "panel_label", "way": "panel_label"}
@@ -501,12 +622,65 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
     # UI 6 (#260): HERE's, TARGET's and the drawn NEARBY rows' names are
     # fitted together once all are known, so a short form never collides.
     names: list[tuple[int, int, str, int, Style, str]] = []  # x, y, name, budget, style, kind
+    nearby = body.get("nearby", [])
+    stealth_key = me.get('stealth_key')
+    actors = {a['id']: a for a in body.get('actors', [])} if nearby or stealth_key else {}
+    here = next((a for a in actors.values() if a.get('role') == 'player_self'), None)
+    others = street.passers(body) if nearby else []
+    suffixes: dict[int, str] = {}
+    # Staff bearings can use the spare cell before the frame. Reserve
+    # the glyph, its two gutters and the two cells for the relation.
+    offsets = street.namesakes(body, others, actors, here, w - 5)
+
+    def neighbour(entry: dict[str, Any], count: int) -> None:
+        nonlocal y
+        actor = actors.get(entry['id'], {})
+        glyph = actor_shape(actor) if actor else '☻'
+        hostile = entry.get("relation") == "!"
+        jacked = entry.get('jacked', False)
+        style = paint(entry.get('role', 'npc_neutral'), bold=True, reverse=hostile and not jacked)
+        if aiming and hostile and actor.get('glyph_id') == 'actor-drone':
+            style = paint('log_danger', 'ground_black', reverse=True, bold=True)
+        if jacked:
+            style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
+        buffer.put(x + 1, y, glyph, style)
+        if count > 1:
+            buffer.put(x, y, str(count), paint('key_text', bold=True))
+        if entry['id'] == body.get('_observe'):
+            buffer.put(x + 2, y, '>', paint('paper_light', bold=True))
+        if aiming and target and entry['id'] == target.get('id'):
+            buffer.put(x + 2, y, '>', paint('key_text', bold=True))
+        if entry.get('speech'):
+            # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
+            buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
+        relation = entry.get('relation', '~')
+        relation = relation if relation in TAGS else '~'
+        suffix = (' jacked' if jacked else '') + ' ' + relation
+        if (aiming and hostile and here and not jacked and actor.get('glyph_id') == 'actor-drone'):
+            # Only a vector between two public cells. Neither the
+            # machine's serial nor its state belongs in this list.
+            dx, dy = actor['x'] - here['x'], actor['y'] - here['y']
+            vector = street.bearing(dx, dy)
+            if display_width(vector) <= 8:
+                suffix = '  ' + vector + suffix
+        elif entry['id'] in offsets:
+            suffix = offsets[entry['id']] + suffix
+        budget = w - (3 if entry['id'] in offsets else 4) - display_width(suffix)
+        names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
+                      paint("log_danger" if hostile else "panel_text"), "name"))
+        suffixes[y] = suffix
+        y += 1
+
     hand = at_hand(body)
     # #211: a focus may author its own panel form, used when its label doesn't fit.
     shorts = {clean_text(str(focus['label'])): clean_text(str(focus['short']))
               for focus in (body.get('focus'), body.get('jack_focus')) if focus and focus.get('short')}
     if hand:
         section("HERE")
+        index = speaker_index(body, hand, actors, others)
+        if active and y < limit and index is not None:
+            neighbour(*others.pop(index))
+            hand = hand[1:]
         for entry in hand:
             if active and y < limit:
                 shape, _, label = clean_text(entry).partition(' ')
@@ -517,12 +691,21 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
                 names.append((x + left, y, label, w - left - 1, paint("panel_text"), "here"))  # One cell of margin.
                 y += 1
     limit += target_reserve
-    target = body.get("target")
-    section("TARGET")
+    if target and aiming:
+        shown = {a['id']: a for a in body.get('actors', [])}
+        other = shown.get(target.get('id'))
+        self = next((a for a in shown.values() if a.get('role') == 'player_self'), None)
+        direction = street.bearing(other['x'] - self['x'], other['y'] - self['y']) if self and other else ''
+        label = target.get('motion') or 'TARGET'
+        gap = '  ' if display_width(label + direction) + 2 <= w - 3 else ' '
+        section(truncate((label + gap + direction).strip(), w - 3),
+                "log_danger" if target.get("warning") or target.get("relation") == "hostile" else "key_text")
+    elif target or not live:
+        section("TARGET")
     if target:
         tag = TAGS.get({"hostile": "!", "allied": "+"}.get(target.get("relation", ""), "~"), "neutral")
         if active and y < limit:
-            names.append((x + 1, y, str(target["name"]), TARGET_NAME_CELLS,
+            names.append((x + 1, y, str(target["name"]), w - 2 if aiming else TARGET_NAME_CELLS,
                           paint(target.get("name_role", "panel_text"), bold=True), "name"))
             y += 1
         if y < limit:
@@ -530,52 +713,84 @@ def panel(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint
             chrome.bar(buffer, paint, x + 1, y, "HP", target.get("hp_percent", target.get("hp_pct", 0)), 100, "bar_hp", health, width=10)
             y += 1
         cover = {0: "open", 1: "light cover", 2: "cover", 3: "heavy cover"}.get(target.get("cover", 0), "cover")
-        line(f"{target['range']:g} m  {cover}  {tag}", "panel_label")
+        if aiming:
+            cover = {0: "open", 1: "light", 2: "cover", 3: "heavy"}.get(target.get("cover", 0), "cover")
+            line(f"{target['range']:g}m  {cover}  {tag}", "panel_text")
+        else:
+            line(f"{target['range']:g} m  {cover}  {tag}", "panel_label")
         if target.get("warning"):
-            line(target["warning"], "log_danger")
-        if me.get("weapon") and me["weapon"] != "None":
+            line(target["warning"], "log_danger", bold=bool(aiming))
+        if not aiming and me.get("weapon") and me["weapon"] != "None":
             line("with " + me["weapon"], "panel_label")
-    else:
+    elif not live:
         line("none   Tab picks", "panel_dim")
-    nearby = body.get("nearby", [])
-    suffixes: dict[int, str] = {}
-    if nearby and y < limit - 2:
+    if route and y < limit:
+        limit -= 1  # Use a NEARBY row, never a warning.
+    if others and y < limit - 2:
         section("NEARBY")
-        actors = {a['id']: a for a in body.get('actors', [])}
-        for entry in nearby:
+        for entry, count in others:
             if y >= limit:
                 break
-            actor = actors.get(entry['id'], {})
-            glyph = actor_shape(actor) if actor else '☻'
-            hostile = entry.get("relation") == "!"
-            jacked = entry.get('jacked', False)
-            style = paint(entry.get('role', 'npc_neutral'), bold=True, reverse=hostile and not jacked)
-            if jacked:
-                style = paint.jacked(paint(entry.get('role', 'npc_neutral')))
-            buffer.put(x + 1, y, glyph, style)
-            if entry.get('speech'):
-                # Terminal UI 2.4 item 5 (#316 batch 3b): news, in the gutter left of the shape.
-                buffer.put(x, y, SPEECH_MARK, paint('log_speech'))
-            relation = entry.get('relation', '~')
-            relation = relation if relation in TAGS else '~'
-            suffix = (' jacked' if jacked else '') + ' ' + relation
-            budget = w - 4 - len(suffix)  # 16 cells beside ` ~`.
-            names.append((x + 3, y, str(entry.get('name', 'Someone')), budget,
-                          paint("log_danger" if hostile else "panel_text"), "name"))
-            suffixes[y] = suffix
-            y += 1
+            neighbour(entry, count)
     fitted = panel_names([row[2] for row in names], [row[3] for row in names], [row[5] for row in names])
     for (nx, ny, _, _, style, _), text in zip(names, fitted):
         buffer.put(nx, ny, text + suffixes.get(ny, ''), style)
     limit = vy - 1
     if crew and y < limit - 1:
-        section("CREW")
+        guard = crew[0].get('guard')
+        signal = ('On guard' if guard == 'ready' else 'Guard ' + guard.split()[0]) if guard else 'G'
+        section("CREW  " + signal, "log_reward" if guard == 'ready' else "panel_label")
         for member in crew:
+            if y > limit - 2:
+                break  # Only whole pairs. G has the rest.
             suffix = f" {member['hp_pct']}%" + (' jacked' if member.get('jacked') else '')
             mark = "♦" if member.get("beacon") else "+" if member.get("leader") else " "
             line(mark + truncate(member["name"], w - 3 - len(suffix)) + suffix, "player_crew")
             line("  " + str(member["zone"]), "panel_label")
-    chrome.rule(buffer, layout, paint, vy - 1)
+            if member.get('beacon') and route:
+                line("→ " + word_prefix(route, w - 3), "key_text")
+    if aiming and y < limit:
+        armed = me.get("weapon") and me["weapon"] != "None" and y < limit - 2
+        spare = limit - 1 - y - (2 if armed else 0)
+        if target and (pose := target.get('pose')) and spare >= 4:
+            # Keep the machine above IN HAND. Leave the weapon, ammunition
+            # and shot clock together, even on the first frame of a retreat.
+            pages = paint.pictures.page(pose, target.get('sheet'))
+            shape = pages.whole(pose, w, spare)
+            if shape:
+                left = x + (w - shape.width) // 2
+                top = y + (spare - shape.height) // 2
+                pages.draw(buffer, pose, Rect(left, top, shape.width, shape.height))
+                y += spare
+        if armed:
+            rounds = aiming.get("rounds")
+            section("IN HAND" + (" / " + truncate(rounds, 4) + " left" if rounds else ""), "key_text")
+            line(me["weapon"], "panel_text")
+        if y < limit:
+            action = aiming["action"]
+            if (outcome := aiming.get("outcome")) and display_width(outcome + '  ' + action) < w:
+                style = paint('log_reward' if outcome == 'Hit' else 'panel_text', bold=True)
+                buffer.put(x + 1, limit - 1, outcome, style)
+                buffer.put(x + 3 + display_width(outcome), limit - 1, action, paint("log_danger", bold=True))
+            else:
+                buffer.put(x + 1, limit - 1, truncate(action, w - 1), paint("log_danger", bold=True))
+    elif live:
+        street.below(buffer, body, layout, paint, y, limit)
+    heat = street.heat_time(me)
+    if stealth_key and here and here.get('stance') == 'stealth':
+        # The stance above the name belongs to the viewer alone. Never
+        # describe them as invisible, even with no visible neighbours.
+        if heat:
+            chrome.rule(buffer, layout, paint, vy - 1)
+            buffer.put(x + 1, vy - 1, 'HEAT ' + heat, paint('log_danger', bold=True))
+            buffer.put(x + w - 8, vy - 1, 'STEALTH', paint('paper_light', bold=True))
+        else:
+            chrome.rule(buffer, layout, paint, vy - 1, 'STEALTH   ' + stealth_key + ' stop', 'paper_light')
+    elif heat:
+        chrome.rule(buffer, layout, paint, vy - 1, 'Wardens ' + heat, 'log_danger')
+    else:
+        offer = stealth_key + ' stealth' if stealth_key and not body.get('boarding') else ''
+        chrome.rule(buffer, layout, paint, vy - 1, offer)
     name = clean_text(str(me.get("name", me.get("handle", ""))))
     room = w - 6  # The grade sits at the right (2.4 item 7).
     # UI 6 (#261): the handle shows whole or not at all; the full handle
@@ -629,9 +844,34 @@ def head(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint,
 
 def render(buffer: CellBuffer, body: dict[str, Any], layout: Layout, paint: Paint, *,
            notice: tuple[str, str, float] | None = None) -> None:
-    draw_origin = origin(body, layout)
-    terrain(buffer, body, layout, paint, draw_origin)
-    people(buffer, body, layout, paint, draw_origin)
-    objective_marks(buffer, body, layout, paint, draw_origin)
+    plan = street.frame(buffer, body, layout.viewport, paint)
+    walk = layout if plan.area == layout.viewport else replace(layout, viewport=plan.area)
+    terrain(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    card = body.get('street', {})
+    if strip := card.get('grip') or card.get('range_copy'):
+        area = plan.area
+        margin = Rect(area.x, area.y, area.width, plan.origin[1]-area.y)
+        records.platen(buffer, margin, strip, paint)
+    if body.get('timetable'):
+        street.departures(buffer, body, plan, paint)
+    people(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    street.sight(buffer, body, plan, paint)
+    street.labels(buffer, body, plan, paint)
+    street.footsteps(buffer, body, plan, paint)
+    objective_marks(buffer, body, walk, paint, plan.origin, pitch=plan.pitch)
+    if plan.area.y > layout.viewport.y and (body.get('looks') or {}).get('pendants'):
+        places = for_frame(paint, body)
+        if places and places.pendants:
+            street.pendants(buffer, body, plan, places.pendants)
     panel(buffer, body, layout, paint)
+    street.delivery(buffer, body, layout, paint)
+    if song := (body.get('event') or {}).get('song'):
+        if not street.job_line(body, layout):
+            chrome.song(buffer, layout, paint, song)
+        elif plan.area.y > layout.viewport.y and not body.get('_observe') and not body.get('boarding'):
+            # Keep the music in the edges when it's someone's turn to
+            # speak or the checkpoint clerk has instructions for this job.
+            place = body['street']
+            caption = place.get('glance') or (place.get('line') if place.get('personal') else '')
+            chrome.song(buffer, layout, paint, song, caption=plan.area.y-1, local=caption or '')
     head(buffer, body, layout, paint, notice=notice)

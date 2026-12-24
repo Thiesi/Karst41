@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "slip-query",
+  "inks": {
+    ".": [
+      0,
+      233,
+      "#101317"
+    ],
+    "g": [
+      6,
+      72,
+      "#56B39D"
+    ],
+    "a": [
+      7,
+      152,
+      "#BCE1CB"
+    ],
+    "u": [
+      6,
+      66,
+      "#447979"
+    ],
+    "v": [
+      2,
+      23,
+      "#193F3B"
+    ],
+    "x": [
+      7,
+      230,
+      "#FFEFCE"
+    ],
+    "r": [
+      1,
+      124,
+      "#AB2C22"
+    ],
+    ",": [
+      0,
+      232,
+      "#090b0f"
+    ],
+    "d": [
+      0,
+      238,
+      "#3D4545"
+    ],
+    ":": [
+      0,
+      235,
+      "#222325"
+    ]
+  },
+  "rows": [
+    "........................................",
+    "........gggggggggggggggggggggggggg......",
+    "........auuuuuuuuuuuuuuuuuuuuuvggv......",
+    "........avaaaaaaaaaaaaaaaaaaavvggv......",
+    "........avavaaaaaaaaaaaaaaavavvggv......",
+    "........avaaaaaaaaaaaaaaaaaaavvvvv......",
+    "........avavauuuuuuuuuuuuuavavvvvv......",
+    "........avaaaaaaaaaaaaaaaaaaavvggv......",
+    "........avavaaaaaaaaaaaaxravavvggv......",
+    "........avaaaggggggggggggaaaavvvvv......",
+    "........avaaaggggggggggggaaaavvvvv......",
+    "........avaaaarrrrrrrrrrraaaa,vddv......",
+    "........avaaaarrrrrrrrrrraaaa,vddv......",
+    "........avaaaarrrrrrrrrrraaaa,vddv......",
+    "........avaaaarrrrrrrrrrraaaa,vddv......",
+    "........auggggggggggggggggggg,vddv......",
+    "........dduvuuuuuuuuuuuuuuuvuddddd......",
+    "........vvuuuuuuuuuuuuuuuuuuuvvvvv......",
+    "..........gvgggggggggggggggvg...........",
+    "........,,aaaaaaaaaaaaaaaaaaa,,,,,,,,...",
+    "......:::::::::::::::::::::::::::::.....",
+    "........................................"
+  ],
+  "lettering": [
+    [
+      13,
+      2,
+      "TIN HALO",
+      "v",
+      "a"
+    ],
+    [
+      13,
+      4,
+      "+1  RATION",
+      "v",
+      "a"
+    ],
+    [
+      14,
+      6,
+      "DISPUTED",
+      "x",
+      "r"
+    ]
+  ],
+  "small": [
+    ".....vgggagggv......",
+    "...vaaaxxxxxxaav....",
+    "...xaaaxxxxxxaav....",
+    "...aaxxxxxxxxaxv....",
+    "...aaaxuuxuuuaxv....",
+    "...aaaxxxxxxaaxv....",
+    "...aaaxxxxxxaxav....",
+    "...aaxxxxxxxxxav....",
+    "...aaxxxxxxxxxav....",
+    "...aaxxxxxxxxxav....",
+    "...vaauuaxaarrrd....",
+    "....:ggvxxxrrrrv....",
+    ".....vvvgaaarrv.....",
+    "......::::::::......"
+  ],
+  "small_lettering": [
+    [
+      6,
+      2,
+      "HALO",
+      "v",
+      "a"
+    ],
+    [
+      5,
+      3,
+      "+1 BOWL",
+      "v",
+      "a"
+    ],
+    [
+      4,
+      4,
+      "DISPUTED",
+      "x",
+      "r"
+    ]
+  ]
+}

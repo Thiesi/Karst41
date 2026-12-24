@@ -41,9 +41,13 @@ CHOICE_EXCLUDED_KEYS = frozenset({
 CHOICE_COUNTDOWNS = tuple(re.compile(pattern, re.MULTILINE) for pattern in (
     r'Deadline: \d+ s',                    # Contract card; expiry is re-checked when the server acts.
     r'Field window: \d+ s remaining',      # Contract stage window, the same.
+    # A Tripwire clock beside a room choice. Keep which shot of how
+    # many, the damage, the runner it will hit and any phase change.
+    r'^alarm in \d+\.\d s, (?P<keep>then \d+(?:\.\d+)? to you)$',
+    r'^(?P<keep>firing: hit \d+ of \d+) in \d+\.\d s$',
     r'NPC restoration in \d+ s',           # Service node in fault.
     r'Reservation: \d+ s',                 # Service node under repair.
-    r'Expiry: \d+ s',                      # Allocated service node.
+    r'Expiry: \d+ s',                      # Service node, cache and market. Rights rechecked on action.
     r'^HP [\d.]+/[\d.]+  INT \S+  TRACE \S+(  SHIELD \S+)?(  DECOY \S+)?$',  # Lattice menus' caller status.
     # #246: a flipped control's reset, "42s remaining". Only the seconds: the
     # state stays a term. A flip re-reads the control's revision, layout and
@@ -177,6 +181,8 @@ class Session:
     """#316 G1: a paced story beat holding this caller's other lines (`karst41.server.paced`)."""
     passing: bool = field(default=False, repr=False)
     """#316 G1: set inside `paced.through`: frames sent now pass a running pace."""
+    controls: dict[str, str] | None = None
+    """Only this body's public keymap and colour choices. Replace on change."""
 
     @property
     def user_id(self) -> str:

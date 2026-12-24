@@ -13,7 +13,7 @@ import pytest
 from karst41.content.loader import load_content
 from karst41.door.fit import fit_text
 from karst41.layout import compute
-from karst41.server.world.city import overview, page_lines
+from karst41.server.world.city import overview, page_lines, stops
 
 ROOT = Path(__file__).parents[2]
 CONTENT = load_content(ROOT/'src/karst41/content')
@@ -21,7 +21,11 @@ EXITS = ['Residence Lobby (5 doors)', 'Meridian Plaza (street)', 'Vat Row (stree
 
 
 def detail(width: int = 80) -> str:
-    return overview(CONTENT, 'terraces-blocks', {'terraces-blocks'}, 0, width)['detail']
+    # The names in this reading belong to visited stops (architecture §5.5.4).
+    here = 'terraces-blocks'
+    visited = {here, *(e.target_zone for e in CONTENT.zones[here].meta.exits)}
+    cursor = stops(CONTENT, here, visited).index(here)
+    return overview(CONTENT, here, visited, cursor, width)['detail']
 
 
 def test_identical_exits_are_one_line_with_a_count():

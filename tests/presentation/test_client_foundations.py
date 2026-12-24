@@ -12,7 +12,7 @@ from karst41.door import chrome as shared_chrome
 from karst41.door.doorinfo import DoorInfo
 from karst41.door.model import Display
 from karst41.door.palette import Palette
-from karst41.door.present import chrome, screen, zone
+from karst41.door.present import chrome, screen, street, zone
 from karst41.door.present.context import Context
 from karst41.door.present.paint import Paint, BAND_STEP, light_distance
 from karst41.layout import compute
@@ -156,8 +156,10 @@ def test_ui_2_5_declared_rewards_identical_kinds_and_ten_second_protection():
     reward = chrome.digest([line('reward', 'You gain 5 XP.', 0), line('reward', 'You gain 10 XP.', 2)])
     assert [(r.kind, r.shown) for r in reward] == [('reward', '15 XP')]
     mixed = chrome.digest([line('danger', 'Move now.', 0), line('system', 'Move now.', 1),
-                           line('danger', 'Move now.', 2), line('danger', 'Keep moving.', 3)])
-    assert [(r.kind, r.shown) for r in mixed] == [('danger', 'Move now. (x2)'), ('system', 'Move now.'), ('danger', 'Keep moving.')]
+                           line('danger', 'Move now.', 2), line('danger', 'Move now.', 3),
+                           line('danger', 'Keep moving.', 4)])
+    assert [(r.kind, r.shown) for r in mixed] == [
+        ('danger', 'Move now.'), ('system', 'Move now.'), ('danger', 'Move now. (x2)'), ('danger', 'Keep moving.')]
     lines = [line('danger', 'Move now.', 0), line('combat', 'A drone fires.', 1)]
     lines += [line('system', f'Message {i}', i + 2, arrived=1) for i in range(12)]
     visible = chrome.visible_rows(lines, 78, 3, 9.9)
@@ -192,6 +194,38 @@ def test_ui_2_5_scripted_lines_never_merge_and_merged_sentences_join_with_a_spac
     assert chrome.join_merged('[one.]', 'Ammo') == '[one.] Ammo'
     assert chrome.join_merged('A patch (spare)', 'Ammo') == 'A patch (spare); Ammo'
     assert chrome.join_merged('"Ammo"', 'Rations') == '"Ammo"; Rations'
+
+
+@pytest.mark.parametrize("size", [(80, 24), (96, 27), (132, 50)])
+def test_the_doctor_finishes_her_thought(content, size):
+    speaker = "Dr. Ilse Vantongeren"
+    before, last = content.scripts["wake-opening"].beats[0].lines[1:]
+    lines = [{"kind": "speech", "script": line.id, "speaker": speaker,
+              "speaker_role": "service", "text": speaker + ": " + line.text}
+             for line in (before, last)]
+    model = display(content, *size)
+    model.receive(Frame("log", {"lines": lines}), 0)
+    screen = FakeTerminal(*size)
+    screen.write(model.render(1)[0])
+    area = model.layout.log
+    rows = screen.screen_text().splitlines()[area.y:area.bottom]
+    text = " ".join(" ".join(row[3:-1] for row in rows).split())
+    assert before.text in text and last.text in text
+    assert model.log_whole == {1, 2} and not model.take_outbox()
+    assert [entry.text for entry in chrome.digest(list(model.logs))] == [line["text"] for line in lines]
+    assert screen.cell(size[0] - 1, size[1] - 1) == ' '
+
+    # A new voice, another beat, a reply upstairs or a protected
+    # warning ends the paragraph. The word 'I' cannot change hands.
+    for changes in ({"script": "2.1"}, {"speaker": "Other"}, {"speaker_role": "warden"}):
+        assert not chrome.continuation(chrome.digest([lines[0], {**lines[1], **changes}]), 76, 3)
+    warning = {"kind": "danger", "_arrived": 1, "text": "Duck."}
+    for extra, quote in (([warning], set()), ([], {1})):
+        whole = set()
+        rows = chrome.visible_rows(extra + list(model.logs), 78, 3, 1, whole=whole, quoted=quote)
+        assert not any("decanted" in row[1] for row in rows)
+        if extra:
+            assert rows[0][1] == "Duck." and whole == {2}
 
 
 def test_p5_context_is_pure_map_only_and_keys_keep_their_meaning(content):
@@ -374,10 +408,13 @@ def test_ui_2_small_wake_hall_centres_the_zone(content):
     model.render(1)
     area, vp = model.layout.viewport, body['viewport']
     assert vp['w'] < area.width and vp['h'] < area.height
-    ox,oy = zone.origin(body,model.layout)
-    assert (ox-area.x,oy-area.y) == ((area.width-vp['w'])//2,(area.height-vp['h'])//2)
+    plan = street.frame(CellBuffer(width, height), body, area, model.paint)
+    ox, oy = plan.origin
+    assert plan.pitch == 2  # A full Hall still fits in the floor, now in square tiles.
+    assert (ox-plan.area.x, oy-plan.area.y) == (
+        (plan.area.width-vp['w']*2)//2, (plan.area.height-vp['h'])//2)
     me = next(a for a in body['actors'] if a['role']=='player_self')
-    assert model.previous.cells[oy+me['y']-vp['y']][ox+me['x']-vp['x']].glyph == '@'
+    assert model.previous.cells[oy+me['y']-vp['y']][ox+(me['x']-vp['x'])*2].glyph == '@'
 
 
 @pytest.mark.parametrize('size', SIZES)

@@ -14,15 +14,24 @@ def true_class(actor: Actor, content: ContentTree) -> str:
     return npc_class(template, actor.faction)
 
 
+def _cover(actor: Actor, viewer: Actor, content: ContentTree) -> str:
+    """Only the unusual case needs to compare two classes. Never
+    remember a result across viewers or the first warning.
+    """
+    if actor.kind == "npc" and viewer.id not in actor.revealed_to:
+        template = content.npcs.get(actor.behaviour.get("template"))
+        if template and template.presents:
+            return template.presents
+    return ""
+
+
 def presented_class(actor: Actor, viewer: Actor, content: ContentTree) -> str:
-    template = content.npcs.get(actor.behaviour.get("template"))
-    if actor.kind == "npc" and template and template.presents and viewer.id not in actor.revealed_to:
-        return template.presents
-    return true_class(actor, content)
+    return _cover(actor, viewer, content) or true_class(actor, content)
 
 
 def covered(actor: Actor, viewer: Actor, content: ContentTree) -> bool:
-    return presented_class(actor, viewer, content) != true_class(actor, content)
+    cover = _cover(actor, viewer, content)
+    return bool(cover and cover != true_class(actor, content))
 
 
 def name(actor: Actor, viewer: Actor, content: ContentTree) -> str:

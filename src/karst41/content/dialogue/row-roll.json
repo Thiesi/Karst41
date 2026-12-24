@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "id": "row-roll",
+  "name": "Night clerk",
+  "title": "Outside the Tin Halo",
+  "terminal": false,
+  "faction": null,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "marked",
+      "text": "You've got a red name. Give us a little space.",
+      "when": [
+        "marked"
+      ],
+      "required": true
+    },
+    {
+      "id": "us",
+      "text": "We used to have a whole shift to think of a thing to say. Took the two of us an hour just to say hello.",
+      "when": [
+        "told row-roll same"
+      ],
+      "required": true
+    },
+    {
+      "id": "them",
+      "text": "We used to have a whole shift to think of a thing to say. Took the two of us an hour just to say hello.",
+      "when": [
+        "told row-halo-doorstep same"
+      ],
+      "required": true
+    },
+    {
+      "id": "late",
+      "text": "A Day Off. Best station on the line. Look. I put the sun in. Took me three goes to draw it from memory.",
+      "when": [
+        "told row-roll off"
+      ],
+      "required": true
+    },
+    {
+      "id": "other",
+      "text": "A Day Off. Best station on the line. Look. I put the sun in. Took me three goes to draw it from memory.",
+      "when": [
+        "told row-halo-doorstep off"
+      ],
+      "required": true
+    },
+    {
+      "id": "after",
+      "text": "I know that hand. I'd know it anywhere. I'll have to start thinking of things to say out loud. Can you name that last stop?",
+      "when": [
+        "told row-roll join"
+      ],
+      "required": true
+    },
+    {
+      "id": "named",
+      "text": "I used to take the long way home just in case I caught a glimpse. Been standing here together all night. The last stop's over there.",
+      "when": [
+        "told row-halo-doorstep join"
+      ],
+      "required": true
+    },
+    {
+      "id": "quiet",
+      "text": "You know the other hand? Don't tell me you know the other hand.",
+      "when": [
+        "told row-halo-doorstep roll",
+        "told row-roll roll"
+      ],
+      "required": true
+    },
+    {
+      "id": "watch",
+      "text": "Somewhere Warm to Two Clean Shirts. It takes me all night to think of one good stop. I pinch the names off people's shopping lists.",
+      "when": [
+        "told row-roll roll"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "Could you move half a step? Thank you. I need to see the door. I'm meeting someone. I think.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "roll",
+      "text": "I work nights. The day clerk drew a tram stop called Somewhere Warm on the till roll. So I drew Two Clean Shirts. Six years we've kept that up.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "half",
+      "text": "I asked the person who works my till on days to meet me under these cans. I'd know their hand. That's about it.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "join",
+      "text": "That close? No. Oh, the pencil stains. Look at those hands. Quick. Put the last stop on it for us.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "paper",
+      "text": "She put a bench in at Somewhere Warm. I put two coats over the back. A whole week later there was a cat asleep on them.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "same",
+      "text": "I like that. I like it very much. Give me the red pencil. I'll go round your circle one more time.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "off",
+      "text": "A Day Off. You'll have to tell us what to do with one. Here. Red pencil for the sun.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "wide",
+      "text": "You can tell when people see who they're looking for. They walk faster, just those last two steps.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "hotkey": "r",
+      "label": "What are you drawing?",
+      "asks": "What are you drawing?",
+      "ref": "roll",
+      "when": [
+        "not_marked",
+        "not_told row-roll roll"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "w",
+      "label": "How will you know?",
+      "asks": "How will you know?",
+      "ref": "half",
+      "when": [
+        "not_marked",
+        "not_told row-halo-doorstep join",
+        "not_told row-roll join"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "t",
+      "label": "Point out the watch",
+      "asks": "The one with the watch drew Somewhere Warm.",
+      "ref": "join",
+      "when": [
+        "not_marked",
+        "told row-halo-doorstep roll",
+        "told row-roll roll",
+        "not_told row-halo-doorstep join",
+        "not_told row-roll join"
+      ]
+    },
+    {
+      "kind": "ask",
+      "hotkey": "p",
+      "label": "Ask about the two stops",
+      "asks": "What were the first two?",
+      "ref": "paper",
+      "when": [
+        "not_marked",
+        "told row-roll roll"
+      ]
+    },
+    {
+      "kind": "tell",
+      "ref": "same",
+      "hotkey": "s",
+      "label": "Name it Same Shift",
+      "asks": "Last stop. Same Shift.",
+      "keepsake": {
+        "title": "On the back of a till roll",
+        "picture": "scene-same-shift",
+        "caption": "Six years in two hands. The ink changes halfway along each rail. You circle the last stop. Same shift."
+      },
+      "when": [
+        "not_marked",
+        "told row-roll join",
+        "not_told row-roll same",
+        "not_told row-roll off"
+      ]
+    },
+    {
+      "kind": "tell",
+      "ref": "off",
+      "hotkey": "d",
+      "label": "Name it A Day Off",
+      "asks": "Last stop. A Day Off.",
+      "keepsake": {
+        "title": "On the back of a till roll",
+        "picture": "scene-a-day-off",
+        "caption": "The line branches at Two Clean Shirts. Half an inch to the sun. Somebody has punched your ticket twice."
+      },
+      "when": [
+        "not_marked",
+        "told row-roll join",
+        "not_told row-roll same",
+        "not_told row-roll off"
+      ]
+    }
+  ],
+  "barks": [
+    {
+      "text": "You don't happen to have a blue pencil?",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Every time that door opens I forget the first thing I was going to say.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

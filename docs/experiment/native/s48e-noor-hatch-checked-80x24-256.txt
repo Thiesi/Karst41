@@ -1,0 +1,24 @@
+╔═THE TERRACES═Block Street═POCKET══════════════════════╤════════════00:02═════╗
+║ ▄▄▄▄▄  ▄▄▄▄▄▄▄▄  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀               │─ NEXT TRAMS ─────────║
+║▄▄ ▀▀▀   ▄▀▀▀ ▄    ▀ ▀▄▀▄▀▄▀▄▀▄▀▄▀  ▄ ▀  ▀▀ LOAN ▄▀    │ 3 Tram Hub         9s║
+║▀▀ ▄▄▀               ▀  PARCEL ▀▄▀  ▄▄    ▄▄▄▄▄▄▄      │─ HERE ───────────────║
+║▄▀▀  ▄  ▄▀▄▄▄ ▀▄     ▀▄▀ ▀▄▀ ▀▄▀ ▀  ▄▀     ▀▀▄▀▀    ▀▀▄│ ≡ hatch              ║
+║ ▄▄▄▄▄             ▄ ▀▀▀▄▀▀▀▄▀▀▀▄▀  ▀ ▄      ▀  ▀▀▄▄   │─ NEARBY ─────────────║
+║▄▄ ▀▀▀            ▄▄               ▄▄▄▄▄               │ ☻ Pell ~             ║
+║   Three thumbprints in the grime beside the hatch.    │ ☻ Haskell ~          ║
+║   · ▀▀▀▀▀▀▀▀▀▀▀ ·│ ,··          ·· ,│   · ▄▄▄▄    ▄▄▄ │ ☻ Mrs. Oduya ~       ║
+║·, · ▄▀▀▄ ▀▀     ,│   ·           · ·│  ·,  ▀▀   ▄▄▀ ▀ │ M then W  places     ║
+║  ,· ▀▄▄▀▀▄▄▀▀   ·│·  ·         ··  ·│   ·     ▄ ▀▀    │ [.] focus  [,] look  ║
+║   ·03 LOBBY ·   ·    ·HATCH  + +   · ·, ·05 LOBBY ·   │ [=] plan             ║
+║·   ···∙→···∙ ·∙·      ····☻∙§■@·☻·Pell · ∙···→········│──────────────────────║
+║ ∙    ∙∙·  └──┘∙     ·   ·∙   ∙·∙☻·Haskell← STAIR C─┘∙ │ Noor             G1  ║
+║       ∙← LOBBY∙           ·PARCEL·∙   ·∙  ∙· ·· ∙∙··  │ HP  ██████████ 130   ║
+║ ∙  ·  ·       ·  ·STAIR C ↑∙ ∙ ∙ · ∙   ·∙∙ ·∙ ∙ ∙∙ ·╤╤│ STA ██████████ 70    ║
+║      ··      ·Ω  ■       ·            ∙∙∙ ∙   ··∙∙∙∙∙∙│ SHK ░░░░░░░░░░ 0     ║
+║·  ·∙······∙╞═══╧══╛ ∙ · ↑ JACK·∙ ·∙ · ·   · ······∙···│ 200 ch   day 1/90    ║
+╟ Next: Check the parcel hatch ─────────────────────────┴───── Mark ←1 ↑1 ─────╢
+║√ You gain 25 XP.                                                             ║
+║» No fault, says the service slip. A foil strip of pills glints through the   ║
+║  grille.                                                                     ║
+║E survey Stairwell C parcel hatch  . focus mark  Q jobs  , people  ? help     ║
+╚══════════════════════════════════════════════════════════════════════════════

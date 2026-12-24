@@ -11,7 +11,7 @@ import pytest
 
 from karst41.content.loader import load_content
 from karst41.server.protocol import Frame, ProtocolError
-from karst41.server.views.delta import Measure, ViewStore, _size, changes
+from karst41.server.views.delta import Measure, ViewStore, _payload, _size, changes
 from tests.character_helpers import create, place
 from tests.harness import HeadlessServer
 from tests.view_equivalence import checking, reference_changes
@@ -21,6 +21,8 @@ SAMPLES: list[Any] = [
     None, True, False, 0, -7, 2**63, 1.5, -0.0, 1e-12, 3.0, "", "plain", "ünïcödé ✓ 界", "quote \" back \\ tab \t nl \n",
     "\u0001\u001f control", [], {}, [1, [2, [3, []]]], (1, "two", 3.0), {"a": {"b": {"c": [1, 2, {"d": None}]}}},
     {1: "int key", 2.5: "float key", True: "bool key", None: "none key"}, {"~/odd": [{"x": -1}] * 3},
+    [{"op": "add", "path": "/姓名", "value": [-113, 0, False, None]}, {"背": [True, -3.2]}, "a"],
+    [10, {"label": "話"}, None, [3, 5, ""]],
 ]
 
 
@@ -37,6 +39,10 @@ def test_measure_flags_a_nan_as_encode_would_refuse_it() -> None:
     measure = Measure()
     assert measure([1, {"x": math.nan}]) == _size([1, {"x": math.nan}])
     assert measure.nonfinite
+    measure = Measure()
+    with_nan = [{"x": 1}, {"z": [float("inf")]}]
+    assert measure(with_nan) == _size(with_nan)
+    assert measure.nonfinite
     store = ViewStore()
 
     class Session:
@@ -44,6 +50,39 @@ def test_measure_flags_a_nan_as_encode_would_refuse_it() -> None:
     store.previous = {"kind": "zone", "body": {"x": 1}}
     with pytest.raises(ProtocolError, match="invalid JSON payload"):
         store.frames(Session(), {"x": math.inf})
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_previously_measured_delta_still_rejects_bad_numbers(bad: float) -> None:
+    ops = [{"op": "replace", "path": "/body/amount", "value": {"price": bad}}]
+    m = Measure()
+    assert m(ops) == _size(ops) and m.nonfinite
+    with pytest.raises(ProtocolError, match="invalid JSON payload"):
+        _payload(Frame("delta", {"rev": 2, "base": 1, "ops": ops}), m)
+
+
+def test_one_child_and_nested_replacements_keep_the_exact_wire_choice() -> None:
+    # Include escaped paths, a deep replacement that is only one operation,
+    # and [value] where the two encodings cost exactly the same.
+    for key in ("", "value", "¥界", 'quote"\\\t', "~~/", "x/y", "~~~~~"):
+        for n in (1, 2, 10, 11, 120):
+            for left, right in ((1, 2), (None, -100), ("", []), ([0], [1]), (None, {key: -1})):
+                old = [0] * (n - 1) + [left]
+                new = [0] * (n - 1) + [right]
+                for a, b in ((old, new), ({key: left}, {key: right}), ({key: old}, {key: new})):
+                    path = "/body/tiles/0"
+                    assert changes(a, b, path) == reference_changes(a, b, path)
+
+
+def test_sparse_tile_edits_keep_the_same_choice_at_each_cost_boundary() -> None:
+    for path in ("/body/tiles/0", '/body/兼"\\\t/123', "/body/~0~1", "/" + "x" * 123):
+        for width in (2, 9, 10, 11, 24, 25, 26, 27, 28, 29, 55, 107, 132):
+            for count in range(2, min(width, 5) + 1):
+                old = [0] * width
+                for cell in (1, -2, 10**50, True, {"a": 0}):
+                    new = old.copy()
+                    new[-count:] = [cell] + [-1] * (count - 1)
+                    assert changes(old, new, path) == reference_changes(old, new, path)
 
 
 def test_changes_matches_the_reference_on_nested_edits() -> None:
@@ -82,6 +121,68 @@ def test_a_long_walk_sends_byte_identical_frames(content: Any, size: tuple[int, 
             game.step()
             game.frames_for(client)
         assert counts["calls"] - before >= 120 and counts["deltas"] - deltas >= 60
+
+
+def test_grid_sizes_survive_separate_edits_without_crossing_a_door() -> None:
+    class Session:
+        view_revision, needs_full_view = 0, False
+
+        def publish_view(self, full: Frame, delta_frame: Any, tick: int) -> bool:
+            self.view_revision += 1
+            return True
+
+    store, session = ViewStore(), Session()
+    first = [[-1] * 38 for _ in range(24)]
+    row, secret = first[0], first[-1]
+    memory = [line.copy() for line in first]
+    grid = first
+    with checking():
+        for tick in range(8):
+            grid = grid.copy()
+            grid[7] = grid[7].copy()
+            grid[7][tick] = 10 ** tick
+            if tick == 6:
+                grid[-1] = [-2] * 38
+            assert store.publish(session, {"tiles": grid, "remembered": memory}, tick)
+        assert id(row) in store.carry
+        assert id(secret) not in store.carry
+        # A new scope forces a snapshot. No row costs survive the crossing.
+        assert store.publish(session, {"tiles": [[1]], "scope": "next"}, 9)
+        assert not store.carry
+    with pytest.raises(ProtocolError, match="invalid JSON payload"):
+        store.frames(session, {"tiles": [[math.nan]], "scope": "next"})
+
+
+@pytest.mark.parametrize("old,new", [
+    ([-1, -2, 0, 1000], [1, -2, 10**80, 9]),
+    ([1, 0, 3], [True, -100, 4]),
+    ([0, 1, 2], [-0.0, 1, 100]),
+    ([1, False, 2], [1, 300, 2]),
+    ([1, ["a", True], 2], [1, ["a", 1], 3]),
+    ([-2, 18, 30], [8, 14.0, 3]),
+])
+def test_row_cost_tracks_digits_and_falls_back_on_equal_values(old: list, new: list) -> None:
+    m = Measure()
+    assert m(old) == _size(old)
+    path = "/body/tiles/9"
+    assert changes(old, new, path, m) == reference_changes(old, new, path)
+    assert m(new) == _size(new)
+    assert m({"tiles": [new]}) == _size({"tiles": [new]})
+
+
+def test_batches_and_escaped_keys_share_the_same_exact_limit() -> None:
+    known = ["hot", "冷", 1, 10**33, None]
+    fresh = ["file", 2, {"price": 7.5}]
+    for item in ({}, {"x": known}, {2.5: known, None: known}, {"\\/界\n": fresh},
+                 {"\t": known, "/a": fresh, "looks": {"street": "味"}, "tiles": []}):
+        m = Measure()
+        assert m(known) == _size(known)
+        assert m(item) == _size(item)
+        assert not m.nonfinite
+    for bad in ({"x": known, "y": [math.inf]}, {math.nan: known}, {"tiles": [[1, -math.inf]]}):
+        m = Measure()
+        m(known)
+        assert m(bad) == _size(bad) and m.nonfinite
 
 
 def test_a_grid_edited_in_place_after_publishing_fails_loudly() -> None:

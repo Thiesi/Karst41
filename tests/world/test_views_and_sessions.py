@@ -29,6 +29,38 @@ def receive(game: HeadlessServer, client: FakeClient, model: Display, ack: bool 
     return frames
 
 
+def test_5_6_reach_is_live_and_preserves_registry_order(game: HeadlessServer) -> None:
+    from karst41.content.schema import ObjectSpec
+    from karst41.server.world.zone import ObjectState
+
+    client = game.connect()
+    world = game.core.world
+    actor = world.actors[client.session.player_id]
+    zone = world.zones[actor.zone]
+    x, y = actor.position
+    # Compare every edge and both diagonals. Two things on the same
+    # square still arrive in insertion order, including a late drop.
+    tiles = [(x+i, y+j) for i in range(-2, 3) for j in range(-2, 3)] + [(x, y)]
+    for i, tile in enumerate(tiles):
+        oid = f"object-{50-i}"
+        zone.objects[oid] = ObjectState(ObjectSpec(oid, tile, 'light'))
+        zone.actors[oid] = replace(actor, id=oid, x=tile[0], y=tile[1])
+
+    def check() -> None:
+        assert zone.adjacent_objects(actor.position) == [
+            item for item in zone.objects.values()
+            if max(abs(x-item.spec.tile[0]), abs(y-item.spec.tile[1])) <= 1]
+        assert zone.adjacent_actors(actor.position) == [
+            a for a in zone.actors.values() if max(abs(a.x-x), abs(a.y-y)) <= 1]
+
+    check()
+    del zone.objects['object-25']
+    zone.actors['object-25'].x += 2
+    zone.objects['object-50'].spec = replace(zone.objects['object-50'].spec, tile=(x, y))
+    zone.actors['object-50'].x, zone.actors['object-50'].y = x, y
+    check()
+
+
 def test_b_sees_a_move_and_visible_name_only_in_nearby(game: HeadlessServer) -> None:
     a = game.connect({"user_id": 1, "handle": "AlphaSecretName界"})
     b = game.connect({"user_id": 2, "handle": "Beta"})
@@ -69,8 +101,8 @@ def test_hidden_actor_objects_memory_and_night_sight(game: HeadlessServer) -> No
     assert model.body["me"]["clock"] == "20:30"
     # Two nearby bodies separated by the corridor wall cannot see each other.
     b = game.connect({"user_id": 2, "handle": "Behind the wall"})
-    game.core.world.enter(actor, zone.id, (19, 6))
-    game.core.world.enter(game.core.world.actors[b.session.player_id], zone.id, (21, 6))
+    game.core.world.enter(actor, zone.id, (19, 13))
+    game.core.world.enter(game.core.world.actors[b.session.player_id], zone.id, (21, 13))
     game.step()
     receive(game, a, model)
     assert len(model.body["actors"]) == 1
@@ -137,6 +169,7 @@ def test_camera_scroll_at_four_tiles_and_large_layout(game: HeadlessServer) -> N
     actor.x = 51
     moved = camera(actor, zone, 80, 24, first)
     assert moved["x"] == 1
+    assert camera(actor, zone, 80, 24, first, illustrated=True)["x"] == 24
     large = camera(actor, zone, 132, 50, None)
     assert (large["w"], large["h"]) == (80, 34)
 
@@ -153,6 +186,45 @@ def test_delta_budget_on_typical_walk(game: HeadlessServer) -> None:
         sizes += [len(encode(frame)) for frame in receive(game, client, model) if frame.type in ("view", "delta")]
     assert sorted(sizes)[len(sizes) // 2] <= 2048
     assert max(sizes) <= 16384
+
+
+def test_5_4_share_only_unchanged_memory_on_one_call(game: HeadlessServer) -> None:
+    from karst41.server.views.zone_view import Perception, build
+
+    client = game.connect()
+    world = game.core.world
+    actor = world.actors[client.session.player_id]
+    zone = world.zones[actor.zone]
+    mine, theirs = Perception(), Perception()
+
+    def screen(view: Perception) -> dict:
+        return build(actor, zone, view, world.content, 132, 50, "06:00", False, 10)
+
+    first = screen(mine)
+    actor.x += 1
+    step = screen(mine)
+    actor.x -= 1
+    back = screen(mine)
+    assert back["remembered"] is step["remembered"]
+    # A formerly unknown tile can now be remembered (-2). The live
+    # tiles are exactly the ones in our original field.
+    assert all(max(a, -1) == max(b, -1) for left, right in zip(back["tiles"], first["tiles"], strict=True)
+               for a, b in zip(left, right, strict=True))
+    assert screen(theirs)["remembered"] is not back["remembered"]
+    held = json.dumps(back, sort_keys=True)
+    # A row still owned by the earlier frame can only be shared if
+    # every cell is unchanged. No such sharing across callers.
+    assert any(a is b for a, b in zip(step["tiles"], back["tiles"], strict=True))
+    assert any(a is not b for a, b in zip(step["tiles"], back["tiles"], strict=True))
+    assert not {id(row) for row in back["tiles"]} & {id(row) for row in screen(theirs)["tiles"]}
+    # A change in live geometry really does change the memory, even
+    # without entering a different square.
+    before = zone.tile_id(actor.position)
+    zone.geometry[actor.position] = next(kind for kind in zone.tiles if kind != before)
+    zone.geometry_revision += 1
+    changed = screen(mine)
+    assert changed["remembered"] != back["remembered"]
+    assert json.dumps(back, sort_keys=True) == held
 
 
 def test_queued_snapshot_remains_immutable_while_later_moves_publish(game: HeadlessServer) -> None:

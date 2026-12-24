@@ -349,7 +349,7 @@ disconnect rather than assuming that every disconnect is an auth error.
 | delta | rev, base, ops[] | JSON-patch-like ops on the last view; the client falls back to requesting a full view if base does not match |
 | log | lines[] {channel, text, role, at, id?}, replay? | opaque line IDs suppress replay duplicates |
 | prompt | id, kind (key, line), label, max_len | |
-| toast | text, role, seconds | transient banner |
+| toast | text, role, seconds, kind?, price?, logged? | transient banner |
 | bye | reason, text | |
 | pong | t | |
 
@@ -478,11 +478,117 @@ snapshots for unusually large terminals. Usual layout dimensions and
 four-tile scrolling are unchanged. Camera changes send a full snapshot;
 other updates use the JSON-pointer operations in section 5.3.
 
+**Local experiment only, pending adoption.** A welcome may also carry
+a bounded public dictionary of terminal pictures. Content validation
+and a matching client decode and check the artwork independently.
+Images contain no actor state, commands, file names or private data.
+The street view supplies public fixed materials and signs separately
+from currently visible actors and controls. The illustrated view may
+cut to a new camera position with a terminal diff. A protocol resync
+still forces a repaint. Ink references with a `!:` prefix have one
+key and two base64 digits per colour. Keep both the 256 KiB frame
+limit and the 512 KiB cap on expanded picture rows. On the sign
+circuit a server-issued choice selects a plate. Publish the words
+on sign faces in direct sight only, after the interlock commits.
+Far directions keep the name in quieter ink. Neither the message
+nor the ink change goes into memory.
+
+The local packer can try a second zlib window (9 bits, 512 bytes)
+on scans larger than that window. Send just the shorter stream.
+Build this once per loaded world. The door retains the exact same
+decoder, per-drawing checks, expansion bounds and frame limit.
+
+Keep the practice strip in the provisional Wake's existing lessons
+record. The owner alone receives `street.grip` during the live lesson,
+`street.range_copy` at the pistol return sign and `band.grip` at
+naming. These are the same optional string, up to twelve H or M marks
+in order (game design §4). A paper copy offers no target or shot.
+Send no odds, rolls or other identity. An older record with only the
+fired flag has no strip. Retain the existing write for each fired shot.
+
+A recollection may supply `fill_blank`. It carries one printable
+ASCII letter and an offset into the first line of static lettering.
+It needs a blank at that offset on both cuts. Draw it on the final
+buffer only. Keep the public sign and cached picture unchanged.
+The sign circuit can replace the entire view, letter included.
+
+A caller's abilities menu may carry a `song` with that page's
+public score and verse, the caller's own quick keys, access,
+reach and timing. No cast targets, inventory IDs, positions or
+other callers' states. The singer hears the opening line on cast
+and its answer on completion. Another player may hear the answer
+on actually receiving a hymn's benefit. Use only a recipient's
+own change or new timed effect, with no identity, direction or
+report to the singer.
+
+The paid reader's contract view can carry `ink` on a private writing
+page. It includes their name, heading, note paragraphs, saved line
+index (or null) and a public portrait key only on the saved line.
+The cursor remains independent. Discard the extra composition if
+the picture or the complete text and actions cannot fit together.
+The server still checks the current row, payment and completion.
+
+An inscription can carry an `address` comprising a zone ID and
+one public directory sign there. Use the caller's visited network
+and, for a familiar sign, their own memory of its tile. A validated
+G on the saved line sets a session bookmark. Rebuild the directions
+at every crossing. A private `lesson.visit` marks reaching that
+final sign, even if nobody is there. The server may put the reader
+first using `street.recognise` only by public name in the intersection
+of current nearby entries and directly visible people. No search of
+the actor registry, private identity, follow or remote interaction.
+A successful save uses the same transient confirmation as payment.
+Keep failures and protected notices on their ordinary schedule.
+
+A private signed `order` on a one-job Q page can repeat the worker's
+own name, whether the job is shared, the count of steps, the labels
+of past steps and the last of those steps' common receipt line. No
+future text, individual attribution, other caller's wage, target
+locations from the instance or private speech. In a crew this is a
+crew report, even when printed beside a personal wage of zero. The
+existing order, duration, page break, signature, reply and claim checks
+still apply. For both solo and crew jobs use the actual delivery check
+before saying whether a copy is in hand.
+
+The private inventory row or current signed delivery can carry a
+`study`. Check custody, the binding to the job for Q and the selected
+item for I. Send three pairs of verbs and descriptions, the item and
+reader names and just one caption. Select the caption from the
+reader's saved conversation. The accompanying strip uses the public
+picture grammar as plain rows, 40 columns by 78 scanlines, up to 24
+inks and 12 labels. The only substitution allowed is the reader's own
+name. Keep it out of the welcome. The street objective can suggest
+the first gesture to the person carrying the item.
+
+H turns the thing over locally. Arrows turn it both ways. Enter
+follows the caption and finally puts it away. Do not send menu keys
+through the picture or write its page back into a server revision.
+Close it on a change of object, loss of custody or a server prompt.
+Nothing has been opened, given away or learnt by looking. Talking
+in person uses the usual private, committed reply.
+
+The crew panel may supply a guard's own reading, on foot and in
+direct sight of the guarded body. It is absent for a private or
+inaccessible crewmate or another instance of the Silt. A guard
+reading never uses the beacon or substitutes for a signed step.
+
+In flight, an optional list of fellow passengers is assembled at
+publication under game §5.6. No persisted roster. No invented NPCs.
+A service may name three unlabelled strips of passing scenery. A
+percentage within each leg comes from the ride deadline. The door
+shows that view inside the clear window cells of the carriage.
+No view advances map discovery. See [adoption](../experiment/adoption.md).
+
 S07 adds `me.grade`, `chits`, `lease_days`, `legal_at`, `xp` and
 `discharge_xp`. Since 2026-11-12 `discharge_xp` carries the grade 5
 Signatory XP target (game design §3.4); the field keeps its name. Lease
 days and that XP target are separate visible fields; personhood does not
 remove grade-based protection.
+On the experimental branch a Ghost also gets `me.stealth_key`,
+the label of their bound key. This is a private control, absent
+for other archetypes. The stance on the caller's own actor still
+drives the display. No second flag, sight query or indication
+of who could see them.
 `WakeView.body` is `{kind: "menu" | "text", body, stage, hint}`. The nested
 body uses the existing menu/text renderer and input contract. Art remains
 the S33 extension. A name prompt shows its BBS-derived default; an empty
@@ -520,6 +626,13 @@ Ordinary sector updates use the same revisioned delta path as zone views;
 kind/sector changes, overlay return and resync start with a full snapshot.
 Operators use `admin.lattice.who` (no payload) or the audited debugging
 `admin.lattice.reveal {player, sector, cell}`; callers cannot send either.
+
+Local experiment, §3 of the terminal design. For a switch under
+load in a cutaway, the reader operating it receives one optional
+integer, `room.cutaway.charge_ticks`. This is the total duration
+of that reader's flip. Use `me.cast.ticks` for the time left.
+The switch state and picture still follow the last committed
+effect. Other readers receive no timing about this operation.
 
 `MenuView.body`: `title, kind, columns[], rows[] (cells + id), cursor,
 actions[] (key, label), page, pages, detail (text for the selected
@@ -575,6 +688,53 @@ substitutes a lower-priority visible target. Actor labels use the same
 per-caller name disclosure as the rest of the view. Queries never open
 menus, discover cells, grant loans, queue writes or emit messages.
 
+In the local experiment, game §5.6 gives the public sign you
+just chose a vote between eligible street actions. It names no
+actor and confers no permission. A `self_service` entry pairs a
+public sign with the named counter at that tile. A staffed shop
+without one still leads with its keeper. A terminal's fallback query and
+handler can offer an authored `desk` (market or bounties). A named
+public terminal without a contract handler can host that service.
+The market rechecks access at dispatch. Service inputs continue
+through the existing revision, request and payment checks.
+
+A ticket counter can also offer one private reading. Its
+`dialogue` names a terminal with no faction, shop or public
+stitches. Reserve L on its live departure board. The name fits
+18 cells. Check the current gate row and menu terms, then
+recheck the visible counter, range, access and signed character.
+Use ordinary conversation, memory and close-up rules. E still
+opens departures and Enter still requests a walk. A targeted
+talk input cannot stand in for L.
+
+The public staff sheet is another local directory. Its post numbers
+and directions are independent of who is in the room. Due flags
+use the same platform clock as the patrol, including a held car.
+A changed duty can invalidate an old Enter. It never moves the
+cursor. Selection asks to walk to a fixed address. In the street
+`recognise` can only pick out an entry already in the caller's
+`nearby` list **and** the direct-sight `street.people` set.
+Use the caller's own exchanges or the post they just walked to.
+No actor lookup when constructing the sheet.
+
+A personal dialogue reply (game §13.4) can take one place per
+session in the existing player queue. Capture the page, revision,
+offer and caller identity. Revalidate on resumption. Never queue
+a proposed copy of progress or bet on the success of the earlier
+write. Public stitches retain their immediate transaction fence.
+
+The local experiment also holds one key for up to one second
+(game §13.4) in that bounded queue. Only a personal dialogue or
+discovery write names the character whose record is pending,
+even after the outbox drains. The key must be another caller's.
+Allow a first contact, a direct jack key at a fixed terminal or
+the handover of one bound story item. The last case must match
+the original target, item, stage and attempt at dispatch.
+Require the same session, actor, stance, position and hit count.
+A different input cancels. Re-resolve the whole key against the
+current world including competing services. No deferred trade,
+channel, mobile jack or bypass of the ordinary admission checks.
+
 The composed decision supplies the selected handler's target. Earlier
 handlers still run in order, including existing modifier synchronisation
 and forced exits before they pass input onward. The hint uses the
@@ -608,6 +768,13 @@ displayed speaker name, and `speaker_role` is its presented class for
 this recipient, never a hidden faction. Reconnect queues historical replay
 before character attachment can emit a new first-entry line, so that
 line is delivered once and after older history.
+
+**Local experiment.** A reply can have both a world line and a
+transient banner. Send the line and banner together in that order.
+Only on that banner set the optional boolean `logged`. It tells an
+updated door to use the matching history entry it just received.
+Keep both frames, the ordinary replay policy and the confirmation
+timer. No notice about a price or the service uses this flag.
 Ambient lines come from one emitter with a
 per-caller rate budget and their own random stream derived per zone
 instance; they never draw from the zone's simulation RNG. Ambient lines
@@ -624,11 +791,31 @@ only from what this caller may know. For presentation that means:
   only on known tiles. A piece partly on known ground is clipped to its
   known tiles, except kinds that are only meaningful whole (rings,
   halos, signs), which are sent only when all their tiles are known.
+  A two-cell inlay follows the same disclosure as its entire mark.
+  In the local experiment the public lamps belong to the margins.
+  A zone can also have its own illustrated observations. Supply only
+  the chosen `street.sheet` in the view, separate from the welcome.
+  Choose by seat and the caller's own exchanges. The door can keep
+  the last composed drawing. Add personal lettering at draw time.
+  A seat may suggest an existing person via `street.recognise` only
+  when the ID is already in both nearby and the direct street view.
 - **People and live state** (actors, object state, hazards) still need
   sight. Charted ground never reveals them.
 - **Figures** in pictures are drawn only from `actors` in the same
   view, and any allegiance mark on a figure comes from the actor's
   presented class.
+  In the local experiment a meeting at two adjacent public stops
+  can send a single paired foreground image with both current IDs.
+  Both profiles must be in direct sight at their respective stops.
+  Omit it during a personal moment or a closer scene. The door
+  requires both figures in the viewport before sharing a slot.
+  Fall back to the separate figures if they cannot fit together.
+  At most four frames divide the twelve seconds of a glance. Each
+  is an unlettered cutout of at most 28 by 22 scanlines and 18 by
+  10 in the small drawing with at most 24 inks. Send just the
+  current pose in the view, outside the shared picture book. One
+  short line can differ for someone with a committed reply to
+  one of the people in the picture.
 - **Presented class.** `actors[].class` is what the caller sees:
   `caller`, `civilian`, `warden`, `security`, `service`, `hostile` or
   `drone`. For NPCs it comes from the template's `presents` (entities
@@ -658,8 +845,17 @@ only from what this caller may know. For presentation that means:
   interior or in an instanced zone. The validator checks this. The
   server sends it only when its tile is known to the caller; otherwise
   the door chooses a viewpoint from tiles in the view.
+- **Quilt (experiment).** A visible stitch board can carry the three
+  aggregate counts from game §13.4 in `street.stitches`. Withhold the
+  counts unless the corresponding object appears in this view and a
+  local observation selects the cloth. Never send anyone else's reply
+  record, name, or order of arrival with the counts.
 - **City Map.** Only districts and zones the caller has visited are
-  named.
+  named. In the city experiment the caller can carry one destination
+  from that map. The server rebuilds its way through visited public
+  stops. On a quiet street it can lend the address slot to the next
+  posted exit (`lesson.trip`). This discloses no live lock, occupancy,
+  private address or position of an actor. It consumes no lesson.
 - **Client memory.** The door may keep what views have sent this caller
   in this zone (for example to cache pictures), and nothing else. It
   discards it on a zone change.
@@ -734,6 +930,14 @@ leaves it unchanged.
   nobody is watching without simulating everything constantly.
 - Determinism: each zone instance has its own seeded RNG; tests can run
   a zone forward with scripted inputs and assert outcomes.
+- In the I/O loop the next real tick is an absolute boundary on
+  the service's monotonic clock. Wait for the writer for at most
+  half a tick or until that boundary, whichever comes first. If
+  the work already used the interval, yield to other tasks before
+  checking the clock again. Advance at most once per observed
+  tick. During a writer pause use the tick observed on that poll
+  so a stopped simulation cannot make the loop spin. The pure
+  step and a manual clock need no scheduling logic.
 
 Geometry admission checks retain actor entry permissions, including
 private-room boundaries. Housing supplies each occupant's public
@@ -763,6 +967,16 @@ selected E or J. Physical dialogue choices are identified by their
 route. Contract actions, boards and empty open-screen markers are never
 jumped. A commerce choice or salvage node underfoot also keeps its precedence. Only E
 promotes the exit; explicit targeted talk and J retain their order.
+For E, combat's `rescue` choice can pass physical dialogue with an
+actor. Combat checks crew, distance, hostility and the live deadline
+for both focus and dispatch. A vat cannot claim this priority. Open
+screens, explicit talk and contract mission actions retain their order.
+On the experimental branch, E at a table deliberately chosen from
+the public directory can pass an adjacent physical conversation
+to reach the table. Both the selected point and the actual seat
+must resolve to the same personal observation with a touch action.
+This applies only to fallback touch, after checks for physical
+objects, and only until the caller chooses again or moves.
 Every other pair keeps the route order.
 A salvage node's harvest query returns `{id, label, verb: "harvest"}`,
 the label built from the node's live grade item name and units after
@@ -1115,6 +1329,15 @@ A stale allocation, market purchase or finale selection returns the
 current detail view without spending resources or selecting a different
 row. The player's chosen hotkey opens the concrete cost/consequence
 preview; confirmation is the last action only where irreversible.
+
+The local market experiment binds Y to one server quote. Keep
+the character, balance, item and its condition, current bid, other
+party where applicable and absolute expiry on the server. Send
+only the public name and terms, buyer's own debit and amount
+already held. A clock tick changes a named countdown, never the
+terms. Recheck when presenting, accepting and starting a queued
+transaction. Withdraw Y if the quote lapses. The quote is transient
+and never read from a frame.
 
 `ZoneView` and `LatticeView` add `objective` (next action, target, cost,
 progress, retry rule), `hazards[]` (scope, warning, active duration,

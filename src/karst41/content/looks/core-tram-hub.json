@@ -1,0 +1,1500 @@
+{
+  "schema": 1,
+  "id": "core-tram-hub",
+  "map_cell": [1, 1],
+  "map_note": "Two bells working in the old freight shed. Three gates shuttered.",
+  "song": [
+    "Under the bells you hear one long note.",
+    "The rail hums all the way to the clinics."
+  ],
+  "theme": "core-street",
+  "regions": [
+    {
+      "rect": [
+        3,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        18,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        23,
+        14,
+        3,
+        14
+      ],
+      "theme": "sodium-door-blue"
+    },
+    {
+      "rect": [
+        33,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        38,
+        14,
+        3,
+        14
+      ],
+      "theme": "sodium-door-orange"
+    },
+    {
+      "rect": [
+        48,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        63,
+        9,
+        12,
+        8
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        4,
+        3,
+        13,
+        4
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        33,
+        3,
+        13,
+        3
+      ],
+      "theme": "core-paving"
+    },
+    {
+      "rect": [
+        61,
+        4,
+        15,
+        2
+      ],
+      "theme": "sodium-door-orange"
+    },
+    {
+      "rect": [
+        48,
+        3,
+        11,
+        3
+      ],
+      "theme": "core-lane"
+    },
+    {
+      "rect": [
+        18,
+        3,
+        12,
+        3
+      ],
+      "theme": "core-lane"
+    }
+  ],
+  "signs": [
+    {
+      "at": [
+        3,
+        0
+      ],
+      "text": " KESTREL  /  TICKETS ",
+      "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        28,
+        0
+      ],
+      "text": " KESTREL  /  DISPATCH ",
+      "role": "thing_sign_cyan"
+    },
+    {
+      "at": [
+        63,
+        0
+      ],
+      "text": " NOODLES ",
+      "role": "thing_sign_orange"
+    },
+    {
+      "at": [
+        10,
+        29
+      ],
+      "text": " MERIDIAN PLAZA ",
+      "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        3,
+        12
+      ],
+      "text": "   MARKET   ",
+      "role": "thing_sign_street"
+    },
+    {
+      "at": [
+        18,
+        12
+      ],
+      "text": " CLINIC ROW ",
+      "role": "thing_sign_cyan"
+    },
+    {
+      "at": [
+        33,
+        12
+      ],
+      "text": "BLOCK STREET",
+      "role": "thing_sign_amber"
+    },
+    {
+      "at": [
+        48,
+        12
+      ],
+      "text": "   CHAPEL   ",
+      "role": "thing_sign_street"
+    },
+    {
+      "at": [
+        63,
+        12
+      ],
+      "text": "    SINK    ",
+      "role": "thing_sign_street"
+    }
+  ],
+  "marks": [
+    {
+      "at": [
+        5,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        10,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        5,
+        16
+      ],
+      "text": "1 SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        3,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        20,
+        14
+      ],
+      "text": "═══╡",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        25,
+        14
+      ],
+      "text": "╞═══",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        21,
+        16
+      ],
+      "text": " ↑  ↑  ",
+      "role": "guide_blue"
+    },
+    {"at": [19, 17], "text": "··········", "role": "guide_blue", "lamps": "to-clinics"},
+    {
+      "at": [
+        19,
+        19
+      ],
+      "text": "└┬┴┬┘ └┬┴┬┘",
+      "role": "seat"
+    },
+    {
+      "at": [
+        35,
+        14
+      ],
+      "text": "═══╡",
+      "role": "guide"
+    },
+    {
+      "at": [
+        40,
+        14
+      ],
+      "text": "╞═══",
+      "role": "guide"
+    },
+    {
+      "at": [
+        36,
+        16
+      ],
+      "text": " ↑  ↑  ",
+      "role": "guide"
+    },
+    {"at": [34, 17], "text": "··········", "role": "guide", "lamps": "to-terraces-blocks"},
+    {
+      "at": [
+        34,
+        19
+      ],
+      "text": "└┬┴┬┘ └┬┴┬┘",
+      "role": "seat"
+    },
+    {
+      "at": [
+        50,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        55,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        50,
+        16
+      ],
+      "text": "4 SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        48,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        65,
+        14
+      ],
+      "text": "═══╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        70,
+        14
+      ],
+      "text": "╞═══",
+      "role": "road"
+    },
+    {
+      "at": [
+        65,
+        16
+      ],
+      "text": "5 SEALED",
+      "role": "brass"
+    },
+    {
+      "at": [
+        63,
+        17
+      ],
+      "text": "─ ─ ─ ─ ─ ─ ",
+      "role": "road"
+    },
+    {
+      "at": [
+        4,
+        5
+      ],
+      "text": "└──┴──┴──┴──┘",
+      "role": "brass"
+    },
+    {
+      "at": [
+        33,
+        5
+      ],
+      "text": "╘═════╧═════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        62,
+        5
+      ],
+      "text": "╘╤══╤══╤══╤══╛",
+      "role": "brass"
+    },
+    {
+      "at": [
+        20,
+        21
+      ],
+      "text": "CLINIC ROW 2 ↑",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        35,
+        21
+      ],
+      "text": "BLOCK STREET  3 ↑",
+      "role": "guide"
+    },
+    {
+      "at": [
+        14,
+        22
+      ],
+      "text": "╔═══",
+      "role": "platform"
+    },
+    {
+      "line": [
+        [
+          14,
+          23
+        ],
+        [
+          14,
+          26
+        ]
+      ],
+      "glyph": "║",
+      "role": "platform"
+    },
+    {"at": [19, 22], "text": "╡", "role": "platform"},
+    {"at": [20, 22], "text": "··········", "role": "guide_blue", "lamps": "to-clinics"},
+    {"at": [30, 22], "text": "╞═══╡", "role": "platform"},
+    {"at": [35, 22], "text": "··········", "role": "guide", "lamps": "to-terraces-blocks"},
+    {"at": [45, 22], "text": "╞", "role": "platform"},
+    {"at": [27, 23], "text": "↑", "role": "guide_blue"},
+    {
+      "at": [
+        41,
+        23
+      ],
+      "text": "↑",
+      "role": "guide"
+    },
+    {
+      "at": [
+        17,
+        24
+      ],
+      "text": "GATES 2-3 ↑",
+      "role": "letter"
+    },
+    {
+      "at": [
+        10,
+        27
+      ],
+      "text": "PLAZA →",
+      "role": "letter"
+    },
+    {
+      "at": [
+        52,
+        22
+      ],
+      "text": "1 4 5   NO SERVICE",
+      "role": "brass"
+    },
+    {
+      "at": [
+        4,
+        21
+      ],
+      "text": "TICKETS ↑",
+      "role": "brass"
+    },
+    {
+      "at": [
+        3,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        29,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        44,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        67,
+        23
+      ],
+      "text": "╘══════╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        37,
+        25
+      ],
+      "text": "┌┬┬┬┬┐",
+      "role": "brass"
+    },
+    {
+      "at": [
+        37,
+        26
+      ],
+      "text": "╘╧╧╧╧╛",
+      "role": "brass"
+    },
+    {
+      "at": [
+        20,
+        27
+      ],
+      "text": "─  ─  ─  ─",
+      "role": "platform"
+    },
+    {
+      "at": [
+        62,
+        7
+      ],
+      "text": "┬─┬─┬─┬  ┬─┬─┬",
+      "role": "seat"
+    },
+    {
+      "at": [
+        23,
+        15
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        25,
+        15
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        23,
+        18
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        25,
+        18
+      ],
+      "text": "│",
+      "role": "letter"
+    },
+    {
+      "at": [
+        38,
+        18
+      ],
+      "text": "│",
+      "role": "brass"
+    },
+    {
+      "at": [
+        40,
+        18
+      ],
+      "text": "│",
+      "role": "brass"
+    },
+    {
+      "at": [
+        1,
+        7
+      ],
+      "text": "╚══     ═╝",
+      "role": "brass"
+    },
+    {
+      "at": [
+        14,
+        7
+      ],
+      "text": "─────",
+      "role": "road"
+    },
+    {
+      "at": [
+        21,
+        7
+      ],
+      "text": "↓ 2",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        25,
+        7
+      ],
+      "text": "↓ ↓",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        4,
+        6
+      ],
+      "text": "┌──┴──┴──┴──┐",
+      "role": "road"
+    },
+    {
+      "at": [
+        18,
+        3
+      ],
+      "text": "╞╡",
+      "role": "platform"
+    },
+    {
+      "at": [
+        19,
+        4
+      ],
+      "text": "──┘",
+      "role": "platform"
+    },
+    {
+      "at": [
+        27,
+        4
+      ],
+      "text": "───┘",
+      "role": "platform"
+    },
+    {
+      "at": [
+        34,
+        7
+      ],
+      "text": "  ↓ 3 ↓  ",
+      "role": "guide"
+    },
+    {
+      "at": [
+        48,
+        7
+      ],
+      "text": "════╡",
+      "role": "road"
+    },
+    {
+      "at": [
+        54,
+        7
+      ],
+      "text": "╞════",
+      "role": "road"
+    },
+    {
+      "at": [
+        48,
+        3
+      ],
+      "text": "╒═╤═╤═╤═╤═╕",
+      "role": "platform"
+    },
+    {
+      "at": [
+        48,
+        5
+      ],
+      "text": "╘═╧═╧═╧═╧═╛",
+      "role": "platform"
+    },
+    {
+      "at": [
+        55,
+        21
+      ],
+      "text": "NOODLES ↑",
+      "role": "brass"
+    },
+    {
+      "at": [
+        33,
+        6
+      ],
+      "text": "├──┘     └──┤",
+      "role": "road"
+    },
+    {
+      "at": [
+        23,
+        3
+      ],
+      "text": "─┬─",
+      "role": "guide_blue"
+    },
+    {
+      "at": [
+        65,
+        6
+      ],
+      "text": " ┘  ┘  ┘",
+      "role": "seat"
+    }
+  ],
+  "observations": [
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "ticket-drawer",
+        "home"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "Your thumb finds the three brass steps by itself.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "lost-property",
+        "nails"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "Three steps in the brass. You can read them now.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "after_tell": [
+        "ticket-drawer",
+        "sole"
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "The little ring shines. Who keeps the list?",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        7,
+        3,
+        3,
+        3
+      ],
+      "close_up": "kestrel-ticket-office",
+      "text": "A ring of keys hangs on a nail under the glass.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        1,
+        1,
+        16,
+        8
+      ],
+      "text": "There are thumbprints in the brass at child height.",
+      "picture": "scene-ticket"
+    },
+    {
+      "rect": [
+        60,
+        1,
+        16,
+        6
+      ],
+      "after_tell": [
+        "hub-collector",
+        "hook"
+      ],
+      "picture": "scene-hands",
+      "text": "Two small handprints in the steam. The hook is bare."
+    },
+    {
+      "rect": [
+        60,
+        1,
+        16,
+        6
+      ],
+      "text": "You can smell the broth over the hot brakes.",
+      "picture": "scene-broth"
+    },
+    {
+      "rect": [
+        18,
+        1,
+        36,
+        9
+      ],
+      "text": "Two bells. The grille in the middle breathes.",
+      "picture": "scene-dispatcher"
+    },
+    {
+      "rect": [
+        1,
+        10,
+        15,
+        9
+      ],
+      "text": "Bean shoots come up through a split in a crate.",
+      "picture": "scene-shutter-1"
+    },
+    {
+      "rect": [
+        16,
+        10,
+        15,
+        10
+      ],
+      "text": "Blue stripe for the clinic. It runs under your feet.",
+      "picture": "scene-platform-two"
+    },
+    {
+      "rect": [
+        31,
+        10,
+        16,
+        10
+      ],
+      "text": "You can read five older coats of paint on the sill.",
+      "picture": "scene-platform-three"
+    },
+    {
+      "rect": [
+        47,
+        10,
+        15,
+        12
+      ],
+      "text": "Wax from the stubs runs into the slot for tickets.",
+      "picture": "scene-shutter-2"
+    },
+    {
+      "rect": [
+        62,
+        10,
+        17,
+        12
+      ],
+      "text": "The pipes from the Sink still sweat.",
+      "picture": "scene-shutter-3"
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["has_item story_stuck_door_package", "contract_stage vesper-first-thing 3"],
+      "text": "One arm round the parcel. One eye on the clock."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["has_item story_vesper_envelope", "contract_stage vesper-night-envelope 1"],
+      "text": "Your hands fold over the corners."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["contract_stage vesper-night-envelope 2", "finished_contract vesper-night-envelope"],
+      "text": "A pocket full of warm air."
+    },
+    {
+      "rect": [1, 22, 78, 7],
+      "when": ["contract_stage vesper-night-drones 0"],
+      "text": "BLOCK STREET. You watch the letters click round."
+    },
+    {
+      "rect": [
+        1,
+        22,
+        78,
+        7
+      ],
+      "text": "Site Zero freight shed. Now you are the freight.",
+      "night": "The last bell hangs in the roof long after the blow."
+    },
+    {
+      "text": "Kestrel repaints the cars. The old numbers show.",
+      "night": "Half the vault is dark. A brake drum ticks."
+    }
+  ],
+  "labels": {
+    "hub-noodle-counter": "Noodles",
+    "kestrel-ticket-office": "Tickets",
+    "kestrel-bank": "Bank",
+    "kestrel-recruiter": "Kestrel",
+    "hub-public-west": "Public",
+    "hub-public-east": "Public"
+  },
+  "rounds": [
+    {
+      "worker": "npc-hub-collector",
+      "posts": [
+        ["Seats on Three", "Feel under the benches for gloves and lost fares."],
+        ["Plaza steps", "Clip the day passes. Keep the centre clear for stretchers."],
+        ["Lost property", "Enter each find on the list. Get a number off the lining."],
+        ["Gate on Three", "Count the small hands. One adult to a child on the gap."]
+      ],
+      "between": [["stall", "sixty-three"], ["hub-collector", "hook"]]
+    },
+    {
+      "worker": "npc-hub-porter",
+      "posts": [
+        ["Freight steps", "Meet the clinic cart. Check the seals on the cold boxes."],
+        ["Stamp window", "Take the top copy to the window. Get it stamped twice."],
+        ["Cold boxes", "Turn the red labels out. Check the strap on each handle."],
+        ["Gate on Two", "First door. Knock once for each box. Wait for the knock back."]
+      ]
+    }
+  ],
+  "services": {
+    "to-clinics": {
+      "platform": "2",
+      "scenery": ["passing-shed", "passing-tunnel", "passing-linen"],
+      "windows": [
+        "Hot brakes. The last of the noodle steam slides past the glass.",
+        "A strip of paint comes off on your sleeve. Four colours under it.",
+        "All that white light. Your wrist still knows the weight of the tag."
+      ],
+      "gatehouse": "shed-glass",
+      "last_call": "Dispatcher / Two. First door for stretchers.",
+      "notices": [
+        [
+          "A notice with the corners folded",
+          "Patients travelling with an organ must give it the window seat. Present the yellow end of the case to the porter. Keep the end with the name towards you."
+        ],
+        [
+          "In pencil, beside the yellow mark",
+          "Don't let them take it away from you to weigh it. Put the whole case on the counter. Let them weigh your hand."
+        ],
+        [
+          "From the linen room",
+          "Whoever is taking the second pillow off the trolley, please also take a cover. There are clean ones in the short drawer at the bottom."
+        ],
+        [
+          "A ticket pressed flat in the frame",
+          "I made this trip with two hearts once. If you see me on the way back, ask me how many windows there are in the ward. I counted them for you."
+        ]
+      ],
+      "apron": "scene-platform-two",
+      "address": "Clinic Row. Please keep organs with you at all times."
+    },
+    "to-terraces-blocks": {
+      "platform": "3",
+      "scenery": ["passing-shed", "passing-bowls", "passing-blocks"],
+      "windows": [
+        "The shed lets go of the car one iron rib at a time.",
+        "Six bowls on a sill. A kitchen small enough to pass in a blink.",
+        "In the window your face has a thousand other windows for a body."
+      ],
+      "gatehouse": "shed-brass",
+      "last_call": "Dispatcher / Three. Little hands well inside.",
+      "notices": [
+        [
+          "An exercise book under the rail",
+          "How many stairs from the tram to your door? I have eight getting home and nine coming out. My father says I count one twice."
+        ],
+        [
+          "The next page, in the same hand",
+          "I took chalk. Number one is next to the drain. Eight is under our mat. I went in backwards. Eight. I came out backwards. Nine."
+        ],
+        [
+          "A note in the margin",
+          "You step up onto the tram going out. On the way home I always lift you down."
+        ],
+        [
+          "On the back, in smaller letters",
+          "I know. We did this last year. I just wanted you to do it again."
+        ]
+      ],
+      "apron": "scene-platform-three",
+      "address": "Block Street. Lift small children down. Thank you."
+    }
+  },
+  "landings": {
+    "Kestrel desk": [
+      [
+        38,
+        4
+      ],
+      [
+        37,
+        4
+      ],
+      [
+        39,
+        4
+      ]
+    ]
+  },
+  "ways": [
+    [
+      8,
+      4,
+      "Ticket office",
+      "No fare. Read the next departures behind the glass and pick a platform to walk to."
+    ],
+    [
+      24,
+      14,
+      "2 / Clinic Row",
+      "For the clinics. A blue stripe on the floor, space by the doors for stretchers."
+    ],
+    [
+      39,
+      14,
+      "3 / Block Street",
+      "Home to the Terraces. The brass rail is smooth where the school bags drag over it."
+    ],
+    [
+      38,
+      4,
+      "Kestrel desk",
+      "Work for the people who set the clocks. The badge in the photograph hangs perfectly straight."
+    ],
+    [
+      67,
+      4,
+      "Noodle counter",
+      "A row of hooks under the counter for bags. Every one has a number stamped into it."
+    ],
+    [
+      23,
+      4,
+      "Public terminal",
+      "A jack on the concourse. Put the city under your fingertips."
+    ],
+    [
+      18,
+      27,
+      "Meridian Plaza",
+      "The broad steps out. Cross the square for the Neon Stair and Sodium Row."
+    ]
+  ],
+  "meeting": {
+    "first": [
+      "Kestrel porter",
+      20,
+      25
+    ],
+    "second": [
+      "Fare collector",
+      21,
+      25
+    ],
+    "frames": [
+      [
+        "The porter offers a blue sleeve. Two quick clicks.",
+        {
+          "schema": 1,
+          "id": "figure-steps-1",
+          "cutout": "&",
+          "inks": {
+            ".": [0, 232, "#090915"],
+            ":": [4, 17, "#162340"],
+            ",": [0, 234, "#141725"],
+            ";": [1, 124, "#b53035"],
+            "-": [4, 24, "#1b475d"],
+            "_": [12, 26, "#005fd7"],
+            "*": [6, 32, "#0087d7"],
+            "~": [1, 95, "#904c3c"],
+            "^": [6, 67, "#457094"],
+            "/": [3, 137, "#c18260"],
+            "(": [9, 203, "#ff4245"],
+            "<": [14, 80, "#59d3db"],
+            ">": [3, 215, "#ed923f"],
+            "|": [11, 216, "#ffb380"],
+            "[": [7, 152, "#a7c8ce"],
+            "]": [11, 221, "#ffd05a"],
+            "{": [15, 195, "#e2fbff"],
+            "&": [15, 231, "#fffceb"]
+          },
+          "rows": [
+            "&,<****<,&&&&&&,[{{{[,,&",
+            ",-___***|,&&&&,<^----^<,",
+            ",:-__****,&&&&,^-*-*---,",
+            ",:>>>>]]]],&&,,]]]>>>>>,",
+            ",..:.....,&&,>>]]]]::::,",
+            ",-.,~//|~,&&&,,...,...:,",
+            ",:.,~/:/||,&&&,|//~[<:,,",
+            "&,:,~~/~/,&&&,|/.:~~*,,,",
+            "&,-,~/~|,&&&&&,~{~~/,.,&",
+            ",*-:::~/,&&&&&,^[/~,::,&",
+            ",^****--*,&&,,^]**---*-,",
+            "[_---***:<,,<//|>*>>]]-<",
+            "*-__:-->>>--^^^--*:^::-<",
+            "--::::--:****----:----:-",
+            "[{{{{{{/-:::----:-*:--^:",
+            "^^^^(;;*--,,,,,::-*:::-:",
+            "[^;;(;^--:,&&&,:::*:::::",
+            "[^**(*-:::,&&&&,::*:::::",
+            "[^*---::.:,&&&&,-->]]>-:",
+            ":::.:::--.,&&&,.::----::"
+          ],
+          "small": [
+            ".-_**.&&&&.[{{[.",
+            ".:>>>].&&.^---.^",
+            "..,~/|.&.>]]>>:.",
+            "..~/./.&&.|/.~..",
+            "..~~|.&&.|~~~,.&",
+            "*::--*...{..::*.",
+            "*--:-_./|]>>>--<",
+            "{{{{-****--:----",
+            ";(;^--....::*:::",
+            "*--:.:.&&.:::-::"
+          ]
+        }
+      ],
+      [
+        "The collector lifts the punch. Four feet turn.",
+        {
+          "schema": 1,
+          "id": "figure-steps-2",
+          "cutout": "&",
+          "inks": {
+            ".": [0, 232, "#090915"],
+            ":": [4, 17, "#162340"],
+            ",": [0, 234, "#141725"],
+            ";": [1, 124, "#b53035"],
+            "-": [4, 24, "#1b475d"],
+            "_": [12, 26, "#005fd7"],
+            "*": [6, 32, "#0087d7"],
+            "~": [1, 95, "#904c3c"],
+            "^": [6, 67, "#457094"],
+            "/": [3, 137, "#c18260"],
+            "(": [9, 203, "#ff4245"],
+            "<": [14, 80, "#59d3db"],
+            ">": [3, 215, "#ed923f"],
+            "|": [11, 216, "#ffb380"],
+            "[": [7, 152, "#a7c8ce"],
+            "]": [11, 221, "#ffd05a"],
+            "{": [15, 195, "#e2fbff"],
+            "&": [15, 231, "#fffceb"]
+          },
+          "rows": [
+            "&&,<****<,&&&&,[{{{[,,&&",
+            "&,-___***|,&&,<^----^<,&",
+            "&,:-__****,&&,^-*-*---,&",
+            "&,:>>>>]]]],,,]]]>>>>>,&",
+            "&,..:.....,,>>]]]]::::,&",
+            "&,-.,~//|~,&,{...,...:,&",
+            "&,:.,~/:/||,[^|//~[<:,,&",
+            "&&,:,~~/~/,,>[/.:~~*,,,&",
+            "&&,-,~/~|,,~|]>*~~/,.,&&",
+            "&,*-:::~/,<:--***~,::,&&",
+            "&,^****--*-::,:-----*-,&",
+            ",[_---***--:,,^::>>]]-<,",
+            ",*-__:-->>>,&,*--:^::-<,",
+            ",--::::--:_,&,:::----:-,",
+            "[{{{{{{-//-,&,-:-*:--^:,",
+            "^^^^(;;|*--,&,::-*:::-:,",
+            "[^;;(;^---:,&,:::*:::::,",
+            "[^**(*-::::,&&,::*:::::,",
+            "[^*---:::.:,&&,-->]]>-:,",
+            ":::.:::---.,&,.::----::,"
+          ],
+          "small": [
+            "&.-_**.&&.[{{[.&",
+            "&.:>>>]..^---.^.",
+            "&..,~/|.>]]>>:..",
+            "&..~/./.{|/.~..&",
+            "&..~~|..]|[~,.&&",
+            ".*::--**~*-::*.&",
+            ".*--:-*--:->--<.",
+            "[{{{{-:..*:----.",
+            "^;(;^--..::*:::.",
+            "^*--:.:..:::-::."
+          ]
+        }
+      ],
+      [
+        "A small waltz in the middle of Central.",
+        {
+          "schema": 1,
+          "id": "figure-steps-3",
+          "cutout": "&",
+          "inks": {
+            ".": [0, 232, "#090915"],
+            ":": [4, 17, "#162340"],
+            ",": [0, 234, "#141725"],
+            ";": [1, 124, "#b53035"],
+            "-": [4, 24, "#1b475d"],
+            "_": [12, 26, "#005fd7"],
+            "*": [6, 32, "#0087d7"],
+            "~": [1, 95, "#904c3c"],
+            "^": [6, 67, "#457094"],
+            "/": [3, 137, "#c18260"],
+            "(": [9, 203, "#ff4245"],
+            "<": [14, 80, "#59d3db"],
+            ">": [3, 215, "#ed923f"],
+            "|": [11, 216, "#ffb380"],
+            "[": [7, 152, "#a7c8ce"],
+            "]": [11, 221, "#ffd05a"],
+            "{": [15, 195, "#e2fbff"],
+            "&": [15, 231, "#fffceb"]
+          },
+          "rows": [
+            "&&&&,<****<,,[{{{[,,&&&&",
+            "&&&,-___***|<^----^<,&&&",
+            "&&&,:-__****^-*-*---,&&&",
+            "&&&,:>>>>]]]]]]>>>>>,&&&",
+            "&&&,..:...>>]]]]::::,&&&",
+            "&&&,-.,~//|~...,...:,&&&",
+            "&&&,:.,~/:/||//~[<:,,&&&",
+            "&&&&,:,~~/~|/.:~~*,,,&&&",
+            "&&&&,-,~/~|,~/~~/,.,&&&&",
+            "&&&,*-:::~/,,//~,::,&&&&",
+            "&&&,^****--*,/||--*-,&&&",
+            "&&,[_---**<**>>/>]]-<,&&",
+            "&,,*-__:-***---:^::-<,&&",
+            ",[{{{{{{:--::------:-,&&",
+            ",^^^^(;;:-::::-*:--^:,&&",
+            ",[^;;(;^:|*-::-*:::-:,&&",
+            ",[^**(*-/---:::*:::::,&&",
+            ",[^*---:-::::::*:::::,&&",
+            ",:::.::::::.:-->]]>-:,&&",
+            "&,,::::::---.::----::,&&"
+          ],
+          "small": [
+            "&&.-_**..[{{[.&&",
+            "&&.:>>>]^---.^.&",
+            "&&..,~/>]]>>:..&",
+            "&&..~/./|/.~..&&",
+            "&&..~~||~~~,.&&&",
+            "&.*::--*..::*.&&",
+            "&.*--:***[[/><.&",
+            ".[{{{{----**--.&",
+            ".^;(;^--::*:::.&",
+            ".^*--:.::::-::.&"
+          ]
+        }
+      ],
+      [
+        "Two caps touch. The cold box swings clear.",
+        {
+          "schema": 1,
+          "id": "figure-steps-4",
+          "cutout": "&",
+          "inks": {
+            ".": [0, 232, "#090915"],
+            ":": [4, 17, "#162340"],
+            ",": [0, 234, "#141725"],
+            ";": [1, 124, "#b53035"],
+            "-": [4, 24, "#1b475d"],
+            "_": [12, 26, "#005fd7"],
+            "*": [6, 32, "#0087d7"],
+            "~": [1, 95, "#904c3c"],
+            "^": [6, 67, "#457094"],
+            "/": [3, 137, "#c18260"],
+            "(": [9, 203, "#ff4245"],
+            "<": [14, 80, "#59d3db"],
+            ">": [3, 215, "#ed923f"],
+            "|": [11, 216, "#ffb380"],
+            "[": [7, 152, "#a7c8ce"],
+            "]": [11, 221, "#ffd05a"],
+            "{": [15, 195, "#e2fbff"],
+            "&": [15, 231, "#fffceb"]
+          },
+          "rows": [
+            "&&&&,<****<,<^----^<,&&&",
+            "&&&,-___***|^-*-*---,&&&",
+            "&&&,:-__****]]]>>>>>,&&&",
+            "&&&,:>>>>]>>]]]]::::,&&&",
+            "&&&,..:........,...:,&&&",
+            "&&&,-.,~//|~|//~[<:,,&&&",
+            "&&&,:.,~/:/|/.:~~*,,,&&&",
+            "&&&&,:,~~/~/~/~~/,.,&&&&",
+            "&&&&,-,~/~|,,//~,::,&&&&",
+            "&&&,*-:::~/,,<*---*-,&&&",
+            "&&&,^****--*^-*>>]]-<,&&",
+            ",,,[_---***::~~|[::-<,&&",
+            "[{{{{{{:-->^*-->:--:-,&&",
+            "^^^^(;;::<_*__-*:--^:,&&",
+            "[^;;(;^::----::*:::-:,&&",
+            "[^**(*--:-:::::*:::::,&&",
+            "[^*---:-/---:::*:::::,&&",
+            ":::.:::/-::::-->]]>-:,&&",
+            ",,,::::::::..::----::,&&",
+            "&&,::::::---.,,,,,,,,&&&"
+          ],
+          "small": [
+            "&&.-_**..[{{[.&&",
+            "&&.:>>>]^---.^.&",
+            "&&..,~/>]]>>:..&",
+            "&&..~/./|/.~..&&",
+            "&&..~~||~~~,.&&&",
+            "&.*::--*..::*.&&",
+            "&.*--:-_^>>--<.&",
+            ".[{{{{-**>>/--.&",
+            ".^;(;^::---:::.&",
+            ".^*--:.::::-::.&"
+          ]
+        }
+      ]
+    ],
+    "answer": [
+      "hub-collector",
+      "third",
+      0,
+      "Two clicks of the punch. Your heel makes three."
+    ]
+  },
+  "people": {
+    "Kestrel porter": {
+      "figures": ["figure-porter"],
+      "detail": "An insulated box. You can see the outline of frost through the gloves.",
+      "moments": [
+        "The porter keeps the red label facing out.",
+        "The cold box knocks against a blue knee."
+      ],
+      "night": "The porter's breath smokes over the lid.",
+      "stops": [
+        [
+          20,
+          25,
+          "The porter checks the seal by the Plaza stairs."
+        ],
+        [
+          12,
+          6,
+          "The porter gets a stamp on the collection slip."
+        ],
+        [
+          23,
+          8,
+          "The porter tests the strap on the cold box."
+        ],
+        [
+          22,
+          15,
+          "A red label goes up beside the Clinic Row sign."
+        ]
+      ],
+      "face": "face-hub-porter"
+    },
+    "Fare collector": {
+      "figures": ["figure-fare"],
+      "detail": "You see a list on the far side of the punch. All kinds of lost things.",
+      "moments": [
+        "The collector checks the floor between the shoes.",
+        "The punch opens and closes on air."
+      ],
+      "night": "The collector coaxes a hand lamp into life.",
+      "stops": [
+        [
+          40,
+          18,
+          "The collector looks under the platform seats."
+        ],
+        [
+          21,
+          25,
+          "A punch clips the corner off a day pass."
+        ],
+        [
+          43,
+          6,
+          "The collector adds a line to the lost list."
+        ],
+        [
+          41,
+          15,
+          "The collector checks the gap beside the track."
+        ]
+      ],
+      "face": "face-hub-collector"
+    },
+    "Warden responder": {
+      "figures": ["figure-guard"],
+      "detail": "The badge says response. The boots have dust on the toes.",
+      "moments": [
+        "A Warden untangles a radio lead.",
+        "A patrol cap turns slowly towards the bell."
+      ],
+      "night": "A Warden rubs the glass of a watch.",
+      "face": "face-patrol"
+    },
+    "Kestrel clerk": {
+      "figures": ["figure-collar"],
+      "detail": "A steel comb for tickets. A bone one in a top pocket.",
+      "moments": [
+        "You hear the rasp of six tickets fanning out.",
+        "A clerk winds a little clock with a key."
+      ],
+      "night": "A clerk changes the nib on a red pen.",
+      "face": "face-hub-clerk"
+    },
+    "Commuter": {
+      "figures": ["figure-ticket", "figure-commute", "figure-ticket"],
+      "detail": "You see the shape of another pair of shoes in the bag.",
+      "moments": [
+        "A hand goes to a pocket. The ticket is there.",
+        "A traveller digs out a pair of dry socks."
+      ],
+      "night": "Someone with a blue ticket shivers.",
+      "face": "face-hub-shift"
+    },
+    "Sunny Achterberg": {
+      "figures": ["figure-kestrel"],
+      "detail": "A blue badge that hangs perfectly straight, even at a run.",
+      "moments": [
+        "Achterberg counts on a hand with three fingers.",
+        "You hear a firm tap on a hiring form."
+      ],
+      "night": "Achterberg lifts a pen and studies the timetable.",
+      "face": "face-achterberg"
+    },
+    "Noodle cook": {
+      "figures": ["figure-stew"],
+      "detail": "Steam beads on the scarf. You see the old burns up both arms.",
+      "moments": [
+        "A cook tests a noodle against one wrist.",
+        "The cook tops up the stock from a battered jug."
+      ],
+      "night": "A blue flame shows through a ring of bowls.",
+      "face": "face-stall"
+    }
+  },
+  "facades": [
+    [
+      3,
+      9,
+      "shed-shut"
+    ],
+    [
+      18,
+      9,
+      "shed-glass"
+    ],
+    [
+      33,
+      9,
+      "shed-brass"
+    ],
+    [
+      48,
+      9,
+      "shed-shut"
+    ],
+    [
+      63,
+      9,
+      "shed-shut"
+    ],
+    [
+      4,
+      24,
+      "shed-column"
+    ],
+    [
+      30,
+      24,
+      "shed-column"
+    ],
+    [
+      45,
+      24,
+      "shed-column"
+    ],
+    [
+      68,
+      24,
+      "shed-column"
+    ],
+    [
+      4,
+      2,
+      "shed-glass-office"
+    ],
+    [
+      33,
+      2,
+      "shed-glass-office"
+    ],
+    [
+      61,
+      2,
+      "shed-kitchen"
+    ]
+  ]
+}

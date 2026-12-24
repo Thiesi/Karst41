@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "id": "complaints",
+  "name": "Complaints clerk",
+  "title": "Fit and finish",
+  "faction": null,
+  "terminal": false,
+  "machine_mind": false,
+  "lines": [
+    {
+      "id": "missing",
+      "text": "A memory. One. Anything from before that bed. There's a box for that. Press hard. It's got to go through the carbon. Blue one's yours.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "dent",
+      "text": "You made a little dent right through the carbon. I like that. I can find yours in the dark.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "patch",
+      "text": "Follow the arrows down between the buildings. First door on the left. If you see the bank, go two steps left.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "warranty",
+      "text": "They grow another. Your name stays. So does your time on the lease. Leave your money in the bank. They're rough with pockets.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "secured",
+      "text": "Secure them in your kit. They give you replacements. If an old pistol means anything to you, give that some thought.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "terrible",
+      "text": "Once. I reach for a second cup every morning. Right here. I want to know whose. No reply yet. I even rang Lost property on the Core wire.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "last",
+      "text": "They'll tell you it is. All I can tell you is you still lean on the same elbow.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "renewed",
+      "text": "Another wristband. Hold on. There. Same file. You see the little dent where you pressed through the form?",
+      "when": [
+        "reprinted",
+        "told complaints missing"
+      ],
+      "required": true
+    },
+    {
+      "id": "dressing",
+      "text": "First you use that patch. Look in your kit. Take the paper off the back. Then tell me where it hurts.",
+      "when": [
+        "hurt",
+        "has_item con_sablier_patch"
+      ],
+      "required": true
+    },
+    {
+      "id": "damage",
+      "text": "Hang on. You're hurt. Patches at the pharmacy round the back. The clinic sells them too. Use one from your kit.",
+      "when": [
+        "hurt"
+      ],
+      "required": true
+    },
+    {
+      "id": "return",
+      "text": "A replacement? I can look at your first form. They give you the contents of the old head. As much as they can.",
+      "when": [
+        "reprinted"
+      ],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Oh. You've put a saucer under it. Give me a minute. Here, you take the chair. I'll sit on the counter.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "saucer",
+      "text": "Two saucers. Yours goes here. I can keep the complaint open, can't I?",
+      "when": [
+        "told complaints tea"
+      ],
+      "required": true
+    },
+    {
+      "id": "debt",
+      "text": "Still open. They keep trying to give me a date for it. You asked for a memory.",
+      "when": [
+        "told complaints missing"
+      ],
+      "required": true
+    },
+    {
+      "id": "new",
+      "text": "Fault with the body? Put the offending part on the counter. That's a joke. Please don't take anything off.",
+      "when": [
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "corner",
+      "text": "Don't you dare. Close your eyes. Run a finger along a drawer full of names. Which one do you stop at? Somebody wants you found.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "form",
+      "text": "Blue form for a part that doesn't work. White for a part you didn't get. You can have both.",
+      "when": [],
+      "required": true
+    }
+  ],
+  "offers": [
+    {
+      "kind": "tell",
+      "label": "Show the folded corner",
+      "hotkey": "k",
+      "asks": "Should I smooth this out?",
+      "ref": "corner",
+      "when": [
+        "contract_stage vesper-night-envelope 1",
+        "has_item story_vesper_envelope",
+        "not_told complaints corner"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "File a missing part",
+      "hotkey": "m",
+      "ref": "missing",
+      "asks": "I want one thing from before the bed.",
+      "when": [
+        "not_told complaints missing"
+      ],
+      "invite": "You can file a complaint.",
+      "keepsake": {
+        "picture": "scene-carbon",
+        "title": "A memory, missing",
+        "caption": "The line runs through the blue paper. A dent where your pen starts. A request for anything from before the bed. Still open."
+      }
+    },
+    {
+      "kind": "ask",
+      "label": "Can I see the form?",
+      "hotkey": "d",
+      "ref": "dent",
+      "asks": "What did you do with my complaint?",
+      "when": [
+        "told complaints missing"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Where are the patches?",
+      "hotkey": "p",
+      "ref": "patch",
+      "asks": "Where are the patches?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What if this body dies?",
+      "hotkey": "w",
+      "ref": "warranty",
+      "asks": "What if this body dies?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "How do I keep my things?",
+      "hotkey": "s",
+      "ref": "secured",
+      "asks": "How do I keep my things?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Can you file one too?",
+      "hotkey": "t",
+      "ref": "terrible",
+      "asks": "Did you file a complaint?",
+      "when": [
+        "told complaints missing",
+        "not_told complaints tea"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Was that the same me?",
+      "hotkey": "l",
+      "ref": "last",
+      "asks": "Was that the same me in the other body?",
+      "when": [
+        "reprinted",
+        "told complaints missing"
+      ]
+    },
+    {
+      "kind": "tell",
+      "hotkey": "c",
+      "label": "Stay for a second cup",
+      "ref": "tea",
+      "asks": "I couldn't find out. I thought I could sit with you for a while.",
+      "when": [
+        "told lost-property mug",
+        "not_told complaints tea"
+      ],
+      "invite": "Two cups here. One chair."
+    }
+  ],
+  "barks": [
+    {
+      "text": "Complaints. Both copies, please.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Please don't lean on the blue paper. It takes an impression.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Keep your half. If we lose ours, guess who we ask.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "One fault on each line. You can draw it if you like.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    }
+  ]
+}

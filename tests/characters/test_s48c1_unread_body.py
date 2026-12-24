@@ -2,6 +2,7 @@
 
 import pytest
 
+from karst41.server.market_views import Panel
 from karst41.server.protocol import Frame
 from karst41.server.rules import character as rules
 from tests.character_helpers import act, create, place, state
@@ -101,6 +102,8 @@ def test_reading_the_record_promotes_the_body_in_place(game: HeadlessServer) -> 
     place(game, client, HALL, tile)
     pid = client.session.player_id
     actor = game.core.world.actors[pid]
+    before = game.core.routes_for(client.session)
+    assert 'commerce' not in {route.name for route in before}
     create(game, client, archetype=0, name="Noor", card="none")
     player = manager.players[client.session.player_id]
     assert player.id == pid and game.core.world.actors[pid] is actor and actor.position == tile
@@ -108,6 +111,12 @@ def test_reading_the_record_promotes_the_body_in_place(game: HeadlessServer) -> 
     assert actor.health == rules.health_max(player.attributes["vitals"])
     assert actor.stamina == rules.stamina_max(player.attributes["nerve"], player.attributes["frame"])
     assert manager.me(client.session)["grade"] == player.grade
+    after = game.core.routes_for(client.session)
+    assert 'commerce' in {route.name for route in after}
+    assert [route for route in after if route.name in game.core.UNREAD_ROUTES] == before
+    # A caller holding its own list cannot reorder the next dispatch.
+    after.clear()
+    assert game.core.routes_for(client.session)[0].name == 'wake'
 
 
 def test_a_card_counts_when_it_is_taken_at_the_table(game: HeadlessServer) -> None:
@@ -128,6 +137,7 @@ def test_a_card_counts_when_it_is_taken_at_the_table(game: HeadlessServer) -> No
     player = manager.players[client.session.player_id]
     selected = game.core.loop.content.wake_cards[first]
     assert player.standing == {selected.faction or first: rules.CARD_STANDING}
+    assert player.progress["introduction"] == first
 
 
 def take_first_card_at_table(game: HeadlessServer, client) -> str:
@@ -139,6 +149,33 @@ def take_first_card_at_table(game: HeadlessServer, client) -> str:
     return next(iter(game.core.loop.content.wake_cards))
 
 
+@pytest.mark.parametrize(("initial", "expected", "preview"), [
+    (-12, 10, "Standing -12 → +10"), (3, 10, "Standing +3 → +10"),
+    (10, 10, "Keep +10 standing."), (37, 37, "Keep +37 standing."),
+])
+def test_the_card_shows_what_this_signature_will_do(
+        game: HeadlessServer, initial: int, expected: int, preview: str) -> None:
+    client = game.connect()
+    create(game, client, name="Noor", card="none")
+    manager = game.core.characters
+    player = manager.players[client.session.player_id]
+    first = next(iter(manager.content.wake_cards.values()))
+    issuer = first.faction or first.id
+    player.standing = {issuer: initial, "unmoored": 42}
+    place(game, client, HALL, (8, 9))
+    game.frames_for(client)
+    act(game, client, E)
+    body = next(f.data["body"] for f in game.frames_for(client)
+                if f.type == "view" and f.data["kind"] == "menu")
+    assert body["recruiter"]["text"] == preview
+    assert "P reads it once taken" in body["hint"]
+    assert player.standing[issuer] == initial
+    act(game, client, Frame("intent", {"name": "menu_select", "args": {}}))
+    game.commit_commerce()
+    game.step()
+    assert player.standing == {issuer: expected, "unmoored": 42}
+
+
 def test_a_card_can_be_taken_once_after_the_record_by_an_ordinary_save(game: HeadlessServer) -> None:
     client = game.connect()
     create(game, client, name="Noor", card="none")
@@ -148,11 +185,13 @@ def test_a_card_can_be_taken_once_after_the_record_by_an_ordinary_save(game: Hea
     first = take_first_card_at_table(game, client)
     effect = next(e for e in game.core.commerce.outbox if e.get("player_id") == player.id)
     assert effect["identity"]["wake_card"] == first  # Committed with the standing, not before.
+    assert "introduction" not in player.progress
     game.commit_commerce()
     game.step()
     selected = game.core.loop.content.wake_cards[first]
     assert player.standing == {selected.faction or first: rules.CARD_STANDING}
     assert manager.card_taken("1")
+    assert player.progress["introduction"] == first
     # A second card is refused: the table gives its ordinary recruiter answer.
     act(game, client, ESC)
     act(game, client, E)
@@ -175,6 +214,7 @@ def test_a_returning_identity_keeps_its_card_after_deletion(game: HeadlessServer
     assert client.session.id not in manager.screens  # No card table for this identity again.
     create(game, client, name="Again", card="kestrel")
     assert not manager.players[client.session.player_id].standing
+    assert "introduction" not in manager.players[client.session.player_id].progress
 
 
 def test_a_restart_keeps_none_taken_apart_from_a_pre_s48_identity(game: HeadlessServer) -> None:
@@ -195,7 +235,7 @@ def test_an_unread_body_reaches_only_the_halls_own_systems(game: HeadlessServer)
     create(game, other, name="Other", card="none")
     assert "market" in {route.name for route in game.core.routes_for(other.session)}
     # Nobody can put a price on an unread body.
-    panel = type("Panel", (), {"kind": "targets"})()
+    panel = Panel("targets", "", game.clock.now_tick())
     rows = game.core.market.views.rows(other.session, panel)
     assert other.session.player_id in {row["id"] for row in rows}
     assert client.session.player_id not in {row["id"] for row in rows}

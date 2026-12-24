@@ -162,4 +162,4 @@ def test_state_6_a_node_two_tiles_away(info, repo_root, request):
     pin(request, '6_node_two_away', terminal, width, height, tier)
     screen = terminal.screen_text()
     assert 'harvest' not in rows(terminal)[-2] and 'Hull' not in screen
-    assert '@·*' in screen
+    assert '╘@╛*' in screen  # The right foot is one bare cell, never the salvage tile.

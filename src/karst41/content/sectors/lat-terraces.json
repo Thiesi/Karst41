@@ -2,6 +2,71 @@
   "schema": 1,
   "id": "lat-terraces",
   "district": "Terraces",
+  "theme": "wire_leaf",
+  "gallery": {
+    "schema": 1,
+    "id": "gallery-lat-terraces",
+    "inks": {
+      ".": [0, 232, "#090915"],
+      ":": [4, 17, "#12213a"],
+      ",": [0, 235, "#202133"],
+      ";": [6, 23, "#124353"],
+      "!": [4, 24, "#1b475d"],
+      "-": [3, 58, "#554333"],
+      "_": [6, 30, "#18757d"],
+      "=": [3, 95, "#7c4741"],
+      "+": [2, 65, "#54705e"],
+      "*": [3, 137, "#a97857"],
+      "~": [9, 173, "#d8804c"],
+      "^": [14, 79, "#5fdcbe"],
+      "/": [11, 215, "#ffb55f"],
+      "(": [11, 186, "#ddc971"]
+    },
+    "rows": [
+      ";;;;;;;;;;;..;;;;;;;;;;;;;;;..;;;;;;;;;;;;;;;..;;;;;;;;;;;;;;;..;;;;;;;;;;;;;;;..;;;;;;;_;;;;;;;..;;;;;;;;",
+      ",_;,::,;;,,..;,::,;;,;;,//,,..;,;;,//,!!,==,,..;,!!,==,**,;;,,..;,**,;;,--,==,,..;,--,__,;;,!!,,..;,;;,!!+",
+      ",,__,+,,+,,..;,,+,,+,,+,,~,,..;,,+,,~+,+,,+,,..;,,+,,+,,+,,+,,..;,,+,,+,,+,,+,,..;,,__,+,,+,,+,,..;,,+,++,",
+      ",,,,__,,,,,..;,,,,,,,,,,,,,,..;,,,,,,,++,,,,,..;,,,,,,,,,,,,,,..;,,,,,,,,,,,,,,..;__,,,,,,,,,,,,..;,,++,,,",
+      ";;;;;;___;;..;;;;;;;;;;;;;;;..;;;;;;;;;;++;;;..;;;;;;;;;;;;;;;..;;;;;;;;;;;;;;;.__;;;;;;;;;;;;;;..;++;;;;;",
+      ",==,;;,**__..;,;;,;;,!!,==,,..;,;;,;;,;;,;+++.;;,::,==,;;,^;,,..;,//,--,::,==___.;,**,!!,//,--,,.++,==,;;,",
+      ",,+,,+,,+,,__;,,+,,+,,+,,+,,..;,,+,,+,,+,,+,,++;;++++++++++++,;;;,,~,,+,,+,__,,..;,,+,,+,,~,,++++.;,,+,,+,",
+      ",,,,,,,^,,,..___,,,,,,,,,,,,..;,,,,,,,,,,,,,,..+++;;........;;..;;++++++___+++,;;;,,,,,,,,,,++,,..;,,,,,,,",
+      "++++++++++;;;;;;___;;;;;^;;;..;;;;;;;;;;;;;;;....;+++;;;;;;;......;;;___.....;;..;;++++++++++++;;;;;;;;;;;",
+      ";**.;;.!!;;..;;++++___+++++,;;;,==,;;,;;,^*,,..;;....++++.........___;;;;;;;;......;++++.==.==;;..;;++++++",
+      ".;;;;;;;;......;;;.+..____;;..;;++++++++++++,;;..........++++++___.............++++++.;;;;;;;;......;;;.+.",
+      "..................;;;;;;;;______;;;........;;............_____.++++++++++++++++........................;;;",
+      "................................___________..____________.................................................",
+      "...........................................__.............................................................",
+      "......_____.................._____.................._____.................._____.................._____...",
+      "....._......................_......................_......................_......................_........",
+      "...._......_..............._......_..............._......_..............._......_..............._......_..",
+      "........++++_++++...........+++++++_+...........+++++++++._.........+++++++++...._......+++++++++......._.",
+      "..._....;,,,,,,,;........._.;,,,,,,,;...........;_,,,,,,;...........;,,,_,,,;...........;,,,,,,_;.........",
+      "+++++++.;,,**_*,;.+++++++++.;,,****,_.+++++++++.;,,((((,;.+_+++++++.;,,****,;.++++_++++.;,,****,;.+++++++_",
+      ",,_,,,;.;,,,,,,,;.;,,,,,,_;.;,,,,,,,;.;,,,,,,,;._,,,,,,,;.;,,,,,,,;.;,,_,,,,;.;,,,,,,,;.;,,,,,_,;.;,,,,,,,",
+      ",****,;.;+++++_+;.;,,((((,;.;+++++++;_;,,****,;.;+++++++;.;,_****,;.;+++++++;.;,,((_(,;.;+++++++;.;,,****,",
+      ",,,,,,;.;,^,;_;,;.;,,,,,,,;.;,^,;_;,;.;,,,,,,,;.;,^,;_;,;.;,,,,,,,;.;,^,;_;,;.;,,,,,,,;.;,^,;_;,;.;,,,,,,,",
+      "+_++++;.;,,,;_;,;.;+++++_+;.;,,,;_;,;.;+++++++;_;,,,;_;,;.;+++++++;.;,_,;_;,;.;+++++++;.;,,,;_;,;.;+++++++",
+      "^,;_;,;.;,,,;_;_;.;,^,;_;,;.;,,,;_;,;._,^,;_;,;.;,,,;_;,;.;,^_;_;,;.;,,,;_;,;.;,^,;__,;.;,,,;_;,;.;,^,;_;,",
+      ",,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,",
+      "_,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,;.;,,,;_;,_.;,,,;_;,;.;,,,;_;,;.;_,,;_;,;.;,,,;_;,;.;,,,__;,;.;,,,;_;,",
+      ",,;_;,;.;,,,;_;,_.;,,,;_;,;.;,,,;_;,;.;_,,;_;,;.;,,,;_;,;.;,,,__;,;.;,,,;_;,;.;,,,;_;_;.;,,,;_;,;.;,,,;_;,"
+    ],
+    "small": [
+      ";;;;;;;^;;;.;;;;;;;;;;;;^;;;.;;;;;;;;;;;;^;;;.;;;;;;;;;;;;^;;;.;;;;;;;;;;;;^;;;.;;;;;;___;;;^;;;.;;;;;;;++",
+      "+____+++++,;;;;++++++++++++,;;;;++++++++++++,;;;;++++++++++++,;;;;++++++++++++,;______++++++++++++++++++++",
+      ";.+..______....;;;.+..+..~;;....;;;.~+++++++;....;;;.+..+..+;;....;;;.+.._______...++++++++++++;....;;;.+.",
+      ".;;;;;;;;.._________;;;;;;.........;;;;;;;;.+++++++++++++++++++++++++++++++++++++++...;;;;;;;;.........;;;",
+      "....................____________________.....___________________..........................................",
+      "........................................_____.............................................................",
+      "....________...............________...............________...............________...............________..",
+      "+++_+++.++++_++++.++++++++_.+++++++_+.+++++++++.+_+++++++._++++++++.++++_++++.+++_+++++.+++++++_+.++++++_+",
+      ",,_,,,;.;,,,,_,,;.;,,,,,,_;.;,,,,,,,_.;,,,,,,,;._,,,,,,,;.;_,,,,,,;.;,,_,,,,;.;,,,_,,,;.;,,,,,_,;.;,,,,,,_",
+      ",_***,;.;,,***_,;.;,,(((_,;.;,,****,;_;,,****,;_;,,((((,;.;,_****,;.;,_****,;.;,,((_(,;.;,,**_*,;.;,,****,",
+      "_,,,,,;.;,,,,,,_;.;,,,,_,,;.;,,,,,,,;._,,,,,,,_.;,,,,,,,;.;,,_,,,,;.;_,,,,,,;.;,,,,,_,;.;,,,_,,,;.;,,,,,,,",
+      ",,,,,,;.;,,,,,,,_.;,,,,,,,;.;,,,,,,,;.;_,,,,,,;.;,,,,,,,;.;,,,_,,,;.;,,,,,,,;.;,,,,,,_;.;,,,,,,,;.;,,,,,,,"
+    ]
+  },
   "entry": "lat-terraces-c01",
   "layout_size": [
     8,
@@ -19,7 +84,12 @@
         "lat-terraces-c02",
         "lat-terraces-c09"
       ],
-      "label": "Block A Super"
+      "badge": "Super",
+      "stamp": "A",
+      "cable": "The mouthpiece is warm. Try the bell.",
+      "cable_picture": "block-tally",
+      "label": "Block A Super",
+      "dialogue": "stair-bell"
     },
     {
       "id": "lat-terraces-c02",
@@ -33,6 +103,8 @@
         "lat-terraces-c03",
         "lat-terraces-c10"
       ],
+      "badge": "Core",
+      "cable": "This line runs under the fountain in the Plaza.",
       "label": "Core uplink",
       "uplink": {
         "sector": "lat-core",
@@ -51,6 +123,8 @@
         "lat-terraces-c04",
         "lat-terraces-c11"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -69,6 +143,9 @@
         "lat-terraces-c05",
         "lat-terraces-c12"
       ],
+      "badge": "BLOCK",
+      "stamp": "SUP",
+      "cable": "Doors, rent and the things they take for rent.",
       "label": "Block Super entrance",
       "access": "public",
       "core_id": "lat-block-super"
@@ -85,6 +162,8 @@
         "lat-terraces-c06",
         "lat-terraces-c13"
       ],
+      "badge": "POST",
+      "cable": "The outpost has a book of its own.",
       "label": "Terrace Outpost entrance",
       "access": "public",
       "core_id": "lat-terrace-outpost"
@@ -101,6 +180,8 @@
         "lat-terraces-c07",
         "lat-terraces-c14"
       ],
+      "badge": "Flats",
+      "stamp": "Rent",
       "label": "Private-core register"
     },
     {
@@ -115,6 +196,8 @@
         "lat-terraces-c08",
         "lat-terraces-c15"
       ],
+      "badge": "RELAY",
+      "stamp": "RLY",
       "label": "Block Relay entrance",
       "access": "public",
       "core_id": "lat-relay-block"
@@ -130,7 +213,10 @@
         "lat-terraces-c07",
         "lat-terraces-c16"
       ],
-      "label": "Signal rack 08"
+      "badge": "Tanks",
+      "cable": "All that water, one floor over your head.",
+      "label": "Roof tanks",
+      "stamp": "Tank"
     },
     {
       "id": "lat-terraces-c09",
@@ -144,7 +230,9 @@
         "lat-terraces-c01",
         "lat-terraces-c17"
       ],
-      "label": "Signal rack 09"
+      "badge": "BlockB",
+      "label": "Block B Super",
+      "stamp": "B"
     },
     {
       "id": "lat-terraces-c10",
@@ -159,7 +247,11 @@
         "lat-terraces-c02",
         "lat-terraces-c18"
       ],
-      "label": "Signal rack 10"
+      "badge": "Buzzers",
+      "cable": "One bell downstairs. Too many ways to ring it.",
+      "cable_picture": "block-conduit",
+      "label": "Bells and buzzers",
+      "stamp": "Bell"
     },
     {
       "id": "lat-terraces-c11",
@@ -174,6 +266,9 @@
         "lat-terraces-c03",
         "lat-terraces-c19"
       ],
+      "badge": "StairC",
+      "stamp": "C",
+      "cable": "This wire pulls the bolt on the parcel hatch.",
       "label": "Stairwell C cabinet",
       "access": "public",
       "core_id": "lat-stairwell-c"
@@ -191,7 +286,10 @@
         "lat-terraces-c04",
         "lat-terraces-c20"
       ],
-      "label": "Signal rack 12"
+      "badge": "Postbox",
+      "cable": "A felt pad stops the clack in the flats above.",
+      "label": "Parcel relay",
+      "stamp": "Mail"
     },
     {
       "id": "lat-terraces-c13",
@@ -206,7 +304,8 @@
         "lat-terraces-c05",
         "lat-terraces-c21"
       ],
-      "label": "Signal rack 13"
+      "badge": "Feed",
+      "label": "Outpost Feed"
     },
     {
       "id": "lat-terraces-c14",
@@ -221,7 +320,9 @@
         "lat-terraces-c06",
         "lat-terraces-c22"
       ],
-      "label": "Signal rack 14"
+      "badge": "Rents",
+      "label": "Month end",
+      "stamp": "Dues"
     },
     {
       "id": "lat-terraces-c15",
@@ -236,7 +337,9 @@
         "lat-terraces-c07",
         "lat-terraces-c23"
       ],
-      "label": "Signal rack 15"
+      "badge": "Lamps",
+      "label": "Street lamps",
+      "stamp": "Lamp"
     },
     {
       "id": "lat-terraces-c16",
@@ -250,7 +353,10 @@
         "lat-terraces-c08",
         "lat-terraces-c24"
       ],
-      "label": "Signal rack 16"
+      "badge": "Steps",
+      "cable": "In chalk, a list of the steps that squeak.",
+      "label": "Service stair",
+      "stamp": "Back"
     },
     {
       "id": "lat-terraces-c17",
@@ -264,7 +370,10 @@
         "lat-terraces-c09",
         "lat-terraces-c25"
       ],
-      "label": "Signal rack 17"
+      "badge": "Wash",
+      "cable": "The counter smells of soap and old coins.",
+      "cable_picture": "block-sheets",
+      "label": "Laundry tokens"
     },
     {
       "id": "lat-terraces-c18",
@@ -279,7 +388,10 @@
         "lat-terraces-c10",
         "lat-terraces-c26"
       ],
-      "label": "Signal rack 18"
+      "badge": "Water",
+      "cable": "Lime builds a white lip round the ferrule.",
+      "label": "Pump return",
+      "stamp": "Hose"
     },
     {
       "id": "lat-terraces-c19",
@@ -294,7 +406,9 @@
         "lat-terraces-c11",
         "lat-terraces-c27"
       ],
-      "label": "Signal rack 19"
+      "badge": "Heat",
+      "cable": "Someone has hung a glove here to dry.",
+      "label": "Heating line"
     },
     {
       "id": "lat-terraces-c20",
@@ -309,7 +423,9 @@
         "lat-terraces-c12",
         "lat-terraces-c28"
       ],
-      "label": "Signal rack 20"
+      "badge": "Doors",
+      "label": "Roll of doors",
+      "stamp": "Door"
     },
     {
       "id": "lat-terraces-c21",
@@ -324,6 +440,8 @@
         "lat-terraces-c13",
         "lat-terraces-c29"
       ],
+      "badge": "B-Gate",
+      "stamp": "B-LK",
       "label": "Block Super security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -341,6 +459,8 @@
         "lat-terraces-c14",
         "lat-terraces-c30"
       ],
+      "badge": "P-Gate",
+      "stamp": "P-LK",
       "label": "Terrace Outpost security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -358,6 +478,8 @@
         "lat-terraces-c15",
         "lat-terraces-c31"
       ],
+      "badge": "R-Gate",
+      "stamp": "R-LK",
       "label": "Block Relay security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -374,8 +496,10 @@
         "lat-terraces-c16",
         "lat-terraces-c32"
       ],
-      "label": "Signal rack 24",
-      "requirement": "program:key:2"
+      "badge": "Docket",
+      "label": "Inspection docket",
+      "requirement": "program:key:2",
+      "stamp": "Test"
     },
     {
       "id": "lat-terraces-c25",
@@ -389,8 +513,10 @@
         "lat-terraces-c17",
         "lat-terraces-c33"
       ],
-      "label": "Signal rack 25",
-      "requirement": "program:key:2"
+      "badge": "Valve",
+      "label": "Utility shutoff",
+      "requirement": "program:key:2",
+      "stamp": "Stop"
     },
     {
       "id": "lat-terraces-c26",
@@ -405,8 +531,10 @@
         "lat-terraces-c18",
         "lat-terraces-c34"
       ],
-      "label": "Signal rack 26",
-      "requirement": "program:key:2"
+      "badge": "Cameras",
+      "label": "Camera sockets",
+      "requirement": "program:key:2",
+      "stamp": "Eyes"
     },
     {
       "id": "lat-terraces-c27",
@@ -421,8 +549,10 @@
         "lat-terraces-c19",
         "lat-terraces-c35"
       ],
-      "label": "Signal rack 27",
-      "requirement": "program:key:2"
+      "badge": "Pouch",
+      "label": "Internal mail",
+      "requirement": "program:key:2",
+      "stamp": "Post"
     },
     {
       "id": "lat-terraces-c28",
@@ -437,8 +567,10 @@
         "lat-terraces-c20",
         "lat-terraces-c36"
       ],
-      "label": "Signal rack 28",
-      "requirement": "program:key:2"
+      "badge": "Slips",
+      "label": "Letting slips",
+      "requirement": "program:key:2",
+      "stamp": "Slip"
     },
     {
       "id": "lat-terraces-c29",
@@ -452,8 +584,10 @@
         "lat-terraces-c30",
         "lat-terraces-c21"
       ],
-      "label": "Signal rack 29",
-      "requirement": "program:key:2"
+      "badge": "Meters",
+      "label": "Meter book",
+      "requirement": "program:key:2",
+      "stamp": "Read"
     },
     {
       "id": "lat-terraces-c30",
@@ -467,8 +601,10 @@
         "lat-terraces-c31",
         "lat-terraces-c22"
       ],
-      "label": "Signal rack 30",
-      "requirement": "program:key:2"
+      "badge": "Locks",
+      "label": "Lock index",
+      "requirement": "program:key:2",
+      "stamp": "Lock"
     },
     {
       "id": "lat-terraces-c31",
@@ -482,8 +618,10 @@
         "lat-terraces-c32",
         "lat-terraces-c23"
       ],
-      "label": "Signal rack 31",
-      "requirement": "program:key:2"
+      "badge": "Master",
+      "label": "Master cut",
+      "requirement": "program:key:2",
+      "stamp": "Cut"
     },
     {
       "id": "lat-terraces-c32",
@@ -496,6 +634,8 @@
         "lat-terraces-c31",
         "lat-terraces-c24"
       ],
+      "badge": "Riser",
+      "stamp": "Base",
       "label": "Basement Riser",
       "requirement": "program:key:2",
       "access": "gated"
@@ -511,7 +651,9 @@
         "lat-terraces-c34",
         "lat-terraces-c25"
       ],
-      "label": "Signal rack 33"
+      "badge": "Silent",
+      "label": "Abandoned line",
+      "stamp": "Dead"
     },
     {
       "id": "lat-terraces-c34",
@@ -525,7 +667,9 @@
         "lat-terraces-c35",
         "lat-terraces-c26"
       ],
-      "label": "Signal rack 34"
+      "badge": "Arrears",
+      "label": "Bad debt",
+      "stamp": "Debt"
     },
     {
       "id": "lat-terraces-c35",
@@ -539,7 +683,9 @@
         "lat-terraces-c36",
         "lat-terraces-c27"
       ],
-      "label": "Signal rack 35"
+      "badge": "Button",
+      "label": "Spare buzzer",
+      "stamp": "Push"
     },
     {
       "id": "lat-terraces-c36",
@@ -552,7 +698,9 @@
         "lat-terraces-c35",
         "lat-terraces-c28"
       ],
-      "label": "Signal rack 36"
+      "badge": "Vacant",
+      "label": "Leave no address",
+      "stamp": "Gone"
     }
   ],
   "trace_policy": "civic"

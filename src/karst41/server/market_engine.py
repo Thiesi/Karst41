@@ -4,7 +4,7 @@ from karst41.server.interaction import Interaction
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from karst41.server.clock import TICK_HZ
 from karst41.server.inventory import Inventory
@@ -17,6 +17,9 @@ from karst41.server.relays import Ledger
 from karst41.server.rules.market import fee
 from karst41.server.rules.character import carry_kg
 from karst41.server.sessions import Session
+
+if TYPE_CHECKING:
+    from karst41.server.market_views import Quote
 
 
 @dataclass
@@ -60,12 +63,10 @@ class Trading:
             raise ValueError('Not enough banked chits.')
         patch['chits_bank'] = balance
 
-    def notify(self, pid: str, text: str) -> None:
+    def notify(self, pid: str, text: str, *, own: bool = False) -> None:
         session = self.core.combat.session(pid)
         if session:
-            session.emit(text, kind="system", channel="system", role="chan_sys",
-                         at=self.clock.now_utc().isoformat())
-            self.commerce.toast(session, text)
+            self.sim.feedback(session, text, confirmation=own, channel="system")
 
     def terminal(self, session: Session, target: str = '', bank: bool = False) -> Any:
         if not isinstance(target, str):
@@ -129,7 +130,7 @@ class Trading:
                     if 'inventory' in patch:
                         self.core.progression.sync_actor(self.game.players[pid])
                 for pid, text in draft.notes:
-                    self.notify(pid, text)
+                    self.notify(pid, text, own=session is not None and session.player_id == pid)
             elif session:
                 self.commerce.toast(session, 'The market transfer could not be saved. Your goods and escrow remain.')
             after(success)
@@ -145,9 +146,19 @@ class Trading:
             effect['relays_state'] = draft.relays.record()
         return True
 
-    def request(self, session: Session, action: str, args: dict[str, Any]) -> None:
+    def request(self, session: Session, action: str, args: dict[str, Any], *,
+                quote: 'Quote | None' = None) -> None:
         args = deepcopy(args)
-        self.commerce.enqueue_player(lambda: self.execute(session, action, args))
+
+        def proceed() -> None:
+            # A bid, refund or sale can land after Y, ahead of us in the
+            # same queue. Never debit a different amount on the old slip.
+            if quote is not None and not self.views.current(session, action, args, quote):
+                self.commerce.toast(session, 'Terms changed. Nothing transferred. Choose again.')
+                return
+            self.execute(session, action, args)
+
+        self.commerce.enqueue_player(proceed)
 
     def listable(self, player: Player, item: ItemInstance) -> bool:
         return bool(item.owner == player.id and item.id in player.inventory

@@ -2,6 +2,60 @@
   "schema": 1,
   "id": "lat-core",
   "district": "Core",
+  "theme": "wire_blue",
+  "gallery": {
+    "schema": 1,
+    "id": "gallery-lat-core",
+    "inks": {
+      ".": [0, 232, "#090915"],
+      ":": [4, 17, "#12213a"],
+      ",": [0, 235, "#202133"],
+      ";": [4, 24, "#1b475d"],
+      "!": [6, 31, "#197d99"],
+      "-": [4, 60, "#49496b"],
+      "_": [6, 38, "#2ea7ce"],
+      "=": [6, 67, "#457094"],
+      "+": [14, 74, "#5bb7d5"],
+      "*": [14, 81, "#5fd7ff"],
+      "~": [11, 215, "#ffb55f"]
+    },
+    "rows": [
+      ",,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..",
+      ";;;;;;;;..;,,,,,,,,;..;:----:+:;..;,,,,,,,,;..;,,,,,,,,;..;;;;;;;;;;..;,,,,,,,,;..;:----:+:;..;,,,,,,,,;..",
+      ",,,,,,,;..;:----:~:;..;:======:;..;,,,,,,,,;..;;;;;;;;;;..;,,,,,,,,;..;:----:~:;..;:======:;..;,,,,,,,,;..",
+      "----:+:;..;:======:;..;.;;;;;;.;..;;;;;;;;;;..;,,,,,,,,;..;:----:+:;..;:======:;..;.;;;;;;.;..;;;;;;;;;;..",
+      "======:;..;.;;;;;;.;......;;......;,,,,,,,,;..;:----:+:;..;:======:;..;.;;;;;;.;......;;......;,,,,,,,,;..",
+      ";;;;;;.;......;;..........;_......;:----:+:;..;:======:;..;.;;;;;;.;......;;..........;_......;:----:+:;..",
+      "..;;..........;_..................;:======:;..;.;;;;;;.;......;;..........;_..................;:======:;..",
+      "..;_..............................;.;;;;;;.;......;;..........;_..............................;.;;;;;;.;..",
+      "......................................;;..........;_..............................................;;......",
+      "......................................;_..........................................................;_......",
+      "::::........:::::::...............:::::::...................:::::::..................:::::::........::::::",
+      ":;::========::;:*::===============::;:*::===================::;:*::==================::*:;::========::;:*:",
+      "!!!!;;.;;.;;!!!!!!!;;.;;.;;.;;.;;.!!!!!!!;.;;.;;.;;.;;.;;.;;!!!!!!!;;.;;.;;.;;.;;.;;.!!!!!!!;.;;.;;.!!!!!!",
+      ":;::;;;;;;;;::;:;::;;.;;.;;;;;;;;.::;:;::;.;;.;;;;;;;;.;;;;;::;:;::;;;;;;;;.;;;;;;;;.::;:;::;;;;.;;;::;:;:",
+      ":;::;;.;;;;;::;:;::;;+;;;;;.;;;;;;::;:;::;+;;;;;.;;;;;;;;.;;::;:;::;;.;;;;;;;;.;;.;;+::;:;::;;;;;;;.::;:;:",
+      ":;::;;.;;.;;::;:;::;;.;;.;;.;;.;;.::;:;::;.;;.;;.;;.;;.;;.;;::;:;::;;.;;.;;.;;.;;.;;.::;:;::;.;;.;;.::;:;:",
+      ":;::;;;;;.;;::;:;::;;+;;.;;;;;.;;;::;:;::;+;;.;;;;;.;;;;;;;;::;:;::;;;;;.;;;;;;;;.;;+::;:;::;.;;;;;;::;:;:",
+      ":;::;;.;;.;;::;:;::;;.;;.;;.;;.;;.::;:;::;.;;.;;.;;.;;.;;.;;::;:;::;;.;;.;;.;;.;;.;;.::;:;::;.;;.;;.::;:;:",
+      ":;::________::;:;::_______________::;:;::___________________::;:;::__________________::;:;::________::;:;:",
+      ":;::;;;;;;;;::;:;::;;;;;;;;;;;;;;;::;:;::;;;;;;;;;;;;;;;;;;;::;:;::;;;;;;;;;;;;;;;;;;::;:;::;;;;;;;;::;:;:"
+    ],
+    "small": [
+      ",,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..",
+      ",,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..;,,,,,,,,;..",
+      "----:+:;..;:----:~:;..;:----:+:;..;:----:+:;..;:----:+:;..;:----:+:;..;:----:~:;..;:----:+:;..;:----:+:;..",
+      "======:;..;:======:;..;:======:;..;:======:;..;:======:;..;:======:;..;:======:;..;:======:;..;:======:;..",
+      ";;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..;.;;;;;;.;..",
+      "..........................................................................................................",
+      "::::........:::::::...............:::::::...................:::::::..................:::::::........::::::",
+      ":;::========::;:*::===============::;:*::===================::;:*::==================::*:;::========::;:*:",
+      "!!!!;;.;;.;;!!!!!!!;;.;;.;;.;;.;;.!!!!!!!;.;;.;;.;;.;;.;;.;;!!!!!!!;;.;;.;;.;;.;;.;;.!!!!!!!;.;;.;;.!!!!!!",
+      ":;::;;.;;.;;::;:;::;;.;;.;;.;;.;;.::;:;::;.;;.;;.;;.;;.;;.;;::;:;::;;.;;.;;.;;.;;.;;.::;:;::;.;;.;;.::;:;:",
+      ":;::________::;:;::_______________::;:;::___________________::;:;::__________________::;:;::________::;:;:",
+      ":;::;;;;;;;;::;:;::;;;;;;;;;;;;;;;::;:;::;;;;;;;;;;;;;;;;;;;::;:;::;;;;;;;;;;;;;;;;;;::;:;::;;;;;;;;::;:;:"
+    ]
+  },
   "entry": "lat-core-c01",
   "layout_size": [
     8,
@@ -19,7 +73,12 @@
         "lat-core-c02",
         "lat-core-c09"
       ],
-      "label": "Plaza Exchange"
+      "badge": "Plaza",
+      "stamp": "Ex",
+      "cable": "An ear on every line. Try the operator.",
+      "cable_picture": "plaza-exchange",
+      "label": "Plaza Exchange",
+      "dialogue": "plaza-operator"
     },
     {
       "id": "lat-core-c02",
@@ -33,6 +92,8 @@
         "lat-core-c03",
         "lat-core-c10"
       ],
+      "badge": "Spire",
+      "stamp": "SP",
       "label": "Spire uplink",
       "uplink": {
         "sector": "lat-spire",
@@ -51,6 +112,8 @@
         "lat-core-c04",
         "lat-core-c11"
       ],
+      "badge": "Vats",
+      "cable": "You feel the pull of a hospital corner.",
       "label": "Vatside uplink",
       "uplink": {
         "sector": "lat-vatside",
@@ -69,6 +132,8 @@
         "lat-core-c05",
         "lat-core-c12"
       ],
+      "badge": "Tram",
+      "cable": "You taste iron.",
       "label": "Tramyard uplink",
       "uplink": {
         "sector": "lat-tramyard",
@@ -87,6 +152,7 @@
         "lat-core-c06",
         "lat-core-c13"
       ],
+      "badge": "Sink",
       "label": "The Sink uplink",
       "uplink": {
         "sector": "lat-sink",
@@ -105,6 +171,8 @@
         "lat-core-c07",
         "lat-core-c14"
       ],
+      "badge": "Chapel",
+      "stamp": "CHAP",
       "label": "Chapel Ward uplink",
       "uplink": {
         "sector": "lat-chapel-ward",
@@ -123,6 +191,8 @@
         "lat-core-c08",
         "lat-core-c15"
       ],
+      "badge": "Works",
+      "stamp": "Edge",
       "label": "Old Works uplink",
       "uplink": {
         "sector": "lat-old-works",
@@ -140,6 +210,9 @@
         "lat-core-c07",
         "lat-core-c16"
       ],
+      "badge": "Blocks",
+      "stamp": "RES",
+      "cable": "Chalk numbers all the way up the insulation.",
       "label": "Terraces uplink",
       "uplink": {
         "sector": "lat-terraces",
@@ -158,6 +231,9 @@
         "lat-core-c01",
         "lat-core-c17"
       ],
+      "badge": "Sodium",
+      "stamp": "ROW",
+      "cable": "A low note from the bars on Sodium Row.",
       "label": "Sodium Row uplink",
       "uplink": {
         "sector": "lat-sodium-row",
@@ -177,6 +253,8 @@
         "lat-core-c02",
         "lat-core-c18"
       ],
+      "badge": "Under",
+      "stamp": "DEEP",
       "label": "Undercity uplink",
       "uplink": {
         "sector": "lat-undercity",
@@ -196,6 +274,8 @@
         "lat-core-c03",
         "lat-core-c19"
       ],
+      "badge": "Scour",
+      "stamp": "SC",
       "label": "Scour uplink",
       "uplink": {
         "sector": "lat-scour",
@@ -215,6 +295,10 @@
         "lat-core-c04",
         "lat-core-c20"
       ],
+      "badge": "WARDEN",
+      "stamp": "LAW",
+      "cable": "Bounties in ink. Faces in pencil.",
+      "cable_picture": "plaza-camera",
       "label": "Precinct entrance",
       "access": "public",
       "core_id": "lat-precinct"
@@ -232,6 +316,9 @@
         "lat-core-c05",
         "lat-core-c21"
       ],
+      "badge": "SIGNAL",
+      "stamp": "RAIL",
+      "cable": "This is where a signal can hold a car.",
       "label": "Tram Signal entrance",
       "access": "public",
       "core_id": "lat-tram-signal"
@@ -249,6 +336,9 @@
         "lat-core-c06",
         "lat-core-c22"
       ],
+      "badge": "LEDGER",
+      "stamp": "CIV",
+      "cable": "A name here can put food on a counter.",
       "label": "Civic Ledger entrance",
       "core_id": "lat-civic-ledger",
       "access": "public"
@@ -266,6 +356,9 @@
         "lat-core-c07",
         "lat-core-c23"
       ],
+      "badge": "KESTREL",
+      "stamp": "BANK",
+      "cable": "The shutters and the vault share a line.",
       "label": "Kestrel Branch entrance",
       "access": "public",
       "core_id": "lat-kestrel-branch"
@@ -282,7 +375,9 @@
         "lat-core-c08",
         "lat-core-c24"
       ],
-      "label": "Signal rack 16"
+      "badge": "Chits",
+      "label": "Branch clearing",
+      "stamp": "Cash"
     },
     {
       "id": "lat-core-c17",
@@ -296,7 +391,8 @@
         "lat-core-c09",
         "lat-core-c25"
       ],
-      "label": "Signal rack 17"
+      "badge": "Late",
+      "label": "Night counter"
     },
     {
       "id": "lat-core-c18",
@@ -311,7 +407,11 @@
         "lat-core-c10",
         "lat-core-c26"
       ],
-      "label": "Signal rack 18"
+      "badge": "Lost",
+      "cable": "A little brass hook. No coat.",
+      "stamp": "LP",
+      "label": "Lost property",
+      "dialogue": "lost-property"
     },
     {
       "id": "lat-core-c19",
@@ -326,7 +426,11 @@
         "lat-core-c11",
         "lat-core-c27"
       ],
-      "label": "Signal rack 19"
+      "badge": "Screen",
+      "cable": "You feel the heat off the face in the square.",
+      "cable_picture": "plaza-time",
+      "label": "Plaza screen",
+      "stamp": "Face"
     },
     {
       "id": "lat-core-c20",
@@ -341,7 +445,9 @@
         "lat-core-c12",
         "lat-core-c28"
       ],
-      "label": "Signal rack 20"
+      "badge": "Watch",
+      "label": "Precinct Frontage",
+      "stamp": "Beat"
     },
     {
       "id": "lat-core-c21",
@@ -356,7 +462,10 @@
         "lat-core-c13",
         "lat-core-c29"
       ],
-      "label": "Signal rack 21"
+      "badge": "Depart",
+      "cable": "The enamel is chipped where the cars meet.",
+      "label": "Tram Signal Bus",
+      "stamp": "Time"
     },
     {
       "id": "lat-core-c22",
@@ -371,7 +480,12 @@
         "lat-core-c14",
         "lat-core-c30"
       ],
-      "label": "Signal rack 22"
+      "badge": "Annex",
+      "cable": "You can ring the clerk who issues the chits.",
+      "cable_picture": "plaza-office",
+      "label": "Civic Hall Annex",
+      "stamp": "Ann",
+      "dialogue": "ration-clerk"
     },
     {
       "id": "lat-core-c23",
@@ -386,7 +500,9 @@
         "lat-core-c15",
         "lat-core-c31"
       ],
-      "label": "Signal rack 23"
+      "badge": "Vault",
+      "label": "Bank Vestibule",
+      "stamp": "Safe"
     },
     {
       "id": "lat-core-c24",
@@ -400,7 +516,10 @@
         "lat-core-c16",
         "lat-core-c32"
       ],
-      "label": "Signal rack 24"
+      "badge": "Tills",
+      "cable": "The springs remember which way change rolls.",
+      "label": "Cash drawers",
+      "stamp": "Till"
     },
     {
       "id": "lat-core-c25",
@@ -414,7 +533,9 @@
         "lat-core-c17",
         "lat-core-c33"
       ],
-      "label": "Signal rack 25"
+      "badge": "Leases",
+      "label": "Missing leases",
+      "stamp": "Deed"
     },
     {
       "id": "lat-core-c26",
@@ -429,7 +550,11 @@
         "lat-core-c18",
         "lat-core-c34"
       ],
-      "label": "Signal rack 26"
+      "badge": "Slips",
+      "cable": "Yesterday's numbers show through the roll.",
+      "cable_picture": "under-roll",
+      "label": "Queue slips",
+      "stamp": "Stub"
     },
     {
       "id": "lat-core-c27",
@@ -444,7 +569,9 @@
         "lat-core-c19",
         "lat-core-c35"
       ],
-      "label": "Signal rack 27"
+      "badge": "Pump",
+      "cable": "A wet thumbprint inside the casing.",
+      "label": "Fountain pump"
     },
     {
       "id": "lat-core-c28",
@@ -459,7 +586,10 @@
         "lat-core-c20",
         "lat-core-c36"
       ],
-      "label": "Signal rack 28"
+      "badge": "Signs",
+      "cable": "Loops where the pen has stopped to think.",
+      "label": "Signatures",
+      "stamp": "Sign"
     },
     {
       "id": "lat-core-c29",
@@ -474,6 +604,8 @@
         "lat-core-c21",
         "lat-core-c37"
       ],
+      "badge": "SecHQ",
+      "stamp": "HQ",
       "label": "Precinct security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -491,6 +623,8 @@
         "lat-core-c22",
         "lat-core-c38"
       ],
+      "badge": "A-wire",
+      "stamp": "A-LK",
       "label": "Annex security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -508,6 +642,8 @@
         "lat-core-c23",
         "lat-core-c39"
       ],
+      "badge": "T-wire",
+      "stamp": "T-LK",
       "label": "Tram Signal security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -524,6 +660,8 @@
         "lat-core-c24",
         "lat-core-c40"
       ],
+      "badge": "K-wire",
+      "stamp": "K-LK",
       "label": "Kestrel Branch security link",
       "requirement": "program:key:2",
       "access": "gated"
@@ -539,8 +677,10 @@
         "lat-core-c34",
         "lat-core-c25"
       ],
-      "label": "Signal rack 33",
-      "requirement": "program:key:2"
+      "badge": "Stock",
+      "label": "Emergency issue",
+      "requirement": "program:key:2",
+      "stamp": "Food"
     },
     {
       "id": "lat-core-c34",
@@ -554,8 +694,10 @@
         "lat-core-c35",
         "lat-core-c26"
       ],
-      "label": "Signal rack 34",
-      "requirement": "program:key:2"
+      "badge": "Seals",
+      "label": "Court seals",
+      "requirement": "program:key:2",
+      "stamp": "Seal"
     },
     {
       "id": "lat-core-c35",
@@ -569,8 +711,10 @@
         "lat-core-c36",
         "lat-core-c27"
       ],
-      "label": "Signal rack 35",
-      "requirement": "program:key:2"
+      "badge": "Alarm",
+      "label": "Quiet alarms",
+      "requirement": "program:key:2",
+      "stamp": "Bell"
     },
     {
       "id": "lat-core-c36",
@@ -584,6 +728,8 @@
         "lat-core-c37",
         "lat-core-c28"
       ],
+      "badge": "Grate",
+      "stamp": "Drop",
       "label": "The Grate",
       "requirement": "program:key:2",
       "access": "gated"
@@ -600,7 +746,8 @@
         "lat-core-c38",
         "lat-core-c29"
       ],
-      "label": "Signal rack 37"
+      "badge": "Lens",
+      "label": "Blind camera"
     },
     {
       "id": "lat-core-c38",
@@ -614,7 +761,9 @@
         "lat-core-c39",
         "lat-core-c30"
       ],
-      "label": "Signal rack 38"
+      "badge": "Before",
+      "label": "Previous claims",
+      "stamp": "Past"
     },
     {
       "id": "lat-core-c39",
@@ -628,7 +777,9 @@
         "lat-core-c40",
         "lat-core-c31"
       ],
-      "label": "Signal rack 39"
+      "badge": "Mirror",
+      "label": "Mirror docket",
+      "stamp": "Copy"
     },
     {
       "id": "lat-core-c40",
@@ -641,7 +792,9 @@
         "lat-core-c39",
         "lat-core-c32"
       ],
-      "label": "Signal rack 40"
+      "badge": "Return",
+      "label": "Returned names",
+      "stamp": "Back"
     }
   ],
   "trace_policy": "civic"

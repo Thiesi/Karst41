@@ -10,6 +10,7 @@
     {
       "id": "marked",
       "text": "You've a mark on you. I don't ask why. But the Wardens will, and they ask with the safety off.",
+      "call_name": true,
       "when": [
         "marked"
       ],
@@ -18,22 +19,116 @@
     {
       "id": "enemy",
       "text": "You've chosen the people who break into my vats for the templates. I'll treat you anyway. That's the job.",
+      "call_name": true,
       "when": [
         "enemy_of_me"
       ],
       "required": true
     },
     {
-      "id": "first",
-      "text": "Open your eyes slowly. The light's cheap and it stays on. I'm Vantongeren. I was decanted here too.",
+      "id": "ninety",
+      "text": "You're a Wake. Sablier grew you here. Your next ninety days are leased. You can spend all ninety furious about it. I did.",
       "when": [
+        "unnamed",
         "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "mirror",
+      "text": "The Ferrymen sent us a piece of sky. So far, one ceiling lamp. Hold the mirror here. Watch your face when I say your name again.",
+      "call_name": true,
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
+      ],
+      "required": true
+    },
+    {
+      "id": "jug",
+      "text": "Milk for nights. Thank you. Here, try some. I nearly put the cup away. For a moment I thought you'd remember.",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ],
+      "required": true
+    },
+    {
+      "id": "mug",
+      "text": "I've put yours on the motor. Best place in the ward to keep a cup warm.",
+      "when": [
+        "told vantongeren warm",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "clear",
+      "text": "Tea. Black. I've put the jug in the next room. Better?",
+      "when": [
+        "told vantongeren aside",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "first",
+      "text": "We use a pattern for the larynx. I can tell you what you'll sound like. I've never guessed a name right.",
+      "call_name": true,
+      "when": [
+        "named",
+        "first_meeting"
+      ],
+      "required": true
+    },
+    {
+      "id": "chair",
+      "text": "I heard you through the screen. 'Easy. I've got you.' I was halfway out of this chair before I realised I could sit down.",
+      "call_name": true,
+      "when": [
+        "told bedside steady",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "smudge",
+      "text": "I got the edge of your thumb on mine. It lasted through six washes. That's quite something in here.",
+      "call_name": true,
+      "when": [
+        "told vantongeren whorl",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "missing",
+      "text": "My hand still goes to that drawer. You'll be glad to hear I shut it again.",
+      "call_name": true,
+      "when": [
+        "told vantongeren corner",
+        "is_wake"
+      ],
+      "required": true
+    },
+    {
+      "id": "home",
+      "text": "You came in at the street door. I keep looking at the bed. Sorry. Give me a moment to get used to this end of the room.",
+      "call_name": true,
+      "when": [
+        "completed_contract vesper-night-drones",
+        "is_wake"
       ],
       "required": true
     },
     {
       "id": "wake",
       "text": "Your lease still runs. You'll find the days on your record. They count without you.",
+      "call_name": true,
       "when": [
         "is_wake"
       ],
@@ -42,6 +137,7 @@
     {
       "id": "finale",
       "text": "There's a settled record from down there. I'll read it. I won't call it a diagnosis.",
+      "call_name": true,
       "when": [
         "season_stage finale_done"
       ],
@@ -54,8 +150,100 @@
       "required": false
     },
     {
+      "id": "last",
+      "text": "I keep a second card for each of you I send her. One tick if she rings. The back is for the ones who walk in here and put a thumb on it. Turn yours over.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "whorl",
+      "text": "You roll your thumb across the card. She stands it against her cup. 'You can go. I know how to sit still till it dries.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "corner",
+      "text": "She tears off the corner with the number. Gives you the card. You wait. 'Yes,' she says. 'Sorry.' She gives you the corner too.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-days",
+      "text": "Because that was how long it took me. It was my number first. Some days I wish I'd said a week. Some days I remember what the other offer was.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-band",
+      "text": "You do. The clerk at the far end of the gold line asks you to read out your template. Then you tell them a name. They have to write what you say.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-earlier",
+      "text": "A pattern in a cold drawer. We grow the body from it. The last one with your chin hated the smell of milk. That much I remember for them.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-card",
+      "text": "At your age? The one with the prettiest ink. It gets you a little credit with the people who printed it. It doesn't give them a claim on you.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "ask-name",
+      "text": "The first time somebody said Ilse I looked round for her. They had to say it twice.",
+      "call_name": true,
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "glint",
+      "text": "You tip the glass. A bright seam opens between two towers. 'Three turns of the screw. There. Try it from your bed.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "twice",
+      "text": "She looks round at the first one. At the second she meets your eye in the glass. 'I miss that. They all call me Doctor.'",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "warm",
+      "text": "All that money and trouble to get the chin right and look what happens. Wait. I've got a pencil. How do you spell it? Your name. For the cup.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "aside",
+      "text": "Tea, then. Hold still. I'll write your name here. You'll wonder all day. Would you have minded the smell if I'd kept my mouth shut?",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "later",
+      "text": "Of course. It's a drink. You'd think after all these years I could just offer somebody a drink.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "pencil",
+      "text": "No. I'd need their say for that. They wrote it themselves. See the grey stripes on the shelf? That's where they tried the pencil.",
+      "when": [],
+      "required": true
+    },
+    {
+      "id": "tea",
+      "text": "Tea. Two sugars on the saucer. Left them there every time. One morning I asked. They said, 'I like knowing I can have them.'",
+      "when": [],
+      "required": true
+    },
+    {
       "id": "greeting",
       "text": "Still here. Good. Most aren't, and I don't say that to be cruel.",
+      "call_name": true,
       "when": [],
       "required": true
     }
@@ -83,12 +271,224 @@
       "hotkey": "v",
       "ref": "ask-vesper",
       "asks": "Who's Vesper?",
+      "when": [
+        "not_met vesper"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "How do you keep count?",
+      "hotkey": "l",
+      "ref": "last",
+      "asks": "I found Vesper. How do you know who lasts?",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Leave a thumbprint",
+      "hotkey": "f",
+      "ref": "whorl",
+      "narrated": true,
+      "asks": "Pass me the pad.",
+      "follow": "last",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Take my card back",
+      "hotkey": "x",
+      "ref": "corner",
+      "narrated": true,
+      "asks": "I'd like you to stop counting me.",
+      "follow": "last",
+      "when": [
+        "named",
+        "met vesper",
+        "not_told vantongeren whorl",
+        "not_told vantongeren corner"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Why ninety days?",
+      "hotkey": "o",
+      "ref": "ask-days",
+      "asks": "Why ninety days?",
       "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "Who names us?",
+      "hotkey": "i",
+      "ref": "ask-band",
+      "asks": "Who puts the name on the band?",
+      "when": [
+        "unnamed"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Say it again",
+      "hotkey": "s",
+      "ref": "ask-name",
+      "asks": "My name. Will you say it again?",
+      "when": [
+        "named"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Find them a piece of sky",
+      "hotkey": "g",
+      "ref": "glint",
+      "narrated": true,
+      "asks": "How far does it tip?",
+      "follow": "ask-name",
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Say her name twice",
+      "hotkey": "r",
+      "ref": "twice",
+      "narrated": true,
+      "asks": "Ilse. Ilse.",
+      "follow": "ask-name",
+      "when": [
+        "named",
+        "finished_contract ferrymen-commission-escort",
+        "not_told vantongeren glint",
+        "not_told vantongeren twice"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What happened to my memories?",
+      "hotkey": "m",
+      "ref": "ask-earlier",
+      "asks": "What was I before this?",
+      "when": []
+    },
+    {
+      "kind": "ask",
+      "label": "What was their name?",
+      "hotkey": "p",
+      "ref": "pencil",
+      "asks": "The one with my chin. Will you tell me their name?",
+      "when": [
+        "told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "What did they drink?",
+      "hotkey": "a",
+      "ref": "tea",
+      "asks": "The one with my chin. Did they have tea too?",
+      "when": [
+        "told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Which card would you take?",
+      "hotkey": "c",
+      "ref": "ask-card",
+      "asks": "Which one would you take?",
+      "when": []
+    },
+    {
+      "kind": "tell",
+      "label": "Take a sip",
+      "hotkey": "w",
+      "ref": "warm",
+      "keepsake": {
+        "picture": "scene-enamel",
+        "title": "Your cup on the motor",
+        "caption": "Warm milk. The last body with your face hated the smell. Your name stays on the enamel. You give the doctor her pencil back."
+      },
+      "asks": "It's good. I like it warm.",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "tell",
+      "label": "Push it away",
+      "hotkey": "n",
+      "ref": "aside",
+      "keepsake": {
+        "picture": "scene-enamel",
+        "title": "Black tea in the ward",
+        "caption": "When the milk goes away she pours tea. You hold the cup still while she writes. One letter at a time this becomes yours."
+      },
+      "asks": "I can't get past the smell.",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
+    },
+    {
+      "kind": "ask",
+      "label": "Let it cool",
+      "hotkey": "t",
+      "ref": "later",
+      "asks": "Can't I just sit here for a bit?",
+      "follow": "ask-earlier",
+      "when": [
+        "named",
+        "finished_contract sablier-commission-escort",
+        "not_told vantongeren warm",
+        "not_told vantongeren aside"
+      ]
     }
   ],
   "barks": [
     {
       "text": "The vats hum a quarter-tone flat when the Blacksite breathes. Nobody else hears it. You'll find you do.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Two hands under the head, please. They'll find out how heavy it is soon enough.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "You'll find a second blanket in my desk. Take the jumper too.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Yes, all four. I want a mirror by every bed.",
+      "weight": 1,
+      "min_interval_seconds": 90
+    },
+    {
+      "text": "Warm the bell of that thing. I can hear their teeth from here.",
       "weight": 1,
       "min_interval_seconds": 90
     }

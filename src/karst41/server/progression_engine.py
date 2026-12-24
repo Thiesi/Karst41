@@ -254,7 +254,7 @@ class ProgressionEngine:
                     self.sync_actor(player)
                     self.notify_reward(player, result)
             self.commerce.settle(player, patch, self.commerce.items, self.commerce.caches,
-                                 self.commerce.serial, committed, identity)
+                                 self.commerce.serial, committed, identity, personal=True)
         try:
             self.commerce.enqueue_system(propose)
         except ValueError:
@@ -278,9 +278,10 @@ class ProgressionEngine:
                 grade = next((g for g in self.content.grades.values() if g.grade == result.grade), None)
                 text += (f" Grade {result.grade}: {grade.title}. "+grade.promotion
                          if grade else f" You reach grade {result.grade}.")
-                self.commerce.toast(session, text)
-            session.emit(text, kind="reward", channel="system", role="chan_sys",
-                         at=self.clock.now_utc().isoformat())
+                self.sim.feedback(session, text, channel="system", kind="reward")
+            else:
+                session.emit(text, kind="reward", channel="system", role="chan_sys",
+                             at=self.clock.now_utc().isoformat())
         if result.old_grade < character.SIGNATORY_GRADE <= result.grade and "grade5_notice" not in player.progress:
             player.progress["grade5_notice"] = "due"
         self.grade5_notice(player, session)
@@ -330,7 +331,8 @@ class ProgressionEngine:
                     mods = self.modifiers(player)
                     actor.health_max = mods.health_max(player)
                     actor.stamina_max = character.stamina_max(mods.attribute(player, "nerve"), mods.attribute(player, "frame"))
-                self.commerce.toast(session, f"{line.title()} rises by {amount:g}. One grade point spent.")
+                left = draft.progress["points"]
+                self.commerce.toast(session, f"{line.title()} +{amount:g}. {left} point{'s' if left != 1 else ''} left.")
                 self.game.dirty_screens.add(session.id)
             elif not session.closed:
                 self.commerce.toast(session, "The skill did not settle. Your grade point remains.")
