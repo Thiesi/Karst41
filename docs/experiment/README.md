@@ -3,6 +3,8 @@
 [Play the preserved build and see its limits](first-play.md)
 on `experiment/first-play-01` (`92726e9d`).
 
+[Handover for resuming the experiment](handover.md) · 24 December 2026.
+
 **Start here to play.** In an interactive UTF-8 terminal, from the
 root of this worktree with Python 3.12 or newer, run
 
