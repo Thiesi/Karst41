@@ -190,3 +190,31 @@ pair of Wakes on a single server, through to the fourth wage. One
 goes looking for the other end of the latch and one waits by the
 hatch. Look at what happens to their hands when they go back to
 Wake Hall. And at what they can write on the back of the last slip.
+
+## Reading the native door
+
+The [text captures](native/) come from [six S48e
+visits](https://github.com/Thiesi/Karst41/actions/runs/51565483276)
+through NetBBS Telnet and the native stdio door at `7003c30c`.
+Each run follows Noor and Tam separately. Open them in a fixed-width
+font with line wrapping off.
+
+| Moment | 80 by 24, 16 colours | 132 by 50, truecolour |
+| --- | --- | --- |
+| Find Vesper | [Small](native/s48e-noor-vesper-page-80x24-16.txt) | [Large](native/s48e-noor-vesper-page-132x50-truecolor.txt) |
+| Reach the hatch | [Small](native/s48e-noor-hatch-checked-80x24-16.txt) | [Large](native/s48e-noor-hatch-checked-132x50-truecolor.txt) |
+| Take the wire | [Small](native/s48e-tam-cabinet-controls-80x24-16.txt) | [Large](native/s48e-tam-cabinet-controls-132x50-truecolor.txt) |
+| Read the wage | [Small](native/s48e-noor-paid-80x24-16.txt) | [Large](native/s48e-noor-paid-132x50-truecolor.txt) |
+
+The [manifest](native/manifest.json) lists all 24 views, including
+256 colours, and the original artefacts with SHA-256 digests. Text
+retains the cells without colour or right padding. The CI archives
+hold the original ANSI streams and cell data until they expire.
+The step names describe the action under test. For instance, the
+`paid` snapshot shows the wage on the board before collection.
+
+These are solo visits. The later [two-signature
+checks](../../tests/contracts/test_at_the_bar.py) at `4701329f`
+cover a worker who also signs with a crew. See [PR
+395](https://github.com/Thiesi/Karst41/pull/395) for verification
+on the final revision.

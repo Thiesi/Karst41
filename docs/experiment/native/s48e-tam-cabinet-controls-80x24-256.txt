@@ -1,0 +1,24 @@
+╔═ROOM═POCKET═════════════════════════════════════════════════════════Tam══════╗
+║                                                                              ║
+║   PARCEL LATCH                                  HP 90/90  INT 100  TRACE 0   ║
+║            ▀▄▄▄▄▄▀▀▀▀▀▄▄▀▀▄▄▄▄▄▄▀▀▀▀▄▄▄               ▄                      ║
+║   ▀▀▀▀▀▀▀▀▄  ▀▄▄▄▄▄▄▄▄▄▄  ▄ ▄ ▄ ▄ ▄ ▄ ▄      ▄▀▄▀▀▀▀▄▄▄                      ║
+║   ▀▀▀▀▀▀▀▀▀▀▄   ▀  ▄▄▄▄▄  ▀ ▀ ▀ ▀ ▀ ▀ ▄▄  ▄▄▄▄▄▄▄▄▄▄▀     ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀   ║
+║                    ▀▀▀▀▀  ▀▄▀▄▀▄▀▄▀▄▀▄▀▀  ▀▀▀▀▀▀▀▀▀▀▀▀                       ║
+║   ▄▄▄▄▄▄▄▄▄▄▀   ▀  ▄▄▄▄▄▀▀ ▀ ▀ ▀ ▀ ▀ ▀▄▄▀▀▄▄▄▄▄▄▄▄▄▄▄▄▀   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄   ║
+║        ▄▄▄▀  ▄▀▀▀▄▄▄▄▄▀▀▄▀▀▀▀▀▀▀▀▀▀▀▀▀▀ ▀▀   ▄▀▄      ▀                      ║
+║                                                                              ║
+║   One coil of copper wire. One shelf at a time. Even with the hatch open,    ║
+║   you have to call for your own parcel.                                      ║
+║                                                                              ║
+║   A strip of paper wedged into the frame says PLEASE KNOCK.                  ║
+║                                                                              ║
+║        Release parcel hatch  shut  120s ordinary reset  3s / no trace        ║
+║   Enter   Start release     Esc/B   Back                                     ║
+║                                                                              ║
+╟──────────────────────────────────────────────────────────────────────────────╢
+║» No fault, says the service slip. A foil strip of pills glints through the   ║
+║  grille.                                                                     ║
+║+ You enter Stairwell C cabinet. B returns along the entry; J starts escape.  ║
+║Objective recorded.  Esc/B returns without acting  Ctrl-X leave               ║
+╚══════════════════════════════════════════════════════════════════════════════

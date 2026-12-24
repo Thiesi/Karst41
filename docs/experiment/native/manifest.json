@@ -1,0 +1,292 @@
+{
+  "head": "7003c30c5a145ccb8a33e9221ac03455374d5665",
+  "run": "https://github.com/Thiesi/Karst41/actions/runs/51565483276",
+  "transport": "Private NetBBS Telnet to the registered native stdio door",
+  "scenario": "scripts/accept_s48e_netbbs.py",
+  "fixture": "Same test-origin and starting clock as the headless evening. Two solo arrivals.",
+  "format": "UTF-8, LF, trailing row padding removed. SHA-256 covers these text files. Original digests cover the named CI files before trimming.",
+  "runs": [
+    {
+      "size": "80x24",
+      "tier": "16",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17760148118",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-80x24-16.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "d54df033514b6cd4a1444a6b6ede7c7760951e693fbae2d4a9effaecb264958c",
+          "original": {
+            ".ans": "d8a390da9fc31b0aafeda5c9aa4583adf11454738a9dfc27099e5072c07eb816",
+            ".txt": "12742b559094a35e1b360fc9252c54f81fe5a54bcac72a486fc16105d1573557",
+            ".json": "1c6aec9a8465ac9b6b4b3b996c6cf4d3a1fead7338ab79176590a53ace3fdf5a"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-80x24-16.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "a0ac85a378237ad4fc44c67aa0ecc3e70de91163e3f29ee9a7a67daf88119a1b",
+          "original": {
+            ".ans": "579e471006525b85b7eb46dd9444ec42c219dfb3318077bda879cb569a2cf661",
+            ".txt": "94618377b9baaace9f2e92cd4d7ca9f554f30320f452f9bc5efecf0adf092444",
+            ".json": "d629e202caadf6ea810b68da0f3a907296c0907b05f214ed0565cbbe41ff6018"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-80x24-16.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "da135b1626456cdcc0447c8d6870e9e8c1aad4b714ddd18673fddf3b452db706",
+          "original": {
+            ".ans": "5cf01339d7d1db917bb00d9fff84b3dbfa3b2a6e53abb22c32c929227b590006",
+            ".txt": "5dc6a73a6700a7aba5e394dddfe2a645080abf2c795feba2d5670004b060b91e",
+            ".json": "c5032465e869271fdc89e4e98be26b311d64feb353e3592f7d92e0238a2d7b27"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-80x24-16.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "354e41cf31d0585719bfe980f3ab0eefc3205dede1c2bd48124b14f41298d69a",
+          "original": {
+            ".ans": "ab71a61c0be61f7057febcea4702a1a140427bcc8177f3d57e944d00e7d18b57",
+            ".txt": "db3c9aa1933bc2a2b00e9ea82cea587e42393e385048b963dcb844419b77f5ef",
+            ".json": "9187aaf2187c09c9fc0dc55dbb75ffd5c9edc1cb22d85a133e0240a9ce793b68"
+          }
+        }
+      ]
+    },
+    {
+      "size": "80x24",
+      "tier": "256",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17761726112",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-80x24-256.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "3659837f348e154f52a280bd24747b3beed94dca5d957f7698ba63d6ed2aecac",
+          "original": {
+            ".ans": "9298edf33f47d2e0cce1c1c026c22c3354e31db82c5b99be4e5b273176661e4c",
+            ".txt": "8315529838007bbadb0e8b4f6fa0f3671cd1cc9fc8805167a2b5ae7bf107f2b2",
+            ".json": "0e1fe3d6ac0e7a6f0c01912b2e6e8cc38ac26d772e31977b822ad46783c6740b"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-80x24-256.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "c91c3794297a338ecf5c5f5a029ad2f197f2890fd1161d44b3e683334b5183a5",
+          "original": {
+            ".ans": "c74a510f905482c08814dc6d0ef1cd972a645ec7006a2a4c7902768e9c856d33",
+            ".txt": "2492b1cf5b86e8b45f033219865dc2f1b1cadd9f2effe803f5bd3136d5575ef7",
+            ".json": "43064ee91a76210459682515c7e2dca99f66b76c4d938acca3700411aaa4fed8"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-80x24-256.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "159660f9a1e4b99653dc6883bd9dc63ba7bc6fb2e9ed8a08544c25afd2db9953",
+          "original": {
+            ".ans": "b01d263c56998292ccdb62346d4b38a8410002905c5d1458cc849148f276fc65",
+            ".txt": "047e67130ec60bf7a6922d5e5696b1fad2edc2697f8b4c1c1e8766508d5a0df9",
+            ".json": "5ae22f736dc3523bcdcdaab0864a4219b3e78e0e91c8bd086ed1070ff23b96eb"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-80x24-256.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "ed77ed9c882488643bc55e2616ee43127f9b9bbe9597e93d1a19e01be2959cb1",
+          "original": {
+            ".ans": "96151add2f12dd5f38f6ebaec9b8c46953f5d4ec4e67fd93ed973894a19f6026",
+            ".txt": "31ad6f5a80a4dab9ad1e26228881c02ee76eff47681bb08f87d19b21b2d854f6",
+            ".json": "e83865987e0c50b473f2b5b83d5d38b1cac8e320f7c0beb55daf84a6e33bf29e"
+          }
+        }
+      ]
+    },
+    {
+      "size": "80x24",
+      "tier": "truecolor",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17760982414",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-80x24-truecolor.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "e4280eb2ac0be326708a51ed2167e58a650d45fc09af638d26c2773e49c03867",
+          "original": {
+            ".ans": "519a468682a8fc453253d59954718ccf5f4a4d391bbce4b73bbb1efbf44cd323",
+            ".txt": "2e956b81ddb85a8d9d4c8ae275849e1521805cd1e35be3d63d1010d14d3274a3",
+            ".json": "637838d90d5c9ee2040fd948cc95ae975bac15ffa72acc66308e5fb5dd8ac205"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-80x24-truecolor.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "c06fa34a6822d60183b75aa7de0e887408675db1e49bd5ec393eea23cd89848f",
+          "original": {
+            ".ans": "a21f9298f3653adfc3e3d2b21ff20219982e71c5088de3b7e723ced0716ce3c5",
+            ".txt": "87ab4925fd9011643cd73632f48a3b914cb802aeed0c03a6373c38440e3c8e0f",
+            ".json": "7680b729d1f6a4db6b2bf260e2eb6211afe14e90e6d4912f2e3e59a9df52ef27"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-80x24-truecolor.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "546f8ea53340e8997f7ddeedf49a12697bb12ba4c4f61dd2ec0d7a66c404b141",
+          "original": {
+            ".ans": "bde464d65306e092b750c7e4fd73bca5b5ddba3fbbcb6501cc8b2f719112a349",
+            ".txt": "91f9af71bc82626a251fbd7dfc6ae14cb016b6c1832e4e2ebd4f42a212ee32f6",
+            ".json": "2879e56da7580bf3e7cc44f6190d683e752f61677a5089c690cf70afe3a5f0fe"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-80x24-truecolor.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "a0e6799b1839fddd6cdb810a4f039729043f2ac8dcaef87ebfafb3250e050fd3",
+          "original": {
+            ".ans": "1c29f4e40787119b6ea6d9a96cf0ac3324150dbdca689b8ab5e32591139bf338",
+            ".txt": "383cccc89c9be7f7c82a255fce343bb16b391be9fb7a7a497c44e455640db592",
+            ".json": "7ecb9833574001e5103f9a0cecec3f5b978162a785cda0243cc77087d3764312"
+          }
+        }
+      ]
+    },
+    {
+      "size": "132x50",
+      "tier": "16",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17760319020",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-132x50-16.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "f094fd6bacf017f488fcc5e5dd95eeb139bb17d8c71204d87ab82290c44beebf",
+          "original": {
+            ".ans": "44f37a31eb0dbfce9fcd816e652ece105b8f73b2a42af939283f1dce4a1e99f3",
+            ".txt": "25eb054aee88c2ac806a564cb035d153b06a42c175cdb7b6d3a830fcb80afd61",
+            ".json": "6faed8920a22ad4d03c8ff443b7585f185d3b6e2cbe78c409f2f4feeaf75e690"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-132x50-16.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "2f63b49b1673b1c1427840d14d556736d0f5df0c427d8324f9464c713e042ddf",
+          "original": {
+            ".ans": "43a64c9ee7cd2ab4419fe4d57ee0b84378fbccfa62582a4797ae1b88ebb90e49",
+            ".txt": "3d52e330d5fb99bca491a47a7adaf50d574d778c4df1282f0f8c28e61b0cb9d2",
+            ".json": "6c3c55ac7cd489a17db2ae99c99eea50cda9dc8b030bfcec14337fcc4ab95fd3"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-132x50-16.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "f2ca2678f25c4a89571cba76274a72a89ffbfcbac7da3e912c61433393eaa07c",
+          "original": {
+            ".ans": "cca72776b07accafef5de1e381f8c08fd2ca6f5826682c4ec2f59e597c54f318",
+            ".txt": "17c9a3045fbc8b0098883de469458d08a81260cca2475ba1f4a39a30456fb900",
+            ".json": "e98be12ed5499af58cc284f76edab5a9ba487d629d12abcb3e65e03824ecc81a"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-132x50-16.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "fc8f18a97bce87942307da352116921a480f465d03a024e023a78212c857389d",
+          "original": {
+            ".ans": "bc7b9c1a316a5f4f0bb78875541f782716f2204bf2bb54a304dedbb066dfd17f",
+            ".txt": "ac8e4bedae5bc68afed8276b8a624ae9d0fe625702aaaa897acbba042ed1db83",
+            ".json": "1b9fec7d6ffc5ad76fa9d43215e16fe6cb62b7e662aa9a74fd4237719efdac63"
+          }
+        }
+      ]
+    },
+    {
+      "size": "132x50",
+      "tier": "256",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17759602960",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-132x50-256.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "b8d746457bc41e1b823e69b4131131134f66fe082863478df300b416ad755c01",
+          "original": {
+            ".ans": "466780151ea58bcb9e7cc49eeac6bfecfdceb3c6990a6211dce1d48732150dd0",
+            ".txt": "141035f35450bb82f1baab388a41c52708da2b46026779cb66fa011af96aa4aa",
+            ".json": "b70f8c058c0f124f0bc41c3534be4a4506096b492bcd00c0bd97f874781f532c"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-132x50-256.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "61efc1dad260d3ff34000afc1d631adea3f1eea507b0db0c7dbdab5f75fb0738",
+          "original": {
+            ".ans": "dc23ff4b3b35179e9ac896280e9ce85e1c10723e9c2d19a9e9775063bc15eeb2",
+            ".txt": "4a603e986aa6321f27c490d4096c8e0200e32d261c71c72a888f819407d3d96a",
+            ".json": "4c89522af2fa55d3e88a921afbb59eefcf4dba0c4f54f9229f208a381fc7a0a3"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-132x50-256.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "a3a8bd255f970f8198fe3614c8f8aa7e0abd6108cc7ec48c4119dbb998953a0f",
+          "original": {
+            ".ans": "6f5e86b841a21c24e7452122bc6b62acb1c9a18783d10775b3775e75982f1a8b",
+            ".txt": "c400fa8a27810398ea9d326069b35f7832e813a827053ec7b6c1361fa69a5999",
+            ".json": "5d7fc88f9fb8c2f1c98999212975c72b8fcf28e6c16076d10c38dce9528c8628"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-132x50-256.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "4410c51e045d098e228ee63320e30a4518ac337c7617ea36ece1f4b5f602f045",
+          "original": {
+            ".ans": "733b679b7d97a32476c9c9b1ba1ab5b1b54bf4e88c0562a3341e564031e7bb79",
+            ".txt": "7e835f87866d22e5c97df47a8bb4a66db9a49bf6369bf5ddba46841e988b1e44",
+            ".json": "287060ea716b626c40290c9f95523098ecebdb8ed567042c90431503616f97c6"
+          }
+        }
+      ]
+    },
+    {
+      "size": "132x50",
+      "tier": "truecolor",
+      "artifact": "https://github.com/Thiesi/Karst41/actions/runs/51565483276/artifacts/17760615812",
+      "screens": [
+        {
+          "file": "s48e-noor-vesper-page-132x50-truecolor.txt",
+          "scenario": "At the Tin Halo counter",
+          "sha256": "cd9c8d8fcd99c77f7d23945781728af76a05de776d6930b6ac89f53719063606",
+          "original": {
+            ".ans": "d08103aab3cac93294a52580abec44c12b68e7863cfbd3f7d0d28d71807044fc",
+            ".txt": "490a8ffe4564189b3727feffa9324604a453a98f67f1b5be315a86fddf1c30d2",
+            ".json": "d6d4140cc6cf5134e6d6405212bd4b2cadfc960f24dc201d48768a38b095c6d5"
+          }
+        },
+        {
+          "file": "s48e-noor-hatch-checked-132x50-truecolor.txt",
+          "scenario": "At the latch on Block Street",
+          "sha256": "a501f2b3cf5be51fa52a3176e89adc44c286bce24dab15f8381bcd54bbbc5fe6",
+          "original": {
+            ".ans": "0fd5eee92a9a8f4fa937a62a7c94b40b34115115421fd0c0c8cbe9914ca6083e",
+            ".txt": "a1a6907d178202a1468a732a598f788356b1d3c0d019c1b2e33f5cdea4e3966c",
+            ".json": "284401d8499509dc95a2b7da9c05fda843d61137596c90bdb647cecdb8f5c901"
+          }
+        },
+        {
+          "file": "s48e-tam-cabinet-controls-132x50-truecolor.txt",
+          "scenario": "Release controls via the loan jack",
+          "sha256": "e79faecc13f8a3b5f180303bb54140f8fe1201e9720d496aef5b6837a60b7f53",
+          "original": {
+            ".ans": "b1590f1389c0fbedd9e57e133c274320f8f83c1734926fbb03f45487aecd0256",
+            ".txt": "20a8934bfb3bfc8ebf575dc8884ff16c9b20834f8292dd509738dcf2aaababb8",
+            ".json": "93eed0f48a2fac547a7d5f77623823ecab9717b21792c1c74d68c93a8c5308c7"
+          }
+        },
+        {
+          "file": "s48e-noor-paid-132x50-truecolor.txt",
+          "scenario": "The first wage on the board, before collection",
+          "sha256": "6bf2d3ea1d2b0a84285ec7c35714c4fe2e47488a29d4991ac8e1e9db948d592b",
+          "original": {
+            ".ans": "64728e5a7a33e3129f32d35af8618a8d482790441d7a249b45abe50239968f3f",
+            ".txt": "237ef1a93df4052d403a6b2205c89bb9aa12dde49beb76c4533441e7ce0b8a43",
+            ".json": "234bb9ee850bdc7ab6667155b46be76941f54bb78288512afed5523f3e885041"
+          }
+        }
+      ]
+    }
+  ]
+}
