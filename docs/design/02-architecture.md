@@ -967,6 +967,10 @@ selected E or J. Physical dialogue choices are identified by their
 route. Contract actions, boards and empty open-screen markers are never
 jumped. A commerce choice or salvage node underfoot also keeps its precedence. Only E
 promotes the exit; explicit targeted talk and J retain their order.
+For E, combat's `rescue` choice can pass physical dialogue with an
+actor. Combat checks crew, distance, hostility and the live deadline
+for both focus and dispatch. A vat cannot claim this priority. Open
+screens, explicit talk and contract mission actions retain their order.
 On the experimental branch, E at a table deliberately chosen from
 the public directory can pass an adjacent physical conversation
 to reach the table. Both the selected point and the actual seat

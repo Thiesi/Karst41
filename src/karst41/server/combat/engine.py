@@ -1183,7 +1183,7 @@ class Combat:
             for other in self.world.zones[actor.zone].actors.values():
                 if other is not actor and self.can_pickup(actor, other):
                     return Interaction(Focus(other.id, presentation.name(other, actor, self.content), 'pick up'),
-                                       other, other.position, other.id)
+                                       other, other.position, other.id, kind='rescue')
             vat = next((o for o in self.world.zones[actor.zone].objects.values() if o.spec.kind == 'vat'
                 and max(abs(actor.x-o.spec.tile[0]), abs(actor.y-o.spec.tile[1])) <= 1), None)
             if vat:

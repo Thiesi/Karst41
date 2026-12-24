@@ -908,6 +908,9 @@ dialogue, including a contract giver's dialogue, whichever subsystem
 delivers it. Contract mission actions, boards and already open screens
 keep their precedence. A vendor, interactive prop or salvage node underfoot also keeps
 its precedence. Explicit targeted talk and `J` keep their existing order.
+During the five seconds in §5.4, Interact picks up an eligible
+crewmate before starting a conversation with a nearby person. Once
+they are up, or the window ends, the person can take the key again.
 Credential refusals name the missing credential; a disabled control
 reports that the machinery is locked. Every destination retains
 its ordinary outward route; an authorized ride already in flight still

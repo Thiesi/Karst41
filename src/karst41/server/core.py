@@ -356,6 +356,11 @@ class Core:
                 first = result
             if not promote:
                 return first
+            # Game 5.4, 5.6. A passer-by must not take the five-second
+            # rescue window. Combat alone decides if the lift is legal.
+            if (choice.kind == 'rescue' and first.choice.kind == 'dialogue'
+                    and first.choice.actor_id and first.choice.tile is not None):
+                return result
             if isinstance(choice.value, Exit):
                 if underfoot and choice.tile == avatar.actor.position:
                     return result

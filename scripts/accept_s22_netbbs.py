@@ -145,7 +145,7 @@ async def run_size(probe: NativeProbe, width: int, height: int) -> dict:
     assert pa.xp-before_a == pb.xp-before_b
     await wait(lambda: '(crew)' in b.caller.screen.screen_text())
     await probe.capture(b, f's22-shared-kill-xp-{width}')
-    await probe.target(a, pb.id)
+    await probe.target(a, pb.id, everyone=True)  # Deliberately select a friend after the fight.
     await wait(lambda: probe.service.clock.now_tick() >= a.avatar.actor.cooldowns.get('weapon', 0))
     before_health = b.avatar.actor.health
     await key(a, b'f')

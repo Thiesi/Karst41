@@ -343,11 +343,14 @@ class NativeProbe:
                 continue
             if av.zone!=zone.id: break
 
-    async def target(self, connection: Connection, actor_id: str) -> None:
+    async def target(self, connection: Connection, actor_id: str, *, everyone: bool = False) -> None:
+        # Game 5.3. Tab stays on threats during combat. Shift-Tab is
+        # the caller's explicit choice to cycle through everyone.
+        cycle = b"\x1b[Z" if everyone else b"\t"
         async with asyncio.timeout(10):
             while connection.avatar.actor.target!=actor_id:
                 old=connection.avatar.actor.target
-                await connection.caller.write(b"\t")
+                await connection.caller.write(cycle)
                 await wait(lambda:connection.avatar.actor.target!=old,1)
 
     async def travel(self, connection: Connection, destination: str) -> None:

@@ -11,6 +11,7 @@ from karst41.content.schema import Faction
 from karst41.server.commerce import CommerceMenu
 from karst41.server.items import make_item
 from karst41.server.inventory import Inventory
+from karst41.server.npcs.templates import make_actor
 from karst41.server.protocol import Frame
 from karst41.server.rules import character, combat as rules
 from karst41.server.storage.db import Storage
@@ -161,7 +162,8 @@ def test_design_5_4_down_pickup_dead_debt_cache_and_decant(duel):
     assert victim.legal_at==LEGAL  # Death never removes personhood.
 
 
-def test_design_5_4_pickup_crew_ally_before_timer(duel):
+@pytest.mark.parametrize("patient", [False, True])
+def test_design_5_4_pickup_crew_ally_before_timer(duel, patient):
     game,a,b=duel
     engine=game.core.combat
     c=game.connect({"user_id":3,"handle":"Ally界","node_name":"test"})
@@ -171,10 +173,21 @@ def test_design_5_4_pickup_crew_ally_before_timer(duel):
     invitation = next(iter(crews.registry.invites))
     crews.perform(c.session, 'accept', invitation)
     place(game,c,"vatside-clinics",(27,4))
+    if patient:
+        # A caller in Clinic Row can be beside both a talker and a casualty.
+        npc = make_actor(game.core.characters.content.npcs['npc-patient'], 'waiting',
+                         {'home': (28, 4), 'pause': 10000})
+        game.core.world.enter(npc, "vatside-clinics", (28, 4))
+        assert game.core.interaction_views(c.session)[0]['id'] == npc.id
     engine.hurt(body(game,a),body(game,b),1000)
+    focus, _ = game.core.interaction_views(c.session)
+    assert (focus['id'], focus['verb']) == (b.session.player_id, 'pick up')
     act(game,c,Frame("key",{"k":"e","t":0}))
     assert body(game,b).stance=="normal" and body(game,b).health==35
     assert not game.core.characters.players[b.session.player_id].progress.get("combat")
+    assert c.session.id not in game.core.dialogue.menus
+    if patient:
+        assert game.core.interaction_views(c.session)[0]['id'] == npc.id
 
 
 def test_game_10_actual_victim_recovers_cache_before_killer_crew_window_ends(duel):
