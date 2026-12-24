@@ -276,3 +276,46 @@ To repeat at five, clean the stopped disposable checkout as above
 and change `--callers` to `5`. Omit `--drop` for normal collection.
 Keep the directories private. Both include accounts and service
 credentials.
+
+### Return with the service running separately
+
+To compare hosts, run this from a fresh disposable checkout after
+setting up the same two interpreters. Use the same values of
+`$python` and `$door` as above. The only installation it can use is
+a new one it creates in `.test-tmp/native-return`.
+
+```powershell
+& $python -B -u -X utf8 scripts/measure_connected_service.py `
+    --door-python $door --callers 5
+```
+
+Allow about 20 minutes. The visitors create characters on a
+private node, walk out to different parts of town and leave. The
+test waits for sleepers to reach shelter. It closes the service,
+starts `karst41 serve` in a separate process and brings everyone
+back through the picker. It watches a twelve-minute session,
+checks the returns to NetBBS and verifies identities after one
+more restart. The copied terminal output and credentials in
+this directory must stay private.
+
+Look at `service.json` in that directory. Check all of the following.
+
+* Use the final `p99_ms` in `snapshots` for the server's steady
+  result. Compare with the first minute and watch for pauses.
+  It is a rolling measurement over at most 6,000 steps. The
+  snapshots overlap. Review how much work each caller did.
+* The `walk` times in ms end on receipt of the complete frame
+  showing the step. An unchanged picture has no timing. This
+  test cannot tell why a particular move didn't happen.
+* A successful exit checks the procedure. **It can exit
+  successfully above the timing target.** Compare with 40 ms
+  at both five and eight. Look for changes in balances, items
+  and areas in light of what the players did.
+
+Save the measurements. After the service has stopped, clean
+that disposable checkout as above. Repeat with `--callers 8`.
+Keep the first arrival and sale checks. This one starts its
+walks after **all** the doors have opened and lets the local
+visitor double back after the others leave the Hall. Also try
+real callers joining while somebody else is walking. See the
+[measured risks](audience.md#while-people-are-joining).
